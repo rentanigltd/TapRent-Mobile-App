@@ -278,6 +278,7 @@ const styles = StyleSheet.create({
     pagination: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 6,
     },
     dot: {
