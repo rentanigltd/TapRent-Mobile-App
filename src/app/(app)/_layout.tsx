@@ -1,0 +1,20 @@
+import { selectIsAuthenticated } from '@/features/auth/authSelectors';
+import { Redirect, Stack } from 'expo-router';
+import { useSelector } from 'react-redux';
+
+export default function AppLayout() {
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  if (!isAuthenticated) {
+    // Redirect to onboarding/auth entry if not authenticated
+    return <Redirect href="/(auth)" />;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="favourites" />
+
+    </Stack>
+  );
+}

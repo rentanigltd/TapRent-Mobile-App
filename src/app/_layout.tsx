@@ -10,13 +10,14 @@ import {
   Poppins_900Black
 } from "@expo-google-fonts/poppins";
 import { ToastProvider } from '@omnitoast/native';
+import { store } from '@/store';
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-// import { Palette } from '@/constants/theme';
+import { Provider } from 'react-redux';
 
 
 export default function RootLayout() {
@@ -53,33 +54,33 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ToastProvider
-        defaultPosition="top"
-        topOffset={60}
-        maxToasts={4}
-        theme={{
-          colors: {
-            background: Palette.primary.darkGreen,
-            success: Palette.primary.forestGreen,
-            error: Palette.semantic.error,
-            info: Palette.primary.forestGreen,
-          },
-          fontFamily: "P400",
-
-        }}
-      >
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(app)" />
-            <Stack.Screen name="(modals)" />
-          </Stack>
-          <AnimatedSplashOverlay />
-        </ThemeProvider>
-      </ToastProvider>
-    </GestureHandlerRootView>
+    <Provider store={store}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ToastProvider
+          defaultPosition="top"
+          topOffset={60}
+          maxToasts={4}
+          theme={{
+            colors: {
+              background: Palette.primary.darkGreen,
+              success: Palette.primary.forestGreen,
+              error: Palette.semantic.error,
+              info: Palette.primary.forestGreen,
+            },
+            fontFamily: "P400",
+          }}
+        >
+          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(auth)" />
+              <Stack.Screen name="(app)" />
+            </Stack>
+            <AnimatedSplashOverlay />
+          </ThemeProvider>
+        </ToastProvider>
+      </GestureHandlerRootView>
+    </Provider>
   );
 }
 
