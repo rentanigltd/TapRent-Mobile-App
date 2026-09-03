@@ -1,9 +1,15 @@
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Dimensions, ImageBackground, StyleSheet, View } from 'react-native';
+import {
+    Dimensions,
+    Image,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
     runOnJS,
@@ -14,12 +20,22 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const IMAGE_AREA_HEIGHT = SCREEN_HEIGHT * 0.5;
+const BUBBLE_SIZE = SCREEN_WIDTH * 0.8;
 
-const SLIDES = [
+type Badge = { icon: string; label: string };
+type Slide = { image: any; title: string; description: string; badges?: Badge[] };
+
+const SLIDES: Slide[] = [
     {
         image: require('../../../assets/onboarding/Onboard1.jpg'),
         title: 'Your Complete\nRental Hub',
         description: 'Everything you need to find, connect, and rent with confidence in one seamless platform.',
+        badges: [
+            { icon: 'home-outline', label: 'Verified\nListings' },
+            { icon: 'shield-checkmark-outline', label: 'Secure\n& Safe' },
+            { icon: 'people-outline', label: 'For\nEveryone' },
+        ],
     },
     {
         image: require('../../../assets/onboarding/Onboard2.jpg'),
@@ -35,8 +51,22 @@ const SLIDES = [
         image: require('../../../assets/onboarding/Onboard4.jpg'),
         title: 'Finalize with\nSecurity',
         description: 'Sign agreements and make payments securely. Your data and transactions are always protected.',
+        badges: [
+            { icon: 'document-text-outline', label: 'Legally\nBinding' },
+            { icon: 'lock-closed-outline', label: 'Encrypted\nPayments' },
+            { icon: 'shield-checkmark-outline', label: 'Your Data\nProtected' },
+        ],
     },
 ];
+
+// Isolated component so useAnimatedStyle respects Rules of Hooks
+function Dot({ isActive }: { isActive: boolean }) {
+    const style = useAnimatedStyle(() => ({
+        width: withTiming(isActive ? 24 : 8, { duration: 250 }),
+        backgroundColor: withTiming(isActive ? Palette.primary.darkGreen : '#CCCCCC', { duration: 250 }),
+    }));
+    return <Animated.View style={[styles.dot, style]} />;
+}
 
 export default function OnboardingScreen() {
     const router = useRouter();
@@ -45,180 +75,265 @@ export default function OnboardingScreen() {
     const translateX = useSharedValue(0);
     const contextX = useSharedValue(0);
 
+    const isLastSlide = currentSlideIndex === SLIDES.length - 1;
+
     const handleNextSlide = () => {
         if (currentSlideIndex < SLIDES.length - 1) {
-            const nextIndex = currentSlideIndex + 1;
-            setCurrentSlideIndex(nextIndex);
-            translateX.value = withSpring(-nextIndex * SCREEN_WIDTH, { damping: 200 });
+            const next = currentSlideIndex + 1;
+            setCurrentSlideIndex(next);
+            translateX.value = withSpring(-next * SCREEN_WIDTH, { damping: 200 });
         } else {
             router.push('/welcome');
         }
     };
 
-    // Carousel swipe gestures
+    const handlePrevSlide = () => {
+        if (currentSlideIndex > 0) {
+            const prev = currentSlideIndex - 1;
+            setCurrentSlideIndex(prev);
+            translateX.value = withSpring(-prev * SCREEN_WIDTH, { damping: 200 });
+        }
+    };
+
     const panGesture = Gesture.Pan()
-        .onStart(() => {
-            contextX.value = translateX.value;
-        })
-        .onUpdate((event) => {
-            const newX = contextX.value + event.translationX;
+        .onStart(() => { contextX.value = translateX.value; })
+        .onUpdate((e) => {
+            const newX = contextX.value + e.translationX;
             const minX = -(SLIDES.length - 1) * SCREEN_WIDTH;
             const maxX = 0;
-            if (newX > maxX) {
-                translateX.value = maxX + (newX - maxX) * 0.2;
-            } else if (newX < minX) {
-                translateX.value = minX + (newX - minX) * 0.2;
-            } else {
-                translateX.value = newX;
-            }
+            translateX.value = newX > maxX
+                ? maxX + (newX - maxX) * 0.2
+                : newX < minX
+                ? minX + (newX - minX) * 0.2
+                : newX;
         })
-        .onEnd((event) => {
-            const currentPos = translateX.value;
-            const predictedIndex = Math.round(-currentPos / SCREEN_WIDTH);
-
+        .onEnd((e) => {
             let targetIndex = currentSlideIndex;
-            if (event.velocityX < -500 && currentSlideIndex < SLIDES.length - 1) {
+            if (e.velocityX < -500 && currentSlideIndex < SLIDES.length - 1) {
                 targetIndex = currentSlideIndex + 1;
-            } else if (event.velocityX > 500 && currentSlideIndex > 0) {
+            } else if (e.velocityX > 500 && currentSlideIndex > 0) {
                 targetIndex = currentSlideIndex - 1;
             } else {
-                targetIndex = Math.max(0, Math.min(SLIDES.length - 1, predictedIndex));
+                targetIndex = Math.max(0, Math.min(SLIDES.length - 1, Math.round(-translateX.value / SCREEN_WIDTH)));
             }
-
             runOnJS(setCurrentSlideIndex)(targetIndex);
             translateX.value = withSpring(-targetIndex * SCREEN_WIDTH, { damping: 200 });
         });
 
-    const animatedContainerStyle = useAnimatedStyle(() => {
-        return {
-            transform: [{ translateX: translateX.value }],
-        };
-    });
+    const animatedContainerStyle = useAnimatedStyle(() => ({
+        transform: [{ translateX: translateX.value }],
+    }));
 
     return (
-        <GestureHandlerRootView style={{ flex: 1 }}>
-            <ThemedView style={styles.container}>
-                <GestureDetector gesture={panGesture}>
-                    <Animated.View style={[styles.carouselContainer, animatedContainerStyle]}>
-                        {SLIDES.map((slide, index) => (
-                            <View key={index} style={styles.slide}>
-                                <ImageBackground
+        <GestureHandlerRootView style={styles.root}>
+            {/* Header */}
+            <View style={styles.header}>
+                {currentSlideIndex > 0 ? (
+                    <Pressable onPress={handlePrevSlide} style={styles.backBtn} hitSlop={12}>
+                        <Ionicons name="chevron-back" size={22} color={Palette.primary.darkGreen} />
+                    </Pressable>
+                ) : (
+                    <View style={styles.backBtn} />
+                )}
+            </View>
+
+            {/* Carousel */}
+            <GestureDetector gesture={panGesture}>
+                <Animated.View style={[styles.carousel, animatedContainerStyle]}>
+                    {SLIDES.map((slide, index) => (
+                        <View key={index} style={styles.slide}>
+                            {/* Illustration area */}
+                            <View style={styles.imageArea}>
+                                <View style={styles.bubble} />
+                                <Image
                                     source={slide.image}
-                                    style={styles.backgroundImage}
+                                    style={styles.slideImage}
                                     resizeMode="contain"
-                                >
-                                    <View style={styles.overlay} />
-
-                                    <View style={styles.slideContent}>
-                                        <ThemedText style={styles.title}>
-                                            {slide.title}
-                                        </ThemedText>
-                                        <ThemedText style={styles.description}>
-                                            {slide.description}
-                                        </ThemedText>
-                                    </View>
-                                </ImageBackground>
-                            </View>
-                        ))}
-                    </Animated.View>
-                </GestureDetector>
-
-                {/* Progress indicators and next button fixed at bottom overlay */}
-                <View style={styles.footer}>
-                    <View style={styles.pagination}>
-                        {SLIDES.map((_, index) => {
-                            const animatedDotStyle = useAnimatedStyle(() => {
-                                const isActive = currentSlideIndex === index;
-                                return {
-                                    width: withTiming(isActive ? 24 : 8),
-                                    opacity: withTiming(isActive ? 1 : 0.4),
-                                    backgroundColor: Palette.neutrals.white,
-                                };
-                            });
-
-                            return (
-                                <Animated.View
-                                    key={index}
-                                    style={[styles.dot, animatedDotStyle]}
                                 />
-                            );
-                        })}
-                    </View>
+                            </View>
 
+                            {/* Text content */}
+                            <View style={styles.content}>
+                                <Text style={styles.title}>{slide.title}</Text>
+                                <Text style={styles.description}>{slide.description}</Text>
 
+                                {slide.badges && (
+                                    <View style={styles.badgesRow}>
+                                        {slide.badges.map((badge, i) => (
+                                            <View key={i} style={styles.badge}>
+                                                <View style={styles.badgeIconWrap}>
+                                                    <Ionicons
+                                                        name={badge.icon as any}
+                                                        size={20}
+                                                        color={Palette.primary.forestGreen}
+                                                    />
+                                                </View>
+                                                <Text style={styles.badgeLabel}>{badge.label}</Text>
+                                            </View>
+                                        ))}
+                                    </View>
+                                )}
+                            </View>
+                        </View>
+                    ))}
+                </Animated.View>
+            </GestureDetector>
+
+            {/* Footer */}
+            <View style={styles.footer}>
+                {/* Pagination dots */}
+                <View style={styles.pagination}>
+                    {SLIDES.map((_, i) => (
+                        <Dot key={i} isActive={currentSlideIndex === i} />
+                    ))}
                 </View>
-            </ThemedView>
+
+                {/* Nav row */}
+                <View style={styles.navRow}>
+                    {/* Left spacer / back arrow */}
+                    {currentSlideIndex > 0 ? (
+                        <Pressable onPress={handlePrevSlide} hitSlop={12}>
+                            <Ionicons name="chevron-back-outline" size={20} color={Palette.primary.darkGreen} />
+                        </Pressable>
+                    ) : (
+                        <View style={{ width: 24 }} />
+                    )}
+
+                    {/* Next / Get Started */}
+                    <Pressable
+                        style={[styles.nextBtn, isLastSlide && styles.nextBtnFull]}
+                        onPress={handleNextSlide}
+                    >
+                        <Text style={styles.nextBtnText}>
+                            {isLastSlide ? 'Get Started' : 'Next'}
+                        </Text>
+                        {!isLastSlide && (
+                            <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.white} />
+                        )}
+                    </Pressable>
+                </View>
+            </View>
         </GestureHandlerRootView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    root: {
         flex: 1,
-        backgroundColor: Palette.neutrals.ink,
+        backgroundColor: '#FFFFFF',
     },
-    carouselContainer: {
-        flex: 1,
+    header: {
+        height: 56,
+        paddingHorizontal: SpacingScale.xl,
+        justifyContent: 'center',
+    },
+    backBtn: {
+        width: 36,
+        height: 36,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    carousel: {
         flexDirection: 'row',
         width: SCREEN_WIDTH * SLIDES.length,
     },
     slide: {
         width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT,
     },
-    backgroundImage: {
-        width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT,
-        justifyContent: 'flex-end',
-        backgroundColor: '#E2E4E0',
-    },
-    overlay: {
-        ...StyleSheet.absoluteFill,
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    },
-    slideContent: {
-        paddingHorizontal: SpacingScale.xl,
-        paddingBottom: 160,
+    imageArea: {
+        height: IMAGE_AREA_HEIGHT,
         alignItems: 'center',
+        justifyContent: 'center',
+    },
+    bubble: {
+        position: 'absolute',
+        width: BUBBLE_SIZE,
+        height: BUBBLE_SIZE,
+        borderRadius: BUBBLE_SIZE / 2,
+        backgroundColor: '#EEF3ED',
+    },
+    slideImage: {
+        width: SCREEN_WIDTH * 0.78,
+        height: IMAGE_AREA_HEIGHT * 0.88,
+    },
+    content: {
+        paddingHorizontal: SpacingScale.xl,
+        paddingTop: SpacingScale.lg,
     },
     title: {
-        color: Palette.neutrals.white,
-        fontFamily: Typography.h2.fontFamily,
+        fontFamily: Typography.h1.fontFamily,
         fontSize: Typography.h1.fontSize,
         lineHeight: Typography.h1.lineHeight,
-        letterSpacing: Typography.h1.letterSpacing,
-        textAlign: 'center',
+        color: '#1A1A1A',
         marginBottom: SpacingScale.sm,
     },
     description: {
-        color: 'rgba(255, 255, 255, 0.8)',
         fontFamily: Typography.bodyM.fontFamily,
         fontSize: Typography.bodyM.fontSize,
         lineHeight: Typography.bodyM.lineHeight,
+        color: '#666666',
+    },
+    badgesRow: {
+        flexDirection: 'row',
+        marginTop: SpacingScale.lg,
+        gap: SpacingScale.md,
+    },
+    badge: {
+        flex: 1,
+        alignItems: 'center',
+        gap: SpacingScale.xs,
+    },
+    badgeIconWrap: {
+        width: 44,
+        height: 44,
+        borderRadius: BorderRadius.md,
+        backgroundColor: '#EEF3ED',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    badgeLabel: {
+        fontFamily: Typography.caption.fontFamily,
+        fontSize: Typography.caption.fontSize,
+        color: '#444444',
         textAlign: 'center',
-        paddingHorizontal: SpacingScale.sm,
     },
     footer: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
         paddingHorizontal: SpacingScale.xl,
         paddingBottom: SpacingScale['5xl'],
-        alignItems: 'center',
+        paddingTop: SpacingScale.md,
+        gap: SpacingScale.lg,
     },
     pagination: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: SpacingScale.xl,
+        gap: 6,
     },
     dot: {
         height: 8,
         borderRadius: BorderRadius.sm,
-        marginHorizontal: 4,
     },
-    nextBtnContainer: {
-        width: '100%',
+    navRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    nextBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: Palette.primary.darkGreen,
+        paddingHorizontal: SpacingScale.xl,
+        paddingVertical: SpacingScale.md,
+        borderRadius: BorderRadius.full,
+    },
+    nextBtnFull: {
+        flex: 1,
+        justifyContent: 'center',
+    },
+    nextBtnText: {
+        fontFamily: Typography.bodyM.fontFamily,
+        fontSize: Typography.bodyM.fontSize,
+        color: '#FFFFFF',
+        fontWeight: '600',
     },
 });
