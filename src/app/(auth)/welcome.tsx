@@ -1,5 +1,5 @@
+import RENTALOGO from '@/assets/renta-log';
 import { AppInput } from '@/components/ui/app-input';
-import { RentaLogo } from '@/components/ui/renta-logo';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -65,7 +65,7 @@ const Welcome = () => {
                 >
                     {/* Top Logo */}
                     <View style={styles.logoContainer}>
-                        <RentaLogo size={44} />
+                        <RENTALOGO />
                     </View>
 
                     {/* Title */}

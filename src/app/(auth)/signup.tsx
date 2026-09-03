@@ -1,25 +1,25 @@
-import React, { useState } from 'react';
+import RENTALOGO from '@/assets/renta-log';
+import { AppInput } from '@/components/ui/app-input';
+import { ShieldIllustration } from '@/components/ui/shield-illustration';
+import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { AppInput } from '@/components/ui/app-input';
-import { RentaLogo } from '@/components/ui/renta-logo';
-import { ShieldIllustration } from '@/components/ui/shield-illustration';
-import { Palette, Typography, BorderRadius, SpacingScale } from '@/constants/theme';
-import { useToast } from '@omnitoast/native';
 
 const Signup = () => {
   const router = useRouter();
-  const toast = useToast();
+  const { toast, modal } = useToast();
 
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -80,30 +80,19 @@ const Signup = () => {
       }
     } else {
       if (validateStep2()) {
-        toast.show({
-          type: 'success',
-          title: 'Account Created',
-          message: 'Welcome to RENTA! Redirecting...',
-        });
-        // In real app, dispatch registration API action here
+        toast.success('Account Created!');
       }
     }
   };
 
   const handleAppleSignIn = () => {
-    toast.show({
-      type: 'info',
-      title: 'Apple Sign Up',
-      message: 'Connecting to Apple...',
-    });
+    toast.success('Connected to Apple!');
+
   };
 
   const handleGoogleSignIn = () => {
-    toast.show({
-      type: 'info',
-      title: 'Google Sign Up',
-      message: 'Connecting to Google...',
-    });
+    toast.info('Connecting to Google...');
+
   };
 
   return (
@@ -130,7 +119,7 @@ const Signup = () => {
 
           {/* Top Logo */}
           <View style={styles.logoContainer}>
-            <RentaLogo size={44} />
+            <RENTALOGO />
           </View>
 
           {/* Title */}
