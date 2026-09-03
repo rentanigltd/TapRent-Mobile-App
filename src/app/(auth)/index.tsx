@@ -200,17 +200,14 @@ export default function OnboardingScreen() {
                     )}
 
                     {/* Next / Get Started */}
-                    <Pressable
-                        style={[styles.nextBtn, isLastSlide && styles.nextBtnFull]}
-                        onPress={handleNextSlide}
-                    >
-                        <Text style={styles.nextBtnText}>
-                            {isLastSlide ? 'Get Started' : 'Next'}
-                        </Text>
-                        {!isLastSlide && (
-                            <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.white} />
-                        )}
-                    </Pressable>
+                    {isLastSlide && (
+                        <Pressable
+                            style={[styles.nextBtn, styles.nextBtnFull]}
+                            onPress={handleNextSlide}
+                        >
+                            <Text style={styles.nextBtnText}>Get Started</Text>
+                        </Pressable>
+                    )}
                 </View>
             </View>
         </GestureHandlerRootView>
@@ -259,6 +256,7 @@ const styles = StyleSheet.create({
     content: {
         paddingHorizontal: SpacingScale.xl,
         paddingTop: SpacingScale.lg,
+        alignItems: 'center',
     },
     title: {
         fontFamily: Typography.h1.fontFamily,
@@ -266,12 +264,14 @@ const styles = StyleSheet.create({
         lineHeight: Typography.h1.lineHeight,
         color: '#1A1A1A',
         marginBottom: SpacingScale.sm,
+        textAlign: 'center',
     },
     description: {
         fontFamily: Typography.bodyM.fontFamily,
         fontSize: Typography.bodyM.fontSize,
         lineHeight: Typography.bodyM.lineHeight,
         color: '#666666',
+        textAlign: 'center',
     },
     badgesRow: {
         flexDirection: 'row',
