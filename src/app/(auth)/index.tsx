@@ -18,23 +18,23 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SLIDES = [
     {
         image: require('../../../assets/onboarding/Onboard1.jpg'),
-        title: 'Watch your future grow.',
-        description: 'From small contributions to big milestones, every step counts.',
+        title: 'Your Complete\nRental Hub',
+        description: 'Everything you need to find, connect, and rent with confidence in one seamless platform.',
     },
     {
         image: require('../../../assets/onboarding/Onboard2.jpg'),
-        title: 'Plan as a team.',
-        description: 'Create savings goals, track progress, and stay in sync every step of the way.',
+        title: 'Find the\nPerfect Match',
+        description: 'Browse thousands of verified listings with smart search and filters that match your lifestyle and budget.',
     },
     {
         image: require('../../../assets/onboarding/Onboard3.jpg'),
-        title: 'Secure your finance.',
-        description: 'Let us handle your bills while you focus on things that matter the most.',
+        title: 'Connect with\nConfidence',
+        description: 'Message, share, and schedule with landlords, agents, or tenants securely within the app.',
     },
     {
         image: require('../../../assets/onboarding/Onboard4.jpg'),
-        title: 'Secure your finance.',
-        description: 'Let us handle your bills while you focus on things that matter the most.',
+        title: 'Finalize with\nSecurity',
+        description: 'Sign agreements and make payments securely. Your data and transactions are always protected.',
     },
 ];
 
