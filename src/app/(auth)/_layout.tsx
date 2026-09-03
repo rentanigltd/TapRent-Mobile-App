@@ -5,13 +5,6 @@ export default function AuthLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="welcome" />
-      {/* <Stack.Screen name="signup" />
-      <Stack.Screen name="otp" />
-      <Stack.Screen name="welcome-invite" />
-      <Stack.Screen name="invite-partner" />
-      <Stack.Screen name="connected" />
-      <Stack.Screen name="verify-bvn" />
-      <Stack.Screen name="invite" /> */}
     </Stack>
   );
 }
