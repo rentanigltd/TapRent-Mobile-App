@@ -105,7 +105,7 @@ export default function OnboardingScreen() {
                                 <ImageBackground
                                     source={slide.image}
                                     style={styles.backgroundImage}
-                                    resizeMode="cover"
+                                    resizeMode="contain"
                                 >
                                     <View style={styles.overlay} />
 
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
         width: SCREEN_WIDTH,
         height: SCREEN_HEIGHT,
         justifyContent: 'flex-end',
-        overflow: 'hidden',
+        backgroundColor: '#E2E4E0',
     },
     overlay: {
         ...StyleSheet.absoluteFill,
