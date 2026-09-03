@@ -1,5 +1,5 @@
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -93,8 +93,8 @@ export default function OnboardingScreen() {
             translateX.value = newX > maxX
                 ? maxX + (newX - maxX) * 0.2
                 : newX < minX
-                ? minX + (newX - minX) * 0.2
-                : newX;
+                    ? minX + (newX - minX) * 0.2
+                    : newX;
         })
         .onEnd((e) => {
             let targetIndex = currentSlideIndex;
@@ -162,15 +162,6 @@ export default function OnboardingScreen() {
 
                 {/* Nav row */}
                 <View style={styles.navRow}>
-                    {/* Left spacer / back arrow */}
-                    {currentSlideIndex > 0 ? (
-                        <Pressable onPress={handlePrevSlide} hitSlop={12}>
-                            <Ionicons name="chevron-back-outline" size={20} color={Palette.primary.darkGreen} />
-                        </Pressable>
-                    ) : (
-                        <View style={{ width: 24 }} />
-                    )}
-
                     {/* Next / Get Started */}
                     {isLastSlide && (
                         <Pressable
