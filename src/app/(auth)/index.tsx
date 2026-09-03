@@ -23,19 +23,13 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const IMAGE_AREA_HEIGHT = SCREEN_HEIGHT * 0.5;
 const BUBBLE_SIZE = SCREEN_WIDTH * 0.8;
 
-type Badge = { icon: string; label: string };
-type Slide = { image: any; title: string; description: string; badges?: Badge[] };
+type Slide = { image: any; title: string; description: string };
 
 const SLIDES: Slide[] = [
     {
         image: require('../../../assets/onboarding/Onboard1.jpg'),
         title: 'Your Complete\nRental Hub',
         description: 'Everything you need to find, connect, and rent with confidence in one seamless platform.',
-        badges: [
-            { icon: 'home-outline', label: 'Verified\nListings' },
-            { icon: 'shield-checkmark-outline', label: 'Secure\n& Safe' },
-            { icon: 'people-outline', label: 'For\nEveryone' },
-        ],
     },
     {
         image: require('../../../assets/onboarding/Onboard2.jpg'),
@@ -51,11 +45,6 @@ const SLIDES: Slide[] = [
         image: require('../../../assets/onboarding/Onboard4.jpg'),
         title: 'Finalize with\nSecurity',
         description: 'Sign agreements and make payments securely. Your data and transactions are always protected.',
-        badges: [
-            { icon: 'document-text-outline', label: 'Legally\nBinding' },
-            { icon: 'lock-closed-outline', label: 'Encrypted\nPayments' },
-            { icon: 'shield-checkmark-outline', label: 'Your Data\nProtected' },
-        ],
     },
 ];
 
@@ -156,23 +145,6 @@ export default function OnboardingScreen() {
                             <View style={styles.content}>
                                 <Text style={styles.title}>{slide.title}</Text>
                                 <Text style={styles.description}>{slide.description}</Text>
-
-                                {slide.badges && (
-                                    <View style={styles.badgesRow}>
-                                        {slide.badges.map((badge, i) => (
-                                            <View key={i} style={styles.badge}>
-                                                <View style={styles.badgeIconWrap}>
-                                                    <Ionicons
-                                                        name={badge.icon as any}
-                                                        size={20}
-                                                        color={Palette.primary.forestGreen}
-                                                    />
-                                                </View>
-                                                <Text style={styles.badgeLabel}>{badge.label}</Text>
-                                            </View>
-                                        ))}
-                                    </View>
-                                )}
                             </View>
                         </View>
                     ))}
