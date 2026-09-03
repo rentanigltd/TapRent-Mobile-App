@@ -31,6 +31,11 @@ const SLIDES = [
         title: 'Secure your finance.',
         description: 'Let us handle your bills while you focus on things that matter the most.',
     },
+    {
+        image: require('../../../assets/onboarding/Onboard4.jpg'),
+        title: 'Secure your finance.',
+        description: 'Let us handle your bills while you focus on things that matter the most.',
+    },
 ];
 
 export default function OnboardingScreen() {

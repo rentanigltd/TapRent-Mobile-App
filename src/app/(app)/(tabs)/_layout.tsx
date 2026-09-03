@@ -1,3 +1,4 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useColorScheme } from 'react-native';
 
@@ -15,34 +16,47 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
+          src={{
+            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="home-outline" />,
+            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="home" />,
+          }}
+          selectedColor={colors.text}
         />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="favourites">
         <NativeTabs.Trigger.Label>Favourites</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/goals.png')}
-          renderingMode="template"
+          src={{
+            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="heart-outline" />,
+            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="heart" />,
+          }}
+          selectedColor={colors.text}
         />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="message">
         <NativeTabs.Trigger.Label>Messages</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/activity.png')}
-          renderingMode="template"
+          src={{
+            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="chatbubble-outline" />,
+            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="chatbubble" />,
+          }}
+          selectedColor={colors.text}
         />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="more">
         <NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/settings.png')}
-          renderingMode="template"
+          src={{
+            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="menu-outline" />,
+            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="menu" />,
+          }}
+          selectedColor={colors.text}
         />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
+
