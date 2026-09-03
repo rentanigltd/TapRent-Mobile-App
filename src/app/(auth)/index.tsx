@@ -13,7 +13,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const SLIDES = [
     {
@@ -164,11 +164,13 @@ const styles = StyleSheet.create({
     },
     slide: {
         width: SCREEN_WIDTH,
-        flex: 1,
+        height: SCREEN_HEIGHT,
     },
     backgroundImage: {
-        flex: 1,
+        width: SCREEN_WIDTH,
+        height: SCREEN_HEIGHT,
         justifyContent: 'flex-end',
+        overflow: 'hidden',
     },
     overlay: {
         ...StyleSheet.absoluteFill,
