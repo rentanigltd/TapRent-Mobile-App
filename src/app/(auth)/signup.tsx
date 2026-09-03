@@ -1,6 +1,6 @@
 import RENTALOGO from '@/assets/renta-log';
+import ShieldIllustration from '@/assets/shield-illustration';
 import { AppInput } from '@/components/ui/app-input';
-import { ShieldIllustration } from '@/components/ui/shield-illustration';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -169,13 +169,14 @@ const Signup = () => {
 
               <AppInput
                 label="Phone Number"
-                placeholder="_ _ _ _ _ _ _ _ _ _"
+                placeholder="08123456789"
                 value={phoneNumber}
                 onChangeText={(text) => {
                   setPhoneNumber(text);
                   if (errors.phoneNumber) setErrors((prev) => ({ ...prev, phoneNumber: undefined }));
                 }}
                 keyboardType="phone-pad"
+                maxLength={11}
                 leftAccessory={
                   <View style={styles.countryCodeBadge}>
                     <Text style={styles.countryCodeText}>+234</Text>
@@ -188,7 +189,7 @@ const Signup = () => {
             /* STEP 2 FLOW */
             <>
               {/* Shield Illustration */}
-              <ShieldIllustration width={150} height={150} />
+              <ShieldIllustration />
 
               {/* Step 2 Inputs */}
               <AppInput
