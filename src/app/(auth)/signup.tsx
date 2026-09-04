@@ -79,7 +79,14 @@ const Signup = () => {
       }
     } else {
       if (validateStep2()) {
-        toast.success('Account Created!');
+        modal.success({
+          title: 'Success',
+          message: 'Account Created Successfully!',
+          confirmLabel: 'OK',
+          onConfirm: () => {
+            router.push('/(auth)/welcome');
+          },
+        });
       }
     }
   };
