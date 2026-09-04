@@ -217,7 +217,7 @@ const PropertyDetails = () => {
                         <View style={styles.agentDetails}>
                             <View style={styles.agentNameRow}>
                                 <Text style={styles.agentName}>{property.agentName}</Text>
-                                <Ionicons name="checkmark-seal" size={16} color={Palette.primary.forestGreen} />
+                                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
                             </View>
                             <Text style={styles.agentRole}>Verified Property Agent</Text>
                         </View>
