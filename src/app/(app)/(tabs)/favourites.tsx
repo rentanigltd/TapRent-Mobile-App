@@ -15,7 +15,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { useRouter } from 'expo-router';
+
 const Favourites = () => {
+    const router = useRouter();
     const { toast } = useToast();
     const dispatch = useDispatch();
     const favoriteProperties = useSelector(selectFavoriteProperties);
@@ -26,7 +29,10 @@ const Favourites = () => {
     };
 
     const handlePropertyPress = (property: Property) => {
-        toast.info(`Opened ${property.title}`);
+        router.push({
+            pathname: '/(app)/property-details',
+            params: { id: property.id },
+        });
     };
 
     const handleClearAll = () => {

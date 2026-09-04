@@ -43,7 +43,10 @@ const Home = () => {
     };
 
     const handlePropertyPress = (property: Property) => {
-        toast.info(`Opened ${property.title}`);
+        router.push({
+            pathname: '/(app)/property-details',
+            params: { id: property.id },
+        });
     };
 
     const handleToggleFavorite = (propertyId: string) => {
