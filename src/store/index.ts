@@ -1,15 +1,9 @@
-import { configureStore, createSlice } from '@reduxjs/toolkit';
-
-// TODO: Replace with real slices as features are built out
-// e.g. import authReducer from '@/features/auth/authSlice';
-
-// Minimal stub so Redux doesn't crash on an empty reducer map
-const stubSlice = createSlice({ name: '_stub', initialState: {}, reducers: {} });
+import authReducer from '@/features/auth/authSlice';
+import { configureStore } from '@reduxjs/toolkit';
 
 export const store = configureStore({
   reducer: {
-    _stub: stubSlice.reducer,
-    // auth: authReducer,
+    auth: authReducer,
   },
 });
 

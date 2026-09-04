@@ -16,8 +16,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { setAuthenticated } from '@/features/auth/authSlice';
+import { useDispatch } from 'react-redux';
+
 const Welcome = () => {
     const router = useRouter();
+    const dispatch = useDispatch();
     const { toast, modal } = useToast();
 
 
@@ -46,6 +50,7 @@ const Welcome = () => {
             message: 'Login Successful!',
             confirmLabel: 'OK',
             onConfirm: () => {
+                dispatch(setAuthenticated(true));
                 router.replace('/(app)/(tabs)');
             },
         });

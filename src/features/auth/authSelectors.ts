@@ -1,5 +1,6 @@
-// TODO: Replace with real Redux selector once the auth slice and store are set up.
-// selectIsAuthenticated reads from the Redux store's auth state.
-// For now it returns false so the app always routes to the auth flow.
+import type { RootState } from '@/store';
 
-export const selectIsAuthenticated = (_state: unknown): boolean => false;
+export const selectIsAuthenticated = (state: RootState): boolean =>
+  state.auth?.isAuthenticated ?? false;
+
+export const selectUser = (state: RootState) => state.auth?.user;

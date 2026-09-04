@@ -1,5 +1,6 @@
 import RENTALOGO from '@/assets/renta-log';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { setAccountType, setAuthenticated } from '@/features/auth/authSlice';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch } from 'react-redux';
 
 export type AccountTypeOption = 'Tenant' | 'Landlord/Agent' | 'Service Provider';
 
@@ -22,6 +24,7 @@ const ACCOUNT_TYPES: { id: AccountTypeOption; label: string }[] = [
 
 const SelectAccountType = () => {
     const router = useRouter();
+    const dispatch = useDispatch();
     const { toast } = useToast();
     const [selectedType, setSelectedType] = useState<AccountTypeOption | null>(null);
 
@@ -31,6 +34,8 @@ const SelectAccountType = () => {
             return;
         }
 
+        dispatch(setAccountType(selectedType));
+        dispatch(setAuthenticated(true));
         toast.success(`Account type set to ${selectedType}`);
         // Route to the app home page
         router.replace('/(app)/(tabs)');
