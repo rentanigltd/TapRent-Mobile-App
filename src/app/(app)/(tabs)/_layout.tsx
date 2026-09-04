@@ -1,5 +1,5 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { Tabs } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
@@ -9,54 +9,52 @@ export default function TabsLayout() {
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
 
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={{
-            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="home-outline" />,
-            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="home" />,
-          }}
-          selectedColor={colors.text}
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="favourites">
-        <NativeTabs.Trigger.Label>Favourites</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={{
-            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="heart-outline" />,
-            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="heart" />,
-          }}
-          selectedColor={colors.text}
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="message">
-        <NativeTabs.Trigger.Label>Messages</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={{
-            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="chatbubble-outline" />,
-            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="chatbubble" />,
-          }}
-          selectedColor={colors.text}
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="more">
-        <NativeTabs.Trigger.Label>More</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={{
-            default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="menu-outline" />,
-            selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name="menu" />,
-          }}
-          selectedColor={colors.text}
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="favourites"
+        options={{
+          title: 'Favourites',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'heart' : 'heart-outline'} size={22} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="message"
+        options={{
+          title: 'Messages',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'chatbubble' : 'chatbubble-outline'} size={22} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'menu' : 'menu-outline'} size={22} color={color} />
+          ),
+        }}
+      />
+    </Tabs>
   );
 }
-
