@@ -2,29 +2,33 @@ import { FilterChips, FilterType } from '@/components/home/FilterChips';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { Palette } from '@/constants/theme';
-import { MOCK_PROPERTIES } from '@/mock/properties';
+import { selectAllProperties } from '@/features/properties/propertiesSelectors';
+import { toggleFavorite } from '@/features/properties/propertiesSlice';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
 
 const Home = () => {
     const { toast } = useToast();
-    const [properties, setProperties] = useState<Property[]>(MOCK_PROPERTIES);
+    const dispatch = useDispatch();
+    const allProperties = useSelector(selectAllProperties);
+
+    const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState<FilterType>('Price');
 
-    const handleSearchChange = (query: string) => {
-        if (!query.trim()) {
-            setProperties(MOCK_PROPERTIES);
-            return;
-        }
-        const filtered = MOCK_PROPERTIES.filter(
+    const displayedProperties = searchQuery.trim()
+        ? allProperties.filter(
             (p) =>
-                p.title.toLowerCase().includes(query.toLowerCase()) ||
-                p.location.toLowerCase().includes(query.toLowerCase())
-        );
-        setProperties(filtered);
+                p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                p.location.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        : allProperties;
+
+    const handleSearchChange = (query: string) => {
+        setSearchQuery(query);
     };
 
     const handleFilterPress = () => {
@@ -40,11 +44,15 @@ const Home = () => {
     };
 
     const handleToggleFavorite = (propertyId: string) => {
-        setProperties((prev) =>
-            prev.map((p) =>
-                p.id === propertyId ? { ...p, isFavorite: !p.isFavorite } : p
-            )
-        );
+        const item = allProperties.find((p) => p.id === propertyId);
+        dispatch(toggleFavorite(propertyId));
+        if (item) {
+            if (!item.isFavorite) {
+                toast.success(`Added ${item.title} to favorites`);
+            } else {
+                toast.info(`Removed ${item.title} from favorites`);
+            }
+        }
     };
 
     return (
@@ -71,7 +79,7 @@ const Home = () => {
             {/* Property Grid List */}
             <View style={styles.gridWrapper}>
                 <PropertyGrid
-                    properties={properties}
+                    properties={displayedProperties}
                     onPropertyPress={handlePropertyPress}
                     onToggleFavorite={handleToggleFavorite}
                 />

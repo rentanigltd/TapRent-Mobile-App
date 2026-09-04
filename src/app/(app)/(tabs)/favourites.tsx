@@ -1,20 +1,140 @@
-import { StyleSheet, Text } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectFavoriteProperties } from '@/features/properties/propertiesSelectors';
+import { clearAllFavorites, toggleFavorite } from '@/features/properties/propertiesSlice';
+import { Property } from '@/types/property';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React from 'react';
+import {
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
 
 const Favourites = () => {
-    return (
-        <SafeAreaView style={styles.container}>
-            <Text>Favourites</Text>
-        </SafeAreaView>
-    )
-}
+    const { toast } = useToast();
+    const dispatch = useDispatch();
+    const favoriteProperties = useSelector(selectFavoriteProperties);
 
-export default Favourites
+    const handleToggleFavorite = (propertyId: string) => {
+        dispatch(toggleFavorite(propertyId));
+        toast.info('Removed from favorites');
+    };
+
+    const handlePropertyPress = (property: Property) => {
+        toast.info(`Opened ${property.title}`);
+    };
+
+    const handleClearAll = () => {
+        if (favoriteProperties.length === 0) return;
+        dispatch(clearAllFavorites());
+        toast.info('Favorites cleared');
+    };
+
+    return (
+        <SafeAreaView style={styles.container} edges={['top']}>
+            {/* Top Favorites Header Bar */}
+            <View style={styles.headerBar}>
+                <View style={styles.headerCenter}>
+                    <Text style={styles.headerTitle}>Favorites</Text>
+                </View>
+                <TouchableOpacity
+                    style={styles.clearButton}
+                    activeOpacity={0.7}
+                    onPress={handleClearAll}
+                >
+                    <Ionicons name="trash-outline" size={20} color="#FFFFFF" />
+                </TouchableOpacity>
+            </View>
+
+            {/* Favorites Content */}
+            <View style={styles.contentWrapper}>
+                {favoriteProperties.length > 0 ? (
+                    <PropertyGrid
+                        properties={favoriteProperties}
+                        onPropertyPress={handlePropertyPress}
+                        onToggleFavorite={handleToggleFavorite}
+                    />
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <View style={styles.emptyIconCircle}>
+                            <Ionicons name="heart-dislike-outline" size={48} color={Palette.primary.darkGreen} />
+                        </View>
+                        <Text style={styles.emptyTitle}>No Favorites Yet</Text>
+                        <Text style={styles.emptySubtitle}>
+                            Tap the heart icon on any property to add it to your favorites list.
+                        </Text>
+                    </View>
+                )}
+            </View>
+        </SafeAreaView>
+    );
+};
+
+export default Favourites;
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: Palette.neutrals.white,
+    },
+    headerBar: {
+        height: 54,
+        backgroundColor: Palette.primary.darkGreen,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: SpacingScale.lg,
+    },
+    headerCenter: {
+        flex: 1,
+        alignItems: 'center',
+        marginLeft: 24, // Center align text balancing the clear button
+    },
+    headerTitle: {
+        ...Typography.h3,
+        fontFamily: 'P700',
+        fontSize: 18,
+        color: Palette.neutrals.white,
+    },
+    clearButton: {
+        padding: SpacingScale.xs,
+    },
+    contentWrapper: {
+        flex: 1,
+        backgroundColor: Palette.neutrals.white,
+        paddingTop: SpacingScale.sm,
+    },
+    emptyContainer: {
+        flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
+        paddingHorizontal: SpacingScale.xl,
     },
-})
+    emptyIconCircle: {
+        width: 84,
+        height: 84,
+        borderRadius: 42,
+        backgroundColor: Palette.primary.paleGreen,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: SpacingScale.md,
+    },
+    emptyTitle: {
+        ...Typography.h3,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+        marginBottom: SpacingScale.xs,
+    },
+    emptySubtitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        textAlign: 'center',
+        lineHeight: 18,
+    },
+});
