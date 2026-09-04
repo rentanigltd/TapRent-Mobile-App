@@ -127,7 +127,7 @@ const Welcome = () => {
                         activeOpacity={0.7}
                         style={styles.forgotPasswordContainer}
                         onPress={() => {
-                            toast.info('Password reset link feature coming soon!');
+                            router.push('/(auth)/forgot-password');
                         }}
                     >
                         <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
