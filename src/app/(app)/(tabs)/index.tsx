@@ -6,7 +6,7 @@ import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -63,7 +63,7 @@ const Home = () => {
             {/* Header Component with Notification Bell */}
             <HomeHeader
                 userName="Mark"
-                greeting="Good Evening"
+                greeting=""
                 onSearchChange={handleSearchChange}
                 onFilterPress={handleFilterPress}
                 onNotificationPress={handleNotificationPress}
