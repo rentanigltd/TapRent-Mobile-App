@@ -11,7 +11,10 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { useRouter } from 'expo-router';
+
 const Home = () => {
+    const router = useRouter();
     const { toast } = useToast();
     const dispatch = useDispatch();
     const allProperties = useSelector(selectAllProperties);
@@ -36,7 +39,7 @@ const Home = () => {
     };
 
     const handleNotificationPress = () => {
-        toast.info('Notifications page coming soon!');
+        router.push('/(app)/notifications');
     };
 
     const handlePropertyPress = (property: Property) => {

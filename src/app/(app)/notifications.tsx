@@ -1,0 +1,90 @@
+import { NotificationList } from '@/components/notifications/NotificationList';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { MOCK_NOTIFICATIONS } from '@/mock/notifications';
+import { AppNotification } from '@/types/notification';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const NotificationScreen = () => {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [notifications] = useState<AppNotification[]>(MOCK_NOTIFICATIONS);
+
+  const handleNotificationPress = (item: AppNotification) => {
+    toast.info(`Opened: ${item.title}`);
+  };
+
+  const handleAlertPress = () => {
+    toast.info('Alert settings');
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Dark Green Top Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="arrow-back" size={24} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+
+        <Text style={styles.headerTitle}>Notification</Text>
+
+        <TouchableOpacity
+          style={styles.alertButton}
+          onPress={handleAlertPress}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="warning" size={20} color="#EF4444" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Notifications List */}
+      <View style={styles.contentWrapper}>
+        <NotificationList
+          notifications={notifications}
+          onNotificationPress={handleNotificationPress}
+        />
+      </View>
+    </SafeAreaView>
+  );
+};
+
+export default NotificationScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.neutrals.white,
+  },
+  headerBar: {
+    height: 54,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+  },
+  backButton: {
+    padding: SpacingScale.xs,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    fontSize: 18,
+    color: Palette.neutrals.white,
+  },
+  alertButton: {
+    padding: SpacingScale.xs,
+  },
+  contentWrapper: {
+    flex: 1,
+    backgroundColor: Palette.neutrals.white,
+  },
+});
