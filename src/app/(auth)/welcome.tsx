@@ -41,7 +41,14 @@ const Welcome = () => {
 
     const handleLogin = () => {
         if (!validateForm()) return;
-        toast.success('Logged in successfully!');
+        modal.success({
+            title: 'Success',
+            message: 'Login Successful!',
+            confirmLabel: 'OK',
+            onConfirm: () => {
+                router.replace('/(app)/(tabs)');
+            },
+        });
     };
 
     const handleAppleSignIn = () => {

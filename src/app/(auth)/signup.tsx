@@ -84,7 +84,7 @@ const Signup = () => {
           message: 'Account Created Successfully!',
           confirmLabel: 'OK',
           onConfirm: () => {
-            router.push('/(auth)/welcome');
+            router.push('/(auth)/account-type');
           },
         });
       }
