@@ -1,5 +1,4 @@
 import RENTALOGO from '@/assets/renta-log';
-import ShieldIllustration from '@/assets/shield-illustration';
 import { AppInput } from '@/components/ui/app-input';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
@@ -188,8 +187,6 @@ const Signup = () => {
           ) : (
             /* STEP 2 FLOW */
             <>
-              {/* Shield Illustration */}
-              <ShieldIllustration />
 
               {/* Step 2 Inputs */}
               <AppInput
