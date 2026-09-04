@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     container: {
         width: '100%',
         paddingVertical: SpacingScale.xs,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Palette.neutrals.white,
     },
     scrollContent: {
         paddingHorizontal: SpacingScale.md,
@@ -90,9 +90,9 @@ const styles = StyleSheet.create({
         backgroundColor: Palette.primary.darkGreen,
     },
     chipUnselected: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Palette.neutrals.white,
         borderWidth: 1,
-        borderColor: '#D1D5DB',
+        borderColor: Palette.neutrals.fog,
     },
     chipText: {
         ...Typography.bodyS,
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
         fontSize: 13,
     },
     chipTextSelected: {
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
     chipTextUnselected: {
         color: Palette.primary.darkGreen,

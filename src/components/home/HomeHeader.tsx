@@ -45,7 +45,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                     <View style={styles.searchBar}>
                         <TextInput
                             placeholder="Search"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Palette.neutrals.silver}
                             style={styles.searchInput}
                             onChangeText={onSearchChange}
                         />
@@ -54,13 +54,13 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                             onPress={onFilterPress}
                             style={styles.searchIconButton}
                         >
-                            <Ionicons name="options-outline" size={16} color="#6B7280" />
+                            <Ionicons name="options-outline" size={16} color={Palette.neutrals.ash} />
                         </TouchableOpacity>
                         <TouchableOpacity
                             activeOpacity={0.7}
                             style={styles.searchIconButton}
                         >
-                            <Ionicons name="search-outline" size={16} color="#111827" />
+                            <Ionicons name="search-outline" size={16} color={Palette.neutrals.ink} />
                         </TouchableOpacity>
                     </View>
 
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: SpacingScale.md,
         paddingTop: SpacingScale.sm,
         paddingBottom: SpacingScale.xs,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Palette.neutrals.white,
     },
     topRow: {
         flexDirection: 'row',
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
         height: 36,
         borderRadius: 18,
         marginRight: SpacingScale.sm,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Palette.neutrals.mist,
     },
     greetingText: {
         ...Typography.h3,
@@ -123,9 +123,9 @@ const styles = StyleSheet.create({
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Palette.neutrals.white,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Palette.neutrals.mist,
         borderRadius: 20,
         paddingHorizontal: SpacingScale.sm,
         height: 34,
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontFamily: 'P400',
         fontSize: 12,
-        color: '#111827',
+        color: Palette.neutrals.ink,
         paddingVertical: 0,
     },
     searchIconButton: {
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: 18,
-        backgroundColor: '#F3F9F5',
+        backgroundColor: Palette.primary.paleGreen,
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: '#EF4444',
+        backgroundColor: Palette.semantic.error,
         borderWidth: 1.5,
-        borderColor: '#FFFFFF',
+        borderColor: Palette.neutrals.white,
     },
 });

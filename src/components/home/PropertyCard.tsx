@@ -58,13 +58,13 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                     <Ionicons
                         name={isFav ? 'heart' : 'heart-outline'}
                         size={16}
-                        color={isFav ? '#EF4444' : '#1F2937'}
+                        color={isFav ? Palette.semantic.error : Palette.neutrals.ink}
                     />
                 </TouchableOpacity>
 
                 {/* Bottom Right: Image Count */}
                 <View style={styles.imageCountBadge}>
-                    <Ionicons name="images-outline" size={12} color="#FFFFFF" />
+                    <Ionicons name="images-outline" size={12} color={Palette.neutrals.white} />
                     <Text style={styles.imageCountText}>{property.imageCount}</Text>
                 </View>
             </View>
@@ -84,7 +84,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
                 <View style={styles.footerRow}>
                     <View style={styles.locationContainer}>
-                        <Ionicons name="location-outline" size={10} color="#E5E7EB" />
+                        <Ionicons name="location-outline" size={10} color={Palette.neutrals.mist} />
                         <Text style={styles.locationText} numberOfLines={1}>
                             {property.location}
                         </Text>
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 8,
         left: 8,
-        backgroundColor: '#072918',
+        backgroundColor: Palette.primary.deepForest,
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 12,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P500',
         fontSize: 10,
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
     favoriteButton: {
         position: 'absolute',
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P600',
         fontSize: 11,
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
     detailsContainer: {
         padding: 8,
@@ -177,21 +177,21 @@ const styles = StyleSheet.create({
     title: {
         ...Typography.bodyS,
         fontFamily: 'P700',
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
         flex: 1,
         marginRight: 4,
     },
     price: {
         ...Typography.bodyS,
         fontFamily: 'P700',
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
     description: {
         ...Typography.caption,
         fontFamily: 'P400',
         fontSize: 9,
         lineHeight: 12,
-        color: '#E5E7EB',
+        color: Palette.neutrals.mist,
         marginBottom: 6,
     },
     footerRow: {
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     locationText: {
         ...Typography.caption,
         fontSize: 8,
-        color: '#D1D5DB',
+        color: Palette.neutrals.fog,
         marginLeft: 2,
     },
     agentContainer: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     agentName: {
         ...Typography.caption,
         fontSize: 8,
-        color: '#D1D5DB',
+        color: Palette.neutrals.fog,
     },
     agentAvatar: {
         width: 12,

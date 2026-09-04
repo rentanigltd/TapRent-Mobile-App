@@ -1,6 +1,7 @@
 import { FilterChips, FilterType } from '@/components/home/FilterChips';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { Palette } from '@/constants/theme';
 import { MOCK_PROPERTIES } from '@/mock/properties';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
@@ -84,10 +85,10 @@ export default Home;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Palette.neutrals.white,
     },
     gridWrapper: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Palette.neutrals.white,
     },
 });
