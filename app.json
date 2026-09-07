@@ -35,7 +35,8 @@
           "imageWidth": 76
         }
       ],
-      "@react-native-vector-icons/ionicons"
+      "@react-native-vector-icons/ionicons",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

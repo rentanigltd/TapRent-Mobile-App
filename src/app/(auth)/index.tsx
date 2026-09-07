@@ -1,8 +1,10 @@
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { getOnboardingCompleted, setOnboardingCompleted } from '@/utils/onboardingStorage';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Redirect, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
+    ActivityIndicator,
     Dimensions,
     Image,
     Pressable,
@@ -59,20 +61,40 @@ function Dot({ isActive }: { isActive: boolean }) {
 
 export default function OnboardingScreen() {
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasCompleted, setHasCompleted] = useState(false);
     const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
     const translateX = useSharedValue(0);
     const contextX = useSharedValue(0);
 
+    useEffect(() => {
+        let isMounted = true;
+        async function checkStatus() {
+            const completed = await getOnboardingCompleted();
+            if (isMounted) {
+                if (completed) {
+                    setHasCompleted(true);
+                }
+                setIsLoading(false);
+            }
+        }
+        checkStatus();
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
     const isLastSlide = currentSlideIndex === SLIDES.length - 1;
 
-    const handleNextSlide = () => {
+    const handleNextSlide = async () => {
         if (currentSlideIndex < SLIDES.length - 1) {
             const next = currentSlideIndex + 1;
             setCurrentSlideIndex(next);
             translateX.value = withSpring(-next * SCREEN_WIDTH, { damping: 200 });
         } else {
-            router.push('/welcome');
+            await setOnboardingCompleted();
+            router.replace('/(auth)/welcome');
         }
     };
 
@@ -112,6 +134,18 @@ export default function OnboardingScreen() {
     const animatedContainerStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: translateX.value }],
     }));
+
+    if (hasCompleted) {
+        return <Redirect href="/(auth)/welcome" />;
+    }
+
+    if (isLoading) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+            </View>
+        );
+    }
 
     return (
         <GestureHandlerRootView style={styles.root}>
@@ -299,5 +333,11 @@ const styles = StyleSheet.create({
         fontSize: Typography.bodyM.fontSize,
         color: '#FFFFFF',
         fontWeight: '600',
+    },
+    loadingContainer: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });
