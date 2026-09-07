@@ -1,17 +1,29 @@
-import { FilterChips, FilterType } from '@/components/home/FilterChips';
+import { FilterChips } from '@/components/home/FilterChips';
+import { FilterModal, FilterState } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
-import { Palette } from '@/constants/theme';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { useRouter } from 'expo-router';
+const parseNumericPrice = (priceStr: string): number => {
+    const numeric = priceStr.replace(/[^0-9]/g, '');
+    return parseInt(numeric, 10) || 0;
+};
+
+const DEFAULT_FILTERS: FilterState = {
+    price: 'all',
+    type: 'all',
+    bedrooms: 'all',
+};
 
 const Home = () => {
     const router = useRouter();
@@ -20,22 +32,69 @@ const Home = () => {
     const allProperties = useSelector(selectAllProperties);
 
     const [searchQuery, setSearchQuery] = useState('');
-    const [activeFilter, setActiveFilter] = useState<FilterType>('Price');
+    const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+    const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-    const displayedProperties = searchQuery.trim()
-        ? allProperties.filter(
-            (p) =>
-                p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                p.location.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-        : allProperties;
+    // Dynamic Filter Engine
+    const filteredProperties = allProperties.filter((property) => {
+        // Search query filter
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase().trim();
+            const matchTitle = property.title.toLowerCase().includes(query);
+            const matchLocation = property.location.toLowerCase().includes(query);
+            const matchDescription = property.description.toLowerCase().includes(query);
+            if (!matchTitle && !matchLocation && !matchDescription) return false;
+        }
+
+        // Price range filter
+        if (filters.price !== 'all') {
+            const price = parseNumericPrice(property.price);
+            if (filters.price === 'under50k' && price >= 50000) return false;
+            if (filters.price === '50k-200k' && (price < 50000 || price > 200000)) return false;
+            if (filters.price === 'above200k' && price <= 200000) return false;
+        }
+
+        // Property type filter
+        if (filters.type !== 'all') {
+            const targetType = filters.type.toLowerCase();
+            const titleLower = property.title.toLowerCase();
+            const descLower = property.description.toLowerCase();
+            if (!titleLower.includes(targetType) && !descLower.includes(targetType)) {
+                return false;
+            }
+        }
+
+        // Bedrooms filter
+        if (filters.bedrooms !== 'all') {
+            const beds = property.bedrooms ?? 1;
+            if (filters.bedrooms === '1' && beds !== 1) return false;
+            if (filters.bedrooms === '2' && beds !== 2) return false;
+            if (filters.bedrooms === '3+' && beds < 3) return false;
+        }
+
+        return true;
+    });
 
     const handleSearchChange = (query: string) => {
         setSearchQuery(query);
     };
 
     const handleFilterPress = () => {
-        toast.info('Filter options opened');
+        setFilterModalVisible(true);
+    };
+
+    const handleOpenCategoryFilter = (category: 'price' | 'type' | 'bedrooms' | 'all') => {
+        setFilterModalVisible(true);
+    };
+
+    const handleResetFilters = () => {
+        setFilters(DEFAULT_FILTERS);
+        toast.info('All filters reset');
+    };
+
+    const handleApplyFilters = (newFilters: FilterState) => {
+        setFilters(newFilters);
+        toast.success('Filters applied');
     };
 
     const handleNotificationPress = () => {
@@ -73,23 +132,48 @@ const Home = () => {
                 hasUnreadNotifications={true}
             />
 
-            {/* Filter Category Chips */}
+            {/* Dynamic Filter Chips Bar */}
             <FilterChips
-                activeFilter={activeFilter}
-                onSelectFilter={(filter) => {
-                    setActiveFilter(filter);
-                    toast.info(`Filtered by ${filter}`);
-                }}
+                filters={filters}
+                onOpenCategoryFilter={handleOpenCategoryFilter}
+                onResetFilters={handleResetFilters}
             />
 
-            {/* Property Grid List */}
+            {/* Property Grid List / Empty State */}
             <View style={styles.gridWrapper}>
-                <PropertyGrid
-                    properties={displayedProperties}
-                    onPropertyPress={handlePropertyPress}
-                    onToggleFavorite={handleToggleFavorite}
-                />
+                {filteredProperties.length > 0 ? (
+                    <PropertyGrid
+                        properties={filteredProperties}
+                        onPropertyPress={handlePropertyPress}
+                        onToggleFavorite={handleToggleFavorite}
+                    />
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
+                        <Text style={styles.emptyTitle}>No matching properties</Text>
+                        <Text style={styles.emptySubtitle}>
+                            Try tweaking your filter selections or search terms.
+                        </Text>
+                        <TouchableOpacity
+                            style={styles.resetButton}
+                            onPress={handleResetFilters}
+                            activeOpacity={0.8}
+                        >
+                            <Text style={styles.resetButtonText}>Reset All Filters</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
             </View>
+
+            {/* Interactive Bottom Sheet Filter Modal */}
+            <FilterModal
+                visible={filterModalVisible}
+                onClose={() => setFilterModalVisible(false)}
+                filters={filters}
+                onApplyFilters={handleApplyFilters}
+                onResetFilters={handleResetFilters}
+                matchingCount={filteredProperties.length}
+            />
         </SafeAreaView>
     );
 };
@@ -104,5 +188,36 @@ const styles = StyleSheet.create({
     gridWrapper: {
         flex: 1,
         backgroundColor: Palette.neutrals.white,
+    },
+    emptyContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: SpacingScale.xl,
+    },
+    emptyTitle: {
+        ...Typography.h3,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+        marginTop: SpacingScale.md,
+        marginBottom: SpacingScale.xs,
+    },
+    emptySubtitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        textAlign: 'center',
+        marginBottom: SpacingScale.lg,
+    },
+    resetButton: {
+        backgroundColor: Palette.primary.darkGreen,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: SpacingScale.sm,
+        borderRadius: 12,
+    },
+    resetButtonText: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        color: Palette.neutrals.white,
     },
 });
