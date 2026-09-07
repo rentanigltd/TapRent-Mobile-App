@@ -8,12 +8,22 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useRouter } from 'expo-router';
+
 const Message = () => {
+    const router = useRouter();
     const { toast } = useToast();
     const [conversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
 
     const handleConversationPress = (conversation: Conversation) => {
-        toast.info(`Opened chat with ${conversation.userName}`);
+        router.push({
+            pathname: '/(app)/message/details',
+            params: {
+                id: conversation.id,
+                userName: conversation.userName,
+                userAvatar: conversation.userAvatar,
+            },
+        });
     };
 
     const handleAlertPress = () => {

@@ -30,7 +30,7 @@ const Favourites = () => {
 
     const handlePropertyPress = (property: Property) => {
         router.push({
-            pathname: '/(app)/property-details',
+            pathname: '/(app)/property/details',
             params: { id: property.id },
         });
     };

@@ -13,8 +13,9 @@ export default function AppLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="notifications" />
-      <Stack.Screen name="property-details" />
+      <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="property/details" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="message/details" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );
 }
