@@ -4,7 +4,7 @@ import { MOCK_CONVERSATIONS } from '@/mock/conversations';
 import { Conversation } from '@/types/message';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -62,7 +62,7 @@ export default Message;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Palette.primary.darkGreen,
     },
     headerBar: {
         height: 54,

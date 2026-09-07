@@ -5,7 +5,6 @@ import { clearAllFavorites, toggleFavorite } from '@/features/properties/propert
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
 import {
     StyleSheet,
     Text,
@@ -86,7 +85,7 @@ export default Favourites;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Palette.primary.darkGreen,
     },
     headerBar: {
         height: 54,

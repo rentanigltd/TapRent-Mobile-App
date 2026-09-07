@@ -61,7 +61,7 @@ export default NotificationScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Palette.primary.darkGreen,
   },
   headerBar: {
     height: 54,

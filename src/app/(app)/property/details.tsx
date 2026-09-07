@@ -279,9 +279,10 @@ export default PropertyDetails;
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Palette.primary.darkGreen,
     },
     scrollContent: {
+        backgroundColor: Palette.neutrals.white,
         paddingBottom: 90,
     },
     imageContainer: {
