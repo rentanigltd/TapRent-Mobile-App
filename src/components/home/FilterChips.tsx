@@ -21,13 +21,15 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
     onOpenCategoryFilter,
     onResetFilters,
 }) => {
-    const hasActiveFilters =
-        filters.price !== 'all' || filters.type !== 'all' || filters.bedrooms !== 'all';
+    const activeCount =
+        (filters.price !== 'all' ? 1 : 0) +
+        (filters.type !== 'all' ? 1 : 0) +
+        (filters.bedrooms !== 'all' ? 1 : 0);
 
     const getPriceLabel = () => {
-        if (filters.price === 'under50k') return 'Under ₦50k';
-        if (filters.price === '50k-200k') return '₦50k - ₦200k';
-        if (filters.price === 'above200k') return 'Above ₦200k';
+        if (filters.price === 'under50k') return '< ₦50k';
+        if (filters.price === '50k-200k') return '₦50k-200k';
+        if (filters.price === 'above200k') return '> ₦200k';
         return 'Price';
     };
 
@@ -38,7 +40,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 
     const getBedroomsLabel = () => {
         if (filters.bedrooms !== 'all') return `${filters.bedrooms} Bed`;
-        return 'Bedrooms';
+        return 'Beds';
     };
 
     return (
@@ -50,17 +52,22 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             >
                 {/* Reset / All Chip */}
                 <TouchableOpacity
-                    activeOpacity={0.8}
+                    activeOpacity={0.7}
                     style={[
                         styles.chip,
-                        !hasActiveFilters ? styles.chipSelected : styles.chipUnselected,
+                        activeCount === 0 ? styles.chipActive : styles.chipInactive,
                     ]}
                     onPress={onResetFilters}
                 >
+                    <Ionicons
+                        name="grid-outline"
+                        size={14}
+                        color={activeCount === 0 ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
                     <Text
                         style={[
                             styles.chipText,
-                            !hasActiveFilters ? styles.chipTextSelected : styles.chipTextUnselected,
+                            activeCount === 0 ? styles.chipTextActive : styles.chipTextInactive,
                         ]}
                     >
                         All
@@ -69,84 +76,118 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 
                 {/* Price Chip */}
                 <TouchableOpacity
-                    activeOpacity={0.8}
+                    activeOpacity={0.7}
                     style={[
                         styles.chip,
-                        filters.price !== 'all' ? styles.chipSelected : styles.chipUnselected,
+                        filters.price !== 'all' ? styles.chipActive : styles.chipInactive,
                     ]}
                     onPress={() => onOpenCategoryFilter('price')}
                 >
+                    <Ionicons
+                        name="cash-outline"
+                        size={14}
+                        color={filters.price !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
                     <Text
                         style={[
                             styles.chipText,
-                            filters.price !== 'all' ? styles.chipTextSelected : styles.chipTextUnselected,
+                            filters.price !== 'all' ? styles.chipTextActive : styles.chipTextInactive,
                         ]}
                     >
                         {getPriceLabel()}
                     </Text>
                     <Ionicons
                         name="chevron-down"
-                        size={14}
-                        color={filters.price !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                        size={13}
+                        color={filters.price !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
                     />
                 </TouchableOpacity>
 
-                {/* Type Chip */}
+                {/* Property Type Chip */}
                 <TouchableOpacity
-                    activeOpacity={0.8}
+                    activeOpacity={0.7}
                     style={[
                         styles.chip,
-                        filters.type !== 'all' ? styles.chipSelected : styles.chipUnselected,
+                        filters.type !== 'all' ? styles.chipActive : styles.chipInactive,
                     ]}
                     onPress={() => onOpenCategoryFilter('type')}
                 >
+                    <Ionicons
+                        name="home-outline"
+                        size={14}
+                        color={filters.type !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
                     <Text
                         style={[
                             styles.chipText,
-                            filters.type !== 'all' ? styles.chipTextSelected : styles.chipTextUnselected,
+                            filters.type !== 'all' ? styles.chipTextActive : styles.chipTextInactive,
                         ]}
                     >
                         {getTypeLabel()}
                     </Text>
                     <Ionicons
                         name="chevron-down"
-                        size={14}
-                        color={filters.type !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                        size={13}
+                        color={filters.type !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
                     />
                 </TouchableOpacity>
 
                 {/* Bedrooms Chip */}
                 <TouchableOpacity
-                    activeOpacity={0.8}
+                    activeOpacity={0.7}
                     style={[
                         styles.chip,
-                        filters.bedrooms !== 'all' ? styles.chipSelected : styles.chipUnselected,
+                        filters.bedrooms !== 'all' ? styles.chipActive : styles.chipInactive,
                     ]}
                     onPress={() => onOpenCategoryFilter('bedrooms')}
                 >
+                    <Ionicons
+                        name="bed-outline"
+                        size={14}
+                        color={filters.bedrooms !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
                     <Text
                         style={[
                             styles.chipText,
-                            filters.bedrooms !== 'all' ? styles.chipTextSelected : styles.chipTextUnselected,
+                            filters.bedrooms !== 'all' ? styles.chipTextActive : styles.chipTextInactive,
                         ]}
                     >
                         {getBedroomsLabel()}
                     </Text>
                     <Ionicons
                         name="chevron-down"
-                        size={14}
-                        color={filters.bedrooms !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                        size={13}
+                        color={filters.bedrooms !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
                     />
                 </TouchableOpacity>
 
-                {/* All Filters Button */}
+                {/* Main Filter Action Button */}
                 <TouchableOpacity
-                    activeOpacity={0.8}
-                    style={styles.moreFilterChip}
+                    activeOpacity={0.7}
+                    style={[
+                        styles.filterButton,
+                        activeCount > 0 && styles.filterButtonActive,
+                    ]}
                     onPress={() => onOpenCategoryFilter('all')}
                 >
-                    <Ionicons name="options-outline" size={16} color={Palette.primary.darkGreen} />
-                    <Text style={styles.moreFilterText}>Filters</Text>
+                    <Ionicons
+                        name="options-outline"
+                        size={16}
+                        color={activeCount > 0 ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
+                    <Text
+                        style={[
+                            styles.filterButtonText,
+                            activeCount > 0 && styles.filterButtonTextActive,
+                        ]}
+                    >
+                        Filters
+                    </Text>
+                    {activeCount > 0 && (
+                        <View style={styles.badgeCountContainer}>
+                            <Text style={styles.badgeCountText}>{activeCount}</Text>
+                        </View>
+                    )}
                 </TouchableOpacity>
             </ScrollView>
         </View>
@@ -156,46 +197,54 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 const styles = StyleSheet.create({
     container: {
         width: '100%',
-        paddingVertical: SpacingScale.xs,
+        paddingVertical: 10,
         backgroundColor: Palette.neutrals.white,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F3F4F6',
     },
     scrollContent: {
         paddingHorizontal: SpacingScale.md,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: SpacingScale.sm,
+        gap: 8,
     },
     chip: {
-        height: 36,
-        borderRadius: 18,
+        height: 38,
+        borderRadius: 20,
         paddingHorizontal: 14,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: 6,
     },
-    chipSelected: {
+    chipActive: {
         backgroundColor: Palette.primary.darkGreen,
+        shadowColor: Palette.primary.darkGreen,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        elevation: 3,
     },
-    chipUnselected: {
-        backgroundColor: Palette.neutrals.white,
+    chipInactive: {
+        backgroundColor: '#F3F4F6',
         borderWidth: 1,
-        borderColor: '#D1D5DB',
+        borderColor: '#E5E7EB',
     },
     chipText: {
         ...Typography.bodyS,
-        fontFamily: 'P600',
         fontSize: 13,
     },
-    chipTextSelected: {
+    chipTextActive: {
+        fontFamily: 'P700',
         color: Palette.neutrals.white,
     },
-    chipTextUnselected: {
-        color: Palette.primary.darkGreen,
+    chipTextInactive: {
+        fontFamily: 'P600',
+        color: Palette.neutrals.ink,
     },
-    moreFilterChip: {
-        height: 36,
-        borderRadius: 18,
+    filterButton: {
+        height: 38,
+        borderRadius: 20,
         paddingHorizontal: 14,
         backgroundColor: Palette.primary.paleGreen,
         borderWidth: 1,
@@ -204,11 +253,34 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
+        marginLeft: 4,
     },
-    moreFilterText: {
+    filterButtonActive: {
+        backgroundColor: Palette.primary.darkGreen,
+        borderColor: Palette.primary.darkGreen,
+    },
+    filterButtonText: {
         ...Typography.bodyS,
         fontFamily: 'P700',
         fontSize: 13,
         color: Palette.primary.darkGreen,
+    },
+    filterButtonTextActive: {
+        color: Palette.neutrals.white,
+    },
+    badgeCountContainer: {
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        backgroundColor: Palette.primary.forestGreen,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginLeft: 2,
+    },
+    badgeCountText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        fontSize: 10,
+        color: Palette.neutrals.white,
     },
 });
