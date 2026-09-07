@@ -7,6 +7,7 @@
     "@expo/ui": "~57.0.14",
     "@omnitoast/core": "^0.1.8",
     "@omnitoast/native": "^0.1.8",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-vector-icons/ionicons": "^13.1.3",
     "@reduxjs/toolkit": "^2.12.0",
     "expo": "~57.0.18",

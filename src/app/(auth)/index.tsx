@@ -87,14 +87,22 @@ export default function OnboardingScreen() {
 
     const isLastSlide = currentSlideIndex === SLIDES.length - 1;
 
+    const handleGetStarted = async () => {
+        try {
+            await setOnboardingCompleted();
+        } catch (error) {
+            console.error('Error storing onboarding status:', error);
+        }
+        router.replace('/(auth)/welcome');
+    };
+
     const handleNextSlide = async () => {
         if (currentSlideIndex < SLIDES.length - 1) {
             const next = currentSlideIndex + 1;
             setCurrentSlideIndex(next);
             translateX.value = withSpring(-next * SCREEN_WIDTH, { damping: 200 });
         } else {
-            await setOnboardingCompleted();
-            router.replace('/(auth)/welcome');
+            await handleGetStarted();
         }
     };
 
@@ -200,7 +208,7 @@ export default function OnboardingScreen() {
                     {isLastSlide && (
                         <Pressable
                             style={[styles.nextBtn, styles.nextBtnFull]}
-                            onPress={handleNextSlide}
+                            onPress={handleGetStarted}
                         >
                             <Text style={styles.nextBtnText}>Get Started</Text>
                         </Pressable>
