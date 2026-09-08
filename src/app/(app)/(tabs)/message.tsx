@@ -26,8 +26,8 @@ const Message = () => {
         });
     };
 
-    const handleAlertPress = () => {
-        toast.info('Inbox settings');
+    const handleSupportPress = () => {
+        toast.info('Contact Support');
     };
 
     return (
@@ -38,11 +38,11 @@ const Message = () => {
                     <Text style={styles.headerTitle}>Inbox</Text>
                 </View>
                 <TouchableOpacity
-                    style={styles.alertButton}
-                    onPress={handleAlertPress}
+                    style={styles.supportButton}
+                    onPress={handleSupportPress}
                     activeOpacity={0.7}
                 >
-                    <Ionicons name="warning" size={20} color="#EF4444" />
+                    <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
                 </TouchableOpacity>
             </View>
 
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
         fontSize: 18,
         color: Palette.neutrals.white,
     },
-    alertButton: {
+    supportButton: {
         padding: SpacingScale.xs,
     },
     contentWrapper: {

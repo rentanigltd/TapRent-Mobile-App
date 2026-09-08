@@ -48,11 +48,11 @@ const Favourites = () => {
                     <Text style={styles.headerTitle}>Favorites</Text>
                 </View>
                 <TouchableOpacity
-                    style={styles.clearButton}
+                    style={styles.supportButton}
                     activeOpacity={0.7}
-                    onPress={handleClearAll}
+                    onPress={() => toast.info('Contact Support')}
                 >
-                    <Ionicons name="trash-outline" size={20} color="#FFFFFF" />
+                    <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
                 </TouchableOpacity>
             </View>
 
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
         fontSize: 18,
         color: Palette.neutrals.white,
     },
-    clearButton: {
+    supportButton: {
         padding: SpacingScale.xs,
     },
     contentWrapper: {

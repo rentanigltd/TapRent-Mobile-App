@@ -5,7 +5,7 @@ import { AppNotification } from '@/types/notification';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,8 +18,8 @@ const NotificationScreen = () => {
     toast.info(`Opened: ${item.title}`);
   };
 
-  const handleAlertPress = () => {
-    toast.info('Alert settings');
+  const handleSupportPress = () => {
+    toast.info('Contact Support');
   };
 
   return (
@@ -37,11 +37,11 @@ const NotificationScreen = () => {
         <Text style={styles.headerTitle}>Notification</Text>
 
         <TouchableOpacity
-          style={styles.alertButton}
-          onPress={handleAlertPress}
+          style={styles.supportButton}
+          onPress={handleSupportPress}
           activeOpacity={0.7}
         >
-          <Ionicons name="warning" size={20} color="#EF4444" />
+          <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
       </View>
 
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: Palette.neutrals.white,
   },
-  alertButton: {
+  supportButton: {
     padding: SpacingScale.xs,
   },
   contentWrapper: {
