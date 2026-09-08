@@ -50,9 +50,17 @@ const More = () => {
     const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
 
     const handleLogout = () => {
-        dispatch(logout());
-        toast.info('Logged out successfully');
-        router.replace('/(auth)');
+        modal.info({
+            title: 'Logout',
+            message: 'Are you sure you want to log out of your account?',
+            confirmLabel: 'Logout',
+            cancelLabel: 'Cancel',
+            onConfirm: () => {
+                dispatch(logout());
+                toast.info('Logged out successfully');
+                router.replace('/(auth)');
+            },
+        });
     };
 
     // Role-Aware Menu Items Construction
