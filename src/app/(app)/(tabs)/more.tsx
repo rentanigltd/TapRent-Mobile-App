@@ -9,7 +9,7 @@ import { logout } from '@/features/auth/authSlice';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
     Image,
     ScrollView,
@@ -22,17 +22,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
 interface MenuItem {
-  id: string;
-  title: string;
-  icon: any;
-  isDanger?: boolean;
-  onPress: () => void;
+    id: string;
+    title: string;
+    icon: any;
+    isDanger?: boolean;
+    onPress: () => void;
 }
 
 const More = () => {
     const router = useRouter();
     const dispatch = useDispatch();
-    const { toast } = useToast();
+    const { toast, modal } = useToast();
 
     const user = useSelector(selectUser);
     const accountType = useSelector(selectAccountType);
