@@ -25,8 +25,11 @@ export const propertiesSlice = createSlice({
         p.isFavorite = false;
       });
     },
+    addProperty: (state, action: PayloadAction<Property>) => {
+      state.items.unshift(action.payload);
+    },
   },
 });
 
-export const { toggleFavorite, clearAllFavorites } = propertiesSlice.actions;
+export const { toggleFavorite, clearAllFavorites, addProperty } = propertiesSlice.actions;
 export default propertiesSlice.reducer;

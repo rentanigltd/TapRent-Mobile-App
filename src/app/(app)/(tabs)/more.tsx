@@ -1,6 +1,5 @@
 import { CalendarModal } from '@/components/more/CalendarModal';
 import { LegalPortalModal } from '@/components/more/LegalPortalModal';
-import { ListingsModal } from '@/components/more/ListingsModal';
 import { ProfileModal } from '@/components/more/ProfileModal';
 import { ReportSituationModal } from '@/components/more/ReportSituationModal';
 import { RoleSwitchModal } from '@/components/more/RoleSwitchModal';
@@ -41,7 +40,6 @@ const More = () => {
     // Modal Visibility States
     const [profileModalVisible, setProfileModalVisible] = useState(false);
     const [roleSwitchModalVisible, setRoleSwitchModalVisible] = useState(false);
-    const [listingsModalVisible, setListingsModalVisible] = useState(false);
     const [calendarModalVisible, setCalendarModalVisible] = useState(false);
     const [legalPortalModalVisible, setLegalPortalModalVisible] = useState(false);
     const [reportModalVisible, setReportModalVisible] = useState(false);
@@ -91,7 +89,7 @@ const More = () => {
             id: 'listings',
             title: 'My Listing',
             icon: 'business-outline',
-            onPress: () => setListingsModalVisible(true),
+            onPress: () => router.push('/(app)/property/listings'),
         });
         menuItems.push({
             id: 'portal',
@@ -238,11 +236,6 @@ const More = () => {
                 visible={roleSwitchModalVisible}
                 currentRole={accountType}
                 onClose={() => setRoleSwitchModalVisible(false)}
-            />
-
-            <ListingsModal
-                visible={listingsModalVisible}
-                onClose={() => setListingsModalVisible(false)}
             />
 
             <CalendarModal

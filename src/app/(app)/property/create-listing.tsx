@@ -1,0 +1,410 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { addProperty } from '@/features/properties/propertiesSlice';
+import { Property } from '@/types/property';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import {
+    Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch } from 'react-redux';
+
+const SAMPLE_IMAGES = [
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&auto=format&fit=crop&q=80',
+];
+
+export default function CreateListingScreen() {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const { toast } = useToast();
+
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [category, setCategory] = useState('Self-con');
+  const [stateName, setStateName] = useState('Oyo State');
+  const [city, setCity] = useState('Ibadan');
+  const [lga, setLga] = useState('Ibadan North-West');
+  const [area, setArea] = useState('Agbowo');
+  const [street, setStreet] = useState('Olorunsogo');
+  const [nearestBusStop, setNearestBusStop] = useState('Olorunsogo Junction');
+  const [houseNumber, setHouseNumber] = useState('14');
+
+  const [hasModernFacilities, setHasModernFacilities] = useState(true);
+  const [isStoreyBuilding, setIsStoreyBuilding] = useState(false);
+
+  const [compound, setCompound] = useState('Fenced & Gated');
+  const [waterSystem, setWaterSystem] = useState('Borehole Water');
+  const [hoursOfLight, setHoursOfLight] = useState('22 Hours');
+  const [rent, setRent] = useState('₦200,000');
+  const [agentFee, setAgentFee] = useState('₦20,000');
+  const [cautionFee, setCautionFee] = useState('₦20,000');
+  const [agreementFee, setAgreementFee] = useState('₦20,000');
+  const [serviceCharge, setServiceCharge] = useState('₦10,000');
+  const [inspectionFee, setInspectionFee] = useState('₦2,000');
+
+  const handleAddImage = () => {
+    if (uploadedImages.length < 8) {
+      const nextImg = SAMPLE_IMAGES[uploadedImages.length % SAMPLE_IMAGES.length];
+      setUploadedImages((prev) => [...prev, nextImg]);
+      toast.info('Image added to listing');
+    }
+  };
+
+  const handlePostListing = () => {
+    if (!category || !rent) {
+      toast.info('Please fill in required listing details');
+      return;
+    }
+
+    const newProperty: Property = {
+      id: Date.now().toString(),
+      title: `${category} at ${area}`,
+      price: rent,
+      description: `Newly listed ${category} in ${area}, ${city}, ${stateName}. Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound} compound.`,
+      location: `${area}, ${city}, ${stateName}`,
+      agentName: 'Mark Watchman',
+      agentAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+      agentPhone: '+234 901 234 5678',
+      timePosted: 'Just now',
+      imageCount: uploadedImages.length > 0 ? uploadedImages.length : 1,
+      imageUrl: uploadedImages.length > 0 ? uploadedImages[0] : SAMPLE_IMAGES[0],
+      images: uploadedImages.length > 0 ? uploadedImages : SAMPLE_IMAGES,
+      isFavorite: false,
+      bedrooms: category.includes('Self') ? 1 : 2,
+      bathrooms: 1,
+      powerSupply: hoursOfLight,
+      amenities: [waterSystem, compound, 'Prepaid Meter', 'Tiled Floor'],
+    };
+
+    dispatch(addProperty(newProperty));
+    toast.success('New property listing posted successfully!');
+    router.back();
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>New Listing</Text>
+        <TouchableOpacity onPress={handlePostListing} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="checkmark-sharp" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Image Upload Grid */}
+        <Text style={styles.sectionTitle}>Property Images</Text>
+        <View style={styles.imageGrid}>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+            const imgUri = uploadedImages[idx];
+            return (
+              <TouchableOpacity
+                key={idx}
+                style={styles.imageSlot}
+                onPress={handleAddImage}
+                activeOpacity={0.8}
+              >
+                {imgUri ? (
+                  <Image source={{ uri: imgUri }} style={styles.slotImage} />
+                ) : (
+                  <View style={styles.uploadPlaceholder}>
+                    <Ionicons name="cloud-upload-outline" size={22} color={Palette.primary.darkGreen} />
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Form Input Fields Grid */}
+        <View style={styles.formContainer}>
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Category</Text>
+              <TextInput style={styles.input} value={category} onChangeText={setCategory} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>State</Text>
+              <TextInput style={styles.input} value={stateName} onChangeText={setStateName} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>City</Text>
+              <TextInput style={styles.input} value={city} onChangeText={setCity} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>LGA</Text>
+              <TextInput style={styles.input} value={lga} onChangeText={setLga} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Area</Text>
+              <TextInput style={styles.input} value={area} onChangeText={setArea} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Street</Text>
+              <TextInput style={styles.input} value={street} onChangeText={setStreet} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Nearest Bus Stop</Text>
+              <TextInput style={styles.input} value={nearestBusStop} onChangeText={setNearestBusStop} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>House Number</Text>
+              <TextInput style={styles.input} value={houseNumber} onChangeText={setHouseNumber} />
+            </View>
+          </View>
+
+          {/* Toggle Switches */}
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Modern Facilities (Water, Light)</Text>
+              <View style={styles.radioRow}>
+                <TouchableOpacity
+                  style={[styles.radioBtn, hasModernFacilities && styles.radioBtnActive]}
+                  onPress={() => setHasModernFacilities(true)}
+                >
+                  <Text style={[styles.radioText, hasModernFacilities && styles.radioTextActive]}>Yes</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.radioBtn, !hasModernFacilities && styles.radioBtnActive]}
+                  onPress={() => setHasModernFacilities(false)}
+                >
+                  <Text style={[styles.radioText, !hasModernFacilities && styles.radioTextActive]}>No</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Storey Building</Text>
+              <View style={styles.radioRow}>
+                <TouchableOpacity
+                  style={[styles.radioBtn, isStoreyBuilding && styles.radioBtnActive]}
+                  onPress={() => setIsStoreyBuilding(true)}
+                >
+                  <Text style={[styles.radioText, isStoreyBuilding && styles.radioTextActive]}>Yes</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.radioBtn, !isStoreyBuilding && styles.radioBtnActive]}
+                  onPress={() => setIsStoreyBuilding(false)}
+                >
+                  <Text style={[styles.radioText, !isStoreyBuilding && styles.radioTextActive]}>No</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Compound</Text>
+              <TextInput style={styles.input} value={compound} onChangeText={setCompound} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Water System</Text>
+              <TextInput style={styles.input} value={waterSystem} onChangeText={setWaterSystem} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Hours of Light/Day</Text>
+              <TextInput style={styles.input} value={hoursOfLight} onChangeText={setHoursOfLight} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Rent Price</Text>
+              <TextInput style={styles.input} value={rent} onChangeText={setRent} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Caution Fee</Text>
+              <TextInput style={styles.input} value={cautionFee} onChangeText={setCautionFee} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Agent Fee</Text>
+              <TextInput style={styles.input} value={agentFee} onChangeText={setAgentFee} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Agreement & Legal Fee</Text>
+              <TextInput style={styles.input} value={agreementFee} onChangeText={setAgreementFee} />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Service Charge</Text>
+              <TextInput style={styles.input} value={serviceCharge} onChangeText={setServiceCharge} />
+            </View>
+          </View>
+
+          <View style={styles.fullWidthField}>
+            <Text style={styles.label}>Inspection Fee</Text>
+            <TextInput style={styles.input} value={inspectionFee} onChangeText={setInspectionFee} />
+          </View>
+
+          <TouchableOpacity
+            style={styles.postBtn}
+            onPress={handlePostListing}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.postBtnText}>Post Listing</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  headerBar: {
+    height: 56,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+  },
+  iconBtn: {
+    padding: 6,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  scrollContent: {
+    backgroundColor: '#F7F9F7',
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.lg,
+    gap: SpacingScale.md,
+  },
+  sectionTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.primary.darkGreen,
+    marginBottom: 4,
+  },
+  imageGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
+    marginBottom: SpacingScale.md,
+  },
+  imageSlot: {
+    width: '23%',
+    aspectRatio: 1,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    overflow: 'hidden',
+  },
+  slotImage: {
+    width: '100%',
+    height: '100%',
+  },
+  uploadPlaceholder: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  formContainer: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    gap: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  row: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+  },
+  fieldHalf: {
+    flex: 1,
+  },
+  fullWidthField: {
+    width: '100%',
+  },
+  label: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginBottom: 4,
+  },
+  input: {
+    height: 42,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F9FAFB',
+    paddingHorizontal: 12,
+    fontFamily: 'P400',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+  },
+  radioRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  radioBtn: {
+    flex: 1,
+    height: 38,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F9FAFB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioBtnActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  radioText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  radioTextActive: {
+    color: Palette.neutrals.white,
+  },
+  postBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: SpacingScale.md,
+  },
+  postBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+});
