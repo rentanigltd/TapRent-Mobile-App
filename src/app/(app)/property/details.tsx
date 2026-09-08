@@ -56,15 +56,22 @@ const PropertyDetails = () => {
     };
 
     const handleMessageAgent = () => {
-        toast.info(`Opened message channel with ${property.agentName}`);
+        router.push({
+            pathname: '/(app)/message/details',
+            params: {
+                id: property.id,
+                userName: property.agentName || 'Jenny Wilson',
+                userAvatar: property.agentAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+            },
+        });
     };
 
     const handleBookInspection = () => {
-        toast.success('Inspection request sent! The agent will contact you shortly.');
+        router.push('/(app)/property/booking');
     };
 
     const handleReportListing = () => {
-        toast.info('Report submitted. Our safety team will review this listing.');
+        router.push('/(app)/profile/report');
     };
 
     return (
