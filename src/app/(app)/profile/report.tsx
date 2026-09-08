@@ -4,30 +4,60 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    Image,
     ScrollView,
     StyleSheet,
     Text,
+    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+interface ReportOption {
+  id: string;
+  label: string;
+  icon: string;
+}
+
+const REPORT_OPTIONS: ReportOption[] = [
+  {
+    id: 'fake_listing',
+    label: 'Outdated or fake listings',
+    icon: 'location-outline',
+  },
+  {
+    id: 'hidden_costs',
+    label: 'Hidden costs that surface late',
+    icon: 'card-outline',
+  },
+  {
+    id: 'slow_communication',
+    label: 'Slow or unreliable communication with agents/landlords',
+    icon: 'chatbubble-ellipses-outline',
+  },
+  {
+    id: 'unclear_status',
+    label: 'No clear status on where their application/inspection stands',
+    icon: 'document-text-outline',
+  },
+  {
+    id: 'fraud_account',
+    label: 'Fraud Account',
+    icon: 'close-circle-outline',
+  },
+];
+
 export default function ReportScreen() {
   const router = useRouter();
   const { toast } = useToast();
-  const [step, setStep] = useState<1 | 2>(1);
-  const [idUploaded, setIdUploaded] = useState(false);
 
-  const handleVerifyStep1 = () => {
-    if (!idUploaded) {
-      setIdUploaded(true);
-      toast.info('Government ID uploaded');
-    }
-    setStep(2);
-  };
+  const [selectedOptionId, setSelectedOptionId] = useState<string>('fake_listing');
+  const [customDescription, setCustomDescription] = useState<string>('');
 
   const handleSubmitReport = () => {
-    toast.success('Report submitted successfully! Safety team will review.');
+    const selectedOption = REPORT_OPTIONS.find((o) => o.id === selectedOptionId);
+    toast.success(`Report submitted: ${selectedOption?.label || 'Custom issue'}`);
     router.back();
   };
 
@@ -38,74 +68,87 @@ export default function ReportScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Report a Situation</Text>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="warning-outline" size={22} color="#EF4444" />
-        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Description</Text>
+        <View style={{ width: 22 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.banner}>
-          <Ionicons name="shield-checkmark" size={24} color={Palette.primary.darkGreen} />
-          <Text style={styles.bannerText}>
-            All information for this account is secured. Complete the form to file a report.
+        {/* Top Property Preview Banner Card */}
+        <View style={styles.bannerContainer}>
+          <Image
+            source={{ uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80' }}
+            style={styles.bannerImage}
+          />
+          <View style={styles.handleBarWrapper}>
+            <View style={styles.handleBar} />
+          </View>
+        </View>
+
+        {/* Heading & Subtitle */}
+        <View style={styles.headingSection}>
+          <Text style={styles.mainTitle}>What’s the Issue?</Text>
+          <Text style={styles.subtitle}>
+            Help us to keep the community safe and report any unpleasant situation you encountered.
           </Text>
         </View>
 
-        {step === 1 ? (
-          <View style={styles.formCard}>
-            <Text style={styles.fieldLabel}>Government Issued ID</Text>
-            <TouchableOpacity
-              style={styles.uploadBox}
-              onPress={() => setIdUploaded(true)}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="cloud-upload-outline" size={28} color={Palette.primary.darkGreen} />
-              <Text style={styles.uploadText}>
-                {idUploaded ? 'ID Uploaded ✓' : 'Choose a file or drag & drop it here'}
-              </Text>
-            </TouchableOpacity>
+        {/* Issue Options List */}
+        <View style={styles.optionsContainer}>
+          {REPORT_OPTIONS.map((item) => {
+            const isSelected = selectedOptionId === item.id;
+            return (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.85}
+                onPress={() => setSelectedOptionId(item.id)}
+                style={[
+                  styles.optionPill,
+                  isSelected && styles.optionPillSelected,
+                ]}
+              >
+                <View style={styles.optionIconCircle}>
+                  <Ionicons name={item.icon as any} size={18} color={Palette.neutrals.white} />
+                </View>
+                <Text style={styles.optionLabel}>{item.label}</Text>
+                {isSelected && (
+                  <Ionicons name="checkmark-circle" size={18} color="#A7F3D0" style={styles.checkIcon} />
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
 
-            <Text style={styles.fieldLabel}>State of Residence</Text>
-            <View style={styles.inputBox}>
-              <Text style={styles.inputText}>Oyo State</Text>
-            </View>
+        {/* Custom Text Area Input */}
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.textArea}
+            placeholder="Something else...."
+            placeholderTextColor="#9CA3AF"
+            multiline
+            numberOfLines={3}
+            value={customDescription}
+            onChangeText={setCustomDescription}
+          />
+        </View>
 
-            <Text style={styles.fieldLabel}>LGA of Residence</Text>
-            <View style={styles.inputBox}>
-              <Text style={styles.inputText}>Ibadan North-West</Text>
-            </View>
+        {/* Bottom Action Buttons Row */}
+        <View style={styles.actionsRow}>
+          <TouchableOpacity
+            style={styles.cancelBtn}
+            activeOpacity={0.85}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.cancelBtnText}>Cancel</Text>
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.submitBtn}
-              onPress={handleVerifyStep1}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.submitBtnText}>Verify & Next</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styles.selfieCard}>
-            <Text style={styles.cardTitle}>Take a Selfie Verification</Text>
-            <Text style={styles.selfieSubtitle}>
-              • Align your face inside the frame outline{'\n'}
-              • Ensure environment has enough light{'\n'}
-              • Use plain background
-            </Text>
-
-            <View style={styles.selfieCircle}>
-              <Ionicons name="camera-outline" size={48} color={Palette.primary.darkGreen} />
-            </View>
-
-            <TouchableOpacity
-              style={styles.submitBtn}
-              onPress={handleSubmitReport}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.submitBtnText}>Confirm & Submit Report</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+          <TouchableOpacity
+            style={styles.submitBtn}
+            activeOpacity={0.85}
+            onPress={handleSubmitReport}
+          >
+            <Text style={styles.submitBtnText}>Submit</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -133,117 +176,129 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
-    paddingHorizontal: SpacingScale.md,
+    backgroundColor: Palette.neutrals.white,
+    paddingHorizontal: SpacingScale.lg,
     paddingVertical: SpacingScale.lg,
-    gap: SpacingScale.md,
+    gap: SpacingScale.lg,
     flexGrow: 1,
   },
-  banner: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 16,
-    padding: SpacingScale.md,
-    flexDirection: 'row',
+  bannerContainer: {
+    height: 140,
+    borderRadius: 20,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#F3F4F6',
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  handleBarWrapper: {
+    position: 'absolute',
+    bottom: 8,
+    left: 0,
+    right: 0,
     alignItems: 'center',
-    gap: SpacingScale.md,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
   },
-  bannerText: {
-    ...Typography.bodyS,
-    fontFamily: 'P500',
-    color: Palette.primary.darkGreen,
-    flex: 1,
-    lineHeight: 18,
+  handleBar: {
+    width: 60,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: 'rgba(5, 74, 41, 0.7)',
   },
-  formCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.lg,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    gap: SpacingScale.sm,
+  headingSection: {
+    gap: 6,
   },
-  selfieCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.lg,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    gap: SpacingScale.md,
-  },
-  cardTitle: {
-    ...Typography.h3,
+  mainTitle: {
+    ...Typography.h2,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontSize: 22,
+    color: Palette.neutrals.ink,
   },
-  selfieSubtitle: {
+  subtitle: {
     ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     lineHeight: 20,
-    textAlign: 'center',
   },
-  selfieCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: Palette.primary.paleGreen,
+  optionsContainer: {
+    gap: 10,
+  },
+  optionPill: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderRadius: 25,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  optionPillSelected: {
     borderWidth: 2,
     borderColor: Palette.primary.forestGreen,
+  },
+  optionIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: SpacingScale.md,
   },
-  fieldLabel: {
+  optionLabel: {
     ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+    flex: 1,
+    fontSize: 13,
+  },
+  checkIcon: {
+    marginLeft: 4,
+  },
+  inputContainer: {
     marginTop: 4,
   },
-  uploadBox: {
-    height: 90,
+  textArea: {
+    backgroundColor: '#E2E8F0',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.ink,
+    minHeight: 50,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+    marginTop: SpacingScale.md,
+    marginBottom: SpacingScale.xl,
+  },
+  cancelBtn: {
+    flex: 1,
+    height: 46,
     borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.forestGreen,
-    borderStyle: 'dashed',
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Palette.primary.darkGreen,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
   },
-  uploadText: {
-    ...Typography.caption,
-    fontFamily: 'P600',
-    color: Palette.primary.darkGreen,
-  },
-  inputBox: {
-    height: 46,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-  },
-  inputText: {
-    ...Typography.bodyS,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ink,
+  cancelBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
   },
   submitBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    height: 48,
+    flex: 1,
+    height: 46,
     borderRadius: 14,
+    backgroundColor: Palette.neutrals.white,
+    borderWidth: 1.5,
+    borderColor: '#E5E7EB',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: SpacingScale.md,
-    width: '100%',
   },
   submitBtnText: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.primary.darkGreen,
   },
 });
