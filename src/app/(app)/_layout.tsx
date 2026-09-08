@@ -17,6 +17,9 @@ export default function AppLayout() {
       <Stack.Screen name="property/details" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/listings" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/create-listing" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="property/booking" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="wallet/index" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="verification/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="message/details" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );

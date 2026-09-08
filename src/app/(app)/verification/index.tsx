@@ -1,0 +1,285 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function VerificationScreen() {
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const [step, setStep] = useState<1 | 2>(1);
+  const [docType, setDocType] = useState('National Identity Number (NIN)');
+  const [stateName, setStateName] = useState('Oyo State');
+  const [lga, setLga] = useState('Ibadan North-West');
+  const [fileUploaded, setFileUploaded] = useState(false);
+
+  const handleVerifyStep1 = () => {
+    toast.info('Document uploaded. Proceeding to Selfie Verification.');
+    setStep(2);
+  };
+
+  const handleConfirmSelfie = () => {
+    toast.success('KYC Verification Submitted Successfully!');
+    router.back();
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Dark Green Banner Header */}
+      <View style={styles.headerBanner}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <View style={styles.logoBadge}>
+          <Text style={styles.logoText}>R</Text>
+        </View>
+        <Text style={styles.bannerSubtitle}>
+          All information for this account is secured, complete the form to be verified.
+        </Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {step === 1 ? (
+          /* Step 1: Government Issued ID & Address */
+          <View style={styles.card}>
+            <Text style={styles.stepTitle}>Government Issued ID</Text>
+            
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Select ID Type</Text>
+              <View style={styles.dropdownBox}>
+                <Text style={styles.dropdownText}>{docType}</Text>
+                <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={styles.uploadDropzone}
+              activeOpacity={0.8}
+              onPress={() => {
+                setFileUploaded(true);
+                toast.info('ID document attached');
+              }}
+            >
+              <Ionicons
+                name={fileUploaded ? 'checkmark-circle-outline' : 'cloud-upload-outline'}
+                size={32}
+                color={Palette.primary.darkGreen}
+              />
+              <Text style={styles.uploadTitle}>
+                {fileUploaded ? 'Document Attached' : 'Upload ID Document'}
+              </Text>
+              <Text style={styles.uploadSubtext}>Choose a file or drag & drop it here (PNG, JPG, SVG, PDF)</Text>
+            </TouchableOpacity>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>State of Residence</Text>
+              <View style={styles.dropdownBox}>
+                <Text style={styles.dropdownText}>{stateName}</Text>
+                <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
+              </View>
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>LGA of Residence</Text>
+              <View style={styles.dropdownBox}>
+                <Text style={styles.dropdownText}>{lga}</Text>
+                <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={styles.actionBtn}
+              activeOpacity={0.85}
+              onPress={handleVerifyStep1}
+            >
+              <Text style={styles.actionBtnText}>Verify</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          /* Step 2: Take a Selfie */
+          <View style={styles.card}>
+            <Text style={styles.stepTitleCenter}>Take a Selfie</Text>
+
+            <View style={styles.selfieGraphicWrapper}>
+              <View style={styles.selfieCircle}>
+                <Ionicons name="camera-outline" size={44} color={Palette.primary.darkGreen} />
+              </View>
+            </View>
+
+            <Text style={styles.selfieGuidance}>
+              Align your face inside the frame or outline. Ensure your environment has enough light like plain background.
+            </Text>
+
+            <TouchableOpacity
+              style={styles.actionBtn}
+              activeOpacity={0.85}
+              onPress={handleConfirmSelfie}
+            >
+              <Text style={styles.actionBtnText}>Confirm</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  headerBanner: {
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: SpacingScale.lg,
+    paddingTop: SpacingScale.sm,
+    paddingBottom: SpacingScale.lg,
+    alignItems: 'center',
+  },
+  backBtn: {
+    alignSelf: 'flex-start',
+    padding: 4,
+  },
+  logoBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 8,
+  },
+  logoText: {
+    ...Typography.h1,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+    fontSize: 24,
+  },
+  bannerSubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.white,
+    textAlign: 'center',
+    paddingHorizontal: SpacingScale.md,
+    fontSize: 12,
+  },
+  scrollContent: {
+    backgroundColor: '#F7F9F7',
+    flexGrow: 1,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.lg,
+  },
+  card: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: SpacingScale.lg,
+    gap: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  stepTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 16,
+  },
+  stepTitleCenter: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 18,
+    textAlign: 'center',
+  },
+  fieldGroup: {
+    gap: 4,
+  },
+  label: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  dropdownBox: {
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F9FAFB',
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dropdownText: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+  },
+  uploadDropzone: {
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.lightGreen,
+    borderStyle: 'dashed',
+    backgroundColor: Palette.primary.paleGreen,
+    padding: SpacingScale.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  uploadTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  uploadSubtext: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+    textAlign: 'center',
+  },
+  actionBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: SpacingScale.md,
+  },
+  actionBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  selfieGraphicWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SpacingScale.xl,
+  },
+  selfieCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 2,
+    borderColor: Palette.primary.lightGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selfieGuidance: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    lineHeight: 18,
+    paddingHorizontal: SpacingScale.md,
+  },
+});

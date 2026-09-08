@@ -75,7 +75,13 @@ const More = () => {
             id: 'calendar',
             title: accountType === 'Service Provider' ? 'My Schedule' : 'My Calendar',
             icon: 'calendar-outline',
-            onPress: () => setCalendarModalVisible(true),
+            onPress: () => {
+                if (accountType === 'Tenant') {
+                    router.push('/(app)/property/booking');
+                } else {
+                    setCalendarModalVisible(true);
+                }
+            },
         },
         {
             id: 'premium',
@@ -249,6 +255,8 @@ const More = () => {
             <CalendarModal
                 visible={calendarModalVisible}
                 onClose={() => setCalendarModalVisible(false)}
+                title={accountType === 'Service Provider' ? 'My Schedule' : 'My Calendar'}
+                isServiceProvider={accountType === 'Service Provider'}
             />
 
             <LegalPortalModal

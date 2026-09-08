@@ -1,5 +1,8 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { logout } from '@/features/auth/authSlice';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
     Image,
@@ -11,6 +14,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch } from 'react-redux';
 
 interface ProfileModalProps {
   visible: boolean;
@@ -31,6 +35,45 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   userAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
   accountType = 'Landlord/Agent',
 }) => {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const { toast, modal } = useToast();
+
+  const handleOpenWallet = () => {
+    onClose();
+    router.push('/(app)/wallet');
+  };
+
+  const handleLogoutPress = () => {
+    modal.info({
+      title: 'Logout',
+      message: 'Are you sure you want to log out of your account?',
+      confirmLabel: 'Logout',
+      cancelLabel: 'Cancel',
+      onConfirm: () => {
+        onClose();
+        dispatch(logout());
+        toast.info('Logged out successfully');
+        router.replace('/(auth)');
+      },
+    });
+  };
+
+  const handleDeletePress = () => {
+    modal.error({
+      title: 'Delete Account',
+      message: 'Are you sure you want to delete your account? This action cannot be undone.',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Cancel',
+      onConfirm: () => {
+        onClose();
+        dispatch(logout());
+        toast.error('Account deletion requested.');
+        router.replace('/(auth)');
+      },
+    });
+  };
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={styles.container} edges={['top']}>
@@ -41,7 +84,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </TouchableOpacity>
           <Text style={styles.headerTitle}>My Profile</Text>
           <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="checkmark-sharp" size={20} color={Palette.primary.forestGreen} />
+            <Ionicons name="checkmark-sharp" size={20} color={Palette.neutrals.white} />
           </TouchableOpacity>
         </View>
 
@@ -101,10 +144,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <Text style={styles.infoText}>{accountType}</Text>
             </View>
 
-            <View style={styles.infoRow}>
+            <TouchableOpacity
+              style={styles.infoRow}
+              activeOpacity={0.7}
+              onPress={() => {
+                onClose();
+                router.push('/(app)/verification');
+              }}
+            >
               <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoText}>KYC Identity Verified</Text>
-            </View>
+              <Text style={[styles.infoText, styles.linkText]}>KYC Identity Verified</Text>
+              <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} style={styles.rightIcon} />
+            </TouchableOpacity>
 
             <View style={styles.infoRow}>
               <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
@@ -113,8 +164,37 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
             <View style={styles.infoRow}>
               <Ionicons name="ribbon-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoText}>12 Properties Managed</Text>
+              <Text style={styles.infoText}>10 Deals Completed</Text>
             </View>
+
+            {/* Wallet Row item matching wireframe */}
+            <TouchableOpacity style={styles.infoRow} activeOpacity={0.7} onPress={handleOpenWallet}>
+              <Ionicons name="wallet-outline" size={18} color={Palette.primary.darkGreen} />
+              <View style={styles.walletTextWrapper}>
+                <Text style={styles.walletLabel}>My Wallet / 9 active plans</Text>
+                <Text style={styles.walletAmount}>₦3,500.00</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Bottom Action Buttons (Logout & Delete) */}
+          <View style={styles.bottomButtonsRow}>
+            <TouchableOpacity
+              style={styles.logoutBtn}
+              activeOpacity={0.85}
+              onPress={handleLogoutPress}
+            >
+              <Text style={styles.logoutBtnText}>Logout</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.deleteBtn}
+              activeOpacity={0.85}
+              onPress={handleDeletePress}
+            >
+              <Text style={styles.deleteBtnText}>Delete</Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -208,5 +288,59 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
+    flex: 1,
+  },
+  linkText: {
+    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+  },
+  rightIcon: {
+    marginLeft: 'auto',
+  },
+  walletTextWrapper: {
+    flex: 1,
+  },
+  walletLabel: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+  },
+  walletAmount: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  bottomButtonsRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+    marginTop: SpacingScale.md,
+    marginBottom: SpacingScale.xl,
+  },
+  logoutBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoutBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  deleteBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
   },
 });

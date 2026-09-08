@@ -1,4 +1,5 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
@@ -14,41 +15,71 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 interface CalendarModalProps {
   visible: boolean;
   onClose: () => void;
+  title?: string;
+  isServiceProvider?: boolean;
 }
 
 const DAYS = [
-  { day: 'S', date: '7' },
-  { day: 'M', date: '8' },
-  { day: 'T', date: '9' },
-  { day: 'W', date: '10' },
-  { day: 'T', date: '11' },
-  { day: 'F', date: '12', active: true },
-  { day: 'S', date: '13' },
+  { day: 'S', date: '6' },
+  { day: 'M', date: '7' },
+  { day: 'T', date: '8' },
+  { day: 'W', date: '9' },
+  { day: 'T', date: '10' },
+  { day: 'F', date: '11', active: true },
+  { day: 'S', date: '12' },
 ];
 
-const INSPECTIONS = [
+const INITIAL_INSPECTIONS = [
   {
     id: '1',
     time: '1:00pm',
-    title: 'Inspection with Adeola Olalekan for the listed property at Orogun, Ibadan',
+    title: 'Inspection with Adewale Olushola for the listed property at 101 Ore, Ikate, Lagos',
     status: 'Upcoming',
+    isExpanded: true,
   },
   {
     id: '2',
-    time: '3:30pm',
-    title: 'Inspection with Babatunde Raji for the listed property at Bodija, Ibadan',
+    time: '10:30am',
+    title: 'Inspection with Adeola Olalekan for the listed property at Orogun, Ibadan',
     status: 'Upcoming',
+    isExpanded: false,
   },
   {
     id: '3',
-    time: '5:00pm',
+    time: '9:00am',
     title: 'Inspection with Dr. Folake Alabi for the listed property at Ring Road, Ibadan',
     status: 'Completed',
+    isExpanded: false,
   },
 ];
 
-export const CalendarModal: React.FC<CalendarModalProps> = ({ visible, onClose }) => {
-  const [selectedDate, setSelectedDate] = useState('12');
+export const CalendarModal: React.FC<CalendarModalProps> = ({
+  visible,
+  onClose,
+  title = 'My Calendar',
+  isServiceProvider = false,
+}) => {
+  const { toast } = useToast();
+  const [selectedDate, setSelectedDate] = useState('11');
+  const [inspections, setInspections] = useState(INITIAL_INSPECTIONS);
+
+  const handleMarkComplete = (id: string) => {
+    setInspections((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, status: 'Completed' } : item
+      )
+    );
+    toast.success('Inspection marked as completed');
+  };
+
+  const handleMarkIncomplete = (id: string) => {
+    setInspections((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, status: 'Incomplete' } : item
+      )
+    );
+    toast.info('Inspection status updated');
+  };
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -58,7 +89,7 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({ visible, onClose }
           <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
             <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>My Calendar</Text>
+          <Text style={styles.headerTitle}>{title}</Text>
           <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
             <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
           </TouchableOpacity>
@@ -67,7 +98,12 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({ visible, onClose }
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {/* Calendar Strip */}
           <View style={styles.calendarStrip}>
-            <Text style={styles.monthTitle}>September 2026</Text>
+            <View style={styles.monthHeader}>
+              <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.7)" />
+              <Text style={styles.monthTitle}>September 2026</Text>
+              <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.7)" />
+            </View>
+
             <View style={styles.daysRow}>
               {DAYS.map((item, idx) => {
                 const isSelected = selectedDate === item.date;
@@ -90,39 +126,68 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({ visible, onClose }
             </View>
           </View>
 
-          {/* Inspections List */}
-          <Text style={styles.sectionHeader}>Inspections Schedule</Text>
+          {/* Conditional View: Service Provider Empty State vs Inspections List */}
+          {isServiceProvider ? (
+            <View style={styles.emptyStateContainer}>
+              <View style={styles.emptyGraphic}>
+                <Ionicons name="calendar-outline" size={54} color={Palette.primary.darkGreen} />
+              </View>
+              <Text style={styles.emptyTitle}>No plan for today yet</Text>
+              <Text style={styles.emptySubtitle}>Accept all pending bookings to view plans</Text>
+            </View>
+          ) : (
+            <View style={styles.inspectionsList}>
+              {inspections.map((item) => (
+                <View key={item.id} style={styles.inspectionCard}>
+                  <View style={styles.timeHeaderRow}>
+                    <View style={styles.timeBadge}>
+                      <Ionicons name="time-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={styles.timeText}>{item.time}</Text>
+                    </View>
 
-          <View style={styles.inspectionsList}>
-            {INSPECTIONS.map((item) => (
-              <View key={item.id} style={styles.inspectionCard}>
-                <View style={styles.inspectionHeader}>
-                  <View style={styles.timeBadge}>
-                    <Ionicons name="time-outline" size={14} color={Palette.primary.darkGreen} />
-                    <Text style={styles.timeText}>{item.time}</Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      item.status === 'Completed' ? styles.statusCompleted : styles.statusUpcoming,
-                    ]}
-                  >
-                    <Text
+                    <View
                       style={[
-                        styles.statusText,
-                        item.status === 'Completed' ? styles.statusTextCompleted : styles.statusTextUpcoming,
+                        styles.statusBadge,
+                        item.status === 'Completed' ? styles.statusCompleted : styles.statusUpcoming,
                       ]}
                     >
-                      {item.status}
-                    </Text>
+                      <Text
+                        style={[
+                          styles.statusText,
+                          item.status === 'Completed' ? styles.statusTextCompleted : styles.statusTextUpcoming,
+                        ]}
+                      >
+                        {item.status}
+                      </Text>
+                    </View>
                   </View>
-                </View>
 
-                <Text style={styles.inspectionTitle}>{item.title}</Text>
-              </View>
-            ))}
-          </View>
+                  <Text style={styles.inspectionTitle}>{item.title}</Text>
+
+                  {/* Expanded Inspection Action Buttons matching Wireframe */}
+                  {item.isExpanded && item.status !== 'Completed' && (
+                    <View style={styles.cardActionsRow}>
+                      <TouchableOpacity
+                        style={styles.completeBtn}
+                        activeOpacity={0.85}
+                        onPress={() => handleMarkComplete(item.id)}
+                      >
+                        <Text style={styles.completeBtnText}>Complete inspection</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.incompleteBtn}
+                        activeOpacity={0.85}
+                        onPress={() => handleMarkIncomplete(item.id)}
+                      >
+                        <Text style={styles.incompleteBtnText}>Incomplete inspection</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </SafeAreaView>
     </Modal>
@@ -155,18 +220,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,
+    flexGrow: 1,
   },
   calendarStrip: {
     backgroundColor: Palette.primary.darkGreen,
     borderRadius: 20,
     padding: SpacingScale.md,
   },
+  monthHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+  },
   monthTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
-    textAlign: 'center',
-    marginBottom: SpacingScale.md,
   },
   daysRow: {
     flexDirection: 'row',
@@ -198,11 +269,6 @@ const styles = StyleSheet.create({
   dayTextSelected: {
     color: Palette.primary.darkGreen,
   },
-  sectionHeader: {
-    ...Typography.h3,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
   inspectionsList: {
     gap: SpacingScale.md,
   },
@@ -212,9 +278,9 @@ const styles = StyleSheet.create({
     padding: SpacingScale.md,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    gap: SpacingScale.xs,
+    gap: SpacingScale.sm,
   },
-  inspectionHeader: {
+  timeHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -260,5 +326,66 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
     lineHeight: 20,
+  },
+  cardActionsRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.sm,
+    marginTop: 4,
+  },
+  completeBtn: {
+    flex: 1,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  completeBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+    fontSize: 11,
+  },
+  incompleteBtn: {
+    flex: 1,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: Palette.neutrals.white,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  incompleteBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 11,
+  },
+  emptyStateContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SpacingScale['2xl'],
+    gap: 8,
+  },
+  emptyGraphic: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  emptyTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 18,
+  },
+  emptySubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
   },
 });
