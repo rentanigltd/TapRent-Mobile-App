@@ -1,9 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-    Modal,
     ScrollView,
     StyleSheet,
     Text,
@@ -12,16 +12,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-interface ReportSituationModalProps {
-  visible: boolean;
-  onClose: () => void;
-}
-
-export const ReportSituationModal: React.FC<ReportSituationModalProps> = ({ visible, onClose }) => {
+export default function ReportScreen() {
+  const router = useRouter();
   const { toast } = useToast();
   const [step, setStep] = useState<1 | 2>(1);
   const [idUploaded, setIdUploaded] = useState(false);
-  const [selfieConfirmed, setSelfieConfirmed] = useState(false);
 
   const handleVerifyStep1 = () => {
     if (!idUploaded) {
@@ -32,95 +27,89 @@ export const ReportSituationModal: React.FC<ReportSituationModalProps> = ({ visi
   };
 
   const handleSubmitReport = () => {
-    setSelfieConfirmed(true);
     toast.success('Report submitted successfully! Safety team will review.');
-    onClose();
-    setStep(1);
-    setIdUploaded(false);
-    setSelfieConfirmed(false);
+    router.back();
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={styles.container} edges={['top']}>
-        {/* Header Bar */}
-        <View style={styles.headerBar}>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Report a Situation</Text>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="warning-outline" size={22} color="#EF4444" />
-          </TouchableOpacity>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Report a Situation</Text>
+        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="warning-outline" size={22} color="#EF4444" />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.banner}>
+          <Ionicons name="shield-checkmark" size={24} color={Palette.primary.darkGreen} />
+          <Text style={styles.bannerText}>
+            All information for this account is secured. Complete the form to file a report.
+          </Text>
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.banner}>
-            <Ionicons name="shield-checkmark" size={24} color={Palette.primary.darkGreen} />
-            <Text style={styles.bannerText}>
-              All information for this account is secured. Complete the form to file a report.
-            </Text>
-          </View>
-
-          {step === 1 ? (
-            <View style={styles.formCard}>
-              <Text style={styles.fieldLabel}>Government Issued ID</Text>
-              <TouchableOpacity
-                style={styles.uploadBox}
-                onPress={() => setIdUploaded(true)}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="cloud-upload-outline" size={28} color={Palette.primary.darkGreen} />
-                <Text style={styles.uploadText}>
-                  {idUploaded ? 'ID Uploaded ✓' : 'Choose a file or drag & drop it here'}
-                </Text>
-              </TouchableOpacity>
-
-              <Text style={styles.fieldLabel}>State of Residence</Text>
-              <View style={styles.inputBox}>
-                <Text style={styles.inputText}>Oyo State</Text>
-              </View>
-
-              <Text style={styles.fieldLabel}>LGA of Residence</Text>
-              <View style={styles.inputBox}>
-                <Text style={styles.inputText}>Ibadan North-West</Text>
-              </View>
-
-              <TouchableOpacity
-                style={styles.submitBtn}
-                onPress={handleVerifyStep1}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.submitBtnText}>Verify & Next</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.selfieCard}>
-              <Text style={styles.cardTitle}>Take a Selfie Verification</Text>
-              <Text style={styles.selfieSubtitle}>
-                • Align your face inside the frame outline{'\n'}
-                • Ensure environment has enough light{'\n'}
-                • Use plain background
+        {step === 1 ? (
+          <View style={styles.formCard}>
+            <Text style={styles.fieldLabel}>Government Issued ID</Text>
+            <TouchableOpacity
+              style={styles.uploadBox}
+              onPress={() => setIdUploaded(true)}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="cloud-upload-outline" size={28} color={Palette.primary.darkGreen} />
+              <Text style={styles.uploadText}>
+                {idUploaded ? 'ID Uploaded ✓' : 'Choose a file or drag & drop it here'}
               </Text>
+            </TouchableOpacity>
 
-              <View style={styles.selfieCircle}>
-                <Ionicons name="camera-outline" size={48} color={Palette.primary.darkGreen} />
-              </View>
-
-              <TouchableOpacity
-                style={styles.submitBtn}
-                onPress={handleSubmitReport}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.submitBtnText}>Confirm & Submit Report</Text>
-              </TouchableOpacity>
+            <Text style={styles.fieldLabel}>State of Residence</Text>
+            <View style={styles.inputBox}>
+              <Text style={styles.inputText}>Oyo State</Text>
             </View>
-          )}
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+
+            <Text style={styles.fieldLabel}>LGA of Residence</Text>
+            <View style={styles.inputBox}>
+              <Text style={styles.inputText}>Ibadan North-West</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.submitBtn}
+              onPress={handleVerifyStep1}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.submitBtnText}>Verify & Next</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.selfieCard}>
+            <Text style={styles.cardTitle}>Take a Selfie Verification</Text>
+            <Text style={styles.selfieSubtitle}>
+              • Align your face inside the frame outline{'\n'}
+              • Ensure environment has enough light{'\n'}
+              • Use plain background
+            </Text>
+
+            <View style={styles.selfieCircle}>
+              <Ionicons name="camera-outline" size={48} color={Palette.primary.darkGreen} />
+            </View>
+
+            <TouchableOpacity
+              style={styles.submitBtn}
+              onPress={handleSubmitReport}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.submitBtnText}>Confirm & Submit Report</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -148,6 +137,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
+    flexGrow: 1,
   },
   banner: {
     backgroundColor: Palette.primary.paleGreen,

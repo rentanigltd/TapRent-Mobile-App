@@ -1,9 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
-    Modal,
     ScrollView,
     StyleSheet,
     Text,
@@ -12,11 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-interface LegalPortalModalProps {
-  visible: boolean;
-  onClose: () => void;
-}
-
 const LEGAL_DOCUMENTS = [
   { id: '1', title: 'Standard Tenancy Agreement', type: 'PDF Document', icon: 'document-text-outline' },
   { id: '2', title: 'Rent Payment Receipt Generator', type: 'Interactive Form', icon: 'receipt-outline' },
@@ -24,7 +19,8 @@ const LEGAL_DOCUMENTS = [
   { id: '4', title: 'Property Condition & Inventory Form', type: 'Checklist', icon: 'clipboard-outline' },
 ];
 
-export const LegalPortalModal: React.FC<LegalPortalModalProps> = ({ visible, onClose }) => {
+export default function PortalScreen() {
+  const router = useRouter();
   const { toast, modal } = useToast();
 
   const handleGenerateDoc = (title: string) => {
@@ -44,57 +40,55 @@ export const LegalPortalModal: React.FC<LegalPortalModalProps> = ({ visible, onC
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={styles.container} edges={['top']}>
-        {/* Header Bar */}
-        <View style={styles.headerBar}>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Portal</Text>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="shield-checkmark-outline" size={22} color={Palette.neutrals.white} />
-          </TouchableOpacity>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Portal</Text>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="shield-checkmark-outline" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <Text style={styles.sectionTitle}>Generate Legal Document</Text>
+
+        <View style={styles.docList}>
+          {LEGAL_DOCUMENTS.map((doc) => (
+            <TouchableOpacity
+              key={doc.id}
+              style={styles.docCard}
+              activeOpacity={0.8}
+              onPress={() => handleGenerateDoc(doc.title)}
+            >
+              <View style={styles.docIconBox}>
+                <Ionicons name={doc.icon as any} size={22} color={Palette.primary.darkGreen} />
+              </View>
+
+              <View style={styles.docMeta}>
+                <Text style={styles.docTitle}>{doc.title}</Text>
+                <Text style={styles.docType}>{doc.type}</Text>
+              </View>
+
+              <Ionicons name="download-outline" size={20} color={Palette.primary.darkGreen} />
+            </TouchableOpacity>
+          ))}
         </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <Text style={styles.sectionTitle}>Generate Legal Document</Text>
-
-          <View style={styles.docList}>
-            {LEGAL_DOCUMENTS.map((doc) => (
-              <TouchableOpacity
-                key={doc.id}
-                style={styles.docCard}
-                activeOpacity={0.8}
-                onPress={() => handleGenerateDoc(doc.title)}
-              >
-                <View style={styles.docIconBox}>
-                  <Ionicons name={doc.icon as any} size={22} color={Palette.primary.darkGreen} />
-                </View>
-
-                <View style={styles.docMeta}>
-                  <Text style={styles.docTitle}>{doc.title}</Text>
-                  <Text style={styles.docType}>{doc.type}</Text>
-                </View>
-
-                <Ionicons name="download-outline" size={20} color={Palette.primary.darkGreen} />
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          {/* Bottom Red Report Action Button matching Image 2 */}
-          <TouchableOpacity
-            style={styles.reportAccountBtn}
-            activeOpacity={0.85}
-            onPress={handleReportAccount}
-          >
-            <Text style={styles.reportAccountBtnText}>Report Account</Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+        {/* Bottom Red Report Action Button */}
+        <TouchableOpacity
+          style={styles.reportAccountBtn}
+          activeOpacity={0.85}
+          onPress={handleReportAccount}
+        >
+          <Text style={styles.reportAccountBtnText}>Report Account</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {

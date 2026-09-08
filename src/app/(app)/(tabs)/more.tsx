@@ -1,15 +1,10 @@
-import { CalendarModal } from '@/components/more/CalendarModal';
-import { LegalPortalModal } from '@/components/more/LegalPortalModal';
-import { ProfileModal } from '@/components/more/ProfileModal';
-import { ReportSituationModal } from '@/components/more/ReportSituationModal';
-import { RoleSwitchModal } from '@/components/more/RoleSwitchModal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { logout } from '@/features/auth/authSlice';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import React from 'react';
 import {
     Image,
     ScrollView,
@@ -37,13 +32,6 @@ const More = () => {
     const user = useSelector(selectUser);
     const accountType = useSelector(selectAccountType);
 
-    // Modal Visibility States
-    const [profileModalVisible, setProfileModalVisible] = useState(false);
-    const [roleSwitchModalVisible, setRoleSwitchModalVisible] = useState(false);
-    const [calendarModalVisible, setCalendarModalVisible] = useState(false);
-    const [legalPortalModalVisible, setLegalPortalModalVisible] = useState(false);
-    const [reportModalVisible, setReportModalVisible] = useState(false);
-
     const userName = user?.name || 'Mark Watchman';
     const userEmail = user?.email || 'username@gmail.com';
     const userPhone = user?.phone || '09012345678';
@@ -69,19 +57,13 @@ const More = () => {
             id: 'profile',
             title: 'My Profile',
             icon: 'person-outline',
-            onPress: () => setProfileModalVisible(true),
+            onPress: () => router.push('/(app)/profile'),
         },
         {
             id: 'calendar',
             title: accountType === 'Service Provider' ? 'My Schedule' : 'My Calendar',
             icon: 'calendar-outline',
-            onPress: () => {
-                if (accountType === 'Tenant') {
-                    router.push('/(app)/property/booking');
-                } else {
-                    setCalendarModalVisible(true);
-                }
-            },
+            onPress: () => router.push('/(app)/profile/calendar'),
         },
         {
             id: 'premium',
@@ -93,7 +75,7 @@ const More = () => {
             id: 'switch',
             title: 'Switch Type',
             icon: 'swap-horizontal-outline',
-            onPress: () => setRoleSwitchModalVisible(true),
+            onPress: () => router.push('/(app)/profile/switch-type'),
         },
     ];
 
@@ -109,7 +91,7 @@ const More = () => {
             id: 'portal',
             title: 'My Portal',
             icon: 'document-text-outline',
-            onPress: () => setLegalPortalModalVisible(true),
+            onPress: () => router.push('/(app)/profile/portal'),
         });
     }
 
@@ -119,7 +101,7 @@ const More = () => {
             id: 'portal',
             title: 'My Portal',
             icon: 'document-text-outline',
-            onPress: () => setLegalPortalModalVisible(true),
+            onPress: () => router.push('/(app)/profile/portal'),
         });
         menuItems.push({
             id: 'hireAgent',
@@ -146,7 +128,7 @@ const More = () => {
             title: 'Report a Situation',
             icon: 'warning-outline',
             isDanger: true,
-            onPress: () => setReportModalVisible(true),
+            onPress: () => router.push('/(app)/profile/report'),
         },
         {
             id: 'settings',
@@ -185,7 +167,7 @@ const More = () => {
                 <TouchableOpacity
                     style={styles.profileCard}
                     activeOpacity={0.85}
-                    onPress={() => setProfileModalVisible(true)}
+                    onPress={() => router.push('/(app)/profile')}
                 >
                     <Image source={{ uri: userAvatar }} style={styles.avatar} />
                     <Text style={styles.userName}>{userName}</Text>
@@ -234,40 +216,6 @@ const More = () => {
                     ))}
                 </View>
             </ScrollView>
-
-            {/* Integrated Sub-View Modals */}
-            <ProfileModal
-                visible={profileModalVisible}
-                onClose={() => setProfileModalVisible(false)}
-                userName={userName}
-                userEmail={userEmail}
-                userPhone={userPhone}
-                userAvatar={userAvatar}
-                accountType={accountType}
-            />
-
-            <RoleSwitchModal
-                visible={roleSwitchModalVisible}
-                currentRole={accountType}
-                onClose={() => setRoleSwitchModalVisible(false)}
-            />
-
-            <CalendarModal
-                visible={calendarModalVisible}
-                onClose={() => setCalendarModalVisible(false)}
-                title={accountType === 'Service Provider' ? 'My Schedule' : 'My Calendar'}
-                isServiceProvider={accountType === 'Service Provider'}
-            />
-
-            <LegalPortalModal
-                visible={legalPortalModalVisible}
-                onClose={() => setLegalPortalModalVisible(false)}
-            />
-
-            <ReportSituationModal
-                visible={reportModalVisible}
-                onClose={() => setReportModalVisible(false)}
-            />
         </SafeAreaView>
     );
 };

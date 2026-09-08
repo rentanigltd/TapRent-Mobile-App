@@ -1,9 +1,10 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectAccountType } from '@/features/auth/authSelectors';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-    Modal,
     ScrollView,
     StyleSheet,
     Text,
@@ -11,13 +12,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-interface CalendarModalProps {
-  visible: boolean;
-  onClose: () => void;
-  title?: string;
-  isServiceProvider?: boolean;
-}
+import { useSelector } from 'react-redux';
 
 const DAYS = [
   { day: 'S', date: '6' },
@@ -53,13 +48,14 @@ const INITIAL_INSPECTIONS = [
   },
 ];
 
-export const CalendarModal: React.FC<CalendarModalProps> = ({
-  visible,
-  onClose,
-  title = 'My Calendar',
-  isServiceProvider = false,
-}) => {
+export default function CalendarScreen() {
+  const router = useRouter();
   const { toast } = useToast();
+  const accountType = useSelector(selectAccountType);
+
+  const isServiceProvider = accountType === 'Service Provider';
+  const title = isServiceProvider ? 'My Schedule' : 'My Calendar';
+
   const [selectedDate, setSelectedDate] = useState('11');
   const [inspections, setInspections] = useState(INITIAL_INSPECTIONS);
 
@@ -82,117 +78,115 @@ export const CalendarModal: React.FC<CalendarModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={styles.container} edges={['top']}>
-        {/* Header Bar */}
-        <View style={styles.headerBar}>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>{title}</Text>
-          <TouchableOpacity onPress={onClose} style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
-          </TouchableOpacity>
-        </View>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>{title}</Text>
+        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+      </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {/* Calendar Strip */}
-          <View style={styles.calendarStrip}>
-            <View style={styles.monthHeader}>
-              <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.7)" />
-              <Text style={styles.monthTitle}>September 2026</Text>
-              <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.7)" />
-            </View>
-
-            <View style={styles.daysRow}>
-              {DAYS.map((item, idx) => {
-                const isSelected = selectedDate === item.date;
-                return (
-                  <TouchableOpacity
-                    key={idx}
-                    activeOpacity={0.8}
-                    style={[styles.dayCard, isSelected && styles.dayCardSelected]}
-                    onPress={() => setSelectedDate(item.date)}
-                  >
-                    <Text style={[styles.dayLabel, isSelected && styles.dayTextSelected]}>
-                      {item.day}
-                    </Text>
-                    <Text style={[styles.dateText, isSelected && styles.dayTextSelected]}>
-                      {item.date}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Calendar Strip */}
+        <View style={styles.calendarStrip}>
+          <View style={styles.monthHeader}>
+            <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.7)" />
+            <Text style={styles.monthTitle}>September 2026</Text>
+            <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.7)" />
           </View>
 
-          {/* Conditional View: Service Provider Empty State vs Inspections List */}
-          {isServiceProvider ? (
-            <View style={styles.emptyStateContainer}>
-              <View style={styles.emptyGraphic}>
-                <Ionicons name="calendar-outline" size={54} color={Palette.primary.darkGreen} />
-              </View>
-              <Text style={styles.emptyTitle}>No plan for today yet</Text>
-              <Text style={styles.emptySubtitle}>Accept all pending bookings to view plans</Text>
-            </View>
-          ) : (
-            <View style={styles.inspectionsList}>
-              {inspections.map((item) => (
-                <View key={item.id} style={styles.inspectionCard}>
-                  <View style={styles.timeHeaderRow}>
-                    <View style={styles.timeBadge}>
-                      <Ionicons name="time-outline" size={14} color={Palette.primary.darkGreen} />
-                      <Text style={styles.timeText}>{item.time}</Text>
-                    </View>
+          <View style={styles.daysRow}>
+            {DAYS.map((item, idx) => {
+              const isSelected = selectedDate === item.date;
+              return (
+                <TouchableOpacity
+                  key={idx}
+                  activeOpacity={0.8}
+                  style={[styles.dayCard, isSelected && styles.dayCardSelected]}
+                  onPress={() => setSelectedDate(item.date)}
+                >
+                  <Text style={[styles.dayLabel, isSelected && styles.dayTextSelected]}>
+                    {item.day}
+                  </Text>
+                  <Text style={[styles.dateText, isSelected && styles.dayTextSelected]}>
+                    {item.date}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
 
-                    <View
-                      style={[
-                        styles.statusBadge,
-                        item.status === 'Completed' ? styles.statusCompleted : styles.statusUpcoming,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.statusText,
-                          item.status === 'Completed' ? styles.statusTextCompleted : styles.statusTextUpcoming,
-                        ]}
-                      >
-                        {item.status}
-                      </Text>
-                    </View>
+        {/* Conditional View: Service Provider Empty State vs Inspections List */}
+        {isServiceProvider ? (
+          <View style={styles.emptyStateContainer}>
+            <View style={styles.emptyGraphic}>
+              <Ionicons name="calendar-outline" size={54} color={Palette.primary.darkGreen} />
+            </View>
+            <Text style={styles.emptyTitle}>No plan for today yet</Text>
+            <Text style={styles.emptySubtitle}>Accept all pending bookings to view plans</Text>
+          </View>
+        ) : (
+          <View style={styles.inspectionsList}>
+            {inspections.map((item) => (
+              <View key={item.id} style={styles.inspectionCard}>
+                <View style={styles.timeHeaderRow}>
+                  <View style={styles.timeBadge}>
+                    <Ionicons name="time-outline" size={14} color={Palette.primary.darkGreen} />
+                    <Text style={styles.timeText}>{item.time}</Text>
                   </View>
 
-                  <Text style={styles.inspectionTitle}>{item.title}</Text>
-
-                  {/* Expanded Inspection Action Buttons matching Wireframe */}
-                  {item.isExpanded && item.status !== 'Completed' && (
-                    <View style={styles.cardActionsRow}>
-                      <TouchableOpacity
-                        style={styles.completeBtn}
-                        activeOpacity={0.85}
-                        onPress={() => handleMarkComplete(item.id)}
-                      >
-                        <Text style={styles.completeBtnText}>Complete inspection</Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.incompleteBtn}
-                        activeOpacity={0.85}
-                        onPress={() => handleMarkIncomplete(item.id)}
-                      >
-                        <Text style={styles.incompleteBtnText}>Incomplete inspection</Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      item.status === 'Completed' ? styles.statusCompleted : styles.statusUpcoming,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.statusText,
+                        item.status === 'Completed' ? styles.statusTextCompleted : styles.statusTextUpcoming,
+                      ]}
+                    >
+                      {item.status}
+                    </Text>
+                  </View>
                 </View>
-              ))}
-            </View>
-          )}
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+
+                <Text style={styles.inspectionTitle}>{item.title}</Text>
+
+                {/* Expanded Inspection Action Buttons */}
+                {item.isExpanded && item.status !== 'Completed' && (
+                  <View style={styles.cardActionsRow}>
+                    <TouchableOpacity
+                      style={styles.completeBtn}
+                      activeOpacity={0.85}
+                      onPress={() => handleMarkComplete(item.id)}
+                    >
+                      <Text style={styles.completeBtnText}>Complete inspection</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.incompleteBtn}
+                      activeOpacity={0.85}
+                      onPress={() => handleMarkIncomplete(item.id)}
+                    >
+                      <Text style={styles.incompleteBtnText}>Incomplete inspection</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {

@@ -1,0 +1,211 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectAccountType } from '@/features/auth/authSelectors';
+import { setAccountType } from '@/features/auth/authSlice';
+
+export type AccountRole = 'Tenant' | 'Landlord/Agent' | 'Service Provider';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
+
+const ROLES: { id: AccountRole; title: string; description: string; icon: any }[] = [
+  {
+    id: 'Tenant',
+    title: 'Tenant',
+    description: 'Find verified properties, message agents, book inspections, and rent with confidence.',
+    icon: 'home-outline',
+  },
+  {
+    id: 'Landlord/Agent',
+    title: 'Landlord / Agent',
+    description: 'List properties, manage tenancy agreements, schedule inspections, and verify applicants.',
+    icon: 'business-outline',
+  },
+  {
+    id: 'Service Provider',
+    title: 'Service Provider',
+    description: 'Offer maintenance, cleaning, moving, or artisan services to property managers & tenants.',
+    icon: 'construct-outline',
+  },
+];
+
+export default function SwitchTypeScreen() {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const { toast } = useToast();
+  const currentRole = useSelector(selectAccountType);
+
+  const handleSelectRole = (role: AccountRole) => {
+    dispatch(setAccountType(role));
+    toast.success(`Switched account type to ${role}`);
+    router.back();
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Switch Account Type</Text>
+        <View style={{ width: 22 }} />
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <Text style={styles.subtitle}>
+          Select a role to switch your view and active features. Terms & Conditions apply.
+        </Text>
+
+        <View style={styles.optionsList}>
+          {ROLES.map((roleItem) => {
+            const isActive = currentRole === roleItem.id;
+            return (
+              <TouchableOpacity
+                key={roleItem.id}
+                activeOpacity={0.8}
+                style={[styles.roleCard, isActive && styles.roleCardActive]}
+                onPress={() => handleSelectRole(roleItem.id)}
+              >
+                <View style={[styles.iconCircle, isActive && styles.iconCircleActive]}>
+                  <Ionicons
+                    name={roleItem.icon}
+                    size={22}
+                    color={isActive ? Palette.neutrals.white : Palette.primary.darkGreen}
+                  />
+                </View>
+
+                <View style={styles.roleTextGroup}>
+                  <View style={styles.roleHeaderRow}>
+                    <Text style={[styles.roleTitle, isActive && styles.roleTitleActive]}>
+                      {roleItem.title}
+                    </Text>
+                    {isActive && (
+                      <View style={styles.activeBadge}>
+                        <Text style={styles.activeBadgeText}>Active</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.roleDesc}>{roleItem.description}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  headerBar: {
+    height: 56,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+  },
+  iconBtn: {
+    padding: 6,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  scrollContent: {
+    backgroundColor: '#F7F9F7',
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.lg,
+    gap: SpacingScale.md,
+    flexGrow: 1,
+  },
+  subtitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    lineHeight: 18,
+    marginBottom: SpacingScale.sm,
+  },
+  optionsList: {
+    gap: SpacingScale.md,
+  },
+  roleCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SpacingScale.md,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FAFAF9',
+    gap: SpacingScale.md,
+  },
+  roleCardActive: {
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  iconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  iconCircleActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  roleTextGroup: {
+    flex: 1,
+  },
+  roleHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  roleTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.neutrals.ink,
+  },
+  roleTitleActive: {
+    color: Palette.primary.darkGreen,
+  },
+  activeBadge: {
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  activeBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 10,
+    color: Palette.neutrals.white,
+  },
+  roleDesc: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    lineHeight: 16,
+  },
+});
