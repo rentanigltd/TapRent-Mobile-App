@@ -79,12 +79,13 @@ const Signup = () => {
       }
     } else {
       if (validateStep2()) {
-        modal.success({
-          title: 'Success',
-          message: 'Account Created Successfully!',
-          confirmLabel: 'OK',
-          onConfirm: () => {
-            router.push('/(auth)/account-type');
+        toast.success('Registration details saved. Please verify your OTP code.');
+        router.push({
+          pathname: '/(auth)/verify-otp',
+          params: {
+            email,
+            phoneNumber,
+            mode: 'signup',
           },
         });
       }

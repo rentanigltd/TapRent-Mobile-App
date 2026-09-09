@@ -19,8 +19,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const VerifyOTP = () => {
     const router = useRouter();
-    const { toast } = useToast();
-    const params = useLocalSearchParams<{ email?: string; phoneNumber?: string }>();
+    const { toast, modal } = useToast();
+    const params = useLocalSearchParams<{ email?: string; phoneNumber?: string; mode?: 'signup' | 'reset-password' }>();
+
+    const mode = params.mode || 'signup';
+    const isSignupMode = mode === 'signup';
 
     const [otp, setOtp] = useState(['', '', '', '']);
     const [newPassword, setNewPassword] = useState('');
@@ -54,7 +57,7 @@ const VerifyOTP = () => {
         }
     };
 
-    const validateForm = () => {
+    const validateOtp = () => {
         const newErrors: { otp?: string; newPassword?: string; confirmPassword?: string } = {};
 
         const fullOtp = otp.join('');
@@ -62,30 +65,44 @@ const VerifyOTP = () => {
             newErrors.otp = 'Please enter the complete 4-digit OTP code';
         }
 
-        if (!newPassword.trim()) {
-            newErrors.newPassword = 'New password is required';
-        } else if (newPassword.length < 6) {
-            newErrors.newPassword = 'Password must be at least 6 characters';
-        }
+        if (!isSignupMode) {
+            if (!newPassword.trim()) {
+                newErrors.newPassword = 'New password is required';
+            } else if (newPassword.length < 6) {
+                newErrors.newPassword = 'Password must be at least 6 characters';
+            }
 
-        if (!confirmPassword.trim()) {
-            newErrors.confirmPassword = 'Please confirm your new password';
-        } else if (newPassword !== confirmPassword) {
-            newErrors.confirmPassword = 'Passwords do not match';
+            if (!confirmPassword.trim()) {
+                newErrors.confirmPassword = 'Please confirm your new password';
+            } else if (newPassword !== confirmPassword) {
+                newErrors.confirmPassword = 'Passwords do not match';
+            }
         }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleResetPassword = () => {
-        if (!validateForm()) return;
-        toast.success('Password reset successfully! Please log in with your new password.');
-        router.replace('/(auth)/welcome');
+    const handleVerify = () => {
+        if (!validateOtp()) return;
+
+        if (isSignupMode) {
+            modal.success({
+                title: 'OTP Verified',
+                message: 'Phone number and account verified successfully!',
+                confirmLabel: 'Select Account Type',
+                onConfirm: () => {
+                    router.push('/(auth)/account-type');
+                },
+            });
+        } else {
+            toast.success('Password reset successfully! Please log in.');
+            router.replace('/(auth)/welcome');
+        }
     };
 
     const handleResendOTP = () => {
-        toast.info('A new OTP code has been sent to your email and phone.');
+        toast.info('A new OTP code has been sent via Email and SMS.');
     };
 
     return (
@@ -99,7 +116,7 @@ const VerifyOTP = () => {
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                 >
-                    {/* Back Button */}
+                    {/* Top Navigation Back Button */}
                     <View style={styles.topNavigation}>
                         <TouchableOpacity
                             style={styles.backButton}
@@ -116,15 +133,38 @@ const VerifyOTP = () => {
                     </View>
 
                     {/* Title */}
-                    <Text style={styles.title}>Verify OTP</Text>
+                    <Text style={styles.title}>OTP Verification</Text>
+
+                    {/* Center Security Graphic Illustration */}
+                    <View style={styles.illustrationWrapper}>
+                        <View style={styles.documentCardBack} />
+                        <View style={styles.documentCardFront}>
+                            <View style={styles.avatarPlaceholder} />
+                            <View style={styles.linesGroup}>
+                                <View style={[styles.dummyLine, { width: '80%' }]} />
+                                <View style={[styles.dummyLine, { width: '60%' }]} />
+                                <View style={[styles.dummyLine, { width: '75%' }]} />
+                            </View>
+                        </View>
+                        <View style={styles.personBody}>
+                            <View style={styles.personHead} />
+                            <View style={styles.personTorso} />
+                            <View style={styles.personLegsRow}>
+                                <View style={styles.personLeg} />
+                                <View style={styles.personLeg} />
+                            </View>
+                        </View>
+                        <View style={styles.lockBadge}>
+                            <Ionicons name="lock-closed" size={24} color="#FFFFFF" />
+                        </View>
+                    </View>
+
+                    {/* Subtitle */}
                     <Text style={styles.subtitle}>
-                        Enter the 4-digit OTP code sent to{' '}
-                        <Text style={styles.highlightText}>
-                            {params.email || params.phoneNumber ? (params.email || params.phoneNumber) : 'your email/phone'}
-                        </Text>
+                        An OTP has been sent to you via{'\n'}Email and SMS
                     </Text>
 
-                    {/* OTP Digit Input Boxes */}
+                    {/* 4-Digit OTP Input Boxes */}
                     <View style={styles.otpContainer}>
                         {otp.map((digit, index) => (
                             <TextInput
@@ -148,45 +188,63 @@ const VerifyOTP = () => {
 
                     {/* Resend Code Link */}
                     <TouchableOpacity onPress={handleResendOTP} style={styles.resendContainer}>
-                        <Text style={styles.resendText}>Didn't get the code? <Text style={styles.resendHighlight}>Resend OTP</Text></Text>
+                        <Text style={styles.resendText}>Didn't receive a code? <Text style={styles.resendHighlight}>Resend OTP</Text></Text>
                     </TouchableOpacity>
 
-                    {/* Divider Line */}
-                    <View style={styles.divider} />
+                    {/* Additional password fields only for Reset Password mode */}
+                    {!isSignupMode && (
+                        <>
+                            <View style={styles.divider} />
+                            <AppInput
+                                label="New Password"
+                                placeholder="create a new password"
+                                value={newPassword}
+                                onChangeText={(text) => {
+                                    setNewPassword(text);
+                                    if (errors.newPassword) setErrors((prev) => ({ ...prev, newPassword: undefined }));
+                                }}
+                                isPassword={true}
+                                error={errors.newPassword}
+                            />
 
-                    {/* New Password Fields */}
-                    <AppInput
-                        label="New Password"
-                        placeholder="create a new password"
-                        value={newPassword}
-                        onChangeText={(text) => {
-                            setNewPassword(text);
-                            if (errors.newPassword) setErrors((prev) => ({ ...prev, newPassword: undefined }));
-                        }}
-                        isPassword={true}
-                        error={errors.newPassword}
-                    />
+                            <AppInput
+                                label="Confirm New Password"
+                                placeholder="confirm new password"
+                                value={confirmPassword}
+                                onChangeText={(text) => {
+                                    setConfirmPassword(text);
+                                    if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                                }}
+                                isPassword={true}
+                                error={errors.confirmPassword}
+                            />
+                        </>
+                    )}
 
-                    <AppInput
-                        label="Confirm New Password"
-                        placeholder="confirm new password"
-                        value={confirmPassword}
-                        onChangeText={(text) => {
-                            setConfirmPassword(text);
-                            if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
-                        }}
-                        isPassword={true}
-                        error={errors.confirmPassword}
-                    />
-
-                    {/* Reset Password Button */}
+                    {/* Primary Action Button */}
                     <TouchableOpacity
                         style={styles.continueButton}
                         activeOpacity={0.85}
-                        onPress={handleResetPassword}
+                        onPress={handleVerify}
                     >
-                        <Text style={styles.continueButtonText}>Reset Password</Text>
+                        <Text style={styles.continueButtonText}>
+                            {isSignupMode ? 'Verify' : 'Reset Password'}
+                        </Text>
                     </TouchableOpacity>
+
+                    {/* Already have an account link */}
+                    <View style={styles.accountLinkContainer}>
+                        <Text style={styles.accountLinkPrompt}>Already have an account? </Text>
+                        <TouchableOpacity onPress={() => router.push('/(auth)/welcome')}>
+                            <Text style={styles.accountLinkHighlight}>Log in</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* Legal Footer */}
+                    <Text style={styles.termsText}>
+                        By signing up to create an account, I accept the company's{' '}
+                        <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
+                    </Text>
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
@@ -205,54 +263,141 @@ const styles = StyleSheet.create({
     },
     scrollContent: {
         paddingHorizontal: SpacingScale.xl,
-        paddingTop: SpacingScale.sm,
+        paddingTop: SpacingScale.xs,
         paddingBottom: SpacingScale['2xl'],
         alignItems: 'center',
     },
     topNavigation: {
         width: '100%',
         alignItems: 'flex-start',
-        marginBottom: SpacingScale.xs,
+        marginBottom: SpacingScale['2xs'],
     },
     backButton: {
         padding: SpacingScale.xs,
         marginLeft: -SpacingScale.xs,
     },
     logoContainer: {
-        marginBottom: SpacingScale.sm,
+        marginBottom: SpacingScale.xs,
         alignItems: 'center',
     },
     title: {
         ...Typography.h2,
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
-        marginBottom: SpacingScale.xs,
+        fontSize: 22,
+        marginBottom: SpacingScale.md,
         textAlign: 'center',
+    },
+    illustrationWrapper: {
+        width: 240,
+        height: 120,
+        marginVertical: SpacingScale.sm,
+        position: 'relative',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    documentCardBack: {
+        position: 'absolute',
+        width: 160,
+        height: 80,
+        right: 15,
+        top: 5,
+        backgroundColor: '#E2E8F0',
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#CBD5E1',
+    },
+    documentCardFront: {
+        position: 'absolute',
+        width: 170,
+        height: 85,
+        right: 0,
+        top: 20,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 8,
+        borderWidth: 1.5,
+        borderColor: '#CBD5E1',
+        padding: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    avatarPlaceholder: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: '#E2E8F0',
+    },
+    linesGroup: {
+        flex: 1,
+        gap: 4,
+    },
+    dummyLine: {
+        height: 4,
+        backgroundColor: '#E2E8F0',
+        borderRadius: 2,
+    },
+    personBody: {
+        position: 'absolute',
+        left: 20,
+        bottom: 5,
+        alignItems: 'center',
+    },
+    personHead: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: Palette.primary.darkGreen,
+        marginBottom: 2,
+    },
+    personTorso: {
+        width: 24,
+        height: 32,
+        borderRadius: 8,
+        backgroundColor: Palette.primary.darkGreen,
+    },
+    personLegsRow: {
+        flexDirection: 'row',
+        gap: 4,
+        marginTop: 2,
+    },
+    personLeg: {
+        width: 6,
+        height: 24,
+        backgroundColor: Palette.primary.darkGreen,
+        borderRadius: 3,
+    },
+    lockBadge: {
+        position: 'absolute',
+        left: 70,
+        top: 40,
+        width: 42,
+        height: 42,
+        borderRadius: 10,
+        backgroundColor: Palette.primary.darkGreen,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     subtitle: {
         ...Typography.bodyS,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-        textAlign: 'center',
-        marginBottom: SpacingScale.lg,
-        paddingHorizontal: SpacingScale.md,
-    },
-    highlightText: {
-        fontFamily: 'P700',
+        fontFamily: 'P600',
         color: Palette.primary.darkGreen,
+        textAlign: 'center',
+        marginVertical: SpacingScale.md,
+        lineHeight: 20,
     },
     otpContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
-        gap: SpacingScale.md,
-        marginBottom: SpacingScale.xs,
+        gap: 12,
+        marginVertical: SpacingScale.sm,
     },
     otpBox: {
         width: 52,
-        height: 54,
+        height: 52,
         borderWidth: 1.5,
-        borderColor: '#48A174',
-        borderRadius: BorderRadius.md,
+        borderColor: Palette.primary.lightGreen,
+        borderRadius: 12,
         textAlign: 'center',
         ...Typography.h3,
         fontFamily: 'P700',
@@ -267,18 +412,19 @@ const styles = StyleSheet.create({
         borderColor: Palette.semantic.error,
     },
     errorText: {
-        ...Typography.bodyS,
+        ...Typography.caption,
         color: Palette.semantic.error,
-        marginBottom: SpacingScale.sm,
+        marginBottom: SpacingScale.xs,
         textAlign: 'center',
     },
     resendContainer: {
-        marginVertical: SpacingScale.md,
+        marginVertical: SpacingScale.xs,
     },
     resendText: {
-        ...Typography.bodyS,
+        ...Typography.caption,
         fontFamily: 'P400',
         color: Palette.neutrals.ash,
+        fontSize: 12,
     },
     resendHighlight: {
         fontFamily: 'P700',
@@ -298,11 +444,40 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: SpacingScale.md,
-        marginBottom: SpacingScale.lg,
+        marginBottom: SpacingScale.md,
     },
     continueButtonText: {
         ...Typography.bodyM,
         fontFamily: 'P700',
         color: Palette.neutrals.white,
     },
+    accountLinkContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: SpacingScale.lg,
+    },
+    accountLinkPrompt: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+    },
+    accountLinkHighlight: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    termsText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        textAlign: 'center',
+        paddingHorizontal: SpacingScale.lg,
+        lineHeight: 16,
+        fontSize: 11,
+    },
+    termsBold: {
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
 });
+
