@@ -20,18 +20,22 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { setAuthSuccess } from '@/features/auth/authSlice';
 import { useVerifyPhoneOtpMutation } from '@/services/authApi';
+import { useDispatch } from 'react-redux';
 
 const VerifyOTP = () => {
     const router = useRouter();
+    const dispatch = useDispatch();
     const { toast } = useToast();
     const params = useLocalSearchParams<{
+        token?: string;
+        userId?: string;
+        role?: string;
         fullName?: string;
         email?: string;
         phoneNumber?: string;
-        password?: string;
-        confirmPassword?: string;
-        referralCode?: string;
+        tradeCategory?: string;
         mode?: 'signup' | 'reset-password';
     }>();
 
@@ -85,18 +89,22 @@ const VerifyOTP = () => {
                 }).unwrap();
 
                 if (response.success || response.data?.is_phone_verified) {
+                    dispatch(
+                        setAuthSuccess({
+                            token: params.token || '',
+                            user: {
+                                id: params.userId,
+                                full_name: params.fullName,
+                                email: params.email,
+                                phone_number: params.phoneNumber,
+                                role: params.role,
+                                tradeCategory: params.tradeCategory,
+                            },
+                        })
+                    );
+
                     toast.success(response.message || 'Phone number verified successfully!');
-                    router.push({
-                        pathname: '/(auth)/account-type',
-                        params: {
-                            fullName: params.fullName,
-                            phoneNumber: params.phoneNumber,
-                            email: params.email,
-                            password: params.password,
-                            confirmPassword: params.confirmPassword,
-                            referralCode: params.referralCode,
-                        },
-                    });
+                    router.replace('/(app)/(tabs)');
                 } else {
                     toast.error(response.error || 'Verification code not found or expired');
                 }

@@ -89,9 +89,9 @@ const Signup = () => {
           formattedPhone = '+234' + formattedPhone;
         }
 
-        toast.success('Registration details saved. Please verify your OTP code.');
+        toast.success('Registration details saved. Please select your account type.');
         router.push({
-          pathname: '/(auth)/verify-otp',
+          pathname: '/(auth)/account-type',
           params: {
             fullName,
             phoneNumber: formattedPhone,
@@ -99,7 +99,6 @@ const Signup = () => {
             password,
             confirmPassword,
             referralCode,
-            mode: 'signup',
           },
         });
       }
