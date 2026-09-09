@@ -4,29 +4,44 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface AuthFooterProps {
-  loginText?: string;
+  mode?: 'signup' | 'login';
+  promptText?: string;
+  actionText?: string;
+  onActionPress?: () => void;
   onLoginPress?: () => void;
 }
 
 export const AuthFooter: React.FC<AuthFooterProps> = ({
+  mode = 'signup',
+  promptText,
+  actionText,
+  onActionPress,
   onLoginPress,
 }) => {
   const router = useRouter();
 
-  const handleLogin = () => {
-    if (onLoginPress) {
+  const isLoginMode = mode === 'login';
+
+  const defaultPrompt = isLoginMode ? "Don't have an account? " : 'Already have an account? ';
+  const defaultAction = isLoginMode ? 'Sign up' : 'Log in';
+  const defaultTarget = isLoginMode ? '/(auth)/signup' : '/(auth)/welcome';
+
+  const handlePress = () => {
+    if (onActionPress) {
+      onActionPress();
+    } else if (onLoginPress) {
       onLoginPress();
     } else {
-      router.push('/(auth)/signup');
+      router.push(defaultTarget as any);
     }
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.accountLinkContainer}>
-        <Text style={styles.accountLinkPrompt}>Already have an account? </Text>
-        <TouchableOpacity onPress={handleLogin}>
-          <Text style={styles.accountLinkHighlight}>Log in</Text>
+        <Text style={styles.accountLinkPrompt}>{promptText || defaultPrompt}</Text>
+        <TouchableOpacity onPress={handlePress}>
+          <Text style={styles.accountLinkHighlight}>{actionText || defaultAction}</Text>
         </TouchableOpacity>
       </View>
 

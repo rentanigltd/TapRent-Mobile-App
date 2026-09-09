@@ -159,7 +159,7 @@ const Welcome = () => {
                     />
 
                     {/* Reusable Auth Footer with Sign up toggle */}
-                    <AuthFooter />
+                    <AuthFooter mode="login" />
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
