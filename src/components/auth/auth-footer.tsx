@@ -17,7 +17,7 @@ export const AuthFooter: React.FC<AuthFooterProps> = ({
     if (onLoginPress) {
       onLoginPress();
     } else {
-      router.push('/(auth)/welcome');
+      router.push('/(auth)/signup');
     }
   };
 
