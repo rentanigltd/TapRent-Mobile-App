@@ -8,7 +8,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
     KeyboardAvoidingView,
     Platform,
@@ -21,236 +21,236 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const VerifyOTP = () => {
-  const router = useRouter();
-  const { toast, modal } = useToast();
-  const params = useLocalSearchParams<{ email?: string; phoneNumber?: string; mode?: 'signup' | 'reset-password' }>();
+    const router = useRouter();
+    const { toast, modal } = useToast();
+    const params = useLocalSearchParams<{ email?: string; phoneNumber?: string; mode?: 'signup' | 'reset-password' }>();
 
-  const mode = params.mode || 'signup';
-  const isSignupMode = mode === 'signup';
+    const mode = params.mode || 'signup';
+    const isSignupMode = mode === 'signup';
 
-  const [otp, setOtp] = useState(['', '', '', '']);
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [errors, setErrors] = useState<{ otp?: string; newPassword?: string; confirmPassword?: string }>({});
+    const [otp, setOtp] = useState(['', '', '', '']);
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [errors, setErrors] = useState<{ otp?: string; newPassword?: string; confirmPassword?: string }>({});
 
-  const validateOtp = () => {
-    const newErrors: { otp?: string; newPassword?: string; confirmPassword?: string } = {};
+    const validateOtp = () => {
+        const newErrors: { otp?: string; newPassword?: string; confirmPassword?: string } = {};
 
-    const fullOtp = otp.join('');
-    if (fullOtp.length < 4) {
-      newErrors.otp = 'Please enter the complete 4-digit OTP code';
-    }
+        const fullOtp = otp.join('');
+        if (fullOtp.length < 4) {
+            newErrors.otp = 'Please enter the complete 4-digit OTP code';
+        }
 
-    if (!isSignupMode) {
-      if (!newPassword.trim()) {
-        newErrors.newPassword = 'New password is required';
-      } else if (newPassword.length < 6) {
-        newErrors.newPassword = 'Password must be at least 6 characters';
-      }
+        if (!isSignupMode) {
+            if (!newPassword.trim()) {
+                newErrors.newPassword = 'New password is required';
+            } else if (newPassword.length < 6) {
+                newErrors.newPassword = 'Password must be at least 6 characters';
+            }
 
-      if (!confirmPassword.trim()) {
-        newErrors.confirmPassword = 'Please confirm your new password';
-      } else if (newPassword !== confirmPassword) {
-        newErrors.confirmPassword = 'Passwords do not match';
-      }
-    }
+            if (!confirmPassword.trim()) {
+                newErrors.confirmPassword = 'Please confirm your new password';
+            } else if (newPassword !== confirmPassword) {
+                newErrors.confirmPassword = 'Passwords do not match';
+            }
+        }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
 
-  const handleVerify = () => {
-    if (!validateOtp()) return;
+    const handleVerify = () => {
+        if (!validateOtp()) return;
 
-    if (isSignupMode) {
-      modal.success({
-        title: 'OTP Verified',
-        message: 'Phone number and account verified successfully!',
-        confirmLabel: 'Select Account Type',
-        onConfirm: () => {
-          router.push('/(auth)/account-type');
-        },
-      });
-    } else {
-      toast.success('Password reset successfully! Please log in.');
-      router.replace('/(auth)/welcome');
-    }
-  };
+        if (isSignupMode) {
+            modal.success({
+                title: 'OTP Verified',
+                message: 'Phone number and account verified successfully!',
+                confirmLabel: 'Select Account Type',
+                onConfirm: () => {
+                    router.push('/(auth)/account-type');
+                },
+            });
+        } else {
+            toast.success('Password reset successfully! Please log in.');
+            router.replace('/(auth)/welcome');
+        }
+    };
 
-  const handleResendOTP = () => {
-    toast.info('A new OTP code has been sent via Email and SMS.');
-  };
+    const handleResendOTP = () => {
+        toast.info('A new OTP code has been sent via Email and SMS.');
+    };
 
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView
-        style={styles.keyboardAvoidingView}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Top Navigation Back Button */}
-          <View style={styles.topNavigation}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-              activeOpacity={0.7}
+    return (
+        <SafeAreaView style={styles.safeArea}>
+            <KeyboardAvoidingView
+                style={styles.keyboardAvoidingView}
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-              <Ionicons name="arrow-back" size={24} color={Palette.primary.darkGreen} />
-            </TouchableOpacity>
-          </View>
+                <ScrollView
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    {/* Top Navigation Back Button */}
+                    <View style={styles.topNavigation}>
+                        <TouchableOpacity
+                            style={styles.backButton}
+                            onPress={() => router.back()}
+                            activeOpacity={0.7}
+                        >
+                            <Ionicons name="arrow-back" size={24} color={Palette.primary.darkGreen} />
+                        </TouchableOpacity>
+                    </View>
 
-          {/* Logo */}
-          <View style={styles.logoContainer}>
-            <RENTALOGO />
-          </View>
+                    {/* Logo */}
+                    <View style={styles.logoContainer}>
+                        <RENTALOGO />
+                    </View>
 
-          {/* Title */}
-          <Text style={styles.title}>OTP Verification</Text>
+                    {/* Title */}
+                    <Text style={styles.title}>OTP Verification</Text>
 
-          {/* Reusable Security Illustration */}
-          <OtpIllustration />
+                    {/* Reusable Security Illustration */}
+                    <OtpIllustration />
 
-          {/* Subtitle */}
-          <Text style={styles.subtitle}>
-            An OTP has been sent to you via{'\n'}Email and SMS
-          </Text>
+                    {/* Subtitle */}
+                    <Text style={styles.subtitle}>
+                        An OTP has been sent to you via{'\n'} SMS
+                    </Text>
 
-          {/* Reusable OTP Input Component */}
-          <OtpInput
-            length={4}
-            otp={otp}
-            onChangeOtp={(newOtp) => {
-              setOtp(newOtp);
-              if (errors.otp) setErrors((prev) => ({ ...prev, otp: undefined }));
-            }}
-            error={errors.otp}
-          />
+                    {/* Reusable OTP Input Component */}
+                    <OtpInput
+                        length={6}
+                        otp={otp}
+                        onChangeOtp={(newOtp) => {
+                            setOtp(newOtp);
+                            if (errors.otp) setErrors((prev) => ({ ...prev, otp: undefined }));
+                        }}
+                        error={errors.otp}
+                    />
 
-          {/* Resend Code Link */}
-          <TouchableOpacity onPress={handleResendOTP} style={styles.resendContainer}>
-            <Text style={styles.resendText}>
-              Didn't receive a code? <Text style={styles.resendHighlight}>Resend OTP</Text>
-            </Text>
-          </TouchableOpacity>
+                    {/* Resend Code Link */}
+                    <TouchableOpacity onPress={handleResendOTP} style={styles.resendContainer}>
+                        <Text style={styles.resendText}>
+                            Didn't receive a code? <Text style={styles.resendHighlight}>Resend OTP</Text>
+                        </Text>
+                    </TouchableOpacity>
 
-          {/* Additional password fields only for Reset Password mode */}
-          {!isSignupMode && (
-            <View style={styles.passwordFieldsSection}>
-              <View style={styles.divider} />
-              <AppInput
-                label="New Password"
-                placeholder="create a new password"
-                value={newPassword}
-                onChangeText={(text) => {
-                  setNewPassword(text);
-                  if (errors.newPassword) setErrors((prev) => ({ ...prev, newPassword: undefined }));
-                }}
-                isPassword={true}
-                error={errors.newPassword}
-              />
+                    {/* Additional password fields only for Reset Password mode */}
+                    {!isSignupMode && (
+                        <View style={styles.passwordFieldsSection}>
+                            <View style={styles.divider} />
+                            <AppInput
+                                label="New Password"
+                                placeholder="create a new password"
+                                value={newPassword}
+                                onChangeText={(text) => {
+                                    setNewPassword(text);
+                                    if (errors.newPassword) setErrors((prev) => ({ ...prev, newPassword: undefined }));
+                                }}
+                                isPassword={true}
+                                error={errors.newPassword}
+                            />
 
-              <AppInput
-                label="Confirm New Password"
-                placeholder="confirm new password"
-                value={confirmPassword}
-                onChangeText={(text) => {
-                  setConfirmPassword(text);
-                  if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
-                }}
-                isPassword={true}
-                error={errors.confirmPassword}
-              />
-            </View>
-          )}
+                            <AppInput
+                                label="Confirm New Password"
+                                placeholder="confirm new password"
+                                value={confirmPassword}
+                                onChangeText={(text) => {
+                                    setConfirmPassword(text);
+                                    if (errors.confirmPassword) setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                                }}
+                                isPassword={true}
+                                error={errors.confirmPassword}
+                            />
+                        </View>
+                    )}
 
-          {/* Reusable Primary Action Button */}
-          <AppButton
-            title={isSignupMode ? 'Verify' : 'Reset Password'}
-            onPress={handleVerify}
-            style={styles.continueButton}
-          />
+                    {/* Reusable Primary Action Button */}
+                    <AppButton
+                        title={isSignupMode ? 'Verify' : 'Reset Password'}
+                        onPress={handleVerify}
+                        style={styles.continueButton}
+                    />
 
-          {/* Reusable Auth Footer */}
-          <AuthFooter />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
+                    {/* Reusable Auth Footer */}
+                    <AuthFooter />
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
+    );
 };
 
 export default VerifyOTP;
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: SpacingScale.xl,
-    paddingTop: SpacingScale.xs,
-    paddingBottom: SpacingScale['2xl'],
-    alignItems: 'center',
-  },
-  topNavigation: {
-    width: '100%',
-    alignItems: 'flex-start',
-    marginBottom: SpacingScale['2xs'],
-  },
-  backButton: {
-    padding: SpacingScale.xs,
-    marginLeft: -SpacingScale.xs,
-  },
-  logoContainer: {
-    marginBottom: SpacingScale.xs,
-    alignItems: 'center',
-  },
-  title: {
-    ...Typography.h2,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    fontSize: 22,
-    marginBottom: SpacingScale.xs,
-    textAlign: 'center',
-  },
-  subtitle: {
-    ...Typography.bodyS,
-    fontFamily: 'P600',
-    color: Palette.primary.darkGreen,
-    textAlign: 'center',
-    marginVertical: SpacingScale.md,
-    lineHeight: 20,
-  },
-  resendContainer: {
-    marginVertical: SpacingScale.xs,
-  },
-  resendText: {
-    ...Typography.caption,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    fontSize: 12,
-  },
-  resendHighlight: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
-  divider: {
-    width: '100%',
-    height: 1,
-    backgroundColor: '#E5E7EB',
-    marginVertical: SpacingScale.md,
-  },
-  passwordFieldsSection: {
-    width: '100%',
-  },
-  continueButton: {
-    marginTop: SpacingScale.md,
-    marginBottom: SpacingScale.md,
-  },
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+    },
+    keyboardAvoidingView: {
+        flex: 1,
+    },
+    scrollContent: {
+        paddingHorizontal: SpacingScale.xl,
+        paddingTop: SpacingScale.xs,
+        paddingBottom: SpacingScale['2xl'],
+        alignItems: 'center',
+    },
+    topNavigation: {
+        width: '100%',
+        alignItems: 'flex-start',
+        marginBottom: SpacingScale['2xs'],
+    },
+    backButton: {
+        padding: SpacingScale.xs,
+        marginLeft: -SpacingScale.xs,
+    },
+    logoContainer: {
+        marginBottom: SpacingScale.xs,
+        alignItems: 'center',
+    },
+    title: {
+        ...Typography.h2,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+        fontSize: 22,
+        marginBottom: SpacingScale.xs,
+        textAlign: 'center',
+    },
+    subtitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P600',
+        color: Palette.primary.darkGreen,
+        textAlign: 'center',
+        marginVertical: SpacingScale.md,
+        lineHeight: 20,
+    },
+    resendContainer: {
+        marginVertical: SpacingScale.xs,
+    },
+    resendText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        fontSize: 12,
+    },
+    resendHighlight: {
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    divider: {
+        width: '100%',
+        height: 1,
+        backgroundColor: '#E5E7EB',
+        marginVertical: SpacingScale.md,
+    },
+    passwordFieldsSection: {
+        width: '100%',
+    },
+    continueButton: {
+        marginTop: SpacingScale.md,
+        marginBottom: SpacingScale.md,
+    },
 });
