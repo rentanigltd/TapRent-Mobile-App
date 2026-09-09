@@ -1,5 +1,5 @@
-import { BorderRadius, Palette, Typography } from '@/constants/theme';
-import React, { useRef } from 'react';
+import { Palette, Typography } from '@/constants/theme';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 interface OtpInputProps {
@@ -10,19 +10,44 @@ interface OtpInputProps {
 }
 
 export const OtpInput: React.FC<OtpInputProps> = ({
-  length = 4,
+  length = 6,
   otp,
   onChangeOtp,
   error,
 }) => {
   const inputRefs = useRef<Array<TextInput | null>>([]);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+
+  const isSixDigits = length >= 6;
+  const boxWidth = isSixDigits ? 46 : 52;
+  const boxHeight = isSixDigits ? 50 : 52;
+  const gapSize = isSixDigits ? 8 : 12;
 
   const handleTextChange = (text: string, index: number) => {
+    const cleanedText = text.replace(/[^0-9]/g, '');
+
+    // Handle SMS auto-fill or copy-paste of multiple digits
+    if (cleanedText.length > 1) {
+      const newOtp = Array(length).fill('');
+      const chars = cleanedText.slice(0, length).split('');
+      chars.forEach((char, i) => {
+        newOtp[i] = char;
+      });
+      onChangeOtp(newOtp);
+      const targetFocusIndex = Math.min(chars.length, length - 1);
+      inputRefs.current[targetFocusIndex]?.focus();
+      return;
+    }
+
     const newOtp = [...otp];
-    newOtp[index] = text;
+    // Ensure array length matches props
+    while (newOtp.length < length) {
+      newOtp.push('');
+    }
+    newOtp[index] = cleanedText.slice(-1);
     onChangeOtp(newOtp);
 
-    if (text && index < length - 1) {
+    if (cleanedText && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -35,9 +60,11 @@ export const OtpInput: React.FC<OtpInputProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.otpContainer}>
+      <View style={[styles.otpContainer, { gap: gapSize }]}>
         {Array.from({ length }).map((_, index) => {
           const digit = otp[index] || '';
+          const isFocused = focusedIndex === index;
+
           return (
             <TextInput
               key={index}
@@ -46,15 +73,20 @@ export const OtpInput: React.FC<OtpInputProps> = ({
               }}
               style={[
                 styles.otpBox,
+                { width: boxWidth, height: boxHeight },
                 Boolean(digit) && styles.otpBoxFilled,
+                isFocused && styles.otpBoxFocused,
                 Boolean(error) && styles.otpBoxError,
               ]}
               value={digit}
-              onChangeText={(text) => handleTextChange(text.slice(-1), index)}
+              onChangeText={(text) => handleTextChange(text, index)}
               onKeyPress={(e) => handleKeyPress(e, index)}
+              onFocus={() => setFocusedIndex(index)}
+              onBlur={() => setFocusedIndex((prev) => (prev === index ? null : prev))}
               keyboardType="number-pad"
-              maxLength={1}
+              maxLength={length}
               selectTextOnFocus
+              selectionColor={Palette.primary.darkGreen}
             />
           );
         })}
@@ -67,31 +99,36 @@ export const OtpInput: React.FC<OtpInputProps> = ({
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
+    width: '100%',
   },
   otpContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 12,
+    alignItems: 'center',
     marginVertical: 8,
   },
   otpBox: {
-    width: 52,
-    height: 52,
     borderWidth: 1.5,
-    borderColor: Palette.primary.lightGreen,
-    borderRadius: 12,
+    borderColor: '#D1D5DB',
+    borderRadius: 10,
     textAlign: 'center',
     ...Typography.h3,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAFAFA',
   },
   otpBoxFilled: {
     borderColor: Palette.primary.darkGreen,
     backgroundColor: '#F3F9F5',
   },
+  otpBoxFocused: {
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+  },
   otpBoxError: {
     borderColor: Palette.semantic.error,
+    backgroundColor: '#FEF2F2',
   },
   errorText: {
     ...Typography.caption,
@@ -100,3 +137,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

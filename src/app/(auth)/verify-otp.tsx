@@ -28,7 +28,7 @@ const VerifyOTP = () => {
     const mode = params.mode || 'signup';
     const isSignupMode = mode === 'signup';
 
-    const [otp, setOtp] = useState(['', '', '', '']);
+    const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [errors, setErrors] = useState<{ otp?: string; newPassword?: string; confirmPassword?: string }>({});
@@ -37,8 +37,8 @@ const VerifyOTP = () => {
         const newErrors: { otp?: string; newPassword?: string; confirmPassword?: string } = {};
 
         const fullOtp = otp.join('');
-        if (fullOtp.length < 4) {
-            newErrors.otp = 'Please enter the complete 4-digit OTP code';
+        if (fullOtp.length < 6) {
+            newErrors.otp = 'Please enter the complete 6-digit OTP code';
         }
 
         if (!isSignupMode) {
