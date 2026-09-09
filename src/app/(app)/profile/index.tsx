@@ -1,6 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { logout } from '@/features/auth/authSlice';
+import { useGetTenantProfileQuery } from '@/services/authApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -24,10 +25,21 @@ export default function ProfileScreen() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
-  const userName = user?.name || 'User';
-  const userEmail = user?.email || 'No email provided';
-  const userPhone = user?.phone || 'No phone number';
-  const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+  const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
+    skip: accountType !== 'Tenant',
+  });
+  const tenantData = tenantProfileRes?.data;
+
+  const userName = tenantData?.full_name || user?.name || 'User';
+  const userEmail = tenantData?.email || user?.email || 'No email provided';
+  const userPhone = tenantData?.phone_number || user?.phone || 'No phone number';
+  const userAvatar = tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+  const userLocation = (tenantData?.lga && tenantData?.state)
+    ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ''}`
+    : 'Agbowo, Ibadan, Oyo state';
+  const verificationStatus = tenantData?.verification_status
+    ? `KYC Identity ${tenantData.verification_status.charAt(0).toUpperCase() + tenantData.verification_status.slice(1)}`
+    : 'KYC Identity Verified';
 
   const handleOpenWallet = () => {
     router.push('/(app)/wallet');
@@ -112,12 +124,7 @@ export default function ProfileScreen() {
 
           <View style={styles.infoRow}>
             <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>Agbowo, Ibadan, Oyo state</Text>
-          </View>
-
-          <View style={styles.infoRow}>
-            <Ionicons name="map-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>Ibadan North-West</Text>
+            <Text style={styles.infoText}>{userLocation}</Text>
           </View>
         </View>
 
@@ -136,7 +143,7 @@ export default function ProfileScreen() {
             onPress={() => router.push('/(app)/verification')}
           >
             <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={[styles.infoText, styles.linkText]}>KYC Identity Verified</Text>
+            <Text style={[styles.infoText, styles.linkText]}>{verificationStatus}</Text>
             <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} style={styles.rightIcon} />
           </TouchableOpacity>
 

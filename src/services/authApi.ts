@@ -1,8 +1,8 @@
 import { api } from '@/services/api';
 
-export interface LoginRequest {
-  emailOrPhone: string;
-  password?: string;
+export interface LoginPayload {
+  email: string;
+  password: string;
 }
 
 export interface ApiResponse<T> {
@@ -10,6 +10,39 @@ export interface ApiResponse<T> {
   message?: string;
   data?: T;
   error?: string;
+}
+
+export interface UserProfileInfo {
+  id?: string;
+  user_id?: string;
+  country?: string;
+  state?: string;
+  lga?: string;
+  id_type?: string;
+  id_number?: string;
+  verification_status?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface LoginUser {
+  id: string;
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: string;
+  referral_code?: string;
+  profile?: UserProfileInfo;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface LoginResponseData {
+  access_token: string;
+  refresh_token?: string;
+  token_type?: string;
+  expires_at?: number;
+  user: LoginUser;
 }
 
 export interface RegisterPayload {
@@ -47,14 +80,32 @@ export interface VerifyPhoneOtpResponseData {
   is_phone_verified: boolean;
 }
 
-export interface AuthResponse {
-  token: string;
-  user: RegisteredUser;
+export interface TenantProfileData {
+  id: string;
+  user_id: string;
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: string;
+  country?: string;
+  state?: string;
+  lga?: string;
+  id_type?: string;
+  id_number?: string;
+  national_id?: string;
+  avatar_url?: string;
+  profile_image_url?: string;
+  id_image_url?: string;
+  id_scan_url?: string;
+  verification_status?: string;
+  verified_at?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    login: builder.mutation<AuthResponse, LoginRequest>({
+    login: builder.mutation<ApiResponse<LoginResponseData>, LoginPayload>({
       query: (credentials) => ({
         url: '/auth/login',
         method: 'POST',
@@ -80,6 +131,11 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    getTenantProfile: builder.query<ApiResponse<TenantProfileData>, void>({
+      query: () => '/tenant/profile',
+      providesTags: ['User'],
+    }),
+
     resetPassword: builder.mutation<{ message: string }, { email?: string; phoneNumber?: string; newPassword?: string }>({
       query: (data) => ({
         url: '/auth/reset-password',
@@ -94,6 +150,8 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useVerifyPhoneOtpMutation,
+  useGetTenantProfileQuery,
   useResetPasswordMutation,
 } = authApi;
+
 
