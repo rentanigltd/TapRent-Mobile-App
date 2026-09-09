@@ -99,12 +99,23 @@ const SelectAccountType = () => {
                 toast.error(response.error || 'Registration failed');
             }
         } catch (err: any) {
-            const errorMessage =
-                typeof err?.data?.error === 'string'
-                    ? err.data.error
-                    : typeof err?.data?.message === 'string'
-                    ? err.data.message
-                    : 'Failed to register account. Please try again.';
+            console.log('Register catch error:', JSON.stringify(err));
+            let errorMessage = 'Failed to register account. Please try again.';
+            if (err?.status === 'FETCH_ERROR') {
+                errorMessage = 'Network error: Unable to connect to server.';
+            } else if (err?.status === 'PARSING_ERROR' || err?.originalStatus === 404) {
+                errorMessage = 'API endpoint not found (404). Please restart your Metro dev server.';
+            } else if (err?.data) {
+                if (typeof err.data.message === 'string') {
+                    errorMessage = err.data.message;
+                } else if (Array.isArray(err.data.message) && err.data.message.length > 0) {
+                    errorMessage = err.data.message.join(', ');
+                } else if (typeof err.data.error === 'string' && err.data.error !== 'Bad Request') {
+                    errorMessage = err.data.error;
+                }
+            } else if (typeof err?.error === 'string') {
+                errorMessage = err.error;
+            }
             toast.error(errorMessage);
         }
     };
