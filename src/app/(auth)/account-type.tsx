@@ -73,6 +73,8 @@ const SelectAccountType = () => {
             referral_code: params.referralCode ? params.referralCode : undefined,
         };
 
+        console.log('Register Payload:', payload);
+
         try {
             const response = await registerUser(payload).unwrap();
             console.log('Register Response:', response);
@@ -97,7 +99,12 @@ const SelectAccountType = () => {
                 toast.error(response.error || 'Registration failed');
             }
         } catch (err: any) {
-            const errorMessage = err?.data?.error || err?.data?.message || 'Failed to register account. Please try again.';
+            const errorMessage =
+                typeof err?.data?.error === 'string'
+                    ? err.data.error
+                    : typeof err?.data?.message === 'string'
+                    ? err.data.message
+                    : 'Failed to register account. Please try again.';
             toast.error(errorMessage);
         }
     };

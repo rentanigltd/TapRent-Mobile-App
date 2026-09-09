@@ -109,7 +109,12 @@ const VerifyOTP = () => {
                     toast.error(response.error || 'Verification code not found or expired');
                 }
             } catch (err: any) {
-                const errorMessage = err?.data?.error || err?.data?.message || 'Verification failed. Please try again.';
+                const errorMessage =
+                    typeof err?.data?.error === 'string'
+                        ? err.data.error
+                        : typeof err?.data?.message === 'string'
+                        ? err.data.message
+                        : 'Verification failed. Please try again.';
                 toast.error(errorMessage);
             }
         } else {
