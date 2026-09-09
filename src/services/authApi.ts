@@ -5,23 +5,51 @@ export interface LoginRequest {
   password?: string;
 }
 
-export interface SignupRequest {
-  fullName: string;
-  phoneNumber: string;
+export interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data?: T;
+  error?: string;
+}
+
+export interface RegisterPayload {
+  password: string;
+  confirm_password: string;
+  full_name: string;
+  phone_number: string;
   email: string;
-  password?: string;
-  referralCode?: string;
+  role: 'tenant' | 'landlord' | 'service_provider' | 'agent';
+  referral_code?: string;
+}
+
+export interface RegisteredUser {
+  id: string;
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: string;
+  referral_code?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface RegisterResponseData {
+  token: string;
+  user: RegisteredUser;
+}
+
+export interface VerifyPhoneOtpPayload {
+  phone_number: string;
+  otp: string;
+}
+
+export interface VerifyPhoneOtpResponseData {
+  is_phone_verified: boolean;
 }
 
 export interface AuthResponse {
   token: string;
-  user: {
-    id: string;
-    fullName: string;
-    email: string;
-    phoneNumber: string;
-    accountType?: string;
-  };
+  user: RegisteredUser;
 }
 
 export const authApi = api.injectEndpoints({
@@ -35,18 +63,18 @@ export const authApi = api.injectEndpoints({
       invalidatesTags: ['Auth', 'User'],
     }),
 
-    signup: builder.mutation<AuthResponse, SignupRequest>({
+    register: builder.mutation<ApiResponse<RegisterResponseData>, RegisterPayload>({
       query: (userData) => ({
-        url: '/auth/signup',
+        url: '/auth/register',
         method: 'POST',
         body: userData,
       }),
       invalidatesTags: ['Auth', 'User'],
     }),
 
-    verifyOtp: builder.mutation<{ message: string }, { email?: string; phoneNumber?: string; otp: string }>({
+    verifyPhoneOtp: builder.mutation<ApiResponse<VerifyPhoneOtpResponseData>, VerifyPhoneOtpPayload>({
       query: (data) => ({
-        url: '/auth/verify-otp',
+        url: '/auth/phone/verify-otp',
         method: 'POST',
         body: data,
       }),
@@ -64,7 +92,8 @@ export const authApi = api.injectEndpoints({
 
 export const {
   useLoginMutation,
-  useSignupMutation,
-  useVerifyOtpMutation,
+  useRegisterMutation,
+  useVerifyPhoneOtpMutation,
   useResetPasswordMutation,
 } = authApi;
+

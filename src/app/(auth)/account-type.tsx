@@ -1,9 +1,11 @@
 import RENTALOGO from '@/assets/renta-log';
+import { AppButton } from '@/components/ui/app-button';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
-import { AccountRole, setAccountType, setAuthenticated, setTradeCategory } from '@/features/auth/authSlice';
+import { AccountRole, setAuthSuccess } from '@/features/auth/authSlice';
+import { useRegisterMutation } from '@/services/authApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     ScrollView,
@@ -35,24 +37,70 @@ const SelectAccountType = () => {
     const router = useRouter();
     const dispatch = useDispatch();
     const { toast } = useToast();
+    const params = useLocalSearchParams<{
+        fullName?: string;
+        phoneNumber?: string;
+        email?: string;
+        password?: string;
+        confirmPassword?: string;
+        referralCode?: string;
+    }>();
 
     const [selectedType, setSelectedType] = useState<AccountRole | null>('Landlord');
     const [selectedTrade, setSelectedTrade] = useState<string>('Plumbing & Water Systems');
 
-    const handleContinue = () => {
+    const [registerUser, { isLoading: isRegistering }] = useRegisterMutation();
+
+    const handleContinue = async () => {
         if (!selectedType) {
             toast.info('Please select an account type to continue');
             return;
         }
 
-        dispatch(setAccountType(selectedType));
-        if (selectedType === 'Service Provider') {
-            dispatch(setTradeCategory(selectedTrade));
-        }
-        dispatch(setAuthenticated(true));
+        // Map role string to API spec
+        let backendRole: 'tenant' | 'landlord' | 'agent' | 'service_provider' = 'tenant';
+        if (selectedType === 'Landlord') backendRole = 'landlord';
+        else if (selectedType === 'Agent') backendRole = 'agent';
+        else if (selectedType === 'Service Provider') backendRole = 'service_provider';
 
-        toast.success(`Account type set to ${selectedType}`);
-        router.replace('/(app)/(tabs)');
+        const payload = {
+            password: params.password || '',
+            confirm_password: params.confirmPassword || params.password || '',
+            full_name: params.fullName || '',
+            phone_number: params.phoneNumber || '',
+            email: params.email || '',
+            role: backendRole,
+            referral_code: params.referralCode ? params.referralCode : undefined,
+        };
+
+        try {
+            const response = await registerUser(payload).unwrap();
+
+            if (response.success && response.data) {
+                dispatch(
+                    setAuthSuccess({
+                        token: response.data.token,
+                        user: {
+                            id: response.data.user.id,
+                            full_name: response.data.user.full_name,
+                            email: response.data.user.email,
+                            phone_number: response.data.user.phone_number,
+                            role: response.data.user.role,
+                            referral_code: response.data.user.referral_code,
+                            tradeCategory: selectedType === 'Service Provider' ? selectedTrade : undefined,
+                        },
+                    })
+                );
+
+                toast.success(response.message || `Account created successfully as ${selectedType}!`);
+                router.replace('/(app)/(tabs)');
+            } else {
+                toast.error(response.error || 'Registration failed');
+            }
+        } catch (err: any) {
+            const errorMessage = err?.data?.error || err?.data?.message || 'Failed to register account. Please try again.';
+            toast.error(errorMessage);
+        }
     };
 
     return (
@@ -141,16 +189,13 @@ const SelectAccountType = () => {
                 )}
 
                 {/* Continue Button */}
-                <TouchableOpacity
-                    style={[
-                        styles.continueButton,
-                        !selectedType && styles.continueButtonDisabled,
-                    ]}
-                    activeOpacity={0.85}
+                <AppButton
+                    title="Continue"
                     onPress={handleContinue}
-                >
-                    <Text style={styles.continueButtonText}>Continue</Text>
-                </TouchableOpacity>
+                    loading={isRegistering}
+                    disabled={!selectedType || isRegistering}
+                    style={styles.continueButton}
+                />
 
                 {/* Terms Footer */}
                 <View style={styles.footerContainer}>

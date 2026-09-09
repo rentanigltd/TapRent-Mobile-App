@@ -24,9 +24,9 @@ export default function ProfileScreen() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
-  const userName = user?.name || 'Mark Watchman';
-  const userEmail = user?.email || 'username@gmail.com';
-  const userPhone = user?.phone || '09012345678';
+  const userName = user?.name || 'User';
+  const userEmail = user?.email || 'No email provided';
+  const userPhone = user?.phone || 'No phone number';
   const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
 
   const handleOpenWallet = () => {

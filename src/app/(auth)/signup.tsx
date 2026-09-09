@@ -82,12 +82,23 @@ const Signup = () => {
       }
     } else {
       if (validateStep2()) {
+        let formattedPhone = phoneNumber.trim();
+        if (formattedPhone.startsWith('0')) {
+          formattedPhone = '+234' + formattedPhone.slice(1);
+        } else if (!formattedPhone.startsWith('+')) {
+          formattedPhone = '+234' + formattedPhone;
+        }
+
         toast.success('Registration details saved. Please verify your OTP code.');
         router.push({
           pathname: '/(auth)/verify-otp',
           params: {
+            fullName,
+            phoneNumber: formattedPhone,
             email,
-            phoneNumber,
+            password,
+            confirmPassword,
+            referralCode,
             mode: 'signup',
           },
         });

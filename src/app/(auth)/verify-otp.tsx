@@ -20,13 +20,25 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useVerifyPhoneOtpMutation } from '@/services/authApi';
+
 const VerifyOTP = () => {
     const router = useRouter();
-    const { toast, modal } = useToast();
-    const params = useLocalSearchParams<{ email?: string; phoneNumber?: string; mode?: 'signup' | 'reset-password' }>();
+    const { toast } = useToast();
+    const params = useLocalSearchParams<{
+        fullName?: string;
+        email?: string;
+        phoneNumber?: string;
+        password?: string;
+        confirmPassword?: string;
+        referralCode?: string;
+        mode?: 'signup' | 'reset-password';
+    }>();
 
     const mode = params.mode || 'signup';
     const isSignupMode = mode === 'signup';
+
+    const [verifyPhoneOtp, { isLoading: isVerifying }] = useVerifyPhoneOtpMutation();
 
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [newPassword, setNewPassword] = useState('');
@@ -59,18 +71,39 @@ const VerifyOTP = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleVerify = () => {
+    const handleVerify = async () => {
         if (!validateOtp()) return;
 
+        const fullOtp = otp.join('');
+        const phone = params.phoneNumber || '';
+
         if (isSignupMode) {
-            modal.success({
-                title: 'OTP Verified',
-                message: 'Phone number and account verified successfully!',
-                confirmLabel: 'Select Account Type',
-                onConfirm: () => {
-                    router.push('/(auth)/account-type');
-                },
-            });
+            try {
+                const response = await verifyPhoneOtp({
+                    phone_number: phone,
+                    otp: fullOtp,
+                }).unwrap();
+
+                if (response.success || response.data?.is_phone_verified) {
+                    toast.success(response.message || 'Phone number verified successfully!');
+                    router.push({
+                        pathname: '/(auth)/account-type',
+                        params: {
+                            fullName: params.fullName,
+                            phoneNumber: params.phoneNumber,
+                            email: params.email,
+                            password: params.password,
+                            confirmPassword: params.confirmPassword,
+                            referralCode: params.referralCode,
+                        },
+                    });
+                } else {
+                    toast.error(response.error || 'Verification code not found or expired');
+                }
+            } catch (err: any) {
+                const errorMessage = err?.data?.error || err?.data?.message || 'Verification failed. Please try again.';
+                toast.error(errorMessage);
+            }
         } else {
             toast.success('Password reset successfully! Please log in.');
             router.replace('/(auth)/welcome');
@@ -78,7 +111,7 @@ const VerifyOTP = () => {
     };
 
     const handleResendOTP = () => {
-        toast.info('A new OTP code has been sent via Email and SMS.');
+        toast.info('A new OTP code has been sent via SMS.');
     };
 
     return (
@@ -171,6 +204,7 @@ const VerifyOTP = () => {
                     <AppButton
                         title={isSignupMode ? 'Verify' : 'Reset Password'}
                         onPress={handleVerify}
+                        loading={isVerifying}
                         style={styles.continueButton}
                     />
 
