@@ -1,9 +1,10 @@
 import RENTALOGO from '@/assets/renta-log';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
-import { setAccountType, setAuthenticated } from '@/features/auth/authSlice';
+import { AccountRole, setAccountType, setAuthenticated, setTradeCategory } from '@/features/auth/authSlice';
 import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
     ScrollView,
     StyleSheet,
@@ -14,19 +15,29 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 
-export type AccountTypeOption = 'Tenant' | 'Landlord/Agent' | 'Service Provider';
+const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] = [
+    { id: 'Tenant', label: 'Tenant', description: 'Search listings, book inspections in escrow, and submit service requests.' },
+    { id: 'Landlord', label: 'Landlord', description: 'Direct listings (no agency fees), self-managed calendar, and delegate to Agents.' },
+    { id: 'Agent', label: 'Agent', description: 'List with agency fees, track analytics, monthly availability re-validation, legal docs.' },
+    { id: 'Service Provider', label: 'Service Provider', description: 'Trade-isolated job alerts, direct client messaging, 30-day free trial.' },
+];
 
-const ACCOUNT_TYPES: { id: AccountTypeOption; label: string }[] = [
-    { id: 'Tenant', label: 'Tenant' },
-    { id: 'Landlord/Agent', label: 'Landlord/Agent' },
-    { id: 'Service Provider', label: 'Service Provider' },
+const TRADE_CATEGORIES = [
+    'Plumbing & Water Systems',
+    'Electrical & Power',
+    'Cleaning & Housekeeping',
+    'Moving & Haulage',
+    'Carpentry & Woodwork',
+    'Painting & Decoration',
 ];
 
 const SelectAccountType = () => {
     const router = useRouter();
     const dispatch = useDispatch();
     const { toast } = useToast();
-    const [selectedType, setSelectedType] = useState<AccountTypeOption | null>(null);
+
+    const [selectedType, setSelectedType] = useState<AccountRole | null>('Landlord');
+    const [selectedTrade, setSelectedTrade] = useState<string>('Plumbing & Water Systems');
 
     const handleContinue = () => {
         if (!selectedType) {
@@ -35,9 +46,12 @@ const SelectAccountType = () => {
         }
 
         dispatch(setAccountType(selectedType));
+        if (selectedType === 'Service Provider') {
+            dispatch(setTradeCategory(selectedTrade));
+        }
         dispatch(setAuthenticated(true));
+
         toast.success(`Account type set to ${selectedType}`);
-        // Route to the app home page
         router.replace('/(app)/(tabs)');
     };
 
@@ -55,7 +69,7 @@ const SelectAccountType = () => {
                 {/* Title & Subtitle */}
                 <Text style={styles.title}>Select Account Type</Text>
                 <Text style={styles.subtitle}>
-                    You can always switch between account types. T & C applies
+                    Select your role to access tailored tools and features. Terms & Conditions apply.
                 </Text>
 
                 {/* Account Type Option Cards */}
@@ -65,25 +79,66 @@ const SelectAccountType = () => {
                         return (
                             <TouchableOpacity
                                 key={item.id}
-                                activeOpacity={0.8}
+                                activeOpacity={0.85}
                                 style={[
                                     styles.optionCard,
                                     isSelected && styles.optionCardSelected,
                                 ]}
                                 onPress={() => setSelectedType(item.id)}
                             >
-                                <Text
-                                    style={[
-                                        styles.optionText,
-                                        isSelected && styles.optionTextSelected,
-                                    ]}
-                                >
-                                    {item.label}
-                                </Text>
+                                <View style={styles.cardHeaderRow}>
+                                    <Text
+                                        style={[
+                                            styles.optionText,
+                                            isSelected && styles.optionTextSelected,
+                                        ]}
+                                    >
+                                        {item.label}
+                                    </Text>
+                                    {isSelected && (
+                                        <Ionicons name="checkmark-circle" size={22} color={Palette.primary.darkGreen} />
+                                    )}
+                                </View>
+                                <Text style={styles.optionDescription}>{item.description}</Text>
                             </TouchableOpacity>
                         );
                     })}
                 </View>
+
+                {/* Trade Category Isolation Selection for Service Providers */}
+                {selectedType === 'Service Provider' && (
+                    <View style={styles.tradeSection}>
+                        <Text style={styles.tradeTitle}>Select Primary Trade Category</Text>
+                        <Text style={styles.tradeSubtitle}>
+                            Trade Isolation: You will strictly receive job alerts and searches within this selected trade.
+                        </Text>
+                        <View style={styles.tradeGrid}>
+                            {TRADE_CATEGORIES.map((trade) => {
+                                const isTradeSelected = selectedTrade === trade;
+                                return (
+                                    <TouchableOpacity
+                                        key={trade}
+                                        activeOpacity={0.8}
+                                        style={[
+                                            styles.tradeChip,
+                                            isTradeSelected && styles.tradeChipSelected,
+                                        ]}
+                                        onPress={() => setSelectedTrade(trade)}
+                                    >
+                                        <Text
+                                            style={[
+                                                styles.tradeChipText,
+                                                isTradeSelected && styles.tradeChipTextSelected,
+                                            ]}
+                                        >
+                                            {trade}
+                                        </Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                    </View>
+                )}
 
                 {/* Continue Button */}
                 <TouchableOpacity
@@ -119,13 +174,12 @@ const styles = StyleSheet.create({
     scrollContent: {
         flexGrow: 1,
         paddingHorizontal: SpacingScale.xl,
-        paddingTop: SpacingScale['3xl'],
+        paddingTop: SpacingScale['2xl'],
         paddingBottom: SpacingScale.xl,
         alignItems: 'center',
-        justifyContent: 'space-between',
     },
     logoContainer: {
-        marginBottom: SpacingScale['3xl'],
+        marginBottom: SpacingScale.xl,
         alignItems: 'center',
     },
     title: {
@@ -140,52 +194,113 @@ const styles = StyleSheet.create({
         fontFamily: 'P400',
         color: '#A0A0A0',
         textAlign: 'center',
-        marginBottom: SpacingScale['2xl'],
+        marginBottom: SpacingScale.xl,
         paddingHorizontal: SpacingScale.md,
     },
     optionsContainer: {
         width: '100%',
-        gap: SpacingScale.lg,
-        marginBottom: SpacingScale['2xl'],
+        gap: SpacingScale.md,
+        marginBottom: SpacingScale.xl,
     },
     optionCard: {
         width: '100%',
-        height: 64,
         backgroundColor: '#FFFFFF',
         borderRadius: BorderRadius.lg,
         borderWidth: 1.5,
         borderColor: '#E5E7EB',
-        justifyContent: 'center',
-        alignItems: 'center',
-        // Subtle drop shadow matching the image mockup
+        paddingHorizontal: SpacingScale.md,
+        paddingVertical: 14,
+        gap: 4,
         shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.08,
-        shadowRadius: 8,
-        elevation: 3,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 6,
+        elevation: 2,
     },
     optionCardSelected: {
         borderColor: Palette.primary.darkGreen,
         backgroundColor: '#F3F9F5',
         borderWidth: 2,
     },
+    cardHeaderRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
     optionText: {
         ...Typography.h3,
         fontFamily: 'P700',
-        fontSize: 22,
+        fontSize: 18,
         color: Palette.primary.darkGreen,
     },
     optionTextSelected: {
         color: Palette.primary.darkGreen,
     },
+    optionDescription: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        fontSize: 12,
+        lineHeight: 16,
+    },
+    tradeSection: {
+        width: '100%',
+        backgroundColor: Palette.primary.paleGreen,
+        borderRadius: 16,
+        padding: SpacingScale.md,
+        marginBottom: SpacingScale.xl,
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
+        gap: 6,
+    },
+    tradeTitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    tradeSubtitle: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        fontSize: 11,
+        lineHeight: 15,
+        marginBottom: 6,
+    },
+    tradeGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 6,
+    },
+    tradeChip: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 20,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderWidth: 1,
+        borderColor: '#D1D5DB',
+    },
+    tradeChipSelected: {
+        backgroundColor: Palette.primary.darkGreen,
+        borderColor: Palette.primary.darkGreen,
+    },
+    tradeChipText: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        color: Palette.neutrals.ink,
+        fontSize: 11,
+    },
+    tradeChipTextSelected: {
+        color: Palette.neutrals.white,
+        fontFamily: 'P700',
+    },
     continueButton: {
         backgroundColor: Palette.primary.darkGreen,
-        width: 180,
-        height: 44,
+        width: '100%',
+        height: 48,
         borderRadius: BorderRadius.md,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: SpacingScale['2xl'],
+        marginBottom: SpacingScale.xl,
     },
     continueButtonDisabled: {
         opacity: 0.6,

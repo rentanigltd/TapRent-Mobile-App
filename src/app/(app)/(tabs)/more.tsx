@@ -36,6 +36,8 @@ const More = () => {
     const userEmail = user?.email || 'username@gmail.com';
     const userPhone = user?.phone || '09012345678';
     const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+    const tradeCategory = user?.tradeCategory || 'Plumbing & Repairs';
+    const trialDaysLeft = user?.trialDaysLeft ?? 28;
 
     const handleLogout = () => {
         modal.info({
@@ -47,6 +49,18 @@ const More = () => {
                 dispatch(logout());
                 toast.info('Logged out successfully');
                 router.replace('/(auth)');
+            },
+        });
+    };
+
+    const handleHireAgentRequest = () => {
+        modal.info({
+            title: 'Hire an Agent Delegation',
+            message: 'Hand off property management to a RENTA-assigned agent. An agent coordinator will contact you to review your property portfolio.',
+            confirmLabel: 'Submit Request',
+            cancelLabel: 'Cancel',
+            onConfirm: () => {
+                toast.success('Agent delegation request submitted! A coordinator will call you within 24 hours.');
             },
         });
     };
@@ -79,27 +93,55 @@ const More = () => {
         },
     ];
 
-    // Landlord / Agent Specific Menu Items
-    if (accountType === 'Landlord/Agent') {
+    // 1. Landlord Specific Menu Items
+    if (accountType === 'Landlord') {
         menuItems.push({
             id: 'listings',
-            title: 'My Listing',
+            title: 'My Listing (Direct - No Agency Fee)',
             icon: 'business-outline',
             onPress: () => router.push('/(app)/property/listings'),
         });
         menuItems.push({
             id: 'portal',
-            title: 'My Portal',
+            title: 'My Portal (Document Vault)',
             icon: 'document-text-outline',
             onPress: () => router.push('/(app)/profile/portal'),
         });
+        menuItems.push({
+            id: 'hireAgent',
+            title: 'Hire an Agent (Delegate Management)',
+            icon: 'people-outline',
+            onPress: handleHireAgentRequest,
+        });
     }
 
-    // Tenant Specific Menu Items
+    // 2. Agent Specific Menu Items
+    if (accountType === 'Agent') {
+        menuItems.push({
+            id: 'listings',
+            title: 'My Listing (Analytics & Re-validation)',
+            icon: 'business-outline',
+            onPress: () => router.push('/(app)/property/listings'),
+        });
+        menuItems.push({
+            id: 'portal',
+            title: 'My Portal (Legal Templates)',
+            icon: 'document-text-outline',
+            onPress: () => router.push('/(app)/profile/portal'),
+        });
+        menuItems.push({
+            id: 'tenantInvites',
+            title: 'Tenant Invitations & Applications',
+            icon: 'mail-unread-outline',
+            onPress: () => toast.info('Tenant invitation flow opened'),
+        });
+    }
+
+    // 3. Tenant Specific Menu Items
     if (accountType === 'Tenant') {
         menuItems.push({
             id: 'portal',
-            title: 'My Portal',
+            title: 'My Portal (Document Vault)',
             icon: 'document-text-outline',
             onPress: () => router.push('/(app)/profile/portal'),
         });
@@ -109,15 +151,21 @@ const More = () => {
             icon: 'people-outline',
             onPress: () => toast.info('Verified Agent directory opened'),
         });
+        menuItems.push({
+            id: 'serviceRequests',
+            title: 'Submit Service Request',
+            icon: 'construct-outline',
+            onPress: () => toast.info('Service Provider request screen opened'),
+        });
     }
 
-    // Service Provider Specific Menu Items
+    // 4. Service Provider Specific Menu Items
     if (accountType === 'Service Provider') {
         menuItems.push({
             id: 'availableHire',
-            title: 'Available to Hire',
+            title: 'Available to Hire (Trade Isolated)',
             icon: 'briefcase-outline',
-            onPress: () => toast.success('Your status is set to Available for Hire'),
+            onPress: () => toast.success(`Status set to Available for Hire in ${tradeCategory}`),
         });
     }
 
@@ -174,10 +222,30 @@ const More = () => {
                     <Text style={styles.userSubtitle}>
                         {userEmail} | {userPhone}
                     </Text>
-                    <View style={styles.roleBadge}>
-                        <Ionicons name="shield-checkmark" size={12} color={Palette.primary.darkGreen} />
-                        <Text style={styles.roleBadgeText}>{accountType}</Text>
+                    
+                    <View style={styles.badgesRow}>
+                        <View style={styles.roleBadge}>
+                            <Ionicons name="shield-checkmark" size={12} color={Palette.primary.darkGreen} />
+                            <Text style={styles.roleBadgeText}>{accountType}</Text>
+                        </View>
+
+                        {accountType === 'Service Provider' && (
+                            <View style={styles.tradeBadge}>
+                                <Ionicons name="construct" size={12} color="#D97706" />
+                                <Text style={styles.tradeBadgeText}>{tradeCategory}</Text>
+                            </View>
+                        )}
                     </View>
+
+                    {/* Service Provider 30-Day Free Trial Tracker */}
+                    {accountType === 'Service Provider' && (
+                        <View style={styles.trialBanner}>
+                            <Ionicons name="time-outline" size={14} color={Palette.primary.darkGreen} />
+                            <Text style={styles.trialBannerText}>
+                                30-Day Free Trial: <Text style={styles.trialHighlight}>{trialDaysLeft} Days Remaining</Text>
+                            </Text>
+                        </View>
+                    )}
                 </TouchableOpacity>
 
                 {/* Role-Aware Menu Options List */}
@@ -263,12 +331,13 @@ const styles = StyleSheet.create({
         elevation: 2,
         borderWidth: 1,
         borderColor: '#E5E7EB',
+        gap: 6,
     },
     avatar: {
         width: 68,
         height: 68,
         borderRadius: 34,
-        marginBottom: 8,
+        marginBottom: 2,
         borderWidth: 2,
         borderColor: Palette.primary.darkGreen,
     },
@@ -283,7 +352,14 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P400',
         color: Palette.neutrals.ash,
-        marginBottom: 10,
+        marginBottom: 6,
+    },
+    badgesRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
     },
     roleBadge: {
         flexDirection: 'row',
@@ -298,6 +374,42 @@ const styles = StyleSheet.create({
     },
     roleBadgeText: {
         ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    tradeBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: '#FEF3C7',
+        paddingHorizontal: 12,
+        paddingVertical: 4,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: '#FCD34D',
+    },
+    tradeBadgeText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: '#D97706',
+    },
+    trialBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: Palette.primary.paleGreen,
+        paddingHorizontal: 14,
+        paddingVertical: 6,
+        borderRadius: 12,
+        marginTop: 6,
+    },
+    trialBannerText: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        color: Palette.primary.darkGreen,
+        fontSize: 11,
+    },
+    trialHighlight: {
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
     },

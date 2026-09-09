@@ -88,6 +88,17 @@ export default function InspectionBookingScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Escrow Protection Banner */}
+        <View style={styles.escrowBanner}>
+          <Ionicons name="lock-closed" size={20} color={Palette.primary.darkGreen} />
+          <View style={styles.escrowTextContent}>
+            <Text style={styles.escrowTitle}>Inspection Fee Held in Escrow</Text>
+            <Text style={styles.escrowSubtext}>
+              Funds remain protected until both you and the host confirm inspection completion.
+            </Text>
+          </View>
+        </View>
+
         {/* Month Calendar Box */}
         <View style={styles.calendarCard}>
           <View style={styles.monthHeader}>
@@ -181,10 +192,11 @@ export default function InspectionBookingScreen() {
           activeOpacity={0.85}
           onPress={handleConfirmSchedule}
         >
-          <Text style={styles.confirmBtnText}>Confirm Schedule</Text>
+          <Text style={styles.confirmBtnText}>Confirm Schedule & Deposit in Escrow</Text>
         </TouchableOpacity>
+
         <Text style={styles.footnoteText}>
-          The Landlord/Agent will confirm their availability soon
+          No Cash Refund Policy: If an inspection falls through, funds are not refunded to cash. Instead, you receive 1–10 Rating Authority based on your inventory inspection log.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -382,6 +394,32 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     textAlign: 'center',
     fontSize: 11,
+    lineHeight: 16,
     marginBottom: SpacingScale.lg,
+  },
+  escrowBanner: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: 14,
+    padding: SpacingScale.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
+  escrowTextContent: {
+    flex: 1,
+  },
+  escrowTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  escrowSubtext: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+    lineHeight: 15,
   },
 });

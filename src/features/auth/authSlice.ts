@@ -1,11 +1,15 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
+export type AccountRole = 'Tenant' | 'Landlord' | 'Agent' | 'Service Provider';
+
 export interface User {
   name?: string;
   email?: string;
   phone?: string;
   avatar?: string;
-  accountType?: string;
+  accountType?: AccountRole | string;
+  tradeCategory?: string;
+  trialDaysLeft?: number;
 }
 
 interface AuthState {
@@ -18,7 +22,9 @@ const DEFAULT_USER: User = {
   email: 'username@gmail.com',
   phone: '09012345678',
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-  accountType: 'Landlord/Agent',
+  accountType: 'Landlord',
+  tradeCategory: 'Plumbing & Repairs',
+  trialDaysLeft: 28,
 };
 
 const initialState: AuthState = {
@@ -33,11 +39,16 @@ export const authSlice = createSlice({
     setAuthenticated: (state, action: PayloadAction<boolean>) => {
       state.isAuthenticated = action.payload;
     },
-    setAccountType: (state, action: PayloadAction<string>) => {
+    setAccountType: (state, action: PayloadAction<AccountRole | string>) => {
       if (state.user) {
         state.user.accountType = action.payload;
       } else {
         state.user = { ...DEFAULT_USER, accountType: action.payload };
+      }
+    },
+    setTradeCategory: (state, action: PayloadAction<string>) => {
+      if (state.user) {
+        state.user.tradeCategory = action.payload;
       }
     },
     loginSuccess: (state, action: PayloadAction<{ name?: string; email?: string; phone?: string; avatar?: string } | undefined>) => {
@@ -53,5 +64,5 @@ export const authSlice = createSlice({
   },
 });
 
-export const { setAuthenticated, setAccountType, loginSuccess, logout } = authSlice.actions;
+export const { setAuthenticated, setAccountType, setTradeCategory, loginSuccess, logout } = authSlice.actions;
 export default authSlice.reducer;

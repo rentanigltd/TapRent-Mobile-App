@@ -6,4 +6,4 @@ export const selectIsAuthenticated = (state: RootState): boolean =>
 export const selectUser = (state: RootState) => state.auth?.user;
 
 export const selectAccountType = (state: RootState): string =>
-  state.auth?.user?.accountType || 'Landlord/Agent';
+  state.auth?.user?.accountType || 'Landlord';

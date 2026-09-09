@@ -15,7 +15,8 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectAccountType } from '@/features/auth/authSelectors';
 
 const SAMPLE_IMAGES = [
   'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
@@ -27,6 +28,9 @@ export default function CreateListingScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
   const { toast } = useToast();
+  const accountType = useSelector(selectAccountType);
+
+  const isLandlord = accountType === 'Landlord';
 
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [category, setCategory] = useState('Self-con');
@@ -45,7 +49,7 @@ export default function CreateListingScreen() {
   const [waterSystem, setWaterSystem] = useState('Borehole Water');
   const [hoursOfLight, setHoursOfLight] = useState('22 Hours');
   const [rent, setRent] = useState('₦200,000');
-  const [agentFee, setAgentFee] = useState('₦20,000');
+  const [agentFee, setAgentFee] = useState(isLandlord ? '₦0' : '₦20,000');
   const [cautionFee, setCautionFee] = useState('₦20,000');
   const [agreementFee, setAgreementFee] = useState('₦20,000');
   const [serviceCharge, setServiceCharge] = useState('₦10,000');
@@ -241,8 +245,13 @@ export default function CreateListingScreen() {
               <TextInput style={styles.input} value={cautionFee} onChangeText={setCautionFee} />
             </View>
             <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Agent Fee</Text>
-              <TextInput style={styles.input} value={agentFee} onChangeText={setAgentFee} />
+              <Text style={styles.label}>Agent Fee {isLandlord ? '(Excluded for Landlord)' : ''}</Text>
+              <TextInput
+                style={[styles.input, isLandlord && styles.disabledInput]}
+                value={isLandlord ? '₦0 (Direct Listing)' : agentFee}
+                onChangeText={setAgentFee}
+                editable={!isLandlord}
+              />
             </View>
           </View>
 
@@ -367,6 +376,10 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     fontSize: 13,
     color: Palette.neutrals.ink,
+  },
+  disabledInput: {
+    backgroundColor: '#E5E7EB',
+    color: Palette.neutrals.ash,
   },
   radioRow: {
     flexDirection: 'row',

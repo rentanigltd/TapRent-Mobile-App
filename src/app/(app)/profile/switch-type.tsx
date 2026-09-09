@@ -1,8 +1,6 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
-import { setAccountType } from '@/features/auth/authSlice';
-
-export type AccountRole = 'Tenant' | 'Landlord/Agent' | 'Service Provider';
+import { AccountRole, setAccountType } from '@/features/auth/authSlice';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -21,19 +19,25 @@ const ROLES: { id: AccountRole; title: string; description: string; icon: any }[
   {
     id: 'Tenant',
     title: 'Tenant',
-    description: 'Find verified properties, message agents, book inspections, and rent with confidence.',
+    description: 'Find verified properties, book inspections in escrow, access tenant vault & service requests.',
     icon: 'home-outline',
   },
   {
-    id: 'Landlord/Agent',
-    title: 'Landlord / Agent',
-    description: 'List properties, manage tenancy agreements, schedule inspections, and verify applicants.',
+    id: 'Landlord',
+    title: 'Landlord',
+    description: 'Direct listings (no agency fees), self-management inspection calendar & Hire an Agent delegation.',
     icon: 'business-outline',
+  },
+  {
+    id: 'Agent',
+    title: 'Agent',
+    description: 'List with agency fees, listing analytics (opens/clicks), legal document templates & tenant invites.',
+    icon: 'people-outline',
   },
   {
     id: 'Service Provider',
     title: 'Service Provider',
-    description: 'Offer maintenance, cleaning, moving, or artisan services to property managers & tenants.',
+    description: 'Trade-isolated job alerts, direct client messaging for pricing negotiation & 30-day free trial.',
     icon: 'construct-outline',
   },
 ];
@@ -63,7 +67,7 @@ export default function SwitchTypeScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.subtitle}>
-          Select a role to switch your view and active features. Terms & Conditions apply.
+          Select a role to switch your view, access permissions, and active features. Password-protected multi-account switching.
         </Text>
 
         <View style={styles.optionsList}>
