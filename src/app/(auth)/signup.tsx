@@ -1,4 +1,7 @@
 import RENTALOGO from '@/assets/renta-log';
+import { AuthFooter } from '@/components/auth/auth-footer';
+import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
+import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
@@ -18,7 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Signup = () => {
   const router = useRouter();
-  const { toast, modal } = useToast();
+  const { toast } = useToast();
 
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -94,12 +97,10 @@ const Signup = () => {
 
   const handleAppleSignIn = () => {
     toast.success('Connected to Apple!');
-
   };
 
   const handleGoogleSignIn = () => {
     toast.info('Connecting to Google...');
-
   };
 
   return (
@@ -136,30 +137,10 @@ const Signup = () => {
             /* STEP 1 FLOW */
             <>
               {/* Social Buttons */}
-              <TouchableOpacity
-                style={styles.socialButton}
-                activeOpacity={0.8}
-                onPress={handleAppleSignIn}
-              >
-                <Ionicons name="logo-apple" size={20} color="#FFFFFF" style={styles.socialIcon} />
-                <Text style={styles.socialButtonText}>Continue with Apple</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.socialButton}
-                activeOpacity={0.8}
-                onPress={handleGoogleSignIn}
-              >
-                <Ionicons name="logo-google" size={20} color="#FFFFFF" style={styles.socialIcon} />
-                <Text style={styles.socialButtonText}>Continue with Google</Text>
-              </TouchableOpacity>
-
-              {/* Divider */}
-              <View style={styles.dividerContainer}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>Or fill details manually</Text>
-                <View style={styles.dividerLine} />
-              </View>
+              <SocialAuthButtons
+                onApplePress={handleAppleSignIn}
+                onGooglePress={handleGoogleSignIn}
+              />
 
               {/* Step 1 Inputs */}
               <AppInput
@@ -195,7 +176,6 @@ const Signup = () => {
           ) : (
             /* STEP 2 FLOW */
             <>
-
               {/* Step 2 Inputs */}
               <AppInput
                 label="Email"
@@ -245,27 +225,14 @@ const Signup = () => {
           )}
 
           {/* Continue Action Button */}
-          <TouchableOpacity
-            style={styles.continueButton}
-            activeOpacity={0.85}
+          <AppButton
+            title="Continue"
             onPress={handleNextStep}
-          >
-            <Text style={styles.continueButtonText}>Continue</Text>
-          </TouchableOpacity>
+            style={styles.continueButton}
+          />
 
-          {/* Already have an account link */}
-          <View style={styles.accountLinkContainer}>
-            <Text style={styles.accountLinkPrompt}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.push('/(auth)/welcome')}>
-              <Text style={styles.accountLinkHighlight}>Log in</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Legal Footer */}
-          <Text style={styles.termsText}>
-            By signing up to create an account, I accept the company's{' '}
-            <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
-          </Text>
+          {/* Legal Footer & Account Link */}
+          <AuthFooter />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -304,41 +271,6 @@ const styles = StyleSheet.create({
     marginBottom: SpacingScale.xl,
     textAlign: 'center',
   },
-  socialButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Palette.primary.darkGreen,
-    width: '100%',
-    height: 48,
-    borderRadius: BorderRadius.md,
-    marginBottom: SpacingScale.md,
-  },
-  socialIcon: {
-    marginRight: SpacingScale.sm,
-  },
-  socialButtonText: {
-    ...Typography.bodyM,
-    fontFamily: 'P600',
-    color: Palette.neutrals.white,
-  },
-  dividerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    marginVertical: SpacingScale.lg,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#D1D5DB',
-  },
-  dividerText: {
-    ...Typography.caption,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    paddingHorizontal: SpacingScale.sm,
-  },
   countryCodeBadge: {
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: SpacingScale.md,
@@ -356,45 +288,8 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   continueButton: {
-    backgroundColor: Palette.primary.darkGreen,
-    width: 180,
-    height: 44,
-    borderRadius: BorderRadius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginTop: SpacingScale.md,
-    marginBottom: SpacingScale.sm,
-  },
-  continueButtonText: {
-    ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
-  },
-  accountLinkContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SpacingScale['2xl'],
-  },
-  accountLinkPrompt: {
-    ...Typography.bodyS,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-  },
-  accountLinkHighlight: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
-  termsText: {
-    ...Typography.caption,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    textAlign: 'center',
-    paddingHorizontal: SpacingScale.lg,
-    lineHeight: 16,
-  },
-  termsBold: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    marginBottom: SpacingScale.lg,
   },
 });
+
