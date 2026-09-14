@@ -3,7 +3,7 @@ type Slide = { image: any; title: string; description: string };
 
 const SLIDES: Slide[] = [
     {
-        image: require('../../../../assets/onboarding/onboard1.jpg'),
+        image: require('../../../../assets/onboarding/Onboard1.jpg'),
         title: 'Your Complete\nRental Hub',
         description: 'Everything you need to find, connect, and rent with confidence in one seamless platform.',
     },

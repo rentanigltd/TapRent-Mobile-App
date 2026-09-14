@@ -1,7 +1,8 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
-import { AccountRole, setAccountType } from '@/features/auth/authSlice';
+import { setAccountType } from '@/features/auth/authSlice';
 import { useUpdateActiveRoleMutation } from '@/services/userApi';
+import { AccountRole } from '@/types/user';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';

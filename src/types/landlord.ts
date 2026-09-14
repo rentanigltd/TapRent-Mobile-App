@@ -1,4 +1,4 @@
-import { EmergencyContact, GuarantorInfo } from "@/services/tenantApi";
+import { EmergencyContact, GuarantorInfo } from "@/types/tenant";
 
 export interface LandlordProfileData {
     id: string;
