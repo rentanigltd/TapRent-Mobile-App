@@ -1,12 +1,14 @@
-import { selectAccountType } from '@/features/auth/authSelectors';
+import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectAccountType } from '@/features/auth/authSelectors';
 import { addProperty } from '@/features/properties/propertiesSlice';
+import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
 import { Property } from '@/types/property';
 import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Image,
@@ -36,13 +38,59 @@ export default function CreateListingScreen() {
 
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [category, setCategory] = useState('Self-con');
-  const [stateName, setStateName] = useState('Oyo State');
+  const [stateName, setStateName] = useState('Oyo');
   const [city, setCity] = useState('Ibadan');
   const [lga, setLga] = useState('Ibadan North-West');
   const [area, setArea] = useState('Agbowo');
   const [street, setStreet] = useState('Olorunsogo');
   const [nearestBusStop, setNearestBusStop] = useState('Olorunsogo Junction');
   const [houseNumber, setHouseNumber] = useState('14');
+
+  const [statesList, setStatesList] = useState<string[]>([]);
+  const [lgasList, setLgasList] = useState<string[]>([]);
+  const [isLoadingStates, setIsLoadingStates] = useState(false);
+  const [isLoadingLgas, setIsLoadingLgas] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadStates = async () => {
+      setIsLoadingStates(true);
+      const states = await fetchNigeriaStates();
+      if (isMounted) {
+        setStatesList(states);
+        setIsLoadingStates(false);
+      }
+    };
+    loadStates();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadLgas = async () => {
+      if (!stateName) {
+        setLgasList([]);
+        return;
+      }
+      setIsLoadingLgas(true);
+      const lgas = await fetchStateLgas(stateName);
+      if (isMounted) {
+        setLgasList(lgas);
+        setIsLoadingLgas(false);
+      }
+    };
+    loadLgas();
+    return () => {
+      isMounted = false;
+    };
+  }, [stateName]);
+
+  const handleStateSelect = (selectedState: string) => {
+    setStateName(selectedState);
+    setLga('');
+  };
 
   const [hasModernFacilities, setHasModernFacilities] = useState(true);
   const [isStoreyBuilding, setIsStoreyBuilding] = useState(false);
@@ -163,8 +211,14 @@ export default function CreateListingScreen() {
               <TextInput style={styles.input} value={category} onChangeText={setCategory} />
             </View>
             <View style={styles.fieldHalf}>
-              <Text style={styles.label}>State</Text>
-              <TextInput style={styles.input} value={stateName} onChangeText={setStateName} />
+              <LocationPicker
+                label="State"
+                placeholder="Select State"
+                value={stateName}
+                options={statesList}
+                isLoading={isLoadingStates}
+                onSelect={handleStateSelect}
+              />
             </View>
           </View>
 
@@ -174,8 +228,14 @@ export default function CreateListingScreen() {
               <TextInput style={styles.input} value={city} onChangeText={setCity} />
             </View>
             <View style={styles.fieldHalf}>
-              <Text style={styles.label}>LGA</Text>
-              <TextInput style={styles.input} value={lga} onChangeText={setLga} />
+              <LocationPicker
+                label="LGA"
+                placeholder="Select LGA"
+                value={lga}
+                options={lgasList}
+                isLoading={isLoadingLgas}
+                onSelect={setLga}
+              />
             </View>
           </View>
 

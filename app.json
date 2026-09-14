@@ -9,7 +9,12 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.mydove2.RENTAMOBILEAPP"
+      "bundleIdentifier": "com.mydove2.RENTAMOBILEAPP",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "This app requires access to your photo library to upload property photos and identity KYC documents.",
+        "NSCameraUsageDescription": "This app requires access to your camera to take property photos and identity selfie verification.",
+        "NSPhotoLibraryAddUsageDescription": "This app requires permission to save photos to your photo library."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -33,6 +38,13 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "This app requires access to your photo library to upload property photos and identity KYC documents.",
+          "cameraPermission": "This app requires access to your camera to take property photos and identity selfie verification."
         }
       ],
       "@react-native-vector-icons/ionicons",

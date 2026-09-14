@@ -1,11 +1,13 @@
 import { AppInput } from '@/components/ui/app-input';
+import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
 import { useUpdateGeneralKycMutation } from '@/services/userApi';
 import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Image,
@@ -32,6 +34,52 @@ export default function VerificationScreen() {
   const [avatarUrl, setAvatarUrl] = useState('');
   const [isUploadingDocument, setIsUploadingDocument] = useState(false);
   const [isUploadingSelfie, setIsUploadingSelfie] = useState(false);
+
+  const [statesList, setStatesList] = useState<string[]>([]);
+  const [lgasList, setLgasList] = useState<string[]>([]);
+  const [isLoadingStates, setIsLoadingStates] = useState(false);
+  const [isLoadingLgas, setIsLoadingLgas] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadStates = async () => {
+      setIsLoadingStates(true);
+      const states = await fetchNigeriaStates();
+      if (isMounted) {
+        setStatesList(states);
+        setIsLoadingStates(false);
+      }
+    };
+    loadStates();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadLgas = async () => {
+      if (!stateName) {
+        setLgasList([]);
+        return;
+      }
+      setIsLoadingLgas(true);
+      const lgas = await fetchStateLgas(stateName);
+      if (isMounted) {
+        setLgasList(lgas);
+        setIsLoadingLgas(false);
+      }
+    };
+    loadLgas();
+    return () => {
+      isMounted = false;
+    };
+  }, [stateName]);
+
+  const handleStateSelect = (selectedState: string) => {
+    setStateName(selectedState);
+    setLga('');
+  };
 
   const [updateGeneralKyc, { isLoading: isSubmittingKyc }] = useUpdateGeneralKycMutation();
 
@@ -163,19 +211,27 @@ export default function VerificationScreen() {
               )}
             </TouchableOpacity>
 
-            <AppInput
-              label="State of Residence"
-              placeholder="e.g. Edo"
-              value={stateName}
-              onChangeText={setStateName}
-            />
+            <View style={{ marginBottom: 12 }}>
+              <LocationPicker
+                label="State of Residence"
+                placeholder="Select State"
+                value={stateName}
+                options={statesList}
+                isLoading={isLoadingStates}
+                onSelect={handleStateSelect}
+              />
+            </View>
 
-            <AppInput
-              label="LGA of Residence"
-              placeholder="e.g. Ikpoba-okha"
-              value={lga}
-              onChangeText={setLga}
-            />
+            <View style={{ marginBottom: 12 }}>
+              <LocationPicker
+                label="LGA of Residence"
+                placeholder="Select LGA"
+                value={lga}
+                options={lgasList}
+                isLoading={isLoadingLgas}
+                onSelect={setLga}
+              />
+            </View>
 
             <TouchableOpacity
               style={styles.actionBtn}
