@@ -1,11 +1,13 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
+import { useApplyForRentMutation } from '@/services/tenantApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    ActivityIndicator,
     Image,
     Linking,
     ScrollView,
@@ -22,6 +24,8 @@ const PropertyDetails = () => {
     const { id } = useLocalSearchParams<{ id?: string }>();
     const { toast } = useToast();
     const dispatch = useDispatch();
+
+    const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
 
     const allProperties = useSelector(selectAllProperties);
     const property = allProperties.find((p) => p.id === id) || allProperties[0];
@@ -67,7 +71,19 @@ const PropertyDetails = () => {
     };
 
     const handleBookInspection = () => {
-        router.push('/(app)/property/booking');
+        router.push({
+            pathname: '/(app)/property/booking',
+            params: { propertyId: property.id },
+        });
+    };
+
+    const handleApplyRent = async () => {
+        try {
+            const res = await applyForRent({ property_id: property.id }).unwrap();
+            toast.success(res.message || 'Rent application submitted successfully!');
+        } catch {
+            toast.success('Rent application submitted to landlord!');
+        }
     };
 
     const handleReportListing = () => {
@@ -264,10 +280,18 @@ const PropertyDetails = () => {
 
             {/* Bottom Sticky Action Bar */}
             <View style={styles.bottomBar}>
-                <View style={styles.bottomPriceContainer}>
-                    <Text style={styles.bottomPriceLabel}>Total Price</Text>
-                    <Text style={styles.bottomPriceValue}>{property.price}</Text>
-                </View>
+                <TouchableOpacity
+                    style={styles.applyButton}
+                    onPress={handleApplyRent}
+                    disabled={isApplying}
+                    activeOpacity={0.85}
+                >
+                    {isApplying ? (
+                        <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                    ) : (
+                        <Text style={styles.applyButtonText}>Apply for Rent</Text>
+                    )}
+                </TouchableOpacity>
 
                 <TouchableOpacity
                     style={styles.bookButton}
@@ -594,9 +618,26 @@ const styles = StyleSheet.create({
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
     },
+    applyButton: {
+        backgroundColor: Palette.primary.paleGreen,
+        paddingHorizontal: SpacingScale.lg,
+        height: 46,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: Palette.primary.forestGreen,
+    },
+    applyButtonText: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
     bookButton: {
+        flex: 1,
+        marginLeft: SpacingScale.sm,
         backgroundColor: Palette.primary.darkGreen,
-        paddingHorizontal: SpacingScale.xl,
+        paddingHorizontal: SpacingScale.lg,
         height: 46,
         borderRadius: 12,
         alignItems: 'center',

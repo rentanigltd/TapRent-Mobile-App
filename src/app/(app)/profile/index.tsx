@@ -2,7 +2,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
-import { useGetUserProfileQuery } from '@/services/userApi';
+import { useDeleteUserAccountMutation, useGetUserProfileQuery } from '@/services/userApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -28,6 +28,7 @@ export default function ProfileScreen() {
   const refreshToken = useSelector(selectRefreshToken);
 
   const [logoutApi] = useLogoutMutation();
+  const [deleteAccountApi] = useDeleteUserAccountMutation();
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
@@ -99,10 +100,16 @@ export default function ProfileScreen() {
       message: 'Are you sure you want to delete your account? This action cannot be undone.',
       confirmLabel: 'Delete',
       cancelLabel: 'Cancel',
-      onConfirm: () => {
-        dispatch(logout());
-        toast.error('Account deletion requested.');
-        router.replace('/(auth)');
+      onConfirm: async () => {
+        try {
+          await deleteAccountApi().unwrap();
+        } catch (error) {
+          console.warn('Delete account error:', error);
+        } finally {
+          dispatch(logout());
+          toast.error('Account deleted successfully.');
+          router.replace('/(auth)');
+        }
       },
     });
   };

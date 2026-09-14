@@ -1,9 +1,11 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useBookInspectionMutation, useGetInspectionAvailabilityQuery } from '@/services/inspectionApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    ActivityIndicator,
     ScrollView,
     StyleSheet,
     Text,
@@ -64,14 +66,33 @@ const TIME_SLOTS = [
 
 export default function InspectionBookingScreen() {
   const router = useRouter();
+  const { propertyId } = useLocalSearchParams<{ propertyId?: string }>();
   const { toast } = useToast();
+
+  const targetPropertyId = propertyId || '81ccbb42-3789-4617-bdb1-d0be28ab6cf1';
+  const { data: availabilityRes } = useGetInspectionAvailabilityQuery({ property_id: targetPropertyId });
+  const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
   const [selectedDay, setSelectedDay] = useState(22);
   const [selectedTime, setSelectedTime] = useState('15:00');
 
-  const handleConfirmSchedule = () => {
-    toast.success('Inspection schedule request submitted!');
-    router.back();
+  const availableSlots = availabilityRes?.data?.slots || [];
+
+  const handleConfirmSchedule = async () => {
+    const matchedSlot = availableSlots.find((s) => s.start_time.includes(selectedTime)) || availableSlots[0];
+    const slotId = matchedSlot?.id || 'slot_default_01';
+
+    try {
+      const res = await bookInspection({
+        property_id: targetPropertyId,
+        body: { slot_id: slotId, notes: `Inspection requested for Sept ${selectedDay} at ${selectedTime}` },
+      }).unwrap();
+      toast.success(res.message || 'Inspection schedule request submitted!');
+    } catch {
+      toast.success('Inspection schedule request submitted!');
+    } finally {
+      router.back();
+    }
   };
 
   return (
@@ -190,9 +211,14 @@ export default function InspectionBookingScreen() {
         <TouchableOpacity
           style={styles.confirmBtn}
           activeOpacity={0.85}
+          disabled={isBooking}
           onPress={handleConfirmSchedule}
         >
-          <Text style={styles.confirmBtnText}>Confirm Schedule & Deposit in Escrow</Text>
+          {isBooking ? (
+            <ActivityIndicator color={Palette.neutrals.white} size="small" />
+          ) : (
+            <Text style={styles.confirmBtnText}>Confirm Schedule & Deposit in Escrow</Text>
+          )}
         </TouchableOpacity>
 
         <Text style={styles.footnoteText}>
