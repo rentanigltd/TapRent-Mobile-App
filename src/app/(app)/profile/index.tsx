@@ -1,11 +1,12 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import { logout } from '@/features/auth/authSlice';
+import { logout, updateUserProfile } from '@/features/auth/authSlice';
 import { useGetTenantProfileQuery } from '@/services/authApi';
+import { useGetUserProfileQuery } from '@/services/userApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
     Image,
     ScrollView,
@@ -25,20 +26,45 @@ export default function ProfileScreen() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
+  const { data: generalProfileRes } = useGetUserProfileQuery();
+  const generalData = generalProfileRes?.data;
+
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
-    skip: accountType !== 'Tenant',
+    skip: (generalData?.active_role || user?.activeRole || accountType?.toLowerCase()) !== 'tenant',
   });
   const tenantData = tenantProfileRes?.data;
 
-  const userName = tenantData?.full_name || user?.name || 'User';
-  const userEmail = tenantData?.email || user?.email || 'No email provided';
-  const userPhone = tenantData?.phone_number || user?.phone || 'No phone number';
-  const userAvatar = tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
-  const userLocation = (tenantData?.lga && tenantData?.state)
+  useEffect(() => {
+    if (generalData) {
+      dispatch(
+        updateUserProfile({
+          name: generalData.full_name,
+          email: generalData.email,
+          phone: generalData.phone_number,
+          activeRole: generalData.active_role,
+          avatar: generalData.kyc?.avatar_url,
+          kycStatus: generalData.kyc?.verification_status,
+          country: generalData.kyc?.country,
+          state: generalData.kyc?.state,
+          lga: generalData.kyc?.lga,
+        })
+      );
+    }
+  }, [generalData, dispatch]);
+
+  const userName = generalData?.full_name || tenantData?.full_name || user?.name || 'User';
+  const userEmail = generalData?.email || tenantData?.email || user?.email || 'No email provided';
+  const userPhone = generalData?.phone_number || tenantData?.phone_number || user?.phone || 'No phone number';
+  const userAvatar = generalData?.kyc?.avatar_url || tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+  const userLocation = (generalData?.kyc?.lga && generalData?.kyc?.state)
+    ? `${generalData.kyc.lga}, ${generalData.kyc.state}${generalData.kyc.country ? `, ${generalData.kyc.country}` : ''}`
+    : (tenantData?.lga && tenantData?.state)
     ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ''}`
     : 'Agbowo, Ibadan, Oyo state';
-  const verificationStatus = tenantData?.verification_status
-    ? `KYC Identity ${tenantData.verification_status.charAt(0).toUpperCase() + tenantData.verification_status.slice(1)}`
+
+  const rawKycStatus = generalData?.kyc?.verification_status || tenantData?.verification_status;
+  const verificationStatus = rawKycStatus
+    ? `KYC Identity ${rawKycStatus.charAt(0).toUpperCase() + rawKycStatus.slice(1)}`
     : 'KYC Identity Verified';
 
   const handleOpenWallet = () => {

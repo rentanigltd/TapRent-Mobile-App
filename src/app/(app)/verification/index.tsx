@@ -1,9 +1,12 @@
+import { AppInput } from '@/components/ui/app-input';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useUpdateGeneralKycMutation } from '@/services/userApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    ActivityIndicator,
     ScrollView,
     StyleSheet,
     Text,
@@ -17,19 +20,52 @@ export default function VerificationScreen() {
   const { toast } = useToast();
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [docType, setDocType] = useState('National Identity Number (NIN)');
-  const [stateName, setStateName] = useState('Oyo State');
-  const [lga, setLga] = useState('Ibadan North-West');
+  const [idTypeKey, setIdTypeKey] = useState<'nin' | 'bvn' | 'international_passport' | 'driver_license'>('nin');
+  const [docTypeLabel, setDocTypeLabel] = useState('National Identity Number (NIN)');
+  const [idNumber, setIdNumber] = useState('12345678901');
+  const [stateName, setStateName] = useState('Edo');
+  const [lga, setLga] = useState('Ikpoba-okha');
+  const [country, setCountry] = useState('Nigeria');
   const [fileUploaded, setFileUploaded] = useState(false);
 
+  const [updateGeneralKyc, { isLoading: isSubmittingKyc }] = useUpdateGeneralKycMutation();
+
   const handleVerifyStep1 = () => {
-    toast.info('Document uploaded. Proceeding to Selfie Verification.');
+    if (!idNumber.trim()) {
+      toast.error('Please enter a valid ID Number');
+      return;
+    }
+    toast.info('Document details recorded. Proceeding to Selfie Verification.');
     setStep(2);
   };
 
-  const handleConfirmSelfie = () => {
-    toast.success('KYC Verification Submitted Successfully!');
-    router.back();
+  const handleConfirmSelfie = async () => {
+    try {
+      const response = await updateGeneralKyc({
+        country,
+        state: stateName,
+        lga,
+        id_type: idTypeKey,
+        id_number: idNumber,
+        id_image_url: 'https://placeimg.com/640/480',
+        avatar_url: 'https://placeimg.com/640/480/abstract',
+      }).unwrap();
+
+      if (response.success) {
+        toast.success(response.message || 'KYC Information submitted successfully!');
+        router.back();
+      } else {
+        toast.error(response.error || 'Failed to submit KYC details.');
+      }
+    } catch (err: any) {
+      const errorMessage =
+        typeof err?.data?.message === 'string'
+          ? err.data.message
+          : Array.isArray(err?.data?.message)
+          ? err.data.message.join(', ')
+          : 'Failed to submit KYC verification.';
+      toast.error(errorMessage);
+    }
   };
 
   return (
@@ -56,10 +92,18 @@ export default function VerificationScreen() {
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Select ID Type</Text>
               <View style={styles.dropdownBox}>
-                <Text style={styles.dropdownText}>{docType}</Text>
+                <Text style={styles.dropdownText}>{docTypeLabel}</Text>
                 <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
               </View>
             </View>
+
+            <AppInput
+              label="ID Number"
+              placeholder="Enter your ID / NIN number"
+              value={idNumber}
+              onChangeText={setIdNumber}
+              keyboardType="number-pad"
+            />
 
             <TouchableOpacity
               style={styles.uploadDropzone}
@@ -80,21 +124,19 @@ export default function VerificationScreen() {
               <Text style={styles.uploadSubtext}>Choose a file or drag & drop it here (PNG, JPG, SVG, PDF)</Text>
             </TouchableOpacity>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>State of Residence</Text>
-              <View style={styles.dropdownBox}>
-                <Text style={styles.dropdownText}>{stateName}</Text>
-                <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
-              </View>
-            </View>
+            <AppInput
+              label="State of Residence"
+              placeholder="e.g. Edo"
+              value={stateName}
+              onChangeText={setStateName}
+            />
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>LGA of Residence</Text>
-              <View style={styles.dropdownBox}>
-                <Text style={styles.dropdownText}>{lga}</Text>
-                <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
-              </View>
-            </View>
+            <AppInput
+              label="LGA of Residence"
+              placeholder="e.g. Ikpoba-okha"
+              value={lga}
+              onChangeText={setLga}
+            />
 
             <TouchableOpacity
               style={styles.actionBtn}
@@ -120,11 +162,16 @@ export default function VerificationScreen() {
             </Text>
 
             <TouchableOpacity
-              style={styles.actionBtn}
+              style={[styles.actionBtn, isSubmittingKyc && styles.actionBtnDisabled]}
               activeOpacity={0.85}
               onPress={handleConfirmSelfie}
+              disabled={isSubmittingKyc}
             >
-              <Text style={styles.actionBtnText}>Confirm</Text>
+              {isSubmittingKyc ? (
+                <ActivityIndicator color={Palette.neutrals.white} />
+              ) : (
+                <Text style={styles.actionBtnText}>Confirm</Text>
+              )}
             </TouchableOpacity>
           </View>
         )}
@@ -253,6 +300,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: SpacingScale.md,
+  },
+  actionBtnDisabled: {
+    opacity: 0.6,
   },
   actionBtnText: {
     ...Typography.bodyM,

@@ -9,10 +9,15 @@ export interface User {
   phone?: string;
   avatar?: string;
   accountType?: AccountRole | string;
+  activeRole?: string;
   tradeCategory?: string;
   trialDaysLeft?: number;
   referralCode?: string;
   createdAt?: string;
+  kycStatus?: string;
+  country?: string;
+  state?: string;
+  lga?: string;
 }
 
 interface AuthState {
@@ -60,6 +65,7 @@ export const authSlice = createSlice({
           phone_number?: string;
           phone?: string;
           role?: string;
+          active_role?: string;
           accountType?: string;
           referral_code?: string;
           tradeCategory?: string;
@@ -71,7 +77,8 @@ export const authSlice = createSlice({
       state.token = token;
 
       // Normalize role string ('tenant' -> 'Tenant')
-      let mappedRole = user.role || user.accountType;
+      const rawRole = user.active_role || user.role || user.accountType;
+      let mappedRole = rawRole;
       if (mappedRole) {
         const lower = mappedRole.toLowerCase();
         if (lower === 'tenant') mappedRole = 'Tenant';
@@ -86,9 +93,44 @@ export const authSlice = createSlice({
         email: user.email || '',
         phone: user.phone_number || user.phone || '',
         accountType: mappedRole,
+        activeRole: user.active_role || (user.role ? user.role.toLowerCase() : undefined),
         referralCode: user.referral_code,
         tradeCategory: user.tradeCategory,
       };
+    },
+    updateUserProfile: (
+      state,
+      action: PayloadAction<{
+        name?: string;
+        email?: string;
+        phone?: string;
+        activeRole?: string;
+        avatar?: string;
+        kycStatus?: string;
+        country?: string;
+        state?: string;
+        lga?: string;
+      }>
+    ) => {
+      if (state.user) {
+        const p = action.payload;
+        if (p.name) state.user.name = p.name;
+        if (p.email) state.user.email = p.email;
+        if (p.phone) state.user.phone = p.phone;
+        if (p.activeRole) {
+          state.user.activeRole = p.activeRole;
+          const lower = p.activeRole.toLowerCase();
+          if (lower === 'tenant') state.user.accountType = 'Tenant';
+          else if (lower === 'landlord') state.user.accountType = 'Landlord';
+          else if (lower === 'agent') state.user.accountType = 'Agent';
+          else if (lower === 'service_provider') state.user.accountType = 'Service Provider';
+        }
+        if (p.avatar) state.user.avatar = p.avatar;
+        if (p.kycStatus) state.user.kycStatus = p.kycStatus;
+        if (p.country) state.user.country = p.country;
+        if (p.state) state.user.state = p.state;
+        if (p.lga) state.user.lga = p.lga;
+      }
     },
     loginSuccess: (
       state,
@@ -113,6 +155,6 @@ export const authSlice = createSlice({
   },
 });
 
-export const { setAuthenticated, setAccountType, setTradeCategory, setAuthSuccess, loginSuccess, logout } = authSlice.actions;
+export const { setAuthenticated, setAccountType, setTradeCategory, setAuthSuccess, updateUserProfile, loginSuccess, logout } = authSlice.actions;
 export default authSlice.reducer;
 
