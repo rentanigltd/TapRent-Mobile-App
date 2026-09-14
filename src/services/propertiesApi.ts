@@ -1,23 +1,7 @@
 import { api } from '@/services/api';
-import { ApiResponse } from '@/services/authApi';
-import { Property } from '@/types/property';
+import { ApiResponse } from '@/types/authApi';
+import { FavoritesResponseData, FavoriteStatusResponseData, Property } from '@/types/property';
 
-export interface FavoritesResponseData {
-  properties: Property[];
-  pagination?: {
-    current_page: number;
-    per_page: number;
-    total_records: number;
-    total_pages: number;
-    has_next: boolean;
-    has_prev: boolean;
-  };
-}
-
-export interface FavoriteStatusResponseData {
-  property_id: string;
-  is_favorited: boolean;
-}
 
 export const normalizeProperty = (item: any): Property => {
   if (!item) return {} as Property;
@@ -48,8 +32,8 @@ export const normalizeProperty = (item: any): Property => {
     typeof item.price === 'number'
       ? `₦${item.price.toLocaleString()}`
       : typeof item.price === 'string'
-      ? item.price
-      : '₦0';
+        ? item.price
+        : '₦0';
 
   const titleStr =
     item.title ||
@@ -65,8 +49,7 @@ export const normalizeProperty = (item: any): Property => {
     location: locationStr,
     agentName: item.agentName || item.agent_contact?.name || 'Verified Agent',
     agentAvatar:
-      item.agentAvatar ||
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+      item.agentAvatar,
     agentPhone: item.agentPhone || item.agent_contact?.phone,
     timePosted: item.timePosted || (item.created_at ? 'Recently' : 'Just now'),
     imageCount: imagesList.length > 0 ? imagesList.length : 1,

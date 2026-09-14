@@ -254,7 +254,7 @@ export default Signup;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
   },
   keyboardAvoidingView: {
     flex: 1,

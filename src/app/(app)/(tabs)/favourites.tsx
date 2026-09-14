@@ -7,7 +7,6 @@ import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
     ActivityIndicator,
     StyleSheet,

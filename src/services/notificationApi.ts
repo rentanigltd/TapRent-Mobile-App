@@ -1,5 +1,5 @@
 import { api } from '@/services/api';
-import { ApiResponse } from '@/services/authApi';
+import { ApiResponse } from '@/types/authApi';
 
 export interface UserNotificationItem {
   id: string;
