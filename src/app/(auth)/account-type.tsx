@@ -1,8 +1,9 @@
 import RENTALOGO from '@/assets/renta-log';
+import { ACCOUNT_TYPES, TRADE_CATEGORIES } from '@/components/mock/onboarding/account-type';
 import { AppButton } from '@/components/ui/app-button';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
-import { AccountRole } from '@/features/auth/authSlice';
 import { useRegisterMutation } from '@/services/authApi';
+import { AccountRole } from '@/types/user';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -15,27 +16,9 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useDispatch } from 'react-redux';
-
-const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] = [
-    { id: 'Tenant', label: 'Tenant', description: 'Search listings, book inspections in escrow, and submit service requests.' },
-    { id: 'Landlord', label: 'Landlord', description: 'Direct listings (no agency fees), self-managed calendar, and delegate to Agents.' },
-    { id: 'Agent', label: 'Agent', description: 'List with agency fees, track analytics, monthly availability re-validation, legal docs.' },
-    { id: 'Service Provider', label: 'Service Provider', description: 'Trade-isolated job alerts, direct client messaging, 30-day free trial.' },
-];
-
-const TRADE_CATEGORIES = [
-    'Plumbing & Water Systems',
-    'Electrical & Power',
-    'Cleaning & Housekeeping',
-    'Moving & Haulage',
-    'Carpentry & Woodwork',
-    'Painting & Decoration',
-];
 
 const SelectAccountType = () => {
     const router = useRouter();
-    const dispatch = useDispatch();
     const { toast } = useToast();
     const params = useLocalSearchParams<{
         fullName?: string;
@@ -99,23 +82,7 @@ const SelectAccountType = () => {
                 toast.error(response.error || 'Registration failed');
             }
         } catch (err: any) {
-            console.log('Register catch error:', JSON.stringify(err));
-            let errorMessage = 'Failed to register account. Please try again.';
-            if (err?.status === 'FETCH_ERROR') {
-                errorMessage = 'Network error: Unable to connect to server.';
-            } else if (err?.status === 'PARSING_ERROR' || err?.originalStatus === 404) {
-                errorMessage = 'API endpoint not found (404). Please restart your Metro dev server.';
-            } else if (err?.data) {
-                if (typeof err.data.message === 'string') {
-                    errorMessage = err.data.message;
-                } else if (Array.isArray(err.data.message) && err.data.message.length > 0) {
-                    errorMessage = err.data.message.join(', ');
-                } else if (typeof err.data.error === 'string' && err.data.error !== 'Bad Request') {
-                    errorMessage = err.data.error;
-                }
-            } else if (typeof err?.error === 'string') {
-                errorMessage = err.error;
-            }
+            let errorMessage = err.data.message;
             toast.error(errorMessage);
         }
     };
