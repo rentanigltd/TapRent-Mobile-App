@@ -36,6 +36,10 @@ export default function CreateListingScreen() {
 
   const isLandlord = accountType === 'Landlord';
 
+  // Step state
+  const [step, setStep] = useState<1 | 2>(1);
+
+  // Form State
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [category, setCategory] = useState('Self-con');
   const [stateName, setStateName] = useState('Oyo');
@@ -118,16 +122,24 @@ export default function CreateListingScreen() {
       const url = await pickAndUploadImage();
       if (url) {
         setUploadedImages((prev) => [...prev, url]);
-        toast.success('Photo uploaded to Cloudinary!');
+        toast.success('Photo uploaded successfully!');
       }
     } catch (err: any) {
       // Fallback sample image if device picker native module or preset is unconfigured
       const nextImg = SAMPLE_IMAGES[uploadedImages.length % SAMPLE_IMAGES.length];
       setUploadedImages((prev) => [...prev, nextImg]);
-      toast.info('Added photo to listing');
+      toast.info('Added photo slot to listing');
     } finally {
       setIsUploadingImage(false);
     }
+  };
+
+  const handleNextStep = () => {
+    if (!category || !stateName || !area) {
+      toast.info('Please fill in required property details in Step 1');
+      return;
+    }
+    setStep(2);
   };
 
   const handlePostListing = () => {
@@ -165,203 +177,286 @@ export default function CreateListingScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+        <TouchableOpacity
+          onPress={() => {
+            if (step === 2) {
+              setStep(1);
+            } else {
+              router.back();
+            }
+          }}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>New Listing</Text>
-        <TouchableOpacity onPress={handlePostListing} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="checkmark-sharp" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={step === 1 ? handleNextStep : handlePostListing}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name={step === 1 ? 'arrow-forward' : 'checkmark-sharp'}
+            size={22}
+            color={Palette.neutrals.white}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {/* 2-Step Progress Indicator */}
+      <View style={styles.stepHeaderContainer}>
+        <TouchableOpacity
+          style={[styles.stepTab, step === 1 && styles.stepTabActive]}
+          onPress={() => setStep(1)}
+          activeOpacity={0.8}
+        >
+          <View style={[styles.stepBadge, step === 1 && styles.stepBadgeActive]}>
+            <Text style={[styles.stepBadgeText, step === 1 && styles.stepBadgeTextActive]}>1</Text>
+          </View>
+          <Text style={[styles.stepTabText, step === 1 && styles.stepTabTextActive]}>
+            Property & Location
+          </Text>
+        </TouchableOpacity>
+
+        <View style={styles.stepDividerLine} />
+
+        <TouchableOpacity
+          style={[styles.stepTab, step === 2 && styles.stepTabActive]}
+          onPress={handleNextStep}
+          activeOpacity={0.8}
+        >
+          <View style={[styles.stepBadge, step === 2 && styles.stepBadgeActive]}>
+            <Text style={[styles.stepBadgeText, step === 2 && styles.stepBadgeTextActive]}>2</Text>
+          </View>
+          <Text style={[styles.stepTabText, step === 2 && styles.stepTabTextActive]}>
+            Features & Pricing
+          </Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Image Upload Grid */}
-        <Text style={styles.sectionTitle}>Property Images</Text>
-        <View style={styles.imageGrid}>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
-            const imgUri = uploadedImages[idx];
-            return (
-              <TouchableOpacity
-                key={idx}
-                style={styles.imageSlot}
-                onPress={handleAddImage}
-                activeOpacity={0.8}
-              >
-                {imgUri ? (
-                  <Image source={{ uri: imgUri }} style={styles.slotImage} />
-                ) : (
-                  <View style={styles.uploadPlaceholder}>
-                    {isUploadingImage && idx === uploadedImages.length ? (
-                      <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+        {step === 1 ? (
+          /* STEP 1: Property Images & Location Information */
+          <>
+            {/* Image Upload Grid */}
+            <Text style={styles.sectionTitle}>Property Images</Text>
+            <View style={styles.imageGrid}>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+                const imgUri = uploadedImages[idx];
+                return (
+                  <TouchableOpacity
+                    key={idx}
+                    style={styles.imageSlot}
+                    onPress={handleAddImage}
+                    activeOpacity={0.8}
+                  >
+                    {imgUri ? (
+                      <Image source={{ uri: imgUri }} style={styles.slotImage} />
                     ) : (
-                      <Ionicons name="cloud-upload-outline" size={22} color={Palette.primary.darkGreen} />
+                      <View style={styles.uploadPlaceholder}>
+                        {isUploadingImage && idx === uploadedImages.length ? (
+                          <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                        ) : (
+                          <Ionicons name="cloud-upload-outline" size={22} color={Palette.primary.darkGreen} />
+                        )}
+                      </View>
                     )}
-                  </View>
-                )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Form Input Fields Grid */}
+            <View style={styles.formContainer}>
+              <Text style={styles.formSectionHeading}>Basic & Location Details</Text>
+              
+              <View style={styles.row}>
+                <View style={styles.fieldHalf}>
+                  <Text style={styles.label}>Category</Text>
+                  <TextInput style={styles.input} value={category} onChangeText={setCategory} />
+                </View>
+                <View style={styles.fieldHalf}>
+                  <LocationPicker
+                    label="State"
+                    placeholder="Select State"
+                    value={stateName}
+                    options={statesList}
+                    isLoading={isLoadingStates}
+                    onSelect={handleStateSelect}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.row}>
+                <View style={styles.fieldHalf}>
+                  <Text style={styles.label}>City</Text>
+                  <TextInput style={styles.input} value={city} onChangeText={setCity} />
+                </View>
+                <View style={styles.fieldHalf}>
+                  <LocationPicker
+                    label="LGA"
+                    placeholder="Select LGA"
+                    value={lga}
+                    options={lgasList}
+                    isLoading={isLoadingLgas}
+                    onSelect={setLga}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.row}>
+                <View style={styles.fieldHalf}>
+                  <Text style={styles.label}>Area</Text>
+                  <TextInput style={styles.input} value={area} onChangeText={setArea} />
+                </View>
+                <View style={styles.fieldHalf}>
+                  <Text style={styles.label}>Street</Text>
+                  <TextInput style={styles.input} value={street} onChangeText={setStreet} />
+                </View>
+              </View>
+
+              <View style={styles.row}>
+                <View style={styles.fieldHalf}>
+                  <Text style={styles.label}>Nearest Bus Stop</Text>
+                  <TextInput style={styles.input} value={nearestBusStop} onChangeText={setNearestBusStop} />
+                </View>
+                <View style={styles.fieldHalf}>
+                  <Text style={styles.label}>House Number</Text>
+                  <TextInput style={styles.input} value={houseNumber} onChangeText={setHouseNumber} />
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.postBtn}
+                onPress={handleNextStep}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.postBtnText}>Proceed to Features & Pricing</Text>
+                <Ionicons name="arrow-forward" size={18} color={Palette.neutrals.white} style={{ marginLeft: 6 }} />
               </TouchableOpacity>
-            );
-          })}
-        </View>
+            </View>
+          </>
+        ) : (
+          /* STEP 2: Facilities, Amenities & Financial Breakdown */
+          <View style={styles.formContainer}>
+            <Text style={styles.formSectionHeading}>Building & Power Specifications</Text>
 
-        {/* Form Input Fields Grid */}
-        <View style={styles.formContainer}>
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Category</Text>
-              <TextInput style={styles.input} value={category} onChangeText={setCategory} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <LocationPicker
-                label="State"
-                placeholder="Select State"
-                value={stateName}
-                options={statesList}
-                isLoading={isLoadingStates}
-                onSelect={handleStateSelect}
-              />
-            </View>
-          </View>
+            {/* Toggle Switches */}
+            <View style={styles.row}>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Modern Facilities (Water, Light)</Text>
+                <View style={styles.radioRow}>
+                  <TouchableOpacity
+                    style={[styles.radioBtn, hasModernFacilities && styles.radioBtnActive]}
+                    onPress={() => setHasModernFacilities(true)}
+                  >
+                    <Text style={[styles.radioText, hasModernFacilities && styles.radioTextActive]}>Yes</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.radioBtn, !hasModernFacilities && styles.radioBtnActive]}
+                    onPress={() => setHasModernFacilities(false)}
+                  >
+                    <Text style={[styles.radioText, !hasModernFacilities && styles.radioTextActive]}>No</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
 
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>City</Text>
-              <TextInput style={styles.input} value={city} onChangeText={setCity} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <LocationPicker
-                label="LGA"
-                placeholder="Select LGA"
-                value={lga}
-                options={lgasList}
-                isLoading={isLoadingLgas}
-                onSelect={setLga}
-              />
-            </View>
-          </View>
-
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Area</Text>
-              <TextInput style={styles.input} value={area} onChangeText={setArea} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Street</Text>
-              <TextInput style={styles.input} value={street} onChangeText={setStreet} />
-            </View>
-          </View>
-
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Nearest Bus Stop</Text>
-              <TextInput style={styles.input} value={nearestBusStop} onChangeText={setNearestBusStop} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>House Number</Text>
-              <TextInput style={styles.input} value={houseNumber} onChangeText={setHouseNumber} />
-            </View>
-          </View>
-
-          {/* Toggle Switches */}
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Modern Facilities (Water, Light)</Text>
-              <View style={styles.radioRow}>
-                <TouchableOpacity
-                  style={[styles.radioBtn, hasModernFacilities && styles.radioBtnActive]}
-                  onPress={() => setHasModernFacilities(true)}
-                >
-                  <Text style={[styles.radioText, hasModernFacilities && styles.radioTextActive]}>Yes</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.radioBtn, !hasModernFacilities && styles.radioBtnActive]}
-                  onPress={() => setHasModernFacilities(false)}
-                >
-                  <Text style={[styles.radioText, !hasModernFacilities && styles.radioTextActive]}>No</Text>
-                </TouchableOpacity>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Storey Building</Text>
+                <View style={styles.radioRow}>
+                  <TouchableOpacity
+                    style={[styles.radioBtn, isStoreyBuilding && styles.radioBtnActive]}
+                    onPress={() => setIsStoreyBuilding(true)}
+                  >
+                    <Text style={[styles.radioText, isStoreyBuilding && styles.radioTextActive]}>Yes</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.radioBtn, !isStoreyBuilding && styles.radioBtnActive]}
+                    onPress={() => setIsStoreyBuilding(false)}
+                  >
+                    <Text style={[styles.radioText, !isStoreyBuilding && styles.radioTextActive]}>No</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
 
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Storey Building</Text>
-              <View style={styles.radioRow}>
-                <TouchableOpacity
-                  style={[styles.radioBtn, isStoreyBuilding && styles.radioBtnActive]}
-                  onPress={() => setIsStoreyBuilding(true)}
-                >
-                  <Text style={[styles.radioText, isStoreyBuilding && styles.radioTextActive]}>Yes</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.radioBtn, !isStoreyBuilding && styles.radioBtnActive]}
-                  onPress={() => setIsStoreyBuilding(false)}
-                >
-                  <Text style={[styles.radioText, !isStoreyBuilding && styles.radioTextActive]}>No</Text>
-                </TouchableOpacity>
+            <View style={styles.row}>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Compound</Text>
+                <TextInput style={styles.input} value={compound} onChangeText={setCompound} />
+              </View>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Water System</Text>
+                <TextInput style={styles.input} value={waterSystem} onChangeText={setWaterSystem} />
               </View>
             </View>
-          </View>
 
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Compound</Text>
-              <TextInput style={styles.input} value={compound} onChangeText={setCompound} />
+            <View style={styles.row}>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Hours of Light/Day</Text>
+                <TextInput style={styles.input} value={hoursOfLight} onChangeText={setHoursOfLight} />
+              </View>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Rent Price</Text>
+                <TextInput style={styles.input} value={rent} onChangeText={setRent} />
+              </View>
             </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Water System</Text>
-              <TextInput style={styles.input} value={waterSystem} onChangeText={setWaterSystem} />
+
+            <Text style={[styles.formSectionHeading, { marginTop: 12 }]}>Financial & Fee Breakdown</Text>
+
+            <View style={styles.row}>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Caution Fee</Text>
+                <TextInput style={styles.input} value={cautionFee} onChangeText={setCautionFee} />
+              </View>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Agent Fee {isLandlord ? '(Excluded for Landlord)' : ''}</Text>
+                <TextInput
+                  style={[styles.input, isLandlord && styles.disabledInput]}
+                  value={isLandlord ? '₦0 (Direct Listing)' : agentFee}
+                  onChangeText={setAgentFee}
+                  editable={!isLandlord}
+                />
+              </View>
+            </View>
+
+            <View style={styles.row}>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Agreement & Legal Fee</Text>
+                <TextInput style={styles.input} value={agreementFee} onChangeText={setAgreementFee} />
+              </View>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Service Charge</Text>
+                <TextInput style={styles.input} value={serviceCharge} onChangeText={setServiceCharge} />
+              </View>
+            </View>
+
+            <View style={styles.fullWidthField}>
+              <Text style={styles.label}>Inspection Fee</Text>
+              <TextInput style={styles.input} value={inspectionFee} onChangeText={setInspectionFee} />
+            </View>
+
+            <View style={styles.actionBtnRow}>
+              <TouchableOpacity
+                style={styles.backStepBtn}
+                onPress={() => setStep(1)}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="arrow-back" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.backStepBtnText}>Back</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.postBtnFlex}
+                onPress={handlePostListing}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.postBtnText}>Post Listing</Text>
+              </TouchableOpacity>
             </View>
           </View>
-
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Hours of Light/Day</Text>
-              <TextInput style={styles.input} value={hoursOfLight} onChangeText={setHoursOfLight} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Rent Price</Text>
-              <TextInput style={styles.input} value={rent} onChangeText={setRent} />
-            </View>
-          </View>
-
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Caution Fee</Text>
-              <TextInput style={styles.input} value={cautionFee} onChangeText={setCautionFee} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Agent Fee {isLandlord ? '(Excluded for Landlord)' : ''}</Text>
-              <TextInput
-                style={[styles.input, isLandlord && styles.disabledInput]}
-                value={isLandlord ? '₦0 (Direct Listing)' : agentFee}
-                onChangeText={setAgentFee}
-                editable={!isLandlord}
-              />
-            </View>
-          </View>
-
-          <View style={styles.row}>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Agreement & Legal Fee</Text>
-              <TextInput style={styles.input} value={agreementFee} onChangeText={setAgreementFee} />
-            </View>
-            <View style={styles.fieldHalf}>
-              <Text style={styles.label}>Service Charge</Text>
-              <TextInput style={styles.input} value={serviceCharge} onChangeText={setServiceCharge} />
-            </View>
-          </View>
-
-          <View style={styles.fullWidthField}>
-            <Text style={styles.label}>Inspection Fee</Text>
-            <TextInput style={styles.input} value={inspectionFee} onChangeText={setInspectionFee} />
-          </View>
-
-          <TouchableOpacity
-            style={styles.postBtn}
-            onPress={handlePostListing}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.postBtnText}>Post Listing</Text>
-          </TouchableOpacity>
-        </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -388,6 +483,59 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },
+  stepHeaderContainer: {
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.lg,
+    paddingBottom: SpacingScale.md,
+    gap: 8,
+  },
+  stepTab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    opacity: 0.6,
+  },
+  stepTabActive: {
+    opacity: 1,
+  },
+  stepBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepBadgeActive: {
+    backgroundColor: Palette.neutrals.white,
+  },
+  stepBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+    fontSize: 12,
+  },
+  stepBadgeTextActive: {
+    color: Palette.primary.darkGreen,
+  },
+  stepTabText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+    fontSize: 12,
+  },
+  stepTabTextActive: {
+    fontFamily: 'P700',
+  },
+  stepDividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    marginHorizontal: 4,
+  },
   scrollContent: {
     backgroundColor: '#F7F9F7',
     paddingHorizontal: SpacingScale.md,
@@ -400,6 +548,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Palette.primary.darkGreen,
     marginBottom: 4,
+  },
+  formSectionHeading: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    marginBottom: SpacingScale.xs,
   },
   imageGrid: {
     flexDirection: 'row',
@@ -494,6 +648,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     height: 48,
     borderRadius: 14,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: SpacingScale.md,
@@ -503,4 +658,34 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },
+  actionBtnRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+    marginTop: SpacingScale.md,
+  },
+  backStepBtn: {
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
+    paddingHorizontal: SpacingScale.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  backStepBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  postBtnFlex: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
+
