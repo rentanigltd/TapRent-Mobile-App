@@ -30,6 +30,29 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         }
     };
 
+    // Safe formatting helpers for raw API data resilience
+    const titleDisplay = typeof property.title === 'string' ? property.title : 'Property Listing';
+    const priceDisplay =
+      typeof property.price === 'string'
+        ? property.price
+        : typeof property.price === 'number'
+        ? `₦${(property.price as number).toLocaleString()}`
+        : '₦0';
+    const descriptionDisplay =
+      typeof property.description === 'string' ? property.description : '';
+
+    const locationDisplay =
+      typeof property.location === 'string'
+        ? property.location
+        : typeof (property as any)?.address === 'object' && (property as any)?.address
+        ? [(property as any).address.area, (property as any).address.city, (property as any).address.state]
+            .filter(Boolean)
+            .join(', ') || 'Nigeria'
+        : 'Nigeria';
+
+    const agentNameDisplay =
+      typeof property.agentName === 'string' ? property.agentName : 'Verified Agent';
+
     return (
         <TouchableOpacity
             activeOpacity={0.9}
@@ -39,14 +62,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             {/* Top Image Section */}
             <View style={styles.imageContainer}>
                 <Image
-                    source={{ uri: property.imageUrl }}
+                    source={{ uri: typeof property.imageUrl === 'string' ? property.imageUrl : 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80' }}
                     style={styles.propertyImage}
                     resizeMode="cover"
                 />
 
                 {/* Top Left Badge: Time Posted */}
                 <View style={styles.timeBadge}>
-                    <Text style={styles.timeBadgeText}>{property.timePosted}</Text>
+                    <Text style={styles.timeBadgeText}>{typeof property.timePosted === 'string' ? property.timePosted : 'Recently'}</Text>
                 </View>
 
                 {/* Top Right: Favorite Button */}
@@ -65,7 +88,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 {/* Bottom Right: Image Count */}
                 <View style={styles.imageCountBadge}>
                     <Ionicons name="images-outline" size={12} color={Palette.neutrals.white} />
-                    <Text style={styles.imageCountText}>{property.imageCount}</Text>
+                    <Text style={styles.imageCountText}>{typeof property.imageCount === 'number' ? property.imageCount : 1}</Text>
                 </View>
             </View>
 
@@ -73,28 +96,28 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             <View style={styles.detailsContainer}>
                 <View style={styles.headerRow}>
                     <Text style={styles.title} numberOfLines={1}>
-                        {property.title}
+                        {titleDisplay}
                     </Text>
-                    <Text style={styles.price}>{property.price}</Text>
+                    <Text style={styles.price}>{priceDisplay}</Text>
                 </View>
 
                 <Text style={styles.description} numberOfLines={2}>
-                    {property.description}
+                    {descriptionDisplay}
                 </Text>
 
                 <View style={styles.footerRow}>
                     <View style={styles.locationContainer}>
                         <Ionicons name="location-outline" size={10} color={Palette.neutrals.mist} />
                         <Text style={styles.locationText} numberOfLines={1}>
-                            {property.location}
+                            {locationDisplay}
                         </Text>
                     </View>
 
                     <View style={styles.agentContainer}>
                         <Text style={styles.agentName} numberOfLines={1}>
-                            {property.agentName}
+                            {agentNameDisplay}
                         </Text>
-                        {property.agentAvatar ? (
+                        {typeof property.agentAvatar === 'string' && property.agentAvatar ? (
                             <Image
                                 source={{ uri: property.agentAvatar }}
                                 style={styles.agentAvatar}
