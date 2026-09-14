@@ -2,10 +2,14 @@ import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectFavoriteProperties } from '@/features/properties/propertiesSelectors';
 import { clearAllFavorites, toggleFavorite } from '@/features/properties/propertiesSlice';
+import { useGetFavoritesQuery, useRemoveFavoriteMutation } from '@/services/propertiesApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
+import React from 'react';
 import {
+    ActivityIndicator,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -14,17 +18,28 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { useRouter } from 'expo-router';
-
 const Favourites = () => {
     const router = useRouter();
     const { toast } = useToast();
     const dispatch = useDispatch();
-    const favoriteProperties = useSelector(selectFavoriteProperties);
+    const reduxFavoriteProperties = useSelector(selectFavoriteProperties);
 
-    const handleToggleFavorite = (propertyId: string) => {
+    const { data: favoritesRes, isLoading: isFetchingFavorites } = useGetFavoritesQuery();
+    const [removeFavorite] = useRemoveFavoriteMutation();
+
+    const apiFavorites = favoritesRes?.data?.properties || [];
+    const displayProperties = apiFavorites.length > 0
+        ? apiFavorites.map((p) => ({ ...p, isFavorite: true }))
+        : reduxFavoriteProperties;
+
+    const handleToggleFavorite = async (propertyId: string) => {
         dispatch(toggleFavorite(propertyId));
-        toast.info('Removed from favorites');
+        try {
+            await removeFavorite(propertyId).unwrap();
+            toast.info('Property removed from favorites');
+        } catch {
+            toast.info('Removed from favorites');
+        }
     };
 
     const handlePropertyPress = (property: Property) => {
@@ -35,7 +50,7 @@ const Favourites = () => {
     };
 
     const handleClearAll = () => {
-        if (favoriteProperties.length === 0) return;
+        if (displayProperties.length === 0) return;
         dispatch(clearAllFavorites());
         toast.info('Favorites cleared');
     };
@@ -58,9 +73,13 @@ const Favourites = () => {
 
             {/* Favorites Content */}
             <View style={styles.contentWrapper}>
-                {favoriteProperties.length > 0 ? (
+                {isFetchingFavorites ? (
+                    <View style={styles.emptyContainer}>
+                        <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+                    </View>
+                ) : displayProperties.length > 0 ? (
                     <PropertyGrid
-                        properties={favoriteProperties}
+                        properties={displayProperties}
                         onPropertyPress={handlePropertyPress}
                         onToggleFavorite={handleToggleFavorite}
                     />

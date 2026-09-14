@@ -6,6 +6,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
+import { useAddFavoriteMutation, useRemoveFavoriteMutation } from '@/services/propertiesApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
@@ -32,6 +33,9 @@ const Home = () => {
     const { toast } = useToast();
     const dispatch = useDispatch();
     const allProperties = useSelector(selectAllProperties);
+
+    const [addFavorite] = useAddFavoriteMutation();
+    const [removeFavorite] = useRemoveFavoriteMutation();
 
     const user = useSelector(selectUser);
     const { data: userProfileRes } = useGetUserProfileQuery();
@@ -125,15 +129,25 @@ const Home = () => {
         });
     };
 
-    const handleToggleFavorite = (propertyId: string) => {
+    const handleToggleFavorite = async (propertyId: string) => {
         const item = allProperties.find((p) => p.id === propertyId);
+        if (!item) return;
+
+        const wasFavorite = item.isFavorite;
         dispatch(toggleFavorite(propertyId));
-        if (item) {
-            if (!item.isFavorite) {
+
+        try {
+            if (!wasFavorite) {
                 toast.success(`Added ${item.title} to favorites`);
+                await addFavorite(propertyId).unwrap();
             } else {
                 toast.info(`Removed ${item.title} from favorites`);
+                await removeFavorite(propertyId).unwrap();
             }
+        } catch {
+            // Revert state on failure
+            dispatch(toggleFavorite(propertyId));
+            toast.error('Failed to update favorite status');
         }
     };
 
