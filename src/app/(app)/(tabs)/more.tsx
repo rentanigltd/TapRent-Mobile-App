@@ -1,6 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { logout } from '@/features/auth/authSlice';
+import { useLogoutMutation } from '@/services/authApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -28,6 +29,7 @@ const More = () => {
     const router = useRouter();
     const dispatch = useDispatch();
     const { toast, modal } = useToast();
+    const [logoutApi] = useLogoutMutation();
 
     const user = useSelector(selectUser);
     const accountType = useSelector(selectAccountType);
@@ -45,10 +47,16 @@ const More = () => {
             message: 'Are you sure you want to log out of your account?',
             confirmLabel: 'Logout',
             cancelLabel: 'Cancel',
-            onConfirm: () => {
-                dispatch(logout());
-                toast.info('Logged out successfully');
-                router.replace('/(auth)');
+            onConfirm: async () => {
+                try {
+                    await logoutApi().unwrap();
+                } catch (error) {
+                    console.warn('Logout API error:', error);
+                } finally {
+                    dispatch(logout());
+                    toast.info('Logged out successfully');
+                    router.replace('/(auth)');
+                }
             },
         });
     };

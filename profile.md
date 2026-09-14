@@ -254,3 +254,13 @@ sucess response:
     "updated_at": "2026-09-09T21:54:53.427813+01:00"
   }
 }
+
+
+// Logout Account
+Method: POST
+Endpoint:{{apiUrl}}/auth/logout
+sucess response:
+{
+  "success": true,
+  "message": "Logged out successfully"
+}

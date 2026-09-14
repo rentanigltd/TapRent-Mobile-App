@@ -1,7 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
-import { useGetTenantProfileQuery } from '@/services/authApi';
+import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -26,6 +26,7 @@ export default function ProfileScreen() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
+  const [logoutApi] = useLogoutMutation();
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
@@ -77,10 +78,16 @@ export default function ProfileScreen() {
       message: 'Are you sure you want to log out of your account?',
       confirmLabel: 'Logout',
       cancelLabel: 'Cancel',
-      onConfirm: () => {
-        dispatch(logout());
-        toast.info('Logged out successfully');
-        router.replace('/(auth)');
+      onConfirm: async () => {
+        try {
+          await logoutApi().unwrap();
+        } catch (error) {
+          console.warn('Logout API error:', error);
+        } finally {
+          dispatch(logout());
+          toast.info('Logged out successfully');
+          router.replace('/(auth)');
+        }
       },
     });
   };

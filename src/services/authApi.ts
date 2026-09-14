@@ -161,6 +161,14 @@ export const authApi = api.injectEndpoints({
         body: data,
       }),
     }),
+
+    logout: builder.mutation<ApiResponse<void>, void>({
+      query: () => ({
+        url: '/auth/logout',
+        method: 'POST',
+      }),
+      invalidatesTags: ['Auth', 'User'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -172,6 +180,7 @@ export const {
   useSendPhoneOtpMutation,
   useGetTenantProfileQuery,
   useResetPasswordMutation,
+  useLogoutMutation,
 } = authApi;
 
 
