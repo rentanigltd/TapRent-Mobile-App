@@ -9,13 +9,17 @@ export interface CloudinaryUploadResponse {
 }
 
 /**
- * Uploads a local file URI (from image picker or camera) directly to Cloudinary.
+ * Uploads a local file URI or base64 string directly to Cloudinary.
  */
 export const uploadImageToCloudinary = async (
-  uri: string
+  uri: string,
+  base64Data?: string
 ): Promise<CloudinaryUploadResponse> => {
-  const cloudName = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME || 'your_cloud_name';
-  const uploadPreset = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'your_upload_preset';
+  const rawCloudName = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME || 'renta_upload';
+  const rawUploadPreset = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'renta_upload';
+
+  const cloudName = rawCloudName.trim();
+  const uploadPreset = rawUploadPreset.trim();
 
   if (!cloudName || cloudName === 'your_cloud_name') {
     throw new Error(
@@ -29,42 +33,62 @@ export const uploadImageToCloudinary = async (
     );
   }
 
-  const filename = uri.split('/').pop() || 'upload.jpg';
-  const match = /\.(\w+)$/.exec(filename);
-  const type = match ? `image/${match[1].toLowerCase()}` : 'image/jpeg';
+  console.log(`[Cloudinary Uploading...] Cloud: "${cloudName}", Preset: "${uploadPreset}"`);
 
   const formData = new FormData();
-  formData.append('file', {
-    uri,
-    name: filename,
-    type,
-  } as any);
   formData.append('upload_preset', uploadPreset);
 
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    {
-      method: 'POST',
-      body: formData,
-      headers: {
-        Accept: 'application/json',
-      },
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok || data.error) {
-    throw new Error(data.error?.message || 'Failed to upload image to Cloudinary');
+  if (base64Data) {
+    const filename = uri.split('/').pop() || 'upload.jpg';
+    const match = /\.(\w+)$/.exec(filename);
+    const mimeType = match ? `image/${match[1].toLowerCase()}` : 'image/jpeg';
+    const fileDataUri = base64Data.startsWith('data:')
+      ? base64Data
+      : `data:${mimeType};base64,${base64Data}`;
+    formData.append('file', fileDataUri);
+  } else {
+    const filename = uri.split('/').pop() || 'upload.jpg';
+    const match = /\.(\w+)$/.exec(filename);
+    const type = match ? `image/${match[1].toLowerCase()}` : 'image/jpeg';
+    formData.append('file', {
+      uri,
+      name: filename,
+      type,
+    } as any);
   }
 
-  return {
-    secure_url: data.secure_url,
-    public_id: data.public_id,
-    format: data.format,
-    width: data.width,
-    height: data.height,
-  };
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const targetUrl = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
+    xhr.open('POST', targetUrl);
+    
+    xhr.onload = () => {
+      try {
+        const response = JSON.parse(xhr.responseText);
+        if (xhr.status >= 200 && xhr.status < 300 && response.secure_url) {
+          resolve({
+            secure_url: response.secure_url,
+            public_id: response.public_id,
+            format: response.format,
+            width: response.width,
+            height: response.height,
+          });
+        } else {
+          console.error('[Cloudinary Response Error]:', xhr.status, response);
+          const detail = response.error?.message || 'Upload failed';
+          const guidance = detail.includes('Unknown API key')
+            ? `Cloudinary error: "Unknown API key". Please ensure "${uploadPreset}" is created as an UNSIGNED upload preset in Cloudinary (Dashboard > Settings > Upload > Add upload preset > Signing Mode: Unsigned).`
+            : detail;
+          reject(new Error(guidance));
+        }
+      } catch (e: any) {
+        reject(new Error('Invalid response from Cloudinary server'));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Network error during Cloudinary image upload'));
+    xhr.send(formData);
+  });
 };
 
 /**
@@ -90,6 +114,7 @@ export const pickAndUploadImage = async (
       mediaTypes: ['images'],
       allowsEditing: true,
       quality: 0.8,
+      base64: true,
       ...options,
     });
 
@@ -97,15 +122,16 @@ export const pickAndUploadImage = async (
       return null;
     }
 
-    const selectedImageUri = result.assets[0].uri;
-    const uploadResult = await uploadImageToCloudinary(selectedImageUri);
+    const asset = result.assets[0];
+    const uploadResult = await uploadImageToCloudinary(asset.uri, asset.base64 || undefined);
     return uploadResult.secure_url;
   } catch (err: any) {
     if (err?.message?.includes('ExponentImagePicker') || err?.message?.includes('Native module')) {
       throw new Error(
-        'Image Picker native module not loaded. Please restart Expo Metro server with: npx expo start -c (and re-run expo run:ios or run:android if using custom dev build).'
+        'Image Picker native module not loaded. Please restart Expo Metro server with: npx expo start -c'
       );
     }
     throw err;
   }
 };
+

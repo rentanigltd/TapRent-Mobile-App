@@ -22,12 +22,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-const SAMPLE_IMAGES = [
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&auto=format&fit=crop&q=80',
-];
-
 export default function CreateListingScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -121,14 +115,13 @@ export default function CreateListingScreen() {
       setIsUploadingImage(true);
       const url = await pickAndUploadImage();
       if (url) {
+        console.log('[Cloudinary Upload Success] Image Data URI / URL:', url);
         setUploadedImages((prev) => [...prev, url]);
-        toast.success('Photo uploaded successfully!');
+        toast.success('Photo uploaded to Cloudinary successfully!');
       }
     } catch (err: any) {
-      // Fallback sample image if device picker native module or preset is unconfigured
-      const nextImg = SAMPLE_IMAGES[uploadedImages.length % SAMPLE_IMAGES.length];
-      setUploadedImages((prev) => [...prev, nextImg]);
-      toast.info('Added photo slot to listing');
+      console.error('[Cloudinary Upload Error]:', err);
+      toast.error(err?.message || 'Failed to upload photo to Cloudinary');
     } finally {
       setIsUploadingImage(false);
     }
@@ -148,6 +141,11 @@ export default function CreateListingScreen() {
       return;
     }
 
+    if (uploadedImages.length === 0) {
+      toast.info('Please upload at least 1 property photo before posting');
+      return;
+    }
+
     const newProperty: Property = {
       id: Date.now().toString(),
       title: `${category} at ${area}`,
@@ -158,9 +156,9 @@ export default function CreateListingScreen() {
       agentAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
       agentPhone: '+234 901 234 5678',
       timePosted: 'Just now',
-      imageCount: uploadedImages.length > 0 ? uploadedImages.length : 1,
-      imageUrl: uploadedImages.length > 0 ? uploadedImages[0] : SAMPLE_IMAGES[0],
-      images: uploadedImages.length > 0 ? uploadedImages : SAMPLE_IMAGES,
+      imageCount: uploadedImages.length,
+      imageUrl: uploadedImages[0],
+      images: uploadedImages,
       isFavorite: false,
       bedrooms: category.includes('Self') ? 1 : 2,
       bathrooms: 1,
