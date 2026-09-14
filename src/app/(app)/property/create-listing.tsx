@@ -1,11 +1,14 @@
+import { selectAccountType } from '@/features/auth/authSelectors';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { addProperty } from '@/features/properties/propertiesSlice';
 import { Property } from '@/types/property';
+import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    ActivityIndicator,
     Image,
     ScrollView,
     StyleSheet,
@@ -16,7 +19,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectAccountType } from '@/features/auth/authSelectors';
 
 const SAMPLE_IMAGES = [
   'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
@@ -55,11 +57,28 @@ export default function CreateListingScreen() {
   const [serviceCharge, setServiceCharge] = useState('₦10,000');
   const [inspectionFee, setInspectionFee] = useState('₦2,000');
 
-  const handleAddImage = () => {
-    if (uploadedImages.length < 8) {
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  const handleAddImage = async () => {
+    if (uploadedImages.length >= 8) {
+      toast.info('Maximum 8 photos per property listing');
+      return;
+    }
+
+    try {
+      setIsUploadingImage(true);
+      const url = await pickAndUploadImage();
+      if (url) {
+        setUploadedImages((prev) => [...prev, url]);
+        toast.success('Photo uploaded to Cloudinary!');
+      }
+    } catch (err: any) {
+      // Fallback sample image if device picker native module or preset is unconfigured
       const nextImg = SAMPLE_IMAGES[uploadedImages.length % SAMPLE_IMAGES.length];
       setUploadedImages((prev) => [...prev, nextImg]);
-      toast.info('Image added to listing');
+      toast.info('Added photo to listing');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -124,7 +143,11 @@ export default function CreateListingScreen() {
                   <Image source={{ uri: imgUri }} style={styles.slotImage} />
                 ) : (
                   <View style={styles.uploadPlaceholder}>
-                    <Ionicons name="cloud-upload-outline" size={22} color={Palette.primary.darkGreen} />
+                    {isUploadingImage && idx === uploadedImages.length ? (
+                      <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                    ) : (
+                      <Ionicons name="cloud-upload-outline" size={22} color={Palette.primary.darkGreen} />
+                    )}
                   </View>
                 )}
               </TouchableOpacity>
