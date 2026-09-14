@@ -1,5 +1,6 @@
 //GET GENERAL PROFILE OPERATION
 {{apiUrl}}/user/profile
+// sucess for tenant:
 {
     "success": true,
     "message": "User profile retrieved successfully",
@@ -39,6 +40,53 @@
         },
         "created_at": "2026-09-14T10:32:49.699507Z",
         "updated_at": "2026-09-14T10:32:49.699507Z"
+    }
+}
+
+// sucess for agent:
+{
+    "success": true,
+    "message": "User profile retrieved successfully",
+    "data": {
+        "id": "01a09fba-8ae2-7065-8cd3-1060614e29da",
+        "full_name": "Tomas Weissnat II",
+        "email": "Aisha_Parker@gmail.com",
+        "phone_number": "2348115475533",
+        "active_role": "agent",
+        "referral_code": "REF-55640F7C",
+        "is_phone_verified": false,
+        "kyc": {
+            "id": "01a09fba-8b76-7a52-9a10-e83d064dc5c3",
+            "user_id": "01a09fba-8ae2-7065-8cd3-1060614e29da",
+            "country": "",
+            "state": "",
+            "lga": "",
+            "id_type": "",
+            "id_number": "",
+            "verification_status": "unverified",
+            "created_at": "2026-09-14T11:43:17.950521Z",
+            "updated_at": "2026-09-14T11:43:17.950521Z"
+        },
+        "active_profile": {
+            "agency_name": "Tomas Weissnat II Agency",
+            "cac_number": "",
+            "created_at": "2026-09-14T11:43:18.269827Z",
+            "experience_years": 0,
+            "id": "01a09fba-8c0a-7906-92ed-bdf6bd681e31",
+            "license_number": "",
+            "office_address": {},
+            "rating": 5,
+            "updated_at": "2026-09-14T11:43:18.269827Z",
+            "user_id": "01a09fba-8ae2-7065-8cd3-1060614e29da"
+        },
+        "personas": {
+            "has_tenant_profile": false,
+            "has_landlord_profile": false,
+            "has_agent_profile": true,
+            "has_service_provider_profile": false
+        },
+        "created_at": "2026-09-14T11:43:17.730027Z",
+        "updated_at": "2026-09-14T11:43:17.730027Z"
     }
 }
 
