@@ -1,6 +1,6 @@
 import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType } from '@/features/auth/authSelectors';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { addProperty } from '@/features/properties/propertiesSlice';
 import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
 import { useCreatePropertyMutation } from '@/services/propertiesApi';
@@ -27,11 +27,19 @@ export default function CreateListingScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
   const { toast } = useToast();
+  const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
   const [createProperty, { isLoading: isPostingApi }] = useCreatePropertyMutation();
 
   const isLandlord = accountType === 'Landlord';
+
+  const currentUserName =
+    user?.name || (isLandlord ? 'Property Owner' : 'Verified Agent');
+  const currentUserPhone = user?.phone || '+234 800 000 0000';
+  const currentUserAvatar =
+    user?.avatar ||
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
 
   // Step state
   const [step, setStep] = useState<1 | 2>(1);
@@ -166,6 +174,11 @@ export default function CreateListingScreen() {
           state: stateName || 'State',
           country: 'Nigeria',
         },
+        agent_contact: {
+          name: currentUserName,
+          phone: currentUserPhone,
+          email: user?.email || '',
+        },
         property_description: `Newly listed ${category} in ${area}, ${city}, ${stateName}. Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound} compound.`,
         images: {
           main: uploadedImages[0],
@@ -189,15 +202,17 @@ export default function CreateListingScreen() {
       const res = await createProperty(payload).unwrap();
       console.log('[Backend API Property Creation Response]:', res);
 
+      const createdItem = res?.data;
+
       const newProperty: Property = {
-        id: (res as any)?.data?.id || Date.now().toString(),
+        id: (createdItem as any)?.id || Date.now().toString(),
         title: `${category} at ${area}`,
         price: rent,
-        description: `Newly listed ${category} in ${area}, ${city}, ${stateName}. Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound} compound.`,
+        description: (createdItem as any)?.property_description || `Newly listed ${category} in ${area}, ${city}, ${stateName}.`,
         location: `${area}, ${city}, ${stateName}`,
-        agentName: 'Mark Watchman',
-        agentAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-        agentPhone: '+234 901 234 5678',
+        agentName: currentUserName,
+        agentAvatar: currentUserAvatar,
+        agentPhone: currentUserPhone,
         timePosted: 'Just now',
         imageCount: uploadedImages.length,
         imageUrl: uploadedImages[0],
@@ -210,34 +225,17 @@ export default function CreateListingScreen() {
       };
 
       dispatch(addProperty(newProperty));
-      toast.success((res as any)?.message || 'New property listing posted successfully!');
+      toast.success(res?.message || 'New property listing posted successfully!');
       router.back();
     } catch (err: any) {
-      console.warn('[API Create Property Fallback / Warning]:', err);
-      // Fallback local Redux post if backend endpoint returns mock error
-      const newProperty: Property = {
-        id: Date.now().toString(),
-        title: `${category} at ${area}`,
-        price: rent,
-        description: `Newly listed ${category} in ${area}, ${city}, ${stateName}. Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound} compound.`,
-        location: `${area}, ${city}, ${stateName}`,
-        agentName: 'Mark Watchman',
-        agentAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-        agentPhone: '+234 901 234 5678',
-        timePosted: 'Just now',
-        imageCount: uploadedImages.length,
-        imageUrl: uploadedImages[0],
-        images: uploadedImages,
-        isFavorite: false,
-        bedrooms: category.includes('Self') ? 1 : 2,
-        bathrooms: 1,
-        powerSupply: hoursOfLight,
-        amenities: [waterSystem, compound, 'Prepaid Meter', 'Tiled Floor'],
-      };
-
-      dispatch(addProperty(newProperty));
-      toast.success('Property listing posted successfully!');
-      router.back();
+      console.error('[API Create Property Error]:', err);
+      const errorMessage =
+        typeof err?.data?.message === 'string'
+          ? err.data.message
+          : Array.isArray(err?.data?.message)
+          ? err.data.message.join(', ')
+          : err?.message || 'Failed to post property listing to backend server.';
+      toast.error(errorMessage);
     }
   };
 
