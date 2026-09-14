@@ -90,6 +90,85 @@
     }
 }
 
+// sucess for service provider:
+{
+    "success": true,
+    "message": "User profile retrieved successfully",
+    "data": {
+        "id": "01a09fb9-85f0-7035-a479-93f14ec7e3d2",
+        "full_name": "Troy Stehr",
+        "email": "Helene9@yahoo.com",
+        "phone_number": "2348115475532",
+        "active_role": "service_provider",
+        "referral_code": "REF-280D923D",
+        "is_phone_verified": false,
+        "kyc": {
+            "id": "01a09fb9-8717-7a29-9fd7-898a0bfb6529",
+            "user_id": "01a09fb9-85f0-7035-a479-93f14ec7e3d2",
+            "country": "",
+            "state": "",
+            "lga": "",
+            "id_type": "",
+            "id_number": "",
+            "verification_status": "unverified",
+            "created_at": "2026-09-14T11:42:11.295569Z",
+            "updated_at": "2026-09-14T11:42:11.295569Z"
+        },
+        "personas": {
+            "has_tenant_profile": false,
+            "has_landlord_profile": false,
+            "has_agent_profile": false,
+            "has_service_provider_profile": false
+        },
+        "created_at": "2026-09-14T11:42:10.928015Z",
+        "updated_at": "2026-09-14T11:42:10.928015Z"
+    }
+}
+
+sucess for landord:
+{
+    "success": true,
+    "message": "User profile retrieved successfully",
+    "data": {
+        "id": "01a09fb8-a7a9-750a-bf41-b1e61c59a092",
+        "full_name": "Wm Wiza",
+        "email": "Rosemary.Blick94@yahoo.com",
+        "phone_number": "2348115475531",
+        "active_role": "landlord",
+        "referral_code": "REF-1328A721",
+        "is_phone_verified": false,
+        "kyc": {
+            "id": "01a09fb8-ac70-7dc6-939d-27a2f0b79533",
+            "user_id": "01a09fb8-a7a9-750a-bf41-b1e61c59a092",
+            "country": "",
+            "state": "",
+            "lga": "",
+            "id_type": "",
+            "id_number": "",
+            "verification_status": "unverified",
+            "created_at": "2026-09-14T11:41:15.617582Z",
+            "updated_at": "2026-09-14T11:41:15.617582Z"
+        },
+        "active_profile": {
+            "company_name": "",
+            "created_at": "2026-09-14T11:41:15.91605Z",
+            "id": "01a09fb8-ae2f-75d7-8538-3d45e9d4f974",
+            "is_corporate": false,
+            "tax_id": "",
+            "updated_at": "2026-09-14T11:41:15.91605Z",
+            "user_id": "01a09fb8-a7a9-750a-bf41-b1e61c59a092"
+        },
+        "personas": {
+            "has_tenant_profile": false,
+            "has_landlord_profile": true,
+            "has_agent_profile": false,
+            "has_service_provider_profile": false
+        },
+        "created_at": "2026-09-14T11:41:14.025331Z",
+        "updated_at": "2026-09-14T11:41:14.025331Z"
+    }
+}
+
 // UPDATE PROFILE KYC INFORMATION {GENERAL}
 {{apiUrl}}/user/profile
 payload: 

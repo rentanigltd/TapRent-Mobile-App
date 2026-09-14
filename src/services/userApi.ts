@@ -27,6 +27,9 @@ export interface ActiveProfileInfo {
   license_number?: string;
   office_address?: Record<string, any>;
   rating?: number;
+  company_name?: string;
+  is_corporate?: boolean;
+  tax_id?: string;
   created_at?: string;
   updated_at?: string;
 }
