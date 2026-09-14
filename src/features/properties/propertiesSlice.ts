@@ -1,4 +1,3 @@
-import { MOCK_PROPERTIES } from '@/mock/properties';
 import { Property } from '@/types/property';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
@@ -7,13 +6,16 @@ interface PropertiesState {
 }
 
 const initialState: PropertiesState = {
-  items: MOCK_PROPERTIES,
+  items: [],
 };
 
 export const propertiesSlice = createSlice({
   name: 'properties',
   initialState,
   reducers: {
+    setProperties: (state, action: PayloadAction<Property[]>) => {
+      state.items = action.payload;
+    },
     toggleFavorite: (state, action: PayloadAction<string>) => {
       const property = state.items.find((p) => p.id === action.payload);
       if (property) {
@@ -31,5 +33,5 @@ export const propertiesSlice = createSlice({
   },
 });
 
-export const { toggleFavorite, clearAllFavorites, addProperty } = propertiesSlice.actions;
+export const { setProperties, toggleFavorite, clearAllFavorites, addProperty } = propertiesSlice.actions;
 export default propertiesSlice.reducer;

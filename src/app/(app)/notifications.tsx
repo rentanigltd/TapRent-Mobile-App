@@ -1,6 +1,5 @@
 import { NotificationList } from '@/components/notifications/NotificationList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { MOCK_NOTIFICATIONS } from '@/mock/notifications';
 import { useGetNotificationsQuery, useMarkNotificationReadMutation } from '@/services/notificationApi';
 import { AppNotification } from '@/types/notification';
 import { useToast } from '@omnitoast/native';
@@ -16,15 +15,13 @@ const NotificationScreen = () => {
   const [markRead] = useMarkNotificationReadMutation();
 
   const apiNotifications = notificationRes?.data || [];
-  const notifications: AppNotification[] = apiNotifications.length > 0
-    ? apiNotifications.map((n) => ({
-        id: n.id,
-        title: n.title,
-        description: n.message,
-        time: n.created_at,
-        isRead: n.is_read,
-      }))
-    : MOCK_NOTIFICATIONS;
+  const notifications: AppNotification[] = apiNotifications.map((n) => ({
+    id: n.id,
+    title: n.title,
+    description: n.message,
+    time: n.created_at,
+    isRead: n.is_read,
+  }));
 
   const handleNotificationPress = async (item: AppNotification) => {
     toast.info(`Opened: ${item.title}`);

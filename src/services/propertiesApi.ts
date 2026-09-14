@@ -1,4 +1,3 @@
-import { MOCK_PROPERTIES } from '@/mock/properties';
 import { api } from '@/services/api';
 import { ApiResponse } from '@/services/authApi';
 import { Property } from '@/types/property';
@@ -28,7 +27,7 @@ export const propertiesApi = api.injectEndpoints({
       transformResponse: (response: Property[] | ApiResponse<Property[]>) => {
         if (Array.isArray(response)) return response;
         if (response && 'data' in response && Array.isArray(response.data)) return response.data;
-        return MOCK_PROPERTIES;
+        return [];
       },
     }),
 

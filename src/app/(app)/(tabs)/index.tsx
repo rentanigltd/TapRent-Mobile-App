@@ -5,14 +5,14 @@ import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
-import { toggleFavorite } from '@/features/properties/propertiesSlice';
-import { useAddFavoriteMutation, useRemoveFavoriteMutation } from '@/services/propertiesApi';
+import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
+import { useAddFavoriteMutation, useGetPropertiesQuery, useRemoveFavoriteMutation } from '@/services/propertiesApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -32,6 +32,15 @@ const Home = () => {
     const router = useRouter();
     const { toast } = useToast();
     const dispatch = useDispatch();
+
+    const { data: liveProperties } = useGetPropertiesQuery();
+
+    useEffect(() => {
+        if (liveProperties && liveProperties.length > 0) {
+            dispatch(setProperties(liveProperties));
+        }
+    }, [liveProperties, dispatch]);
+
     const allProperties = useSelector(selectAllProperties);
 
     const [addFavorite] = useAddFavoriteMutation();

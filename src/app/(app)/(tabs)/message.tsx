@@ -1,6 +1,5 @@
 import { ConversationList } from '@/components/messages/ConversationList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { MOCK_CONVERSATIONS } from '@/mock/conversations';
 import { Conversation } from '@/types/message';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -13,7 +12,7 @@ import { useRouter } from 'expo-router';
 const Message = () => {
     const router = useRouter();
     const { toast } = useToast();
-    const [conversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
+    const [conversations] = useState<Conversation[]>([]);
 
     const handleConversationPress = (conversation: Conversation) => {
         router.push({

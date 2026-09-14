@@ -1,8 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import { updateUserProfile } from '@/features/auth/authSlice';
-import { useGetTenantProfileQuery } from '@/services/authApi';
+import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
+import { logout, updateUserProfile } from '@/features/auth/authSlice';
+import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
@@ -20,9 +21,13 @@ import { useDispatch, useSelector } from 'react-redux';
 export default function ProfileScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
+  const { toast, modal } = useToast();
+
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
+  const refreshToken = useSelector(selectRefreshToken);
 
+  const [logoutApi] = useLogoutMutation();
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
@@ -49,26 +54,44 @@ export default function ProfileScreen() {
     }
   }, [generalData, dispatch]);
 
-  const userName = generalData?.full_name || tenantData?.full_name || user?.name || 'User';
-  const userEmail = generalData?.email || tenantData?.email || user?.email || 'No email provided';
-  const userPhone = generalData?.phone_number || tenantData?.phone_number || user?.phone || 'No phone number';
-  const userAvatar = generalData?.kyc?.avatar_url || tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+  const userName = generalData?.full_name || tenantData?.full_name || user?.name || '';
+  const userEmail = generalData?.email || tenantData?.email || user?.email || '';
+  const userPhone = generalData?.phone_number || tenantData?.phone_number || user?.phone || '';
+  const userAvatar = generalData?.kyc?.avatar_url || tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || '';
   const userLocation = (generalData?.kyc?.lga && generalData?.kyc?.state)
     ? `${generalData.kyc.lga}, ${generalData.kyc.state}${generalData.kyc.country ? `, ${generalData.kyc.country}` : ''}`
     : (tenantData?.lga && tenantData?.state)
       ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ''}`
-      : 'Agbowo, Ibadan, Oyo state';
+      : '';
 
   const rawKycStatus = generalData?.kyc?.verification_status || tenantData?.verification_status;
   const verificationStatus = rawKycStatus
     ? `KYC Identity ${rawKycStatus.charAt(0).toUpperCase() + rawKycStatus.slice(1)}`
-    : 'KYC Identity Verified';
+    : 'KYC Identity Status';
 
   const handleOpenWallet = () => {
     router.push('/(app)/wallet');
   };
 
-
+  const handleLogoutPress = () => {
+    modal.info({
+      title: 'Logout',
+      message: 'Are you sure you want to log out of your account?',
+      confirmLabel: 'Logout',
+      cancelLabel: 'Cancel',
+      onConfirm: async () => {
+        try {
+          await logoutApi({ refresh_token: refreshToken || undefined }).unwrap();
+        } catch (error) {
+          console.warn('Logout API error:', error);
+        } finally {
+          dispatch(logout());
+          toast.info('Logged out successfully');
+          router.replace('/(auth)');
+        }
+      },
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -87,42 +110,51 @@ export default function ProfileScreen() {
         {/* Avatar Hero */}
         <View style={styles.avatarSection}>
           <View style={styles.avatarWrapper}>
-            <Image source={{ uri: userAvatar }} style={styles.avatarImage} />
+            {userAvatar ? (
+              <Image source={{ uri: userAvatar }} style={styles.avatarImage} />
+            ) : (
+              <View style={[styles.avatarImage, styles.avatarPlaceholder]}>
+                <Ionicons name="person" size={40} color={Palette.primary.darkGreen} />
+              </View>
+            )}
             <View style={styles.verifiedBadge}>
               <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
             </View>
           </View>
           <Text style={styles.userName}>{userName}</Text>
-          <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Ionicons key={i} name="star" size={16} color="#F59E0B" />
-            ))}
-          </View>
         </View>
 
         {/* Basic Information Section */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Basic Information</Text>
 
-          <View style={styles.infoRow}>
-            <Ionicons name="person-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>{userName}</Text>
-          </View>
+          {userName ? (
+            <View style={styles.infoRow}>
+              <Ionicons name="person-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.infoText}>{userName}</Text>
+            </View>
+          ) : null}
 
-          <View style={styles.infoRow}>
-            <Ionicons name="call-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>{userPhone}</Text>
-          </View>
+          {userPhone ? (
+            <View style={styles.infoRow}>
+              <Ionicons name="call-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.infoText}>{userPhone}</Text>
+            </View>
+          ) : null}
 
-          <View style={styles.infoRow}>
-            <Ionicons name="mail-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>{userEmail}</Text>
-          </View>
+          {userEmail ? (
+            <View style={styles.infoRow}>
+              <Ionicons name="mail-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.infoText}>{userEmail}</Text>
+            </View>
+          ) : null}
 
-          <View style={styles.infoRow}>
-            <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>{userLocation}</Text>
-          </View>
+          {userLocation ? (
+            <View style={styles.infoRow}>
+              <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.infoText}>{userLocation}</Text>
+            </View>
+          ) : null}
         </View>
 
         {/* Professional Information Section */}
@@ -144,28 +176,26 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} style={styles.rightIcon} />
           </TouchableOpacity>
 
-          <View style={styles.infoRow}>
-            <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>Active 8am - 8pm Daily</Text>
-          </View>
-
-          <View style={styles.infoRow}>
-            <Ionicons name="ribbon-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.infoText}>10 Deals Completed</Text>
-          </View>
-
           {/* Wallet Row item */}
           <TouchableOpacity style={styles.infoRow} activeOpacity={0.7} onPress={handleOpenWallet}>
             <Ionicons name="wallet-outline" size={18} color={Palette.primary.darkGreen} />
             <View style={styles.walletTextWrapper}>
-              <Text style={styles.walletLabel}>My Wallet / 9 active plans</Text>
-              <Text style={styles.walletAmount}>₦3,500.00</Text>
+              <Text style={styles.walletLabel}>My Wallet</Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} />
           </TouchableOpacity>
         </View>
 
-
+        {/* Bottom Action Button (Logout) */}
+        <View style={styles.bottomButtonsRow}>
+          <TouchableOpacity
+            style={styles.logoutBtn}
+            activeOpacity={0.85}
+            onPress={handleLogoutPress}
+          >
+            <Text style={styles.logoutBtnText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -212,6 +242,11 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     borderWidth: 2,
     borderColor: Palette.primary.darkGreen,
+  },
+  avatarPlaceholder: {
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   verifiedBadge: {
     position: 'absolute',
