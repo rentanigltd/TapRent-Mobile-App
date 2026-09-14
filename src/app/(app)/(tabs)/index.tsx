@@ -3,8 +3,10 @@ import { FilterModal, FilterState } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
+import { useGetUserProfileQuery } from '@/services/userApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -30,6 +32,21 @@ const Home = () => {
     const { toast } = useToast();
     const dispatch = useDispatch();
     const allProperties = useSelector(selectAllProperties);
+
+    const user = useSelector(selectUser);
+    const { data: userProfileRes } = useGetUserProfileQuery();
+    const profileData = userProfileRes?.data;
+
+    const rawName = profileData?.full_name || user?.name || '';
+    const userName = rawName.trim().split(' ')[0] || 'User';
+    const userAvatar = profileData?.kyc?.avatar_url || user?.avatar;
+
+    const getGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good Morning';
+        if (hour < 17) return 'Good Afternoon';
+        return 'Good Evening';
+    };
 
     const [searchQuery, setSearchQuery] = useState('');
     const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -124,8 +141,9 @@ const Home = () => {
         <SafeAreaView style={styles.container} edges={['top']}>
             {/* Header Component with Notification Bell */}
             <HomeHeader
-                userName="Mark"
-                greeting=""
+                userName={userName}
+                greeting={getGreeting()}
+                avatarUrl={userAvatar}
                 onSearchChange={handleSearchChange}
                 onFilterPress={handleFilterPress}
                 onNotificationPress={handleNotificationPress}
