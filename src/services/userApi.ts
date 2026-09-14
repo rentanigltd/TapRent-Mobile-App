@@ -21,6 +21,12 @@ export interface ActiveProfileInfo {
   user_id?: string;
   employment_status?: string;
   monthly_income_range?: string;
+  agency_name?: string;
+  cac_number?: string;
+  experience_years?: number;
+  license_number?: string;
+  office_address?: Record<string, any>;
+  rating?: number;
   created_at?: string;
   updated_at?: string;
 }

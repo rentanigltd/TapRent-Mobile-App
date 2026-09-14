@@ -1,12 +1,9 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 // Define base URL for API endpoints from .env or fallback
-const rawBaseUrl =
-  process.env.EXPO_PUBLIC_BASE_URL ||
-  process.env.EXPO_PUBLIC_API_URL ||
-  'https://rental-backend-mv67.onrender.com/api/v1';
+const rawBaseUrl = process.env.EXPO_PUBLIC_BASE_URL;
 
-const BASE_URL = rawBaseUrl.replace(/\/+$/, '');
+const BASE_URL = rawBaseUrl?.replace(/\/+$/, '');
 
 export const api = createApi({
   reducerPath: 'api',

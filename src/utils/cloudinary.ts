@@ -73,24 +73,39 @@ export const uploadImageToCloudinary = async (
 export const pickAndUploadImage = async (
   options?: ImagePicker.ImagePickerOptions
 ): Promise<string | null> => {
-  const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  try {
+    if (!ImagePicker || !ImagePicker.requestMediaLibraryPermissionsAsync) {
+      throw new Error(
+        'Native module ExponentImagePicker is not loaded. Please restart your Metro bundler using: npx expo start --clear'
+      );
+    }
 
-  if (!permissionResult.granted) {
-    throw new Error('Permission to access camera roll is required!');
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      throw new Error('Permission to access camera roll is required!');
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.8,
+      ...options,
+    });
+
+    if (result.canceled || !result.assets || result.assets.length === 0) {
+      return null;
+    }
+
+    const selectedImageUri = result.assets[0].uri;
+    const uploadResult = await uploadImageToCloudinary(selectedImageUri);
+    return uploadResult.secure_url;
+  } catch (err: any) {
+    if (err?.message?.includes('ExponentImagePicker') || err?.message?.includes('Native module')) {
+      throw new Error(
+        'Image Picker native module not loaded. Please restart Expo Metro server with: npx expo start -c (and re-run expo run:ios or run:android if using custom dev build).'
+      );
+    }
+    throw err;
   }
-
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    allowsEditing: true,
-    quality: 0.8,
-    ...options,
-  });
-
-  if (result.canceled || !result.assets || result.assets.length === 0) {
-    return null;
-  }
-
-  const selectedImageUri = result.assets[0].uri;
-  const uploadResult = await uploadImageToCloudinary(selectedImageUri);
-  return uploadResult.secure_url;
 };
