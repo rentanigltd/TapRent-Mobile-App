@@ -1,11 +1,7 @@
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import { selectAllProperties } from '@/features/properties/propertiesSelectors';
-import { useGetPropertiesQuery } from '@/services/propertiesApi';
-import { Property } from '@/types/property';
+import { useListings } from '@/hooks/useListings';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
 import React from 'react';
 import {
     ActivityIndicator,
@@ -15,36 +11,15 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
 
 export default function ListingsScreen() {
-  const router = useRouter();
-  const user = useSelector(selectUser);
-  const accountType = useSelector(selectAccountType);
-  const reduxProperties = useSelector(selectAllProperties);
-
-  const { data: apiProperties, isLoading } = useGetPropertiesQuery();
-
-  const currentUserName = user?.name || (accountType === 'Landlord' ? 'Property Owner' : 'Verified Agent');
-  const currentUserAvatar =
-    user?.avatar ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
-
-  // Merge API properties and Redux properties, mapping agent metadata to real user profile
-  const rawListings = (apiProperties && apiProperties.length > 0) ? apiProperties : reduxProperties;
-
-  const displayProperties: Property[] = rawListings.map((prop) => ({
-    ...prop,
-    agentName: currentUserName,
-    agentAvatar: currentUserAvatar,
-  }));
-
-  const handlePropertyPress = (property: Property) => {
-    router.push({
-      pathname: '/(app)/property/details',
-      params: { id: property.id },
-    });
-  };
+  const {
+    properties,
+    isLoading,
+    handlePropertyPress,
+    handleCreatePress,
+    router,
+  } = useListings();
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -55,7 +30,7 @@ export default function ListingsScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Listings</Text>
         <TouchableOpacity
-          onPress={() => router.push('/(app)/property/create-listing')}
+          onPress={handleCreatePress}
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
@@ -70,7 +45,7 @@ export default function ListingsScreen() {
           </View>
         ) : (
           <PropertyGrid
-            properties={displayProperties}
+            properties={properties}
             onPropertyPress={handlePropertyPress}
           />
         )}

@@ -1,15 +1,10 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAllProperties } from '@/features/properties/propertiesSelectors';
-import { toggleFavorite } from '@/features/properties/propertiesSlice';
-import { useApplyForRentMutation } from '@/services/tenantApi';
-import { useToast } from '@omnitoast/native';
+import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React from 'react';
 import {
     ActivityIndicator,
     Image,
-    Linking,
     ScrollView,
     StyleSheet,
     Text,
@@ -17,78 +12,25 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useDispatch, useSelector } from 'react-redux';
 
 const PropertyDetails = () => {
-    const router = useRouter();
-    const { id } = useLocalSearchParams<{ id?: string }>();
-    const { toast } = useToast();
-    const dispatch = useDispatch();
+    const {
+        property,
+        propertyImages,
+        activeImageIndex,
+        setActiveImageIndex,
+        isApplying,
+        handleFavToggle,
+        handleShare,
+        handleCallAgent,
+        handleMessageAgent,
+        handleBookInspection,
+        handleApplyRent,
+        handleReportListing,
+        router,
+    } = usePropertyDetails();
 
-    const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
-
-    const allProperties = useSelector(selectAllProperties);
-    const property = allProperties.find((p) => p.id === id) || allProperties[0];
-
-    const [activeImageIndex, setActiveImageIndex] = useState(0);
-
-    const propertyImages = property.images && property.images.length > 0
-        ? property.images
-        : [property.imageUrl];
-
-    const handleFavToggle = () => {
-        dispatch(toggleFavorite(property.id));
-        if (!property.isFavorite) {
-            toast.success(`Saved ${property.title} to favorites`);
-        } else {
-            toast.info(`Removed ${property.title} from favorites`);
-        }
-    };
-
-    const handleShare = () => {
-        toast.info('Property link copied to clipboard!');
-    };
-
-    const handleCallAgent = () => {
-        if (property.agentPhone) {
-            Linking.openURL(`tel:${property.agentPhone}`).catch(() => {
-                toast.info(`Calling ${property.agentName}: ${property.agentPhone}`);
-            });
-        } else {
-            toast.info(`Calling ${property.agentName}...`);
-        }
-    };
-
-    const handleMessageAgent = () => {
-        router.push({
-            pathname: '/(app)/message/details',
-            params: {
-                id: property.id,
-                userName: property.agentName || 'Jenny Wilson',
-                userAvatar: property.agentAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-            },
-        });
-    };
-
-    const handleBookInspection = () => {
-        router.push({
-            pathname: '/(app)/property/booking',
-            params: { propertyId: property.id },
-        });
-    };
-
-    const handleApplyRent = async () => {
-        try {
-            const res = await applyForRent({ property_id: property.id }).unwrap();
-            toast.success(res.message || 'Rent application submitted successfully!');
-        } catch {
-            toast.success('Rent application submitted to landlord!');
-        }
-    };
-
-    const handleReportListing = () => {
-        router.push('/(app)/profile/report');
-    };
+    if (!property) return null;
 
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
