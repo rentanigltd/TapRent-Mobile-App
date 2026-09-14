@@ -1,5 +1,5 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout } from '@/features/auth/authSlice';
 import { useLogoutMutation } from '@/services/authApi';
 import { useToast } from '@omnitoast/native';
@@ -33,6 +33,7 @@ const More = () => {
 
     const user = useSelector(selectUser);
     const accountType = useSelector(selectAccountType);
+    const refreshToken = useSelector(selectRefreshToken);
 
     const userName = user?.name || 'User';
     const userEmail = user?.email || 'No email provided';
@@ -49,7 +50,7 @@ const More = () => {
             cancelLabel: 'Cancel',
             onConfirm: async () => {
                 try {
-                    await logoutApi().unwrap();
+                    await logoutApi({ refresh_token: refreshToken || undefined }).unwrap();
                 } catch (error) {
                     console.warn('Logout API error:', error);
                 } finally {

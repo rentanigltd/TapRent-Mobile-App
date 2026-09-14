@@ -61,6 +61,7 @@ const Welcome = () => {
                 dispatch(
                     setAuthSuccess({
                         token: response.data.access_token,
+                        refresh_token: response.data.refresh_token,
                         user: {
                             id: response.data.user.id,
                             full_name: response.data.user.full_name,

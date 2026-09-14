@@ -23,12 +23,14 @@ export interface User {
 interface AuthState {
   isAuthenticated: boolean;
   token: string | null;
+  refreshToken: string | null;
   user: User | null;
 }
 
 const initialState: AuthState = {
   isAuthenticated: false,
   token: null,
+  refreshToken: null,
   user: null,
 };
 
@@ -57,6 +59,8 @@ export const authSlice = createSlice({
       state,
       action: PayloadAction<{
         token: string;
+        refreshToken?: string;
+        refresh_token?: string;
         user: {
           id?: string;
           full_name?: string;
@@ -72,9 +76,10 @@ export const authSlice = createSlice({
         };
       }>
     ) => {
-      const { token, user } = action.payload;
+      const { token, refreshToken, refresh_token, user } = action.payload;
       state.isAuthenticated = true;
       state.token = token;
+      state.refreshToken = refreshToken || refresh_token || null;
 
       // Normalize role string ('tenant' -> 'Tenant')
       const rawRole = user.active_role || user.role || user.accountType;
@@ -150,6 +155,7 @@ export const authSlice = createSlice({
     logout: (state) => {
       state.isAuthenticated = false;
       state.token = null;
+      state.refreshToken = null;
       state.user = null;
     },
   },

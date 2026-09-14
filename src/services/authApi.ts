@@ -113,6 +113,10 @@ export interface TenantProfileData {
   updated_at?: string;
 }
 
+export interface LogoutPayload {
+  refresh_token?: string;
+}
+
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
     login: builder.mutation<ApiResponse<LoginResponseData>, LoginPayload>({
@@ -162,10 +166,11 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
-    logout: builder.mutation<ApiResponse<void>, void>({
-      query: () => ({
+    logout: builder.mutation<ApiResponse<void>, LogoutPayload | void>({
+      query: (payload) => ({
         url: '/auth/logout',
         method: 'POST',
+        body: payload || {},
       }),
       invalidatesTags: ['Auth', 'User'],
     }),

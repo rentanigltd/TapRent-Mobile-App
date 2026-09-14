@@ -259,6 +259,10 @@ sucess response:
 // Logout Account
 Method: POST
 Endpoint:{{apiUrl}}/auth/logout
+payload:
+{
+    "refresh_token": "{{refresh_token}}"
+}
 sucess response:
 {
   "success": true,

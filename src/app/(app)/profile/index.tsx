@@ -1,5 +1,5 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
@@ -25,6 +25,7 @@ export default function ProfileScreen() {
 
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
+  const refreshToken = useSelector(selectRefreshToken);
 
   const [logoutApi] = useLogoutMutation();
   const { data: generalProfileRes } = useGetUserProfileQuery();
@@ -80,7 +81,7 @@ export default function ProfileScreen() {
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         try {
-          await logoutApi().unwrap();
+          await logoutApi({ refresh_token: refreshToken || undefined }).unwrap();
         } catch (error) {
           console.warn('Logout API error:', error);
         } finally {
