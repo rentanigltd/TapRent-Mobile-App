@@ -57,6 +57,15 @@ export const propertiesApi = api.injectEndpoints({
       invalidatesTags: ['Favorites'],
     }),
 
+    createProperty: builder.mutation<ApiResponse<Property>, any>({
+      query: (body) => ({
+        url: '/properties',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Properties'],
+    }),
+
     toggleFavorite: builder.mutation<{ success: boolean; propertyId: string }, string>({
       query: (propertyId) => ({
         url: `/properties/${propertyId}/favorite`,
@@ -75,4 +84,5 @@ export const {
   useAddFavoriteMutation,
   useRemoveFavoriteMutation,
   useToggleFavoriteMutation,
+  useCreatePropertyMutation,
 } = propertiesApi;
