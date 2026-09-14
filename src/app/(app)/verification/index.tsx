@@ -1,12 +1,14 @@
 import { AppInput } from '@/components/ui/app-input';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useUpdateGeneralKycMutation } from '@/services/userApi';
+import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     ActivityIndicator,
+    Image,
     ScrollView,
     StyleSheet,
     Text,
@@ -26,9 +28,42 @@ export default function VerificationScreen() {
   const [stateName, setStateName] = useState('Edo');
   const [lga, setLga] = useState('Ikpoba-okha');
   const [country, setCountry] = useState('Nigeria');
-  const [fileUploaded, setFileUploaded] = useState(false);
+  const [idImageUrl, setIdImageUrl] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
+  const [isUploadingSelfie, setIsUploadingSelfie] = useState(false);
 
   const [updateGeneralKyc, { isLoading: isSubmittingKyc }] = useUpdateGeneralKycMutation();
+
+  const handlePickDocument = async () => {
+    try {
+      setIsUploadingDocument(true);
+      const url = await pickAndUploadImage();
+      if (url) {
+        setIdImageUrl(url);
+        toast.success('ID document uploaded successfully!');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to upload document image');
+    } finally {
+      setIsUploadingDocument(false);
+    }
+  };
+
+  const handlePickSelfie = async () => {
+    try {
+      setIsUploadingSelfie(true);
+      const url = await pickAndUploadImage();
+      if (url) {
+        setAvatarUrl(url);
+        toast.success('Selfie uploaded successfully!');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to upload selfie image');
+    } finally {
+      setIsUploadingSelfie(false);
+    }
+  };
 
   const handleVerifyStep1 = () => {
     if (!idNumber.trim()) {
@@ -47,8 +82,8 @@ export default function VerificationScreen() {
         lga,
         id_type: idTypeKey,
         id_number: idNumber,
-        id_image_url: 'https://placeimg.com/640/480',
-        avatar_url: 'https://placeimg.com/640/480/abstract',
+        id_image_url: idImageUrl || 'https://placeimg.com/640/480',
+        avatar_url: avatarUrl || 'https://placeimg.com/640/480/abstract',
       }).unwrap();
 
       if (response.success) {
@@ -108,20 +143,24 @@ export default function VerificationScreen() {
             <TouchableOpacity
               style={styles.uploadDropzone}
               activeOpacity={0.8}
-              onPress={() => {
-                setFileUploaded(true);
-                toast.info('ID document attached');
-              }}
+              onPress={handlePickDocument}
+              disabled={isUploadingDocument}
             >
-              <Ionicons
-                name={fileUploaded ? 'checkmark-circle-outline' : 'cloud-upload-outline'}
-                size={32}
-                color={Palette.primary.darkGreen}
-              />
-              <Text style={styles.uploadTitle}>
-                {fileUploaded ? 'Document Attached' : 'Upload ID Document'}
-              </Text>
-              <Text style={styles.uploadSubtext}>Choose a file or drag & drop it here (PNG, JPG, SVG, PDF)</Text>
+              {isUploadingDocument ? (
+                <ActivityIndicator color={Palette.primary.darkGreen} />
+              ) : idImageUrl ? (
+                <>
+                  <Ionicons name="checkmark-circle-outline" size={32} color={Palette.primary.darkGreen} />
+                  <Text style={styles.uploadTitle}>Document Uploaded to Cloudinary!</Text>
+                  <Text numberOfLines={1} style={styles.uploadSubtext}>{idImageUrl}</Text>
+                </>
+              ) : (
+                <>
+                  <Ionicons name="cloud-upload-outline" size={32} color={Palette.primary.darkGreen} />
+                  <Text style={styles.uploadTitle}>Upload ID Document</Text>
+                  <Text style={styles.uploadSubtext}>Tap to pick photo from gallery or camera</Text>
+                </>
+              )}
             </TouchableOpacity>
 
             <AppInput
@@ -152,13 +191,24 @@ export default function VerificationScreen() {
             <Text style={styles.stepTitleCenter}>Take a Selfie</Text>
 
             <View style={styles.selfieGraphicWrapper}>
-              <View style={styles.selfieCircle}>
-                <Ionicons name="camera-outline" size={44} color={Palette.primary.darkGreen} />
-              </View>
+              <TouchableOpacity
+                style={styles.selfieCircle}
+                onPress={handlePickSelfie}
+                disabled={isUploadingSelfie}
+                activeOpacity={0.8}
+              >
+                {isUploadingSelfie ? (
+                  <ActivityIndicator color={Palette.primary.darkGreen} />
+                ) : avatarUrl ? (
+                  <Image source={{ uri: avatarUrl }} style={{ width: 120, height: 120, borderRadius: 60 }} />
+                ) : (
+                  <Ionicons name="camera-outline" size={44} color={Palette.primary.darkGreen} />
+                )}
+              </TouchableOpacity>
             </View>
 
             <Text style={styles.selfieGuidance}>
-              Align your face inside the frame or outline. Ensure your environment has enough light like plain background.
+              Tap the circle above to take or upload your selfie photo to Cloudinary. Ensure environment has good lighting.
             </Text>
 
             <TouchableOpacity
