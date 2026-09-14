@@ -1,19 +1,18 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
-import { logout, updateUserProfile } from '@/features/auth/authSlice';
-import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
-import { useDeleteUserAccountMutation, useGetUserProfileQuery } from '@/services/userApi';
-import { useToast } from '@omnitoast/native';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { updateUserProfile } from '@/features/auth/authSlice';
+import { useGetTenantProfileQuery } from '@/services/authApi';
+import { useGetUserProfileQuery } from '@/services/userApi';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import {
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -21,14 +20,9 @@ import { useDispatch, useSelector } from 'react-redux';
 export default function ProfileScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const { toast, modal } = useToast();
-
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
-  const refreshToken = useSelector(selectRefreshToken);
 
-  const [logoutApi] = useLogoutMutation();
-  const [deleteAccountApi] = useDeleteUserAccountMutation();
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
@@ -62,8 +56,8 @@ export default function ProfileScreen() {
   const userLocation = (generalData?.kyc?.lga && generalData?.kyc?.state)
     ? `${generalData.kyc.lga}, ${generalData.kyc.state}${generalData.kyc.country ? `, ${generalData.kyc.country}` : ''}`
     : (tenantData?.lga && tenantData?.state)
-    ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ''}`
-    : 'Agbowo, Ibadan, Oyo state';
+      ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ''}`
+      : 'Agbowo, Ibadan, Oyo state';
 
   const rawKycStatus = generalData?.kyc?.verification_status || tenantData?.verification_status;
   const verificationStatus = rawKycStatus
@@ -74,45 +68,7 @@ export default function ProfileScreen() {
     router.push('/(app)/wallet');
   };
 
-  const handleLogoutPress = () => {
-    modal.info({
-      title: 'Logout',
-      message: 'Are you sure you want to log out of your account?',
-      confirmLabel: 'Logout',
-      cancelLabel: 'Cancel',
-      onConfirm: async () => {
-        try {
-          await logoutApi({ refresh_token: refreshToken || undefined }).unwrap();
-        } catch (error) {
-          console.warn('Logout API error:', error);
-        } finally {
-          dispatch(logout());
-          toast.info('Logged out successfully');
-          router.replace('/(auth)');
-        }
-      },
-    });
-  };
 
-  const handleDeletePress = () => {
-    modal.error({
-      title: 'Delete Account',
-      message: 'Are you sure you want to delete your account? This action cannot be undone.',
-      confirmLabel: 'Delete',
-      cancelLabel: 'Cancel',
-      onConfirm: async () => {
-        try {
-          await deleteAccountApi().unwrap();
-        } catch (error) {
-          console.warn('Delete account error:', error);
-        } finally {
-          dispatch(logout());
-          toast.error('Account deleted successfully.');
-          router.replace('/(auth)');
-        }
-      },
-    });
-  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -209,24 +165,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Bottom Action Buttons (Logout & Delete) */}
-        <View style={styles.bottomButtonsRow}>
-          <TouchableOpacity
-            style={styles.logoutBtn}
-            activeOpacity={0.85}
-            onPress={handleLogoutPress}
-          >
-            <Text style={styles.logoutBtnText}>Logout</Text>
-          </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.deleteBtn}
-            activeOpacity={0.85}
-            onPress={handleDeletePress}
-          >
-            <Text style={styles.deleteBtnText}>Delete</Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
