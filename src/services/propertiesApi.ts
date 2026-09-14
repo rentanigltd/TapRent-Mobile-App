@@ -26,6 +26,7 @@ export const propertiesApi = api.injectEndpoints({
       invalidatesTags: ['Properties', 'Favorites'],
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {

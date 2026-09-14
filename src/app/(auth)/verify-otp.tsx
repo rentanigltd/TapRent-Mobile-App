@@ -21,7 +21,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { setAuthSuccess } from '@/features/auth/authSlice';
-import { useVerifyPhoneOtpMutation } from '@/services/authApi';
+import { useSendPhoneOtpMutation, useVerifyPhoneOtpMutation } from '@/services/authApi';
 import { useDispatch } from 'react-redux';
 
 const VerifyOTP = () => {
@@ -43,6 +43,7 @@ const VerifyOTP = () => {
     const isSignupMode = mode === 'signup';
 
     const [verifyPhoneOtp, { isLoading: isVerifying }] = useVerifyPhoneOtpMutation();
+    const [sendPhoneOtp, { isLoading: isResending }] = useSendPhoneOtpMutation();
 
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [newPassword, setNewPassword] = useState('');
@@ -133,8 +134,42 @@ const VerifyOTP = () => {
         }
     };
 
-    const handleResendOTP = () => {
-        toast.info('A new OTP code has been sent via SMS.');
+    const handleResendOTP = async () => {
+        const phone = params.phoneNumber || '';
+        if (!phone) {
+            toast.error('Phone number not found. Please try registering again.');
+            return;
+        }
+
+        try {
+            const response = await sendPhoneOtp({
+                phone_number: phone,
+            }).unwrap();
+
+            if (response.success) {
+                toast.success(response.message || 'Verification code sent successfully!');
+            } else {
+                toast.error(response.error || 'Failed to resend verification code');
+            }
+        } catch (err: any) {
+            let errorMessage = 'Failed to resend OTP. Please try again.';
+            if (err?.status === 'FETCH_ERROR') {
+                errorMessage = 'Network error: Unable to connect to server.';
+            } else if (err?.status === 'PARSING_ERROR' || err?.originalStatus === 404) {
+                errorMessage = 'API endpoint not found (404). Please check server.';
+            } else if (err?.data) {
+                if (typeof err.data.message === 'string') {
+                    errorMessage = err.data.message;
+                } else if (Array.isArray(err.data.message) && err.data.message.length > 0) {
+                    errorMessage = err.data.message.join(', ');
+                } else if (typeof err.data.error === 'string' && err.data.error !== 'Bad Request') {
+                    errorMessage = err.data.error;
+                }
+            } else if (typeof err?.error === 'string') {
+                errorMessage = err.error;
+            }
+            toast.error(errorMessage);
+        }
     };
 
     return (
@@ -187,9 +222,16 @@ const VerifyOTP = () => {
                     />
 
                     {/* Resend Code Link */}
-                    <TouchableOpacity onPress={handleResendOTP} style={styles.resendContainer}>
+                    <TouchableOpacity
+                        onPress={handleResendOTP}
+                        disabled={isResending}
+                        style={styles.resendContainer}
+                    >
                         <Text style={styles.resendText}>
-                            Didn't receive a code? <Text style={styles.resendHighlight}>Resend OTP</Text>
+                            Didn't receive a code?{' '}
+                            <Text style={styles.resendHighlight}>
+                                {isResending ? 'Sending...' : 'Resend OTP'}
+                            </Text>
                         </Text>
                     </TouchableOpacity>
 

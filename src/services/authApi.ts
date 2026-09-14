@@ -80,6 +80,16 @@ export interface VerifyPhoneOtpResponseData {
   is_phone_verified: boolean;
 }
 
+export interface SendPhoneOtpPayload {
+  phone_number: string;
+}
+
+export interface SendPhoneOtpResponseData {
+  phone_number?: string;
+  expires_in_seconds?: number;
+  debug_otp?: string;
+}
+
 export interface TenantProfileData {
   id: string;
   user_id: string;
@@ -131,6 +141,14 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    sendPhoneOtp: builder.mutation<ApiResponse<SendPhoneOtpResponseData>, SendPhoneOtpPayload>({
+      query: (data) => ({
+        url: '/auth/phone/send-otp',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
     getTenantProfile: builder.query<ApiResponse<TenantProfileData>, void>({
       query: () => '/tenant/profile',
       providesTags: ['User'],
@@ -144,12 +162,14 @@ export const authApi = api.injectEndpoints({
       }),
     }),
   }),
+  overrideExisting: true,
 });
 
 export const {
   useLoginMutation,
   useRegisterMutation,
   useVerifyPhoneOtpMutation,
+  useSendPhoneOtpMutation,
   useGetTenantProfileQuery,
   useResetPasswordMutation,
 } = authApi;
