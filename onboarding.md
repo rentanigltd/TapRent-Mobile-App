@@ -59,6 +59,27 @@ success response:
   }
 }
 
+// Resend OTP to Phone Number
+{{apiUrl}}/auth/phone/send-otp
+payload:
+{
+    "phone_number": "{{phone_number}}"
+}
+error response:
+{
+  "success": false,
+  "error": "verification code not found or expired"
+}
+success response:
+{
+  "success": true,
+  "message": "Verification code sent successfully",
+  "data": {
+    "phone_number": "0811547559",
+    "expires_in_seconds": 600,
+    "debug_otp": "268503"
+  }
+}
 
 //Login account
 {{apiUrl}}/auth/login

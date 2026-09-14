@@ -55,6 +55,8 @@ const Welcome = () => {
                 password: password.trim(),
             }).unwrap();
 
+            console.log('login response', response);
+
             if (response.success && response.data) {
                 dispatch(
                     setAuthSuccess({
@@ -76,7 +78,7 @@ const Welcome = () => {
                 toast.error(response.error || 'Invalid email or password');
             }
         } catch (err: any) {
-            const errorMessage = err?.data?.error || err?.data?.message || 'Login failed. Please check your credentials.';
+            const errorMessage = err?.data?.error || err?.data?.message;
             toast.error(errorMessage);
         }
     };
