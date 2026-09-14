@@ -1,24 +1,88 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { logout, setAuthSuccess } from '@/features/auth/authSlice';
+import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 
-// Define base URL for API endpoints from .env or fallback
 const rawBaseUrl = process.env.EXPO_PUBLIC_BASE_URL;
-
 const BASE_URL = rawBaseUrl?.replace(/\/+$/, '');
+
+const baseQuery = fetchBaseQuery({
+  baseUrl: BASE_URL,
+  prepareHeaders: (headers, { getState }) => {
+    const state = getState() as any;
+    const token = state.auth?.token;
+    if (token) {
+      headers.set('authorization', `Bearer ${token}`);
+    }
+    return headers;
+  },
+});
+
+const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+  args,
+  api,
+  extraOptions
+) => {
+  let result = await baseQuery(args, api, extraOptions);
+
+  if (result.error && result.error.status === 401) {
+    const state = api.getState() as any;
+    const refreshToken = state.auth?.refreshToken;
+
+    if (refreshToken) {
+      // Attempt to refresh access token
+      const refreshResult = await baseQuery(
+        {
+          url: '/auth/refresh',
+          method: 'POST',
+          body: { refresh_token: refreshToken },
+        },
+        api,
+        extraOptions
+      );
+
+      if (refreshResult.data) {
+        const refreshData = refreshResult.data as any;
+        const newAccessToken = refreshData?.data?.access_token || refreshData?.data?.token;
+        const newRefreshToken = refreshData?.data?.refresh_token || refreshToken;
+        const userPayload = refreshData?.data?.user || state.auth?.user;
+
+        if (newAccessToken) {
+          api.dispatch(
+            setAuthSuccess({
+              token: newAccessToken,
+              refresh_token: newRefreshToken,
+              user: userPayload,
+            })
+          );
+          // Retry initial request with new token
+          result = await baseQuery(args, api, extraOptions);
+        } else {
+          api.dispatch(logout());
+        }
+      } else {
+        api.dispatch(logout());
+      }
+    } else {
+      api.dispatch(logout());
+    }
+  }
+
+  return result;
+};
 
 export const api = createApi({
   reducerPath: 'api',
-  baseQuery: fetchBaseQuery({
-    baseUrl: BASE_URL,
-    prepareHeaders: (headers, { getState }) => {
-      // Inject Authorization Bearer token if present
-      const state = getState() as any;
-      const token = state.auth?.token;
-      if (token) {
-        headers.set('authorization', `Bearer ${token}`);
-      }
-      return headers;
-    },
-  }),
-  tagTypes: ['Auth', 'Properties', 'Favorites', 'User'],
+  baseQuery: baseQueryWithReauth,
+  tagTypes: [
+    'Auth',
+    'Properties',
+    'Favorites',
+    'User',
+    'Tenant',
+    'Landlord',
+    'Agent',
+    'ServiceProvider',
+    'Inspections',
+    'Notifications',
+  ],
   endpoints: () => ({}),
 });

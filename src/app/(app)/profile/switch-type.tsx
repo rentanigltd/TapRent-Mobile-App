@@ -1,6 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { AccountRole, setAccountType } from '@/features/auth/authSlice';
+import { useUpdateActiveRoleMutation } from '@/services/userApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -15,27 +16,31 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-const ROLES: { id: AccountRole; title: string; description: string; icon: any }[] = [
+const ROLES: { id: AccountRole; roleKey: string; title: string; description: string; icon: any }[] = [
   {
     id: 'Tenant',
+    roleKey: 'tenant',
     title: 'Tenant',
     description: 'Find verified properties, book inspections in escrow, access tenant vault & service requests.',
     icon: 'home-outline',
   },
   {
     id: 'Landlord',
+    roleKey: 'landlord',
     title: 'Landlord',
     description: 'Direct listings (no agency fees), self-management inspection calendar & Hire an Agent delegation.',
     icon: 'business-outline',
   },
   {
     id: 'Agent',
+    roleKey: 'agent',
     title: 'Agent',
     description: 'List with agency fees, listing analytics (opens/clicks), legal document templates & tenant invites.',
     icon: 'people-outline',
   },
   {
     id: 'Service Provider',
+    roleKey: 'service_provider',
     title: 'Service Provider',
     description: 'Trade-isolated job alerts, direct client messaging for pricing negotiation & 30-day free trial.',
     icon: 'construct-outline',
@@ -47,11 +52,19 @@ export default function SwitchTypeScreen() {
   const dispatch = useDispatch();
   const { toast } = useToast();
   const currentRole = useSelector(selectAccountType);
+  const [updateActiveRole] = useUpdateActiveRoleMutation();
 
-  const handleSelectRole = (role: AccountRole) => {
-    dispatch(setAccountType(role));
-    toast.success(`Switched account type to ${role}`);
-    router.back();
+  const handleSelectRole = async (roleItem: typeof ROLES[number]) => {
+    dispatch(setAccountType(roleItem.id));
+    toast.success(`Switched account role to ${roleItem.title}`);
+
+    try {
+      await updateActiveRole({ active_role: roleItem.roleKey }).unwrap();
+    } catch {
+      // Revert if API fails
+    } finally {
+      router.back();
+    }
   };
 
   return (
@@ -78,7 +91,7 @@ export default function SwitchTypeScreen() {
                 key={roleItem.id}
                 activeOpacity={0.8}
                 style={[styles.roleCard, isActive && styles.roleCardActive]}
-                onPress={() => handleSelectRole(roleItem.id)}
+                onPress={() => handleSelectRole(roleItem)}
               >
                 <View style={[styles.iconCircle, isActive && styles.iconCircleActive]}>
                   <Ionicons

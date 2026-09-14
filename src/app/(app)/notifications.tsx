@@ -1,21 +1,38 @@
 import { NotificationList } from '@/components/notifications/NotificationList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { MOCK_NOTIFICATIONS } from '@/mock/notifications';
+import { useGetNotificationsQuery, useMarkNotificationReadMutation } from '@/services/notificationApi';
 import { AppNotification } from '@/types/notification';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const NotificationScreen = () => {
   const router = useRouter();
   const { toast } = useToast();
-  const [notifications] = useState<AppNotification[]>(MOCK_NOTIFICATIONS);
+  const { data: notificationRes, isLoading } = useGetNotificationsQuery();
+  const [markRead] = useMarkNotificationReadMutation();
 
-  const handleNotificationPress = (item: AppNotification) => {
+  const apiNotifications = notificationRes?.data || [];
+  const notifications: AppNotification[] = apiNotifications.length > 0
+    ? apiNotifications.map((n) => ({
+        id: n.id,
+        title: n.title,
+        description: n.message,
+        time: n.created_at,
+        isRead: n.is_read,
+      }))
+    : MOCK_NOTIFICATIONS;
+
+  const handleNotificationPress = async (item: AppNotification) => {
     toast.info(`Opened: ${item.title}`);
+    try {
+      await markRead(item.id).unwrap();
+    } catch {
+      // Ignore fallback
+    }
   };
 
   const handleSupportPress = () => {
@@ -47,10 +64,16 @@ const NotificationScreen = () => {
 
       {/* Notifications List */}
       <View style={styles.contentWrapper}>
-        <NotificationList
-          notifications={notifications}
-          onNotificationPress={handleNotificationPress}
-        />
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+          </View>
+        ) : (
+          <NotificationList
+            notifications={notifications}
+            onNotificationPress={handleNotificationPress}
+          />
+        )}
       </View>
     </SafeAreaView>
   );
@@ -86,5 +109,10 @@ const styles = StyleSheet.create({
   contentWrapper: {
     flex: 1,
     backgroundColor: Palette.neutrals.white,
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

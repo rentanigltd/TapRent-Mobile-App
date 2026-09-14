@@ -129,6 +129,23 @@ export const userApi = api.injectEndpoints({
       }),
       invalidatesTags: ['User'],
     }),
+
+    updateActiveRole: builder.mutation<ApiResponse<GeneralUserProfileData>, { active_role: string }>({
+      query: (payload) => ({
+        url: '/user/profile',
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['User'],
+    }),
+
+    deleteUserAccount: builder.mutation<ApiResponse<void>, void>({
+      query: () => ({
+        url: '/user/account',
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['User', 'Auth'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -137,4 +154,6 @@ export const {
   useGetUserProfileQuery,
   useUpdateGeneralKycMutation,
   useUpdateTenantProfileMutation,
+  useUpdateActiveRoleMutation,
+  useDeleteUserAccountMutation,
 } = userApi;
