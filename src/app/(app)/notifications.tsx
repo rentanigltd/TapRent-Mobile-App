@@ -1,6 +1,6 @@
 import { NotificationList } from '@/components/notifications/NotificationList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useGetNotificationsQuery, useMarkNotificationReadMutation } from '@/services/notificationApi';
+import { UserNotificationItem, useGetNotificationsQuery, useMarkNotificationReadMutation } from '@/services/notificationApi';
 import { AppNotification } from '@/types/notification';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -14,13 +14,21 @@ const NotificationScreen = () => {
   const { data: notificationRes, isLoading } = useGetNotificationsQuery();
   const [markRead] = useMarkNotificationReadMutation();
 
-  const apiNotifications = notificationRes?.data || [];
+  let apiNotifications: UserNotificationItem[] = [];
+  if (Array.isArray(notificationRes)) {
+    apiNotifications = notificationRes;
+  } else if (Array.isArray(notificationRes?.data)) {
+    apiNotifications = notificationRes.data;
+  } else if (notificationRes?.data && Array.isArray((notificationRes.data as any).notifications)) {
+    apiNotifications = (notificationRes.data as any).notifications;
+  }
+
   const notifications: AppNotification[] = apiNotifications.map((n) => ({
-    id: n.id,
-    title: n.title,
-    description: n.message,
-    time: n.created_at,
-    isRead: n.is_read,
+    id: n.id || Math.random().toString(),
+    title: n.title || 'Notification',
+    description: n.message || '',
+    time: n.created_at || 'Recently',
+    isRead: n.is_read ?? false,
   }));
 
   const handleNotificationPress = async (item: AppNotification) => {
