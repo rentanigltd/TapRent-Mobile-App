@@ -26,7 +26,29 @@ export function useHome() {
   const { toast } = useToast();
   const dispatch = useDispatch();
 
-  const { data: liveProperties, isLoading: isFetchingProperties } = useGetPropertiesQuery();
+  const {
+    data: liveProperties,
+    isLoading: isFetchingProperties,
+    refetch: refetchProperties,
+  } = useGetPropertiesQuery();
+
+  const {
+    data: userProfileRes,
+    refetch: refetchProfile,
+  } = useGetUserProfileQuery();
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await Promise.all([refetchProperties(), refetchProfile()]);
+    } catch {
+      // Ignore refresh error
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     if (liveProperties && liveProperties.length > 0) {
@@ -40,7 +62,6 @@ export function useHome() {
   const [removeFavorite] = useRemoveFavoriteMutation();
 
   const user = useSelector(selectUser);
-  const { data: userProfileRes } = useGetUserProfileQuery();
   const profileData = userProfileRes?.data;
 
   const rawName = profileData?.full_name || user?.name || '';
@@ -169,6 +190,8 @@ export function useHome() {
     userAvatar,
     greeting: getGreeting(),
     isFetchingProperties,
+    isRefreshing,
+    handleRefresh,
     filteredProperties,
     filters,
     filterModalVisible,

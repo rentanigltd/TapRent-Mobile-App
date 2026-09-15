@@ -7,7 +7,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Home = () => {
@@ -16,6 +16,8 @@ const Home = () => {
         userAvatar,
         greeting,
         isFetchingProperties,
+        isRefreshing,
+        handleRefresh,
         filteredProperties,
         filters,
         filterModalVisible,
@@ -59,22 +61,37 @@ const Home = () => {
                         properties={filteredProperties}
                         onPropertyPress={handlePropertyPress}
                         onToggleFavorite={handleToggleFavorite}
+                        refreshing={isRefreshing}
+                        onRefresh={handleRefresh}
                     />
                 ) : (
-                    <View style={styles.emptyContainer}>
-                        <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
-                        <Text style={styles.emptyTitle}>No matching properties</Text>
-                        <Text style={styles.emptySubtitle}>
-                            Try tweaking your filter selections or search terms.
-                        </Text>
-                        <TouchableOpacity
-                            style={styles.resetButton}
-                            onPress={handleResetFilters}
-                            activeOpacity={0.8}
-                        >
-                            <Text style={styles.resetButtonText}>Reset All Filters</Text>
-                        </TouchableOpacity>
-                    </View>
+                    <ScrollView
+                        contentContainerStyle={styles.emptyScrollContent}
+                        showsVerticalScrollIndicator={false}
+                        refreshControl={
+                            <RefreshControl
+                                refreshing={isRefreshing}
+                                onRefresh={handleRefresh}
+                                colors={[Palette.primary.darkGreen]}
+                                tintColor={Palette.primary.darkGreen}
+                            />
+                        }
+                    >
+                        <View style={styles.emptyContainer}>
+                            <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
+                            <Text style={styles.emptyTitle}>No matching properties</Text>
+                            <Text style={styles.emptySubtitle}>
+                                Try tweaking your filter selections or search terms.
+                            </Text>
+                            <TouchableOpacity
+                                style={styles.resetButton}
+                                onPress={handleResetFilters}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.resetButtonText}>Reset All Filters</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </ScrollView>
                 )}
             </View>
 
@@ -101,6 +118,11 @@ const styles = StyleSheet.create({
     gridWrapper: {
         flex: 1,
         backgroundColor: Palette.neutrals.white,
+    },
+    emptyScrollContent: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     emptyContainer: {
         flex: 1,
