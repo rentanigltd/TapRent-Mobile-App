@@ -68,10 +68,15 @@ export const propertiesApi = api.injectEndpoints({
     getProperties: builder.query<Property[], void>({
       query: () => '/properties',
       providesTags: ['Properties'],
-      transformResponse: (response: Property[] | ApiResponse<Property[]>) => {
+      transformResponse: (response: any) => {
         let rawList: any[] = [];
-        if (Array.isArray(response)) rawList = response;
-        else if (response && 'data' in response && Array.isArray(response.data)) rawList = response.data;
+        if (Array.isArray(response)) {
+          rawList = response;
+        } else if (response?.data && Array.isArray(response.data.properties)) {
+          rawList = response.data.properties;
+        } else if (response?.data && Array.isArray(response.data)) {
+          rawList = response.data;
+        }
         return rawList.map(normalizeProperty);
       },
     }),

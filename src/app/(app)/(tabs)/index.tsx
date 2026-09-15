@@ -36,6 +36,8 @@ const Home = () => {
 
     const { data: liveProperties, isLoading: isFetchingProperties } = useGetPropertiesQuery();
 
+    console.log("Property Listing", liveProperties)
+
     useEffect(() => {
         if (liveProperties && liveProperties.length > 0) {
             dispatch(setProperties(liveProperties));
@@ -43,6 +45,8 @@ const Home = () => {
     }, [liveProperties, dispatch]);
 
     const allProperties = useSelector(selectAllProperties);
+
+    console.log("All Properties", allProperties)
 
     const [addFavorite] = useAddFavoriteMutation();
     const [removeFavorite] = useRemoveFavoriteMutation();
