@@ -58,14 +58,17 @@ export function useHome() {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-  // Dynamic Filter Engine
-  const filteredProperties = allProperties.filter((property) => {
+  // Source property listing data: Listen directly to live API properties if available, falling back to Redux store
+  const sourceProperties = (liveProperties && liveProperties.length > 0) ? liveProperties : allProperties;
+
+  // Dynamic Filter Engine listening directly to source property listing data
+  const filteredProperties = sourceProperties.filter((property) => {
     // Search query filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
-      const matchTitle = property.title.toLowerCase().includes(query);
-      const matchLocation = property.location.toLowerCase().includes(query);
-      const matchDescription = property.description.toLowerCase().includes(query);
+      const matchTitle = (property.title || '').toLowerCase().includes(query);
+      const matchLocation = (property.location || '').toLowerCase().includes(query);
+      const matchDescription = (property.description || '').toLowerCase().includes(query);
       if (!matchTitle && !matchLocation && !matchDescription) return false;
     }
 
@@ -80,11 +83,19 @@ export function useHome() {
     // Property type filter
     if (filters.type !== 'all') {
       const targetType = filters.type.toLowerCase();
-      const titleLower = property.title.toLowerCase();
-      const descLower = property.description.toLowerCase();
-      if (!titleLower.includes(targetType) && !descLower.includes(targetType)) {
-        return false;
+      const titleLower = (property.title || '').toLowerCase();
+      const descLower = (property.description || '').toLowerCase();
+      
+      let isTypeMatch = titleLower.includes(targetType) || descLower.includes(targetType);
+      
+      // Alias handling (e.g., self-con <-> self_contain)
+      if (targetType.includes('self')) {
+        isTypeMatch = isTypeMatch || titleLower.includes('self') || descLower.includes('self');
+      } else if (targetType.includes('flat') || targetType.includes('apartment')) {
+        isTypeMatch = isTypeMatch || titleLower.includes('flat') || descLower.includes('flat') || titleLower.includes('apartment') || descLower.includes('apartment');
       }
+
+      if (!isTypeMatch) return false;
     }
 
     // Bedrooms filter
@@ -106,7 +117,7 @@ export function useHome() {
     setFilterModalVisible(true);
   };
 
-  const handleOpenCategoryFilter = () => {
+  const handleOpenCategoryFilter = (_category?: 'price' | 'type' | 'bedrooms' | 'all') => {
     setFilterModalVisible(true);
   };
 

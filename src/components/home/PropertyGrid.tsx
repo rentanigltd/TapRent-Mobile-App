@@ -1,19 +1,23 @@
 import { PropertyCard } from '@/components/home/PropertyCard';
-import { SpacingScale } from '@/constants/theme';
+import { Palette, SpacingScale } from '@/constants/theme';
 import { Property } from '@/types/property';
 import React from 'react';
-import { FlatList, ListRenderItem, StyleSheet, View } from 'react-native';
+import { FlatList, ListRenderItem, RefreshControl, StyleSheet } from 'react-native';
 
 interface PropertyGridProps {
     properties: Property[];
     onPropertyPress?: (property: Property) => void;
     onToggleFavorite?: (propertyId: string) => void;
+    refreshing?: boolean;
+    onRefresh?: () => void;
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
     properties,
     onPropertyPress,
     onToggleFavorite,
+    refreshing = false,
+    onRefresh,
 }) => {
     const renderItem: ListRenderItem<Property> = ({ item }) => (
         <PropertyCard
@@ -31,6 +35,16 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             numColumns={2}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+                onRefresh ? (
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={[Palette.primary.darkGreen]}
+                        tintColor={Palette.primary.darkGreen}
+                    />
+                ) : undefined
+            }
         />
     );
 };
