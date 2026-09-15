@@ -1,4 +1,5 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -30,7 +31,7 @@ const PropertyDetails = () => {
         router,
     } = usePropertyDetails();
 
-    if (!property) return null;
+    if (!property) return <PropertyDetailsSkeleton />;
 
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>

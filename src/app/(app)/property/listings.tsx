@@ -1,10 +1,10 @@
 import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useListings } from '@/hooks/useListings';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
-    ActivityIndicator,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -40,9 +40,7 @@ export default function ListingsScreen() {
 
       <View style={styles.content}>
         {isLoading ? (
-          <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-          </View>
+          <PropertyGridSkeleton count={6} />
         ) : (
           <PropertyGrid
             properties={properties}

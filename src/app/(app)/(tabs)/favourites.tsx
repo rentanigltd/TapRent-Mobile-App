@@ -1,4 +1,5 @@
 import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectFavoriteProperties } from '@/features/properties/propertiesSelectors';
 import { clearAllFavorites, toggleFavorite } from '@/features/properties/propertiesSlice';
@@ -73,9 +74,7 @@ const Favourites = () => {
             {/* Favorites Content */}
             <View style={styles.contentWrapper}>
                 {isFetchingFavorites ? (
-                    <View style={styles.emptyContainer}>
-                        <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-                    </View>
+                    <PropertyGridSkeleton count={4} />
                 ) : displayProperties.length > 0 ? (
                     <PropertyGrid
                         properties={displayProperties}

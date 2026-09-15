@@ -2,6 +2,7 @@ import { FilterChips } from '@/components/home/FilterChips';
 import { FilterModal, FilterState } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
@@ -33,7 +34,7 @@ const Home = () => {
     const { toast } = useToast();
     const dispatch = useDispatch();
 
-    const { data: liveProperties } = useGetPropertiesQuery();
+    const { data: liveProperties, isLoading: isFetchingProperties } = useGetPropertiesQuery();
 
     useEffect(() => {
         if (liveProperties && liveProperties.length > 0) {
@@ -180,9 +181,11 @@ const Home = () => {
                 onResetFilters={handleResetFilters}
             />
 
-            {/* Property Grid List / Empty State */}
+            {/* Property Grid List / Loading Skeleton / Empty State */}
             <View style={styles.gridWrapper}>
-                {filteredProperties.length > 0 ? (
+                {isFetchingProperties ? (
+                    <PropertyGridSkeleton count={6} />
+                ) : filteredProperties.length > 0 ? (
                     <PropertyGrid
                         properties={filteredProperties}
                         onPropertyPress={handlePropertyPress}

@@ -1,11 +1,12 @@
 import { NotificationList } from '@/components/notifications/NotificationList';
+import { NotificationListSkeleton } from '@/components/ui/notification-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { UserNotificationItem, useGetNotificationsQuery, useMarkNotificationReadMutation } from '@/services/notificationApi';
 import { AppNotification } from '@/types/notification';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const NotificationScreen = () => {
@@ -70,9 +71,7 @@ const NotificationScreen = () => {
       {/* Notifications List */}
       <View style={styles.contentWrapper}>
         {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-          </View>
+          <NotificationListSkeleton count={6} />
         ) : (
           <NotificationList
             notifications={notifications}
