@@ -1,10 +1,7 @@
 import { Palette, SpacingScale } from '@/constants/theme';
 import { Skeleton } from '@rneui/themed';
 import React from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
-
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - SpacingScale.md * 3) / 2;
+import { FlatList, StyleSheet, View } from 'react-native';
 
 export const PropertyCardSkeleton: React.FC = () => {
   return (
@@ -25,15 +22,15 @@ export const PropertyCardSkeleton: React.FC = () => {
         />
         <Skeleton
           animation="wave"
-          height={14}
+          height={12}
           width="60%"
           style={styles.locationSkeleton}
           skeletonStyle={{ backgroundColor: Palette.neutrals.mist }}
         />
         <Skeleton
           animation="wave"
-          height={18}
-          width="50%"
+          height={14}
+          width="45%"
           style={styles.priceSkeleton}
           skeletonStyle={{ backgroundColor: Palette.neutrals.mist }}
         />
@@ -43,37 +40,39 @@ export const PropertyCardSkeleton: React.FC = () => {
 };
 
 export const PropertyGridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => {
+  const dummyData = Array.from({ length: count }).map((_, index) => index.toString());
+
   return (
-    <View style={styles.gridContainer}>
-      {Array.from({ length: count }).map((_, index) => (
-        <PropertyCardSkeleton key={index} />
-      ))}
-    </View>
+    <FlatList
+      data={dummyData}
+      keyExtractor={(item) => item}
+      numColumns={2}
+      renderItem={() => <PropertyCardSkeleton />}
+      contentContainerStyle={styles.gridContent}
+      showsVerticalScrollIndicator={false}
+    />
   );
 };
 
 const styles = StyleSheet.create({
-  gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: SpacingScale.md,
-    gap: SpacingScale.md,
-    paddingTop: SpacingScale.md,
+  gridContent: {
+    paddingHorizontal: SpacingScale.xs,
+    paddingBottom: 100,
   },
   card: {
-    width: CARD_WIDTH,
+    flex: 1,
+    margin: 6,
     backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    borderRadius: 14,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: Palette.neutrals.mist,
-    marginBottom: SpacingScale.sm,
   },
   imageSkeleton: {
     borderRadius: 0,
   },
   content: {
-    padding: SpacingScale.sm,
+    padding: 8,
     gap: 6,
   },
   titleSkeleton: {
@@ -84,6 +83,6 @@ const styles = StyleSheet.create({
   },
   priceSkeleton: {
     borderRadius: 4,
-    marginTop: 4,
+    marginTop: 2,
   },
 });
