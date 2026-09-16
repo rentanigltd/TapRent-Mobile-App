@@ -5,9 +5,19 @@ import { BookInspectionPayload, InspectionBookingItem, InspectionSlot, UpdateIns
 
 export const inspectionApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getInspections: builder.query<ApiResponse<InspectionBookingItem[]>, void>({
+    getInspections: builder.query<InspectionBookingItem[], void>({
       query: () => '/inspections',
       providesTags: ['Inspections'],
+      transformResponse: (response: any): InspectionBookingItem[] => {
+        if (Array.isArray(response)) return response;
+        if (response?.data?.inspections && Array.isArray(response.data.inspections)) {
+          return response.data.inspections;
+        }
+        if (response?.data && Array.isArray(response.data)) {
+          return response.data;
+        }
+        return [];
+      },
     }),
 
     getInspectionDetails: builder.query<ApiResponse<InspectionBookingItem>, string>({
