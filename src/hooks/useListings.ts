@@ -22,8 +22,8 @@ export function useListings() {
 
   const displayProperties: Property[] = rawListings.map((prop) => ({
     ...prop,
-    agentName: currentUserName,
-    agentAvatar: currentUserAvatar,
+    agentName: (prop.agentName && prop.agentName !== 'Verified Agent') ? prop.agentName : currentUserName,
+    agentAvatar: prop.agentAvatar || currentUserAvatar,
   }));
 
   const handlePropertyPress = (property: Property) => {

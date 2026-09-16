@@ -28,6 +28,7 @@ const PropertyDetails = () => {
         handleBookInspection,
         handleApplyRent,
         handleReportListing,
+        handleOwnerPress,
         router,
     } = usePropertyDetails();
 
@@ -171,9 +172,13 @@ const PropertyDetails = () => {
                     </View>
                 )}
 
-                {/* Agent Card */}
+                {/* Agent / Owner Card */}
                 <View style={styles.agentCard}>
-                    <View style={styles.agentInfoRow}>
+                    <TouchableOpacity
+                        style={styles.agentInfoRow}
+                        onPress={handleOwnerPress}
+                        activeOpacity={0.8}
+                    >
                         <Image
                             source={{
                                 uri: property.agentAvatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
@@ -185,9 +190,9 @@ const PropertyDetails = () => {
                                 <Text style={styles.agentName}>{property.agentName}</Text>
                                 <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
                             </View>
-                            <Text style={styles.agentRole}>Verified Property Agent</Text>
+                            <Text style={styles.agentRole}>{property.agentRole || 'Verified Property Landlord'}</Text>
                         </View>
-                    </View>
+                    </TouchableOpacity>
 
                     <View style={styles.agentActionsRow}>
                         <TouchableOpacity

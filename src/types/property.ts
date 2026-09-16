@@ -83,6 +83,7 @@ export interface BackendPropertyApiItem {
  */
 export interface Property {
   id: string;
+  owner_id?: string;
   title: string;
   price: string;
   description: string;
@@ -90,6 +91,7 @@ export interface Property {
   agentName: string;
   agentAvatar?: string;
   agentPhone?: string;
+  agentRole?: string;
   timePosted: string;
   imageCount: number;
   imageUrl: string;

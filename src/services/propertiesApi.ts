@@ -41,16 +41,37 @@ export const normalizeProperty = (item: any): Property => {
       ? `${item.details.apartment_type} at ${item.address?.area || 'Location'}`
       : item.listing_id || 'Property Listing');
 
+  const ownerId = item.owner_id || item.ownerId || item.landlord_id || item.landlordId || item.user_id;
+
+  const rawAgentName =
+    item.agentName ||
+    item.agent_contact?.name ||
+    item.owner?.full_name ||
+    item.owner?.name ||
+    item.owner_name;
+
+  const rawAgentAvatar =
+    item.agentAvatar ||
+    item.owner?.avatar_url ||
+    item.owner?.avatar ||
+    item.owner_avatar;
+
+  const rawAgentPhone =
+    item.agentPhone ||
+    item.agent_contact?.phone ||
+    item.owner?.phone ||
+    item.owner?.phone_number;
+
   return {
     id: item.id || item.listing_id || Date.now().toString(),
+    owner_id: ownerId,
     title: titleStr,
     price: priceStr,
     description: item.description || item.property_description || 'Property listing',
     location: locationStr,
-    agentName: item.agentName || item.agent_contact?.name || 'Verified Agent',
-    agentAvatar:
-      item.agentAvatar,
-    agentPhone: item.agentPhone || item.agent_contact?.phone,
+    agentName: rawAgentName || 'Verified Property Landlord',
+    agentAvatar: rawAgentAvatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
+    agentPhone: rawAgentPhone,
     timePosted: item.timePosted || (item.created_at ? 'Recently' : 'Just now'),
     imageCount: imagesList.length > 0 ? imagesList.length : 1,
     imageUrl,
@@ -78,6 +99,15 @@ export const propertiesApi = api.injectEndpoints({
           rawList = response.data;
         }
         return rawList.map(normalizeProperty);
+      },
+    }),
+
+    getPropertyById: builder.query<Property, string>({
+      query: (id) => `/properties/${id}`,
+      providesTags: (_result, _error, id) => [{ type: 'Properties', id }],
+      transformResponse: (response: any) => {
+        const item = response?.data?.property || response?.data || response;
+        return normalizeProperty(item);
       },
     }),
 
@@ -141,6 +171,7 @@ export const propertiesApi = api.injectEndpoints({
 
 export const {
   useGetPropertiesQuery,
+  useGetPropertyByIdQuery,
   useGetFavoritesQuery,
   useGetFavoriteStatusQuery,
   useAddFavoriteMutation,

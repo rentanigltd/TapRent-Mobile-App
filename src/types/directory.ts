@@ -10,6 +10,7 @@ export interface PublicLandlordProfile {
   active_listings_count?: number;
   member_since?: string;
   avatar_url?: string;
+  phone_number?: string;
 }
 
 export interface LandlordSearchQuery {
@@ -38,6 +39,7 @@ export interface PublicAgentProfile {
   active_listings_count?: number;
   member_since?: string;
   avatar_url?: string;
+  phone_number?: string;
 }
 
 export interface AgentSearchQuery {
