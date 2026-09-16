@@ -5,11 +5,11 @@
     "owner": "rentas-nig-ltd",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/app-logo.jpg",
     "scheme": "rentamobileapp",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/app-logo.jpg",
       "bundleIdentifier": "com.mydove2.RENTAMOBILEAPP",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app requires access to your photo library to upload property photos and identity KYC documents.",
@@ -19,26 +19,26 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/app-logo.jpg",
         "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "monochromeImage": "./assets/app-logo.jpg"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.mydove2.RENTAMOBILEAPP"
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/app-logo.jpg"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#0B3B26",
+          "image": "./assets/app-logo.jpg",
+          "imageWidth": 120
         }
       ],
       [
