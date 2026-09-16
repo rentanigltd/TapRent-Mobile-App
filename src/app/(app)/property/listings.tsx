@@ -6,7 +6,7 @@ import { selectAccountType } from '@/features/auth/authSelectors';
 import { useListings } from '@/hooks/useListings';
 import { Property } from '@/types/property';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -60,9 +60,6 @@ export default function ListingsScreen() {
           <Ionicons name="calendar" size={20} color={Palette.primary.darkGreen} />
           <View style={styles.bannerTextContainer}>
             <Text style={styles.bannerTitle}>Inspection Slot Schedules</Text>
-            <Text style={styles.bannerSubtitle}>
-              Tap "Set Slots" on any property below to generate batch inspection slots for buyers & tenants.
-            </Text>
           </View>
         </View>
       ) : null}
