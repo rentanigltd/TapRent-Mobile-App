@@ -25,6 +25,9 @@ export default function AppLayout() {
       <Stack.Screen name="profile/calendar" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/portal" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/report" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="directory/index" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="directory/landlord/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="directory/agent/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="message/details" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );

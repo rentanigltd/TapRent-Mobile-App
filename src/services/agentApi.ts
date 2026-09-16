@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import { AgentProfileData, UpdateAgentProfilePayload } from '@/types/agent';
 import { ApiResponse } from '@/types/authApi';
+import { AgentSearchQuery, DirectoryPaginatedResponse, PublicAgentProfile } from '@/types/directory';
 
 export const agentApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -17,6 +18,25 @@ export const agentApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Agent', 'User'],
     }),
+
+    searchAgents: builder.query<ApiResponse<DirectoryPaginatedResponse<PublicAgentProfile> | PublicAgentProfile[]>, AgentSearchQuery | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params?.query) queryParams.append('query', params.query);
+        if (params?.state) queryParams.append('state', params.state);
+        if (params?.specialty) queryParams.append('specialty', params.specialty);
+        if (params?.page) queryParams.append('page', String(params.page));
+        if (params?.limit) queryParams.append('limit', String(params.limit));
+        const queryString = queryParams.toString();
+        return `/agents${queryString ? `?${queryString}` : ''}`;
+      },
+      providesTags: ['Agent'],
+    }),
+
+    getAgentPublicProfile: builder.query<ApiResponse<PublicAgentProfile>, string>({
+      query: (agent_id) => `/agents/${agent_id}`,
+      providesTags: ['Agent'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -24,4 +44,7 @@ export const agentApi = api.injectEndpoints({
 export const {
   useGetAgentProfileQuery,
   useUpdateAgentProfileMutation,
+  useSearchAgentsQuery,
+  useGetAgentPublicProfileQuery,
 } = agentApi;
+

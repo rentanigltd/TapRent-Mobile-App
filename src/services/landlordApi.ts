@@ -1,5 +1,6 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
+import { DirectoryPaginatedResponse, LandlordSearchQuery, PublicLandlordProfile } from '@/types/directory';
 import { AssignOfflineTenantPayload, CreateBatchSlotsPayload, LandlordApplicationItem, LandlordDashboardData, LandlordProfileData, LandlordTenantItem, UpdateLandlordProfilePayload } from '@/types/landlord';
 
 
@@ -87,6 +88,23 @@ export const landlordApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Inspections'],
     }),
+
+    searchLandlords: builder.query<ApiResponse<DirectoryPaginatedResponse<PublicLandlordProfile>>, LandlordSearchQuery | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params?.query) queryParams.append('query', params.query);
+        if (params?.page) queryParams.append('page', String(params.page));
+        if (params?.limit) queryParams.append('limit', String(params.limit));
+        const queryString = queryParams.toString();
+        return `/landlords/search${queryString ? `?${queryString}` : ''}`;
+      },
+      providesTags: ['Landlord'],
+    }),
+
+    getLandlordPublicProfile: builder.query<ApiResponse<PublicLandlordProfile>, string>({
+      query: (landlord_id) => `/landlords/${landlord_id}`,
+      providesTags: ['Landlord'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -104,4 +122,7 @@ export const {
   useTerminateTenancyMutation,
   useAssignOfflineTenantMutation,
   useCreateInspectionSlotsBatchMutation,
+  useSearchLandlordsQuery,
+  useGetLandlordPublicProfileQuery,
 } = landlordApi;
+

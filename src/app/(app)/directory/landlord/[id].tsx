@@ -1,0 +1,346 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useGetLandlordPublicProfileQuery } from '@/services/landlordApi';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function PublicLandlordProfileScreen() {
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { toast } = useToast();
+
+  const { data: res, isLoading, error, refetch } = useGetLandlordPublicProfileQuery(
+    id || '',
+    { skip: !id }
+  );
+
+  const profile = res?.data;
+  const isVerified =
+    profile?.verification_status === 'verified' ||
+    profile?.is_email_verified ||
+    profile?.is_phone_verified;
+
+  const memberDateStr = profile?.member_since
+    ? new Date(profile.member_since).toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+      })
+    : '2026';
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Landlord Profile</Text>
+        <TouchableOpacity
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          onPress={() => toast.info('Public profile view - Sensitive banking data is hidden')}
+        >
+          <Ionicons name="shield-checkmark" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {isLoading ? (
+          <View style={styles.centerContainer}>
+            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+            <Text style={styles.loadingText}>Loading Landlord Profile...</Text>
+          </View>
+        ) : error || !profile ? (
+          <View style={styles.centerContainer}>
+            <Ionicons name="alert-circle-outline" size={48} color="#DC2626" />
+            <Text style={styles.errorTitle}>Landlord Profile Not Found</Text>
+            <TouchableOpacity style={styles.retryBtn} onPress={() => refetch()}>
+              <Text style={styles.retryBtnText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            {/* Top Profile Header Card */}
+            <View style={styles.profileHeroCard}>
+              <View style={styles.avatarLarge}>
+                <Ionicons name="business" size={40} color={Palette.primary.darkGreen} />
+              </View>
+
+              <Text style={styles.landlordName}>{profile.full_name}</Text>
+              <Text style={styles.companyName}>
+                {profile.company_name || (profile.is_corporate ? 'Corporate Property Owner' : 'Private Landlord')}
+              </Text>
+
+              <View style={styles.badgeRow}>
+                {isVerified ? (
+                  <View style={styles.verifiedBadge}>
+                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Text style={styles.verifiedBadgeText}>Verified Owner</Text>
+                  </View>
+                ) : (
+                  <View style={styles.unverifiedBadge}>
+                    <Ionicons name="ellipse" size={8} color="#D97706" />
+                    <Text style={styles.unverifiedBadgeText}>Pending Verification</Text>
+                  </View>
+                )}
+
+                <View style={styles.roleBadge}>
+                  <Text style={styles.roleBadgeText}>
+                    {profile.is_corporate ? 'Corporate' : 'Individual'}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Quick Stats Grid */}
+            <View style={styles.statsGrid}>
+              <View style={styles.gridCard}>
+                <Ionicons name="home" size={24} color={Palette.primary.darkGreen} />
+                <Text style={styles.gridValue}>{profile.active_listings_count || 0}</Text>
+                <Text style={styles.gridLabel}>Active Listings</Text>
+              </View>
+
+              <View style={styles.gridCard}>
+                <Ionicons name="calendar-outline" size={24} color={Palette.primary.darkGreen} />
+                <Text style={styles.gridValue}>{memberDateStr}</Text>
+                <Text style={styles.gridLabel}>Member Since</Text>
+              </View>
+            </View>
+
+            {/* Platform Security Note */}
+            <View style={styles.securityBanner}>
+              <Ionicons name="lock-closed" size={20} color={Palette.primary.darkGreen} />
+              <View style={styles.bannerTextContainer}>
+                <Text style={styles.bannerTitle}>Zero Financial Leakage Guarantee</Text>
+                <Text style={styles.bannerDesc}>
+                  All payment transactions & tenancy agreements are handled securely through Renta Escrow.
+                </Text>
+              </View>
+            </View>
+
+            {/* Primary Action */}
+            <TouchableOpacity
+              style={styles.actionBtn}
+              activeOpacity={0.85}
+              onPress={() => {
+                toast.info(`Inquiring properties listed by ${profile.full_name}`);
+                router.push('/(app)/(tabs)' as any);
+              }}
+            >
+              <Ionicons name="search" size={18} color={Palette.neutrals.white} />
+              <Text style={styles.actionBtnText}>Browse Properties By Owner</Text>
+            </TouchableOpacity>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  headerBar: {
+    height: 56,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+  },
+  iconBtn: {
+    padding: 6,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  scrollContent: {
+    backgroundColor: '#F7F9F7',
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.lg,
+    gap: SpacingScale.md,
+    flexGrow: 1,
+  },
+  centerContainer: {
+    paddingVertical: SpacingScale['2xl'],
+    alignItems: 'center',
+    gap: SpacingScale.sm,
+  },
+  loadingText: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+  },
+  errorTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  retryBtn: {
+    paddingHorizontal: SpacingScale.lg,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  retryBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  profileHeroCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: SpacingScale.lg,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 6,
+  },
+  avatarLarge: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  landlordName: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    textTransform: 'capitalize',
+    fontSize: 20,
+  },
+  companyName: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
+  },
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#D1FAE5',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  verifiedBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: '#059669',
+    fontSize: 11,
+  },
+  unverifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  unverifiedBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: '#D97706',
+    fontSize: 11,
+  },
+  roleBadge: {
+    backgroundColor: '#F3F4F6',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  roleBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    fontSize: 11,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+  },
+  gridCard: {
+    flex: 1,
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 4,
+  },
+  gridValue: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 18,
+  },
+  gridLabel: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+  },
+  securityBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    gap: SpacingScale.sm,
+  },
+  bannerTextContainer: {
+    flex: 1,
+    gap: 2,
+  },
+  bannerTitle: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  bannerDesc: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+    fontSize: 11,
+  },
+  actionBtn: {
+    height: 50,
+    borderRadius: 14,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: SpacingScale.sm,
+  },
+  actionBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+});

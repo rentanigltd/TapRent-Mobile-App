@@ -95,6 +95,12 @@ const More = () => {
             onPress: () => toast.info('Renta Premium features active'),
         },
         {
+            id: 'directory',
+            title: 'Landlord & Agent Directory',
+            icon: 'people-outline',
+            onPress: () => router.push('/(app)/directory' as any),
+        },
+        {
             id: 'switch',
             title: 'Switch Type',
             icon: 'swap-horizontal-outline',
