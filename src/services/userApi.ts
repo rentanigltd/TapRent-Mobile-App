@@ -1,6 +1,16 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { GeneralUserProfileData, TenantProfileResponseData, UpdateGeneralKycPayload, UpdateTenantProfilePayload, UserKycInfo } from '@/types/user';
+import {
+  GeneralUserProfileData,
+  SendUserEmailOtpPayload,
+  SendUserPhoneOtpPayload,
+  TenantProfileResponseData,
+  UpdateGeneralKycPayload,
+  UpdateTenantProfilePayload,
+  UserKycInfo,
+  VerifyUserEmailOtpPayload,
+  VerifyUserPhoneOtpPayload,
+} from '@/types/user';
 
 
 export const userApi = api.injectEndpoints({
@@ -44,6 +54,40 @@ export const userApi = api.injectEndpoints({
       }),
       invalidatesTags: ['User', 'Auth'],
     }),
+
+    sendUserEmailOtp: builder.mutation<ApiResponse<{ email: string; expires_in_seconds: number; debug_otp?: string }>, SendUserEmailOtpPayload | void>({
+      query: (payload) => ({
+        url: '/user/email/send-otp',
+        method: 'POST',
+        body: payload || {},
+      }),
+    }),
+
+    verifyUserEmailOtp: builder.mutation<ApiResponse<{ is_email_verified?: boolean }>, VerifyUserEmailOtpPayload>({
+      query: (payload) => ({
+        url: '/user/email/verify-otp',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['User'],
+    }),
+
+    sendUserPhoneOtp: builder.mutation<ApiResponse<{ phone_number: string; expires_in_seconds: number; debug_otp?: string }>, SendUserPhoneOtpPayload | void>({
+      query: (payload) => ({
+        url: '/user/phone/send-otp',
+        method: 'POST',
+        body: payload || {},
+      }),
+    }),
+
+    verifyUserPhoneOtp: builder.mutation<ApiResponse<{ is_phone_verified?: boolean }>, VerifyUserPhoneOtpPayload>({
+      query: (payload) => ({
+        url: '/user/phone/verify-otp',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['User'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -54,4 +98,9 @@ export const {
   useUpdateTenantProfileMutation,
   useUpdateActiveRoleMutation,
   useDeleteUserAccountMutation,
+  useSendUserEmailOtpMutation,
+  useVerifyUserEmailOtpMutation,
+  useSendUserPhoneOtpMutation,
+  useVerifyUserPhoneOtpMutation,
 } = userApi;
+

@@ -74,12 +74,31 @@ export interface GeneralUserProfileData {
     phone_number: string;
     active_role: 'tenant' | 'landlord' | 'agent' | 'service_provider' | string;
     referral_code?: string;
-    is_phone_verified: boolean;
+    is_email_verified?: boolean;
+    is_phone_verified?: boolean;
     kyc?: UserKycInfo;
     active_profile?: ActiveProfileInfo;
     personas?: PersonasInfo;
     created_at?: string;
     updated_at?: string;
+}
+
+export interface SendUserEmailOtpPayload {
+    email?: string;
+}
+
+export interface VerifyUserEmailOtpPayload {
+    otp: string;
+    email?: string;
+}
+
+export interface SendUserPhoneOtpPayload {
+    phone_number?: string;
+}
+
+export interface VerifyUserPhoneOtpPayload {
+    otp: string;
+    phone_number?: string;
 }
 
 export interface UpdateGeneralKycPayload {

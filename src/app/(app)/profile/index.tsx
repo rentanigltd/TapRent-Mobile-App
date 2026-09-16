@@ -139,6 +139,25 @@ export default function ProfileScreen() {
             <View style={styles.infoRow}>
               <Ionicons name="call-outline" size={18} color={Palette.primary.darkGreen} />
               <Text style={styles.infoText}>{userPhone}</Text>
+              {generalData?.is_phone_verified ? (
+                <View style={styles.badgeSuccess}>
+                  <Ionicons name="checkmark-circle" size={12} color="#059669" />
+                  <Text style={styles.badgeSuccessText}>Verified</Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.badgeAction}
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(app)/verification',
+                      params: { activeTab: 'contact', mode: 'phone' },
+                    })
+                  }
+                >
+                  <Text style={styles.badgeActionText}>Verify</Text>
+                </TouchableOpacity>
+              )}
             </View>
           ) : null}
 
@@ -146,6 +165,25 @@ export default function ProfileScreen() {
             <View style={styles.infoRow}>
               <Ionicons name="mail-outline" size={18} color={Palette.primary.darkGreen} />
               <Text style={styles.infoText}>{userEmail}</Text>
+              {generalData?.is_email_verified ? (
+                <View style={styles.badgeSuccess}>
+                  <Ionicons name="checkmark-circle" size={12} color="#059669" />
+                  <Text style={styles.badgeSuccessText}>Verified</Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.badgeAction}
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(app)/verification',
+                      params: { activeTab: 'contact', mode: 'email' },
+                    })
+                  }
+                >
+                  <Text style={styles.badgeActionText}>Verify</Text>
+                </TouchableOpacity>
+              )}
             </View>
           ) : null}
 
@@ -297,6 +335,35 @@ const styles = StyleSheet.create({
   linkText: {
     color: Palette.primary.darkGreen,
     fontFamily: 'P600',
+  },
+  badgeSuccess: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#D1FAE5',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  badgeSuccessText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: '#059669',
+    fontSize: 10,
+  },
+  badgeAction: {
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+  },
+  badgeActionText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: '#D97706',
+    fontSize: 10,
   },
   rightIcon: {
     marginLeft: 'auto',
