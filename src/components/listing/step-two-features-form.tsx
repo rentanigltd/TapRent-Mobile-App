@@ -78,7 +78,9 @@ export function StepTwoFeaturesForm({
       {/* Toggle Switches */}
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Modern Facilities (Water, Light)</Text>
+          <View style={styles.labelContainer}>
+            <Text style={styles.label} numberOfLines={2}>Modern Facilities (Water, Light)</Text>
+          </View>
           <View style={styles.radioRow}>
             <TouchableOpacity
               style={[styles.radioBtn, hasModernFacilities && styles.radioBtnActive]}
@@ -96,7 +98,9 @@ export function StepTwoFeaturesForm({
         </View>
 
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Storey Building</Text>
+          <View style={styles.labelContainer}>
+            <Text style={styles.label} numberOfLines={2}>Storey Building</Text>
+          </View>
           <View style={styles.radioRow}>
             <TouchableOpacity
               style={[styles.radioBtn, isStoreyBuilding && styles.radioBtnActive]}
@@ -243,6 +247,11 @@ const styles = StyleSheet.create({
   fieldHalf: {
     flex: 1,
   },
+  labelContainer: {
+    minHeight: 34,
+    justifyContent: 'flex-end',
+    marginBottom: 4,
+  },
   fullWidthField: {
     width: '100%',
   },
@@ -250,7 +259,7 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    marginBottom: 4,
+    marginBottom: 0,
   },
   input: {
     height: 42,
