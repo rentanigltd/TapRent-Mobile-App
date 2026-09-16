@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "RENTA-MOBILE-APP",
-    "slug": "RENTA-MOBILE-APP",
+    "slug": "renta-mobile-app",
+    "owner": "rentas-nig-ltd",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -53,6 +54,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c4334d5a-9521-4d37-8781-e1634a22fa73"
+      }
     }
   }
 }
