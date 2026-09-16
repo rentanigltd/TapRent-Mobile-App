@@ -65,7 +65,11 @@ export interface RegisteredUser {
 }
 
 export interface RegisterResponseData {
-    token: string;
+    token?: string;
+    access_token?: string;
+    refresh_token?: string;
+    token_type?: string;
+    expires_at?: number;
     user: RegisteredUser;
 }
 

@@ -66,22 +66,30 @@ const SelectAccountType = () => {
             console.log('Register Response:', response);
 
 
-            if (response.success && response.data) {
+            const token = response.data?.access_token || response.data?.token;
+            const refreshToken = response.data?.refresh_token;
+
+            if (response.success && response.data && token) {
                 dispatch(
                     setAuthSuccess({
-                        token: response.data.token,
+                        token,
+                        refresh_token: refreshToken,
                         user: {
                             id: response.data.user?.id,
                             full_name: response.data.user?.full_name || params.fullName,
                             email: response.data.user?.email || params.email,
                             phone_number: response.data.user?.phone_number || params.phoneNumber,
                             role: response.data.user?.role || backendRole,
+                            referral_code: response.data.user?.referral_code || params.referralCode,
                             tradeCategory: selectedType === 'Service Provider' ? selectedTrade : undefined,
                         },
                     })
                 );
                 toast.success(response.message || 'Account registered successfully!');
                 router.replace('/(app)/(tabs)');
+            } else if (response.success && response.message) {
+                toast.success(response.message);
+                router.replace('/(auth)/welcome');
             } else {
                 toast.error(response.error || 'Registration failed');
             }
