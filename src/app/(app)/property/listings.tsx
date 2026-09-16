@@ -1,18 +1,25 @@
 import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { BatchInspectionSlotModal } from '@/components/landlord/BatchInspectionSlotModal';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectAccountType } from '@/features/auth/authSelectors';
 import { useListings } from '@/hooks/useListings';
+import { Property } from '@/types/property';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 
 export default function ListingsScreen() {
+  const accountType = useSelector(selectAccountType);
+  const isLandlordOrAgent = accountType === 'Landlord' || accountType === 'Agent';
+
   const {
     properties,
     isLoading,
@@ -20,6 +27,15 @@ export default function ListingsScreen() {
     handleCreatePress,
     router,
   } = useListings();
+
+  // Batch inspection modal state
+  const [selectedPropertyForSlots, setSelectedPropertyForSlots] = useState<Property | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleOpenSlotModal = (property: Property) => {
+    setSelectedPropertyForSlots(property);
+    setModalVisible(true);
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -38,16 +54,50 @@ export default function ListingsScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Action Banner for Landlord / Agent */}
+      {isLandlordOrAgent && properties.length > 0 ? (
+        <View style={styles.banner}>
+          <Ionicons name="calendar" size={20} color={Palette.primary.darkGreen} />
+          <View style={styles.bannerTextContainer}>
+            <Text style={styles.bannerTitle}>Inspection Slot Schedules</Text>
+            <Text style={styles.bannerSubtitle}>
+              Tap "Set Slots" on any property below to generate batch inspection slots for buyers & tenants.
+            </Text>
+          </View>
+        </View>
+      ) : null}
+
       <View style={styles.content}>
         {isLoading ? (
           <PropertyGridSkeleton count={6} />
         ) : (
-          <PropertyGrid
-            properties={properties}
-            onPropertyPress={handlePropertyPress}
-          />
+          <View style={styles.gridWrapper}>
+            <PropertyGrid
+              properties={properties}
+              onPropertyPress={(property) => {
+                if (isLandlordOrAgent) {
+                  handleOpenSlotModal(property);
+                } else {
+                  handlePropertyPress(property);
+                }
+              }}
+            />
+          </View>
         )}
       </View>
+
+      {/* Batch Inspection Slot Modal */}
+      {selectedPropertyForSlots ? (
+        <BatchInspectionSlotModal
+          visible={modalVisible}
+          onClose={() => {
+            setModalVisible(false);
+            setSelectedPropertyForSlots(null);
+          }}
+          propertyId={selectedPropertyForSlots.id}
+          propertyTitle={selectedPropertyForSlots.title}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -73,13 +123,33 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 10,
+    gap: SpacingScale.sm,
+  },
+  bannerTextContainer: {
+    flex: 1,
+  },
+  bannerTitle: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  bannerSubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+    fontSize: 10,
+  },
   content: {
     flex: 1,
     backgroundColor: Palette.neutrals.white,
   },
-  centerContainer: {
+  gridWrapper: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

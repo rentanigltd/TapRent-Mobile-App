@@ -81,10 +81,9 @@ export interface AssignOfflineTenantPayload {
 }
 
 export interface CreateBatchSlotsPayload {
-    slots: Array<{
-        date: string;
-        start_time: string;
-        end_time: string;
-        max_attendees?: number;
-    }>;
+    date: string;
+    start_time: string;
+    end_time: string;
+    slot_duration_minutes?: number;
+    break_duration_minutes?: number;
 }

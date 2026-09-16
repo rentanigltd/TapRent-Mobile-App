@@ -1,8 +1,9 @@
+import { BatchInspectionSlotModal } from '@/components/landlord/BatchInspectionSlotModal';
 import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useCreateListing } from '@/hooks/useCreateListing';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import {
     ActivityIndicator,
     Image,
@@ -16,6 +17,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CreateListingScreen() {
+  const [slotModalVisible, setSlotModalVisible] = useState(false);
+  const [slotConfigured, setSlotConfigured] = useState(false);
+
   const {
     step,
     setStep,
@@ -339,6 +343,30 @@ export default function CreateListingScreen() {
               <TextInput style={styles.input} value={inspectionFee} onChangeText={setInspectionFee} />
             </View>
 
+            {/* Inspection Slot Schedule Setup for Landlords/Agents */}
+            <View style={styles.slotScheduleCard}>
+              <View style={styles.slotScheduleHeader}>
+                <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.slotScheduleTitle}>Inspection Slot Batch Schedule</Text>
+                  <Text style={styles.slotScheduleDesc}>
+                    Set up available inspection dates and time slots for prospective tenants.
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.configureSlotsBtn}
+                activeOpacity={0.8}
+                onPress={() => setSlotModalVisible(true)}
+              >
+                <Ionicons name="add-circle-outline" size={18} color={Palette.primary.darkGreen} />
+                <Text style={styles.configureSlotsBtnText}>
+                  {slotConfigured ? 'Inspection Slots Configured ✓' : 'Configure Inspection Slots Batch'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
             <View style={styles.actionBtnRow}>
               <TouchableOpacity
                 style={styles.backStepBtn}
@@ -365,11 +393,62 @@ export default function CreateListingScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Batch Inspection Slot Modal */}
+      <BatchInspectionSlotModal
+        visible={slotModalVisible}
+        onClose={() => setSlotModalVisible(false)}
+        propertyId="new-listing-temp"
+        propertyTitle={`${category} at ${area}`}
+        onSuccess={() => setSlotConfigured(true)}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  slotScheduleCard: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: 14,
+    padding: SpacingScale.md,
+    gap: SpacingScale.sm,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    marginTop: 4,
+  },
+  slotScheduleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  slotScheduleTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  slotScheduleDesc: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+    fontSize: 10,
+  },
+  configureSlotsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 10,
+    height: 40,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+  },
+  configureSlotsBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 11,
+  },
   container: {
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
