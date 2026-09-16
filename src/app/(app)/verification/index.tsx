@@ -3,21 +3,9 @@ import { AppInput } from '@/components/ui/app-input';
 import { LocationPicker } from '@/components/ui/location-picker';
 import { OtpInput } from '@/components/ui/otp-input';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectUser } from '@/features/auth/authSelectors';
-import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
-import {
-  useGetUserProfileQuery,
-  useSendUserEmailOtpMutation,
-  useSendUserPhoneOtpMutation,
-  useUpdateGeneralKycMutation,
-  useVerifyUserEmailOtpMutation,
-  useVerifyUserPhoneOtpMutation,
-} from '@/services/userApi';
-import { pickAndUploadImage } from '@/utils/cloudinary';
-import { useToast } from '@omnitoast/native';
+import { useVerification } from '@/hooks/useVerification';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -28,247 +16,55 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
 
 export default function VerificationScreen() {
-  const router = useRouter();
-  const searchParams = useLocalSearchParams<{ activeTab?: string; mode?: 'email' | 'phone' }>();
-  const { toast } = useToast();
-
-  const user = useSelector(selectUser);
-  const { data: generalProfileRes } = useGetUserProfileQuery();
-  const generalData = generalProfileRes?.data;
-
-  // Tabs: 'contact' | 'kyc'
-  const [activeTab, setActiveTab] = useState<'contact' | 'kyc'>(
-    searchParams.activeTab === 'contact' || searchParams.mode ? 'contact' : 'contact'
-  );
-
-  // Email Verification State
-  const userEmail = generalData?.email || user?.email || '';
-  const isEmailVerified = Boolean(generalData?.is_email_verified);
-  const [emailOtpSent, setEmailOtpSent] = useState(false);
-  const [emailOtp, setEmailOtp] = useState(['', '', '', '', '', '']);
-  const [sendUserEmailOtp, { isLoading: isSendingEmailOtp }] = useSendUserEmailOtpMutation();
-  const [verifyUserEmailOtp, { isLoading: isVerifyingEmailOtp }] = useVerifyUserEmailOtpMutation();
-
-  // Phone Verification State
-  const userPhone = generalData?.phone_number || user?.phone || '';
-  const isPhoneVerified = Boolean(generalData?.is_phone_verified);
-  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
-  const [phoneOtp, setPhoneOtp] = useState(['', '', '', '', '', '']);
-  const [sendUserPhoneOtp, { isLoading: isSendingPhoneOtp }] = useSendUserPhoneOtpMutation();
-  const [verifyUserPhoneOtp, { isLoading: isVerifyingPhoneOtp }] = useVerifyUserPhoneOtpMutation();
-
-  // KYC Verification State
-  const [step, setStep] = useState<1 | 2>(1);
-  const [idTypeKey, setIdTypeKey] = useState<'nin' | 'bvn' | 'international_passport' | 'driver_license'>('nin');
-  const [docTypeLabel, setDocTypeLabel] = useState('National Identity Number (NIN)');
-  const [idNumber, setIdNumber] = useState('12345678901');
-  const [stateName, setStateName] = useState('Edo');
-  const [lga, setLga] = useState('Ikpoba-okha');
-  const [country, setCountry] = useState('Nigeria');
-  const [idImageUrl, setIdImageUrl] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
-  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
-  const [isUploadingSelfie, setIsUploadingSelfie] = useState(false);
-
-  const [statesList, setStatesList] = useState<string[]>([]);
-  const [lgasList, setLgasList] = useState<string[]>([]);
-  const [isLoadingStates, setIsLoadingStates] = useState(false);
-  const [isLoadingLgas, setIsLoadingLgas] = useState(false);
-
-  useEffect(() => {
-    let isMounted = true;
-    const loadStates = async () => {
-      setIsLoadingStates(true);
-      const states = await fetchNigeriaStates();
-      if (isMounted) {
-        setStatesList(states);
-        setIsLoadingStates(false);
-      }
-    };
-    loadStates();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-    const loadLgas = async () => {
-      if (!stateName) {
-        setLgasList([]);
-        return;
-      }
-      setIsLoadingLgas(true);
-      const lgas = await fetchStateLgas(stateName);
-      if (isMounted) {
-        setLgasList(lgas);
-        setIsLoadingLgas(false);
-      }
-    };
-    loadLgas();
-    return () => {
-      isMounted = false;
-    };
-  }, [stateName]);
-
-  const handleStateSelect = (selectedState: string) => {
-    setStateName(selectedState);
-    setLga('');
-  };
-
-  const [updateGeneralKyc, { isLoading: isSubmittingKyc }] = useUpdateGeneralKycMutation();
-
-  // --- EMAIL VERIFICATION HANDLERS ---
-  const handleSendEmailOtp = async () => {
-    try {
-      const response = await sendUserEmailOtp({ email: userEmail }).unwrap();
-      if (response.success) {
-        setEmailOtpSent(true);
-        const debugOtp = response.data?.debug_otp;
-        const msg = debugOtp
-          ? `OTP sent to ${userEmail}! (Debug Code: ${debugOtp})`
-          : response.message || `Verification code sent to ${userEmail}`;
-        toast.success(msg);
-      } else {
-        toast.error(response.error || 'Failed to send email verification code');
-      }
-    } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Failed to send email OTP');
-    }
-  };
-
-  const handleVerifyEmailOtp = async () => {
-    const code = emailOtp.join('');
-    if (code.length < 6) {
-      toast.error('Please enter the full 6-digit OTP code sent to your email');
-      return;
-    }
-
-    try {
-      const response = await verifyUserEmailOtp({ email: userEmail, otp: code }).unwrap();
-      if (response.success) {
-        toast.success(response.message || 'Email address verified successfully!');
-        setEmailOtpSent(false);
-        setEmailOtp(['', '', '', '', '', '']);
-      } else {
-        toast.error(response.error || 'Email OTP verification failed');
-      }
-    } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Email verification failed');
-    }
-  };
-
-  // --- PHONE VERIFICATION HANDLERS ---
-  const handleSendPhoneOtp = async () => {
-    try {
-      const response = await sendUserPhoneOtp({ phone_number: userPhone }).unwrap();
-      if (response.success) {
-        setPhoneOtpSent(true);
-        const debugOtp = response.data?.debug_otp;
-        const msg = debugOtp
-          ? `OTP sent to ${userPhone}! (Debug Code: ${debugOtp})`
-          : response.message || `Verification code sent to ${userPhone}`;
-        toast.success(msg);
-      } else {
-        toast.error(response.error || 'Failed to send phone verification code');
-      }
-    } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Failed to send phone OTP');
-    }
-  };
-
-  const handleVerifyPhoneOtp = async () => {
-    const code = phoneOtp.join('');
-    if (code.length < 6) {
-      toast.error('Please enter the full 6-digit OTP code sent to your phone');
-      return;
-    }
-
-    try {
-      const response = await verifyUserPhoneOtp({ phone_number: userPhone, otp: code }).unwrap();
-      if (response.success || response.data?.is_phone_verified) {
-        toast.success(response.message || 'Phone number verified successfully!');
-        setPhoneOtpSent(false);
-        setPhoneOtp(['', '', '', '', '', '']);
-      } else {
-        toast.error(response.error || 'Phone OTP verification failed');
-      }
-    } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Phone verification failed');
-    }
-  };
-
-  // --- KYC HANDLERS ---
-  const handlePickDocument = async () => {
-    try {
-      setIsUploadingDocument(true);
-      const url = await pickAndUploadImage();
-      if (url) {
-        setIdImageUrl(url);
-        toast.success('ID document uploaded successfully!');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to upload document image');
-    } finally {
-      setIsUploadingDocument(false);
-    }
-  };
-
-  const handlePickSelfie = async () => {
-    try {
-      setIsUploadingSelfie(true);
-      const url = await pickAndUploadImage();
-      if (url) {
-        setAvatarUrl(url);
-        toast.success('Selfie uploaded successfully!');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to upload selfie image');
-    } finally {
-      setIsUploadingSelfie(false);
-    }
-  };
-
-  const handleVerifyStep1 = () => {
-    if (!idNumber.trim()) {
-      toast.error('Please enter a valid ID Number');
-      return;
-    }
-    toast.info('Document details recorded. Proceeding to Selfie Verification.');
-    setStep(2);
-  };
-
-  const handleConfirmSelfie = async () => {
-    try {
-      const response = await updateGeneralKyc({
-        country,
-        state: stateName,
-        lga,
-        id_type: idTypeKey,
-        id_number: idNumber,
-        id_image_url: idImageUrl || 'https://placeimg.com/640/480',
-        avatar_url: avatarUrl || 'https://placeimg.com/640/480/abstract',
-      }).unwrap();
-
-      if (response.success) {
-        toast.success(response.message || 'KYC Information submitted successfully!');
-        router.back();
-      } else {
-        toast.error(response.error || 'Failed to submit KYC details.');
-      }
-    } catch (err: any) {
-      const errorMessage =
-        typeof err?.data?.message === 'string'
-          ? err.data.message
-          : Array.isArray(err?.data?.message)
-            ? err.data.message.join(', ')
-            : 'Failed to submit KYC verification.';
-      toast.error(errorMessage);
-    }
-  };
+  const {
+    router,
+    activeTab,
+    setActiveTab,
+    // Email OTP
+    userEmail,
+    isEmailVerified,
+    emailOtpSent,
+    emailOtp,
+    setEmailOtp,
+    isSendingEmailOtp,
+    isVerifyingEmailOtp,
+    handleSendEmailOtp,
+    handleVerifyEmailOtp,
+    // Phone OTP
+    userPhone,
+    isPhoneVerified,
+    phoneOtpSent,
+    phoneOtp,
+    setPhoneOtp,
+    isSendingPhoneOtp,
+    isVerifyingPhoneOtp,
+    handleSendPhoneOtp,
+    handleVerifyPhoneOtp,
+    // KYC
+    step,
+    docTypeLabel,
+    idNumber,
+    setIdNumber,
+    stateName,
+    lga,
+    setLga,
+    idImageUrl,
+    avatarUrl,
+    isUploadingDocument,
+    isUploadingSelfie,
+    statesList,
+    lgasList,
+    isLoadingStates,
+    isLoadingLgas,
+    isSubmittingKyc,
+    handleStateSelect,
+    handlePickDocument,
+    handlePickSelfie,
+    handleVerifyStep1,
+    handleConfirmSelfie,
+  } = useVerification();
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
