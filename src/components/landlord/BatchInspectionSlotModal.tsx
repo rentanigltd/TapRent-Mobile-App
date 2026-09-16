@@ -7,9 +7,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
-  Platform,
+  TextInput,
 } from 'react-native';
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useCreateInspectionSlotsBatchMutation } from '@/services/landlordApi';
@@ -25,38 +24,58 @@ interface BatchInspectionSlotModalProps {
 
 const DURATION_OPTIONS = [15, 30, 45, 60];
 
-function getTomorrowDate(): Date {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return tomorrow;
-}
+const TIME_OPTIONS = [
+  { label: '07:00 AM', value: '07:00' },
+  { label: '07:30 AM', value: '07:30' },
+  { label: '08:00 AM', value: '08:00' },
+  { label: '08:30 AM', value: '08:30' },
+  { label: '09:00 AM', value: '09:00' },
+  { label: '09:30 AM', value: '09:30' },
+  { label: '10:00 AM', value: '10:00' },
+  { label: '10:30 AM', value: '10:30' },
+  { label: '11:00 AM', value: '11:00' },
+  { label: '11:30 AM', value: '11:30' },
+  { label: '12:00 PM', value: '12:00' },
+  { label: '12:30 PM', value: '12:30' },
+  { label: '01:00 PM', value: '13:00' },
+  { label: '01:30 PM', value: '13:30' },
+  { label: '02:00 PM', value: '14:00' },
+  { label: '02:30 PM', value: '14:30' },
+  { label: '03:00 PM', value: '15:00' },
+  { label: '03:30 PM', value: '15:30' },
+  { label: '04:00 PM', value: '16:00' },
+  { label: '04:30 PM', value: '16:30' },
+  { label: '05:00 PM', value: '17:00' },
+  { label: '05:30 PM', value: '17:30' },
+  { label: '06:00 PM', value: '18:00' },
+  { label: '06:30 PM', value: '18:30' },
+  { label: '07:00 PM', value: '19:00' },
+  { label: '07:30 PM', value: '19:30' },
+  { label: '08:00 PM', value: '20:00' },
+];
 
-function createTimeDate(hours: number, minutes: number): Date {
-  const d = new Date();
-  d.setHours(hours, minutes, 0, 0);
-  return d;
-}
+function getUpcomingDays(count = 14): { dateStr: string; displayStr: string; dateObj: Date }[] {
+  const days: { dateStr: string; displayStr: string; dateObj: Date }[] = [];
+  const start = new Date();
+  start.setDate(start.getDate() + 1); // start tomorrow
 
-function formatDateToYYYYMMDD(d: Date): string {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
+  for (let i = 0; i < count; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
 
-function formatTimeToHHMM(d: Date): string {
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
-}
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
 
-function formatTimeToDisplay12h(d: Date): string {
-  let hours = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, '0');
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12;
-  hours = hours ? hours : 12;
-  return `${hours}:${minutes} ${ampm}`;
+    const weekday = d.toLocaleDateString(undefined, { weekday: 'short' });
+    const month = d.toLocaleDateString(undefined, { month: 'short' });
+    const displayStr = `${weekday}, ${d.getDate()} ${month}`;
+
+    days.push({ dateStr, displayStr, dateObj: d });
+  }
+
+  return days;
 }
 
 export function BatchInspectionSlotModal({
@@ -69,9 +88,11 @@ export function BatchInspectionSlotModal({
   const { toast } = useToast();
   const [createBatchSlots, { isLoading }] = useCreateInspectionSlotsBatchMutation();
 
-  const [date, setDate] = useState<Date>(getTomorrowDate());
-  const [startTime, setStartTime] = useState<Date>(createTimeDate(9, 0));
-  const [endTime, setEndTime] = useState<Date>(createTimeDate(17, 0));
+  const upcomingDays = getUpcomingDays(14);
+
+  const [date, setDate] = useState<string>(upcomingDays[0].dateStr);
+  const [startTime, setStartTime] = useState<string>('09:00');
+  const [endTime, setEndTime] = useState<string>('17:00');
   const [slotDuration, setSlotDuration] = useState(30);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -79,9 +100,9 @@ export function BatchInspectionSlotModal({
   const [showEndTimePicker, setShowEndTimePicker] = useState(false);
 
   const openPicker = (picker: 'date' | 'start' | 'end') => {
-    setShowDatePicker(picker === 'date');
-    setShowStartTimePicker(picker === 'start');
-    setShowEndTimePicker(picker === 'end');
+    setShowDatePicker((prev) => (picker === 'date' ? !prev : false));
+    setShowStartTimePicker((prev) => (picker === 'start' ? !prev : false));
+    setShowEndTimePicker((prev) => (picker === 'end' ? !prev : false));
   };
 
   const closeAllPickers = () => {
@@ -90,50 +111,39 @@ export function BatchInspectionSlotModal({
     setShowEndTimePicker(false);
   };
 
-  const handleDateChange = (_event: DateTimePickerEvent, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowDatePicker(false);
-    }
-    if (selectedDate) {
-      setDate(selectedDate);
-    }
+  const selectedDayItem = upcomingDays.find((d) => d.dateStr === date);
+  const selectedDateLabel = selectedDayItem
+    ? `${selectedDayItem.dateStr} (${selectedDayItem.displayStr})`
+    : date;
+
+  const getStartTimeLabel = () => {
+    const found = TIME_OPTIONS.find((t) => t.value === startTime);
+    return found ? found.label : startTime;
   };
 
-  const handleStartTimeChange = (_event: DateTimePickerEvent, selectedTime?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowStartTimePicker(false);
-    }
-    if (selectedTime) {
-      setStartTime(selectedTime);
-    }
-  };
-
-  const handleEndTimeChange = (_event: DateTimePickerEvent, selectedTime?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowEndTimePicker(false);
-    }
-    if (selectedTime) {
-      setEndTime(selectedTime);
-    }
+  const getEndTimeLabel = () => {
+    const found = TIME_OPTIONS.find((t) => t.value === endTime);
+    return found ? found.label : endTime;
   };
 
   const handleSubmit = async () => {
+    if (!date.trim()) {
+      toast.error('Please select an inspection date');
+      return;
+    }
+
     if (endTime <= startTime) {
       toast.error('End time must be later than start time');
       return;
     }
 
-    const formattedDate = formatDateToYYYYMMDD(date);
-    const formattedStartTime = formatTimeToHHMM(startTime);
-    const formattedEndTime = formatTimeToHHMM(endTime);
-
     try {
       const res = await createBatchSlots({
         property_id: propertyId,
         body: {
-          date: formattedDate,
-          start_time: formattedStartTime,
-          end_time: formattedEndTime,
+          date: date.trim(),
+          start_time: startTime.trim(),
+          end_time: endTime.trim(),
           slot_duration_minutes: slotDuration,
           break_duration_minutes: 0,
         },
@@ -150,9 +160,6 @@ export function BatchInspectionSlotModal({
       );
     }
   };
-
-  const formattedStartTimeStr = formatTimeToHHMM(startTime);
-  const formattedEndTimeStr = formatTimeToHHMM(endTime);
 
   return (
     <Modal
@@ -181,7 +188,7 @@ export function BatchInspectionSlotModal({
           ) : null}
 
           <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
-            {/* Inspection Date */}
+            {/* Inspection Date Field */}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Inspection Date</Text>
               <TouchableOpacity
@@ -190,32 +197,74 @@ export function BatchInspectionSlotModal({
                 activeOpacity={0.8}
               >
                 <Ionicons name="today-outline" size={18} color={Palette.primary.darkGreen} />
-                <Text style={styles.inputText}>
-                  {formatDateToYYYYMMDD(date)} ({date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })})
-                </Text>
-                <Ionicons name="chevron-down" size={16} color={Palette.neutrals.ash} />
+                <Text style={styles.inputText}>{selectedDateLabel}</Text>
+                <Ionicons
+                  name={showDatePicker ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={Palette.neutrals.ash}
+                />
               </TouchableOpacity>
 
+              {/* Date Chips Selector */}
               {showDatePicker && (
                 <View style={styles.pickerBox}>
-                  <DateTimePicker
-                    value={date}
-                    mode="date"
-                    display={Platform.OS === 'ios' ? 'inline' : 'default'}
-                    onChange={handleDateChange}
-                    minimumDate={new Date()}
-                  />
-                  {Platform.OS === 'ios' && (
-                    <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
-                      <Text style={styles.doneBtnText}>Done</Text>
-                    </TouchableOpacity>
-                  )}
+                  <Text style={styles.pickerBoxHeader}>Select Inspection Date</Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.dateChipsContainer}
+                  >
+                    {upcomingDays.map((item) => {
+                      const isActive = item.dateStr === date;
+                      const weekday = item.dateObj.toLocaleDateString(undefined, { weekday: 'short' });
+                      const dayNum = item.dateObj.getDate();
+                      const month = item.dateObj.toLocaleDateString(undefined, { month: 'short' });
+
+                      return (
+                        <TouchableOpacity
+                          key={item.dateStr}
+                          style={[styles.dateCard, isActive && styles.dateCardActive]}
+                          onPress={() => {
+                            setDate(item.dateStr);
+                            setShowDatePicker(false);
+                          }}
+                        >
+                          <Text style={[styles.dateCardWeekday, isActive && styles.dateCardTextActive]}>
+                            {weekday}
+                          </Text>
+                          <Text style={[styles.dateCardDay, isActive && styles.dateCardTextActive]}>
+                            {dayNum}
+                          </Text>
+                          <Text style={[styles.dateCardMonth, isActive && styles.dateCardTextActive]}>
+                            {month}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {/* Manual Date Input Option */}
+                  <View style={styles.manualInputRow}>
+                    <Text style={styles.manualInputLabel}>Or enter date (YYYY-MM-DD):</Text>
+                    <TextInput
+                      style={styles.manualInput}
+                      value={date}
+                      onChangeText={setDate}
+                      placeholder="YYYY-MM-DD"
+                      placeholderTextColor={Palette.neutrals.ash}
+                    />
+                  </View>
+
+                  <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
+                    <Text style={styles.doneBtnText}>Done</Text>
+                  </TouchableOpacity>
                 </View>
               )}
             </View>
 
             {/* Time Window (Start & End Time) */}
             <View style={styles.row}>
+              {/* Start Time Field */}
               <View style={styles.fieldHalf}>
                 <Text style={styles.label}>Start Time</Text>
                 <TouchableOpacity
@@ -224,28 +273,16 @@ export function BatchInspectionSlotModal({
                   activeOpacity={0.8}
                 >
                   <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
-                  <Text style={styles.inputText}>{formatTimeToDisplay12h(startTime)}</Text>
-                  <Ionicons name="chevron-down" size={14} color={Palette.neutrals.ash} />
+                  <Text style={styles.inputText}>{getStartTimeLabel()}</Text>
+                  <Ionicons
+                    name={showStartTimePicker ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color={Palette.neutrals.ash}
+                  />
                 </TouchableOpacity>
-
-                {showStartTimePicker && (
-                  <View style={styles.pickerBox}>
-                    <DateTimePicker
-                      value={startTime}
-                      mode="time"
-                      is24Hour={false}
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      onChange={handleStartTimeChange}
-                    />
-                    {Platform.OS === 'ios' && (
-                      <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
-                        <Text style={styles.doneBtnText}>Done</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
               </View>
 
+              {/* End Time Field */}
               <View style={styles.fieldHalf}>
                 <Text style={styles.label}>End Time</Text>
                 <TouchableOpacity
@@ -254,28 +291,77 @@ export function BatchInspectionSlotModal({
                   activeOpacity={0.8}
                 >
                   <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
-                  <Text style={styles.inputText}>{formatTimeToDisplay12h(endTime)}</Text>
-                  <Ionicons name="chevron-down" size={14} color={Palette.neutrals.ash} />
+                  <Text style={styles.inputText}>{getEndTimeLabel()}</Text>
+                  <Ionicons
+                    name={showEndTimePicker ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color={Palette.neutrals.ash}
+                  />
                 </TouchableOpacity>
-
-                {showEndTimePicker && (
-                  <View style={styles.pickerBox}>
-                    <DateTimePicker
-                      value={endTime}
-                      mode="time"
-                      is24Hour={false}
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      onChange={handleEndTimeChange}
-                    />
-                    {Platform.OS === 'ios' && (
-                      <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
-                        <Text style={styles.doneBtnText}>Done</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
               </View>
             </View>
+
+            {/* Expanded Start Time Selector Grid */}
+            {showStartTimePicker && (
+              <View style={styles.pickerBox}>
+                <Text style={styles.pickerBoxHeader}>Select Start Time</Text>
+                <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
+                  <View style={styles.timeGrid}>
+                    {TIME_OPTIONS.map((t) => {
+                      const isActive = t.value === startTime;
+                      return (
+                        <TouchableOpacity
+                          key={t.value}
+                          style={[styles.timeChip, isActive && styles.timeChipActive]}
+                          onPress={() => {
+                            setStartTime(t.value);
+                            setShowStartTimePicker(false);
+                          }}
+                        >
+                          <Text style={[styles.timeChipText, isActive && styles.timeChipTextActive]}>
+                            {t.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </ScrollView>
+                <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
+                  <Text style={styles.doneBtnText}>Done</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* Expanded End Time Selector Grid */}
+            {showEndTimePicker && (
+              <View style={styles.pickerBox}>
+                <Text style={styles.pickerBoxHeader}>Select End Time</Text>
+                <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
+                  <View style={styles.timeGrid}>
+                    {TIME_OPTIONS.map((t) => {
+                      const isActive = t.value === endTime;
+                      return (
+                        <TouchableOpacity
+                          key={t.value}
+                          style={[styles.timeChip, isActive && styles.timeChipActive]}
+                          onPress={() => {
+                            setEndTime(t.value);
+                            setShowEndTimePicker(false);
+                          }}
+                        >
+                          <Text style={[styles.timeChipText, isActive && styles.timeChipTextActive]}>
+                            {t.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </ScrollView>
+                <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
+                  <Text style={styles.doneBtnText}>Done</Text>
+                </TouchableOpacity>
+              </View>
+            )}
 
             {/* Slot Duration Selector */}
             <View style={styles.fieldGroup}>
@@ -307,7 +393,7 @@ export function BatchInspectionSlotModal({
             <View style={styles.infoBanner}>
               <Ionicons name="information-circle-outline" size={18} color={Palette.primary.darkGreen} />
               <Text style={styles.infoBannerText}>
-                Generates repeating time slots between {formattedStartTimeStr} and {formattedEndTimeStr} for prospective tenant bookings.
+                Generates repeating time slots between {startTime} and {endTime} for prospective tenant bookings.
               </Text>
             </View>
           </ScrollView>
@@ -348,7 +434,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: SpacingScale.lg,
-    maxHeight: '85%',
+    maxHeight: '88%',
     gap: SpacingScale.md,
   },
   modalHeader: {
@@ -406,21 +492,119 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   pickerBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    padding: 8,
+    padding: 12,
     marginTop: 4,
+    gap: 10,
+  },
+  pickerBoxHeader: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
+  },
+  dateChipsContainer: {
+    gap: 8,
+    paddingVertical: 4,
+  },
+  dateCard: {
+    width: 60,
+    height: 64,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
     alignItems: 'center',
+    justifyContent: 'center',
+    padding: 4,
+  },
+  dateCardActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  dateCardWeekday: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 10,
+    color: Palette.neutrals.ash,
+    textTransform: 'uppercase',
+  },
+  dateCardDay: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.neutrals.ink,
+    marginVertical: -2,
+  },
+  dateCardMonth: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 10,
+    color: Palette.neutrals.ash,
+  },
+  dateCardTextActive: {
+    color: '#FFFFFF',
+  },
+  manualInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+  manualInputLabel: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+  },
+  manualInput: {
+    flex: 1,
+    height: 36,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  timeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  timeChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+  },
+  timeChipActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  timeChipText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    fontSize: 12,
+  },
+  timeChipTextActive: {
+    color: '#FFFFFF',
+    fontFamily: 'P700',
   },
   doneBtn: {
     alignSelf: 'flex-end',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 6,
     backgroundColor: Palette.primary.paleGreen,
     borderRadius: 8,
-    marginTop: 4,
   },
   doneBtnText: {
     ...Typography.caption,
