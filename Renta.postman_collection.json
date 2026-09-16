@@ -11,6 +11,79 @@
       "name": "ONBOARDING",
       "item": [
         {
+          "name": "Email Verification",
+          "item": [
+            {
+              "name": "Send Email OTP (Public)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"babajide.williams@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/email/send-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "email",
+                    "send-otp"
+                  ]
+                },
+                "description": "Public / unauthenticated endpoint to request a 6-digit email OTP. Enforces a 60-second cooldown throttling."
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Email OTP (Public)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"babajide.williams@example.com\",\n  \"otp\": \"123456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/email/verify-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "email",
+                    "verify-otp"
+                  ]
+                },
+                "description": "Public endpoint to confirm an email OTP. In Dev Mock mode, replace 123456 with the debug_otp returned by the send-otp call or printed in server logs."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Phone Number verification",
           "item": [
             {
@@ -285,7 +358,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\", // john doe\n    \"phone_number\": \"{{phone_number}}\", // format should be in +2348123456789\n    \"email\": \"{{$randomEmail}}\",\n    \"role\": \"{{user_role}}\", // tenant, landlord, service_provider, agent\n    \"referral_code\": \"{{referral_code}}\" // optional\n}",
+              "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\", // john doe\n    \"phone_number\": \"{{phone_number}}\", // format should be in +2348123456789\n    \"email\": \"{{$randomEmail}}\",\n    \"role\": \"{{user_role}}\" // tenant, landlord, service_provider, agent\n    // \"referral_code\": \"{{referral_code}}\" // optional\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -396,23 +469,446 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"User registered successfully\",\n  \"data\": {\n    \"token\": \"dummy_jwt_token_here\",\n    \"user\": {\n      \"id\": \"01a061be-95be-79b5-a7ff-a8caf3dc858a\",\n      \"full_name\": \"Allen Wolff\",\n      \"email\": \"Oda_Oberbrunner90@gmail.com\",\n      \"phone_number\": \"208-393-8425\",\n      \"role\": \"tenant\",\n      \"referral_code\": \"REF-BD878ABB\",\n      \"created_at\": \"2026-09-02T11:51:15.262636701+01:00\",\n      \"updated_at\": \"2026-09-02T11:51:15.26263674+01:00\"\n    }\n  }\n}"
             }
           ]
-        },
-        {
-          "name": "Confirm Email Address [COMING SOON]",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": {
-              "raw": ""
-            }
-          },
-          "response": []
         }
       ]
     },
     {
       "name": "PROFILE OPERATIONS",
       "item": [
+        {
+          "name": "EMAIL VERIFICATION",
+          "item": [
+            {
+              "name": "Send Email OTP (Authenticated User)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"Jalyn_Walsh59@gmail.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/email/send-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "email",
+                    "send-otp"
+                  ]
+                },
+                "description": "Authenticated user endpoint. Email can be omitted from body to automatically use the logged-in user's registered email."
+              },
+              "response": [
+                {
+                  "name": "ERROR",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"babajide.williams@example.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/email/send-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "email",
+                        "send-otp"
+                      ]
+                    }
+                  },
+                  "status": "Too Many Requests",
+                  "code": 429,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "5"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "4b36d1e8-cee3-4359-8fc4-4fd830109407"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 14 Sep 2026 14:42:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "82"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"please wait 53 seconds before requesting another code\"\n}"
+                },
+                {
+                  "name": "SUCCESS",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"babajide.williams@example.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/email/send-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "email",
+                        "send-otp"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "9"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "27048433-7fb0-4723-9456-fa1800531563"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 14 Sep 2026 14:46:24 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "169"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Verification code sent to email successfully\",\n  \"data\": {\n    \"email\": \"babajide.williams@example.com\",\n    \"expires_in_seconds\": 600,\n    \"debug_otp\": \"453763\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Verify Email OTP (Authenticated User)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"otp\": \"747078\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/email/verify-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "email",
+                    "verify-otp"
+                  ]
+                },
+                "description": "Confirms OTP for the authenticated user and sets `is_email_verified = true` in both `users` and `user_profiles` tables. Unlocks all platform operational actions."
+              },
+              "response": [
+                {
+                  "name": "ERROR",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"otp\": \"453763\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/email/verify-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "email",
+                        "verify-otp"
+                      ]
+                    }
+                  },
+                  "status": "Gone",
+                  "code": 410,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "41e8eca9-9072-453e-81c4-7887e4968a17"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 14 Sep 2026 14:47:06 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "67"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"verification code not found or expired\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PHONE NUMBER VERIFICATION",
+          "item": [
+            {
+              "name": "Send Phone OTP (Authenticated User)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"phone_number\": \"08023456789\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/phone/send-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "phone",
+                    "send-otp"
+                  ]
+                },
+                "description": "Dispatches SMS OTP for logged-in user."
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Phone OTP (Authenticated User)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"phone_number\": \"08023456789\",\n    \"otp\": \"123456\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/phone/verify-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "phone",
+                    "verify-otp"
+                  ]
+                },
+                "description": "Verifies authenticated user's phone number and marks `is_phone_verified = true`."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get General Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/user/profile",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "profile"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/user/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 09 Sep 2026 21:18:19 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "1074"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"full_name\": \"Josh Hoppe\",\n    \"email\": \"Delbert_Volkman@hotmail.com\",\n    \"phone_number\": \"483-824-8808\",\n    \"active_role\": \"landlord\",\n    \"referral_code\": \"REF-A728A751\",\n    \"is_phone_verified\": false,\n    \"kyc\": {\n      \"id\": \"\",\n      \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"country\": \"\",\n      \"state\": \"\",\n      \"lga\": \"\",\n      \"id_type\": \"\",\n      \"id_number\": \"\",\n      \"verification_status\": \"unverified\",\n      \"created_at\": \"0001-01-01T00:00:00Z\",\n      \"updated_at\": \"0001-01-01T00:00:00Z\"\n    },\n    \"active_profile\": {\n      \"company_name\": \"Frami, Hettinger and Sporer\",\n      \"created_at\": \"2026-09-09T21:28:05.641513+01:00\",\n      \"id\": \"01a087db-3688-763b-8945-a24d564e434c\",\n      \"is_corporate\": false,\n      \"tax_id\": \"cff52a62-edb1-49a7-99d0-532623cfbd76\",\n      \"updated_at\": \"2026-09-09T21:57:52.475623+01:00\",\n      \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\"\n    },\n    \"personas\": {\n      \"has_tenant_profile\": true,\n      \"has_landlord_profile\": true,\n      \"has_agent_profile\": false,\n      \"has_service_provider_profile\": false\n    },\n    \"created_at\": \"2026-09-08T12:17:47.778942+01:00\",\n    \"updated_at\": \"2026-09-08T12:17:47.778942+01:00\"\n  }\n}"
+            }
+          ]
+        },
         {
           "name": "Update Profile KYC Information",
           "request": {
@@ -485,71 +981,6 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"User profile updated successfully\",\n  \"data\": {\n    \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n    \"user_id\": \"usr_20260901233234\",\n    \"country\": \"Nigeria\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Agege\",\n    \"id_type\": \"nin\",\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"http://placeimg.com/640/480\",\n    \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n    \"verification_status\": \"pending\",\n    \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n    \"updated_at\": \"2026-09-02T16:47:39.481454+01:00\"\n  }\n}"
             }
           ]
-        },
-        {
-          "name": "Get General Profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{access_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{apiUrl}}/user/profile",
-              "host": [
-                "{{apiUrl}}"
-              ],
-              "path": [
-                "user",
-                "profile"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "SUCCESS",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{apiUrl}}/user/profile",
-                  "host": [
-                    "{{apiUrl}}"
-                  ],
-                  "path": [
-                    "user",
-                    "profile"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "content-type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "date",
-                  "value": "Wed, 09 Sep 2026 21:18:19 GMT"
-                },
-                {
-                  "key": "content-length",
-                  "value": "1074"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"User profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"full_name\": \"Josh Hoppe\",\n    \"email\": \"Delbert_Volkman@hotmail.com\",\n    \"phone_number\": \"483-824-8808\",\n    \"active_role\": \"landlord\",\n    \"referral_code\": \"REF-A728A751\",\n    \"is_phone_verified\": false,\n    \"kyc\": {\n      \"id\": \"\",\n      \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"country\": \"\",\n      \"state\": \"\",\n      \"lga\": \"\",\n      \"id_type\": \"\",\n      \"id_number\": \"\",\n      \"verification_status\": \"unverified\",\n      \"created_at\": \"0001-01-01T00:00:00Z\",\n      \"updated_at\": \"0001-01-01T00:00:00Z\"\n    },\n    \"active_profile\": {\n      \"company_name\": \"Frami, Hettinger and Sporer\",\n      \"created_at\": \"2026-09-09T21:28:05.641513+01:00\",\n      \"id\": \"01a087db-3688-763b-8945-a24d564e434c\",\n      \"is_corporate\": false,\n      \"tax_id\": \"cff52a62-edb1-49a7-99d0-532623cfbd76\",\n      \"updated_at\": \"2026-09-09T21:57:52.475623+01:00\",\n      \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\"\n    },\n    \"personas\": {\n      \"has_tenant_profile\": true,\n      \"has_landlord_profile\": true,\n      \"has_agent_profile\": false,\n      \"has_service_provider_profile\": false\n    },\n    \"created_at\": \"2026-09-08T12:17:47.778942+01:00\",\n    \"updated_at\": \"2026-09-08T12:17:47.778942+01:00\"\n  }\n}"
-            }
-          ]
         }
       ]
     },
@@ -574,7 +1005,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    // \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"{{email}}\",\n    // \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n\n    \"password\": \"{{password}}\"\n}",
+              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n\n    // \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -593,51 +1024,6 @@
             }
           },
           "response": [
-            {
-              "name": "Error - Invalid Email or Password",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{apiUrl}}/auth/login",
-                  "host": [
-                    "{{apiUrl}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "login"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "content-type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "date",
-                  "value": "Tue, 01 Sep 2026 19:53:05 GMT"
-                },
-                {
-                  "key": "content-length",
-                  "value": "54"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"success\": false,\n  \"error\": \"invalid email or password\"\n}"
-            },
             {
               "name": "SUCCESS",
               "originalRequest": {
@@ -682,6 +1068,51 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"access_token\": \"\",\n    \"refresh_token\": \"9b73dd7d-e258-4d29-8417-4033b1542246-082a5d7a-e76e-4780-9d3d-bff4e209bced\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": 1788416672,\n    \"user\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"Douglas Hammes\",\n      \"email\": \"Jalyn_Walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\",\n      \"role\": \"tenant\",\n      \"referral_code\": \"\",\n      \"profile\": {\n        \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n        \"user_id\": \"usr_20260901233234\",\n        \"country\": \"\",\n        \"state\": \"\",\n        \"lga\": \"\",\n        \"id_type\": \"\",\n        \"id_number\": \"\",\n        \"verification_status\": \"pending\",\n        \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n        \"updated_at\": \"2026-09-02T16:13:27.563106+01:00\"\n      },\n      \"created_at\": \"2026-09-01T23:32:34.764934+01:00\",\n      \"updated_at\": \"2026-09-01T23:32:34.764934+01:00\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Error - Invalid Email or Password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/login",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 01 Sep 2026 19:53:05 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "54"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"invalid email or password\"\n}"
             },
             {
               "name": "ERROR - TOO MANY REQUEST",
@@ -2723,6 +3154,201 @@
               "body": "{\n  \"success\": false,\n  \"error\": \"you do not have permission to manage inspections for this property\"\n}"
             }
           ]
+        },
+        {
+          "name": "Search Landlords (Protected: Agent / Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/landlords/search",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "landlords",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "kirk",
+                  "description": "fullname, email, company name",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "## Search Landlords (Protected: Agent / Admin)\n\n- **URL:** `GET /api/v1/landlords/search`\n    \n- **Access:** **Protected** — Requires `Authorization: Bearer` with role `agent` or `admin` and verified contact.\n    \n\n### Query Parameters\n\n| Parameter | Required | Default | Description |\n| --- | --- | --- | --- |\n| `query` | No | — | Matches against company name, landlord full name, or email. |\n| `page` | No | `1` | Page number. |\n| `limit` | No | `20` | Items per page. Maximum: `50`. |\n\n### Example Request\n\n``` http\nGET /api/v1/landlords/search?query=adeleke&page=1&limit=20\nAuthorization: Bearer <token>\n\n ```\n\n### Response — `200 OK`\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Landlords retrieved successfully\",\n  \"data\": {\n    \"landlords\": [\n      {\n        \"id\": \"llr_01J7M2K9X1...\",\n        \"user_id\": \"usr_01J7LLR999...\",\n        \"full_name\": \"Chief Adeleke\",\n        \"avatar_url\": \"https://cdn.rentanig.com/avatars/usr_llr.jpg\",\n        \"company_name\": \"Adeleke Properties Ltd\",\n        \"is_corporate\": true,\n        \"verification_status\": \"verified\",\n        \"is_email_verified\": true,\n        \"is_phone_verified\": true,\n        \"active_listings_count\": 6,\n        \"member_since\": \"2023-11-20T14:15:00Z\"\n      }\n    ],\n    \"total_records\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 1\n  }\n}\n\n ```"
+          },
+          "response": [
+            {
+              "name": "SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/landlords/search",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "landlords",
+                    "search"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "f44d8c5c-fbca-4981-8aca-6e9ce23d834a"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 16 Sep 2026 07:56:33 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "825"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Landlords retrieved successfully\",\n  \"data\": {\n    \"landlords\": [\n      {\n        \"id\": \"01a08d4f-4d35-7c66-b95b-14d5f3da2d01\",\n        \"user_id\": \"01a08d4c-b2b6-77fc-ae19-1841a0f79704\",\n        \"full_name\": \"kirk sawayn\",\n        \"company_name\": \"Daugherty - Mohr\",\n        \"is_corporate\": false,\n        \"verification_status\": \"unverified\",\n        \"is_email_verified\": false,\n        \"is_phone_verified\": false,\n        \"active_listings_count\": 0,\n        \"member_since\": \"2026-09-10T22:50:09.078524+01:00\"\n      },\n      {\n        \"id\": \"01a087db-3688-763b-8945-a24d564e434c\",\n        \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n        \"full_name\": \"josh hoppe\",\n        \"company_name\": \"Frami, Hettinger and Sporer\",\n        \"is_corporate\": false,\n        \"verification_status\": \"verified\",\n        \"is_email_verified\": false,\n        \"is_phone_verified\": false,\n        \"active_listings_count\": 0,\n        \"member_since\": \"2026-09-08T12:17:47.778942+01:00\"\n      }\n    ],\n    \"total_records\": 2,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 1\n  }\n}"
+            },
+            {
+              "name": "ERROR",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/landlords/search?query=ADELEKE",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "landlords",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "query",
+                      "value": "ADELEKE"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "6aa23fea-55f5-45ec-bd7c-a0e6513f7d73"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 15 Sep 2026 10:30:36 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "131"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Account verification required: please verify your email address or phone number to access this feature\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Public Landlord Profile by ID (Sanitized)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\npm.test(\"Zero Financial Leakage: bank_account & tax_id are NOT returned\", function () {\n    var jsonData = pm.response.json();\n    pm.expect(jsonData.success).to.be.true;\n    pm.expect(jsonData.data.bank_account).to.be.undefined;\n    pm.expect(jsonData.data.tax_id).to.be.undefined;\n    pm.expect(jsonData.data).to.have.property(\"full_name\");\n    pm.expect(jsonData.data).to.have.property(\"active_listings_count\");\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/landlords/{{sample_landlord_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "landlords",
+                "{{sample_landlord_id}}"
+              ]
+            },
+            "description": "PUBLIC endpoint. Look up a property owner/landlord by Profile ID (e.g. `llr_...`) or User ID (e.g. `usr_...`).\n\nCRITICAL SECURITY INVARIANT:\nStrictly sanitized to omit all financial details (`bank_account` NUBAN and bank name), tax IDs, BVN, and NIN. Exposes only safe public profile data and active listing counts."
+          },
+          "response": [
+            {
+              "name": "SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/landlords/{{sample_landlord_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "landlords",
+                    "{{sample_landlord_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "d2dcae20-39c1-4887-95d1-890078efa5f9"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 15 Sep 2026 17:06:53 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "423"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Landlord profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a087db-3688-763b-8945-a24d564e434c\",\n    \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"full_name\": \"josh hoppe\",\n    \"company_name\": \"Frami, Hettinger and Sporer\",\n    \"is_corporate\": false,\n    \"verification_status\": \"verified\",\n    \"is_email_verified\": false,\n    \"is_phone_verified\": false,\n    \"active_listings_count\": 0,\n    \"member_since\": \"2026-09-08T12:17:47.778942+01:00\"\n  }\n}"
+            }
+          ]
         }
       ]
     },
@@ -3176,7 +3802,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"action\": \"REJECT\", // \"approve\" or \"reject\"\n    // \"expires_at\": \"\", // optional\n    \"rejection_reason\": \"{{$randomCatchPhraseDescriptor}}\" // optional\n}",
+              "raw": "{\n    \"action\": \"approve\", // \"approve\" or \"reject\"\n    // \"expires_at\": \"\", // optional\n    \"rejection_reason\": \"{{$randomCatchPhraseDescriptor}}\" // optional\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3197,7 +3823,7 @@
               "variable": [
                 {
                   "key": "id",
-                  "value": "01a061bd-29f5-7168-9d0c-27ffd4e2256b"
+                  "value": "01a080bd-0a82-7e5b-8f4f-2391e31cdcfa"
                 }
               ]
             }
@@ -3440,7 +4066,364 @@
               ]
             }
           },
-          "response": []
+          "response": [
+            {
+              "name": "ERROR - Account Not Verified",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/agent/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agent",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "fe0e66fb-c722-4a68-8ab6-42f718af3374"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 16 Sep 2026 11:03:52 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "131"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Account verification required: please verify your email address or phone number to access this feature\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET AGENT BY ID (PUBLIC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/agents/{{agent_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "agents",
+                "{{agent_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/agents/{{agent_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agents",
+                    "{{agent_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "7c79aeec-7293-4b6f-9985-cb66dfe7a523"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 16 Sep 2026 11:02:14 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "488"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Agent profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a0a965-cb11-79d1-8688-6bb535b82593\",\n    \"user_id\": \"01a0a965-cb03-71a3-99ab-7a7b3ae77720\",\n    \"full_name\": \"mr. viola o'keefe\",\n    \"agency_name\": \"mr. viola o'keefe Agency\",\n    \"office_address\": {\n      \"street\": \"\",\n      \"city\": \"\",\n      \"state\": \"\"\n    },\n    \"experience_years\": 0,\n    \"rating\": 5,\n    \"verification_status\": \"unverified\",\n    \"is_email_verified\": false,\n    \"is_phone_verified\": false,\n    \"active_listings_count\": 0,\n    \"member_since\": \"2026-09-16T09:46:55.747108+01:00\"\n  }\n}"
+            },
+            {
+              "name": "ERROR",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/agents/{{agent_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agents",
+                    "{{agent_id}}"
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "7d2c6aae-7ef1-43e5-b39f-94dd9ccecaab"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 15 Sep 2026 10:25:52 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "57"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Failed to load agent profile\"\n}"
+            },
+            {
+              "name": "ERROR - NOT FOUND",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/agents/{{agent_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agents",
+                    "{{agent_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "57dca99b-8259-4bc8-a242-3b77ca6605d6"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 15 Sep 2026 17:04:58 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "44"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Agent not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "FIND AGENT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/agents",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "agents"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "Lekki",
+                  "disabled": true
+                },
+                {
+                  "key": "state",
+                  "value": "Lagos",
+                  "disabled": true
+                },
+                {
+                  "key": "specialty",
+                  "value": "residential",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/agents",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agents"
+                  ],
+                  "query": [
+                    {
+                      "key": "query",
+                      "value": "Lekki",
+                      "disabled": true
+                    },
+                    {
+                      "key": "state",
+                      "value": "Lagos",
+                      "disabled": true
+                    },
+                    {
+                      "key": "specialty",
+                      "value": "residential",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "12dfa99c-28d0-4432-8c05-74b450e7f6c2"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 16 Sep 2026 11:02:59 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "548"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Agents retrieved successfully\",\n  \"data\": {\n    \"agents\": [\n      {\n        \"id\": \"01a0a965-cb11-79d1-8688-6bb535b82593\",\n        \"user_id\": \"01a0a965-cb03-71a3-99ab-7a7b3ae77720\",\n        \"full_name\": \"mr. viola o'keefe\",\n        \"agency_name\": \"mr. viola o'keefe Agency\",\n        \"office_address\": {\n          \"street\": \"\",\n          \"city\": \"\",\n          \"state\": \"\"\n        },\n        \"experience_years\": 0,\n        \"rating\": 5,\n        \"verification_status\": \"unverified\",\n        \"is_email_verified\": false,\n        \"is_phone_verified\": false,\n        \"active_listings_count\": 0,\n        \"member_since\": \"2026-09-16T09:46:55.747108+01:00\"\n      }\n    ],\n    \"total_records\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 1\n  }\n}"
+            },
+            {
+              "name": "ERROR",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/agents",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agents"
+                  ],
+                  "query": [
+                    {
+                      "key": "query",
+                      "value": "Lekki",
+                      "disabled": true
+                    },
+                    {
+                      "key": "state",
+                      "value": "Lagos",
+                      "disabled": true
+                    },
+                    {
+                      "key": "specialty",
+                      "value": "residential",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "4753b25f-d2c8-4959-ba35-5ad320a79059"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 15 Sep 2026 16:14:04 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "52"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Failed to search agents\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -3472,7 +4455,8 @@
                   "path": [
                     "properties"
                   ]
-                }
+                },
+                "description": "## Creating an Apartment Listing\n\n### Endpoint\n\n```\nPOST /api/v1/propertiesContent-Type: application/jsonAuthorization: Bearer <LANDLORD_OR_AGENT_TOKEN>\n\n ```\n\n### Required Fields & Validation Rules\n\n- **`price`** _(number, required)_: Must be strictly greater than `0`.\n    \n- **`property_description`** _(string, required)_: Cannot be blank.\n    \n- **`apartment_type`** _(string, optional)_: Default is `\"2_bedroom\"` (options: `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"`).\n    \n- **`currency`** _(string, optional)_: Defaults to `\"NGN\"` if omitted.\n    \n- **`status`** _(string, optional)_: Defaults to `\"for_sale\"` if omitted. Allowed: `\"for_sale\"`, `\"for_rent\"`, `\"short_let\"`, `\"lease\"`.\n    \n\n### Complete Apartment Schema Reference\n\n| Field | Type | Required | Description / Example |\n| --- | --- | --- | --- |\n| `status` | string | No | `\"for_rent\"`, `\"for_sale\"`, `\"short_let\"`, `\"lease\"` (default: `\"for_sale\"`) |\n| `price` | number | **Yes** | Listing price / annual rent e.g. `4500000` |\n| `currency` | string | No | Default: `\"NGN\"` |\n| `property_description` | string | **Yes** | Detailed marketing text for the property |\n| `available_from` | string | No | Availability date e.g. `\"2026-10-01\"` |\n| `showing_instructions` | string | No | Instructions for inspections e.g. `\"Call 2 hours ahead\"` |\n| `address` | object | No | Nigerian address breakdown (see address schema) |\n| `location` | object | No | GPS coordinates, landmark, estate name |\n| `agent_contact` | object | No | Contact person's details |\n| `images` | object | No | `{\"main\": \"url\", \"gallery\": [\"url1\", \"url2\"]}` |\n| `legal_disclosures` | object | No | Title type, C of O number, HOA documents |\n| `apartment_specifications` | object | No | Apartment subtype attributes (see below) |\n\n#### `apartment_specifications` Fields:\n\n| Sub-field | Type | Default | Description |\n| --- | --- | --- | --- |\n| `apartment_type` | string | `\"2_bedroom\"` | `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"` |\n| `bedrooms` | integer | `1` | Total bedrooms count |\n| `bathrooms` | integer | `1` | Total bathrooms count |\n| `toilets` | integer | `1` | Total guest/attached toilets |\n| `ensuite_bedrooms` | integer | `0` | Number of ensuite bedrooms |\n| `square_meters` | number | `0` | Floor size in $m^2$ (e.g. `115.5`) |\n| `floor_number` | integer | `0` | Floor level of the unit (e.g. `3`) |\n| `total_floors` | integer | `0` | Total floors in the building (e.g. `6`) |\n| `unit_number` | string | `\"\"` | e.g. `\"3B\"` or `\"Flat 4\"` |\n| `is_serviced` | boolean | `false` | `true` if building provides facility management |\n| `service_charge` | number | `0` | Annual service charge fee (e.g. `1500000`) |\n| `caution_fee` | number | `0` | Refundable caution/security deposit |\n| `agency_fee_percent` | number | `0` | Agency fee percentage (e.g. `10`) |\n| `legal_fee_percent` | number | `0` | Legal agreement fee percentage (e.g. `10`) |\n| `condition` | string | `\"\"` | `\"brand_new\"`, `\"fairly_used\"`, `\"renovated\"` |\n| `furnished` | string | `\"\"` | `\"unfurnished\"`, `\"semi_furnished\"`, `\"fully_furnished\"` |\n| `parking_spaces` | integer | `1` | Dedicated parking stalls |\n| `has_balcony` | boolean | `false` | `true` if private balcony exists |\n| `has_bq` | boolean | `false` | Boys' Quarters attached |\n| `bq_rooms` | integer | `0` | Number of rooms in BQ |\n| `power_backup` | string | `\"\"` | `\"generator_24_7\"`, `\"solar_inverter\"`, `\"none\"` |\n| `water_source` | string | `\"\"` | `\"treated_borehole\"`, `\"public_mains\"` |\n| `interior_features` | array | `[]` | `[\"pop_ceiling\", \"fitted_kitchen\", \"heat_extractor\", \"water_heater\"]` |\n\n---"
               },
               "response": [
                 {
@@ -3566,12 +4550,115 @@
               ]
             },
             {
+              "name": "Filter Listings by Landlord / Owner ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\npm.test(\"Returns properties matching owner_id\", function () {\n    var jsonData = pm.response.json();\n    pm.expect(jsonData.success).to.be.true;\n    pm.expect(jsonData.data).to.have.property(\"properties\");\n});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/properties?owner_id={{sample_landlord_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties"
+                  ],
+                  "query": [
+                    {
+                      "key": "owner_id",
+                      "value": "{{sample_landlord_id}}",
+                      "description": "Filter listings owned by this landlord"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "PUBLIC endpoint. Returns all listings directly owned by the given Landlord ID."
+              },
+              "response": [
+                {
+                  "name": "SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties?owner_id={{sample_landlord_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ],
+                      "query": [
+                        {
+                          "key": "owner_id",
+                          "value": "{{sample_landlord_id}}",
+                          "description": "Filter listings owned by this landlord"
+                        },
+                        {
+                          "key": "page",
+                          "value": "1",
+                          "disabled": true
+                        },
+                        {
+                          "key": "limit",
+                          "value": "20",
+                          "disabled": true
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "15f1f175-adaf-4aaa-84fc-7e751aa4105a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 16 Sep 2026 09:27:29 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "1962"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Properties retrieved successfully\",\n  \"data\": {\n    \"properties\": [\n      {\n        \"id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"owner_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n        \"listing_id\": \"LND-2026-fc8c11\",\n        \"listing_type\": \"land\",\n        \"status\": \"rented\",\n        \"price\": 35000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Ibeju-Lekki\",\n          \"area\": \"Alaro City Axis\",\n          \"city\": \"Lekki\",\n          \"state\": \"Ogun State\",\n          \"street\": \"Epe Expressway\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.5841,\n          \"longitude\": 3.9833,\n          \"estate_name\": \"Imperial Garden Estate\"\n        },\n        \"listing_date\": \"2026-09-13T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"Chinedu Okafor\",\n          \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n          \"phone\": \"+234-809-876-5432\",\n          \"company\": \"Prime Property Consultants Nigeria\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/lnd003_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/lnd003_layout.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"verified\"\n        },\n        \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n        \"created_at\": \"2026-09-13T06:30:19.755023+01:00\",\n        \"updated_at\": \"2026-09-13T19:04:54.877161+01:00\",\n        \"details\": {\n          \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n          \"land_size_sqm\": 900,\n          \"plots_count\": 1.5,\n          \"topography\": \"dry_land\",\n          \"land_condition\": \"cleared_and_ready_to_build\",\n          \"zoning\": \"mixed_use\",\n          \"is_in_estate\": true,\n          \"estate_name\": \"Green Valley Estate\",\n          \"development_fee\": 2000000,\n          \"survey_fee\": 750000,\n          \"documentation_fee\": 350000,\n          \"road_access\": \"tarred_road\",\n          \"electricity_availability\": \"available_nearby\",\n          \"drainage_system\": \"open_drainage\",\n          \"is_fenced\": false,\n          \"is_corner_piece\": true,\n          \"title_type\": \"governors_consent\",\n          \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n          \"potential_uses\": [\n            \"residential_duplex\",\n            \"commercial_building\",\n            \"rental_apartments\"\n          ]\n        }\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 10,\n      \"total_records\": 1,\n      \"total_pages\": 1,\n      \"has_next\": false,\n      \"has_prev\": false\n    }\n  }\n}"
+                }
+              ]
+            },
+            {
               "name": "GET LISTING (PUBLIC)",
               "request": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties?status=for_sale",
+                  "raw": "{{apiUrl}}/properties",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -3588,11 +4675,6 @@
                       "key": "listing_type",
                       "value": "rent",
                       "disabled": true
-                    },
-                    {
-                      "key": "status",
-                      "value": "for_sale",
-                      "description": "for_rent, for_sale, short_let, lease, sold, rented"
                     },
                     {
                       "key": "state",
@@ -3689,9 +4771,15 @@
                       "key": "limit",
                       "value": "20",
                       "disabled": true
+                    },
+                    {
+                      "key": "owner_id",
+                      "value": "{{owner_id}}",
+                      "disabled": true
                     }
                   ]
-                }
+                },
+                "description": "Retrieves a paginated list of public property listings. This endpoint is publicly accessible and does not require authentication.\n\n## Query Parameters\n\n| Parameter | Type | Description |\n|---|---|---|\n| `search` | string | Full-text search keyword (e.g. `lekki+phase+1`) |\n| `listing_type` | string | Filter by listing type. Values: `rent`, `sale` |\n| `state` | string | Filter by state (e.g. `lagos`) |\n| `city` | string | Filter by city (e.g. `lekki`) |\n| `lga` | string | Filter by Local Government Area (e.g. `eti-osa`) |\n| `area` | string | Filter by area or neighbourhood (e.g. `phase+1`) |\n| `min_price` | number | Minimum listing price in Naira |\n| `max_price` | number | Maximum listing price in Naira |\n| `bedrooms` | number | Filter by number of bedrooms |\n| `bathrooms` | number | Filter by number of bathrooms |\n| `is_serviced` | boolean | Filter for serviced properties (`true` or `false`) |\n| `has_bq` | boolean | Filter for properties with a Boys' Quarters (`true` or `false`) |\n| `has_swimming_pool` | boolean | Filter for properties with a swimming pool (`true` or `false`) |\n| `title_type` | string | Filter by land title type (e.g. `c_of_o`) |\n| `min_land_size_sqm` | number | Minimum land size in square metres |\n| `max_land_size_sqm` | number | Maximum land size in square metres |\n| `zoning` | string | Filter by zoning type (e.g. `residential`) |\n| `sort_by` | string | Field to sort results by (e.g. `price`) |\n| `sort_order` | string | Sort direction. Values: `asc`, `desc` |\n| `page` | number | Page number for pagination (default: `1`) |\n| `limit` | number | Number of results per page (default: `20`) |\n| `owner_id` | string | Filter listings by a specific owner's ID |"
               },
               "response": [
                 {
@@ -3787,7 +4875,7 @@
               ]
             },
             {
-              "name": "GET LISTING BY ID (PUBLIC)",
+              "name": "GET LISTING BY PROPERTY ID (PUBLIC)",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -3806,7 +4894,8 @@
                       "value": "25a5682b-1bef-4c7b-b17a-29f3e3679058"
                     }
                   ]
-                }
+                },
+                "description": "## Get Listing by ID (Public)\n\nRetrieves a single property listing by its unique identifier. This is a **public endpoint** — no authentication or authorization headers are required.\n\n---\n\n### Base URL\n\n```\n{{apiUrl}}/properties/:id\n```\n\n---\n\n### Path Variable\n\n| Variable | Type   | Required | Description                                                  |\n|----------|--------|----------|--------------------------------------------------------------|\n| `id`     | UUID   | Yes      | The unique identifier of the property listing to retrieve. Example: `25a5682b-1bef-4c7b-b17a-29f3e3679058` |\n\n---\n\n### Authentication\n\nNone. This endpoint is publicly accessible.\n\n---\n\n### Request Body / Query Parameters\n\nNone.\n\n---\n\n### Response Scenarios\n\n#### ✅ SUCCESS — `200 OK`\n\nReturned when a property listing with the specified `id` exists. The response body contains the full details of the property listing.\n\n#### ❌ ERROR - NOT FOUND — `404 Not Found`\n\nReturned when no property listing matches the provided `id`. The response body will contain an error message indicating the resource could not be found."
               },
               "response": [
                 {
@@ -3895,7 +4984,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "description": "# Property Listings Documentation\n\nThis documentation covers the Property Listings API for the Renta platform, detailing how to create listings (**Apartments**, **Houses**, and **Land**), all supported query parameters for search/filtering, validation rules, authentication guards, and ready-to-use cURL commands.\n\n---\n\n## 1\\. Authentication & Role Permissions\n\n### Crucial Role Requirement\n\nThe `POST /api/v1/properties` creation endpoint is protected by:\n\n1. **`verifiedAuthHandler`**: The user’s email address **must be verified**.\n    \n2. **`RequireRole(\"landlord\", \"agent\", \"admin\")`**: Only accounts with an active role of `landlord`, `agent`, or `admin` can create property listings.\n    \n\nWARNING\n\nIf you make a request using a JWT token with `\"role\": \"tenant\"` (such as in test tokens), the API will reject the request with:\n\n```\njson{  \"success\": false,  \"error\": \"Access forbidden: insufficient role permissions\"}\n\n ```\n\nTo create properties, you must either:\n\n- Log in with a `landlord` or `agent` account.\n    \n- Call `POST /api/v1/user/switch-role` with `{\"target_role\": \"agent\"}` or `{\"target_role\": \"landlord\"}` to obtain an updated JWT token.\n    \n\n---\n\n## 2\\. Polymorphic Request Payload Formats\n\nThe creation endpoint supports **two JSON request styles**:\n\n### Style A: Wrapped Payload Format (Recommended for Client Apps)\n\nWrap the entire listing under one of three root keys. The backend automatically infers the listing type without needing an explicit `listing_type` key:\n\n- `\"apartment_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `apartment`\n    \n- `\"house_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `house`\n    \n- `\"land_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `land`\n    \n\n### Style B: Flattened Format\n\nSpecify `\"listing_type\": \"apartment\"` (or `\"house\"` / `\"land\"`) at the top level and place the specialized specifications under `\"apartment_specifications\"`, `\"house_specifications\"`, or `\"land_specifications\"`.\n\n---\n\n## 3\\. Creating an Apartment Listing\n\n### Endpoint\n\n```\nhttpPOST /api/v1/propertiesContent-Type: application/jsonAuthorization: Bearer <LANDLORD_OR_AGENT_TOKEN>\n\n ```\n\n### Required Fields & Validation Rules\n\n- **`price`** _(number, required)_: Must be strictly greater than `0`.\n    \n- **`property_description`** _(string, required)_: Cannot be blank.\n    \n- **`apartment_type`** _(string, optional)_: Default is `\"2_bedroom\"` (options: `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"`).\n    \n- **`currency`** _(string, optional)_: Defaults to `\"NGN\"` if omitted.\n    \n- **`status`** _(string, optional)_: Defaults to `\"for_sale\"` if omitted. Allowed: `\"for_sale\"`, `\"for_rent\"`, `\"short_let\"`, `\"lease\"`.\n    \n\n### Complete Apartment Schema Reference\n\n| Field | Type | Required | Description / Example |\n| --- | --- | --- | --- |\n| `status` | string | No | `\"for_rent\"`, `\"for_sale\"`, `\"short_let\"`, `\"lease\"` (default: `\"for_sale\"`) |\n| `price` | number | **Yes** | Listing price / annual rent e.g. `4500000` |\n| `currency` | string | No | Default: `\"NGN\"` |\n| `property_description` | string | **Yes** | Detailed marketing text for the property |\n| `available_from` | string | No | Availability date e.g. `\"2026-10-01\"` |\n| `showing_instructions` | string | No | Instructions for inspections e.g. `\"Call 2 hours ahead\"` |\n| `address` | object | No | Nigerian address breakdown (see address schema) |\n| `location` | object | No | GPS coordinates, landmark, estate name |\n| `agent_contact` | object | No | Contact person's details |\n| `images` | object | No | `{\"main\": \"url\", \"gallery\": [\"url1\", \"url2\"]}` |\n| `legal_disclosures` | object | No | Title type, C of O number, HOA documents |\n| `apartment_specifications` | object | No | Apartment subtype attributes (see below) |\n\n#### `apartment_specifications` Fields:\n\n| Sub-field | Type | Default | Description |\n| --- | --- | --- | --- |\n| `apartment_type` | string | `\"2_bedroom\"` | `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"` |\n| `bedrooms` | integer | `1` | Total bedrooms count |\n| `bathrooms` | integer | `1` | Total bathrooms count |\n| `toilets` | integer | `1` | Total guest/attached toilets |\n| `ensuite_bedrooms` | integer | `0` | Number of ensuite bedrooms |\n| `square_meters` | number | `0` | Floor size in $m^2$ (e.g. `115.5`) |\n| `floor_number` | integer | `0` | Floor level of the unit (e.g. `3`) |\n| `total_floors` | integer | `0` | Total floors in the building (e.g. `6`) |\n| `unit_number` | string | `\"\"` | e.g. `\"3B\"` or `\"Flat 4\"` |\n| `is_serviced` | boolean | `false` | `true` if building provides facility management |\n| `service_charge` | number | `0` | Annual service charge fee (e.g. `1500000`) |\n| `caution_fee` | number | `0` | Refundable caution/security deposit |\n| `agency_fee_percent` | number | `0` | Agency fee percentage (e.g. `10`) |\n| `legal_fee_percent` | number | `0` | Legal agreement fee percentage (e.g. `10`) |\n| `condition` | string | `\"\"` | `\"brand_new\"`, `\"fairly_used\"`, `\"renovated\"` |\n| `furnished` | string | `\"\"` | `\"unfurnished\"`, `\"semi_furnished\"`, `\"fully_furnished\"` |\n| `parking_spaces` | integer | `1` | Dedicated parking stalls |\n| `has_balcony` | boolean | `false` | `true` if private balcony exists |\n| `has_bq` | boolean | `false` | Boys' Quarters attached |\n| `bq_rooms` | integer | `0` | Number of rooms in BQ |\n| `power_backup` | string | `\"\"` | `\"generator_24_7\"`, `\"solar_inverter\"`, `\"none\"` |\n| `water_source` | string | `\"\"` | `\"treated_borehole\"`, `\"public_mains\"` |\n| `interior_features` | array | `[]` | `[\"pop_ceiling\", \"fitted_kitchen\", \"heat_extractor\", \"water_heater\"]` |\n\n---\n\n### Copy-Paste cURL: Create Apartment Listing (Wrapped Format)\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties' \\--header 'Content-Type: application/json' \\--header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\--data-raw '{    \"apartment_listing\": {        \"status\": \"for_sale\",        \"price\": 45000000,        \"currency\": \"NGN\",        \"address\": {            \"street\": \"123 Admiralty Way\",            \"area\": \"Lekki Phase 1\",            \"lga\": \"Eti-Osa\",            \"city\": \"Lagos\",            \"state\": \"Lagos State\",            \"country\": \"Nigeria\"        },        \"location\": {            \"latitude\": 6.4474,            \"longitude\": 3.4723,            \"neighborhood\": \"Lekki Phase 1\",            \"estate_name\": \"Richmond Gate Estate\"        },        \"agent_contact\": {            \"name\": \"John Doe\",            \"phone\": \"+234-801-234-5678\",            \"email\": \"john.doe@realtor.ng\",            \"company\": \"Premier Realty Nigeria\",            \"license_number\": \"NG-7890-RE\"        },        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",        \"images\": {            \"main\": \"https://example.com/images/apt001_main.jpg\",            \"gallery\": [                \"https://example.com/images/apt001_1.jpg\",                \"https://example.com/images/apt001_2.jpg\"            ]        },        \"legal_disclosures\": {            \"title_type\": \"c_of_o\",            \"c_of_o_number\": \"LO/2024/78912\",            \"title_status\": \"freehold\"        },        \"apartment_specifications\": {            \"apartment_type\": \"2_bedroom\",            \"bedrooms\": 2,            \"bathrooms\": 2,            \"toilets\": 3,            \"ensuite_bedrooms\": 2,            \"square_meters\": 115.5,            \"floor_number\": 3,            \"total_floors\": 6,            \"unit_number\": \"3B\",            \"is_serviced\": true,            \"service_charge\": 1500000,            \"caution_fee\": 300000,            \"agency_fee_percent\": 10,            \"legal_fee_percent\": 10,            \"condition\": \"brand_new\",            \"furnished\": \"semi_furnished\",            \"parking_spaces\": 2,            \"has_balcony\": true,            \"has_bq\": false,            \"power_backup\": \"generator_24_7\",            \"water_source\": \"treated_borehole\",            \"interior_features\": [                \"pop_ceiling\",                \"fitted_kitchen\",                \"heat_extractor\",                \"water_heater\"            ]        }    }}'\n\n ```\n\n---\n\n## 4\\. Creating a House Listing\n\n### Copy-Paste cURL: Create House Listing (Wrapped Format)\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties' \\--header 'Content-Type: application/json' \\--header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\--data-raw '{  \"house_listing\": {    \"status\": \"for_sale\",    \"price\": 120000000,    \"currency\": \"NGN\",    \"address\": {      \"street\": \"15 Isaac John Street\",      \"area\": \"Ikeja GRA\",      \"lga\": \"Ikeja\",      \"city\": \"Lagos\",      \"state\": \"Lagos State\",      \"country\": \"Nigeria\"    },    \"location\": {      \"latitude\": 6.5882,      \"longitude\": 3.3565,      \"neighborhood\": \"Ikeja GRA\"    },    \"agent_contact\": {      \"name\": \"Jane Smith\",      \"phone\": \"+234-802-987-6543\",      \"email\": \"jane.smith@homesales.ng\",      \"company\": \"Westside Real Estate\"    },    \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys Quarters (BQ) and swimming pool in Ikeja GRA.\",    \"images\": {      \"main\": \"https://example.com/images/hse002_main.jpg\",      \"gallery\": [        \"https://example.com/images/hse002_1.jpg\",        \"https://example.com/images/hse002_pool.jpg\"      ]    },    \"legal_disclosures\": {      \"title_type\": \"governors_consent\",      \"title_status\": \"clean\"    },    \"house_specifications\": {      \"house_type\": \"fully_detached_duplex\",      \"bedrooms\": 5,      \"bathrooms\": 5,      \"toilets\": 6,      \"ensuite_bedrooms\": 5,      \"plot_size_sqm\": 600,      \"stories\": 2,      \"is_serviced\": false,      \"condition\": \"brand_new\",      \"furnished\": \"unfurnished\",      \"parking_spaces\": 4,      \"has_swimming_pool\": true,      \"has_bq\": true,      \"bq_rooms\": 1,      \"compound_type\": \"stamped_concrete\",      \"fencing\": \"electric_fence\",      \"power_backup\": \"24_7_solar\",      \"water_source\": \"water_treatment_plant\",      \"interior_features\": [        \"pop_ceiling\",        \"fitted_kitchen\",        \"heat_extractor\",        \"jacuzzi\",        \"walk_in_closet\"      ],      \"exterior_features\": [        \"car_port\",        \"security_house\",        \"automated_gate\"      ]    }  }}'\n\n ```\n\n---\n\n## 5\\. Creating a Land Listing\n\n### Additional Land Validation Rules\n\n- **`land_size_sqm`** _(number, required)_: Must be $> 0$.\n    \n    - _Automatic conversion_: If `land_size_sqm` is omitted, the service will calculate it automatically if `plots_count` is provided (`plots_count \\\\* 600.0`) or if `acres_count` is provided (`acres_count \\\\* 4046.86`).\n        \n- **`title_type`** _(string, required)_: Must be specified (e.g., `\"c_of_o\"`, `\"governors_consent\"`, `\"gazette\"`, `\"excision\"`).\n    \n\n### Copy-Paste cURL: Create Land Listing (Wrapped Format)\n\n``` json\ncurl --location 'http://localhost:8080/api/v1/properties' \\\n  --header 'Content-Type: application/json' \\\n  --header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\\n  --data-raw '{\n    \"land_listing\": {\n      \"status\": \"for_sale\",\n      \"price\": 35000000,\n      \"currency\": \"NGN\",\n      \"address\": {\n        \"street\": \"Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Ibeju-Lekki\",\n        \"city\": \"Lekki\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n      },\n      \"location\": {\n        \"latitude\": 6.5841,\n        \"longitude\": 3.9833,\n        \"estate_name\": \"Imperial Garden Estate\"\n      },\n      \"agent_contact\": {\n        \"name\": \"Chinedu Okafor\",\n        \"phone\": \"+234-809-876-5432\",\n        \"email\": \"chinedu.okafor@primeproperty.ng\",\n        \"company\": \"Prime Property Consultants Nigeria\"\n      },\n      \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n      \"images\": {\n        \"main\": \"https://example.com/images/lnd003_main.jpg\",\n        \"gallery\": [\n          \"https://example.com/images/lnd003_layout.jpg\"\n        ]\n      },\n      \"legal_disclosures\": {\n        \"title_type\": \"c_of_o\",\n        \"title_status\": \"verified\"\n      },\n      \"land_specifications\": {\n        \"land_size_sqm\": 900,\n        \"plots_count\": 1.5,\n        \"topography\": \"dry_land\",\n        \"land_condition\": \"cleared_and_ready_to_build\",\n        \"zoning\": \"mixed_use\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Green Valley Estate\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 750000,\n        \"documentation_fee\": 350000,\n        \"road_access\": \"tarred_road\",\n        \"electricity_availability\": \"available_nearby\",\n        \"drainage_system\": \"open_drainage\",\n        \"is_fenced\": false,\n        \"is_corner_piece\": true,\n        \"title_type\": \"c_of_o\",\n        \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n        \"potential_uses\": [\n          \"residential_duplex\",\n          \"commercial_building\",\n          \"rental_apartments\"\n        ]\n      }\n    }\n  }'\n\n ```\n\n## 6\\. Property Search, Filtering & Query Parameters\n\n### Endpoint\n\n```\nGET /api/v1/properties\n\n ```\n\n**Note**: This endpoint is public (no authentication token required). Anyone (prospective tenants, guests) can query listings.\n\n### Complete Query Parameter Reference\n\n| Parameter | Type | Default | Description & Examples |\n| --- | --- | --- | --- |\n| `page` | integer | `1` | Page number for pagination |\n| `limit` / `per_page` | integer | `10` | Number of items per page (max: `100`) |\n| `search` / `q` | string | `\"\"` | Case-insensitive text search matching description, street, area, estate |\n| `listing_type` | string | `\"\"` | Filter by subtype: `apartment`, `house`, or `land` |\n| `status` | string | `\"\"` | Filter by listing status: `for_sale`, `for_rent`, `short_let`, `lease` |\n| `state` | string | `\"\"` | Nigerian State (e.g. `Lagos State`, `Abuja FCT`, `Rivers`) |\n| `city` | string | `\"\"` | City (e.g. `Lagos`, `Abuja`, `Port Harcourt`) |\n| `lga` | string | `\"\"` | Local Government Area (e.g. `Eti-Osa`, `Ikeja`, `Ibeju-Lekki`) |\n| `area` | string | `\"\"` | Neighborhood/Area (e.g. `Lekki Phase 1`, `Ikoyi`, `Maitama`, `Ikeja GRA`) |\n| `min_price` | number | `0` | Lower bound price filter in NGN |\n| `max_price` | number | `0` | Upper bound price filter in NGN |\n| `bedrooms` | integer | `0` | Minimum bedrooms (for apartments and houses) |\n| `bathrooms` | integer | `0` | Minimum bathrooms |\n| `is_serviced` | boolean | `nil` | `true` for serviced properties, `false` for self-managed |\n| `has_bq` | boolean | `nil` | `true` if listing has Boys' Quarters |\n| `has_swimming_pool` | boolean | `nil` | `true` if listing has a swimming pool |\n| `title_type` | string | `\"\"` | Title type filter (e.g. `c_of_o`, `governors_consent`, `excision`, `gazette`) |\n| `min_land_size_sqm` | number | `0` | Minimum land size in $m^2$ (e.g. `600`) |\n| `max_land_size_sqm` | number | `0` | Maximum land size in $m^2$ |\n| `zoning` | string | `\"\"` | Land zoning (e.g. `residential`, `commercial`, `mixed_use`) |\n| `sort_by` | string | `created_at` | Field to sort by: `price`, `created_at`, `listing_date` |\n| `sort_order` | string | `desc` | Order: `asc` (lowest first) or `desc` (highest/newest first) |\n\n### Copy-Paste cURL: Filter 2-Bedroom Serviced Apartments in Lekki\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties?listing_type=apartment&state=Lagos+State&lga=Eti-Osa&bedrooms=2&is_serviced=true&min_price=20000000&max_price=60000000&sort_by=price&sort_order=asc&page=1&limit=10'\n\n ```\n\n### Sample Response:\n\n```\njson{  \"success\": true,  \"message\": \"Properties retrieved successfully\",  \"data\": {    \"properties\": [      {        \"id\": \"6d370e06-96ec-4c64-bf6a-f0fbfdfeb4a0\",        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",        \"listing_id\": \"APT-2026-6d370e\",        \"listing_type\": \"apartment\",        \"status\": \"for_sale\",        \"price\": 45000000,        \"currency\": \"NGN\",        \"address\": {          \"street\": \"123 Admiralty Way\",          \"area\": \"Lekki Phase 1\",          \"lga\": \"Eti-Osa\",          \"city\": \"Lagos\",          \"state\": \"Lagos State\",          \"country\": \"Nigeria\"        },        \"location\": {          \"latitude\": 6.4474,          \"longitude\": 3.4723,          \"estate_name\": \"Richmond Gate Estate\",          \"neighborhood\": \"Lekki Phase 1\"        },        \"listing_date\": \"2026-09-15T09:30:00Z\",        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos...\",        \"details\": {          \"property_id\": \"6d370e06-96ec-4c64-bf6a-f0fbfdfeb4a0\",          \"apartment_type\": \"2_bedroom\",          \"bedrooms\": 2,          \"bathrooms\": 2,          \"toilets\": 3,          \"ensuite_bedrooms\": 2,          \"square_meters\": 115.5,          \"floor_number\": 3,          \"total_floors\": 6,          \"unit_number\": \"3B\",          \"is_serviced\": true,          \"service_charge\": 1500000,          \"caution_fee\": 300000,          \"agency_fee_percent\": 10,          \"legal_fee_percent\": 10,          \"condition\": \"brand_new\",          \"furnished\": \"semi_furnished\",          \"parking_spaces\": 2,          \"has_balcony\": true,          \"has_bq\": false,          \"power_backup\": \"generator_24_7\",          \"water_source\": \"treated_borehole\",          \"interior_features\": [            \"pop_ceiling\",            \"fitted_kitchen\",            \"heat_extractor\",            \"water_heater\"          ]        },        \"created_at\": \"2026-09-15T09:30:00Z\",        \"updated_at\": \"2026-09-15T09:30:00Z\"      }    ],    \"pagination\": {      \"current_page\": 1,      \"per_page\": 10,      \"total_records\": 1,      \"total_pages\": 1,      \"has_next\": false,      \"has_prev\": false    }  }}\n\n ```\n\n---\n\n## 7\\. Additional Property Endpoints\n\n### 7.1 Fetch Single Property Details\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties/{id}'\n\n ```\n\n### 7.2 Fetch My Managed Listings (Landlord / Agent)\n\nReturns only listings created or managed by the caller. Requires `Authorization: Bearer` .\n\n- **Query parameters**: `page` (default: 1), `limit` (default: 20, max: 100)\n    \n\n```\nbashcurl --location 'http://localhost:8080/api/v1/user/properties?page=1&limit=20' \\--header 'Authorization: Bearer YOUR_TOKEN'\n\n ```\n\n### 7.3 Favorite / Wishlist Endpoints (All Authenticated Users)\n\n- `curl --location --request POST 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `curl --location --request DELETE 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `curl --location 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `` `curl --location 'http://localhost:8080/api/v1/user/favorites?page=1&limit=20' \\--header 'Authorization: Bearer YOUR_TOKEN'` ``\n    \n\n---\n\n## 8\\. Error Codes & Troubleshooting\n\n| HTTP Status | Reason / Error Message | Fix |\n| --- | --- | --- |\n| `400 Bad Request` | `\"price is required and must be greater than zero\"` | Add `\"price\": 45000000` to your payload. |\n| `400 Bad Request` | `\"property description is required\"` | Add a non-empty `\"property_description\"`. |\n| `400 Bad Request` | `\"invalid listing type\"` | Use `\"apartment\"`, `\"house\"`, or `\"land\"` (or wrap in `apartment_listing`, `house_listing`, or `land_listing`). |\n| `400 Bad Request` | `\"land title type is required\"` | When creating a land listing, provide `\"title_type\"` in `land_specifications` (e.g. `\"c_of_o\"`). |\n| `400 Bad Request` | `\"land size in square meters is required\"` | Provide `\"land_size_sqm\"` or provide `\"plots_count\"` / `\"acres_count\"`. |\n| `401 Unauthorized` | `\"Unauthorized: missing user session\"` | Provide a valid JWT token in `Authorization: Bearer` . |\n| `403 Forbidden` | `\"Access forbidden: insufficient role permissions\"` | **The token's active role is** **`tenant`****.** You must authenticate as a `landlord`, `agent`, or `admin`. |\n| `403 Forbidden` | `\"Email verification required\"` | The user account must verify their email before publishing listings. |\n| `404 Not Found` | `\"Property listing not found\"` | The requested property ID does not exist in the database. |"
         },
         {
           "name": "BOOKING (Admin | LandLord | Agent)",

@@ -2,6 +2,7 @@ import RENTALOGO from '@/assets/renta-log';
 import { ACCOUNT_TYPES, TRADE_CATEGORIES } from '@/components/mock/onboarding/account-type';
 import { AppButton } from '@/components/ui/app-button';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { setAuthSuccess } from '@/features/auth/authSlice';
 import { useRegisterMutation } from '@/services/authApi';
 import { AccountRole } from '@/types/user';
 import { useToast } from '@omnitoast/native';
@@ -16,9 +17,11 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch } from 'react-redux';
 
 const SelectAccountType = () => {
     const router = useRouter();
+    const dispatch = useDispatch();
     const { toast } = useToast();
     const params = useLocalSearchParams<{
         fullName?: string;
@@ -64,25 +67,26 @@ const SelectAccountType = () => {
 
 
             if (response.success && response.data) {
-                toast.success(response.message || 'Account registered! Please verify your phone number.');
-                router.push({
-                    pathname: '/(auth)/verify-otp',
-                    params: {
-                        phoneNumber: params.phoneNumber || payload.phone_number,
-                        email: params.email || payload.email,
+                dispatch(
+                    setAuthSuccess({
                         token: response.data.token,
-                        userId: response.data.user?.id,
-                        fullName: response.data.user?.full_name || params.fullName,
-                        role: response.data.user?.role || backendRole,
-                        tradeCategory: selectedType === 'Service Provider' ? selectedTrade : undefined,
-                        mode: 'signup',
-                    },
-                });
+                        user: {
+                            id: response.data.user?.id,
+                            full_name: response.data.user?.full_name || params.fullName,
+                            email: response.data.user?.email || params.email,
+                            phone_number: response.data.user?.phone_number || params.phoneNumber,
+                            role: response.data.user?.role || backendRole,
+                            tradeCategory: selectedType === 'Service Provider' ? selectedTrade : undefined,
+                        },
+                    })
+                );
+                toast.success(response.message || 'Account registered successfully!');
+                router.replace('/(app)/(tabs)');
             } else {
                 toast.error(response.error || 'Registration failed');
             }
         } catch (err: any) {
-            let errorMessage = err.data.message;
+            let errorMessage = err?.data?.message || err?.message || 'Registration failed';
             toast.error(errorMessage);
         }
     };
