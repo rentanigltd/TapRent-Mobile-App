@@ -36,7 +36,11 @@ export default function InspectionBookingScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Escrow Protection Banner */}
         <View style={styles.escrowBanner}>
           <Ionicons name="lock-closed" size={20} color={Palette.primary.darkGreen} />
@@ -179,6 +183,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
+    flexGrow: 1,
     backgroundColor: Palette.neutrals.white,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,

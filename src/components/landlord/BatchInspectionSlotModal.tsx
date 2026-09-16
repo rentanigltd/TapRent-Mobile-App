@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   ScrollView,
+  StyleSheet,
+  Text,
   TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -168,7 +170,11 @@ export function BatchInspectionSlotModal({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
         <View style={styles.modalCard}>
           {/* Modal Header */}
           <View style={styles.modalHeader}>
@@ -187,7 +193,11 @@ export function BatchInspectionSlotModal({
             </Text>
           ) : null}
 
-          <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={styles.scrollBody}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* Inspection Date Field */}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Inspection Date</Text>
@@ -418,7 +428,7 @@ export function BatchInspectionSlotModal({
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -463,6 +473,7 @@ const styles = StyleSheet.create({
     marginTop: -8,
   },
   scrollBody: {
+    flexGrow: 1,
     gap: SpacingScale.md,
   },
   fieldGroup: {

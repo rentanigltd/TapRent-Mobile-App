@@ -5,6 +5,8 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     Image,
+    KeyboardAvoidingView,
+    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -72,84 +74,94 @@ export default function ReportScreen() {
         <View style={{ width: 22 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Top Property Preview Banner Card */}
-        <View style={styles.bannerContainer}>
-          <Image
-            source={{ uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80' }}
-            style={styles.bannerImage}
-          />
-          <View style={styles.handleBarWrapper}>
-            <View style={styles.handleBar} />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Top Property Preview Banner Card */}
+          <View style={styles.bannerContainer}>
+            <Image
+              source={{ uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80' }}
+              style={styles.bannerImage}
+            />
+            <View style={styles.handleBarWrapper}>
+              <View style={styles.handleBar} />
+            </View>
           </View>
-        </View>
 
-        {/* Heading & Subtitle */}
-        <View style={styles.headingSection}>
-          <Text style={styles.mainTitle}>What’s the Issue?</Text>
-          <Text style={styles.subtitle}>
-            Help us to keep the community safe and report any unpleasant situation you encountered.
-          </Text>
-        </View>
+          {/* Heading & Subtitle */}
+          <View style={styles.headingSection}>
+            <Text style={styles.mainTitle}>What’s the Issue?</Text>
+            <Text style={styles.subtitle}>
+              Help us to keep the community safe and report any unpleasant situation you encountered.
+            </Text>
+          </View>
 
-        {/* Issue Options List */}
-        <View style={styles.optionsContainer}>
-          {REPORT_OPTIONS.map((item) => {
-            const isSelected = selectedOptionId === item.id;
-            return (
-              <TouchableOpacity
-                key={item.id}
-                activeOpacity={0.85}
-                onPress={() => setSelectedOptionId(item.id)}
-                style={[
-                  styles.optionPill,
-                  isSelected && styles.optionPillSelected,
-                ]}
-              >
-                <View style={styles.optionIconCircle}>
-                  <Ionicons name={item.icon as any} size={18} color={Palette.neutrals.white} />
-                </View>
-                <Text style={styles.optionLabel}>{item.label}</Text>
-                {isSelected && (
-                  <Ionicons name="checkmark-circle" size={18} color="#A7F3D0" style={styles.checkIcon} />
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+          {/* Issue Options List */}
+          <View style={styles.optionsContainer}>
+            {REPORT_OPTIONS.map((item) => {
+              const isSelected = selectedOptionId === item.id;
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  activeOpacity={0.85}
+                  onPress={() => setSelectedOptionId(item.id)}
+                  style={[
+                    styles.optionPill,
+                    isSelected && styles.optionPillSelected,
+                  ]}
+                >
+                  <View style={styles.optionIconCircle}>
+                    <Ionicons name={item.icon as any} size={18} color={Palette.neutrals.white} />
+                  </View>
+                  <Text style={styles.optionLabel}>{item.label}</Text>
+                  {isSelected && (
+                    <Ionicons name="checkmark-circle" size={18} color="#A7F3D0" style={styles.checkIcon} />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-        {/* Custom Text Area Input */}
-        <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.textArea}
-            placeholder="Something else...."
-            placeholderTextColor="#9CA3AF"
-            multiline
-            numberOfLines={3}
-            value={customDescription}
-            onChangeText={setCustomDescription}
-          />
-        </View>
+          {/* Custom Text Area Input */}
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.textArea}
+              placeholder="Something else...."
+              placeholderTextColor="#9CA3AF"
+              multiline
+              numberOfLines={3}
+              value={customDescription}
+              onChangeText={setCustomDescription}
+            />
+          </View>
 
-        {/* Bottom Action Buttons Row */}
-        <View style={styles.actionsRow}>
-          <TouchableOpacity
-            style={styles.cancelBtn}
-            activeOpacity={0.85}
-            onPress={() => router.back()}
-          >
-            <Text style={styles.cancelBtnText}>Cancel</Text>
-          </TouchableOpacity>
+          {/* Bottom Action Buttons Row */}
+          <View style={styles.actionsRow}>
+            <TouchableOpacity
+              style={styles.cancelBtn}
+              activeOpacity={0.85}
+              onPress={() => router.back()}
+            >
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.submitBtn}
-            activeOpacity={0.85}
-            onPress={handleSubmitReport}
-          >
-            <Text style={styles.submitBtnText}>Submit</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+            <TouchableOpacity
+              style={styles.submitBtn}
+              activeOpacity={0.85}
+              onPress={handleSubmitReport}
+            >
+              <Text style={styles.submitBtnText}>Submit</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -176,11 +188,11 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.white,
-    paddingHorizontal: SpacingScale.lg,
+    flexGrow: 1,
+    backgroundColor: '#F7F9F7',
+    paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,
-    flexGrow: 1,
   },
   bannerContainer: {
     height: 140,

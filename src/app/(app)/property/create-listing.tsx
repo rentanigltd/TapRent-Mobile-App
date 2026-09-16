@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -101,75 +101,85 @@ export default function CreateListingScreen() {
       {/* 2-Step Progress Indicator Component */}
       <StepHeader step={step} setStep={setStep} onNextStep={handleNextStep} />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {step === 1 ? (
-          <>
-            {/* Step 1 Component: Property Images Picker */}
-            <PropertyImagesPicker
-              uploadedImages={uploadedImages}
-              isUploadingImage={isUploadingImage}
-              onAddImage={handleAddImage}
-            />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {step === 1 ? (
+            <>
+              {/* Step 1 Component: Property Images Picker */}
+              <PropertyImagesPicker
+                uploadedImages={uploadedImages}
+                isUploadingImage={isUploadingImage}
+                onAddImage={handleAddImage}
+              />
 
-            {/* Step 1 Component: Location & Basic Form */}
-            <StepOneLocationForm
-              category={category}
-              setCategory={setCategory}
-              city={city}
-              setCity={setCity}
-              area={area}
-              setArea={setArea}
-              street={street}
-              setStreet={setStreet}
-              nearestBusStop={nearestBusStop}
-              setNearestBusStop={setNearestBusStop}
-              houseNumber={houseNumber}
-              setHouseNumber={setHouseNumber}
-              stateName={stateName}
-              statesList={statesList}
-              isLoadingStates={isLoadingStates}
-              handleStateSelect={handleStateSelect}
-              lga={lga}
-              lgasList={lgasList}
-              isLoadingLgas={isLoadingLgas}
-              setLga={setLga}
-              onNextStep={handleNextStep}
+              {/* Step 1 Component: Location & Basic Form */}
+              <StepOneLocationForm
+                category={category}
+                setCategory={setCategory}
+                city={city}
+                setCity={setCity}
+                area={area}
+                setArea={setArea}
+                street={street}
+                setStreet={setStreet}
+                nearestBusStop={nearestBusStop}
+                setNearestBusStop={setNearestBusStop}
+                houseNumber={houseNumber}
+                setHouseNumber={setHouseNumber}
+                stateName={stateName}
+                statesList={statesList}
+                isLoadingStates={isLoadingStates}
+                handleStateSelect={handleStateSelect}
+                lga={lga}
+                lgasList={lgasList}
+                isLoadingLgas={isLoadingLgas}
+                setLga={setLga}
+                onNextStep={handleNextStep}
+              />
+            </>
+          ) : (
+            /* Step 2 Component: Features, Pricing & Fee Breakdown Form */
+            <StepTwoFeaturesForm
+              isLandlord={isLandlord}
+              hasModernFacilities={hasModernFacilities}
+              setHasModernFacilities={setHasModernFacilities}
+              isStoreyBuilding={isStoreyBuilding}
+              setIsStoreyBuilding={setIsStoreyBuilding}
+              compound={compound}
+              setCompound={setCompound}
+              waterSystem={waterSystem}
+              setWaterSystem={setWaterSystem}
+              hoursOfLight={hoursOfLight}
+              setHoursOfLight={setHoursOfLight}
+              rent={rent}
+              setRent={setRent}
+              agentFee={agentFee}
+              setAgentFee={setAgentFee}
+              cautionFee={cautionFee}
+              setCautionFee={setCautionFee}
+              agreementFee={agreementFee}
+              setAgreementFee={setAgreementFee}
+              serviceCharge={serviceCharge}
+              setServiceCharge={setServiceCharge}
+              inspectionFee={inspectionFee}
+              setInspectionFee={setInspectionFee}
+              slotConfigured={slotConfigured}
+              onConfigureSlots={() => setSlotModalVisible(true)}
+              onBackStep={() => setStep(1)}
+              onPostListing={handlePostListing}
+              isPostingApi={isPostingApi}
             />
-          </>
-        ) : (
-          /* Step 2 Component: Features, Pricing & Fee Breakdown Form */
-          <StepTwoFeaturesForm
-            isLandlord={isLandlord}
-            hasModernFacilities={hasModernFacilities}
-            setHasModernFacilities={setHasModernFacilities}
-            isStoreyBuilding={isStoreyBuilding}
-            setIsStoreyBuilding={setIsStoreyBuilding}
-            compound={compound}
-            setCompound={setCompound}
-            waterSystem={waterSystem}
-            setWaterSystem={setWaterSystem}
-            hoursOfLight={hoursOfLight}
-            setHoursOfLight={setHoursOfLight}
-            rent={rent}
-            setRent={setRent}
-            agentFee={agentFee}
-            setAgentFee={setAgentFee}
-            cautionFee={cautionFee}
-            setCautionFee={setCautionFee}
-            agreementFee={agreementFee}
-            setAgreementFee={setAgreementFee}
-            serviceCharge={serviceCharge}
-            setServiceCharge={setServiceCharge}
-            inspectionFee={inspectionFee}
-            setInspectionFee={setInspectionFee}
-            slotConfigured={slotConfigured}
-            onConfigureSlots={() => setSlotModalVisible(true)}
-            onBackStep={() => setStep(1)}
-            onPostListing={handlePostListing}
-            isPostingApi={isPostingApi}
-          />
-        )}
-      </ScrollView>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Batch Inspection Slot Modal */}
       <BatchInspectionSlotModal
@@ -205,6 +215,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
+    flexGrow: 1,
     backgroundColor: '#F7F9F7',
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,

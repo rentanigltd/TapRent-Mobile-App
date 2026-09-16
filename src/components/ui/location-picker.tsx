@@ -3,7 +3,9 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
     ActivityIndicator,
+    KeyboardAvoidingView,
     Modal,
+    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -71,55 +73,64 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           activeOpacity={1}
           onPress={() => setModalVisible(false)}
         >
-          <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>{label}</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={{ width: '100%' }}
+          >
+            <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
+              <View style={styles.sheetHeader}>
+                <Text style={styles.sheetTitle}>{label}</Text>
+                <TouchableOpacity onPress={() => setModalVisible(false)}>
+                  <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+                </TouchableOpacity>
+              </View>
 
-            <View style={styles.searchBox}>
-              <Ionicons name="search" size={18} color={Palette.neutrals.ash} />
-              <TextInput
-                style={styles.searchInput}
-                placeholder={`Search ${label}...`}
-                placeholderTextColor={Palette.neutrals.ash}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-              />
-            </View>
+              <View style={styles.searchBox}>
+                <Ionicons name="search" size={18} color={Palette.neutrals.ash} />
+                <TextInput
+                  style={styles.searchInput}
+                  placeholder={`Search ${label}...`}
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                />
+              </View>
 
-            <ScrollView style={styles.optionsList} showsVerticalScrollIndicator={false}>
-              {isLoading ? (
-                <View style={styles.centerContainer}>
-                  <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-                </View>
-              ) : filteredOptions.length > 0 ? (
-                filteredOptions.map((item, index) => {
-                  const isSelected = item === value;
-                  return (
-                    <TouchableOpacity
-                      key={index}
-                      style={[styles.optionRow, isSelected && styles.optionRowSelected]}
-                      onPress={() => handleSelectOption(item)}
-                    >
-                      <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
-                        {item}
-                      </Text>
-                      {isSelected && (
-                        <Ionicons name="checkmark" size={18} color={Palette.primary.darkGreen} />
-                      )}
-                    </TouchableOpacity>
-                  );
-                })
-              ) : (
-                <View style={styles.centerContainer}>
-                  <Text style={styles.emptyText}>No matching options found</Text>
-                </View>
-              )}
-            </ScrollView>
-          </View>
+              <ScrollView
+                style={styles.optionsList}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {isLoading ? (
+                  <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+                  </View>
+                ) : filteredOptions.length > 0 ? (
+                  filteredOptions.map((item, index) => {
+                    const isSelected = item === value;
+                    return (
+                      <TouchableOpacity
+                        key={index}
+                        style={[styles.optionRow, isSelected && styles.optionRowSelected]}
+                        onPress={() => handleSelectOption(item)}
+                      >
+                        <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
+                          {item}
+                        </Text>
+                        {isSelected && (
+                          <Ionicons name="checkmark" size={18} color={Palette.primary.darkGreen} />
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })
+                ) : (
+                  <View style={styles.centerContainer}>
+                    <Text style={styles.emptyText}>No matching options found</Text>
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+          </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
     </View>

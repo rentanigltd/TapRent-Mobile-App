@@ -6,6 +6,8 @@ import { useVerification } from '@/hooks/useVerification';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -108,56 +110,66 @@ export default function VerificationScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {activeTab === 'contact' ? (
-          <ContactOtpStep
-            userEmail={userEmail}
-            isEmailVerified={isEmailVerified}
-            emailOtpSent={emailOtpSent}
-            emailOtp={emailOtp}
-            setEmailOtp={setEmailOtp}
-            isSendingEmailOtp={isSendingEmailOtp}
-            isVerifyingEmailOtp={isVerifyingEmailOtp}
-            handleSendEmailOtp={handleSendEmailOtp}
-            handleVerifyEmailOtp={handleVerifyEmailOtp}
-            userPhone={userPhone}
-            isPhoneVerified={isPhoneVerified}
-            phoneOtpSent={phoneOtpSent}
-            phoneOtp={phoneOtp}
-            setPhoneOtp={setPhoneOtp}
-            isSendingPhoneOtp={isSendingPhoneOtp}
-            isVerifyingPhoneOtp={isVerifyingPhoneOtp}
-            handleSendPhoneOtp={handleSendPhoneOtp}
-            handleVerifyPhoneOtp={handleVerifyPhoneOtp}
-          />
-        ) : step === 1 ? (
-          <GovernmentIdStep
-            docTypeLabel={docTypeLabel}
-            idNumber={idNumber}
-            setIdNumber={setIdNumber}
-            handlePickDocument={handlePickDocument}
-            isUploadingDocument={isUploadingDocument}
-            idImageUrl={idImageUrl}
-            stateName={stateName}
-            statesList={statesList}
-            isLoadingStates={isLoadingStates}
-            handleStateSelect={handleStateSelect}
-            lga={lga}
-            lgasList={lgasList}
-            isLoadingLgas={isLoadingLgas}
-            setLga={setLga}
-            handleVerifyStep1={handleVerifyStep1}
-          />
-        ) : (
-          <SelfieStep
-            handlePickSelfie={handlePickSelfie}
-            isUploadingSelfie={isUploadingSelfie}
-            avatarUrl={avatarUrl}
-            isSubmittingKyc={isSubmittingKyc}
-            handleConfirmSelfie={handleConfirmSelfie}
-          />
-        )}
-      </ScrollView>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {activeTab === 'contact' ? (
+            <ContactOtpStep
+              userEmail={userEmail}
+              isEmailVerified={isEmailVerified}
+              emailOtpSent={emailOtpSent}
+              emailOtp={emailOtp}
+              setEmailOtp={setEmailOtp}
+              isSendingEmailOtp={isSendingEmailOtp}
+              isVerifyingEmailOtp={isVerifyingEmailOtp}
+              handleSendEmailOtp={handleSendEmailOtp}
+              handleVerifyEmailOtp={handleVerifyEmailOtp}
+              userPhone={userPhone}
+              isPhoneVerified={isPhoneVerified}
+              phoneOtpSent={phoneOtpSent}
+              phoneOtp={phoneOtp}
+              setPhoneOtp={setPhoneOtp}
+              isSendingPhoneOtp={isSendingPhoneOtp}
+              isVerifyingPhoneOtp={isVerifyingPhoneOtp}
+              handleSendPhoneOtp={handleSendPhoneOtp}
+              handleVerifyPhoneOtp={handleVerifyPhoneOtp}
+            />
+          ) : step === 1 ? (
+            <GovernmentIdStep
+              docTypeLabel={docTypeLabel}
+              idNumber={idNumber}
+              setIdNumber={setIdNumber}
+              handlePickDocument={handlePickDocument}
+              isUploadingDocument={isUploadingDocument}
+              idImageUrl={idImageUrl}
+              stateName={stateName}
+              statesList={statesList}
+              isLoadingStates={isLoadingStates}
+              handleStateSelect={handleStateSelect}
+              lga={lga}
+              lgasList={lgasList}
+              isLoadingLgas={isLoadingLgas}
+              setLga={setLga}
+              handleVerifyStep1={handleVerifyStep1}
+            />
+          ) : (
+            <SelfieStep
+              handlePickSelfie={handlePickSelfie}
+              isUploadingSelfie={isUploadingSelfie}
+              avatarUrl={avatarUrl}
+              isSubmittingKyc={isSubmittingKyc}
+              handleConfirmSelfie={handleConfirmSelfie}
+            />
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
