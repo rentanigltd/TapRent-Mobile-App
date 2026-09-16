@@ -27,6 +27,11 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.mydove2.RENTAMOBILEAPP"
     },
+    "splash": {
+      "image": "./assets/images/splash-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#002D04"
+    },
     "web": {
       "output": "static",
       "favicon": "./assets/app-logo.jpg"
@@ -36,9 +41,10 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B3B26",
-          "image": "./assets/app-logo.jpg",
-          "imageWidth": 120
+          "backgroundColor": "#002D04",
+          "image": "./assets/images/splash-logo.png",
+          "imageWidth": 150,
+          "resizeMode": "contain"
         }
       ],
       [
