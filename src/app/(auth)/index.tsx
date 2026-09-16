@@ -1,7 +1,6 @@
 import SLIDES from '@/components/mock/onboarding/onboard-slice';
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import { getOnboardingCompleted, setOnboardingCompleted } from '@/utils/onboardingStorage';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -124,6 +123,7 @@ export default function OnboardingScreen() {
 
     if (hasCompleted) {
         return <Redirect href="/(auth)/welcome" />;
+
     }
 
     if (isLoading) {
@@ -137,7 +137,7 @@ export default function OnboardingScreen() {
     return (
         <GestureHandlerRootView style={styles.root}>
             {/* Header */}
-            <View style={styles.header}>
+            {/* <View style={styles.header}>
                 {currentSlideIndex > 0 ? (
                     <Pressable onPress={handlePrevSlide} style={styles.backBtn} hitSlop={12}>
                         <Ionicons name="chevron-back" size={22} color={Palette.primary.darkGreen} />
@@ -145,7 +145,7 @@ export default function OnboardingScreen() {
                 ) : (
                     <View style={styles.backBtn} />
                 )}
-            </View>
+            </View> */}
 
             {/* Carousel */}
             <GestureDetector gesture={panGesture}>

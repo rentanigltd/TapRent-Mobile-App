@@ -45,12 +45,14 @@ const Signup = () => {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          bounces={true}
         >
           {/* Top Bar / Back button for Step 2 */}
           {step === 2 && (
@@ -140,6 +142,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    width: '100%',
     paddingHorizontal: SpacingScale.xl,
     paddingTop: SpacingScale.base,
     paddingBottom: SpacingScale['2xl'],
