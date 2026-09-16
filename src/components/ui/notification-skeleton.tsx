@@ -1,5 +1,5 @@
 import { Palette, SpacingScale } from '@/constants/theme';
-import { Skeleton } from '@rneui/themed';
+import { Skeleton } from '@/components/ui/skeleton';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
