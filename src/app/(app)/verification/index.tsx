@@ -6,26 +6,26 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
 import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
 import {
-    useGetUserProfileQuery,
-    useSendUserEmailOtpMutation,
-    useSendUserPhoneOtpMutation,
-    useUpdateGeneralKycMutation,
-    useVerifyUserEmailOtpMutation,
-    useVerifyUserPhoneOtpMutation,
+  useGetUserProfileQuery,
+  useSendUserEmailOtpMutation,
+  useSendUserPhoneOtpMutation,
+  useUpdateGeneralKycMutation,
+  useVerifyUserEmailOtpMutation,
+  useVerifyUserPhoneOtpMutation,
 } from '@/services/userApi';
 import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -264,8 +264,8 @@ export default function VerificationScreen() {
         typeof err?.data?.message === 'string'
           ? err.data.message
           : Array.isArray(err?.data?.message)
-          ? err.data.message.join(', ')
-          : 'Failed to submit KYC verification.';
+            ? err.data.message.join(', ')
+            : 'Failed to submit KYC verification.';
       toast.error(errorMessage);
     }
   };
@@ -277,9 +277,9 @@ export default function VerificationScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <View style={styles.logoBadge}>
+        {/* <View style={styles.logoBadge}>
           <Text style={styles.logoText}>R</Text>
-        </View>
+        </View> */}
         <Text style={styles.bannerSubtitle}>
           Complete contact & identity verifications to unlock full access to RENTA.
         </Text>
@@ -462,7 +462,7 @@ export default function VerificationScreen() {
           /* Step 1: Government Issued ID & Address */
           <View style={styles.card}>
             <Text style={styles.stepTitle}>Government Issued ID</Text>
-            
+
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Select ID Type</Text>
               <View style={styles.dropdownBox}>
@@ -614,6 +614,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
     textAlign: 'center',
     paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.xl,
     fontSize: 12,
   },
   scrollContent: {
@@ -821,8 +822,9 @@ const styles = StyleSheet.create({
   },
   sendOtpBtn: {
     backgroundColor: Palette.primary.darkGreen,
-    height: 42,
-    borderRadius: 10,
+    width: '100%',
+    height: 46,
+    borderRadius: 12,
   },
   otpInputContainer: {
     alignItems: 'center',

@@ -164,7 +164,7 @@ export default function ProfileScreen() {
           {userEmail ? (
             <View style={styles.infoRow}>
               <Ionicons name="mail-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoText}>{userEmail}</Text>
+              <Text style={styles.infoTextMail}>{userEmail}</Text>
               {generalData?.is_email_verified ? (
                 <View style={styles.badgeSuccess}>
                   <Ionicons name="checkmark-circle" size={12} color="#059669" />
@@ -298,6 +298,7 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
     marginBottom: 4,
+    textTransform: 'capitalize',
   },
   starsRow: {
     flexDirection: 'row',
@@ -327,6 +328,13 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F3F4F6',
   },
   infoText: {
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textTransform: 'capitalize',
+  },
+  infoTextMail: {
     ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
