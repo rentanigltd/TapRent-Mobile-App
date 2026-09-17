@@ -1,0 +1,48 @@
+const fs = require('fs');
+
+const postmanPath = '/Users/macbook/devs/RENTA-MOBILE-APP/Renta.postman_collection.json';
+const postmanData = JSON.parse(fs.readFileSync(postmanPath, 'utf8'));
+
+const endpoints = [];
+
+function extractRequests(items, parentName = '') {
+  items.forEach(item => {
+    const currentName = parentName ? `${parentName} > ${item.name}` : item.name;
+    if (item.request) {
+      let urlStr = '';
+      if (typeof item.request.url === 'string') {
+        urlStr = item.request.url;
+      } else if (item.request.url && item.request.url.raw) {
+        urlStr = item.request.url.raw;
+      }
+      endpoints.push({
+        folder: parentName,
+        name: item.name,
+        method: item.request.method,
+        url: urlStr
+      });
+    }
+    if (item.item) {
+      extractRequests(item.item, currentName);
+    }
+  });
+}
+
+extractRequests(postmanData.item);
+
+const servicesDir = '/Users/macbook/devs/RENTA-MOBILE-APP/src/services';
+const serviceFiles = fs.readdirSync(servicesDir).filter(f => f.endsWith('.ts'));
+const serviceContentCombined = serviceFiles.map(f => fs.readFileSync(`${servicesDir}/${f}`, 'utf8')).join('\n');
+
+endpoints.forEach((ep, i) => {
+  const isAdmin = ep.folder.toUpperCase().includes('ADMIN') || ep.url.includes('/admin');
+  
+  // Check if url snippet is in service content
+  let pathSnippet = ep.url.replace('{{apiUrl}}', '').replace('{{baseUrl}}', '').split('?')[0];
+  pathSnippet = pathSnippet.split(':')[0].split('{{')[0]; // root part of path
+  if (pathSnippet.endsWith('/')) pathSnippet = pathSnippet.slice(0, -1);
+
+  const isImpl = serviceContentCombined.includes(pathSnippet) && pathSnippet.length > 2;
+
+  console.log(`${i+1}. [${isAdmin ? 'ADMIN' : (isImpl ? 'IMPLEMENTED' : 'NOT IMPLEMENTED')}] [${ep.folder}] ${ep.method} ${ep.url} -> ${ep.name}`);
+});

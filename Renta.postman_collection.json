@@ -1005,7 +1005,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n\n    // \"password\": \"{{password}}\"\n}",
+              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    // \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"lesley.marvin@gmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n\n    // \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4991,13 +4991,93 @@
           "name": "BOOKING (Admin | LandLord | Agent)",
           "item": [
             {
+              "name": "Create Single Slot",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"date\": \"2026-09-13\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/properties/{{property_id}}/inspection-slots",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "{{property_id}}",
+                    "inspection-slots"
+                  ]
+                },
+                "description": "This endpoint creates a single inspection time"
+              },
+              "response": [
+                {
+                  "name": "error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"date\": \"2026-09-13\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/inspection-slots",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "inspection-slots"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "d0d93d6a-5db6-49b9-904d-50b3c2539095"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 16 Sep 2026 16:14:29 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                }
+              ]
+            },
+            {
               "name": "Create Booking Slot - Batch Mode",
               "request": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"date\": \"2026-09-13\",\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
+                  "raw": "{\n    \"date\": \"2026-09-13\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
                   "options": {
                     "raw": {
                       "language": "json"
