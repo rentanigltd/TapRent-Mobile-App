@@ -6,13 +6,12 @@ import { AccountRole } from '@/types/user';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -89,9 +88,9 @@ export default function SwitchTypeScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.subtitle}>
+        {/* <Text style={styles.subtitle}>
           Select a role to switch your view, access permissions, and active features. Password-protected multi-account switching.
-        </Text>
+        </Text> */}
 
         <View style={styles.optionsList}>
           {ROLES.map((roleItem) => {
