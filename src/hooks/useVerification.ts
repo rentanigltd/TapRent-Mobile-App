@@ -17,7 +17,7 @@ import { useSelector } from 'react-redux';
 export function useVerification() {
   const router = useRouter();
   const searchParams = useLocalSearchParams<{ activeTab?: string; mode?: 'email' | 'phone' }>();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const user = useSelector(selectUser);
   const { data: generalProfileRes } = useGetUserProfileQuery();
@@ -48,10 +48,10 @@ export function useVerification() {
   const [step, setStep] = useState<1 | 2>(1);
   const [idTypeKey, setIdTypeKey] = useState<'nin' | 'bvn' | 'international_passport' | 'driver_license'>('nin');
   const [docTypeLabel, setDocTypeLabel] = useState('National Identity Number (NIN)');
-  const [idNumber, setIdNumber] = useState('12345678901');
-  const [stateName, setStateName] = useState('Edo');
-  const [lga, setLga] = useState('Ikpoba-okha');
-  const [country, setCountry] = useState('Nigeria');
+  const [idNumber, setIdNumber] = useState('');
+  const [stateName, setStateName] = useState('');
+  const [lga, setLga] = useState('');
+  const [country, setCountry] = useState('');
   const [idImageUrl, setIdImageUrl] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [isUploadingDocument, setIsUploadingDocument] = useState(false);
@@ -117,10 +117,17 @@ export function useVerification() {
           : response.message || `Verification code sent to ${userEmail}`;
         toast.success(msg);
       } else {
-        toast.error(response.error || 'Failed to send email verification code');
+        modal.error({
+          title: "Error",
+          message: response.error || "Failed to send email verification code",
+        });
+
       }
     } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Failed to send email OTP');
+      modal.error({
+        title: "Error",
+        message: err?.data?.error || err?.data?.message || err?.message || "Failed to send email OTP",
+      });
     }
   };
 
@@ -138,10 +145,16 @@ export function useVerification() {
         setEmailOtpSent(false);
         setEmailOtp(['', '', '', '', '', '']);
       } else {
-        toast.error(response.error || 'Email OTP verification failed');
+        modal.error({
+          title: "Error",
+          message: response.error || "Email OTP verification failed",
+        });
       }
     } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Email verification failed');
+      modal.error({
+        title: "Error",
+        message: err?.data?.error || err?.data?.message || err?.message || "Email verification failed",
+      });
     }
   };
 
@@ -157,10 +170,16 @@ export function useVerification() {
           : response.message || `Verification code sent to ${userPhone}`;
         toast.success(msg);
       } else {
-        toast.error(response.error || 'Failed to send phone verification code');
+        modal.error({
+          title: "Error",
+          message: response.error || "Failed to send phone verification code",
+        });
       }
     } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Failed to send phone OTP');
+      modal.error({
+        title: "Error",
+        message: err?.data?.error || err?.data?.message || err?.message || "Failed to send phone OTP",
+      });
     }
   };
 
@@ -178,10 +197,16 @@ export function useVerification() {
         setPhoneOtpSent(false);
         setPhoneOtp(['', '', '', '', '', '']);
       } else {
-        toast.error(response.error || 'Phone OTP verification failed');
+        modal.error({
+          title: "Error",
+          message: response.error || "Phone OTP verification failed",
+        });
       }
     } catch (err: any) {
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Phone verification failed');
+      modal.error({
+        title: "Error",
+        message: err?.data?.error || err?.data?.message || err?.message || "Phone verification failed",
+      });
     }
   };
 
@@ -195,7 +220,10 @@ export function useVerification() {
         toast.success('ID document uploaded successfully!');
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to upload document image');
+      modal.error({
+        title: "Error",
+        message: err.message || "Failed to upload document image",
+      });
     } finally {
       setIsUploadingDocument(false);
     }
@@ -210,7 +238,10 @@ export function useVerification() {
         toast.success('Selfie uploaded successfully!');
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to upload selfie image');
+      modal.error({
+        title: "Error",
+        message: err.message || "Failed to upload selfie image",
+      });
     } finally {
       setIsUploadingSelfie(false);
     }
@@ -218,7 +249,10 @@ export function useVerification() {
 
   const handleVerifyStep1 = () => {
     if (!idNumber.trim()) {
-      toast.error('Please enter a valid ID Number');
+      modal.error({
+        title: "Error",
+        message: "Please enter a valid ID Number",
+      });
       return;
     }
     toast.info('Document details recorded. Proceeding to Selfie Verification.');
@@ -233,15 +267,18 @@ export function useVerification() {
         lga,
         id_type: idTypeKey,
         id_number: idNumber,
-        id_image_url: idImageUrl || 'https://placeimg.com/640/480',
-        avatar_url: avatarUrl || 'https://placeimg.com/640/480/abstract',
+        id_image_url: idImageUrl,
+        avatar_url: avatarUrl,
       }).unwrap();
 
       if (response.success) {
         toast.success(response.message || 'KYC Information submitted successfully!');
         router.back();
       } else {
-        toast.error(response.error || 'Failed to submit KYC details.');
+        modal.error({
+          title: "Error",
+          message: response.error || "Failed to submit KYC details.",
+        });
       }
     } catch (err: any) {
       const errorMessage =
@@ -250,7 +287,10 @@ export function useVerification() {
           : Array.isArray(err?.data?.message)
             ? err.data.message.join(', ')
             : 'Failed to submit KYC verification.';
-      toast.error(errorMessage);
+      modal.error({
+        title: "Error",
+        message: errorMessage,
+      });
     }
   };
 
