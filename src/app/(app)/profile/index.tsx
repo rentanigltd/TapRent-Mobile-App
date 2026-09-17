@@ -2,16 +2,19 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
-import { useGetUserProfileQuery } from '@/services/userApi';
+import { useGetUserProfileQuery, useUpdateGeneralKycMutation } from '@/services/userApi';
+import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -31,13 +34,30 @@ export default function ProfileScreen() {
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
+  const [updateGeneralKyc, { isLoading: isSavingProfile }] = useUpdateGeneralKycMutation();
+
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
     skip: (generalData?.active_role || user?.activeRole || accountType?.toLowerCase()) !== 'tenant',
   });
   const tenantData = tenantProfileRes?.data;
 
+  // Edit Mode State
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editState, setEditState] = useState('');
+  const [editLga, setEditLga] = useState('');
+  const [editAvatar, setEditAvatar] = useState('');
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+
   useEffect(() => {
     if (generalData) {
+      setEditName(generalData.full_name || '');
+      setEditPhone(generalData.phone_number || '');
+      setEditState(generalData.kyc?.state || '');
+      setEditLga(generalData.kyc?.lga || '');
+      setEditAvatar(generalData.kyc?.avatar_url || '');
+
       dispatch(
         updateUserProfile({
           name: generalData.full_name,
@@ -51,13 +71,17 @@ export default function ProfileScreen() {
           lga: generalData.kyc?.lga,
         })
       );
+    } else if (user) {
+      setEditName(user.name || '');
+      setEditPhone(user.phone || '');
+      setEditAvatar(user.avatar || '');
     }
-  }, [generalData, dispatch]);
+  }, [generalData, user, dispatch]);
 
   const userName = generalData?.full_name || tenantData?.full_name || user?.name || '';
   const userEmail = generalData?.email || tenantData?.email || user?.email || '';
   const userPhone = generalData?.phone_number || tenantData?.phone_number || user?.phone || '';
-  const userAvatar = generalData?.kyc?.avatar_url || tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || '';
+  const userAvatar = editAvatar || generalData?.kyc?.avatar_url || tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || '';
   const userLocation = (generalData?.kyc?.lga && generalData?.kyc?.state)
     ? `${generalData.kyc.lga}, ${generalData.kyc.state}${generalData.kyc.country ? `, ${generalData.kyc.country}` : ''}`
     : (tenantData?.lga && tenantData?.state)
@@ -68,6 +92,54 @@ export default function ProfileScreen() {
   const verificationStatus = rawKycStatus
     ? `KYC Identity ${rawKycStatus.charAt(0).toUpperCase() + rawKycStatus.slice(1)}`
     : 'KYC Identity Status';
+
+  const handlePickAvatar = async () => {
+    try {
+      setIsUploadingAvatar(true);
+      const url = await pickAndUploadImage();
+      if (url) {
+        setEditAvatar(url);
+        toast.success('New profile photo uploaded!');
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to upload profile photo');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      const payload = {
+        country: 'Nigeria',
+        state: editState || generalData?.kyc?.state || 'State',
+        lga: editLga || generalData?.kyc?.lga || 'LGA',
+        id_type: (generalData?.kyc?.id_type as any) || 'nin',
+        id_number: generalData?.kyc?.id_number || '12345678901',
+        avatar_url: editAvatar || userAvatar,
+      };
+
+      const res = await updateGeneralKyc(payload).unwrap();
+      if (res.success || res.data) {
+        dispatch(
+          updateUserProfile({
+            name: editName,
+            phone: editPhone,
+            avatar: editAvatar || userAvatar,
+            state: editState,
+            lga: editLga,
+          })
+        );
+        toast.success('Profile updated successfully!');
+        setIsEditing(false);
+      } else {
+        toast.error(res.error || 'Failed to update profile');
+      }
+    } catch (err: any) {
+      console.error('[Update Profile Error]:', err);
+      toast.error(err?.data?.message || err?.message || 'Failed to update profile details');
+    }
+  };
 
   const handleLogoutPress = () => {
     modal.info({
@@ -96,16 +168,35 @@ export default function ProfileScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Profile</Text>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="checkmark-sharp" size={20} color={Palette.neutrals.white} />
+        <Text style={styles.headerTitle}>{isEditing ? 'Edit Profile' : 'My Profile'}</Text>
+        
+        {/* Top-Right Save / Edit Action Button */}
+        <TouchableOpacity
+          onPress={isEditing ? handleSaveProfile : () => setIsEditing(true)}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          disabled={isSavingProfile}
+        >
+          {isSavingProfile ? (
+            <ActivityIndicator size="small" color={Palette.neutrals.white} />
+          ) : (
+            <Ionicons
+              name={isEditing ? 'checkmark-sharp' : 'create-outline'}
+              size={22}
+              color={Palette.neutrals.white}
+            />
+          )}
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Avatar Hero */}
         <View style={styles.avatarSection}>
-          <View style={styles.avatarWrapper}>
+          <TouchableOpacity
+            style={styles.avatarWrapper}
+            activeOpacity={isEditing ? 0.8 : 1}
+            onPress={isEditing ? handlePickAvatar : undefined}
+          >
             {userAvatar ? (
               <Image source={{ uri: userAvatar }} style={styles.avatarImage} />
             ) : (
@@ -113,55 +204,106 @@ export default function ProfileScreen() {
                 <Ionicons name="person" size={40} color={Palette.primary.darkGreen} />
               </View>
             )}
-            <View style={styles.verifiedBadge}>
-              <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
-            </View>
-          </View>
-          <Text style={styles.userName}>{userName}</Text>
+
+            {isUploadingAvatar ? (
+              <View style={styles.avatarOverlay}>
+                <ActivityIndicator size="small" color="#FFF" />
+              </View>
+            ) : isEditing ? (
+              <View style={styles.cameraBadge}>
+                <Ionicons name="camera" size={14} color="#FFF" />
+              </View>
+            ) : (
+              <View style={styles.verifiedBadge}>
+                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {isEditing ? (
+            <TextInput
+              style={styles.editNameInput}
+              value={editName}
+              onChangeText={setEditName}
+              placeholder="Full Name"
+              placeholderTextColor="#9CA3AF"
+            />
+          ) : (
+            <Text style={styles.userName}>{userName}</Text>
+          )}
         </View>
 
         {/* Basic Information Section */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Basic Information</Text>
+          <View style={styles.cardHeaderRow}>
+            <Text style={styles.cardTitle}>Basic Information</Text>
+            {!isEditing && (
+              <TouchableOpacity onPress={() => setIsEditing(true)} activeOpacity={0.7}>
+                <Text style={styles.editLinkText}>Edit</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-          {userName ? (
-            <View style={styles.infoRow}>
-              <Ionicons name="person-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoText}>{userName}</Text>
-            </View>
-          ) : null}
+          {/* Full Name Row */}
+          <View style={styles.infoRow}>
+            <Ionicons name="person-outline" size={18} color={Palette.primary.darkGreen} />
+            {isEditing ? (
+              <TextInput
+                style={styles.inlineInput}
+                value={editName}
+                onChangeText={setEditName}
+                placeholder="Full Name"
+                placeholderTextColor="#9CA3AF"
+              />
+            ) : (
+              <Text style={styles.infoText}>{userName || 'Not set'}</Text>
+            )}
+          </View>
 
-          {userPhone ? (
-            <View style={styles.infoRow}>
-              <Ionicons name="call-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoText}>{userPhone}</Text>
-              {generalData?.is_phone_verified ? (
-                <View style={styles.badgeSuccess}>
-                  <Ionicons name="checkmark-circle" size={12} color="#059669" />
-                  <Text style={styles.badgeSuccessText}>Verified</Text>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  style={styles.badgeAction}
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/(app)/verification',
-                      params: { activeTab: 'contact', mode: 'phone' },
-                    })
-                  }
-                >
-                  <Text style={styles.badgeActionText}>Verify</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          ) : null}
+          {/* Phone Number Row */}
+          <View style={styles.infoRow}>
+            <Ionicons name="call-outline" size={18} color={Palette.primary.darkGreen} />
+            {isEditing ? (
+              <TextInput
+                style={styles.inlineInput}
+                value={editPhone}
+                onChangeText={setEditPhone}
+                placeholder="Phone Number"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="phone-pad"
+              />
+            ) : (
+              <>
+                <Text style={styles.infoText}>{userPhone || 'Not set'}</Text>
+                {generalData?.is_phone_verified ? (
+                  <View style={styles.badgeSuccess}>
+                    <Ionicons name="checkmark-circle" size={12} color="#059669" />
+                    <Text style={styles.badgeSuccessText}>Verified</Text>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.badgeAction}
+                    activeOpacity={0.7}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/(app)/verification',
+                        params: { activeTab: 'contact', mode: 'phone' },
+                      })
+                    }
+                  >
+                    <Text style={styles.badgeActionText}>Verify</Text>
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
+          </View>
 
-          {userEmail ? (
-            <View style={styles.infoRow}>
-              <Ionicons name="mail-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoTextMail}>{userEmail}</Text>
-              {generalData?.is_email_verified ? (
+          {/* Email Row */}
+          <View style={styles.infoRow}>
+            <Ionicons name="mail-outline" size={18} color={Palette.primary.darkGreen} />
+            <Text style={styles.infoTextMail}>{userEmail || 'Not set'}</Text>
+            {!isEditing && (
+              generalData?.is_email_verified ? (
                 <View style={styles.badgeSuccess}>
                   <Ionicons name="checkmark-circle" size={12} color="#059669" />
                   <Text style={styles.badgeSuccessText}>Verified</Text>
@@ -179,16 +321,34 @@ export default function ProfileScreen() {
                 >
                   <Text style={styles.badgeActionText}>Verify</Text>
                 </TouchableOpacity>
-              )}
-            </View>
-          ) : null}
+              )
+            )}
+          </View>
 
-          {userLocation ? (
-            <View style={styles.infoRow}>
-              <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
-              <Text style={styles.infoText}>{userLocation}</Text>
-            </View>
-          ) : null}
+          {/* Location Row */}
+          <View style={styles.infoRow}>
+            <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+            {isEditing ? (
+              <View style={styles.locationInputGroup}>
+                <TextInput
+                  style={[styles.inlineInput, { flex: 1 }]}
+                  value={editLga}
+                  onChangeText={setEditLga}
+                  placeholder="LGA"
+                  placeholderTextColor="#9CA3AF"
+                />
+                <TextInput
+                  style={[styles.inlineInput, { flex: 1 }]}
+                  value={editState}
+                  onChangeText={setEditState}
+                  placeholder="State"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+            ) : (
+              <Text style={styles.infoText}>{userLocation || 'Location not set'}</Text>
+            )}
+          </View>
         </View>
 
         {/* Professional Information Section */}
@@ -211,16 +371,44 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Save / Cancel Buttons when Editing */}
+        {isEditing && (
+          <View style={styles.editActionRow}>
+            <TouchableOpacity
+              style={styles.cancelBtn}
+              activeOpacity={0.8}
+              onPress={() => setIsEditing(false)}
+            >
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.saveBtn, isSavingProfile && { opacity: 0.7 }]}
+              activeOpacity={0.85}
+              onPress={handleSaveProfile}
+              disabled={isSavingProfile}
+            >
+              {isSavingProfile ? (
+                <ActivityIndicator color={Palette.neutrals.white} />
+              ) : (
+                <Text style={styles.saveBtnText}>Save Changes</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Bottom Action Button (Logout) */}
-        <View style={styles.bottomButtonsRow}>
-          <TouchableOpacity
-            style={styles.logoutBtn}
-            activeOpacity={0.85}
-            onPress={handleLogoutPress}
-          >
-            <Text style={styles.logoutBtnText}>Logout</Text>
-          </TouchableOpacity>
-        </View>
+        {!isEditing && (
+          <View style={styles.bottomButtonsRow}>
+            <TouchableOpacity
+              style={styles.logoutBtn}
+              activeOpacity={0.85}
+              onPress={handleLogoutPress}
+            >
+              <Text style={styles.logoutBtnText}>Logout</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -273,6 +461,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: Palette.primary.darkGreen,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
   verifiedBadge: {
     position: 'absolute',
     bottom: 0,
@@ -287,9 +495,15 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textTransform: 'capitalize',
   },
-  starsRow: {
-    flexDirection: 'row',
-    gap: 4,
+  editNameInput: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.primary.darkGreen,
+    textAlign: 'center',
+    minWidth: 160,
+    paddingVertical: 2,
   },
   card: {
     backgroundColor: Palette.neutrals.white,
@@ -299,12 +513,23 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
     gap: SpacingScale.md,
   },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
   cardTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 16,
     color: Palette.primary.darkGreen,
-    marginBottom: 4,
+  },
+  editLinkText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
   },
   infoRow: {
     flexDirection: 'row',
@@ -326,6 +551,23 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
     flex: 1,
+  },
+  inlineInput: {
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+    flex: 1,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+  },
+  locationInputGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
   },
   linkText: {
     color: Palette.primary.darkGreen,
@@ -362,6 +604,38 @@ const styles = StyleSheet.create({
   rightIcon: {
     marginLeft: 'auto',
   },
+  editActionRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+    marginTop: SpacingScale.sm,
+  },
+  cancelBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  saveBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
   bottomButtonsRow: {
     flexDirection: 'row',
     gap: SpacingScale.md,
@@ -377,19 +651,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoutBtnText: {
-    ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
-  },
-  deleteBtn: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: '#EF4444',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deleteBtnText: {
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
