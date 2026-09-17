@@ -1,0 +1,129 @@
+RENTA — User Personas
+For the Product Designer
+
+1. Tenant
+
+The renter, searching for a place and later living in one.
+
+Wants to find a trustworthy property that fits their budget and location, understand the full cost upfront, inspect it, and — once housed — manage the tenancy without chasing paperwork.
+Goals
+● Find a property matching budget, location, and specific must-haves (electricity stability, security, furnished, etc.)
+● Know the true total cost before committing
+● Trust that the listing and the agent/landlord are real
+● Book an inspection easily and get their fee back if things fall through unfairly. INCORECT. (Tenant will NOT get their money back, instead, they will have the power to rate the agent and the property as bad, therefore helping others to not fall victim. This goes in cycle, as it will help them from falling victim as well on other properties). Once the tenant and the landlord confirm the inspection as done, the agent will have access to the fund.
+● Handle documents, rent, and damage reports without leaving the app
+Pain points
+● Outdated or fake listings
+● Hidden costs that surface late
+● Slow or unreliable communication with agents/landlords
+● No clear status on where their application/inspection stands
+Screens/features they'll touch most
+Search & filters, Match Alert setup, listing detail, favorites, chat, inspection booking + payment, inspection completion/rating, Tenant Portal (Document Vault, damage reports, service requests) once a tenancy starts.
+Success looks like
+Search → compare → inspect → decide → become a tenant → manage the tenancy, all without confusion about where they are in the process.
+User stories
+● As a tenant, I want to filter properties by location, price, and specific criteria (electricity, security, furnished), so that I only see places worth my time.
+● As a tenant, I want to see the full cost breakdown on a listing, so that I'm not surprised by hidden fees later.
+● As a tenant, I want to save a search as a Match Alert, so that I'm notified automatically when a new matching property is listed.
+● As a tenant, I want to request and pay for an inspection in-app, so that I don't have to coordinate payment separately.
+● As a tenant, I want my inspection fee held until both sides confirm the inspection happened, so that I'm protected if the agent doesn't show up.
+● As a tenant, I want to rate the agent/landlord after inspection, so that future tenants can trust my feedback.
+● As a tenant, I want a Document Vault once I'm housed, so that I can access my lease and other documents in one place.
+● As a tenant, I want to submit a damage report to my agent/landlord from my Tenant Portal, so that I don't need to track down a phone number. AND submit job request for service provider without having to be a tenant attached to any platform landlord or agent yet.
+● As a tenant, I want to get rewarded when I refer other people to use the app, and be able to spend my reward later.
+● After completing an inspection on a house, I want to be able to rate the property I checked with a score of 1-10 with 10 being best and accurate as advertised through the inspection inventory log. (That way, other people can make an inform decision based on my ratings.
+● As a tenant, I want to create other accounts (service provider, agent, landlord) and switch between accounts as needed. (protected by password)
+ 
+
+2. Agent
+
+Manages listings professionally, often for multiple landlords.
+
+Advertises properties, fields inspection requests, converts prospects into tenants, and manages those tenants afterward — plus grows their own reputation and income on the platform.
+Goals
+● List properties accurately and keep them current
+● Fill vacancies quickly with qualified tenants
+● Get paid reliably for inspections
+● Manage many tenants/properties without losing track of anything
+● Build a visible, trustworthy reputation
+Pain points
+● Manually revalidating listings every month
+● Unqualified or time-wasting inquiries
+● Juggling multiple properties and tenants with no central view
+● Generating the same rental documents repeatedly by hand
+Screens/features they'll touch most
+Listing creation/management, monthly validation prompt, calendar & inspection management, chat, tenant invitation & management, Document Vault, legal form generator, boosted listings, performance dashboard.
+Success looks like
+A steady pipeline from listing to confirmed tenant, with tenant management and paperwork handled inside one dashboard instead of scattered across calls and files.
+User stories
+● As an agent, I want to create and publish a property listing with a clear cost breakdown, so that qualified tenants can find and trust it.
+● As an agent, I want to know if and when my listing is getting views by seeing the number of times people view/open/click on each property.
+● As an agent, I want a monthly reminder to confirm a property is still available, so that my listing doesn't silently go stale.
+● As an agent, I want to see and manage all my inspection requests in one calendar, so that I don't double-book or miss a slot.
+● As an agent, I want to invite a tenant to a property once a deal is agreed, so that a formal tenancy record and portal access get created.
+● As an agent, I want to generate rental documents (tenancy agreement, notice to quit, etc.) from a template, so that I don't draft them from scratch every time and share it with my tenants on the platform.
+● As an agent, I want to boost a listing so that it gets more visibility in a crowded market.
+● As an agent, I want a performance dashboard (views, saves, ratings), so that I know which listings and habits are working.
+● As an agent, I want to get rewarded when I refer other people to use the app, and be able to spend my reward later.
+● As an agent, I want to create other accounts (service provider, agent, landlord) and switch between accounts as needed. (protected by password)
+ 
+ 
+ 
+
+3. Landlord
+
+Owns and manages their own property directly.
+
+Nearly identical needs to an Agent, but acting on their own property rather than on behalf of clients — and with the option to hand the property over to a RENTA agent instead.
+Goals
+● Advertise their property without needing an agent
+● Screen and manage their own tenants
+● Keep documents and rent reminders organized
+● Optionally hand the property to RENTA to manage if it gets to be too much
+ 
+Pain points
+● Time spent on something outside their day job
+● Same paperwork/communication burden as an Agent, without the professional tooling habit
+● Uncertainty about handing control to a third-party agent
+Screens/features they'll touch most
+Same core surfaces as Agent (listing, calendar, tenant management, documents) — plus a distinct 'Hire an Agent' request flow (contact + location + property info) since this is a Landlord-only entry point.
+Success looks like
+Either successfully self-manages the full tenant lifecycle, or hands it off cleanly to a RENTA agent without friction.
+User stories
+● As a landlord, I want to list my property myself without needing an agent, so that I keep full control and avoid paying an agency fee.
+● As a landlord, I want my cost breakdown to exclude an agency fee automatically, so that my pricing stays accurate to my situation.
+● As a landlord, I want to manage inspection requests and my tenant list the same way an agent would, so that I'm not missing tools available to professionals.
+● As a landlord, I want to request that RENTA assign me a professional agent, so that I can hand off day-to-day management if it becomes too much.
+● As a landlord, I want to be contacted by RENTA to discuss commission and terms after requesting an agent, so that I understand the arrangement before committing.
+● As a landlord, I want to get rewarded when I refer other people to use the app, and be able to spend my reward later.
+● Request and submit a service request with the ability to rate each provider.
+● As a landlord, I want to create other accounts (service provider, agent, landlord) and switch between accounts as needed. (protected by password)
+ 
+ 
+
+4. Service Provider
+
+A tradesperson — plumber, electrician, mover, etc. — looking for property-related jobs.
+
+Picks one service category on signup and wants a steady stream of relevant local jobs, without being able to see or be seen outside their own category.
+Goals
+● See only jobs relevant to their trade
+● Get notified fast when a new matching job appears
+● Build a rating that helps win future jobs
+● Understand clearly when their free access ends and subscribing is required
+Pain points
+● Being shown irrelevant jobs from other trades
+● Missing time-sensitive jobs due to slow alerts
+● Hitting a paywall with no warning after the 30-day trial ends
+Screens/features they'll touch most
+Category selection at signup, Job Plug feed (filtered to their category), job detail, chat with the job poster, subscription prompt/paywall screen, ratings after job completion.
+Success looks like
+A provider reliably finds and wins jobs in their category, and clearly understands the trial-to-subscription transition when it happens.
+User stories
+● As a service provider, I want to select my trade category at signup, so that I only ever see jobs relevant to me.
+● As a service provider, I want to be alerted immediately when a new job in my category is posted, so that I can respond before someone else does.
+● As a service provider, I want to message the job poster directly, so that I can negotiate scope and price on my own terms.
+● As a service provider, I want a clear indicator of my remaining free-trial days, so that I'm not caught off guard by a paywall.
+● As a service provider, I want to be rated after a completed job, so that I build a reputation that helps me win future work.
+● As a service provider, I want to create other accounts (service provider, agent, landlord) and switch between accounts as needed. (protected by password)
+● As a service provider, I want to get rewarded when I refer other people to use the app, and be able to spend my reward later
