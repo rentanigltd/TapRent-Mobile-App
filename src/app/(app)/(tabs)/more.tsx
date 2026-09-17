@@ -25,6 +25,12 @@ interface MenuItem {
     onPress: () => void;
 }
 
+interface MenuSection {
+    id: string;
+    title: string;
+    items: MenuItem[];
+}
+
 const More = () => {
     const router = useRouter();
     const dispatch = useDispatch();
@@ -74,133 +80,101 @@ const More = () => {
         });
     };
 
-    // Role-Aware Menu Items Construction
-    const menuItems: MenuItem[] = [
-        {
-            id: 'profile',
-            title: 'My Profile',
-            icon: 'person-outline',
-            onPress: () => router.push('/(app)/profile'),
-        },
-        {
-            id: 'calendar',
-            title: accountType === 'Service Provider' ? 'My Schedule' : 'My Calendar',
-            icon: 'calendar-outline',
-            onPress: () => router.push('/(app)/profile/calendar'),
-        },
-        {
-            id: 'referrals',
-            title: 'Refer & Earn Rewards',
-            icon: 'gift-outline',
-            onPress: () => toast.info('Referral link copied! Earn rewards when friends sign up.'),
-        },
-        {
-            id: 'premium',
-            title: 'Premium',
-            icon: 'diamond-outline',
-            onPress: () => toast.info('Renta Premium features active'),
-        },
-        {
-            id: 'directory',
-            title: 'Landlord & Agent Directory',
-            icon: 'people-outline',
-            onPress: () => router.push('/(app)/directory' as any),
-        },
-        {
-            id: 'switch',
-            title: 'Switch Type',
-            icon: 'swap-horizontal-outline',
-            onPress: () => router.push('/(app)/profile/switch-type'),
-        },
-    ];
+    // Role-Aware Sectioned Menu Items Construction
+    const roleSectionTitle =
+        accountType === 'Landlord'
+            ? 'Landlord Management'
+            : accountType === 'Agent'
+            ? 'Agent Workspace'
+            : accountType === 'Tenant'
+            ? 'Tenant Services'
+            : 'Service Provider Hub';
 
-    // 1. Landlord Specific Menu Items
+    const roleItems: MenuItem[] = [];
+
     if (accountType === 'Landlord') {
-        menuItems.push({
-            id: 'listings',
-            title: 'My Listing (Direct - No Agency Fee)',
-            icon: 'business-outline',
-            onPress: () => router.push('/(app)/property/listings'),
-        });
-        menuItems.push({
-            id: 'boostListing',
-            title: 'Boost Listing (Marketplace Visibility)',
-            icon: 'rocket-outline',
-            onPress: () => toast.info('Listing boost options opened'),
-        });
-        menuItems.push({
-            id: 'portal',
-            title: 'My Portal (Document Vault)',
-            icon: 'document-text-outline',
-            onPress: () => router.push('/(app)/profile/portal'),
-        });
-        menuItems.push({
-            id: 'serviceRequests',
-            title: 'Submit Service Request',
-            icon: 'construct-outline',
-            onPress: () => toast.info('Service Provider request screen opened'),
-        });
-        menuItems.push({
-            id: 'hireAgent',
-            title: 'Hire an Agent (Delegate Management)',
-            icon: 'people-outline',
-            onPress: handleHireAgentRequest,
-        });
-    }
-
-    // 2. Agent Specific Menu Items
-    if (accountType === 'Agent') {
-        menuItems.push({
-            id: 'listings',
-            title: 'My Listing (Analytics & Re-validation)',
-            icon: 'business-outline',
-            onPress: () => router.push('/(app)/property/listings'),
-        });
-        menuItems.push({
-            id: 'boostListing',
-            title: 'Boost Listing (Marketplace Visibility)',
-            icon: 'rocket-outline',
-            onPress: () => toast.info('Listing boost options opened'),
-        });
-        menuItems.push({
-            id: 'portal',
-            title: 'My Portal (Legal Templates)',
-            icon: 'document-text-outline',
-            onPress: () => router.push('/(app)/profile/portal'),
-        });
-        menuItems.push({
-            id: 'tenantInvites',
-            title: 'Tenant Invitations & Applications',
-            icon: 'mail-unread-outline',
-            onPress: () => toast.info('Tenant invitation flow opened'),
-        });
-    }
-
-    // 3. Tenant Specific Menu Items
-    if (accountType === 'Tenant') {
-        menuItems.push({
-            id: 'portal',
-            title: 'My Portal (Document Vault)',
-            icon: 'document-text-outline',
-            onPress: () => router.push('/(app)/profile/portal'),
-        });
-        menuItems.push({
-            id: 'hireAgent',
-            title: 'Hire an Agent',
-            icon: 'people-outline',
-            onPress: () => toast.info('Verified Agent directory opened'),
-        });
-        menuItems.push({
-            id: 'serviceRequests',
-            title: 'Submit Service Request',
-            icon: 'construct-outline',
-            onPress: () => toast.info('Service Provider request screen opened'),
-        });
-    }
-
-    // 4. Service Provider Specific Menu Items
-    if (accountType === 'Service Provider') {
-        menuItems.push({
+        roleItems.push(
+            {
+                id: 'listings',
+                title: 'My Listing (Direct - No Agency Fee)',
+                icon: 'business-outline',
+                onPress: () => router.push('/(app)/property/listings'),
+            },
+            {
+                id: 'boostListing',
+                title: 'Boost Listing (Marketplace Visibility)',
+                icon: 'rocket-outline',
+                onPress: () => toast.info('Listing boost options opened'),
+            },
+            {
+                id: 'portal',
+                title: 'My Portal (Document Vault)',
+                icon: 'document-text-outline',
+                onPress: () => router.push('/(app)/profile/portal'),
+            },
+            {
+                id: 'serviceRequests',
+                title: 'Submit Service Request',
+                icon: 'construct-outline',
+                onPress: () => toast.info('Service Provider request screen opened'),
+            },
+            {
+                id: 'hireAgent',
+                title: 'Hire an Agent (Delegate Management)',
+                icon: 'people-outline',
+                onPress: handleHireAgentRequest,
+            }
+        );
+    } else if (accountType === 'Agent') {
+        roleItems.push(
+            {
+                id: 'listings',
+                title: 'My Listing (Analytics & Re-validation)',
+                icon: 'business-outline',
+                onPress: () => router.push('/(app)/property/listings'),
+            },
+            {
+                id: 'boostListing',
+                title: 'Boost Listing (Marketplace Visibility)',
+                icon: 'rocket-outline',
+                onPress: () => toast.info('Listing boost options opened'),
+            },
+            {
+                id: 'portal',
+                title: 'My Portal (Legal Templates)',
+                icon: 'document-text-outline',
+                onPress: () => router.push('/(app)/profile/portal'),
+            },
+            {
+                id: 'tenantInvites',
+                title: 'Tenant Invitations & Applications',
+                icon: 'mail-unread-outline',
+                onPress: () => toast.info('Tenant invitation flow opened'),
+            }
+        );
+    } else if (accountType === 'Tenant') {
+        roleItems.push(
+            {
+                id: 'portal',
+                title: 'My Portal (Document Vault)',
+                icon: 'document-text-outline',
+                onPress: () => router.push('/(app)/profile/portal'),
+            },
+            {
+                id: 'hireAgent',
+                title: 'Hire an Agent',
+                icon: 'people-outline',
+                onPress: () => toast.info('Verified Agent directory opened'),
+            },
+            {
+                id: 'serviceRequests',
+                title: 'Submit Service Request',
+                icon: 'construct-outline',
+                onPress: () => toast.info('Service Provider request screen opened'),
+            }
+        );
+    } else if (accountType === 'Service Provider') {
+        roleItems.push({
             id: 'availableHire',
             title: 'Available to Hire (Trade Isolated)',
             icon: 'briefcase-outline',
@@ -208,29 +182,87 @@ const More = () => {
         });
     }
 
-    // Shared Bottom Actions
-    menuItems.push(
+    const menuSections: MenuSection[] = [
         {
-            id: 'report',
-            title: 'Report a Situation',
-            icon: 'warning-outline',
-            isDanger: true,
-            onPress: () => router.push('/(app)/profile/report'),
+            id: 'account',
+            title: 'Account & Identity',
+            items: [
+                {
+                    id: 'profile',
+                    title: 'My Profile',
+                    icon: 'person-outline',
+                    onPress: () => router.push('/(app)/profile'),
+                },
+                {
+                    id: 'switch',
+                    title: 'Switch Account Role',
+                    icon: 'swap-horizontal-outline',
+                    onPress: () => router.push('/(app)/profile/switch-type'),
+                },
+                {
+                    id: 'referrals',
+                    title: 'Refer & Earn Rewards',
+                    icon: 'gift-outline',
+                    onPress: () => toast.info('Referral link copied! Earn rewards when friends sign up.'),
+                },
+            ],
         },
         {
-            id: 'settings',
-            title: 'My Settings',
-            icon: 'settings-outline',
-            onPress: () => toast.info('Settings opened'),
+            id: 'roleSpecific',
+            title: roleSectionTitle,
+            items: roleItems,
         },
         {
-            id: 'logout',
-            title: 'Logout',
-            icon: 'log-out-outline',
-            isDanger: true,
-            onPress: handleLogout,
-        }
-    );
+            id: 'activities',
+            title: 'Activities & Services',
+            items: [
+                {
+                    id: 'calendar',
+                    title: accountType === 'Service Provider' ? 'My Schedule' : 'My Calendar',
+                    icon: 'calendar-outline',
+                    onPress: () => router.push('/(app)/profile/calendar'),
+                },
+                {
+                    id: 'directory',
+                    title: 'Landlord & Agent Directory',
+                    icon: 'people-outline',
+                    onPress: () => router.push('/(app)/directory' as any),
+                },
+                {
+                    id: 'premium',
+                    title: 'Premium Features',
+                    icon: 'diamond-outline',
+                    onPress: () => toast.info('Renta Premium features active'),
+                },
+            ],
+        },
+        {
+            id: 'actions',
+            title: 'Settings & Support',
+            items: [
+                {
+                    id: 'settings',
+                    title: 'My Settings',
+                    icon: 'settings-outline',
+                    onPress: () => toast.info('Settings opened'),
+                },
+                {
+                    id: 'report',
+                    title: 'Report a Situation',
+                    icon: 'warning-outline',
+                    isDanger: true,
+                    onPress: () => router.push('/(app)/profile/report'),
+                },
+                {
+                    id: 'logout',
+                    title: 'Logout',
+                    icon: 'log-out-outline',
+                    isDanger: true,
+                    onPress: handleLogout,
+                },
+            ],
+        },
+    ];
 
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
@@ -300,41 +332,55 @@ const More = () => {
                     )}
                 </TouchableOpacity>
 
-                {/* Role-Aware Menu Options List */}
-                <View style={styles.menuList}>
-                    {menuItems.map((item) => (
-                        <TouchableOpacity
-                            key={item.id}
-                            style={styles.menuItemRow}
-                            activeOpacity={0.75}
-                            onPress={item.onPress}
-                        >
-                            <View
-                                style={[
-                                    styles.menuIconCircle,
-                                    item.isDanger && styles.menuIconCircleDanger,
-                                ]}
-                            >
-                                <Ionicons
-                                    name={item.icon}
-                                    size={18}
-                                    color={item.isDanger ? '#EF4444' : Palette.primary.darkGreen}
-                                />
+                {/* Sectioned Menu Options List */}
+                {menuSections.map((section) => {
+                    if (section.items.length === 0) return null;
+                    return (
+                        <View key={section.id} style={styles.sectionGroup}>
+                            <Text style={styles.sectionHeading}>{section.title.toUpperCase()}</Text>
+                            <View style={styles.menuList}>
+                                {section.items.map((item, idx) => {
+                                    const isLast = idx === section.items.length - 1;
+                                    return (
+                                        <TouchableOpacity
+                                            key={item.id}
+                                            style={[
+                                                styles.menuItemRow,
+                                                isLast && styles.menuItemRowLast,
+                                            ]}
+                                            activeOpacity={0.75}
+                                            onPress={item.onPress}
+                                        >
+                                            <View
+                                                style={[
+                                                    styles.menuIconCircle,
+                                                    item.isDanger && styles.menuIconCircleDanger,
+                                                ]}
+                                            >
+                                                <Ionicons
+                                                    name={item.icon}
+                                                    size={18}
+                                                    color={item.isDanger ? '#EF4444' : Palette.primary.darkGreen}
+                                                />
+                                            </View>
+
+                                            <Text
+                                                style={[
+                                                    styles.menuItemText,
+                                                    item.isDanger && styles.menuItemTextDanger,
+                                                ]}
+                                            >
+                                                {item.title}
+                                            </Text>
+
+                                            <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+                                        </TouchableOpacity>
+                                    );
+                                })}
                             </View>
-
-                            <Text
-                                style={[
-                                    styles.menuItemText,
-                                    item.isDanger && styles.menuItemTextDanger,
-                                ]}
-                            >
-                                {item.title}
-                            </Text>
-
-                            <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-                        </TouchableOpacity>
-                    ))}
-                </View>
+                        </View>
+                    );
+                })}
             </ScrollView>
         </SafeAreaView>
     );
@@ -484,6 +530,17 @@ const styles = StyleSheet.create({
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
     },
+    sectionGroup: {
+        gap: 6,
+    },
+    sectionHeading: {
+        fontFamily: 'P700',
+        fontSize: 12,
+        color: Palette.primary.darkGreen,
+        letterSpacing: 0.5,
+        marginLeft: 4,
+        marginBottom: 2,
+    },
     menuList: {
         backgroundColor: Palette.neutrals.white,
         borderRadius: 20,
@@ -504,6 +561,9 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: '#F3F4F6',
         gap: SpacingScale.md,
+    },
+    menuItemRowLast: {
+        borderBottomWidth: 0,
     },
     menuIconCircle: {
         width: 36,
