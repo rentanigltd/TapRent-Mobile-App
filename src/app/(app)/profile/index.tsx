@@ -69,10 +69,6 @@ export default function ProfileScreen() {
     ? `KYC Identity ${rawKycStatus.charAt(0).toUpperCase() + rawKycStatus.slice(1)}`
     : 'KYC Identity Status';
 
-  const handleOpenWallet = () => {
-    router.push('/(app)/wallet');
-  };
-
   const handleLogoutPress = () => {
     modal.info({
       title: 'Logout',
@@ -212,15 +208,6 @@ export default function ProfileScreen() {
             <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
             <Text style={[styles.infoText, styles.linkText]}>{verificationStatus}</Text>
             <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} style={styles.rightIcon} />
-          </TouchableOpacity>
-
-          {/* Wallet Row item */}
-          <TouchableOpacity style={styles.infoRow} activeOpacity={0.7} onPress={handleOpenWallet}>
-            <Ionicons name="wallet-outline" size={18} color={Palette.primary.darkGreen} />
-            <View style={styles.walletTextWrapper}>
-              <Text style={styles.walletLabel}>My Wallet</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} />
           </TouchableOpacity>
         </View>
 
@@ -374,20 +361,6 @@ const styles = StyleSheet.create({
   },
   rightIcon: {
     marginLeft: 'auto',
-  },
-  walletTextWrapper: {
-    flex: 1,
-  },
-  walletLabel: {
-    ...Typography.caption,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ash,
-    fontSize: 11,
-  },
-  walletAmount: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
   },
   bottomButtonsRow: {
     flexDirection: 'row',

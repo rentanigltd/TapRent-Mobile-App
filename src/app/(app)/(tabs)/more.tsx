@@ -232,7 +232,20 @@ const More = () => {
                     activeOpacity={0.85}
                     onPress={() => router.push('/(app)/profile')}
                 >
-                    <Image source={{ uri: userAvatar }} style={styles.avatar} />
+                    <View style={styles.avatarHeaderRow}>
+                        <Image source={{ uri: userAvatar }} style={styles.avatar} />
+                        <TouchableOpacity
+                            style={styles.walletIconBtn}
+                            activeOpacity={0.8}
+                            onPress={(e) => {
+                                e.stopPropagation();
+                                router.push('/(app)/wallet');
+                            }}
+                        >
+                            <Ionicons name="wallet-outline" size={20} color={Palette.primary.darkGreen} />
+                        </TouchableOpacity>
+                    </View>
+
                     <Text style={styles.userName}>{userName}</Text>
                     <Text style={styles.userSubtitle}>
                         {userEmail} | {userPhone}
@@ -348,13 +361,32 @@ const styles = StyleSheet.create({
         borderColor: '#E5E7EB',
         gap: 6,
     },
+    avatarHeaderRow: {
+        width: '100%',
+        position: 'relative',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 2,
+    },
     avatar: {
         width: 68,
         height: 68,
         borderRadius: 34,
-        marginBottom: 2,
         borderWidth: 2,
         borderColor: Palette.primary.darkGreen,
+    },
+    walletIconBtn: {
+        position: 'absolute',
+        right: 4,
+        top: 4,
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        backgroundColor: Palette.primary.paleGreen,
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     userName: {
         ...Typography.h3,
