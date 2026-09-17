@@ -24,7 +24,7 @@ import { useDispatch } from 'react-redux';
 const Welcome = () => {
     const router = useRouter();
     const dispatch = useDispatch();
-    const { toast } = useToast();
+    const { toast, modal } = useToast();
 
     const [loginUser, { isLoading: isLoggingIn }] = useLoginMutation();
 
@@ -76,11 +76,18 @@ const Welcome = () => {
                 // toast.success(response.message || 'Login successful!');
                 router.replace('/(app)/(tabs)');
             } else {
-                toast.error(response.error || 'Invalid email or password');
+                const errorMessage = response.error || "";
+                modal.error({
+                    title: "Error",
+                    message: errorMessage,
+                });
             }
         } catch (err: any) {
             const errorMessage = err?.data?.error || err?.data?.message;
-            toast.error(errorMessage);
+            modal.error({
+                title: "Error",
+                message: errorMessage,
+            });
         }
     };
 
