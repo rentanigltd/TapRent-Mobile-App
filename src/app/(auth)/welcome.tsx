@@ -73,7 +73,7 @@ const Welcome = () => {
                     })
                 );
 
-                toast.success(response.message || 'Login successful!');
+                // toast.success(response.message || 'Login successful!');
                 router.replace('/(app)/(tabs)');
             } else {
                 toast.error(response.error || 'Invalid email or password');
