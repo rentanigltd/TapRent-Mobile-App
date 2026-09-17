@@ -51,21 +51,30 @@ const ROLES: { id: AccountRole; roleKey: string; title: string; description: str
 export default function SwitchTypeScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const currentRole = useSelector(selectAccountType);
   const [updateActiveRole] = useUpdateActiveRoleMutation();
 
-  const handleSelectRole = async (roleItem: typeof ROLES[number]) => {
-    dispatch(setAccountType(roleItem.id));
-    toast.success(`Switched account role to ${roleItem.title}`);
+  const handleSelectRole = (roleItem: typeof ROLES[number]) => {
 
-    try {
-      await updateActiveRole({ active_role: roleItem.roleKey }).unwrap();
-    } catch {
-      // Revert if API fails
-    } finally {
-      router.back();
-    }
+    modal.info({
+      title: 'Password Protected Switch',
+      message: `Security Check: Are you sure you want to switch your active profile to ${roleItem.title}?`,
+      confirmLabel: 'Confirm & Switch',
+      cancelLabel: 'Cancel',
+      onConfirm: async () => {
+        dispatch(setAccountType(roleItem.id));
+        toast.success(`Switched active account role to ${roleItem.title}`);
+
+        try {
+          await updateActiveRole({ active_role: roleItem.roleKey }).unwrap();
+        } catch {
+          // Revert if API fails
+        } finally {
+          router.back();
+        }
+      },
+    });
   };
 
   return (

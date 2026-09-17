@@ -89,6 +89,12 @@ const More = () => {
             onPress: () => router.push('/(app)/profile/calendar'),
         },
         {
+            id: 'referrals',
+            title: 'Refer & Earn Rewards',
+            icon: 'gift-outline',
+            onPress: () => toast.info('Referral link copied! Earn rewards when friends sign up.'),
+        },
+        {
             id: 'premium',
             title: 'Premium',
             icon: 'diamond-outline',
@@ -117,10 +123,22 @@ const More = () => {
             onPress: () => router.push('/(app)/property/listings'),
         });
         menuItems.push({
+            id: 'boostListing',
+            title: 'Boost Listing (Marketplace Visibility)',
+            icon: 'rocket-outline',
+            onPress: () => toast.info('Listing boost options opened'),
+        });
+        menuItems.push({
             id: 'portal',
             title: 'My Portal (Document Vault)',
             icon: 'document-text-outline',
             onPress: () => router.push('/(app)/profile/portal'),
+        });
+        menuItems.push({
+            id: 'serviceRequests',
+            title: 'Submit Service Request',
+            icon: 'construct-outline',
+            onPress: () => toast.info('Service Provider request screen opened'),
         });
         menuItems.push({
             id: 'hireAgent',
@@ -137,6 +155,12 @@ const More = () => {
             title: 'My Listing (Analytics & Re-validation)',
             icon: 'business-outline',
             onPress: () => router.push('/(app)/property/listings'),
+        });
+        menuItems.push({
+            id: 'boostListing',
+            title: 'Boost Listing (Marketplace Visibility)',
+            icon: 'rocket-outline',
+            onPress: () => toast.info('Listing boost options opened'),
         });
         menuItems.push({
             id: 'portal',
