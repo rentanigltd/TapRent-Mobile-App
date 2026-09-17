@@ -34,6 +34,18 @@ interface StepOneLocationFormProps {
   onNextStep: () => void;
 }
 
+const PROPERTY_CATEGORIES = [
+  'Self-contain',
+  'Flat / Apartment',
+  'Duplex',
+  'Bungalow',
+  'Commercial Space',
+  'Office',
+  'Land / Plot',
+  'Terraced House',
+  'Shortlet',
+];
+
 export function StepOneLocationForm({
   category,
   setCategory,
@@ -63,13 +75,12 @@ export function StepOneLocationForm({
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Category</Text>
-          <TextInput
-            style={styles.input}
+          <LocationPicker
+            label="Category"
+            placeholder="Select Category"
             value={category}
-            onChangeText={setCategory}
-            placeholder="e.g. Self-con, 2 Bed Flat"
-            placeholderTextColor="#9CA3AF"
+            options={PROPERTY_CATEGORIES}
+            onSelect={setCategory}
           />
         </View>
         <View style={styles.fieldHalf}>

@@ -107,8 +107,14 @@ const More = () => {
                 onPress: () => toast.info('Listing boost options opened'),
             },
             {
+                id: 'porter',
+                title: 'My Porter (Property Management)',
+                icon: 'shield-checkmark-outline',
+                onPress: () => toast.info('My Porter management tool opened'),
+            },
+            {
                 id: 'portal',
-                title: 'My Portal (Document Vault)',
+                title: 'Document Vault (Legal Agreements & Receipts)',
                 icon: 'document-text-outline',
                 onPress: () => router.push('/(app)/profile/portal'),
             },
@@ -128,6 +134,12 @@ const More = () => {
     } else if (accountType === 'Agent') {
         roleItems.push(
             {
+                id: 'getHired',
+                title: 'Get Hired (Submit Availability)',
+                icon: 'briefcase-outline',
+                onPress: () => toast.success('Agent availability updated! You are visible for landlord hiring requests.'),
+            },
+            {
                 id: 'listings',
                 title: 'My Listing (Analytics & Re-validation)',
                 icon: 'business-outline',
@@ -140,8 +152,14 @@ const More = () => {
                 onPress: () => toast.info('Listing boost options opened'),
             },
             {
+                id: 'porter',
+                title: 'My Porter (Management Tool)',
+                icon: 'shield-checkmark-outline',
+                onPress: () => toast.info('My Porter management tool opened'),
+            },
+            {
                 id: 'portal',
-                title: 'My Portal (Legal Templates)',
+                title: 'Document Vault (Legal Templates)',
                 icon: 'document-text-outline',
                 onPress: () => router.push('/(app)/profile/portal'),
             },
@@ -155,8 +173,14 @@ const More = () => {
     } else if (accountType === 'Tenant') {
         roleItems.push(
             {
+                id: 'porter',
+                title: 'My Porter (Tenancy Hub)',
+                icon: 'shield-checkmark-outline',
+                onPress: () => toast.info('My Porter hub opened'),
+            },
+            {
                 id: 'portal',
-                title: 'My Portal (Document Vault)',
+                title: 'Document Vault (Lease Agreements)',
                 icon: 'document-text-outline',
                 onPress: () => router.push('/(app)/profile/portal'),
             },

@@ -18,6 +18,11 @@ export const authSlice = createSlice({
     setAccountType: (state, action: PayloadAction<AccountRole | string>) => {
       if (state.user) {
         state.user.accountType = action.payload;
+        const lower = (action.payload || '').toLowerCase();
+        if (lower === 'tenant') state.user.activeRole = 'tenant';
+        else if (lower === 'landlord') state.user.activeRole = 'landlord';
+        else if (lower === 'agent') state.user.activeRole = 'agent';
+        else if (lower === 'service provider' || lower === 'service_provider') state.user.activeRole = 'service_provider';
       } else {
         state.user = { accountType: action.payload };
       }

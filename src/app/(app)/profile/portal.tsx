@@ -1,7 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import {
     ScrollView,
@@ -21,6 +21,8 @@ const LEGAL_DOCUMENTS = [
 
 export default function PortalScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ isExternal?: string }>();
+  const isExternal = params.isExternal === 'true';
   const { toast, modal } = useToast();
 
   const handleGenerateDoc = (title: string) => {
@@ -77,14 +79,16 @@ export default function PortalScreen() {
           ))}
         </View>
 
-        {/* Bottom Red Report Action Button */}
-        <TouchableOpacity
-          style={styles.reportAccountBtn}
-          activeOpacity={0.85}
-          onPress={handleReportAccount}
-        >
-          <Text style={styles.reportAccountBtnText}>Report Account</Text>
-        </TouchableOpacity>
+        {/* Bottom Red Report Action Button (Only visible for external user views) */}
+        {isExternal && (
+          <TouchableOpacity
+            style={styles.reportAccountBtn}
+            activeOpacity={0.85}
+            onPress={handleReportAccount}
+          >
+            <Text style={styles.reportAccountBtnText}>Report Account</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
