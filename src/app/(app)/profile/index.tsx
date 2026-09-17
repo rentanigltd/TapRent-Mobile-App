@@ -1,6 +1,8 @@
+import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
 import { useGetUserProfileQuery, useUpdateGeneralKycMutation } from '@/services/userApi';
 import { pickAndUploadImage } from '@/utils/cloudinary';
@@ -45,17 +47,31 @@ export default function ProfileScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
-  const [editState, setEditState] = useState('');
-  const [editLga, setEditLga] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+
+  const {
+    stateName: editState,
+    setStateName: setEditState,
+    lga: editLga,
+    setLga: setEditLga,
+    statesList,
+    lgasList,
+    isLoadingStates,
+    isLoadingLgas,
+    handleStateSelect,
+  } = useLocationPicker(generalData?.kyc?.state || '');
 
   useEffect(() => {
     if (generalData) {
       setEditName(generalData.full_name || '');
       setEditPhone(generalData.phone_number || '');
-      setEditState(generalData.kyc?.state || '');
-      setEditLga(generalData.kyc?.lga || '');
+      if (generalData.kyc?.state) {
+        setEditState(generalData.kyc.state);
+      }
+      if (generalData.kyc?.lga) {
+        setEditLga(generalData.kyc.lga);
+      }
       setEditAvatar(generalData.kyc?.avatar_url || '');
 
       dispatch(
@@ -326,24 +342,35 @@ export default function ProfileScreen() {
           </View>
 
           {/* Location Row */}
-          <View style={styles.infoRow}>
-            <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+          <View style={[styles.infoRow, isEditing && { alignItems: 'flex-start' }]}>
+            <Ionicons
+              name="location-outline"
+              size={18}
+              color={Palette.primary.darkGreen}
+              style={isEditing ? { marginTop: 24 } : undefined}
+            />
             {isEditing ? (
               <View style={styles.locationInputGroup}>
-                <TextInput
-                  style={[styles.inlineInput, { flex: 1 }]}
-                  value={editLga}
-                  onChangeText={setEditLga}
-                  placeholder="LGA"
-                  placeholderTextColor="#9CA3AF"
-                />
-                <TextInput
-                  style={[styles.inlineInput, { flex: 1 }]}
-                  value={editState}
-                  onChangeText={setEditState}
-                  placeholder="State"
-                  placeholderTextColor="#9CA3AF"
-                />
+                <View style={{ flex: 1 }}>
+                  <LocationPicker
+                    label="State"
+                    placeholder="Select State"
+                    value={editState}
+                    options={statesList}
+                    isLoading={isLoadingStates}
+                    onSelect={handleStateSelect}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <LocationPicker
+                    label="LGA"
+                    placeholder="Select LGA"
+                    value={editLga}
+                    options={lgasList}
+                    isLoading={isLoadingLgas}
+                    onSelect={setEditLga}
+                  />
+                </View>
               </View>
             ) : (
               <Text style={styles.infoText}>{userLocation || 'Location not set'}</Text>
