@@ -32,28 +32,28 @@ export function useCreateListing() {
 
   // Form State
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [category, setCategory] = useState('Self-con');
-  const [city, setCity] = useState('Ibadan');
-  const [area, setArea] = useState('Agbowo');
-  const [street, setStreet] = useState('Olorunsogo');
-  const [nearestBusStop, setNearestBusStop] = useState('Olorunsogo Junction');
-  const [houseNumber, setHouseNumber] = useState('14');
+  const [category, setCategory] = useState('');
+  const [city, setCity] = useState('');
+  const [area, setArea] = useState('');
+  const [street, setStreet] = useState('');
+  const [nearestBusStop, setNearestBusStop] = useState('');
+  const [houseNumber, setHouseNumber] = useState('');
 
   // Location Hook
-  const location = useLocationPicker('Oyo');
+  const location = useLocationPicker('');
 
   const [hasModernFacilities, setHasModernFacilities] = useState(true);
   const [isStoreyBuilding, setIsStoreyBuilding] = useState(false);
 
-  const [compound, setCompound] = useState('Fenced & Gated');
-  const [waterSystem, setWaterSystem] = useState('Borehole Water');
-  const [hoursOfLight, setHoursOfLight] = useState('22 Hours');
-  const [rent, setRent] = useState('₦200,000');
-  const [agentFee, setAgentFee] = useState(isLandlord ? '₦0' : '₦20,000');
-  const [cautionFee, setCautionFee] = useState('₦20,000');
-  const [agreementFee, setAgreementFee] = useState('₦20,000');
-  const [serviceCharge, setServiceCharge] = useState('₦10,000');
-  const [inspectionFee, setInspectionFee] = useState('₦2,000');
+  const [compound, setCompound] = useState('');
+  const [waterSystem, setWaterSystem] = useState('');
+  const [hoursOfLight, setHoursOfLight] = useState('');
+  const [rent, setRent] = useState('');
+  const [agentFee, setAgentFee] = useState(isLandlord ? '₦0' : '');
+  const [cautionFee, setCautionFee] = useState('');
+  const [agreementFee, setAgreementFee] = useState('');
+  const [serviceCharge, setServiceCharge] = useState('');
+  const [inspectionFee, setInspectionFee] = useState('');
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
@@ -213,8 +213,8 @@ export function useCreateListing() {
         typeof err?.data?.message === 'string'
           ? err.data.message
           : Array.isArray(err?.data?.message)
-          ? err.data.message.join(', ')
-          : err?.message || 'Failed to post property listing to backend server.';
+            ? err.data.message.join(', ')
+            : err?.message || 'Failed to post property listing to backend server.';
       toast.error(errorMessage);
     }
   };

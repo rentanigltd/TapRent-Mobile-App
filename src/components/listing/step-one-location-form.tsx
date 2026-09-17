@@ -64,7 +64,13 @@ export function StepOneLocationForm({
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Category</Text>
-          <TextInput style={styles.input} value={category} onChangeText={setCategory} />
+          <TextInput
+            style={styles.input}
+            value={category}
+            onChangeText={setCategory}
+            placeholder="e.g. Self-con, 2 Bed Flat"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <LocationPicker
@@ -81,7 +87,13 @@ export function StepOneLocationForm({
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>City</Text>
-          <TextInput style={styles.input} value={city} onChangeText={setCity} />
+          <TextInput
+            style={styles.input}
+            value={city}
+            onChangeText={setCity}
+            placeholder="e.g. Ibadan"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <LocationPicker
@@ -98,22 +110,46 @@ export function StepOneLocationForm({
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Area</Text>
-          <TextInput style={styles.input} value={area} onChangeText={setArea} />
+          <TextInput
+            style={styles.input}
+            value={area}
+            onChangeText={setArea}
+            placeholder="e.g. Agbowo"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Street</Text>
-          <TextInput style={styles.input} value={street} onChangeText={setStreet} />
+          <TextInput
+            style={styles.input}
+            value={street}
+            onChangeText={setStreet}
+            placeholder="e.g. Olorunsogo Street"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
       </View>
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Nearest Bus Stop</Text>
-          <TextInput style={styles.input} value={nearestBusStop} onChangeText={setNearestBusStop} />
+          <TextInput
+            style={styles.input}
+            value={nearestBusStop}
+            onChangeText={setNearestBusStop}
+            placeholder="e.g. Olorunsogo Junction"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>House Number</Text>
-          <TextInput style={styles.input} value={houseNumber} onChangeText={setHouseNumber} />
+          <TextInput
+            style={styles.input}
+            value={houseNumber}
+            onChangeText={setHouseNumber}
+            placeholder="e.g. 14"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
       </View>
 

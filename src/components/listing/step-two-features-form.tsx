@@ -121,22 +121,46 @@ export function StepTwoFeaturesForm({
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Compound</Text>
-          <TextInput style={styles.input} value={compound} onChangeText={setCompound} />
+          <TextInput
+            style={styles.input}
+            value={compound}
+            onChangeText={setCompound}
+            placeholder="e.g. Fenced & Gated"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Water System</Text>
-          <TextInput style={styles.input} value={waterSystem} onChangeText={setWaterSystem} />
+          <TextInput
+            style={styles.input}
+            value={waterSystem}
+            onChangeText={setWaterSystem}
+            placeholder="e.g. Borehole Water"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
       </View>
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Hours of Light/Day</Text>
-          <TextInput style={styles.input} value={hoursOfLight} onChangeText={setHoursOfLight} />
+          <TextInput
+            style={styles.input}
+            value={hoursOfLight}
+            onChangeText={setHoursOfLight}
+            placeholder="e.g. 22 Hours"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Rent Price</Text>
-          <TextInput style={styles.input} value={rent} onChangeText={setRent} />
+          <TextInput
+            style={styles.input}
+            value={rent}
+            onChangeText={setRent}
+            placeholder="e.g. ₦200,000"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
       </View>
 
@@ -145,7 +169,13 @@ export function StepTwoFeaturesForm({
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Caution Fee</Text>
-          <TextInput style={styles.input} value={cautionFee} onChangeText={setCautionFee} />
+          <TextInput
+            style={styles.input}
+            value={cautionFee}
+            onChangeText={setCautionFee}
+            placeholder="e.g. ₦20,000"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Agent Fee {isLandlord ? '(Excluded for Landlord)' : ''}</Text>
@@ -153,6 +183,8 @@ export function StepTwoFeaturesForm({
             style={[styles.input, isLandlord && styles.disabledInput]}
             value={isLandlord ? '₦0 (Direct Listing)' : agentFee}
             onChangeText={setAgentFee}
+            placeholder={isLandlord ? '' : 'e.g. ₦20,000'}
+            placeholderTextColor="#9CA3AF"
             editable={!isLandlord}
           />
         </View>
@@ -161,17 +193,35 @@ export function StepTwoFeaturesForm({
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Agreement & Legal Fee</Text>
-          <TextInput style={styles.input} value={agreementFee} onChangeText={setAgreementFee} />
+          <TextInput
+            style={styles.input}
+            value={agreementFee}
+            onChangeText={setAgreementFee}
+            placeholder="e.g. ₦20,000"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Service Charge</Text>
-          <TextInput style={styles.input} value={serviceCharge} onChangeText={setServiceCharge} />
+          <TextInput
+            style={styles.input}
+            value={serviceCharge}
+            onChangeText={setServiceCharge}
+            placeholder="e.g. ₦10,000"
+            placeholderTextColor="#9CA3AF"
+          />
         </View>
       </View>
 
       <View style={styles.fullWidthField}>
         <Text style={styles.label}>Inspection Fee</Text>
-        <TextInput style={styles.input} value={inspectionFee} onChangeText={setInspectionFee} />
+        <TextInput
+          style={styles.input}
+          value={inspectionFee}
+          onChangeText={setInspectionFee}
+          placeholder="e.g. ₦2,000"
+          placeholderTextColor="#9CA3AF"
+        />
       </View>
 
       {/* Inspection Slot Schedule Setup for Landlords/Agents */}
