@@ -3,7 +3,7 @@ import { addProperty } from '@/features/properties/propertiesSlice';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useCreatePropertyMutation } from '@/services/propertiesApi';
 import { Property } from '@/types/property';
-import { pickAndUploadImage } from '@/utils/cloudinary';
+import { pickAndUploadMultipleImages } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -56,27 +56,59 @@ export function useCreateListing() {
   const [inspectionFee, setInspectionFee] = useState('₦2,000');
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
 
   const handleAddImage = async () => {
-    if (uploadedImages.length >= 8) {
+    const remainingSlots = 8 - uploadedImages.length;
+    if (remainingSlots <= 0) {
       toast.info('Maximum 8 photos per property listing');
       return;
     }
 
     try {
       setIsUploadingImage(true);
-      const url = await pickAndUploadImage();
-      if (url) {
-        console.log('[Cloudinary Upload Success] Image Data URI / URL:', url);
-        setUploadedImages((prev) => [...prev, url]);
-        toast.success('Photo uploaded to Cloudinary successfully!');
+      setUploadProgress({ current: 0, total: 0 });
+
+      const finalUrls = await pickAndUploadMultipleImages(remainingSlots, {
+        onImagesSelected: (localUris) => {
+          // Display local URIs INSTANTLY on UI
+          setUploadedImages((prev) => [...prev, ...localUris]);
+        },
+        onSingleSuccess: (localUri, secureUrl) => {
+          // Replace localUri with Cloudinary secureUrl progressively
+          setUploadedImages((prev) =>
+            prev.map((item) => (item === localUri ? secureUrl : item))
+          );
+        },
+        onSingleError: (localUri, error) => {
+          // Remove failed local URI from UI
+          setUploadedImages((prev) => prev.filter((item) => item !== localUri));
+          toast.error(`Photo upload failed: ${error.message || 'Network error'}`);
+        },
+        onProgress: (current, total) => {
+          setUploadProgress({ current, total });
+        },
+      });
+
+      if (finalUrls.length > 0) {
+        console.log('[Cloudinary Multi-Upload Complete] URLs:', finalUrls);
+        toast.success(
+          finalUrls.length === 1
+            ? 'Photo uploaded to Cloudinary successfully!'
+            : `${finalUrls.length} photos uploaded to Cloudinary successfully!`
+        );
       }
     } catch (err: any) {
-      console.error('[Cloudinary Upload Error]:', err);
-      toast.error(err?.message || 'Failed to upload photo to Cloudinary');
+      console.error('[Cloudinary Multi-Upload Error]:', err);
+      toast.error(err?.message || 'Failed to upload photos to Cloudinary');
     } finally {
       setIsUploadingImage(false);
+      setUploadProgress(null);
     }
+  };
+
+  const handleRemoveImage = (indexToRemove: number) => {
+    setUploadedImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const handleNextStep = () => {
@@ -95,6 +127,11 @@ export function useCreateListing() {
 
     if (uploadedImages.length === 0) {
       toast.info('Please upload at least 1 property photo before posting');
+      return;
+    }
+
+    if (isUploadingImage || uploadedImages.some((url) => !url.startsWith('http'))) {
+      toast.info('Please wait a moment for photos to finish uploading to Cloudinary');
       return;
     }
 
@@ -222,9 +259,11 @@ export function useCreateListing() {
     inspectionFee,
     setInspectionFee,
     isUploadingImage,
+    uploadProgress,
     isPostingApi,
     location,
     handleAddImage,
+    handleRemoveImage,
     handleNextStep,
     handlePostListing,
     router,

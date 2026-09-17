@@ -54,9 +54,11 @@ export default function CreateListingScreen() {
     inspectionFee,
     setInspectionFee,
     isUploadingImage,
+    uploadProgress,
     isPostingApi,
     location,
     handleAddImage,
+    handleRemoveImage,
     handleNextStep,
     handlePostListing,
     router,
@@ -117,7 +119,9 @@ export default function CreateListingScreen() {
               <PropertyImagesPicker
                 uploadedImages={uploadedImages}
                 isUploadingImage={isUploadingImage}
+                uploadProgress={uploadProgress}
                 onAddImage={handleAddImage}
+                onRemoveImage={handleRemoveImage}
               />
 
               {/* Step 1 Component: Location & Basic Form */}

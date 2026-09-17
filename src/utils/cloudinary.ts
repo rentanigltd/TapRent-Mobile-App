@@ -135,3 +135,93 @@ export const pickAndUploadImage = async (
   }
 };
 
+export interface MultiUploadCallbacks {
+  /** Called immediately after user selects photos in native gallery, passing local file URIs */
+  onImagesSelected?: (localUris: string[]) => void;
+  /** Called when an individual photo finishes uploading to Cloudinary */
+  onSingleSuccess?: (localUri: string, secureUrl: string) => void;
+  /** Called if an individual photo fails to upload to Cloudinary */
+  onSingleError?: (localUri: string, error: Error) => void;
+  /** Progress callback (completedCount, totalCount) */
+  onProgress?: (completed: number, total: number) => void;
+}
+
+/**
+ * Helper to open device image picker in multi-selection mode, return local URIs immediately,
+ * and upload all selected photos to Cloudinary concurrently in parallel.
+ */
+export const pickAndUploadMultipleImages = async (
+  selectionLimit: number = 8,
+  callbacks?: MultiUploadCallbacks
+): Promise<string[]> => {
+  try {
+    if (!ImagePicker || !ImagePicker.requestMediaLibraryPermissionsAsync) {
+      throw new Error(
+        'Native module ExponentImagePicker is not loaded. Please restart your Metro bundler using: npx expo start --clear'
+      );
+    }
+
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      throw new Error('Permission to access camera roll is required!');
+    }
+
+    const maxLimit = Math.max(1, Math.min(8, selectionLimit));
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit: maxLimit,
+      quality: 0.8,
+      base64: true,
+    });
+
+    if (result.canceled || !result.assets || result.assets.length === 0) {
+      return [];
+    }
+
+    const assets = result.assets;
+    const localUris = assets.map((a) => a.uri);
+
+    // 1. Notify caller with local URIs INSTANTLY so UI renders images right away
+    callbacks?.onImagesSelected?.(localUris);
+
+    const total = assets.length;
+    let completedCount = 0;
+    callbacks?.onProgress?.(0, total);
+
+    // 2. Upload all assets CONCURRENTLY in parallel
+    const uploadPromises = assets.map(async (asset) => {
+      try {
+        const uploadResult = await uploadImageToCloudinary(asset.uri, asset.base64 || undefined);
+        completedCount++;
+        callbacks?.onProgress?.(completedCount, total);
+
+        if (uploadResult.secure_url) {
+          callbacks?.onSingleSuccess?.(asset.uri, uploadResult.secure_url);
+          return uploadResult.secure_url;
+        } else {
+          throw new Error('Cloudinary response missing secure_url');
+        }
+      } catch (err: any) {
+        callbacks?.onSingleError?.(asset.uri, err instanceof Error ? err : new Error(String(err)));
+        return null;
+      }
+    });
+
+    const results = await Promise.all(uploadPromises);
+    const successfulUrls = results.filter((url): url is string => Boolean(url));
+    return successfulUrls;
+  } catch (err: any) {
+    if (err?.message?.includes('ExponentImagePicker') || err?.message?.includes('Native module')) {
+      throw new Error(
+        'Image Picker native module not loaded. Please restart Expo Metro server with: npx expo start -c'
+      );
+    }
+    throw err;
+  }
+};
+
+
+
