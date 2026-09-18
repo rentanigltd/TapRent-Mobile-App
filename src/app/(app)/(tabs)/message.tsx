@@ -3,16 +3,16 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { Conversation } from '@/types/message';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { useRouter } from 'expo-router';
 
 const Message = () => {
     const router = useRouter();
     const { toast } = useToast();
     const [conversations] = useState<Conversation[]>([]);
+    const [isLoading] = useState<boolean>(false);
 
     const handleConversationPress = (conversation: Conversation) => {
         router.push({
@@ -49,6 +49,7 @@ const Message = () => {
             <View style={styles.contentWrapper}>
                 <ConversationList
                     conversations={conversations}
+                    isLoading={isLoading}
                     onConversationPress={handleConversationPress}
                 />
             </View>
