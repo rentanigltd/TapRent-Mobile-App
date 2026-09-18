@@ -1,9 +1,12 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { pickAndUploadMultipleImages } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -33,7 +36,41 @@ export default function ServiceRequestScreen() {
   const [description, setDescription] = useState('');
   const [address, setAddress] = useState('');
   const [contactPhone, setContactPhone] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handlePickImages = async () => {
+    if (photos.length >= 3) {
+      toast.info('Maximum 3 photos allowed per service request.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const uploadedUrls = await pickAndUploadMultipleImages(3 - photos.length, {
+        onImagesSelected: (localUris) => {
+          setPhotos((prev) => [...prev, ...localUris].slice(0, 3));
+        },
+        onSingleSuccess: (localUri, secureUrl) => {
+          setPhotos((prev) => prev.map((uri) => (uri === localUri ? secureUrl : uri)));
+        },
+      });
+
+      if (uploadedUrls && uploadedUrls.length > 0) {
+        toast.success(`Uploaded ${uploadedUrls.length} image(s) successfully.`);
+      }
+    } catch (err: any) {
+      console.warn('Image pick/upload error:', err);
+      toast.error(err?.message || 'Unable to pick photos. Please try again.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleRemovePhoto = (indexToRemove: number) => {
+    setPhotos((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+  };
 
   const handleSubmit = () => {
     if (!description.trim()) {
@@ -178,21 +215,52 @@ export default function ServiceRequestScreen() {
           </View>
         </View>
 
-        {/* Upload Attachment Mock */}
-        <TouchableOpacity
-          style={styles.uploadCard}
-          activeOpacity={0.8}
-          onPress={() => toast.info('Photo attachment picker opened')}
-        >
-          <Ionicons name="camera-outline" size={26} color={Palette.primary.darkGreen} />
-          <Text style={styles.uploadTitle}>Attach Photos / Videos of Issue</Text>
-          <Text style={styles.uploadSub}>Tap to upload up to 3 photos (Optional)</Text>
-        </TouchableOpacity>
+        {/* Photo Upload & Gallery */}
+        <View style={styles.sectionCard}>
+          <View style={styles.photoHeaderRow}>
+            <Text style={styles.sectionTitle}>Photos of Issue ({photos.length}/3)</Text>
+            {isUploading && <ActivityIndicator size="small" color={Palette.primary.darkGreen} />}
+          </View>
+
+          {/* Photo Gallery Grid */}
+          {photos.length > 0 && (
+            <View style={styles.photoGrid}>
+              {photos.map((uri, idx) => (
+                <View key={idx} style={styles.thumbnailContainer}>
+                  <Image source={{ uri }} style={styles.thumbnailImage} />
+                  <TouchableOpacity
+                    style={styles.removeBtn}
+                    onPress={() => handleRemovePhoto(idx)}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="close-circle" size={20} color="#EF4444" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* Upload Button */}
+          {photos.length < 3 && (
+            <TouchableOpacity
+              style={styles.uploadCard}
+              activeOpacity={0.8}
+              onPress={handlePickImages}
+              disabled={isUploading}
+            >
+              <Ionicons name="camera-outline" size={26} color={Palette.primary.darkGreen} />
+              <Text style={styles.uploadTitle}>
+                {photos.length === 0 ? 'Attach Photos of Issue' : 'Add Another Photo'}
+              </Text>
+              <Text style={styles.uploadSub}>Tap to open device gallery (Max 3 photos)</Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
         {/* Submit Action */}
         <TouchableOpacity
-          style={[styles.submitBtn, isSubmitting && styles.submitBtnDisabled]}
-          disabled={isSubmitting}
+          style={[styles.submitBtn, (isSubmitting || isUploading) && styles.submitBtnDisabled]}
+          disabled={isSubmitting || isUploading}
           activeOpacity={0.85}
           onPress={handleSubmit}
         >
@@ -316,10 +384,39 @@ const styles = StyleSheet.create({
   textArea: {
     height: 100,
   },
+  photoHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  photoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  thumbnailContainer: {
+    position: 'relative',
+    width: 80,
+    height: 80,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  thumbnailImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 12,
+  },
+  removeBtn: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+  },
   uploadCard: {
     backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.lg,
+    borderRadius: 16,
+    padding: SpacingScale.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -329,13 +426,13 @@ const styles = StyleSheet.create({
   },
   uploadTitle: {
     fontFamily: 'P700',
-    fontSize: 14,
+    fontSize: 13,
     color: Palette.primary.darkGreen,
-    marginTop: 4,
+    marginTop: 2,
   },
   uploadSub: {
     fontFamily: 'P400',
-    fontSize: 12,
+    fontSize: 11,
     color: Palette.neutrals.ash,
   },
   submitBtn: {
