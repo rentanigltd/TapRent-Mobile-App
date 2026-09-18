@@ -66,7 +66,7 @@ export function useBoostListing() {
     modal.info({
       title: `Confirm ${activePkg?.title}`,
       message: `You will be charged ${activePkg?.price} from your Renta Wallet for ${activePkg?.duration} boost duration.`,
-      confirmLabel: 'Pay & Boost Now',
+      confirmLabel: 'Pay & Boost',
       cancelLabel: 'Cancel',
       onConfirm: () => {
         toast.success(`Boost activated successfully for ${activePkg?.title}!`);

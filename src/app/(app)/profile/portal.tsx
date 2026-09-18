@@ -34,7 +34,7 @@ export default function PortalScreen() {
     modal.error({
       title: 'Report Account',
       message: 'Are you sure you want to flag this account for violation of terms?',
-      confirmLabel: 'Submit Report',
+      confirmLabel: 'Report',
       cancelLabel: 'Cancel',
       onConfirm: () => {
         toast.error('Account report submitted to legal review team.');

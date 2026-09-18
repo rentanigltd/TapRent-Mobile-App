@@ -84,7 +84,7 @@ export function usePremium() {
     modal.info({
       title: `Subscribe to ${plan.title}`,
       message: `Total charge: ${price}/month (billed ${billingCycle}). Cancel anytime from app settings.`,
-      confirmLabel: 'Pay & Activate',
+      confirmLabel: 'Subscribe',
       cancelLabel: 'Cancel',
       onConfirm: () => {
         toast.success(`Welcome to ${plan.title}! Your premium perks are now active.`);

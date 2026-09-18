@@ -59,7 +59,7 @@ export default function SwitchTypeScreen() {
     modal.info({
       title: 'Password Protected Switch',
       message: `Security Check: Are you sure you want to switch your active profile to ${roleItem.title}?`,
-      confirmLabel: 'Confirm & Switch',
+      confirmLabel: 'Switch',
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         dispatch(setAccountType(roleItem.id));
