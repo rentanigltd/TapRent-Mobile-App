@@ -104,13 +104,13 @@ const More = () => {
                 id: 'boostListing',
                 title: 'Boost Listing (Marketplace Visibility)',
                 icon: 'rocket-outline',
-                onPress: () => toast.info('Listing boost options opened'),
+                onPress: () => router.push('/(app)/property/boost'),
             },
             {
                 id: 'porter',
                 title: 'My Porter (Property Management)',
                 icon: 'shield-checkmark-outline',
-                onPress: () => toast.info('My Porter management tool opened'),
+                onPress: () => router.push('/(app)/profile/porter'),
             },
             {
                 id: 'portal',
@@ -122,7 +122,7 @@ const More = () => {
                 id: 'serviceRequests',
                 title: 'Submit Service Request',
                 icon: 'construct-outline',
-                onPress: () => toast.info('Service Provider request screen opened'),
+                onPress: () => router.push('/(app)/profile/service-request'),
             },
             {
                 id: 'hireAgent',
@@ -149,13 +149,13 @@ const More = () => {
                 id: 'boostListing',
                 title: 'Boost Listing (Marketplace Visibility)',
                 icon: 'rocket-outline',
-                onPress: () => toast.info('Listing boost options opened'),
+                onPress: () => router.push('/(app)/property/boost'),
             },
             {
                 id: 'porter',
                 title: 'My Porter (Management Tool)',
                 icon: 'shield-checkmark-outline',
-                onPress: () => toast.info('My Porter management tool opened'),
+                onPress: () => router.push('/(app)/profile/porter'),
             },
             {
                 id: 'portal',
@@ -167,7 +167,7 @@ const More = () => {
                 id: 'tenantInvites',
                 title: 'Tenant Invitations & Applications',
                 icon: 'mail-unread-outline',
-                onPress: () => toast.info('Tenant invitation flow opened'),
+                onPress: () => router.push('/(app)/profile/tenant-invitations'),
             }
         );
     } else if (accountType === 'Tenant') {
@@ -176,7 +176,7 @@ const More = () => {
                 id: 'porter',
                 title: 'My Porter (Tenancy Hub)',
                 icon: 'shield-checkmark-outline',
-                onPress: () => toast.info('My Porter hub opened'),
+                onPress: () => router.push('/(app)/profile/porter'),
             },
             {
                 id: 'portal',
@@ -188,13 +188,13 @@ const More = () => {
                 id: 'hireAgent',
                 title: 'Hire an Agent',
                 icon: 'people-outline',
-                onPress: () => toast.info('Verified Agent directory opened'),
+                onPress: () => router.push('/(app)/directory' as any),
             },
             {
                 id: 'serviceRequests',
                 title: 'Submit Service Request',
                 icon: 'construct-outline',
-                onPress: () => toast.info('Service Provider request screen opened'),
+                onPress: () => router.push('/(app)/profile/service-request'),
             }
         );
     } else if (accountType === 'Service Provider') {
@@ -227,7 +227,7 @@ const More = () => {
                     id: 'referrals',
                     title: 'Refer & Earn Rewards',
                     icon: 'gift-outline',
-                    onPress: () => toast.info('Referral link copied! Earn rewards when friends sign up.'),
+                    onPress: () => router.push('/(app)/profile/referrals'),
                 },
             ],
         },
@@ -256,7 +256,7 @@ const More = () => {
                     id: 'premium',
                     title: 'Premium Features',
                     icon: 'diamond-outline',
-                    onPress: () => toast.info('Renta Premium features active'),
+                    onPress: () => router.push('/(app)/profile/premium'),
                 },
             ],
         },
@@ -268,7 +268,7 @@ const More = () => {
                     id: 'settings',
                     title: 'My Settings',
                     icon: 'settings-outline',
-                    onPress: () => toast.info('Settings opened'),
+                    onPress: () => router.push('/(app)/profile/settings'),
                 },
                 {
                     id: 'report',
