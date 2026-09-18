@@ -2,6 +2,7 @@ import { FilterChips } from '@/components/home/FilterChips';
 import { FilterModal } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MatchAlertModal } from '@/components/home/MatchAlertModal';
+import { ServiceProviderJobFeed } from '@/components/home/ServiceProviderJobFeed';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -15,6 +16,7 @@ const Home = () => {
     const {
         userName,
         userAvatar,
+        accountType,
         greeting,
         isFetchingProperties,
         isRefreshing,
@@ -48,55 +50,61 @@ const Home = () => {
                 hasUnreadNotifications={true}
             />
 
-            {/* Dynamic Filter Chips Bar */}
-            <FilterChips
-                filters={filters}
-                onOpenCategoryFilter={handleOpenCategoryFilter}
-                onResetFilters={handleResetFilters}
-            />
-
-            {/* Property Grid List / Loading Skeleton / Empty State */}
-            <View style={styles.gridWrapper}>
-                {isFetchingProperties ? (
-                    <PropertyGridSkeleton count={6} />
-                ) : filteredProperties.length > 0 ? (
-                    <PropertyGrid
-                        properties={filteredProperties}
-                        onPropertyPress={handlePropertyPress}
-                        onToggleFavorite={handleToggleFavorite}
-                        refreshing={isRefreshing}
-                        onRefresh={handleRefresh}
+            {accountType === 'Service Provider' ? (
+                <ServiceProviderJobFeed />
+            ) : (
+                <>
+                    {/* Dynamic Filter Chips Bar */}
+                    <FilterChips
+                        filters={filters}
+                        onOpenCategoryFilter={handleOpenCategoryFilter}
+                        onResetFilters={handleResetFilters}
                     />
-                ) : (
-                    <ScrollView
-                        contentContainerStyle={styles.emptyScrollContent}
-                        showsVerticalScrollIndicator={false}
-                        refreshControl={
-                            <RefreshControl
+
+                    {/* Property Grid List / Loading Skeleton / Empty State */}
+                    <View style={styles.gridWrapper}>
+                        {isFetchingProperties ? (
+                            <PropertyGridSkeleton count={6} />
+                        ) : filteredProperties.length > 0 ? (
+                            <PropertyGrid
+                                properties={filteredProperties}
+                                onPropertyPress={handlePropertyPress}
+                                onToggleFavorite={handleToggleFavorite}
                                 refreshing={isRefreshing}
                                 onRefresh={handleRefresh}
-                                colors={[Palette.primary.darkGreen]}
-                                tintColor={Palette.primary.darkGreen}
                             />
-                        }
-                    >
-                        <View style={styles.emptyContainer}>
-                            <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
-                            <Text style={styles.emptyTitle}>No matching properties</Text>
-                            <Text style={styles.emptySubtitle}>
-                                Try tweaking your filter selections or search terms.
-                            </Text>
-                            <TouchableOpacity
-                                style={styles.resetButton}
-                                onPress={handleResetFilters}
-                                activeOpacity={0.8}
+                        ) : (
+                            <ScrollView
+                                contentContainerStyle={styles.emptyScrollContent}
+                                showsVerticalScrollIndicator={false}
+                                refreshControl={
+                                    <RefreshControl
+                                        refreshing={isRefreshing}
+                                        onRefresh={handleRefresh}
+                                        colors={[Palette.primary.darkGreen]}
+                                        tintColor={Palette.primary.darkGreen}
+                                    />
+                                }
                             >
-                                <Text style={styles.resetButtonText}>Reset All Filters</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </ScrollView>
-                )}
-            </View>
+                                <View style={styles.emptyContainer}>
+                                    <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
+                                    <Text style={styles.emptyTitle}>No matching properties</Text>
+                                    <Text style={styles.emptySubtitle}>
+                                        Try tweaking your filter selections or search terms.
+                                    </Text>
+                                    <TouchableOpacity
+                                        style={styles.resetButton}
+                                        onPress={handleResetFilters}
+                                        activeOpacity={0.8}
+                                    >
+                                        <Text style={styles.resetButtonText}>Reset All Filters</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </ScrollView>
+                        )}
+                    </View>
+                </>
+            )}
 
             {/* Interactive Bottom Sheet Filter Modal */}
             <FilterModal

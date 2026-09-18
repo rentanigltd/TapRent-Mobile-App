@@ -1,5 +1,5 @@
 import { FilterState } from '@/components/home/FilterModal';
-import { selectUser } from '@/features/auth/authSelectors';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
 import { useAddFavoriteMutation, useGetPropertiesQuery, useRemoveFavoriteMutation } from '@/services/propertiesApi';
@@ -62,6 +62,7 @@ export function useHome() {
   const [removeFavorite] = useRemoveFavoriteMutation();
 
   const user = useSelector(selectUser);
+  const accountType = useSelector(selectAccountType);
   const profileData = userProfileRes?.data;
 
   const rawName = profileData?.full_name || user?.name || '';
@@ -193,6 +194,7 @@ export function useHome() {
   return {
     userName,
     userAvatar,
+    accountType,
     greeting: getGreeting(),
     isFetchingProperties,
     isRefreshing,

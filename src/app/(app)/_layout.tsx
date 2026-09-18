@@ -21,6 +21,7 @@ export default function AppLayout() {
       <Stack.Screen name="property/booking" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="wallet/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="verification/index" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="verification/service-provider" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/switch-type" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/calendar" options={{ animation: 'slide_from_right' }} />

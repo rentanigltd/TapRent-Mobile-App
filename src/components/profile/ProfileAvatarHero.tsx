@@ -19,6 +19,8 @@ interface ProfileAvatarHeroProps {
   editName: string;
   onNameChange: (val: string) => void;
   onPickAvatar: () => void;
+  joinedDate?: string;
+  ratingStars?: number;
 }
 
 export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
@@ -29,6 +31,8 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
   editName,
   onNameChange,
   onPickAvatar,
+  joinedDate = 'Joined since July 2026',
+  ratingStars = 5,
 }) => {
   return (
     <View style={styles.avatarSection}>
@@ -54,8 +58,8 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
             <Ionicons name="camera" size={14} color="#FFF" />
           </View>
         ) : (
-          <View style={styles.verifiedBadge}>
-            <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+          <View style={styles.cameraBadge}>
+            <Ionicons name="pencil" size={12} color="#FFF" />
           </View>
         )}
       </TouchableOpacity>
@@ -71,6 +75,18 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
       ) : (
         <Text style={styles.userName}>{userName}</Text>
       )}
+
+      {/* Joined Date */}
+      {joinedDate && <Text style={styles.joinedDateText}>{joinedDate}</Text>}
+
+      {/* Star Rating */}
+      {ratingStars > 0 && (
+        <View style={styles.starsRow}>
+          {Array.from({ length: ratingStars }).map((_, idx) => (
+            <Ionicons key={idx} name="star" size={14} color="#F59E0B" />
+          ))}
+        </View>
+      )}
     </View>
   );
 };
@@ -82,14 +98,14 @@ const styles = StyleSheet.create({
   },
   avatarWrapper: {
     position: 'relative',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   avatarImage: {
     width: 80,
     height: 80,
     borderRadius: 40,
     borderWidth: 2,
-    borderColor: Palette.primary.darkGreen,
+    borderColor: '#FFFFFF',
   },
   avatarPlaceholder: {
     backgroundColor: Palette.primary.paleGreen,
@@ -116,26 +132,30 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
   },
-  verifiedBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-  },
   userName: {
     ...Typography.h2,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    marginBottom: 4,
+    color: '#FFFFFF',
+    marginBottom: 2,
     textTransform: 'capitalize',
+  },
+  joinedDateText: {
+    fontFamily: 'P400',
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: 4,
+  },
+  starsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
   },
   editNameInput: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: Palette.primary.darkGreen,
+    borderBottomColor: '#FFFFFF',
     textAlign: 'center',
     minWidth: 160,
     paddingVertical: 2,

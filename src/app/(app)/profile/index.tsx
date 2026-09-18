@@ -51,6 +51,7 @@ export default function ProfileScreen() {
         onBack={() => router.back()}
         onSave={handleSaveProfile}
         onEditToggle={() => setIsEditing(true)}
+        accountType={accountType}
       />
 
       <ScrollView
