@@ -224,7 +224,7 @@ export default function PorterScreen() {
                 <>
                   <TouchableOpacity
                     style={styles.actionCard}
-                    onPress={() => router.push('/(app)/property/create' as any)}
+                    onPress={() => router.push('/(app)/property/create-listing')}
                   >
                     <View style={styles.actionIconBox}>
                       <Ionicons name="add-circle-outline" size={20} color={Palette.primary.darkGreen} />
@@ -258,7 +258,7 @@ export default function PorterScreen() {
                 <>
                   <TouchableOpacity
                     style={styles.actionCard}
-                    onPress={() => router.push('/(app)/property/create' as any)}
+                    onPress={() => router.push('/(app)/property/create-listing')}
                   >
                     <View style={styles.actionIconBox}>
                       <Ionicons name="home-outline" size={20} color={Palette.primary.darkGreen} />

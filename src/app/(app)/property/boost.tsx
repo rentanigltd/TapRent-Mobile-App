@@ -2,7 +2,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -88,14 +88,14 @@ export default function BoostListingScreen() {
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
-          <Ionicons name="sparkles-outline" size={22} color={Palette.neutrals.white} />
+          {/* <Ionicons name="sparkles-outline" size={22} color={Palette.neutrals.white} /> */}
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Banner */}
         <View style={styles.bannerCard}>
-          <Ionicons name="trending-up-outline" size={28} color={Palette.primary.darkGreen} />
+          {/* <Ionicons name="trending-up-outline" size={28} color={Palette.primary.darkGreen} /> */}
           <View style={styles.bannerTextContainer}>
             <Text style={styles.bannerTitle}>Accelerate Property Deals</Text>
             <Text style={styles.bannerSub}>

@@ -17,6 +17,7 @@ export default function AppLayout() {
       <Stack.Screen name="property/details" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/listings" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/create-listing" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="property/boost" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/booking" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="wallet/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="verification/index" options={{ animation: 'slide_from_right' }} />
@@ -25,6 +26,12 @@ export default function AppLayout() {
       <Stack.Screen name="profile/calendar" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/portal" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/report" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/porter" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/service-request" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/tenant-invitations" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/referrals" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/premium" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/settings" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/landlord/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/agent/[id]" options={{ animation: 'slide_from_right' }} />
