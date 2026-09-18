@@ -65,6 +65,10 @@ export function useHome() {
   const accountType = useSelector(selectAccountType);
   const profileData = userProfileRes?.data;
 
+  const activeRole = profileData?.active_role || user?.activeRole || accountType;
+  const lowerRole = (activeRole || '').toLowerCase();
+  const isServiceProvider = lowerRole.includes('service') || accountType === 'Service Provider';
+
   const rawName = profileData?.full_name || user?.name || '';
   const userName = rawName.trim().split(' ')[0] || 'User';
   const userAvatar = profileData?.kyc?.avatar_url || user?.avatar;
@@ -195,6 +199,7 @@ export function useHome() {
     userName,
     userAvatar,
     accountType,
+    isServiceProvider,
     greeting: getGreeting(),
     isFetchingProperties,
     isRefreshing,

@@ -17,6 +17,7 @@ const Home = () => {
         userName,
         userAvatar,
         accountType,
+        isServiceProvider,
         greeting,
         isFetchingProperties,
         isRefreshing,
@@ -50,7 +51,7 @@ const Home = () => {
                 hasUnreadNotifications={true}
             />
 
-            {accountType === 'Service Provider' ? (
+            {isServiceProvider ? (
                 <ServiceProviderJobFeed />
             ) : (
                 <>

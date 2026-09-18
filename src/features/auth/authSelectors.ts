@@ -9,6 +9,13 @@ export const selectToken = (state: RootState) => state.auth?.token;
 
 export const selectRefreshToken = (state: RootState) => state.auth?.refreshToken;
 
-export const selectAccountType = (state: RootState): string =>
-  state.auth?.user?.accountType || 'Tenant';
+export const selectAccountType = (state: RootState): string => {
+  const rawRole = state.auth?.user?.accountType || state.auth?.user?.activeRole || 'Tenant';
+  const lower = (rawRole || '').toLowerCase();
+  if (lower === 'tenant') return 'Tenant';
+  if (lower === 'landlord') return 'Landlord';
+  if (lower === 'agent') return 'Agent';
+  if (lower.includes('service')) return 'Service Provider';
+  return rawRole || 'Tenant';
+};
 
