@@ -45,6 +45,7 @@ const Home = () => {
                 userName={userName}
                 greeting={greeting}
                 avatarUrl={userAvatar}
+                isServiceProvider={isServiceProvider}
                 onSearchChange={handleSearchChange}
                 onFilterPress={handleFilterPress}
                 onNotificationPress={handleNotificationPress}

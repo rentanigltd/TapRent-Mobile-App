@@ -1,12 +1,17 @@
+import { selectAccountType } from '@/features/auth/authSelectors';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Tabs } from 'expo-router';
 import { useColorScheme } from 'react-native';
+import { useSelector } from 'react-redux';
 
 import { Colors } from '@/constants/theme';
 
 export default function TabsLayout() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+
+  const rawAccountType = useSelector(selectAccountType);
+  const isServiceProvider = (rawAccountType || '').toLowerCase().includes('service');
 
   return (
     <Tabs
@@ -32,6 +37,7 @@ export default function TabsLayout() {
         name="favourites"
         options={{
           title: 'Favourites',
+          href: isServiceProvider ? null : undefined,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'heart' : 'heart-outline'} size={22} color={color} />
           ),
