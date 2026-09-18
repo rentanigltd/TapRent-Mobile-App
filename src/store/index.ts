@@ -11,7 +11,15 @@ export const store = configureStore({
     [api.reducerPath]: api.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(api.middleware),
+    getDefaultMiddleware({
+      serializableCheck: {
+        warnAfter: 200,
+        ignoredActions: ['persist/PERSIST', 'api/executeMutation/fulfilled'],
+      },
+      immutableCheck: {
+        warnAfter: 200,
+      },
+    }).concat(api.middleware),
 });
 
 setupListeners(store.dispatch);
