@@ -122,7 +122,7 @@ export default function ReportScreen() {
                   </View>
                   <Text style={styles.optionLabel}>{item.label}</Text>
                   {isSelected && (
-                    <Ionicons name="checkmark-circle" size={18} color="#A7F3D0" style={styles.checkIcon} />
+                    <Ionicons name="checkmark-circle" size={18} color={Palette.primary.paleGreen} style={styles.checkIcon} />
                   )}
                 </TouchableOpacity>
               );
@@ -134,7 +134,7 @@ export default function ReportScreen() {
             <TextInput
               style={styles.textArea}
               placeholder="Something else...."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.silver}
               multiline
               numberOfLines={3}
               value={customDescription}
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Palette.neutrals.offWhite,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Palette.neutrals.lightGrey,
   },
   bannerImage: {
     width: '100%',
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   textArea: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Palette.neutrals.mist,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: Palette.neutrals.white,
     borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     alignItems: 'center',
     justifyContent: 'center',
   },

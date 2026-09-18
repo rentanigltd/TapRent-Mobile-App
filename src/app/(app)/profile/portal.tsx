@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Palette.neutrals.offWhite,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     gap: SpacingScale.md,
   },
   docIconBox: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   reportAccountBtn: {
-    backgroundColor: '#EF4444',
+    backgroundColor: Palette.semantic.error,
     height: 48,
     borderRadius: 14,
     alignItems: 'center',

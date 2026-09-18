@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Palette.neutrals.offWhite,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   },
   dayCardToday: {
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Palette.primary.lightGreen,
   },
   dayCardSelected: {
     backgroundColor: Palette.neutrals.white,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   dayLabel: {
     ...Typography.caption,
     fontFamily: 'P500',
-    color: '#A7F3D0',
+    color: Palette.primary.lightGreen,
     fontSize: 11,
   },
   dateText: {
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   dotDefault: {
-    backgroundColor: '#34D399',
+    backgroundColor: Palette.semantic.successGreen,
   },
   dotSelected: {
     backgroundColor: Palette.primary.darkGreen,
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     gap: SpacingScale.sm,
   },
   timeHeaderRow: {
@@ -429,13 +429,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   statusUpcoming: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
   },
   statusCompleted: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Palette.semantic.successBg,
   },
   statusCancelled: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Palette.semantic.errorBg,
   },
   statusText: {
     ...Typography.caption,
@@ -443,13 +443,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   statusTextUpcoming: {
-    color: '#D97706',
+    color: Palette.semantic.warning,
   },
   statusTextCompleted: {
-    color: '#059669',
+    color: Palette.semantic.successGreen,
   },
   statusTextCancelled: {
-    color: '#DC2626',
+    color: Palette.semantic.error,
   },
   inspectionTitle: {
     ...Typography.bodyS,

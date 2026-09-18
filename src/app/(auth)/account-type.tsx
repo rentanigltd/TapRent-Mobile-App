@@ -1,369 +1,226 @@
 import RENTALOGO from '@/assets/renta-log';
+import { RoleOptionCard } from '@/components/auth/RoleOptionCard';
 import { ACCOUNT_TYPES, TRADE_CATEGORIES } from '@/components/mock/onboarding/account-type';
 import { AppButton } from '@/components/ui/app-button';
-import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
-import { setAuthSuccess } from '@/features/auth/authSlice';
-import { useRegisterMutation } from '@/services/authApi';
-import { AccountRole } from '@/types/user';
-import { useToast } from '@omnitoast/native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useAccountType } from '@/hooks/useAccountType';
+import React from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useDispatch } from 'react-redux';
 
 const SelectAccountType = () => {
-    const router = useRouter();
-    const dispatch = useDispatch();
-    const { toast } = useToast();
-    const params = useLocalSearchParams<{
-        fullName?: string;
-        phoneNumber?: string;
-        email?: string;
-        password?: string;
-        confirmPassword?: string;
-        referralCode?: string;
-    }>();
+  const {
+    selectedType,
+    setSelectedType,
+    selectedTrade,
+    setSelectedTrade,
+    isRegistering,
+    handleContinue,
+  } = useAccountType();
 
-    const [selectedType, setSelectedType] = useState<AccountRole | null>('Landlord');
-    const [selectedTrade, setSelectedTrade] = useState<string>('Plumbing & Water Systems');
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Logo */}
+        <View style={styles.logoContainer}>
+          <RENTALOGO />
+        </View>
 
-    const [registerUser, { isLoading: isRegistering }] = useRegisterMutation();
+        {/* Title & Subtitle */}
+        <Text style={styles.title}>Select Account Type</Text>
+        <Text style={styles.subtitle}>
+          Select your role to access tailored tools and features. Terms & Conditions apply.
+        </Text>
 
-    const handleContinue = async () => {
-        if (!selectedType) {
-            toast.info('Please select an account type to continue');
-            return;
-        }
+        {/* Account Type Option Cards */}
+        <View style={styles.optionsContainer}>
+          {ACCOUNT_TYPES.map((item) => (
+            <RoleOptionCard
+              key={item.id}
+              id={item.id}
+              label={item.label}
+              description={item.description}
+              isSelected={selectedType === item.id}
+              onSelect={setSelectedType}
+            />
+          ))}
+        </View>
 
-        // Map role string to API spec
-        let backendRole: 'tenant' | 'landlord' | 'agent' | 'service_provider' = 'tenant';
-        if (selectedType === 'Landlord') backendRole = 'landlord';
-        else if (selectedType === 'Agent') backendRole = 'agent';
-        else if (selectedType === 'Service Provider') backendRole = 'service_provider';
-
-        const payload = {
-            password: params.password || '',
-            confirm_password: params.confirmPassword || params.password || '',
-            full_name: params.fullName || '',
-            phone_number: params.phoneNumber || '',
-            email: params.email || '',
-            role: backendRole,
-            referral_code: params.referralCode ? params.referralCode : undefined,
-        };
-
-        console.log('Register Payload:', payload);
-
-        try {
-            const response = await registerUser(payload).unwrap();
-            console.log('Register Response:', response);
-
-
-            const token = response.data?.access_token || response.data?.token;
-            const refreshToken = response.data?.refresh_token;
-
-            if (response.success && response.data && token) {
-                dispatch(
-                    setAuthSuccess({
-                        token,
-                        refresh_token: refreshToken,
-                        user: {
-                            id: response.data.user?.id,
-                            full_name: response.data.user?.full_name || params.fullName,
-                            email: response.data.user?.email || params.email,
-                            phone_number: response.data.user?.phone_number || params.phoneNumber,
-                            role: response.data.user?.role || backendRole,
-                            referral_code: response.data.user?.referral_code || params.referralCode,
-                            tradeCategory: selectedType === 'Service Provider' ? selectedTrade : undefined,
-                        },
-                    })
-                );
-                toast.success(response.message || 'Account registered successfully!');
-                router.replace('/(app)/(tabs)');
-            } else if (response.success && response.message) {
-                toast.success(response.message);
-                router.replace('/(auth)/welcome');
-            } else {
-                toast.error(response.error || 'Registration failed');
-            }
-        } catch (err: any) {
-            let errorMessage = err?.data?.message || err?.message || 'Registration failed';
-            toast.error(errorMessage);
-        }
-    };
-
-    return (
-        <SafeAreaView style={styles.safeArea}>
-            <ScrollView
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-            >
-                {/* Logo */}
-                <View style={styles.logoContainer}>
-                    <RENTALOGO />
-                </View>
-
-                {/* Title & Subtitle */}
-                <Text style={styles.title}>Select Account Type</Text>
-                <Text style={styles.subtitle}>
-                    Select your role to access tailored tools and features. Terms & Conditions apply.
-                </Text>
-
-                {/* Account Type Option Cards */}
-                <View style={styles.optionsContainer}>
-                    {ACCOUNT_TYPES.map((item) => {
-                        const isSelected = selectedType === item.id;
-                        return (
-                            <TouchableOpacity
-                                key={item.id}
-                                activeOpacity={0.85}
-                                style={[
-                                    styles.optionCard,
-                                    isSelected && styles.optionCardSelected,
-                                ]}
-                                onPress={() => setSelectedType(item.id)}
-                            >
-                                <View style={styles.cardHeaderRow}>
-                                    <Text
-                                        style={[
-                                            styles.optionText,
-                                            isSelected && styles.optionTextSelected,
-                                        ]}
-                                    >
-                                        {item.label}
-                                    </Text>
-                                    {isSelected && (
-                                        <Ionicons name="checkmark-circle" size={22} color={Palette.primary.darkGreen} />
-                                    )}
-                                </View>
-                                <Text style={styles.optionDescription}>{item.description}</Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-
-                {/* Trade Category Isolation Selection for Service Providers */}
-                {selectedType === 'Service Provider' && (
-                    <View style={styles.tradeSection}>
-                        <Text style={styles.tradeTitle}>Select Primary Trade Category</Text>
-                        <Text style={styles.tradeSubtitle}>
-                            Trade Isolation: You will strictly receive job alerts and searches within this selected trade.
-                        </Text>
-                        <View style={styles.tradeGrid}>
-                            {TRADE_CATEGORIES.map((trade) => {
-                                const isTradeSelected = selectedTrade === trade;
-                                return (
-                                    <TouchableOpacity
-                                        key={trade}
-                                        activeOpacity={0.8}
-                                        style={[
-                                            styles.tradeChip,
-                                            isTradeSelected && styles.tradeChipSelected,
-                                        ]}
-                                        onPress={() => setSelectedTrade(trade)}
-                                    >
-                                        <Text
-                                            style={[
-                                                styles.tradeChipText,
-                                                isTradeSelected && styles.tradeChipTextSelected,
-                                            ]}
-                                        >
-                                            {trade}
-                                        </Text>
-                                    </TouchableOpacity>
-                                );
-                            })}
-                        </View>
-                    </View>
-                )}
-
-                {/* Continue Button */}
-                <AppButton
-                    title="Continue"
-                    onPress={handleContinue}
-                    loading={isRegistering}
-                    disabled={!selectedType || isRegistering}
-                    style={styles.continueButton}
-                />
-
-                {/* Terms Footer */}
-                <View style={styles.footerContainer}>
-                    <Text style={styles.footerText}>
-                        By signing up to create an account, I accept the company's{' '}
-                        <Text style={styles.footerHighlight}>Terms of Use and Privacy Policies</Text>
+        {/* Trade Category Selection for Service Providers */}
+        {selectedType === 'Service Provider' && (
+          <View style={styles.tradeSection}>
+            <Text style={styles.tradeTitle}>Select Primary Trade Category</Text>
+            <Text style={styles.tradeSubtitle}>
+              Trade Isolation: You will strictly receive job alerts and searches within this selected trade.
+            </Text>
+            <View style={styles.tradeGrid}>
+              {TRADE_CATEGORIES.map((trade) => {
+                const isTradeSelected = selectedTrade === trade;
+                return (
+                  <TouchableOpacity
+                    key={trade}
+                    activeOpacity={0.8}
+                    style={[
+                      styles.tradeChip,
+                      isTradeSelected && styles.tradeChipSelected,
+                    ]}
+                    onPress={() => setSelectedTrade(trade)}
+                  >
+                    <Text
+                      style={[
+                        styles.tradeChipText,
+                        isTradeSelected && styles.tradeChipTextSelected,
+                      ]}
+                    >
+                      {trade}
                     </Text>
-                </View>
-            </ScrollView>
-        </SafeAreaView>
-    );
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* Continue Button */}
+        <AppButton
+          title="Continue"
+          onPress={handleContinue}
+          loading={isRegistering}
+          disabled={!selectedType || isRegistering}
+          style={styles.continueButton}
+        />
+
+        {/* Terms Footer */}
+        <View style={styles.footerContainer}>
+          <Text style={styles.footerText}>
+            By signing up to create an account, I accept the company's{' '}
+            <Text style={styles.footerHighlight}>Terms of Use and Privacy Policies</Text>
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
 };
 
 export default SelectAccountType;
 
 const styles = StyleSheet.create({
-    safeArea: {
-        flex: 1,
-        backgroundColor: '#FFFFFF',
-    },
-    scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: SpacingScale.xl,
-        paddingTop: SpacingScale['2xl'],
-        paddingBottom: SpacingScale.xl,
-        alignItems: 'center',
-    },
-    logoContainer: {
-        marginBottom: SpacingScale.xl,
-        alignItems: 'center',
-    },
-    title: {
-        ...Typography.h2,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-        marginBottom: SpacingScale['2xs'],
-        textAlign: 'center',
-    },
-    subtitle: {
-        ...Typography.bodyS,
-        fontFamily: 'P400',
-        color: '#A0A0A0',
-        textAlign: 'center',
-        marginBottom: SpacingScale.xl,
-        paddingHorizontal: SpacingScale.md,
-    },
-    optionsContainer: {
-        width: '100%',
-        gap: SpacingScale.md,
-        marginBottom: SpacingScale.xl,
-    },
-    optionCard: {
-        width: '100%',
-        backgroundColor: '#FFFFFF',
-        borderRadius: BorderRadius.lg,
-        borderWidth: 1.5,
-        borderColor: '#E5E7EB',
-        paddingHorizontal: SpacingScale.md,
-        paddingVertical: 14,
-        gap: 4,
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
-        elevation: 2,
-    },
-    optionCardSelected: {
-        borderColor: Palette.primary.darkGreen,
-        backgroundColor: '#F3F9F5',
-        borderWidth: 2,
-    },
-    cardHeaderRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    optionText: {
-        ...Typography.h3,
-        fontFamily: 'P700',
-        fontSize: 18,
-        color: Palette.primary.darkGreen,
-    },
-    optionTextSelected: {
-        color: Palette.primary.darkGreen,
-    },
-    optionDescription: {
-        ...Typography.caption,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-        fontSize: 12,
-        lineHeight: 16,
-    },
-    tradeSection: {
-        width: '100%',
-        backgroundColor: Palette.primary.paleGreen,
-        borderRadius: 16,
-        padding: SpacingScale.md,
-        marginBottom: SpacingScale.xl,
-        borderWidth: 1,
-        borderColor: Palette.primary.lightGreen,
-        gap: 6,
-    },
-    tradeTitle: {
-        ...Typography.bodyS,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-    },
-    tradeSubtitle: {
-        ...Typography.caption,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-        fontSize: 11,
-        lineHeight: 15,
-        marginBottom: 6,
-    },
-    tradeGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 6,
-    },
-    tradeChip: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderWidth: 1,
-        borderColor: '#D1D5DB',
-    },
-    tradeChipSelected: {
-        backgroundColor: Palette.primary.darkGreen,
-        borderColor: Palette.primary.darkGreen,
-    },
-    tradeChipText: {
-        ...Typography.caption,
-        fontFamily: 'P500',
-        color: Palette.neutrals.ink,
-        fontSize: 11,
-    },
-    tradeChipTextSelected: {
-        color: Palette.neutrals.white,
-        fontFamily: 'P700',
-    },
-    continueButton: {
-        backgroundColor: Palette.primary.darkGreen,
-        width: '100%',
-        height: 48,
-        borderRadius: BorderRadius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: SpacingScale.xl,
-    },
-    continueButtonDisabled: {
-        opacity: 0.6,
-    },
-    continueButtonText: {
-        ...Typography.bodyM,
-        fontFamily: 'P700',
-        color: Palette.neutrals.white,
-    },
-    footerContainer: {
-        paddingHorizontal: SpacingScale.lg,
-        alignItems: 'center',
-    },
-    footerText: {
-        ...Typography.bodyS,
-        fontFamily: 'P400',
-        color: '#A0A0A0',
-        textAlign: 'center',
-        lineHeight: 18,
-    },
-    footerHighlight: {
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-    },
+  safeArea: {
+    flex: 1,
+    backgroundColor: Palette.neutrals.white,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: SpacingScale.xl,
+    paddingTop: SpacingScale['2xl'],
+    paddingBottom: SpacingScale.xl,
+    alignItems: 'center',
+  },
+  logoContainer: {
+    marginBottom: SpacingScale.xl,
+    alignItems: 'center',
+  },
+  title: {
+    ...Typography.h2,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    marginBottom: SpacingScale['2xs'],
+    textAlign: 'center',
+  },
+  subtitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.silver,
+    textAlign: 'center',
+    marginBottom: SpacingScale.xl,
+    paddingHorizontal: SpacingScale.md,
+  },
+  optionsContainer: {
+    width: '100%',
+    gap: SpacingScale.md,
+    marginBottom: SpacingScale.xl,
+  },
+  tradeSection: {
+    width: '100%',
+    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    marginBottom: SpacingScale.xl,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    gap: 6,
+  },
+  tradeTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  tradeSubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+    lineHeight: 15,
+    marginBottom: 6,
+  },
+  tradeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  tradeChip: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.fog,
+  },
+  tradeChipSelected: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  tradeChipText: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+    fontSize: 11,
+  },
+  tradeChipTextSelected: {
+    color: Palette.neutrals.white,
+    fontFamily: 'P700',
+  },
+  continueButton: {
+    backgroundColor: Palette.primary.darkGreen,
+    width: '100%',
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SpacingScale.xl,
+  },
+  footerContainer: {
+    paddingHorizontal: SpacingScale.lg,
+    alignItems: 'center',
+  },
+  footerText: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.silver,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  footerHighlight: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
 });

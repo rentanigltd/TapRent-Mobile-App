@@ -25,19 +25,29 @@ export const Palette = {
     silver: '#9A9A9A',       // Disabled text
     fog: '#C8C8C8',          // Borders, dividers
     mist: '#E8E8E8',         // Subtle borders
+    border: '#E5E7EB',       // Standard card/input border
+    lightGrey: '#F9FAFB',    // Subtle surface/input background
+    offWhite: '#F7F9F7',     // Page scroll background
     cloud: '#F4F4F2',        // Input backgrounds
     snow: '#FAFAFA',         // Page background
     white: '#FFFFFF',        // Cards, surfaces
   },
   semantic: {
     success: '#1A5C3A',
+    successGreen: '#059669',
     successLight: '#E8F5ED',
+    successBg: '#D1FAE5',
     warning: '#D97706',
     warningLight: '#FFF8E8',
+    warningBg: '#FEF3C7',
+    warningBorder: '#FCD34D',
     error: '#B91C1C',
     errorLight: '#FEF2F2',
+    errorBg: '#FEE2E2',
+    errorBorder: '#FCA5A5',
     info: '#2E6DA4',
     infoLight: '#E8F0FA',
+    brandBlue: '#2563EB',
   },
   partner: {
     partnerA: '#1A5C3A',

@@ -73,7 +73,7 @@ export default function PorterScreen() {
                 <View style={styles.metricDivider} />
 
                 <View style={styles.metricItem}>
-                  <Text style={[styles.metricVal, { color: '#059669' }]}>Paid</Text>
+                  <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>Paid</Text>
                   <Text style={styles.metricLabel}>Rent Status</Text>
                 </View>
               </>
@@ -96,7 +96,7 @@ export default function PorterScreen() {
                 <View style={styles.metricDivider} />
 
                 <View style={styles.metricItem}>
-                  <Text style={[styles.metricVal, { color: '#059669' }]}>94%</Text>
+                  <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>94%</Text>
                   <Text style={styles.metricLabel}>Collected</Text>
                 </View>
               </>
@@ -119,7 +119,7 @@ export default function PorterScreen() {
                 <View style={styles.metricDivider} />
 
                 <View style={styles.metricItem}>
-                  <Text style={[styles.metricVal, { color: '#059669' }]}>₦1.2M</Text>
+                  <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>₦1.2M</Text>
                   <Text style={styles.metricLabel}>Est. Comm.</Text>
                 </View>
               </>
@@ -142,7 +142,7 @@ export default function PorterScreen() {
                 <View style={styles.metricDivider} />
 
                 <View style={styles.metricItem}>
-                  <Text style={[styles.metricVal, { color: '#059669' }]}>4.9★</Text>
+                  <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>4.9★</Text>
                   <Text style={styles.metricLabel}>Rating</Text>
                 </View>
               </>
@@ -354,7 +354,7 @@ export default function PorterScreen() {
                 <Text style={styles.docRowTitle}>Go to Document Vault</Text>
                 <Text style={styles.docRowSub}>Generate tenancy agreements, notice templates, receipts</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+              <Ionicons name="chevron-forward" size={18} color={Palette.neutrals.silver} />
             </TouchableOpacity>
           </View>
         )}
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Palette.neutrals.offWhite,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     gap: SpacingScale.md,
   },
   heroHeader: {
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Palette.neutrals.lightGrey,
     borderRadius: 14,
     padding: SpacingScale.md,
   },
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
   metricDivider: {
     width: 1,
     height: 24,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Palette.neutrals.border,
   },
   tabsContainer: {
     flexDirection: 'row',
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
   },
   tabBtn: {
     flex: 1,
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     gap: SpacingScale.md,
   },
   cardHeaderTitle: {
@@ -496,13 +496,13 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Palette.neutrals.lightGrey,
     borderRadius: 14,
     padding: SpacingScale.md,
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
   },
   actionIconBox: {
     width: 40,
