@@ -75,7 +75,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ width: '100%' }}
+            style={styles.keyboardContainer}
           >
             <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
               <View style={styles.sheetHeader}>
@@ -169,15 +169,20 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
+  },
+  keyboardContainer: {
+    width: '100%',
     justifyContent: 'flex-end',
   },
   modalSheet: {
     backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: '75%',
+    height: '75%',
     padding: SpacingScale.md,
+    paddingBottom: Platform.OS === 'ios' ? 30 : SpacingScale.md,
   },
   sheetHeader: {
     flexDirection: 'row',

@@ -1,4 +1,6 @@
+import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
@@ -35,10 +37,19 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   onClose,
 }) => {
   const { toast } = useToast();
-  const [preferredState, setPreferredState] = useState('Oyo');
-  const [preferredLga, setPreferredLga] = useState('Ibadan North');
-  const [selectedCategory, setSelectedCategory] = useState('Apartment');
-  const [maxBudget, setMaxBudget] = useState('₦300,000');
+  const {
+    stateName: preferredState,
+    lga: preferredLga,
+    statesList,
+    lgasList,
+    isLoadingStates,
+    isLoadingLgas,
+    handleStateSelect,
+    setLga: setPreferredLga,
+  } = useLocationPicker('');
+
+  const [selectedCategory, setSelectedCategory] = useState('House');
+  const [maxBudget, setMaxBudget] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSaveAlert = () => {
@@ -76,7 +87,6 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
           {/* Info Banner Tooltip */}
           <View style={styles.infoBox}>
-            <Ionicons name="sparkles" size={18} color="#D97706" />
             <Text style={styles.infoText}>
               <Text style={{ fontFamily: 'P700' }}>How it works: </Text>
               Save your location and budget preferences. Renta will automatically send instant push and SMS alerts the moment a matching property is listed!
@@ -85,22 +95,27 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
           <ScrollView style={styles.formScroll} showsVerticalScrollIndicator={false}>
             {/* Preferred State & LGA */}
-            <Text style={styles.fieldLabel}>Target Location (State & LGA)</Text>
             <View style={styles.row}>
-              <TextInput
-                style={[styles.input, { flex: 1 }]}
-                value={preferredState}
-                onChangeText={setPreferredState}
-                placeholder="State"
-                placeholderTextColor="#9CA3AF"
-              />
-              <TextInput
-                style={[styles.input, { flex: 1 }]}
-                value={preferredLga}
-                onChangeText={setPreferredLga}
-                placeholder="LGA"
-                placeholderTextColor="#9CA3AF"
-              />
+              <View style={{ flex: 1 }}>
+                <LocationPicker
+                  label="State"
+                  placeholder="Select State"
+                  value={preferredState}
+                  options={statesList}
+                  isLoading={isLoadingStates}
+                  onSelect={handleStateSelect}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <LocationPicker
+                  label="LGA"
+                  placeholder="Select LGA"
+                  value={preferredLga}
+                  options={lgasList}
+                  isLoading={isLoadingLgas}
+                  onSelect={setPreferredLga}
+                />
+              </View>
             </View>
 
             {/* Target Category */}
