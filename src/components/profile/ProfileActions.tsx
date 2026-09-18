@@ -7,7 +7,6 @@ interface ProfileActionsProps {
   isSavingProfile: boolean;
   onCancel: () => void;
   onSave: () => void;
-  onLogout: () => void;
 }
 
 export const ProfileActions: React.FC<ProfileActionsProps> = ({
@@ -15,43 +14,30 @@ export const ProfileActions: React.FC<ProfileActionsProps> = ({
   isSavingProfile,
   onCancel,
   onSave,
-  onLogout,
 }) => {
-  if (isEditing) {
-    return (
-      <View style={styles.editActionRow}>
-        <TouchableOpacity
-          style={styles.cancelBtn}
-          activeOpacity={0.8}
-          onPress={onCancel}
-        >
-          <Text style={styles.cancelBtnText}>Cancel</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.saveBtn, isSavingProfile && { opacity: 0.7 }]}
-          activeOpacity={0.85}
-          onPress={onSave}
-          disabled={isSavingProfile}
-        >
-          {isSavingProfile ? (
-            <ActivityIndicator color={Palette.neutrals.white} />
-          ) : (
-            <Text style={styles.saveBtnText}>Save Changes</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  if (!isEditing) return null;
 
   return (
-    <View style={styles.bottomButtonsRow}>
+    <View style={styles.editActionRow}>
       <TouchableOpacity
-        style={styles.logoutBtn}
-        activeOpacity={0.85}
-        onPress={onLogout}
+        style={styles.cancelBtn}
+        activeOpacity={0.8}
+        onPress={onCancel}
       >
-        <Text style={styles.logoutBtnText}>Logout</Text>
+        <Text style={styles.cancelBtnText}>Cancel</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.saveBtn, isSavingProfile && { opacity: 0.7 }]}
+        activeOpacity={0.85}
+        onPress={onSave}
+        disabled={isSavingProfile}
+      >
+        {isSavingProfile ? (
+          <ActivityIndicator color={Palette.neutrals.white} />
+        ) : (
+          <Text style={styles.saveBtnText}>Save Changes</Text>
+        )}
       </TouchableOpacity>
     </View>
   );

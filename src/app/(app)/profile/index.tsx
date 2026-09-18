@@ -53,7 +53,11 @@ export default function ProfileScreen() {
         onEditToggle={() => setIsEditing(true)}
       />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Avatar Hero Section */}
         <ProfileAvatarHero
           userAvatar={userAvatar}
@@ -107,13 +111,12 @@ export default function ProfileScreen() {
           onVerificationPress={() => router.push('/(app)/verification')}
         />
 
-        {/* Save / Cancel / Logout Action Buttons */}
+        {/* Save / Cancel Action Buttons */}
         <ProfileActions
           isEditing={isEditing}
           isSavingProfile={isSavingProfile}
           onCancel={() => setIsEditing(false)}
           onSave={handleSaveProfile}
-          onLogout={handleLogoutPress}
         />
       </ScrollView>
     </SafeAreaView>
@@ -125,10 +128,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
   },
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#F7F9F7',
+  },
   scrollContent: {
     backgroundColor: '#F7F9F7',
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
+    paddingBottom: SpacingScale.xl,
   },
 });
