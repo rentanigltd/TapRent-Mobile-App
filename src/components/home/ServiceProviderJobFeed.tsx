@@ -1,6 +1,6 @@
 import { Palette, SpacingScale } from '@/constants/theme';
-import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   Image,
@@ -25,7 +25,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
   {
     id: '1',
     title: 'Electrician',
-    clientName: 'Cooper, Kristin',
+    clientName: 'Kristin Cooper',
     clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
@@ -34,7 +34,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
   {
     id: '2',
     title: 'House Cleaning',
-    clientName: 'Cooper, Kristin',
+    clientName: 'Kristin Cooper',
     clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
@@ -42,8 +42,8 @@ const MOCK_JOBS: ServiceJobItem[] = [
   },
   {
     id: '3',
-    title: 'Painting',
-    clientName: 'Cooper, Kristin',
+    title: 'Painting Service',
+    clientName: 'Kristin Cooper',
     clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
@@ -52,7 +52,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
   {
     id: '4',
     title: 'Interior Decorator',
-    clientName: 'Cooper, Kristin',
+    clientName: 'Kristin Cooper',
     clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
@@ -60,8 +60,8 @@ const MOCK_JOBS: ServiceJobItem[] = [
   },
   {
     id: '5',
-    title: 'Plumber',
-    clientName: 'Cooper, Kristin',
+    title: 'Plumbing Repair',
+    clientName: 'Kristin Cooper',
     clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
@@ -74,20 +74,34 @@ interface ServiceProviderJobFeedProps {
 }
 
 export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedProps) {
-  const { toast } = useToast();
+  const router = useRouter();
 
-  const handleApply = (job: ServiceJobItem) => {
+  const handleNavigateToDetails = (job: ServiceJobItem) => {
     if (onApplyJob) {
       onApplyJob(job);
     } else {
-      toast.success(`Application submitted for ${job.title} job! Client will review your profile.`);
+      router.push({
+        pathname: '/(app)/service-provider/job-details',
+        params: {
+          id: job.id,
+          title: job.title,
+          clientName: job.clientName,
+          location: job.location,
+          priceRange: job.priceRange,
+        },
+      });
     }
   };
 
   return (
     <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
       {MOCK_JOBS.map((job) => (
-        <View key={job.id} style={styles.jobCard}>
+        <TouchableOpacity
+          key={job.id}
+          style={styles.jobCard}
+          activeOpacity={0.88}
+          onPress={() => handleNavigateToDetails(job)}
+        >
           {/* Card Top Header */}
           <View style={styles.cardHeader}>
             <View style={styles.timeBadge}>
@@ -122,11 +136,11 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           <TouchableOpacity
             style={styles.applyBtn}
             activeOpacity={0.85}
-            onPress={() => handleApply(job)}
+            onPress={() => handleNavigateToDetails(job)}
           >
             <Text style={styles.applyBtnText}>Apply</Text>
           </TouchableOpacity>
-        </View>
+        </TouchableOpacity>
       ))}
     </ScrollView>
   );
@@ -140,11 +154,11 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   jobCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     gap: 8,
   },
   cardHeader: {
@@ -161,7 +175,7 @@ const styles = StyleSheet.create({
   timeBadgeText: {
     fontFamily: 'P600',
     fontSize: 9,
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   clientMeta: {
     flexDirection: 'row',
@@ -224,6 +238,6 @@ const styles = StyleSheet.create({
   applyBtnText: {
     fontFamily: 'P700',
     fontSize: 13,
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

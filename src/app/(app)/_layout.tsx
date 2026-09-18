@@ -36,6 +36,7 @@ export default function AppLayout() {
       <Stack.Screen name="directory/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/landlord/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/agent/[id]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="service-provider/job-details" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="message/details" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );
