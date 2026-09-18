@@ -35,6 +35,8 @@ export default function CreateListingScreen() {
     setHasModernFacilities,
     isStoreyBuilding,
     setIsStoreyBuilding,
+    bathrooms,
+    setBathrooms,
     compound,
     setCompound,
     waterSystem,
@@ -157,6 +159,8 @@ export default function CreateListingScreen() {
               setHasModernFacilities={setHasModernFacilities}
               isStoreyBuilding={isStoreyBuilding}
               setIsStoreyBuilding={setIsStoreyBuilding}
+              bathrooms={bathrooms}
+              setBathrooms={setBathrooms}
               compound={compound}
               setCompound={setCompound}
               waterSystem={waterSystem}

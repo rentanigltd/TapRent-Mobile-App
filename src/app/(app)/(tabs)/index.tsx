@@ -1,6 +1,7 @@
 import { FilterChips } from '@/components/home/FilterChips';
 import { FilterModal } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
+import { MatchAlertModal } from '@/components/home/MatchAlertModal';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -22,6 +23,8 @@ const Home = () => {
         filters,
         filterModalVisible,
         setFilterModalVisible,
+        matchAlertModalVisible,
+        setMatchAlertModalVisible,
         handleSearchChange,
         handleFilterPress,
         handleOpenCategoryFilter,
@@ -103,6 +106,12 @@ const Home = () => {
                 onApplyFilters={handleApplyFilters}
                 onResetFilters={handleResetFilters}
                 matchingCount={filteredProperties.length}
+            />
+
+            {/* Match Alert Preferences Modal */}
+            <MatchAlertModal
+                visible={matchAlertModalVisible}
+                onClose={() => setMatchAlertModalVisible(false)}
             />
         </SafeAreaView>
     );

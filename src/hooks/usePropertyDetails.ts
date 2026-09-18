@@ -8,7 +8,7 @@ import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Share } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
 export function usePropertyDetails() {

@@ -17,6 +17,7 @@ const LEGAL_DOCUMENTS = [
   { id: '2', title: 'Rent Payment Receipt Generator', type: 'Interactive Form', icon: 'receipt-outline' },
   { id: '3', title: '7-Day Notice to Quit Template', type: 'Legal Notice', icon: 'warning-outline' },
   { id: '4', title: 'Property Condition & Inventory Form', type: 'Checklist', icon: 'clipboard-outline' },
+  { id: '5', title: 'Tenant Invitations & Applications', type: 'Management Tool', icon: 'mail-unread-outline' },
 ];
 
 export default function PortalScreen() {

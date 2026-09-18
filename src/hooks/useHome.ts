@@ -78,6 +78,7 @@ export function useHome() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [matchAlertModalVisible, setMatchAlertModalVisible] = useState(false);
 
   // Source property listing data: Listen directly to live API properties if available, falling back to Redux store
   const sourceProperties = (liveProperties && liveProperties.length > 0) ? liveProperties : allProperties;
@@ -138,8 +139,12 @@ export function useHome() {
     setFilterModalVisible(true);
   };
 
-  const handleOpenCategoryFilter = (_category?: 'price' | 'type' | 'bedrooms' | 'all') => {
-    setFilterModalVisible(true);
+  const handleOpenCategoryFilter = (category?: 'price' | 'type' | 'bedrooms' | 'all') => {
+    if (category === 'price') {
+      setMatchAlertModalVisible(true);
+    } else {
+      setFilterModalVisible(true);
+    }
   };
 
   const handleResetFilters = () => {
@@ -179,9 +184,9 @@ export function useHome() {
         await removeFavorite(propertyId).unwrap();
       }
     } catch {
-      // Revert state on failure
+      // Revert if API fails
       dispatch(toggleFavorite(propertyId));
-      toast.error('Failed to update favorite status');
+      toast.error('Failed to update favorite');
     }
   };
 
@@ -196,6 +201,8 @@ export function useHome() {
     filters,
     filterModalVisible,
     setFilterModalVisible,
+    matchAlertModalVisible,
+    setMatchAlertModalVisible,
     handleSearchChange,
     handleFilterPress,
     handleOpenCategoryFilter,

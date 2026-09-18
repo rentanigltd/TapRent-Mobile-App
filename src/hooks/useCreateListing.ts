@@ -44,6 +44,7 @@ export function useCreateListing() {
 
   const [hasModernFacilities, setHasModernFacilities] = useState(true);
   const [isStoreyBuilding, setIsStoreyBuilding] = useState(false);
+  const [bathrooms, setBathrooms] = useState('1');
 
   const [compound, setCompound] = useState('');
   const [waterSystem, setWaterSystem] = useState('');
@@ -240,6 +241,8 @@ export function useCreateListing() {
     setHasModernFacilities,
     isStoreyBuilding,
     setIsStoreyBuilding,
+    bathrooms,
+    setBathrooms,
     compound,
     setCompound,
     waterSystem,

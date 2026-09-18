@@ -16,6 +16,8 @@ interface StepTwoFeaturesFormProps {
   setHasModernFacilities: (val: boolean) => void;
   isStoreyBuilding: boolean;
   setIsStoreyBuilding: (val: boolean) => void;
+  bathrooms?: string;
+  setBathrooms?: (val: string) => void;
   compound: string;
   setCompound: (val: string) => void;
   waterSystem: string;
@@ -47,6 +49,8 @@ export function StepTwoFeaturesForm({
   setHasModernFacilities,
   isStoreyBuilding,
   setIsStoreyBuilding,
+  bathrooms,
+  setBathrooms,
   compound,
   setCompound,
   waterSystem,
@@ -143,6 +147,17 @@ export function StepTwoFeaturesForm({
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
+          <Text style={styles.label}>Bathrooms</Text>
+          <TextInput
+            style={styles.input}
+            value={bathrooms}
+            onChangeText={setBathrooms}
+            placeholder="e.g. 1, 2"
+            placeholderTextColor="#9CA3AF"
+            keyboardType="numeric"
+          />
+        </View>
+        <View style={styles.fieldHalf}>
           <Text style={styles.label}>Hours of Light/Day</Text>
           <TextInput
             style={styles.input}
@@ -152,6 +167,9 @@ export function StepTwoFeaturesForm({
             placeholderTextColor="#9CA3AF"
           />
         </View>
+      </View>
+
+      <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Rent Price</Text>
           <TextInput

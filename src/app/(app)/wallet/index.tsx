@@ -1,12 +1,16 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
+    ActivityIndicator,
     Image,
+    Modal,
     ScrollView,
     StyleSheet,
     Text,
+    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
@@ -33,6 +37,27 @@ const TRANSACTIONS = [
 
 export default function WalletScreen() {
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [withdrawModalVisible, setWithdrawModalVisible] = useState(false);
+  const [bankName, setBankName] = useState('GTBank');
+  const [accountNumber, setAccountNumber] = useState('0123456789');
+  const [accountName, setAccountName] = useState('Opeyemi Agwu');
+  const [withdrawAmount, setWithdrawAmount] = useState('3500');
+  const [isProcessingWithdrawal, setIsProcessingWithdrawal] = useState(false);
+
+  const handleWithdrawFunds = () => {
+    if (!accountNumber || !withdrawAmount) {
+      toast.error('Please enter a valid account number and withdrawal amount.');
+      return;
+    }
+    setIsProcessingWithdrawal(true);
+    setTimeout(() => {
+      setIsProcessingWithdrawal(false);
+      setWithdrawModalVisible(false);
+      toast.success(`Withdrawal request of ₦${withdrawAmount} submitted to ${bankName} (${accountNumber})`);
+    }, 800);
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -54,6 +79,16 @@ export default function WalletScreen() {
           <Text style={styles.balanceLabel}>Account Balance</Text>
           <Text style={styles.balanceAmount}>₦3,500.00</Text>
           <Text style={styles.pendingText}>Pending Balance: ₦2,500</Text>
+
+          {/* Withdraw Funds Button */}
+          <TouchableOpacity
+            style={styles.withdrawBtn}
+            activeOpacity={0.85}
+            onPress={() => setWithdrawModalVisible(true)}
+          >
+            <Ionicons name="arrow-up-circle-outline" size={18} color={Palette.primary.darkGreen} />
+            <Text style={styles.withdrawBtnText}>Withdraw Funds to Bank</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Transaction History Section */}
@@ -87,6 +122,82 @@ export default function WalletScreen() {
           ))}
         </View>
       </ScrollView>
+
+      {/* Bank Withdrawal Modal */}
+      <Modal
+        visible={withdrawModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setWithdrawModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setWithdrawModalVisible(false)}
+        >
+          <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Withdraw to Bank Account</Text>
+              <TouchableOpacity onPress={() => setWithdrawModalVisible(false)}>
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.inputLabel}>Bank Name</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={bankName}
+                onChangeText={setBankName}
+                placeholder="e.g. GTBank, Access Bank, Kuda"
+                placeholderTextColor="#9CA3AF"
+              />
+
+              <Text style={styles.inputLabel}>Account Number</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={accountNumber}
+                onChangeText={setAccountNumber}
+                placeholder="0123456789"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+
+              <Text style={styles.inputLabel}>Account Name</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={accountName}
+                onChangeText={setAccountName}
+                placeholder="Account Owner Name"
+                placeholderTextColor="#9CA3AF"
+              />
+
+              <Text style={styles.inputLabel}>Amount (₦)</Text>
+              <TextInput
+                style={styles.modalInput}
+                value={withdrawAmount}
+                onChangeText={setWithdrawAmount}
+                placeholder="3500"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+
+              <TouchableOpacity
+                style={styles.confirmWithdrawBtn}
+                activeOpacity={0.85}
+                onPress={handleWithdrawFunds}
+                disabled={isProcessingWithdrawal}
+              >
+                {isProcessingWithdrawal ? (
+                  <ActivityIndicator color="#FFF" />
+                ) : (
+                  <Text style={styles.confirmWithdrawBtnText}>Submit Withdrawal Request</Text>
+                )}
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -151,6 +262,79 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: 'rgba(255, 255, 255, 0.75)',
     fontSize: 12,
+  },
+  withdrawBtn: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#D1FAE5',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  withdrawBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: Palette.neutrals.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: SpacingScale.lg,
+    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SpacingScale.md,
+  },
+  modalTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 16,
+  },
+  inputLabel: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  modalInput: {
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F9FAFB',
+    paddingHorizontal: 12,
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  confirmWithdrawBtn: {
+    marginTop: SpacingScale.xl,
+    marginBottom: SpacingScale.md,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmWithdrawBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
   },
   sectionHeader: {
     flexDirection: 'row',

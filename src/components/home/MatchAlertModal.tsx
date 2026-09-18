@@ -1,0 +1,267 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+interface MatchAlertModalProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+const CATEGORY_OPTIONS = [
+  'House',
+  'Land',
+  'Apartment',
+  'Duplex',
+  'Commercial',
+  'Office',
+  'Warehouse',
+  'Estate',
+  'Others',
+];
+
+export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
+  visible,
+  onClose,
+}) => {
+  const { toast } = useToast();
+  const [preferredState, setPreferredState] = useState('Oyo');
+  const [preferredLga, setPreferredLga] = useState('Ibadan North');
+  const [selectedCategory, setSelectedCategory] = useState('Apartment');
+  const [maxBudget, setMaxBudget] = useState('₦300,000');
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSaveAlert = () => {
+    setIsSaving(true);
+    setTimeout(() => {
+      setIsSaving(false);
+      toast.success('Match Alert created! You will be notified when matching listings are posted.');
+      onClose();
+    }, 600);
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <TouchableOpacity
+        style={styles.modalOverlay}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.titleRow}>
+              <Ionicons name="notifications-outline" size={22} color={Palette.primary.darkGreen} />
+              <Text style={styles.title}>Create Match Alert</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Info Banner Tooltip */}
+          <View style={styles.infoBox}>
+            <Ionicons name="sparkles" size={18} color="#D97706" />
+            <Text style={styles.infoText}>
+              <Text style={{ fontFamily: 'P700' }}>How it works: </Text>
+              Save your location and budget preferences. Renta will automatically send instant push and SMS alerts the moment a matching property is listed!
+            </Text>
+          </View>
+
+          <ScrollView style={styles.formScroll} showsVerticalScrollIndicator={false}>
+            {/* Preferred State & LGA */}
+            <Text style={styles.fieldLabel}>Target Location (State & LGA)</Text>
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                value={preferredState}
+                onChangeText={setPreferredState}
+                placeholder="State"
+                placeholderTextColor="#9CA3AF"
+              />
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                value={preferredLga}
+                onChangeText={setPreferredLga}
+                placeholder="LGA"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+
+            {/* Target Category */}
+            <Text style={styles.fieldLabel}>Property Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryWrap}>
+              {CATEGORY_OPTIONS.map((cat) => {
+                const isSelected = selectedCategory === cat;
+                return (
+                  <TouchableOpacity
+                    key={cat}
+                    style={[styles.catChip, isSelected && styles.catChipActive]}
+                    onPress={() => setSelectedCategory(cat)}
+                  >
+                    <Text style={[styles.catChipText, isSelected && styles.catChipTextActive]}>{cat}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {/* Maximum Budget */}
+            <Text style={styles.fieldLabel}>Maximum Annual Budget</Text>
+            <TextInput
+              style={styles.input}
+              value={maxBudget}
+              onChangeText={setMaxBudget}
+              placeholder="e.g. ₦300,000"
+              placeholderTextColor="#9CA3AF"
+              keyboardType="numeric"
+            />
+
+            {/* Save Button */}
+            <TouchableOpacity
+              style={styles.saveBtn}
+              activeOpacity={0.85}
+              onPress={handleSaveAlert}
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.saveBtnText}>Save Match Preference</Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </TouchableOpacity>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: Palette.neutrals.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: SpacingScale.lg,
+    maxHeight: '85%',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SpacingScale.md,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  title: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  closeBtn: {
+    padding: 4,
+  },
+  infoBox: {
+    backgroundColor: '#FEF3C7',
+    borderRadius: 12,
+    padding: SpacingScale.md,
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: SpacingScale.lg,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  infoText: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: '#92400E',
+    flex: 1,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  formScroll: {
+    marginBottom: SpacingScale.md,
+  },
+  fieldLabel: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    marginBottom: 6,
+    marginTop: 10,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  input: {
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#F9FAFB',
+    paddingHorizontal: 12,
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  categoryWrap: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingVertical: 4,
+  },
+  catChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  catChipActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  catChipText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  catChipTextActive: {
+    color: Palette.neutrals.white,
+  },
+  saveBtn: {
+    marginTop: SpacingScale.xl,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+});

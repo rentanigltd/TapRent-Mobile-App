@@ -197,12 +197,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     logoContainer: {
-        marginBottom: SpacingScale.sm,
+        width: 76,
+        height: 76,
+        borderRadius: 38,
+        backgroundColor: Palette.primary.darkGreen,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: Palette.primary.deepForest,
-        padding: SpacingScale.md,
-        borderRadius: 9999,
+        marginBottom: SpacingScale.md,
     },
     title: {
         ...Typography.h2,

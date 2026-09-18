@@ -40,6 +40,15 @@ export function PropertyImagesPicker({
         Select multiple photos at once (up to {maxImages} total).
       </Text>
 
+      {/* Photo Quality Warning Banner */}
+      <View style={styles.qualityNoticeBox}>
+        <Ionicons name="information-circle" size={16} color="#047857" />
+        <Text style={styles.qualityNoticeText}>
+          <Text style={{ fontFamily: 'P700' }}>Photo Tip: </Text>
+          Please upload bright, high-resolution photos. Clear pictures attract up to 3x more renter inquiries!
+        </Text>
+      </View>
+
       <View style={styles.imageGrid}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
           const imgUri = uploadedImages[idx];
@@ -141,10 +150,29 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   subTitleText: {
+    ...Typography.caption,
     fontFamily: 'P400',
-    fontSize: 12,
-    color: '#64748B',
-    marginBottom: 8,
+    color: Palette.neutrals.ash,
+    marginBottom: SpacingScale.sm,
+  },
+  qualityNoticeBox: {
+    backgroundColor: '#D1FAE5',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  qualityNoticeText: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: '#065F46',
+    fontSize: 11,
+    flex: 1,
   },
   imageGrid: {
     flexDirection: 'row',

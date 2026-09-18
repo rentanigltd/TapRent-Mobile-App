@@ -133,6 +133,39 @@ const PropertyDetails = () => {
                     </View>
                 </View>
 
+                {/* Total Package Price Breakdown Card */}
+                <View style={styles.packageCard}>
+                    <View style={styles.packageHeader}>
+                        <Ionicons name="receipt-outline" size={18} color={Palette.primary.darkGreen} />
+                        <Text style={styles.packageTitle}>Total Package Price Breakdown</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Annual Rent:</Text>
+                        <Text style={styles.packageValue}>{property.price}</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Caution Fee / Deposit:</Text>
+                        <Text style={styles.packageValue}>₦50,000</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Legal & Agreement Fee:</Text>
+                        <Text style={styles.packageValue}>₦30,000</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Service Charge:</Text>
+                        <Text style={styles.packageValue}>₦20,000</Text>
+                    </View>
+                </View>
+
+                {/* Reporting Warning Disclaimer Banner */}
+                <View style={styles.disclaimerBox}>
+                    <Ionicons name="warning" size={18} color="#D97706" />
+                    <Text style={styles.disclaimerText}>
+                        <Text style={{ fontFamily: 'P700' }}>Warning: </Text>
+                        Do not pay unverified upfront fees. If an agent misleads you on total costs or pricing, report them to Renta immediately.
+                    </Text>
+                </View>
+
                 {/* Key Features Badges */}
                 <View style={styles.featuresRow}>
                     <View style={styles.featureCard}>
@@ -157,20 +190,18 @@ const PropertyDetails = () => {
                     <Text style={styles.descriptionText}>{property.description}</Text>
                 </View>
 
-                {/* Facilities & Amenities */}
-                {property.amenities && property.amenities.length > 0 && (
-                    <View style={styles.sectionContainer}>
-                        <Text style={styles.sectionTitle}>Facilities & Amenities</Text>
-                        <View style={styles.amenitiesContainer}>
-                            {property.amenities.map((item, index) => (
-                                <View key={index} style={styles.amenityChip}>
-                                    <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
-                                    <Text style={styles.amenityText}>{item}</Text>
-                                </View>
-                            ))}
-                        </View>
+                {/* Facilities & Amenities Grid */}
+                <View style={styles.sectionContainer}>
+                    <Text style={styles.sectionTitle}>Facilities & Amenities</Text>
+                    <View style={styles.amenitiesContainer}>
+                        {['Fenced & Gated', 'Borehole Water', 'Furnished', 'Parking Space', '24/7 Security'].map((item, index) => (
+                            <View key={index} style={styles.amenityChip}>
+                                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+                                <Text style={styles.amenityText}>{item}</Text>
+                            </View>
+                        ))}
                     </View>
-                )}
+                </View>
 
                 {/* Agent / Owner Card */}
                 <View style={styles.agentCard}>
@@ -524,6 +555,61 @@ const styles = StyleSheet.create({
         ...Typography.bodyS,
         fontFamily: 'P700',
         color: Palette.neutrals.white,
+    },
+    packageCard: {
+        backgroundColor: '#F9FAFB',
+        borderRadius: 14,
+        padding: SpacingScale.md,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        marginBottom: SpacingScale.md,
+        gap: 6,
+    },
+    packageHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginBottom: 4,
+    },
+    packageTitle: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        fontSize: 13,
+        color: Palette.primary.darkGreen,
+    },
+    packageRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingVertical: 2,
+    },
+    packageLabel: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        color: Palette.neutrals.ink,
+    },
+    packageValue: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    disclaimerBox: {
+        backgroundColor: '#FEF3C7',
+        borderRadius: 10,
+        padding: SpacingScale.md,
+        flexDirection: 'row',
+        gap: 8,
+        alignItems: 'center',
+        marginBottom: SpacingScale.md,
+        borderWidth: 1,
+        borderColor: '#FDE68A',
+    },
+    disclaimerText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: '#92400E',
+        flex: 1,
+        fontSize: 11.5,
+        lineHeight: 16,
     },
     reportContainer: {
         flexDirection: 'row',

@@ -74,36 +74,31 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
                     </Text>
                 </TouchableOpacity>
 
-                {/* Price Chip */}
+                {/* Match Alert Chip */}
                 <TouchableOpacity
                     activeOpacity={0.7}
                     style={[
                         styles.chip,
-                        filters.price !== 'all' ? styles.chipActive : styles.chipInactive,
+                        styles.chipMatchAlert,
                     ]}
                     onPress={() => onOpenCategoryFilter('price')}
                 >
                     <Ionicons
-                        name="cash-outline"
+                        name="notifications-outline"
                         size={14}
-                        color={filters.price !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
+                        color={Palette.primary.darkGreen}
                     />
-                    <Text
-                        style={[
-                            styles.chipText,
-                            filters.price !== 'all' ? styles.chipTextActive : styles.chipTextInactive,
-                        ]}
-                    >
-                        {getPriceLabel()}
+                    <Text style={[styles.chipText, styles.chipTextInactive]}>
+                        Match Alert
                     </Text>
                     <Ionicons
                         name="chevron-down"
                         size={13}
-                        color={filters.price !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
+                        color="#9CA3AF"
                     />
                 </TouchableOpacity>
 
-                {/* Property Type Chip */}
+                {/* Property Type Chip (For Rent / For Sale) */}
                 <TouchableOpacity
                     activeOpacity={0.7}
                     style={[
@@ -132,7 +127,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
                     />
                 </TouchableOpacity>
 
-                {/* Bedrooms Chip */}
+                {/* Category Chip */}
                 <TouchableOpacity
                     activeOpacity={0.7}
                     style={[
@@ -142,7 +137,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
                     onPress={() => onOpenCategoryFilter('bedrooms')}
                 >
                     <Ionicons
-                        name="bed-outline"
+                        name="grid-outline"
                         size={14}
                         color={filters.bedrooms !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
                     />
@@ -152,7 +147,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
                             filters.bedrooms !== 'all' ? styles.chipTextActive : styles.chipTextInactive,
                         ]}
                     >
-                        {getBedroomsLabel()}
+                        {filters.bedrooms !== 'all' ? filters.bedrooms : 'Category'}
                     </Text>
                     <Ionicons
                         name="chevron-down"
@@ -229,6 +224,11 @@ const styles = StyleSheet.create({
         backgroundColor: '#F3F4F6',
         borderWidth: 1,
         borderColor: '#E5E7EB',
+    },
+    chipMatchAlert: {
+        backgroundColor: '#E8F5E9',
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
     },
     chipText: {
         ...Typography.bodyS,
