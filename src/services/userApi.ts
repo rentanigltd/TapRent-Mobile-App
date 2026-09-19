@@ -47,6 +47,15 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User'],
     }),
 
+    switchRole: builder.mutation<ApiResponse<any>, { target_role: string; password?: string }>({
+      query: (payload) => ({
+        url: '/user/switch-role',
+        method: 'POST',
+        body: payload,
+      }),
+      invalidatesTags: ['User', 'Auth'],
+    }),
+
     deleteUserAccount: builder.mutation<ApiResponse<void>, void>({
       query: () => ({
         url: '/user/account',
@@ -97,6 +106,7 @@ export const {
   useUpdateGeneralKycMutation,
   useUpdateTenantProfileMutation,
   useUpdateActiveRoleMutation,
+  useSwitchRoleMutation,
   useDeleteUserAccountMutation,
   useSendUserEmailOtpMutation,
   useVerifyUserEmailOtpMutation,

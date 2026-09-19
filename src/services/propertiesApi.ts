@@ -158,6 +158,22 @@ export const propertiesApi = api.injectEndpoints({
       invalidatesTags: ['Properties'],
     }),
 
+    getMyProperties: builder.query<Property[], void>({
+      query: () => '/properties/me',
+      providesTags: ['Properties'],
+      transformResponse: (response: any) => {
+        let rawList: any[] = [];
+        if (Array.isArray(response)) {
+          rawList = response;
+        } else if (response?.data && Array.isArray(response.data.properties)) {
+          rawList = response.data.properties;
+        } else if (response?.data && Array.isArray(response.data)) {
+          rawList = response.data;
+        }
+        return rawList.map(normalizeProperty);
+      },
+    }),
+
     toggleFavorite: builder.mutation<{ success: boolean; propertyId: string }, string>({
       query: (propertyId) => ({
         url: `/properties/${propertyId}/favorite`,
@@ -178,4 +194,5 @@ export const {
   useRemoveFavoriteMutation,
   useToggleFavoriteMutation,
   useCreatePropertyMutation,
+  useGetMyPropertiesQuery,
 } = propertiesApi;

@@ -500,7 +500,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"email\": \"Jalyn_Walsh59@gmail.com\"\n}",
+                  "raw": "{\n    \"email\": \"delbert_volkman@hotmail.com\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -522,70 +522,7 @@
               },
               "response": [
                 {
-                  "name": "ERROR",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      }
-                    ],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"email\": \"babajide.williams@example.com\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{apiUrl}}/user/email/send-otp",
-                      "host": [
-                        "{{apiUrl}}"
-                      ],
-                      "path": [
-                        "user",
-                        "email",
-                        "send-otp"
-                      ]
-                    }
-                  },
-                  "status": "Too Many Requests",
-                  "code": 429,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "content-type",
-                      "value": "application/json"
-                    },
-                    {
-                      "key": "ratelimit-limit",
-                      "value": "10"
-                    },
-                    {
-                      "key": "ratelimit-remaining",
-                      "value": "5"
-                    },
-                    {
-                      "key": "x-request-id",
-                      "value": "4b36d1e8-cee3-4359-8fc4-4fd830109407"
-                    },
-                    {
-                      "key": "date",
-                      "value": "Mon, 14 Sep 2026 14:42:40 GMT"
-                    },
-                    {
-                      "key": "content-length",
-                      "value": "82"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"error\": \"please wait 53 seconds before requesting another code\"\n}"
-                },
-                {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "POST",
                     "header": [
@@ -646,6 +583,69 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Verification code sent to email successfully\",\n  \"data\": {\n    \"email\": \"babajide.williams@example.com\",\n    \"expires_in_seconds\": 600,\n    \"debug_otp\": \"453763\"\n  }\n}"
+                },
+                {
+                  "name": "429 - TOO MANY REQUEST",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"babajide.williams@example.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/email/send-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "email",
+                        "send-otp"
+                      ]
+                    }
+                  },
+                  "status": "Too Many Requests",
+                  "code": 429,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "5"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "4b36d1e8-cee3-4359-8fc4-4fd830109407"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 14 Sep 2026 14:42:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "82"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"please wait 53 seconds before requesting another code\"\n}"
                 }
               ]
             },
@@ -671,7 +671,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"otp\": \"747078\"\n}",
+                  "raw": "{\n    \"otp\": \"482049\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -693,7 +693,7 @@
               },
               "response": [
                 {
-                  "name": "ERROR",
+                  "name": "410 - EXPIRED",
                   "originalRequest": {
                     "method": "POST",
                     "header": [
@@ -979,6 +979,222 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"User profile updated successfully\",\n  \"data\": {\n    \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n    \"user_id\": \"usr_20260901233234\",\n    \"country\": \"Nigeria\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Agege\",\n    \"id_type\": \"nin\",\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"http://placeimg.com/640/480\",\n    \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n    \"verification_status\": \"pending\",\n    \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n    \"updated_at\": \"2026-09-02T16:47:39.481454+01:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "SWITCH ACCOUNT ROLE",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"target_role\": \"agent\", // tenant, agent, landlord, service_provider\n    \"password\": \"{{password}}\" // optional, can be ommited\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/user/switch-role",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "switch-role"
+              ]
+            },
+            "description": "This endpoint is responsible for the switching of roles for an account with multiple role types\n\n```\n{\n    \"success\": false,\n    \"error\": \"target persona profile has not been created yet; please complete persona onboarding first\"\n}\n\n ```"
+          },
+          "response": [
+            {
+              "name": "200 - Role Switching Successful",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"target_role\": \"tenant\", // tenant, agent, landlord, service_provider\n    \"password\": \"{{password}}\" // optional, can be ommited\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/switch-role",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "switch-role"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "7895780e-3a87-4d18-89d5-d3881404fb95"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 18 Sep 2026 18:57:20 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "1015"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Active role switched successfully\",\n  \"data\": {\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMDFhMDhkMzgtYjBjNy03NDRlLWE0Y2EtNjJmMmFkNWFhNDBkIiwiZW1haWwiOiJhbnR3b24uaGFuZDE0QGdtYWlsLmNvbSIsInJvbGUiOiJ0ZW5hbnQiLCJzdWIiOiIwMWEwOGQzOC1iMGM3LTc0NGUtYTRjYS02MmYyYWQ1YWE0MGQiLCJleHAiOjE3ODk4MTE4NDAsImlhdCI6MTc4OTc1Nzg0MH0.Pa3_LtA_PO4jGMQPOaEEBCgh7qw2cB1OQZ-FXWArqw8\",\n    \"refresh_token\": \"81711bc7-8374-497d-a031-d5554555a03e-6d0d084b-5828-450f-9729-8087082dfce1\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": 1789811840,\n    \"user\": {\n      \"id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"full_name\": \"miss isabel reinger\",\n      \"email\": \"antwon.hand14@gmail.com\",\n      \"phone_number\": \"0811547550\",\n      \"role\": \"tenant\",\n      \"status\": \"active\",\n      \"referral_code\": \"REF-EA50C308\",\n      \"referred_by\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"is_phone_verified\": true,\n      \"phone_verified_at\": \"2026-09-10T22:28:35.9084+01:00\",\n      \"is_email_verified\": false,\n      \"created_at\": \"2026-09-10T22:28:17.863282+01:00\",\n      \"updated_at\": \"2026-09-10T22:28:35.908669+01:00\"\n    }\n  }\n}"
+            },
+            {
+              "name": "400 - Request Body Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/user/switch-role",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "switch-role"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "fab9e0a2-293d-44c9-8171-51343f62e7b5"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 18 Sep 2026 18:51:20 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "49"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request body\"\n}"
+            },
+            {
+              "name": "400 - Role switching not permitted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"target_role\": \"admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/switch-role",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "switch-role"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "799ac500-9245-41fe-a37c-8ad62ef2a7d0"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 18 Sep 2026 18:55:00 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "70"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"switching to the admin role is prohibited\"\n}"
+            },
+            {
+              "name": "400 - Persona Not created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"target_role\": \"agent\", // tenant, agent, landlord, service_provider\n    \"password\": \"{{password}}\" // optional, can be ommited\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/switch-role",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "switch-role"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "2a74e839-472a-4b83-a937-054846259833"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 18 Sep 2026 19:10:53 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "118"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"target persona profile has not been created yet; please complete persona onboarding first\"\n}"
             }
           ]
         }
@@ -3670,7 +3886,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"status\": \"active\", // active, suspended, deactivated, flagged\n    \"reason\": \"{{$randomJobDescriptor}}\"\n}",
+                  "raw": "{\n    \"status\": \"active\", // active, suspended, deactivated, flagged\n    // \"reason\": \"{{$randomJobDescriptor}}\"\n    \"reason\": \"verified landlord\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3691,7 +3907,7 @@
                   "variable": [
                     {
                       "key": "id",
-                      "value": "01a061bf-8068-7f39-8281-565e406961e3"
+                      "value": "01a0ac5e-6e27-7438-97de-e32e7099fd5f"
                     }
                   ]
                 }
@@ -3763,7 +3979,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/admin/audit-logs?admin_id=01a061bf-8068-7f39-8281-565e406961e3&target_entity=user&target_id&action",
+                  "raw": "{{apiUrl}}/admin/audit-logs",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -3774,19 +3990,23 @@
                   "query": [
                     {
                       "key": "admin_id",
-                      "value": "01a061bf-8068-7f39-8281-565e406961e3"
+                      "value": "01a061bf-8068-7f39-8281-565e406961e3",
+                      "disabled": true
                     },
                     {
                       "key": "target_entity",
-                      "value": "user"
+                      "value": "user",
+                      "disabled": true
                     },
                     {
                       "key": "target_id",
-                      "value": ""
+                      "value": "",
+                      "disabled": true
                     },
                     {
                       "key": "action",
-                      "value": ""
+                      "value": "",
+                      "disabled": true
                     }
                   ]
                 }
@@ -3802,7 +4022,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"action\": \"approve\", // \"approve\" or \"reject\"\n    // \"expires_at\": \"\", // optional\n    \"rejection_reason\": \"{{$randomCatchPhraseDescriptor}}\" // optional\n}",
+              "raw": "{\n    \"action\": \"approve\" // \"approve\" or \"reject\"\n    // \"expires_at\": \"\", // optional\n    // \"rejection_reason\": \"{{$randomCatchPhraseDescriptor}}\" // optional\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3823,7 +4043,7 @@
               "variable": [
                 {
                   "key": "id",
-                  "value": "01a080bd-0a82-7e5b-8f4f-2391e31cdcfa"
+                  "value": "01a0ac5e-6e27-7438-97de-e32e7099fd5f"
                 }
               ]
             }
@@ -4440,7 +4660,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "// {\n//     \"apartment_listing\": {\n//         \"status\": \"for_sale\",\n//         \"price\": 45000000,\n//         \"currency\": \"NGN\",\n//         \"address\": {\n//             \"street\": \"123 Admiralty Way\",\n//             \"area\": \"Lekki Phase 1\",\n//             \"lga\": \"Eti-Osa\",\n//             \"city\": \"Lagos\",\n//             \"state\": \"Lagos State\",\n//             \"country\": \"Nigeria\"\n//         },\n//         \"location\": {\n//             \"latitude\": 6.4474,\n//             \"longitude\": 3.4723,\n//             \"neighborhood\": \"Lekki Phase 1\",\n//             \"estate_name\": \"Richmond Gate Estate\"\n//         },\n//         \"agent_contact\": {\n//             \"name\": \"John Doe\",\n//             \"phone\": \"+234-801-234-5678\",\n//             \"email\": \"john.doe@realtor.ng\",\n//             \"company\": \"Premier Realty Nigeria\",\n//             \"license_number\": \"NG-7890-RE\"\n//         },\n//         \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n//         \"images\": {\n//             \"main\": \"https://example.com/images/apt001_main.jpg\",\n//             \"gallery\": [\n//                 \"https://example.com/images/apt001_1.jpg\",\n//                 \"https://example.com/images/apt001_2.jpg\"\n//             ]\n//         },\n//         \"legal_disclosures\": {\n//             \"title_type\": \"c_of_o\",\n//             \"c_of_o_number\": \"LO/2024/78912\",\n//             \"title_status\": \"freehold\"\n//         },\n//         \"apartment_specifications\": {\n//             \"apartment_type\": \"2_bedroom\",\n//             \"bedrooms\": 2,\n//             \"bathrooms\": 2,\n//             \"toilets\": 3,\n//             \"ensuite_bedrooms\": 2,\n//             \"square_meters\": 115.5,\n//             \"floor_number\": 3,\n//             \"total_floors\": 6,\n//             \"unit_number\": \"3B\",\n//             \"is_serviced\": true,\n//             \"service_charge\": 1500000,\n//             \"caution_fee\": 300000,\n//             \"agency_fee_percent\": 10,\n//             \"legal_fee_percent\": 10,\n//             \"condition\": \"brand_new\",\n//             \"furnished\": \"semi_furnished\",\n//             \"parking_spaces\": 2,\n//             \"has_balcony\": true,\n//             \"has_bq\": false,\n//             \"power_backup\": \"generator_24_7\",\n//             \"water_source\": \"treated_borehole\",\n//             \"interior_features\": [\n//                 \"pop_ceiling\",\n//                 \"fitted_kitchen\",\n//                 \"heat_extractor\",\n//                 \"water_heater\"\n//             ]\n//         }\n//     }\n// }\n// {\n//   \"house_listing\": {\n//     \"status\": \"for_sale\",\n//     \"price\": 120000000,\n//     \"currency\": \"NGN\",\n//     \"address\": {\n//       \"street\": \"15 Isaac John Street\",\n//       \"area\": \"Ikeja GRA\",\n//       \"lga\": \"Ikeja\",\n//       \"city\": \"Lagos\",\n//       \"state\": \"Edo State\",\n//       \"country\": \"Nigeria\"\n//     },\n//     \"location\": {\n//       \"latitude\": 6.5882,\n//       \"longitude\": 3.3565,\n//       \"neighborhood\": \"Ikeja GRA\"\n//     },\n//     \"agent_contact\": {\n//       \"name\": \"Jane Smith\",\n//       \"phone\": \"+234-802-987-6543\",\n//       \"email\": \"jane.smith@homesales.ng\",\n//       \"company\": \"Westside Real Estate\"\n//     },\n//     \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n//     \"images\": {\n//       \"main\": \"https://example.com/images/hse002_main.jpg\",\n//       \"gallery\": [\n//         \"https://example.com/images/hse002_1.jpg\",\n//         \"https://example.com/images/hse002_pool.jpg\"\n//       ]\n//     },\n//     \"legal_disclosures\": {\n//       \"title_type\": \"governors_consent\",\n//       \"title_status\": \"clean\"\n//     },\n//     \"house_specifications\": {\n//       \"house_type\": \"fully_detached_duplex\",\n//       \"bedrooms\": 5,\n//       \"bathrooms\": 5,\n//       \"toilets\": 6,\n//       \"ensuite_bedrooms\": 5,\n//       \"plot_size_sqm\": 600,\n//       \"stories\": 2,\n//       \"is_serviced\": false,\n//       \"condition\": \"brand_new\",\n//       \"furnished\": \"unfurnished\",\n//       \"parking_spaces\": 4,\n//       \"has_swimming_pool\": true,\n//       \"has_bq\": true,\n//       \"bq_rooms\": 1,\n//       \"compound_type\": \"stamped_concrete\",\n//       \"fencing\": \"electric_fence\",\n//       \"power_backup\": \"24_7_solar\",\n//       \"water_source\": \"water_treatment_plant\",\n//       \"interior_features\": [\n//         \"pop_ceiling\",\n//         \"fitted_kitchen\",\n//         \"heat_extractor\",\n//         \"jacuzzi\",\n//         \"walk_in_closet\"\n//       ],\n//       \"exterior_features\": [\n//         \"car_port\",\n//         \"security_house\",\n//         \"automated_gate\"\n//       ]\n//     }\n//   }\n// }\n\n{\n    \"land_listing\": {\n        \"status\": \"for_sale\",\n        \"price\": 35000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Epe Expressway\",\n            \"area\": \"Alaro City Axis\",\n            \"lga\": \"Ibeju-Lekki\",\n            \"city\": \"Lekki\",\n            \"state\": \"Ogun State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.5841,\n            \"longitude\": 3.9833,\n            \"estate_name\": \"Imperial Garden Estate\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Chinedu Okafor\",\n            \"phone\": \"+234-809-876-5432\",\n            \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n            \"company\": \"Prime Property Consultants Nigeria\"\n        },\n        \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/lnd003_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/lnd003_layout.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"c_of_o\",\n            \"title_status\": \"verified\"\n        },\n        \"land_specifications\": {\n            \"land_size_sqm\": 900,\n            \"plots_count\": 1.5,\n            \"topography\": \"dry_land\",\n            \"land_condition\": \"cleared_and_ready_to_build\",\n            \"zoning\": \"mixed_use\",\n            \"is_in_estate\": true,\n            \"estate_name\": \"Green Valley Estate\",\n            \"development_fee\": 2000000,\n            \"survey_fee\": 750000,\n            \"documentation_fee\": 350000,\n            \"road_access\": \"tarred_road\",\n            \"electricity_availability\": \"available_nearby\",\n            \"drainage_system\": \"open_drainage\",\n            \"is_fenced\": false,\n            \"is_corner_piece\": true,\n            \"title_type\": \"governors_consent\",\n            \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n            \"potential_uses\": [\n                \"residential_duplex\",\n                \"commercial_building\",\n                \"rental_apartments\"\n            ]\n        }\n    }\n}",
+                  "raw": "{\n    \"apartment_listing\": {\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"123 Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"neighborhood\": \"Lekki Phase 1\",\n            \"estate_name\": \"Richmond Gate Estate\"\n        },\n        \"agent_contact\": {\n            \"name\": \"John Doe\",\n            \"phone\": \"+234-801-234-5678\",\n            \"email\": \"john.doe@realtor.ng\",\n            \"company\": \"Premier Realty Nigeria\",\n            \"license_number\": \"NG-7890-RE\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n                \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n                \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"c_of_o\",\n            \"c_of_o_number\": \"LO/2024/78912\",\n            \"title_status\": \"freehold\"\n        },\n        \"apartment_specifications\": {\n            \"apartment_type\": \"2_bedroom\",\n            \"bedrooms\": 2,\n            \"bathrooms\": 2,\n            \"toilets\": 3,\n            \"ensuite_bedrooms\": 2,\n            \"square_meters\": 115.5,\n            \"floor_number\": 3,\n            \"total_floors\": 6,\n            \"unit_number\": \"3B\",\n            \"is_serviced\": true,\n            \"service_charge\": 1500000,\n            \"caution_fee\": 300000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"condition\": \"brand_new\",\n            \"furnished\": \"semi_furnished\",\n            \"parking_spaces\": 2,\n            \"has_balcony\": true,\n            \"has_bq\": false,\n            \"power_backup\": \"generator_24_7\",\n            \"water_source\": \"treated_borehole\",\n            \"interior_features\": [\n                \"pop_ceiling\",\n                \"fitted_kitchen\",\n                \"heat_extractor\",\n                \"water_heater\"\n            ]\n        }\n    }\n}\n// {\n//   \"house_listing\": {\n//     \"status\": \"for_sale\",\n//     \"price\": 120000000,\n//     \"currency\": \"NGN\",\n//     \"address\": {\n//       \"street\": \"15 Isaac John Street\",\n//       \"area\": \"Ikeja GRA\",\n//       \"lga\": \"Ikeja\",\n//       \"city\": \"Lagos\",\n//       \"state\": \"Edo State\",\n//       \"country\": \"Nigeria\"\n//     },\n//     \"location\": {\n//       \"latitude\": 6.5882,\n//       \"longitude\": 3.3565,\n//       \"neighborhood\": \"Ikeja GRA\"\n//     },\n//     \"agent_contact\": {\n//       \"name\": \"Jane Smith\",\n//       \"phone\": \"+234-802-987-6543\",\n//       \"email\": \"jane.smith@homesales.ng\",\n//       \"company\": \"Westside Real Estate\"\n//     },\n//     \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n//     \"images\": {\n//       \"main\": \"https://example.com/images/hse002_main.jpg\",\n//       \"gallery\": [\n//         \"https://example.com/images/hse002_1.jpg\",\n//         \"https://example.com/images/hse002_pool.jpg\"\n//       ]\n//     },\n//     \"legal_disclosures\": {\n//       \"title_type\": \"governors_consent\",\n//       \"title_status\": \"clean\"\n//     },\n//     \"house_specifications\": {\n//       \"house_type\": \"fully_detached_duplex\",\n//       \"bedrooms\": 5,\n//       \"bathrooms\": 5,\n//       \"toilets\": 6,\n//       \"ensuite_bedrooms\": 5,\n//       \"plot_size_sqm\": 600,\n//       \"stories\": 2,\n//       \"is_serviced\": false,\n//       \"condition\": \"brand_new\",\n//       \"furnished\": \"unfurnished\",\n//       \"parking_spaces\": 4,\n//       \"has_swimming_pool\": true,\n//       \"has_bq\": true,\n//       \"bq_rooms\": 1,\n//       \"compound_type\": \"stamped_concrete\",\n//       \"fencing\": \"electric_fence\",\n//       \"power_backup\": \"24_7_solar\",\n//       \"water_source\": \"water_treatment_plant\",\n//       \"interior_features\": [\n//         \"pop_ceiling\",\n//         \"fitted_kitchen\",\n//         \"heat_extractor\",\n//         \"jacuzzi\",\n//         \"walk_in_closet\"\n//       ],\n//       \"exterior_features\": [\n//         \"car_port\",\n//         \"security_house\",\n//         \"automated_gate\"\n//       ]\n//     }\n//   }\n// }\n\n// {\n//     \"land_listing\": {\n//         \"status\": \"for_sale\",\n//         \"price\": 172700,\n//         \"currency\": \"NGN\",\n//         \"address\": {\n//             \"street\": \"Epe Expressway\",\n//             \"area\": \"Alaro City Axis\",\n//             \"lga\": \"Ibeju-Lekki\",\n//             \"city\": \"Lekki\",\n//             \"state\": \"Ogun State\",\n//             \"country\": \"Nigeria\"\n//         },\n//         \"location\": {\n//             \"latitude\": 6.5841,\n//             \"longitude\": 3.9833,\n//             \"estate_name\": \"Imperial Garden Estate\"\n//         },\n//         \"agent_contact\": {\n//             \"name\": \"Chinedu Okafor\",\n//             \"phone\": \"+234-809-876-5432\",\n//             \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n//             \"company\": \"Prime Property Consultants Nigeria\"\n//         },\n//         \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n//         \"images\": {\n//             \"main\": \"https://example.com/images/lnd003_main.jpg\",\n//             \"gallery\": [\n//                 \"https://example.com/images/lnd003_layout.jpg\"\n//             ]\n//         },\n//         \"legal_disclosures\": {\n//             \"title_type\": \"c_of_o\",\n//             \"title_status\": \"verified\"\n//         },\n//         \"land_specifications\": {\n//             \"land_size_sqm\": 900,\n//             \"plots_count\": 1.5,\n//             \"topography\": \"dry_land\",\n//             \"land_condition\": \"cleared_and_ready_to_build\",\n//             \"zoning\": \"mixed_use\",\n//             \"is_in_estate\": true,\n//             \"estate_name\": \"Green Valley Estate\",\n//             \"development_fee\": 2000,\n//             \"survey_fee\": 7500,\n//             \"documentation_fee\": 3500,\n//             \"road_access\": \"tarred_road\",\n//             \"electricity_availability\": \"available_nearby\",\n//             \"drainage_system\": \"open_drainage\",\n//             \"is_fenced\": false,\n//             \"is_corner_piece\": true,\n//             \"title_type\": \"governors_consent\",\n//             \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n//             \"potential_uses\": [\n//                 \"residential_duplex\",\n//                 \"commercial_building\",\n//                 \"rental_apartments\"\n//             ]\n//         }\n//     }\n// }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4983,6 +5203,190 @@
                   "body": "{\n  \"success\": false,\n  \"error\": \"Property listing not found\"\n}"
                 }
               ]
+            },
+            {
+              "name": "Fetch OWN Listing (Protected: Agent / Admin / Landlord)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/properties/me",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "me"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "for_rent",
+                      "disabled": true
+                    },
+                    {
+                      "key": "listing_type",
+                      "value": "apartment",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "Lekki",
+                      "description": "could be any search parameter",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "The endpoint now accepts query parameters to filter listings owned by or assigned to the authenticated user:\n\n| Parameter | Type | Description |\n| --- | --- | --- |\n| `status` | string | Filter by status (`for_rent`, `for_sale`, `short_let`, `sold`, `rented`, `lease`) |\n| `listing_type` | string | Filter by type (`apartment`, `house`, `land`) |\n| `search` / `q` | string | Case-insensitive text search matching street address, area, or description |\n| `state` | string | Filter by state (e.g. `Lagos State`, `FCT`) |\n| `city` | string | Filter by city (e.g. `Lagos`, `Abuja`) |\n| `min_price` | float64 | Minimum price |\n| `max_price` | float64 | Maximum price |\n| `page` | int | Page index (default: `1`) |\n| `limit` / `per_page` | int | Page size (default: `20`, max: `100`) |"
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/me",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "me"
+                      ],
+                      "query": [
+                        {
+                          "key": "status",
+                          "value": "for_rent",
+                          "disabled": true
+                        },
+                        {
+                          "key": "listing_type",
+                          "value": "apartment",
+                          "disabled": true
+                        },
+                        {
+                          "key": "search",
+                          "value": "Lekki",
+                          "description": "could be any search parameter",
+                          "disabled": true
+                        },
+                        {
+                          "key": "page",
+                          "value": "1",
+                          "disabled": true
+                        },
+                        {
+                          "key": "limit",
+                          "value": "10",
+                          "disabled": true
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "99c31226-3b94-40dd-a2eb-69e36863d112"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 18 Sep 2026 18:36:56 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Listings retrieved successfully\",\n  \"data\": {\n    \"properties\": [\n      {\n        \"id\": \"81ccbb42-3789-4617-bdb1-d0be28ab6cf1\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"LND-2026-81ccbb\",\n        \"listing_type\": \"land\",\n        \"status\": \"for_sale\",\n        \"price\": 35000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Ibeju-Lekki\",\n          \"area\": \"Alaro City Axis\",\n          \"city\": \"Lekki\",\n          \"state\": \"Ogun State\",\n          \"street\": \"Epe Expressway\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.5841,\n          \"longitude\": 3.9833,\n          \"estate_name\": \"Imperial Garden Estate\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"Chinedu Okafor\",\n          \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n          \"phone\": \"+234-809-876-5432\",\n          \"company\": \"Prime Property Consultants Nigeria\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/lnd003_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/lnd003_layout.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"verified\"\n        },\n        \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n        \"created_at\": \"2026-09-04T15:53:55.93282+01:00\",\n        \"updated_at\": \"2026-09-04T15:53:55.93282+01:00\",\n        \"details\": {\n          \"property_id\": \"81ccbb42-3789-4617-bdb1-d0be28ab6cf1\",\n          \"land_size_sqm\": 900,\n          \"plots_count\": 1.5,\n          \"topography\": \"dry_land\",\n          \"land_condition\": \"cleared_and_ready_to_build\",\n          \"zoning\": \"mixed_use\",\n          \"is_in_estate\": true,\n          \"estate_name\": \"Green Valley Estate\",\n          \"development_fee\": 2000000,\n          \"survey_fee\": 750000,\n          \"documentation_fee\": 350000,\n          \"road_access\": \"tarred_road\",\n          \"electricity_availability\": \"available_nearby\",\n          \"drainage_system\": \"open_drainage\",\n          \"is_fenced\": false,\n          \"is_corner_piece\": true,\n          \"title_type\": \"governors_consent\",\n          \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n          \"potential_uses\": [\n            \"residential_duplex\",\n            \"commercial_building\",\n            \"rental_apartments\"\n          ]\n        }\n      },\n      {\n        \"id\": \"34ef5e5c-8c6f-4021-9f1f-9b64a2b8ff56\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"LND-2026-34ef5e\",\n        \"listing_type\": \"land\",\n        \"status\": \"for_sale\",\n        \"price\": 35000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Epe\",\n          \"area\": \"Alaro City Axis\",\n          \"city\": \"Epe\",\n          \"state\": \"Lagos State\",\n          \"street\": \"Epe Expressway\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.5841,\n          \"longitude\": 3.9833,\n          \"estate_name\": \"Imperial Garden Estate\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"Robert Johnson\",\n          \"email\": \"robert.johnson@landexperts.ng\",\n          \"phone\": \"+234-803-456-7890\",\n          \"company\": \"Texas Land Brokers Nigeria\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/lnd003_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/lnd003_layout.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"verified\"\n        },\n        \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n        \"created_at\": \"2026-09-04T15:50:15.041449+01:00\",\n        \"updated_at\": \"2026-09-04T15:50:15.041449+01:00\",\n        \"details\": {\n          \"property_id\": \"34ef5e5c-8c6f-4021-9f1f-9b64a2b8ff56\",\n          \"land_size_sqm\": 600,\n          \"plots_count\": 1,\n          \"topography\": \"dry_land\",\n          \"land_condition\": \"dry_and_ready_to_build\",\n          \"zoning\": \"residential\",\n          \"is_in_estate\": true,\n          \"estate_name\": \"Imperial Garden Estate\",\n          \"development_fee\": 1500000,\n          \"survey_fee\": 500000,\n          \"documentation_fee\": 250000,\n          \"road_access\": \"interlocked_tarred_road\",\n          \"electricity_availability\": \"transformer_installed\",\n          \"drainage_system\": \"covered_drainage\",\n          \"is_fenced\": true,\n          \"is_corner_piece\": false,\n          \"title_type\": \"c_of_o\",\n          \"survey_plan_number\": \"LA/EPE/2025/9901\",\n          \"potential_uses\": [\n            \"fully_detached_duplex\",\n            \"block_of_flats\"\n          ]\n        }\n      },\n      {\n        \"id\": \"fba1cc04-bf0d-448a-8391-acb7244856e9\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"HSE-2026-fba1cc\",\n        \"listing_type\": \"house\",\n        \"status\": \"for_sale\",\n        \"price\": 120000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Ikeja\",\n          \"area\": \"Ikeja GRA\",\n          \"city\": \"Lagos\",\n          \"state\": \"Edo State\",\n          \"street\": \"15 Isaac John Street\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.5882,\n          \"longitude\": 3.3565,\n          \"neighborhood\": \"Ikeja GRA\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"Jane Smith\",\n          \"email\": \"jane.smith@homesales.ng\",\n          \"phone\": \"+234-802-987-6543\",\n          \"company\": \"Westside Real Estate\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/hse002_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/hse002_1.jpg\",\n            \"https://example.com/images/hse002_pool.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"governors_consent\",\n          \"title_status\": \"clean\"\n        },\n        \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n        \"created_at\": \"2026-09-04T14:41:56.909257+01:00\",\n        \"updated_at\": \"2026-09-04T14:41:56.909257+01:00\",\n        \"details\": {\n          \"property_id\": \"fba1cc04-bf0d-448a-8391-acb7244856e9\",\n          \"house_type\": \"fully_detached_duplex\",\n          \"bedrooms\": 5,\n          \"bathrooms\": 5,\n          \"toilets\": 6,\n          \"ensuite_bedrooms\": 5,\n          \"plot_size_sqm\": 600,\n          \"stories\": 2,\n          \"is_serviced\": false,\n          \"condition\": \"brand_new\",\n          \"furnished\": \"unfurnished\",\n          \"parking_spaces\": 4,\n          \"has_swimming_pool\": true,\n          \"has_bq\": true,\n          \"bq_rooms\": 1,\n          \"has_study_room\": false,\n          \"compound_type\": \"stamped_concrete\",\n          \"fencing\": \"electric_fence\",\n          \"power_backup\": \"24_7_solar\",\n          \"water_source\": \"water_treatment_plant\",\n          \"interior_features\": [\n            \"pop_ceiling\",\n            \"fitted_kitchen\",\n            \"heat_extractor\",\n            \"jacuzzi\",\n            \"walk_in_closet\"\n          ],\n          \"exterior_features\": [\n            \"car_port\",\n            \"security_house\",\n            \"automated_gate\"\n          ]\n        }\n      },\n      {\n        \"id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"APT-2026-3078ff\",\n        \"listing_type\": \"apartment\",\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Eti-Osa\",\n          \"area\": \"Lekki Phase 1\",\n          \"city\": \"Lagos\",\n          \"state\": \"Lagos State\",\n          \"street\": \"123 Admiralty Way\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.4474,\n          \"longitude\": 3.4723,\n          \"estate_name\": \"Richmond Gate Estate\",\n          \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"John Doe\",\n          \"email\": \"john.doe@realtor.ng\",\n          \"phone\": \"+234-801-234-5678\",\n          \"company\": \"Premier Realty Nigeria\",\n          \"license_number\": \"NG-7890-RE\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/apt001_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/apt001_1.jpg\",\n            \"https://example.com/images/apt001_2.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"freehold\",\n          \"c_of_o_number\": \"LO/2024/78912\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"created_at\": \"2026-09-04T13:55:10.115085+01:00\",\n        \"updated_at\": \"2026-09-04T13:55:10.115085+01:00\",\n        \"details\": {\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"apartment_type\": \"2_bedroom\",\n          \"bedrooms\": 2,\n          \"bathrooms\": 2,\n          \"toilets\": 3,\n          \"ensuite_bedrooms\": 2,\n          \"square_meters\": 115.5,\n          \"floor_number\": 3,\n          \"total_floors\": 6,\n          \"unit_number\": \"3B\",\n          \"is_serviced\": true,\n          \"service_charge\": 1500000,\n          \"caution_fee\": 300000,\n          \"agency_fee_percent\": 10,\n          \"legal_fee_percent\": 10,\n          \"condition\": \"brand_new\",\n          \"furnished\": \"semi_furnished\",\n          \"parking_spaces\": 2,\n          \"has_balcony\": true,\n          \"has_bq\": false,\n          \"power_backup\": \"generator_24_7\",\n          \"water_source\": \"treated_borehole\",\n          \"interior_features\": [\n            \"pop_ceiling\",\n            \"fitted_kitchen\",\n            \"heat_extractor\",\n            \"water_heater\"\n          ]\n        }\n      },\n      {\n        \"id\": \"1f8c38e9-9734-4e53-8c06-c8962b6040f4\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"APT-2026-1f8c38\",\n        \"listing_type\": \"apartment\",\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Eti-Osa\",\n          \"area\": \"Lekki Phase 1\",\n          \"city\": \"Lagos\",\n          \"state\": \"Lagos State\",\n          \"street\": \"123 Admiralty Way\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.4474,\n          \"longitude\": 3.4723,\n          \"estate_name\": \"Richmond Gate Estate\",\n          \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"John Doe\",\n          \"email\": \"john.doe@realtor.ng\",\n          \"phone\": \"+234-801-234-5678\",\n          \"company\": \"Premier Realty Nigeria\",\n          \"license_number\": \"NG-7890-RE\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/apt001_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/apt001_1.jpg\",\n            \"https://example.com/images/apt001_2.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"freehold\",\n          \"c_of_o_number\": \"LO/2024/78912\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"created_at\": \"2026-09-04T13:55:09.613655+01:00\",\n        \"updated_at\": \"2026-09-04T13:55:09.613655+01:00\",\n        \"details\": {\n          \"property_id\": \"1f8c38e9-9734-4e53-8c06-c8962b6040f4\",\n          \"apartment_type\": \"2_bedroom\",\n          \"bedrooms\": 2,\n          \"bathrooms\": 2,\n          \"toilets\": 3,\n          \"ensuite_bedrooms\": 2,\n          \"square_meters\": 115.5,\n          \"floor_number\": 3,\n          \"total_floors\": 6,\n          \"unit_number\": \"3B\",\n          \"is_serviced\": true,\n          \"service_charge\": 1500000,\n          \"caution_fee\": 300000,\n          \"agency_fee_percent\": 10,\n          \"legal_fee_percent\": 10,\n          \"condition\": \"brand_new\",\n          \"furnished\": \"semi_furnished\",\n          \"parking_spaces\": 2,\n          \"has_balcony\": true,\n          \"has_bq\": false,\n          \"power_backup\": \"generator_24_7\",\n          \"water_source\": \"treated_borehole\",\n          \"interior_features\": [\n            \"pop_ceiling\",\n            \"fitted_kitchen\",\n            \"heat_extractor\",\n            \"water_heater\"\n          ]\n        }\n      },\n      {\n        \"id\": \"a5897d94-354b-4252-9ba4-fef2d9f1a96f\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"APT-2026-a5897d\",\n        \"listing_type\": \"apartment\",\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Eti-Osa\",\n          \"area\": \"Lekki Phase 1\",\n          \"city\": \"Lagos\",\n          \"state\": \"Lagos State\",\n          \"street\": \"123 Admiralty Way\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.4474,\n          \"longitude\": 3.4723,\n          \"estate_name\": \"Richmond Gate Estate\",\n          \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"John Doe\",\n          \"email\": \"john.doe@realtor.ng\",\n          \"phone\": \"+234-801-234-5678\",\n          \"company\": \"Premier Realty Nigeria\",\n          \"license_number\": \"NG-7890-RE\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/apt001_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/apt001_1.jpg\",\n            \"https://example.com/images/apt001_2.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"freehold\",\n          \"c_of_o_number\": \"LO/2024/78912\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"created_at\": \"2026-09-04T13:55:08.673237+01:00\",\n        \"updated_at\": \"2026-09-04T13:55:08.673237+01:00\",\n        \"details\": {\n          \"property_id\": \"a5897d94-354b-4252-9ba4-fef2d9f1a96f\",\n          \"apartment_type\": \"2_bedroom\",\n          \"bedrooms\": 2,\n          \"bathrooms\": 2,\n          \"toilets\": 3,\n          \"ensuite_bedrooms\": 2,\n          \"square_meters\": 115.5,\n          \"floor_number\": 3,\n          \"total_floors\": 6,\n          \"unit_number\": \"3B\",\n          \"is_serviced\": true,\n          \"service_charge\": 1500000,\n          \"caution_fee\": 300000,\n          \"agency_fee_percent\": 10,\n          \"legal_fee_percent\": 10,\n          \"condition\": \"brand_new\",\n          \"furnished\": \"semi_furnished\",\n          \"parking_spaces\": 2,\n          \"has_balcony\": true,\n          \"has_bq\": false,\n          \"power_backup\": \"generator_24_7\",\n          \"water_source\": \"treated_borehole\",\n          \"interior_features\": [\n            \"pop_ceiling\",\n            \"fitted_kitchen\",\n            \"heat_extractor\",\n            \"water_heater\"\n          ]\n        }\n      },\n      {\n        \"id\": \"e688abe4-a752-403c-a31c-6ce2298300e0\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"APT-2026-e688ab\",\n        \"listing_type\": \"apartment\",\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Eti-Osa\",\n          \"area\": \"Lekki Phase 1\",\n          \"city\": \"Lagos\",\n          \"state\": \"Lagos State\",\n          \"street\": \"123 Admiralty Way\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.4474,\n          \"longitude\": 3.4723,\n          \"estate_name\": \"Richmond Gate Estate\",\n          \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"John Doe\",\n          \"email\": \"john.doe@realtor.ng\",\n          \"phone\": \"+234-801-234-5678\",\n          \"company\": \"Premier Realty Nigeria\",\n          \"license_number\": \"NG-7890-RE\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/apt001_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/apt001_1.jpg\",\n            \"https://example.com/images/apt001_2.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"freehold\",\n          \"c_of_o_number\": \"LO/2024/78912\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"created_at\": \"2026-09-04T13:55:07.241627+01:00\",\n        \"updated_at\": \"2026-09-04T13:55:07.241627+01:00\",\n        \"details\": {\n          \"property_id\": \"e688abe4-a752-403c-a31c-6ce2298300e0\",\n          \"apartment_type\": \"2_bedroom\",\n          \"bedrooms\": 2,\n          \"bathrooms\": 2,\n          \"toilets\": 3,\n          \"ensuite_bedrooms\": 2,\n          \"square_meters\": 115.5,\n          \"floor_number\": 3,\n          \"total_floors\": 6,\n          \"unit_number\": \"3B\",\n          \"is_serviced\": true,\n          \"service_charge\": 1500000,\n          \"caution_fee\": 300000,\n          \"agency_fee_percent\": 10,\n          \"legal_fee_percent\": 10,\n          \"condition\": \"brand_new\",\n          \"furnished\": \"semi_furnished\",\n          \"parking_spaces\": 2,\n          \"has_balcony\": true,\n          \"has_bq\": false,\n          \"power_backup\": \"generator_24_7\",\n          \"water_source\": \"treated_borehole\",\n          \"interior_features\": [\n            \"pop_ceiling\",\n            \"fitted_kitchen\",\n            \"heat_extractor\",\n            \"water_heater\"\n          ]\n        }\n      },\n      {\n        \"id\": \"25a5682b-1bef-4c7b-b17a-29f3e3679058\",\n        \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"listing_id\": \"APT-2026-25a568\",\n        \"listing_type\": \"apartment\",\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n          \"lga\": \"Eti-Osa\",\n          \"area\": \"Lekki Phase 1\",\n          \"city\": \"Lagos\",\n          \"state\": \"Lagos State\",\n          \"street\": \"123 Admiralty Way\",\n          \"country\": \"Nigeria\"\n        },\n        \"location\": {\n          \"latitude\": 6.4474,\n          \"longitude\": 3.4723,\n          \"estate_name\": \"Richmond Gate Estate\",\n          \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"listing_date\": \"2026-09-04T00:00:00Z\",\n        \"agent_contact\": {\n          \"name\": \"John Doe\",\n          \"email\": \"john.doe@realtor.ng\",\n          \"phone\": \"+234-801-234-5678\",\n          \"company\": \"Premier Realty Nigeria\",\n          \"license_number\": \"NG-7890-RE\"\n        },\n        \"images\": {\n          \"main\": \"https://example.com/images/apt001_main.jpg\",\n          \"gallery\": [\n            \"https://example.com/images/apt001_1.jpg\",\n            \"https://example.com/images/apt001_2.jpg\"\n          ]\n        },\n        \"amenities\": {},\n        \"nearby_places\": {},\n        \"legal_disclosures\": {\n          \"title_type\": \"c_of_o\",\n          \"title_status\": \"freehold\",\n          \"c_of_o_number\": \"LO/2024/78912\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"created_at\": \"2026-09-04T13:50:15.71109+01:00\",\n        \"updated_at\": \"2026-09-04T13:50:15.71109+01:00\",\n        \"details\": {\n          \"property_id\": \"25a5682b-1bef-4c7b-b17a-29f3e3679058\",\n          \"apartment_type\": \"2_bedroom\",\n          \"bedrooms\": 2,\n          \"bathrooms\": 2,\n          \"toilets\": 3,\n          \"ensuite_bedrooms\": 2,\n          \"square_meters\": 115.5,\n          \"floor_number\": 3,\n          \"total_floors\": 6,\n          \"unit_number\": \"3B\",\n          \"is_serviced\": true,\n          \"service_charge\": 1500000,\n          \"caution_fee\": 300000,\n          \"agency_fee_percent\": 10,\n          \"legal_fee_percent\": 10,\n          \"condition\": \"brand_new\",\n          \"furnished\": \"semi_furnished\",\n          \"parking_spaces\": 2,\n          \"has_balcony\": true,\n          \"has_bq\": false,\n          \"power_backup\": \"generator_24_7\",\n          \"water_source\": \"treated_borehole\",\n          \"interior_features\": [\n            \"pop_ceiling\",\n            \"fitted_kitchen\",\n            \"heat_extractor\",\n            \"water_heater\"\n          ]\n        }\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 20,\n      \"total_records\": 8,\n      \"total_pages\": 1,\n      \"has_next\": false,\n      \"has_prev\": false\n    }\n  }\n}"
+                },
+                {
+                  "name": "401 - Insufficient Permissions",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/me",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "me"
+                      ],
+                      "query": [
+                        {
+                          "key": "status",
+                          "value": "for_rent",
+                          "disabled": true
+                        },
+                        {
+                          "key": "listing_type",
+                          "value": "apartment",
+                          "disabled": true
+                        },
+                        {
+                          "key": "search",
+                          "value": "Lekki",
+                          "description": "could be any search parameter",
+                          "disabled": true
+                        },
+                        {
+                          "key": "page",
+                          "value": "1",
+                          "disabled": true
+                        },
+                        {
+                          "key": "limit",
+                          "value": "10",
+                          "disabled": true
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "577d23fa-1d48-4a86-93e2-d4614d1205d5"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 18 Sep 2026 18:45:14 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                }
+              ]
             }
           ],
           "description": "# Property Listings Documentation\n\nThis documentation covers the Property Listings API for the Renta platform, detailing how to create listings (**Apartments**, **Houses**, and **Land**), all supported query parameters for search/filtering, validation rules, authentication guards, and ready-to-use cURL commands.\n\n---\n\n## 1\\. Authentication & Role Permissions\n\n### Crucial Role Requirement\n\nThe `POST /api/v1/properties` creation endpoint is protected by:\n\n1. **`verifiedAuthHandler`**: The user’s email address **must be verified**.\n    \n2. **`RequireRole(\"landlord\", \"agent\", \"admin\")`**: Only accounts with an active role of `landlord`, `agent`, or `admin` can create property listings.\n    \n\nWARNING\n\nIf you make a request using a JWT token with `\"role\": \"tenant\"` (such as in test tokens), the API will reject the request with:\n\n```\njson{  \"success\": false,  \"error\": \"Access forbidden: insufficient role permissions\"}\n\n ```\n\nTo create properties, you must either:\n\n- Log in with a `landlord` or `agent` account.\n    \n- Call `POST /api/v1/user/switch-role` with `{\"target_role\": \"agent\"}` or `{\"target_role\": \"landlord\"}` to obtain an updated JWT token.\n    \n\n---\n\n## 2\\. Polymorphic Request Payload Formats\n\nThe creation endpoint supports **two JSON request styles**:\n\n### Style A: Wrapped Payload Format (Recommended for Client Apps)\n\nWrap the entire listing under one of three root keys. The backend automatically infers the listing type without needing an explicit `listing_type` key:\n\n- `\"apartment_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `apartment`\n    \n- `\"house_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `house`\n    \n- `\"land_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `land`\n    \n\n### Style B: Flattened Format\n\nSpecify `\"listing_type\": \"apartment\"` (or `\"house\"` / `\"land\"`) at the top level and place the specialized specifications under `\"apartment_specifications\"`, `\"house_specifications\"`, or `\"land_specifications\"`.\n\n---\n\n## 3\\. Creating an Apartment Listing\n\n### Endpoint\n\n```\nhttpPOST /api/v1/propertiesContent-Type: application/jsonAuthorization: Bearer <LANDLORD_OR_AGENT_TOKEN>\n\n ```\n\n### Required Fields & Validation Rules\n\n- **`price`** _(number, required)_: Must be strictly greater than `0`.\n    \n- **`property_description`** _(string, required)_: Cannot be blank.\n    \n- **`apartment_type`** _(string, optional)_: Default is `\"2_bedroom\"` (options: `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"`).\n    \n- **`currency`** _(string, optional)_: Defaults to `\"NGN\"` if omitted.\n    \n- **`status`** _(string, optional)_: Defaults to `\"for_sale\"` if omitted. Allowed: `\"for_sale\"`, `\"for_rent\"`, `\"short_let\"`, `\"lease\"`.\n    \n\n### Complete Apartment Schema Reference\n\n| Field | Type | Required | Description / Example |\n| --- | --- | --- | --- |\n| `status` | string | No | `\"for_rent\"`, `\"for_sale\"`, `\"short_let\"`, `\"lease\"` (default: `\"for_sale\"`) |\n| `price` | number | **Yes** | Listing price / annual rent e.g. `4500000` |\n| `currency` | string | No | Default: `\"NGN\"` |\n| `property_description` | string | **Yes** | Detailed marketing text for the property |\n| `available_from` | string | No | Availability date e.g. `\"2026-10-01\"` |\n| `showing_instructions` | string | No | Instructions for inspections e.g. `\"Call 2 hours ahead\"` |\n| `address` | object | No | Nigerian address breakdown (see address schema) |\n| `location` | object | No | GPS coordinates, landmark, estate name |\n| `agent_contact` | object | No | Contact person's details |\n| `images` | object | No | `{\"main\": \"url\", \"gallery\": [\"url1\", \"url2\"]}` |\n| `legal_disclosures` | object | No | Title type, C of O number, HOA documents |\n| `apartment_specifications` | object | No | Apartment subtype attributes (see below) |\n\n#### `apartment_specifications` Fields:\n\n| Sub-field | Type | Default | Description |\n| --- | --- | --- | --- |\n| `apartment_type` | string | `\"2_bedroom\"` | `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"` |\n| `bedrooms` | integer | `1` | Total bedrooms count |\n| `bathrooms` | integer | `1` | Total bathrooms count |\n| `toilets` | integer | `1` | Total guest/attached toilets |\n| `ensuite_bedrooms` | integer | `0` | Number of ensuite bedrooms |\n| `square_meters` | number | `0` | Floor size in $m^2$ (e.g. `115.5`) |\n| `floor_number` | integer | `0` | Floor level of the unit (e.g. `3`) |\n| `total_floors` | integer | `0` | Total floors in the building (e.g. `6`) |\n| `unit_number` | string | `\"\"` | e.g. `\"3B\"` or `\"Flat 4\"` |\n| `is_serviced` | boolean | `false` | `true` if building provides facility management |\n| `service_charge` | number | `0` | Annual service charge fee (e.g. `1500000`) |\n| `caution_fee` | number | `0` | Refundable caution/security deposit |\n| `agency_fee_percent` | number | `0` | Agency fee percentage (e.g. `10`) |\n| `legal_fee_percent` | number | `0` | Legal agreement fee percentage (e.g. `10`) |\n| `condition` | string | `\"\"` | `\"brand_new\"`, `\"fairly_used\"`, `\"renovated\"` |\n| `furnished` | string | `\"\"` | `\"unfurnished\"`, `\"semi_furnished\"`, `\"fully_furnished\"` |\n| `parking_spaces` | integer | `1` | Dedicated parking stalls |\n| `has_balcony` | boolean | `false` | `true` if private balcony exists |\n| `has_bq` | boolean | `false` | Boys' Quarters attached |\n| `bq_rooms` | integer | `0` | Number of rooms in BQ |\n| `power_backup` | string | `\"\"` | `\"generator_24_7\"`, `\"solar_inverter\"`, `\"none\"` |\n| `water_source` | string | `\"\"` | `\"treated_borehole\"`, `\"public_mains\"` |\n| `interior_features` | array | `[]` | `[\"pop_ceiling\", \"fitted_kitchen\", \"heat_extractor\", \"water_heater\"]` |\n\n---\n\n### Copy-Paste cURL: Create Apartment Listing (Wrapped Format)\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties' \\--header 'Content-Type: application/json' \\--header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\--data-raw '{    \"apartment_listing\": {        \"status\": \"for_sale\",        \"price\": 45000000,        \"currency\": \"NGN\",        \"address\": {            \"street\": \"123 Admiralty Way\",            \"area\": \"Lekki Phase 1\",            \"lga\": \"Eti-Osa\",            \"city\": \"Lagos\",            \"state\": \"Lagos State\",            \"country\": \"Nigeria\"        },        \"location\": {            \"latitude\": 6.4474,            \"longitude\": 3.4723,            \"neighborhood\": \"Lekki Phase 1\",            \"estate_name\": \"Richmond Gate Estate\"        },        \"agent_contact\": {            \"name\": \"John Doe\",            \"phone\": \"+234-801-234-5678\",            \"email\": \"john.doe@realtor.ng\",            \"company\": \"Premier Realty Nigeria\",            \"license_number\": \"NG-7890-RE\"        },        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",        \"images\": {            \"main\": \"https://example.com/images/apt001_main.jpg\",            \"gallery\": [                \"https://example.com/images/apt001_1.jpg\",                \"https://example.com/images/apt001_2.jpg\"            ]        },        \"legal_disclosures\": {            \"title_type\": \"c_of_o\",            \"c_of_o_number\": \"LO/2024/78912\",            \"title_status\": \"freehold\"        },        \"apartment_specifications\": {            \"apartment_type\": \"2_bedroom\",            \"bedrooms\": 2,            \"bathrooms\": 2,            \"toilets\": 3,            \"ensuite_bedrooms\": 2,            \"square_meters\": 115.5,            \"floor_number\": 3,            \"total_floors\": 6,            \"unit_number\": \"3B\",            \"is_serviced\": true,            \"service_charge\": 1500000,            \"caution_fee\": 300000,            \"agency_fee_percent\": 10,            \"legal_fee_percent\": 10,            \"condition\": \"brand_new\",            \"furnished\": \"semi_furnished\",            \"parking_spaces\": 2,            \"has_balcony\": true,            \"has_bq\": false,            \"power_backup\": \"generator_24_7\",            \"water_source\": \"treated_borehole\",            \"interior_features\": [                \"pop_ceiling\",                \"fitted_kitchen\",                \"heat_extractor\",                \"water_heater\"            ]        }    }}'\n\n ```\n\n---\n\n## 4\\. Creating a House Listing\n\n### Copy-Paste cURL: Create House Listing (Wrapped Format)\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties' \\--header 'Content-Type: application/json' \\--header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\--data-raw '{  \"house_listing\": {    \"status\": \"for_sale\",    \"price\": 120000000,    \"currency\": \"NGN\",    \"address\": {      \"street\": \"15 Isaac John Street\",      \"area\": \"Ikeja GRA\",      \"lga\": \"Ikeja\",      \"city\": \"Lagos\",      \"state\": \"Lagos State\",      \"country\": \"Nigeria\"    },    \"location\": {      \"latitude\": 6.5882,      \"longitude\": 3.3565,      \"neighborhood\": \"Ikeja GRA\"    },    \"agent_contact\": {      \"name\": \"Jane Smith\",      \"phone\": \"+234-802-987-6543\",      \"email\": \"jane.smith@homesales.ng\",      \"company\": \"Westside Real Estate\"    },    \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys Quarters (BQ) and swimming pool in Ikeja GRA.\",    \"images\": {      \"main\": \"https://example.com/images/hse002_main.jpg\",      \"gallery\": [        \"https://example.com/images/hse002_1.jpg\",        \"https://example.com/images/hse002_pool.jpg\"      ]    },    \"legal_disclosures\": {      \"title_type\": \"governors_consent\",      \"title_status\": \"clean\"    },    \"house_specifications\": {      \"house_type\": \"fully_detached_duplex\",      \"bedrooms\": 5,      \"bathrooms\": 5,      \"toilets\": 6,      \"ensuite_bedrooms\": 5,      \"plot_size_sqm\": 600,      \"stories\": 2,      \"is_serviced\": false,      \"condition\": \"brand_new\",      \"furnished\": \"unfurnished\",      \"parking_spaces\": 4,      \"has_swimming_pool\": true,      \"has_bq\": true,      \"bq_rooms\": 1,      \"compound_type\": \"stamped_concrete\",      \"fencing\": \"electric_fence\",      \"power_backup\": \"24_7_solar\",      \"water_source\": \"water_treatment_plant\",      \"interior_features\": [        \"pop_ceiling\",        \"fitted_kitchen\",        \"heat_extractor\",        \"jacuzzi\",        \"walk_in_closet\"      ],      \"exterior_features\": [        \"car_port\",        \"security_house\",        \"automated_gate\"      ]    }  }}'\n\n ```\n\n---\n\n## 5\\. Creating a Land Listing\n\n### Additional Land Validation Rules\n\n- **`land_size_sqm`** _(number, required)_: Must be $> 0$.\n    \n    - _Automatic conversion_: If `land_size_sqm` is omitted, the service will calculate it automatically if `plots_count` is provided (`plots_count \\\\* 600.0`) or if `acres_count` is provided (`acres_count \\\\* 4046.86`).\n        \n- **`title_type`** _(string, required)_: Must be specified (e.g., `\"c_of_o\"`, `\"governors_consent\"`, `\"gazette\"`, `\"excision\"`).\n    \n\n### Copy-Paste cURL: Create Land Listing (Wrapped Format)\n\n``` json\ncurl --location 'http://localhost:8080/api/v1/properties' \\\n  --header 'Content-Type: application/json' \\\n  --header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\\n  --data-raw '{\n    \"land_listing\": {\n      \"status\": \"for_sale\",\n      \"price\": 35000000,\n      \"currency\": \"NGN\",\n      \"address\": {\n        \"street\": \"Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Ibeju-Lekki\",\n        \"city\": \"Lekki\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n      },\n      \"location\": {\n        \"latitude\": 6.5841,\n        \"longitude\": 3.9833,\n        \"estate_name\": \"Imperial Garden Estate\"\n      },\n      \"agent_contact\": {\n        \"name\": \"Chinedu Okafor\",\n        \"phone\": \"+234-809-876-5432\",\n        \"email\": \"chinedu.okafor@primeproperty.ng\",\n        \"company\": \"Prime Property Consultants Nigeria\"\n      },\n      \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n      \"images\": {\n        \"main\": \"https://example.com/images/lnd003_main.jpg\",\n        \"gallery\": [\n          \"https://example.com/images/lnd003_layout.jpg\"\n        ]\n      },\n      \"legal_disclosures\": {\n        \"title_type\": \"c_of_o\",\n        \"title_status\": \"verified\"\n      },\n      \"land_specifications\": {\n        \"land_size_sqm\": 900,\n        \"plots_count\": 1.5,\n        \"topography\": \"dry_land\",\n        \"land_condition\": \"cleared_and_ready_to_build\",\n        \"zoning\": \"mixed_use\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Green Valley Estate\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 750000,\n        \"documentation_fee\": 350000,\n        \"road_access\": \"tarred_road\",\n        \"electricity_availability\": \"available_nearby\",\n        \"drainage_system\": \"open_drainage\",\n        \"is_fenced\": false,\n        \"is_corner_piece\": true,\n        \"title_type\": \"c_of_o\",\n        \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n        \"potential_uses\": [\n          \"residential_duplex\",\n          \"commercial_building\",\n          \"rental_apartments\"\n        ]\n      }\n    }\n  }'\n\n ```\n\n## 6\\. Property Search, Filtering & Query Parameters\n\n### Endpoint\n\n```\nGET /api/v1/properties\n\n ```\n\n**Note**: This endpoint is public (no authentication token required). Anyone (prospective tenants, guests) can query listings.\n\n### Complete Query Parameter Reference\n\n| Parameter | Type | Default | Description & Examples |\n| --- | --- | --- | --- |\n| `page` | integer | `1` | Page number for pagination |\n| `limit` / `per_page` | integer | `10` | Number of items per page (max: `100`) |\n| `search` / `q` | string | `\"\"` | Case-insensitive text search matching description, street, area, estate |\n| `listing_type` | string | `\"\"` | Filter by subtype: `apartment`, `house`, or `land` |\n| `status` | string | `\"\"` | Filter by listing status: `for_sale`, `for_rent`, `short_let`, `lease` |\n| `state` | string | `\"\"` | Nigerian State (e.g. `Lagos State`, `Abuja FCT`, `Rivers`) |\n| `city` | string | `\"\"` | City (e.g. `Lagos`, `Abuja`, `Port Harcourt`) |\n| `lga` | string | `\"\"` | Local Government Area (e.g. `Eti-Osa`, `Ikeja`, `Ibeju-Lekki`) |\n| `area` | string | `\"\"` | Neighborhood/Area (e.g. `Lekki Phase 1`, `Ikoyi`, `Maitama`, `Ikeja GRA`) |\n| `min_price` | number | `0` | Lower bound price filter in NGN |\n| `max_price` | number | `0` | Upper bound price filter in NGN |\n| `bedrooms` | integer | `0` | Minimum bedrooms (for apartments and houses) |\n| `bathrooms` | integer | `0` | Minimum bathrooms |\n| `is_serviced` | boolean | `nil` | `true` for serviced properties, `false` for self-managed |\n| `has_bq` | boolean | `nil` | `true` if listing has Boys' Quarters |\n| `has_swimming_pool` | boolean | `nil` | `true` if listing has a swimming pool |\n| `title_type` | string | `\"\"` | Title type filter (e.g. `c_of_o`, `governors_consent`, `excision`, `gazette`) |\n| `min_land_size_sqm` | number | `0` | Minimum land size in $m^2$ (e.g. `600`) |\n| `max_land_size_sqm` | number | `0` | Maximum land size in $m^2$ |\n| `zoning` | string | `\"\"` | Land zoning (e.g. `residential`, `commercial`, `mixed_use`) |\n| `sort_by` | string | `created_at` | Field to sort by: `price`, `created_at`, `listing_date` |\n| `sort_order` | string | `desc` | Order: `asc` (lowest first) or `desc` (highest/newest first) |\n\n### Copy-Paste cURL: Filter 2-Bedroom Serviced Apartments in Lekki\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties?listing_type=apartment&state=Lagos+State&lga=Eti-Osa&bedrooms=2&is_serviced=true&min_price=20000000&max_price=60000000&sort_by=price&sort_order=asc&page=1&limit=10'\n\n ```\n\n### Sample Response:\n\n```\njson{  \"success\": true,  \"message\": \"Properties retrieved successfully\",  \"data\": {    \"properties\": [      {        \"id\": \"6d370e06-96ec-4c64-bf6a-f0fbfdfeb4a0\",        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",        \"listing_id\": \"APT-2026-6d370e\",        \"listing_type\": \"apartment\",        \"status\": \"for_sale\",        \"price\": 45000000,        \"currency\": \"NGN\",        \"address\": {          \"street\": \"123 Admiralty Way\",          \"area\": \"Lekki Phase 1\",          \"lga\": \"Eti-Osa\",          \"city\": \"Lagos\",          \"state\": \"Lagos State\",          \"country\": \"Nigeria\"        },        \"location\": {          \"latitude\": 6.4474,          \"longitude\": 3.4723,          \"estate_name\": \"Richmond Gate Estate\",          \"neighborhood\": \"Lekki Phase 1\"        },        \"listing_date\": \"2026-09-15T09:30:00Z\",        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos...\",        \"details\": {          \"property_id\": \"6d370e06-96ec-4c64-bf6a-f0fbfdfeb4a0\",          \"apartment_type\": \"2_bedroom\",          \"bedrooms\": 2,          \"bathrooms\": 2,          \"toilets\": 3,          \"ensuite_bedrooms\": 2,          \"square_meters\": 115.5,          \"floor_number\": 3,          \"total_floors\": 6,          \"unit_number\": \"3B\",          \"is_serviced\": true,          \"service_charge\": 1500000,          \"caution_fee\": 300000,          \"agency_fee_percent\": 10,          \"legal_fee_percent\": 10,          \"condition\": \"brand_new\",          \"furnished\": \"semi_furnished\",          \"parking_spaces\": 2,          \"has_balcony\": true,          \"has_bq\": false,          \"power_backup\": \"generator_24_7\",          \"water_source\": \"treated_borehole\",          \"interior_features\": [            \"pop_ceiling\",            \"fitted_kitchen\",            \"heat_extractor\",            \"water_heater\"          ]        },        \"created_at\": \"2026-09-15T09:30:00Z\",        \"updated_at\": \"2026-09-15T09:30:00Z\"      }    ],    \"pagination\": {      \"current_page\": 1,      \"per_page\": 10,      \"total_records\": 1,      \"total_pages\": 1,      \"has_next\": false,      \"has_prev\": false    }  }}\n\n ```\n\n---\n\n## 7\\. Additional Property Endpoints\n\n### 7.1 Fetch Single Property Details\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties/{id}'\n\n ```\n\n### 7.2 Fetch My Managed Listings (Landlord / Agent)\n\nReturns only listings created or managed by the caller. Requires `Authorization: Bearer` .\n\n- **Query parameters**: `page` (default: 1), `limit` (default: 20, max: 100)\n    \n\n```\nbashcurl --location 'http://localhost:8080/api/v1/user/properties?page=1&limit=20' \\--header 'Authorization: Bearer YOUR_TOKEN'\n\n ```\n\n### 7.3 Favorite / Wishlist Endpoints (All Authenticated Users)\n\n- `curl --location --request POST 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `curl --location --request DELETE 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `curl --location 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `` `curl --location 'http://localhost:8080/api/v1/user/favorites?page=1&limit=20' \\--header 'Authorization: Bearer YOUR_TOKEN'` ``\n    \n\n---\n\n## 8\\. Error Codes & Troubleshooting\n\n| HTTP Status | Reason / Error Message | Fix |\n| --- | --- | --- |\n| `400 Bad Request` | `\"price is required and must be greater than zero\"` | Add `\"price\": 45000000` to your payload. |\n| `400 Bad Request` | `\"property description is required\"` | Add a non-empty `\"property_description\"`. |\n| `400 Bad Request` | `\"invalid listing type\"` | Use `\"apartment\"`, `\"house\"`, or `\"land\"` (or wrap in `apartment_listing`, `house_listing`, or `land_listing`). |\n| `400 Bad Request` | `\"land title type is required\"` | When creating a land listing, provide `\"title_type\"` in `land_specifications` (e.g. `\"c_of_o\"`). |\n| `400 Bad Request` | `\"land size in square meters is required\"` | Provide `\"land_size_sqm\"` or provide `\"plots_count\"` / `\"acres_count\"`. |\n| `401 Unauthorized` | `\"Unauthorized: missing user session\"` | Provide a valid JWT token in `Authorization: Bearer` . |\n| `403 Forbidden` | `\"Access forbidden: insufficient role permissions\"` | **The token's active role is** **`tenant`****.** You must authenticate as a `landlord`, `agent`, or `admin`. |\n| `403 Forbidden` | `\"Email verification required\"` | The user account must verify their email before publishing listings. |\n| `404 Not Found` | `\"Property listing not found\"` | The requested property ID does not exist in the database. |"
@@ -5019,7 +5423,7 @@
               },
               "response": [
                 {
-                  "name": "error",
+                  "name": "401 - UNAUTHORIZED",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -5077,7 +5481,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"date\": \"2026-09-13\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
+                  "raw": "{\n    \"date\": \"2026-09-20\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5933,7 +6337,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability?date=YYYY-MM-DD",
+                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -5946,7 +6350,8 @@
                     {
                       "key": "date",
                       "value": "YYYY-MM-DD",
-                      "description": "Optional filter, format YYYY-MM-DD"
+                      "description": "Optional filter, format YYYY-MM-DD",
+                      "disabled": true
                     }
                   ],
                   "variable": [
@@ -6431,7 +6836,7 @@
       },
       "response": [
         {
-          "name": "SUCCESS",
+          "name": "200 - ACCOUNT REVOKED SUCCESS",
           "originalRequest": {
             "method": "DELETE",
             "header": [],
