@@ -1,0 +1,281 @@
+import { selectToken, selectUser } from '@/features/auth/authSelectors';
+import {
+  ChatMessage,
+  UserPresenceData,
+  UserReadData,
+  UserTypingData,
+  WSEventType,
+  WSOutboundFrame,
+} from '@/types/message';
+import { useToast } from '@omnitoast/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
+
+export interface ChatWebSocketState {
+  isConnected: boolean;
+  activeConversationId: string | null;
+  typingUsers: Record<string, boolean>; // userId -> isTyping
+  readReceipts: Record<string, { lastMessageId: string; readAt: string }>;
+  userPresence: Record<string, string>; // userId -> status
+  lastEvent: WSOutboundFrame | null;
+}
+
+const getWsUrl = (token: string): string => {
+  if (process.env.EXPO_PUBLIC_WS_URL) {
+    const raw = process.env.EXPO_PUBLIC_WS_URL.replace(/\/+$/, '');
+    return `${raw}?token=${encodeURIComponent(token)}`;
+  }
+
+  const rawBaseUrl = process.env.EXPO_PUBLIC_BASE_URL || 'http://localhost:8080/api/v1';
+  const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, '');
+  const wsScheme = cleanBaseUrl.startsWith('https') ? 'wss' : 'ws';
+  const hostPath = cleanBaseUrl.replace(/^https?:\/\//, '');
+
+  return `${wsScheme}://${hostPath}/ws/chat?token=${encodeURIComponent(token)}`;
+};
+
+export const useChatWebSocket = (targetConversationId?: string) => {
+  const token = useSelector(selectToken);
+  const currentUser = useSelector(selectUser);
+  const { toast } = useToast();
+
+  const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectAttemptsRef = useRef<number>(0);
+  const activeConversationIdRef = useRef<string | null>(targetConversationId || null);
+
+  const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [typingUsers, setTypingUsers] = useState<Record<string, boolean>>({});
+  const [readReceipts, setReadReceipts] = useState<Record<string, { lastMessageId: string; readAt: string }>>({});
+  const [userPresence, setUserPresence] = useState<Record<string, string>>({});
+  const [lastEvent, setLastEvent] = useState<WSOutboundFrame | null>(null);
+  const [latestMessage, setLatestMessage] = useState<ChatMessage | null>(null);
+  const [editedMessage, setEditedMessage] = useState<ChatMessage | null>(null);
+  const [deletedMessageId, setDeletedMessageId] = useState<string | null>(null);
+
+  // Keep targetConversationId in sync
+  useEffect(() => {
+    activeConversationIdRef.current = targetConversationId || null;
+    if (isConnected && targetConversationId) {
+      subscribe(targetConversationId);
+    }
+  }, [targetConversationId, isConnected]);
+
+  const sendRaw = useCallback((payload: Record<string, any>) => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify(payload));
+    }
+  }, []);
+
+  const subscribe = useCallback((conversationId: string) => {
+    activeConversationIdRef.current = conversationId;
+    sendRaw({
+      action: 'subscribe',
+      conversation_id: conversationId,
+    });
+  }, [sendRaw]);
+
+  const unsubscribe = useCallback((conversationId: string) => {
+    if (activeConversationIdRef.current === conversationId) {
+      activeConversationIdRef.current = null;
+    }
+    sendRaw({
+      action: 'unsubscribe',
+      conversation_id: conversationId,
+    });
+  }, [sendRaw]);
+
+  const sendMessage = useCallback((
+    conversationId: string,
+    content: string,
+    messageType: 'text' | 'image' | 'document' = 'text',
+    mediaUrls: string[] = []
+  ) => {
+    sendRaw({
+      action: 'send_message',
+      conversation_id: conversationId,
+      message_type: messageType,
+      content,
+      media_urls: mediaUrls,
+    });
+  }, [sendRaw]);
+
+  const sendTyping = useCallback((conversationId: string, isTyping: boolean) => {
+    sendRaw({
+      action: isTyping ? 'typing_start' : 'typing_stop',
+      conversation_id: conversationId,
+    });
+  }, [sendRaw]);
+
+  const markRead = useCallback((conversationId: string, lastMessageId: string) => {
+    sendRaw({
+      action: 'mark_read',
+      conversation_id: conversationId,
+      last_message_id: lastMessageId,
+    });
+  }, [sendRaw]);
+
+  const connect = useCallback(() => {
+    if (!token) return;
+
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+
+    const url = getWsUrl(token);
+    try {
+      const ws = new WebSocket(url);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        setIsConnected(true);
+        reconnectAttemptsRef.current = 0;
+
+        // Auto resubscribe to active room if set
+        if (activeConversationIdRef.current) {
+          subscribe(activeConversationIdRef.current);
+        }
+      };
+
+      ws.onmessage = (event: MessageEvent) => {
+        try {
+          const raw = JSON.parse(event.data) as WSOutboundFrame;
+          setLastEvent(raw);
+
+          const eventName: WSEventType | undefined = raw.event || raw.type;
+          const payloadData = raw.data || raw.payload || {};
+
+          switch (eventName) {
+            case 'message:new': {
+              const msg = payloadData as ChatMessage;
+              setLatestMessage(msg);
+              break;
+            }
+
+            case 'message:edited': {
+              const msg = payloadData as ChatMessage;
+              setEditedMessage(msg);
+              break;
+            }
+
+            case 'message:deleted': {
+              const msgId = payloadData.message_id || payloadData.id;
+              if (msgId) {
+                setDeletedMessageId(msgId);
+              }
+              break;
+            }
+
+            case 'user:typing': {
+              const typingData = payloadData as UserTypingData;
+              if (typingData.user_id !== currentUser?.id) {
+                setTypingUsers((prev) => ({
+                  ...prev,
+                  [typingData.user_id]: typingData.is_typing,
+                }));
+              }
+              break;
+            }
+
+            case 'user:read': {
+              const readData = payloadData as UserReadData;
+              setReadReceipts((prev) => ({
+                ...prev,
+                [readData.user_id]: {
+                  lastMessageId: readData.last_message_id,
+                  readAt: readData.read_at,
+                },
+              }));
+              break;
+            }
+
+            case 'user:presence': {
+              const presenceData = payloadData as UserPresenceData;
+              if (presenceData.user_id) {
+                setUserPresence((prev) => ({
+                  ...prev,
+                  [presenceData.user_id]: presenceData.status,
+                }));
+              }
+              break;
+            }
+
+            case 'error': {
+              const errorMsg = payloadData.message || 'WebSocket operation failed';
+              toast.error(errorMsg);
+              break;
+            }
+
+            default:
+              break;
+          }
+        } catch (err) {
+          console.warn('[WebSocket Parsing Error]:', err);
+        }
+      };
+
+      ws.onclose = () => {
+        setIsConnected(false);
+        scheduleReconnect();
+      };
+
+      ws.onerror = (error) => {
+        console.warn('[WebSocket Error]:', error);
+        ws.close();
+      };
+    } catch (err) {
+      console.warn('[WebSocket Connection Exception]:', err);
+      scheduleReconnect();
+    }
+  }, [token, currentUser?.id, subscribe, toast]);
+
+  const scheduleReconnect = useCallback(() => {
+    if (!token) return;
+
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+    }
+
+    const attempts = reconnectAttemptsRef.current;
+    const initialInterval = 1000;
+    const maxInterval = 30000;
+    const jitter = Math.random() * 500;
+
+    const delay = Math.min(initialInterval * Math.pow(2, attempts) + jitter, maxInterval);
+    reconnectAttemptsRef.current += 1;
+
+    reconnectTimeoutRef.current = setTimeout(() => {
+      connect();
+    }, delay);
+  }, [token, connect]);
+
+  useEffect(() => {
+    connect();
+
+    return () => {
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+      }
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
+    };
+  }, [connect]);
+
+  return {
+    isConnected,
+    subscribe,
+    unsubscribe,
+    sendMessage,
+    sendTyping,
+    markRead,
+    typingUsers,
+    readReceipts,
+    userPresence,
+    lastEvent,
+    latestMessage,
+    editedMessage,
+    deletedMessageId,
+  };
+};

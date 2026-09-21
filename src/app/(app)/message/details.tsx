@@ -1,9 +1,19 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectUser } from '@/features/auth/authSelectors';
+import { useChatWebSocket } from '@/hooks/useChatWebSocket';
+import {
+    useDeleteMessageMutation,
+    useEditMessageMutation,
+    useGetConversationMessagesQuery,
+} from '@/services/chatApi';
+import { ChatMessage } from '@/types/message';
+import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+    ActivityIndicator,
     FlatList,
     Image,
     KeyboardAvoidingView,
@@ -16,54 +26,29 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 
-export interface ChatMessage {
-    id: string;
-    text: string;
-    timestamp: string;
-    isSender: boolean;
-    isSystem?: boolean;
-    systemIcon?: string;
-    isTyping?: boolean;
-}
-
-const INITIAL_MESSAGES: ChatMessage[] = [
+const INITIAL_FALLBACK_MESSAGES: ChatMessage[] = [
     {
         id: '1',
+        conversation_id: 'cnv_demo',
+        sender_id: 'usr_demo',
+        message_type: 'text',
+        content: 'Hold on I need at least a few minutes!',
+        created_at: new Date().toISOString(),
         text: 'Hold on I need at least a few minutes!',
         timestamp: '8:00am',
         isSender: false,
     },
     {
         id: '2',
+        conversation_id: 'cnv_demo',
+        sender_id: 'current_user',
+        message_type: 'text',
+        content: 'Hold on I need at least a few minutes!',
+        created_at: new Date().toISOString(),
         text: 'Hold on I need at least a few minutes!',
         timestamp: '8:02am',
-        isSender: true,
-    },
-    {
-        id: '3',
-        text: 'Your booking has been rescheduled',
-        timestamp: '8:03am',
-        isSender: false,
-        isSystem: true,
-        systemIcon: 'sparkles',
-    },
-    {
-        id: '4',
-        text: 'Rorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        timestamp: '8:05am',
-        isSender: true,
-    },
-    {
-        id: '5',
-        text: 'Dorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.',
-        timestamp: '8:08am',
-        isSender: false,
-    },
-    {
-        id: '6',
-        text: 'Sorem ipsum dolor sit amet, consectetur adipiscing elit.',
-        timestamp: '8:10am',
         isSender: true,
     },
 ];
@@ -71,42 +56,244 @@ const INITIAL_MESSAGES: ChatMessage[] = [
 const ChatDetails = () => {
     const router = useRouter();
     const { toast } = useToast();
+    const currentUser = useSelector(selectUser);
+
     const params = useLocalSearchParams<{
         id?: string;
         userName?: string;
         userAvatar?: string;
     }>();
 
+    const conversationId = params.id || 'cnv_demo';
     const userName = params.userName || 'Jenny Wilson';
     const userAvatar =
         params.userAvatar ||
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&auto=format&fit=crop&q=80';
 
-    const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+    // REST API Queries & Mutations
+    const {
+        data: historyData,
+        isLoading: isHistoryLoading,
+        refetch: refetchHistory,
+    } = useGetConversationMessagesQuery(
+        { conversationId },
+        { skip: !conversationId || conversationId === 'cnv_demo' }
+    );
+
+    const [deleteMessageApi] = useDeleteMessageMutation();
+    const [editMessageApi] = useEditMessageMutation();
+
+    // WebSocket Integration Hook
+    const {
+        isConnected,
+        sendMessage,
+        sendTyping,
+        markRead,
+        typingUsers,
+        latestMessage,
+        editedMessage,
+        deletedMessageId,
+        userPresence,
+    } = useChatWebSocket(conversationId);
+
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [inputText, setInputText] = useState('');
+    const [isUploadingMedia, setIsUploadingMedia] = useState(false);
     const [menuVisible, setMenuVisible] = useState(false);
     const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
+    const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const flatListRef = useRef<FlatList>(null);
-
     const isSelectionMode = selectedMessageIds.length > 0;
+
+    // Is the other user online or typing?
+    const isOtherUserTyping = Object.values(typingUsers).some(Boolean);
+    const isOtherUserOnline = userPresence[params.id || ''] === 'online';
+
+    // Populate history messages
+    useEffect(() => {
+        if (historyData?.data && Array.isArray(historyData.data)) {
+            const formatted = historyData.data.map((msg) => {
+                const isSender = msg.sender_id === currentUser?.id;
+                let formattedTime = '';
+                try {
+                    formattedTime = new Date(msg.created_at).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    });
+                } catch {
+                    formattedTime = '';
+                }
+                return {
+                    ...msg,
+                    text: msg.is_deleted ? 'This message was deleted' : msg.content,
+                    timestamp: formattedTime,
+                    isSender,
+                };
+            });
+
+            // Sort chronologically ascending
+            formatted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+            setMessages(formatted);
+
+            // Auto mark read if there are messages
+            if (formatted.length > 0) {
+                const lastMsg = formatted[formatted.length - 1];
+                markRead(conversationId, lastMsg.id);
+            }
+        } else if (conversationId === 'cnv_demo') {
+            setMessages(INITIAL_FALLBACK_MESSAGES);
+        }
+    }, [historyData, currentUser?.id, conversationId, markRead]);
+
+    // Handle incoming real-time message
+    useEffect(() => {
+        if (latestMessage && latestMessage.conversation_id === conversationId) {
+            const isSender = latestMessage.sender_id === currentUser?.id;
+            let formattedTime = '';
+            try {
+                formattedTime = new Date(latestMessage.created_at).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                });
+            } catch {
+                formattedTime = '';
+            }
+
+            const newMsgFormatted: ChatMessage = {
+                ...latestMessage,
+                text: latestMessage.is_deleted ? 'This message was deleted' : latestMessage.content,
+                timestamp: formattedTime,
+                isSender,
+            };
+
+            setMessages((prev) => {
+                if (prev.some((m) => m.id === newMsgFormatted.id)) {
+                    return prev;
+                }
+                return [...prev, newMsgFormatted];
+            });
+
+            markRead(conversationId, latestMessage.id);
+
+            setTimeout(() => {
+                flatListRef.current?.scrollToEnd({ animated: true });
+            }, 100);
+        }
+    }, [latestMessage, conversationId, currentUser?.id, markRead]);
+
+    // Handle edited message broadcast
+    useEffect(() => {
+        if (editedMessage && editedMessage.conversation_id === conversationId) {
+            setMessages((prev) =>
+                prev.map((msg) =>
+                    msg.id === editedMessage.id
+                        ? { ...msg, ...editedMessage, text: editedMessage.content, is_edited: true }
+                        : msg
+                )
+            );
+        }
+    }, [editedMessage, conversationId]);
+
+    // Handle deleted message broadcast
+    useEffect(() => {
+        if (deletedMessageId) {
+            setMessages((prev) =>
+                prev.map((msg) =>
+                    msg.id === deletedMessageId
+                        ? { ...msg, is_deleted: true, text: 'This message was deleted' }
+                        : msg
+                )
+            );
+        }
+    }, [deletedMessageId]);
+
+    // Input Typing Debounce Handler
+    const handleInputChange = (text: string) => {
+        setInputText(text);
+
+        if (text.length > 0) {
+            sendTyping(conversationId, true);
+
+            if (typingTimerRef.current) {
+                clearTimeout(typingTimerRef.current);
+            }
+
+            typingTimerRef.current = setTimeout(() => {
+                sendTyping(conversationId, false);
+            }, 3000);
+        } else {
+            if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+            sendTyping(conversationId, false);
+        }
+    };
 
     const handleSendMessage = () => {
         if (!inputText.trim()) return;
 
-        const newMessage: ChatMessage = {
-            id: Date.now().toString(),
-            text: inputText.trim(),
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            isSender: true,
-        };
-
-        setMessages((prev) => [...prev, newMessage]);
+        const content = inputText.trim();
         setInputText('');
+
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        sendTyping(conversationId, false);
+
+        if (isConnected && conversationId !== 'cnv_demo') {
+            sendMessage(conversationId, content, 'text');
+        } else {
+            // Optimistic / Demo fallback message
+            const tempMessage: ChatMessage = {
+                id: Date.now().toString(),
+                conversation_id: conversationId,
+                sender_id: currentUser?.id || 'current_user',
+                message_type: 'text',
+                content,
+                text: content,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                created_at: new Date().toISOString(),
+                isSender: true,
+            };
+            setMessages((prev) => [...prev, tempMessage]);
+        }
 
         setTimeout(() => {
             flatListRef.current?.scrollToEnd({ animated: true });
         }, 100);
+    };
+
+    const handlePickAndUploadImage = async () => {
+        try {
+            setIsUploadingMedia(true);
+            toast.info('Uploading photo attachment...');
+            const secureUrl = await pickAndUploadImage();
+
+            if (secureUrl) {
+                if (isConnected && conversationId !== 'cnv_demo') {
+                    sendMessage(conversationId, 'Photo attachment', 'image', [secureUrl]);
+                } else {
+                    const tempMessage: ChatMessage = {
+                        id: Date.now().toString(),
+                        conversation_id: conversationId,
+                        sender_id: currentUser?.id || 'current_user',
+                        message_type: 'image',
+                        content: 'Photo attachment',
+                        media_urls: [secureUrl],
+                        text: 'Photo attachment',
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        created_at: new Date().toISOString(),
+                        isSender: true,
+                    };
+                    setMessages((prev) => [...prev, tempMessage]);
+                }
+                toast.success('Photo sent successfully');
+                setTimeout(() => {
+                    flatListRef.current?.scrollToEnd({ animated: true });
+                }, 100);
+            }
+        } catch (err: any) {
+            toast.error(err.message || 'Failed to upload photo');
+        } finally {
+            setIsUploadingMedia(false);
+        }
     };
 
     const handleLongPressMessage = (id: string) => {
@@ -127,10 +314,27 @@ const ChatDetails = () => {
         setSelectedMessageIds([]);
     };
 
-    const handleDeleteSelected = () => {
-        setMessages((prev) => prev.filter((m) => !selectedMessageIds.includes(m.id)));
-        toast.info(`${selectedMessageIds.length} message(s) deleted`);
-        setSelectedMessageIds([]);
+    const handleDeleteSelected = async () => {
+        const count = selectedMessageIds.length;
+        try {
+            for (const msgId of selectedMessageIds) {
+                if (conversationId !== 'cnv_demo') {
+                    await deleteMessageApi({ conversationId, messageId: msgId }).unwrap();
+                }
+            }
+            setMessages((prev) =>
+                prev.map((m) =>
+                    selectedMessageIds.includes(m.id)
+                        ? { ...m, is_deleted: true, text: 'This message was deleted' }
+                        : m
+                )
+            );
+            toast.info(`${count} message(s) deleted`);
+        } catch (err: any) {
+            toast.error(err?.data?.message || 'Failed to delete message');
+        } finally {
+            setSelectedMessageIds([]);
+        }
     };
 
     const handleStarSelected = () => {
@@ -151,9 +355,9 @@ const ChatDetails = () => {
     const handleMenuOption = (option: string) => {
         setMenuVisible(false);
         if (option === 'Report Chat') {
-            toast.info('Report submitted. Thank you for helping keep Renta safe.');
+            toast.info('Report submitted. Thank you for keeping Renta safe.');
         } else {
-            toast.info(`${option} successful`);
+            toast.info(`${option} completed`);
         }
     };
 
@@ -166,7 +370,6 @@ const ChatDetails = () => {
             >
                 {/* Header Bar */}
                 {isSelectionMode ? (
-                    /* Selection Mode Header Bar */
                     <View style={styles.headerBar}>
                         <View style={styles.headerLeftGroup}>
                             <TouchableOpacity
@@ -198,7 +401,6 @@ const ChatDetails = () => {
                         </View>
                     </View>
                 ) : (
-                    /* Normal Chat Header Bar */
                     <View style={styles.headerBar}>
                         <TouchableOpacity
                             style={styles.headerIconButton}
@@ -211,11 +413,17 @@ const ChatDetails = () => {
                         <View style={styles.headerUserInfo}>
                             <View style={styles.avatarWrapper}>
                                 <Image source={{ uri: userAvatar }} style={styles.headerAvatar} />
-                                <View style={styles.onlineBadge} />
+                                {isOtherUserOnline && <View style={styles.onlineBadge} />}
                             </View>
                             <View style={styles.headerTextGroup}>
                                 <Text style={styles.headerUserName}>{userName}</Text>
-                                <Text style={styles.headerUserStatus}>Active now</Text>
+                                <Text style={styles.headerUserStatus}>
+                                    {isOtherUserTyping
+                                        ? 'Typing...'
+                                        : isOtherUserOnline
+                                        ? 'Active now'
+                                        : 'Offline'}
+                                </Text>
                             </View>
                         </View>
 
@@ -287,93 +495,154 @@ const ChatDetails = () => {
 
                 {/* Messages List Area */}
                 <View style={styles.chatBackground}>
-                    <FlatList
-                        ref={flatListRef}
-                        data={messages}
-                        keyExtractor={(item) => item.id}
-                        contentContainerStyle={styles.messagesListContent}
-                        showsVerticalScrollIndicator={false}
-                        ListHeaderComponent={() => (
-                            <View style={styles.dateHeaderContainer}>
-                                <View style={styles.dateHeaderBadge}>
-                                    <Text style={styles.dateHeaderText}>Today</Text>
+                    {isHistoryLoading && messages.length === 0 ? (
+                        <View style={styles.loadingContainer}>
+                            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+                            <Text style={styles.loadingText}>Loading messages...</Text>
+                        </View>
+                    ) : (
+                        <FlatList
+                            ref={flatListRef}
+                            data={messages}
+                            keyExtractor={(item) => item.id}
+                            contentContainerStyle={styles.messagesListContent}
+                            showsVerticalScrollIndicator={false}
+                            ListHeaderComponent={() => (
+                                <View style={styles.dateHeaderContainer}>
+                                    <View style={styles.dateHeaderBadge}>
+                                        <Text style={styles.dateHeaderText}>Today</Text>
+                                    </View>
                                 </View>
-                            </View>
-                        )}
-                        renderItem={({ item }) => {
-                            const isSelected = selectedMessageIds.includes(item.id);
-
-                            // System Notification Badge Component
-                            if (item.isSystem) {
-                                return (
-                                    <TouchableOpacity
-                                        activeOpacity={0.8}
-                                        onPress={() => handlePressMessage(item.id)}
-                                        onLongPress={() => handleLongPressMessage(item.id)}
-                                        style={styles.systemMessageContainer}
-                                    >
-                                        <View style={[styles.systemMessageCard, isSelected && styles.bubbleSelected]}>
-                                            <Ionicons
-                                                name="sparkles"
-                                                size={15}
-                                                color={Palette.primary.darkGreen}
-                                                style={styles.systemIcon}
-                                            />
-                                            <Text style={styles.systemMessageText}>{item.text}</Text>
+                            )}
+                            ListFooterComponent={() =>
+                                isOtherUserTyping ? (
+                                    <View style={styles.typingIndicatorWrapper}>
+                                        <View style={styles.typingBubble}>
+                                            <Ionicons name="chatbubble-ellipses-outline" size={16} color={Palette.primary.darkGreen} />
+                                            <Text style={styles.typingText}>{userName} is typing...</Text>
                                         </View>
-                                        <Text style={styles.systemMessageTime}>{item.timestamp}</Text>
-                                    </TouchableOpacity>
-                                );
+                                    </View>
+                                ) : null
                             }
+                            renderItem={({ item }) => {
+                                const isSelected = selectedMessageIds.includes(item.id);
 
-                            // Outgoing Right Bubble
-                            if (item.isSender) {
+                                // System Notification Badge
+                                if (item.isSystem) {
+                                    return (
+                                        <TouchableOpacity
+                                            activeOpacity={0.8}
+                                            onPress={() => handlePressMessage(item.id)}
+                                            onLongPress={() => handleLongPressMessage(item.id)}
+                                            style={styles.systemMessageContainer}
+                                        >
+                                            <View style={[styles.systemMessageCard, isSelected && styles.bubbleSelected]}>
+                                                <Ionicons
+                                                    name="sparkles"
+                                                    size={15}
+                                                    color={Palette.primary.darkGreen}
+                                                    style={styles.systemIcon}
+                                                />
+                                                <Text style={styles.systemMessageText}>{item.text || item.content}</Text>
+                                            </View>
+                                            <Text style={styles.systemMessageTime}>{item.timestamp}</Text>
+                                        </TouchableOpacity>
+                                    );
+                                }
+
+                                // Outgoing Right Bubble
+                                if (item.isSender) {
+                                    return (
+                                        <TouchableOpacity
+                                            activeOpacity={0.8}
+                                            onPress={() => handlePressMessage(item.id)}
+                                            onLongPress={() => handleLongPressMessage(item.id)}
+                                            style={[
+                                                styles.bubbleWrapperRight,
+                                                isSelected && styles.bubbleSelected,
+                                            ]}
+                                        >
+                                            <View style={styles.outgoingBubble}>
+                                                {/* Media attachments */}
+                                                {item.media_urls && item.media_urls.length > 0 && (
+                                                    <View style={styles.mediaContainer}>
+                                                        {item.media_urls.map((url: string, idx: number) => (
+                                                            <Image
+                                                                key={idx}
+                                                                source={{ uri: url }}
+                                                                style={styles.mediaImage}
+                                                                resizeMode="cover"
+                                                            />
+                                                        ))}
+                                                    </View>
+                                                )}
+
+                                                <Text style={styles.outgoingText}>
+                                                    {item.text || item.content}
+                                                    {item.is_edited && <Text style={styles.editedTag}> (edited)</Text>}
+                                                </Text>
+
+                                                <View style={styles.timestampRowRight}>
+                                                    <Text style={styles.outgoingTimestamp}>{item.timestamp}</Text>
+                                                    <Ionicons name="checkmark-done" size={14} color="#A7F3D0" />
+                                                </View>
+                                            </View>
+                                        </TouchableOpacity>
+                                    );
+                                }
+
+                                // Incoming Left Bubble
                                 return (
                                     <TouchableOpacity
                                         activeOpacity={0.8}
                                         onPress={() => handlePressMessage(item.id)}
                                         onLongPress={() => handleLongPressMessage(item.id)}
                                         style={[
-                                            styles.bubbleWrapperRight,
+                                            styles.bubbleWrapperLeft,
                                             isSelected && styles.bubbleSelected,
                                         ]}
                                     >
-                                        <View style={styles.outgoingBubble}>
-                                            <Text style={styles.outgoingText}>{item.text}</Text>
-                                            <View style={styles.timestampRowRight}>
-                                                <Text style={styles.outgoingTimestamp}>{item.timestamp}</Text>
-                                                <Ionicons name="checkmark-done" size={14} color="#A7F3D0" />
-                                            </View>
+                                        <View style={styles.incomingBubble}>
+                                            {/* Media attachments */}
+                                            {item.media_urls && item.media_urls.length > 0 && (
+                                                <View style={styles.mediaContainer}>
+                                                    {item.media_urls.map((url: string, idx: number) => (
+                                                        <Image
+                                                            key={idx}
+                                                            source={{ uri: url }}
+                                                            style={styles.mediaImage}
+                                                            resizeMode="cover"
+                                                        />
+                                                    ))}
+                                                </View>
+                                            )}
+
+                                            <Text style={styles.incomingText}>
+                                                {item.text || item.content}
+                                                {item.is_edited && <Text style={styles.editedTag}> (edited)</Text>}
+                                            </Text>
+                                            <Text style={styles.incomingTimestamp}>{item.timestamp}</Text>
                                         </View>
                                     </TouchableOpacity>
                                 );
-                            }
-
-                            // Incoming Left Bubble
-                            return (
-                                <TouchableOpacity
-                                    activeOpacity={0.8}
-                                    onPress={() => handlePressMessage(item.id)}
-                                    onLongPress={() => handleLongPressMessage(item.id)}
-                                    style={[
-                                        styles.bubbleWrapperLeft,
-                                        isSelected && styles.bubbleSelected,
-                                    ]}
-                                >
-                                    <View style={styles.incomingBubble}>
-                                        <Text style={styles.incomingText}>{item.text}</Text>
-                                        <Text style={styles.incomingTimestamp}>{item.timestamp}</Text>
-                                    </View>
-                                </TouchableOpacity>
-                            );
-                        }}
-                    />
+                            }}
+                        />
+                    )}
                 </View>
 
                 {/* Bottom Input Action Bar */}
                 <View style={styles.bottomInputContainer}>
-                    <TouchableOpacity style={styles.attachmentButton} activeOpacity={0.7}>
-                        <Ionicons name="add" size={22} color={Palette.primary.darkGreen} />
+                    <TouchableOpacity
+                        style={styles.attachmentButton}
+                        activeOpacity={0.7}
+                        onPress={handlePickAndUploadImage}
+                        disabled={isUploadingMedia}
+                    >
+                        {isUploadingMedia ? (
+                            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                        ) : (
+                            <Ionicons name="add" size={22} color={Palette.primary.darkGreen} />
+                        )}
                     </TouchableOpacity>
 
                     <View style={styles.inputWrapper}>
@@ -382,7 +651,7 @@ const ChatDetails = () => {
                             placeholderTextColor="#9CA3AF"
                             style={styles.input}
                             value={inputText}
-                            onChangeText={setInputText}
+                            onChangeText={handleInputChange}
                             multiline={false}
                             onSubmitEditing={handleSendMessage}
                         />
@@ -532,6 +801,17 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F4F7F5',
     },
+    loadingContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: SpacingScale.sm,
+    },
+    loadingText: {
+        ...Typography.bodyS,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+    },
     messagesListContent: {
         paddingHorizontal: SpacingScale.md,
         paddingVertical: SpacingScale.md,
@@ -552,6 +832,25 @@ const styles = StyleSheet.create({
         fontFamily: 'P600',
         fontSize: 11,
         color: '#64748B',
+    },
+    typingIndicatorWrapper: {
+        alignSelf: 'flex-start',
+        marginVertical: 4,
+    },
+    typingBubble: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#EAF2EC',
+        borderRadius: 14,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        gap: 6,
+    },
+    typingText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        fontSize: 12,
+        color: Palette.primary.darkGreen,
     },
 
     // System Message Card
@@ -651,6 +950,11 @@ const styles = StyleSheet.create({
         color: Palette.neutrals.white,
         lineHeight: 20,
     },
+    editedTag: {
+        fontSize: 11,
+        fontStyle: 'italic',
+        opacity: 0.8,
+    },
     timestampRowRight: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -663,6 +967,18 @@ const styles = StyleSheet.create({
         fontFamily: 'P400',
         fontSize: 10,
         color: '#E5E7EB',
+    },
+
+    mediaContainer: {
+        marginBottom: 6,
+        borderRadius: 12,
+        overflow: 'hidden',
+        gap: 4,
+    },
+    mediaImage: {
+        width: 200,
+        height: 140,
+        borderRadius: 10,
     },
 
     bubbleSelected: {

@@ -83,6 +83,7 @@ export const api = createApi({
     'ServiceProvider',
     'Inspections',
     'Notifications',
+    'Conversations',
   ],
   endpoints: () => ({}),
 });

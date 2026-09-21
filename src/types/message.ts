@@ -1,8 +1,113 @@
+export interface ChatUserParticipant {
+  user_id: string;
+  full_name: string;
+  email?: string;
+  phone_number?: string;
+  role?: string;
+  avatar_url?: string;
+}
+
 export interface Conversation {
   id: string;
-  userName: string;
+  context_type?: 'direct' | 'property' | string;
+  context_id?: string;
+  participant?: ChatUserParticipant;
+  last_message?: {
+    id?: string;
+    content?: string;
+    message_type?: 'text' | 'image' | 'document' | string;
+    created_at?: string;
+    sender_id?: string;
+  } | null;
+  unread_count?: number;
+  created_at?: string;
+  updated_at?: string;
+  // UI helper fields
+  userName?: string;
   userAvatar?: string;
-  lastMessage: string;
-  timestamp: string;
+  lastMessage?: string;
+  timestamp?: string;
   unread?: boolean;
 }
+
+export interface ChatMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  message_type: 'text' | 'image' | 'document' | string;
+  content: string;
+  media_urls?: string[];
+  is_edited?: boolean;
+  edited_at?: string | null;
+  is_deleted?: boolean;
+  deleted_at?: string | null;
+  created_at: string;
+  sender?: ChatUserParticipant;
+  // UI helper fields
+  isSender?: boolean;
+  isSystem?: boolean;
+  systemIcon?: string;
+  isTyping?: boolean;
+  timestamp?: string;
+  text?: string;
+}
+
+export type WSActionType =
+  | 'subscribe'
+  | 'unsubscribe'
+  | 'send_message'
+  | 'typing_start'
+  | 'typing_stop'
+  | 'mark_read';
+
+export type WSEventType =
+  | 'message:new'
+  | 'message:edited'
+  | 'message:deleted'
+  | 'user:typing'
+  | 'user:read'
+  | 'user:presence'
+  | 'error';
+
+export interface WSInboundPayload {
+  action?: WSActionType;
+  type?: WSActionType;
+  conversation_id?: string;
+  message_type?: 'text' | 'image' | 'document' | string;
+  content?: string;
+  media_urls?: string[];
+  last_message_id?: string;
+  payload?: Record<string, any>;
+}
+
+export interface UserTypingData {
+  conversation_id: string;
+  user_id: string;
+  is_typing: boolean;
+}
+
+export interface UserReadData {
+  conversation_id: string;
+  user_id: string;
+  last_message_id: string;
+  read_at: string;
+}
+
+export interface UserPresenceData {
+  user_id: string;
+  status: 'online' | 'offline' | string;
+}
+
+export interface WSErrorData {
+  code?: string;
+  message: string;
+}
+
+export interface WSOutboundFrame {
+  event?: WSEventType;
+  type?: WSEventType;
+  conversation_id?: string;
+  data?: any;
+  payload?: any;
+}
+
