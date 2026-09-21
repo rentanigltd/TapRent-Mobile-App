@@ -112,8 +112,24 @@ const ChatDetails = () => {
 
     // Populate history messages
     useEffect(() => {
-        if (historyData?.data && Array.isArray(historyData.data)) {
-            const formatted = historyData.data.map((msg) => {
+        const rawMsgData = historyData?.data;
+        let msgList: any[] | null = null;
+        if (Array.isArray(rawMsgData)) {
+            msgList = rawMsgData;
+        } else if (rawMsgData && typeof rawMsgData === 'object') {
+            if (Array.isArray((rawMsgData as any).messages)) {
+                msgList = (rawMsgData as any).messages;
+            } else if (Array.isArray((rawMsgData as any).items)) {
+                msgList = (rawMsgData as any).items;
+            } else if (Array.isArray((rawMsgData as any).data)) {
+                msgList = (rawMsgData as any).data;
+            }
+        } else if (Array.isArray(historyData)) {
+            msgList = historyData as any;
+        }
+
+        if (msgList && msgList.length > 0) {
+            const formatted = msgList.map((msg) => {
                 const isSender = msg.sender_id === currentUser?.id;
                 let formattedTime = '';
                 try {

@@ -39,11 +39,25 @@ const Message = () => {
         }
     }, [latestMessage, refetch]);
 
-    const apiConversations = responseData?.data || [];
+    const rawData = responseData?.data;
+    let apiConversations: any[] = [];
+    if (Array.isArray(rawData)) {
+        apiConversations = rawData;
+    } else if (rawData && typeof rawData === 'object') {
+        if (Array.isArray((rawData as any).conversations)) {
+            apiConversations = (rawData as any).conversations;
+        } else if (Array.isArray((rawData as any).items)) {
+            apiConversations = (rawData as any).items;
+        } else if (Array.isArray((rawData as any).data)) {
+            apiConversations = (rawData as any).data;
+        }
+    } else if (Array.isArray(responseData)) {
+        apiConversations = responseData as any;
+    }
 
     const formattedConversations: Conversation[] = apiConversations.map((item) => {
-        const participantName = item.participant?.full_name || 'Renta User';
-        const avatar = item.participant?.avatar_url;
+        const participantName = item.participant?.full_name || item.participant?.name || 'Renta User';
+        const avatar = item.participant?.avatar_url || item.participant?.avatar;
 
         let lastMsgText = 'No messages yet';
         if (item.last_message?.content) {
