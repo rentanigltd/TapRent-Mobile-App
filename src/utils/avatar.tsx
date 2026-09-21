@@ -53,7 +53,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
             height: size,
             borderRadius,
           },
-          containerStyle,
+          containerStyle as any,
         ]}
       />
     );
