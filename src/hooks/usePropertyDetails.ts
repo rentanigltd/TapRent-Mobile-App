@@ -1,6 +1,7 @@
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
+import { useCreateConversationMutation } from '@/services/chatApi';
 import { useGetLandlordPublicProfileQuery } from '@/services/landlordApi';
 import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
 import { useApplyForRentMutation } from '@/services/tenantApi';
@@ -18,6 +19,7 @@ export function usePropertyDetails() {
   const dispatch = useDispatch();
 
   const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
+  const [createConversation] = useCreateConversationMutation();
 
   const allProperties = useSelector(selectAllProperties);
   const { data: fetchedProperty, isLoading: isFetchingProperty } = useGetPropertyByIdQuery(id!, {
@@ -106,16 +108,36 @@ export function usePropertyDetails() {
     }
   };
 
-  const handleMessageAgent = () => {
+  const handleMessageAgent = async () => {
     if (!property) return;
-    router.push({
-      pathname: '/(app)/message/details',
-      params: {
-        id: property.id,
-        userName: property.agentName || 'Verified Landlord',
-        userAvatar: property.agentAvatar || '',
-      },
-    });
+    try {
+      const recipientId = property.owner_id || 'recipient_id';
+      const response = await createConversation({
+        recipient_id: recipientId,
+        context_type: 'property',
+        context_id: property.id,
+        initial_message: `Hello, I'm inquiring about ${property.title}`,
+      }).unwrap();
+
+      const convId = response?.data?.id || property.id;
+      router.push({
+        pathname: '/(app)/message/details',
+        params: {
+          id: convId,
+          userName: property.agentName || 'Verified Landlord',
+          userAvatar: property.agentAvatar || '',
+        },
+      });
+    } catch {
+      router.push({
+        pathname: '/(app)/message/details',
+        params: {
+          id: property.id,
+          userName: property.agentName || 'Verified Landlord',
+          userAvatar: property.agentAvatar || '',
+        },
+      });
+    }
   };
 
   const handleBookInspection = () => {

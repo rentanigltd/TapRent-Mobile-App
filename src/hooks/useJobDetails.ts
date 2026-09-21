@@ -1,3 +1,4 @@
+import { useCreateConversationMutation } from '@/services/chatApi';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -106,15 +107,36 @@ export function useJobDetails() {
     });
   };
 
-  const handleChatWithClient = () => {
-    router.push({
-      pathname: '/(app)/message/details',
-      params: {
-        id: `chat_${job.id}`,
-        userName: job.clientName,
-        userAvatar: job.clientAvatar,
-      },
-    });
+  const [createConversation] = useCreateConversationMutation();
+
+  const handleChatWithClient = async () => {
+    try {
+      const response = await createConversation({
+        recipient_id: job.id,
+        context_type: 'service_request',
+        context_id: job.id,
+        initial_message: `Hello ${job.clientName}, I am interested in your ${job.title} job.`,
+      }).unwrap();
+
+      const convId = response?.data?.id || `chat_${job.id}`;
+      router.push({
+        pathname: '/(app)/message/details',
+        params: {
+          id: convId,
+          userName: job.clientName,
+          userAvatar: job.clientAvatar,
+        },
+      });
+    } catch {
+      router.push({
+        pathname: '/(app)/message/details',
+        params: {
+          id: `chat_${job.id}`,
+          userName: job.clientName,
+          userAvatar: job.clientAvatar,
+        },
+      });
+    }
   };
 
   const handleGoBack = () => {
