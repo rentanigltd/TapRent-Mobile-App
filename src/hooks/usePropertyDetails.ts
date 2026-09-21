@@ -48,7 +48,7 @@ export function usePropertyDetails() {
     landlordData?.avatar_url ||
     agentData?.avatar_url ||
     baseProperty?.agentAvatar ||
-    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80';
+    '';
 
   const resolvedPhone =
     landlordData?.phone_number ||
@@ -113,9 +113,7 @@ export function usePropertyDetails() {
       params: {
         id: property.id,
         userName: property.agentName || 'Verified Landlord',
-        userAvatar:
-          property.agentAvatar ||
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+        userAvatar: property.agentAvatar || '',
       },
     });
   };

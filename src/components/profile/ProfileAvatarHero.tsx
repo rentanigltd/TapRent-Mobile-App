@@ -1,9 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
   ActivityIndicator,
-  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -41,13 +41,7 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
         activeOpacity={isEditing ? 0.8 : 1}
         onPress={isEditing ? onPickAvatar : undefined}
       >
-        {userAvatar ? (
-          <Image source={{ uri: userAvatar }} style={styles.avatarImage} />
-        ) : (
-          <View style={[styles.avatarImage, styles.avatarPlaceholder]}>
-            <Ionicons name="person" size={40} color={Palette.primary.darkGreen} />
-          </View>
-        )}
+        <UserAvatar name={userName} avatarUrl={userAvatar} size={80} />
 
         {isUploadingAvatar ? (
           <View style={styles.avatarOverlay}>

@@ -1,11 +1,12 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectUser } from '@/features/auth/authSelectors';
+import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     ActivityIndicator,
-    Image,
     Modal,
     ScrollView,
     StyleSheet,
@@ -15,6 +16,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 
 const TRANSACTIONS = [
   {
@@ -38,6 +40,7 @@ const TRANSACTIONS = [
 export default function WalletScreen() {
   const router = useRouter();
   const { toast } = useToast();
+  const user = useSelector(selectUser);
 
   const [withdrawModalVisible, setWithdrawModalVisible] = useState(false);
   const [bankName, setBankName] = useState('GTBank');
@@ -67,10 +70,7 @@ export default function WalletScreen() {
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Wallet</Text>
-        <Image
-          source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80' }}
-          style={styles.headerAvatar}
-        />
+        <UserAvatar name={user?.name || 'Agwu Ezekiel'} avatarUrl={user?.avatar || ''} size={32} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>

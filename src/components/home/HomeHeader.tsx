@@ -1,8 +1,8 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
-  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -24,7 +24,7 @@ interface HomeHeaderProps {
 export const HomeHeader: React.FC<HomeHeaderProps> = ({
   userName = 'Mark',
   greeting = 'Good Evening',
-  avatarUrl = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  avatarUrl = '',
   isServiceProvider = false,
   onSearchChange,
   onFilterPress,
@@ -35,7 +35,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     return (
       <View style={styles.spHeaderContainer}>
         {/* Avatar Icon */}
-        <Image source={{ uri: avatarUrl }} style={styles.spAvatar} />
+        <UserAvatar name={userName} avatarUrl={avatarUrl} size={32} />
 
         {/* Compact Search Box with Filter Icon */}
         <View style={styles.spSearchBar}>
@@ -81,7 +81,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
       {/* Top Row: Profile Avatar + Greeting + Notification Bell */}
       <View style={styles.topRow}>
         <View style={styles.profileSection}>
-          <Image source={{ uri: avatarUrl }} style={styles.avatar} />
+          <UserAvatar name={userName} avatarUrl={avatarUrl} size={40} containerStyle={{ marginRight: SpacingScale.sm }} />
           <View style={styles.greetingTextContainer}>
             <Text style={styles.greetingSub}>{greeting},</Text>
             <Text style={styles.userNameText} numberOfLines={1}>

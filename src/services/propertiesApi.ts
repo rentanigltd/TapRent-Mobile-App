@@ -70,7 +70,7 @@ export const normalizeProperty = (item: any): Property => {
     description: item.description || item.property_description || 'Property listing',
     location: locationStr,
     agentName: rawAgentName || 'Verified Property Landlord',
-    agentAvatar: rawAgentAvatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
+    agentAvatar: rawAgentAvatar || '',
     agentPhone: rawAgentPhone,
     timePosted: item.timePosted || (item.created_at ? 'Recently' : 'Just now'),
     imageCount: imagesList.length > 0 ? imagesList.length : 1,

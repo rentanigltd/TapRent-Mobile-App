@@ -14,9 +14,7 @@ export function useListings() {
   const { data: apiProperties, isLoading, refetch } = useGetPropertiesQuery();
 
   const currentUserName = user?.name || (accountType === 'Landlord' ? 'Property Owner' : 'Verified Agent');
-  const currentUserAvatar =
-    user?.avatar ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+  const currentUserAvatar = user?.avatar || '';
 
   const rawListings = (apiProperties && apiProperties.length > 0) ? apiProperties : reduxProperties;
 

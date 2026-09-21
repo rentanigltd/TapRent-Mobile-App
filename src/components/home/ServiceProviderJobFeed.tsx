@@ -1,9 +1,9 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -26,7 +26,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
     id: '1',
     title: 'Electrician',
     clientName: 'Kristin Cooper',
-    clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    clientAvatar: '',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
     priceRange: '₦7,000 - ₦10,000',
@@ -35,7 +35,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
     id: '2',
     title: 'House Cleaning',
     clientName: 'Kristin Cooper',
-    clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    clientAvatar: '',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
     priceRange: '₦7,000 - ₦10,000',
@@ -44,7 +44,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
     id: '3',
     title: 'Painting Service',
     clientName: 'Kristin Cooper',
-    clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    clientAvatar: '',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
     priceRange: '₦7,000 - ₦10,000',
@@ -53,7 +53,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
     id: '4',
     title: 'Interior Decorator',
     clientName: 'Kristin Cooper',
-    clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    clientAvatar: '',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
     priceRange: '₦7,000 - ₦10,000',
@@ -62,7 +62,7 @@ const MOCK_JOBS: ServiceJobItem[] = [
     id: '5',
     title: 'Plumbing Repair',
     clientName: 'Kristin Cooper',
-    clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+    clientAvatar: '',
     timeAgo: '10m ago',
     location: 'Olorunsogo, Ibadan, Oyo state',
     priceRange: '₦7,000 - ₦10,000',
@@ -110,7 +110,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
 
             <View style={styles.clientMeta}>
               <Text style={styles.clientName}>{job.clientName}</Text>
-              <Image source={{ uri: job.clientAvatar }} style={styles.clientAvatar} />
+              <UserAvatar name={job.clientName} avatarUrl={job.clientAvatar} size={28} />
             </View>
           </View>
 

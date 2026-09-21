@@ -2,6 +2,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout } from '@/features/auth/authSlice';
 import { useLogoutMutation } from '@/services/authApi';
+import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -44,7 +45,7 @@ const More = () => {
     const userName = user?.name || 'User';
     const userEmail = user?.email || 'No email provided';
     const userPhone = user?.phone || 'No phone number';
-    const userAvatar = user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+    const userAvatar = user?.avatar || '';
     const tradeCategory = user?.tradeCategory || 'Plumbing & Repairs';
     const trialDaysLeft = user?.trialDaysLeft ?? 30;
 
@@ -313,7 +314,7 @@ const More = () => {
                     onPress={() => router.push('/(app)/profile')}
                 >
                     <View style={styles.avatarHeaderRow}>
-                        <Image source={{ uri: userAvatar }} style={styles.avatar} />
+                        <UserAvatar name={userName} avatarUrl={userAvatar} size={54} />
                         <TouchableOpacity
                             style={styles.walletIconBtn}
                             activeOpacity={0.8}

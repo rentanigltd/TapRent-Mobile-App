@@ -23,7 +23,7 @@ const DEFAULT_JOB: JobDetailsData = {
   title: 'Electrician Service Needed',
   category: 'Electrical Work',
   clientName: 'Kristin Cooper',
-  clientAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
+  clientAvatar: '',
   clientRating: '4.8 ★',
   clientReviewsCount: 14,
   memberSince: 'March 2024',

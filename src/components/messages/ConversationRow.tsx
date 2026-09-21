@@ -1,8 +1,8 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { Conversation } from '@/types/message';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { UserAvatar } from '@/utils/avatar';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface ConversationRowProps {
   conversation: Conversation;
@@ -21,16 +21,11 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
     >
       {/* User Avatar */}
       <View style={styles.avatarWrapper}>
-        {conversation.userAvatar ? (
-          <Image
-            source={{ uri: conversation.userAvatar }}
-            style={styles.avatarImage}
-          />
-        ) : (
-          <View style={styles.avatarFallback}>
-            <Ionicons name="person" size={24} color="#9CA3AF" />
-          </View>
-        )}
+        <UserAvatar
+          name={conversation.userName}
+          avatarUrl={conversation.userAvatar}
+          size={44}
+        />
       </View>
 
       {/* Message Info */}

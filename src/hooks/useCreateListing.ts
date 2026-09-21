@@ -23,9 +23,7 @@ export function useCreateListing() {
   const currentUserName =
     user?.name || (isLandlord ? 'Property Owner' : 'Verified Agent');
   const currentUserPhone = user?.phone || '+234 800 000 0000';
-  const currentUserAvatar =
-    user?.avatar ||
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80';
+  const currentUserAvatar = user?.avatar || '';
 
   // Step state
   const [step, setStep] = useState<1 | 2>(1);

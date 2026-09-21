@@ -1,6 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
+import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -210,12 +211,7 @@ const PropertyDetails = () => {
                         onPress={handleOwnerPress}
                         activeOpacity={0.8}
                     >
-                        <Image
-                            source={{
-                                uri: property.agentAvatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
-                            }}
-                            style={styles.agentAvatar}
-                        />
+                        <UserAvatar name={property.agentName} avatarUrl={property.agentAvatar} size={44} />
                         <View style={styles.agentDetails}>
                             <View style={styles.agentNameRow}>
                                 <Text style={styles.agentName}>{property.agentName}</Text>

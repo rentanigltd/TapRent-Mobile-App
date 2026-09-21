@@ -7,6 +7,7 @@ import {
     useGetConversationMessagesQuery,
 } from '@/services/chatApi';
 import { ChatMessage } from '@/types/message';
+import { UserAvatar } from '@/utils/avatar';
 import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -65,10 +66,8 @@ const ChatDetails = () => {
     }>();
 
     const conversationId = params.id || 'cnv_demo';
-    const userName = params.userName || 'Jenny Wilson';
-    const userAvatar =
-        params.userAvatar ||
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&auto=format&fit=crop&q=80';
+    const userName = params.userName || 'Agwu Ezekiel';
+    const userAvatar = params.userAvatar || '';
 
     // REST API Queries & Mutations
     const {
@@ -428,7 +427,7 @@ const ChatDetails = () => {
 
                         <View style={styles.headerUserInfo}>
                             <View style={styles.avatarWrapper}>
-                                <Image source={{ uri: userAvatar }} style={styles.headerAvatar} />
+                                <UserAvatar name={userName} avatarUrl={userAvatar} size={38} />
                                 {isOtherUserOnline && <View style={styles.onlineBadge} />}
                             </View>
                             <View style={styles.headerTextGroup}>
