@@ -1,6 +1,7 @@
 import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
+import { useCreateMatchAlertMutation } from '@/services/matchAlertApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
@@ -32,11 +33,26 @@ const CATEGORY_OPTIONS = [
   'Others',
 ];
 
+const mapCategoryToListingType = (cat: string): string => {
+  const lower = cat.toLowerCase();
+  if (lower === 'house') return 'house';
+  if (lower === 'land') return 'land';
+  if (lower === 'apartment') return 'apartment';
+  if (lower === 'duplex') return 'duplex';
+  if (lower === 'commercial') return 'commercial';
+  if (lower === 'office') return 'office';
+  if (lower === 'warehouse') return 'warehouse';
+  if (lower === 'estate') return 'estate';
+  return 'other';
+};
+
 export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   visible,
   onClose,
 }) => {
   const { toast } = useToast();
+  const [createMatchAlert, { isLoading: isSaving }] = useCreateMatchAlertMutation();
+
   const {
     stateName: preferredState,
     lga: preferredLga,
@@ -50,15 +66,41 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
   const [selectedCategory, setSelectedCategory] = useState('House');
   const [maxBudget, setMaxBudget] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSaveAlert = () => {
-    setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
+  const handleSaveAlert = async () => {
+    if (!preferredState || !preferredLga) {
+      toast.error('Please select both a State and LGA.');
+      return;
+    }
+
+    const listingType = mapCategoryToListingType(selectedCategory);
+    const title = `${selectedCategory}s in ${preferredLga}, ${preferredState}`;
+    const cleanBudget = maxBudget.replace(/[^0-9]/g, '');
+    const maxPriceNum = cleanBudget ? Number(cleanBudget) : undefined;
+
+    try {
+      await createMatchAlert({
+        title,
+        state: preferredState,
+        lga: preferredLga,
+        listing_type: listingType,
+        max_price: maxPriceNum,
+      }).unwrap();
+
       toast.success('Match Alert created! You will be notified when matching listings are posted.');
       onClose();
-    }, 600);
+    } catch (err: any) {
+      const status = err?.status;
+      const errorMsg = err?.data?.message || err?.data?.error || 'Failed to create match alert';
+
+      if (status === 403 || errorMsg.includes('free accounts') || errorMsg.includes('Premium')) {
+        toast.info(
+          'Free accounts are limited to 1 active match alert. Upgrade to Renta Premium for up to 10 alerts & advanced filters!'
+        );
+      } else {
+        toast.error(errorMsg);
+      }
+    }
   };
 
   return (

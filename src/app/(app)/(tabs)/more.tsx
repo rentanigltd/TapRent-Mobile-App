@@ -230,6 +230,12 @@ const More = () => {
                     icon: 'gift-outline',
                     onPress: () => router.push('/(app)/profile/referrals'),
                 },
+                {
+                    id: 'matchAlerts',
+                    title: 'Saved Match Alerts',
+                    icon: 'notifications-outline',
+                    onPress: () => router.push('/(app)/tenant/match-alerts'),
+                },
             ],
         },
         {
