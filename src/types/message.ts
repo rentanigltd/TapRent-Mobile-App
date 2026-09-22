@@ -5,6 +5,32 @@ export interface ChatUserParticipant {
   phone_number?: string;
   role?: string;
   avatar_url?: string;
+  name?: string;
+  avatar?: string;
+}
+
+export interface ConversationParticipantItem {
+  conversation_id?: string;
+  user_id?: string;
+  last_read_at?: string;
+  unread_count?: number;
+  is_muted?: boolean;
+  is_blocked?: boolean;
+  joined_at?: string;
+  profile?: {
+    user_id?: string;
+    full_name?: string;
+    name?: string;
+    email?: string;
+    phone_number?: string;
+    role?: string;
+    avatar_url?: string;
+    avatar?: string;
+  };
+  full_name?: string;
+  name?: string;
+  avatar_url?: string;
+  avatar?: string;
 }
 
 export interface Conversation {
@@ -12,6 +38,11 @@ export interface Conversation {
   context_type?: 'direct' | 'property' | string;
   context_id?: string;
   participant?: ChatUserParticipant;
+  recipient?: ChatUserParticipant;
+  participants?: ConversationParticipantItem[];
+  last_message_preview?: string;
+  last_message_at?: string;
+  my_unread?: number;
   last_message?: {
     id?: string;
     content?: string;
