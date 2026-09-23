@@ -1287,7 +1287,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    // \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"lesley.marvin@gmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n    // \"email\": \"omoregbeeolawson@gmail.com\",\n\n    // \"password\": \"{{password}}\"\n}",
+              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    // \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"lesley.marvin@gmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n    // \"email\": \"omoregbeeolawson@gmail.com\"\n\n    // \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3643,7 +3643,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "description": "This part handles the implementation for landlords who have tenants in their properties, having the authorization to either remove, reject, accept, terminate new tenants contracts and also manage existing tenants in their own property."
         },
         {
           "name": "PROFILE",
@@ -6174,7 +6175,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"date\": \"2026-09-20\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
+                  "raw": "{\n    \"date\": \"2026-09-24\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6202,7 +6203,7 @@
               },
               "response": [
                 {
-                  "name": "Success",
+                  "name": "200 - Success",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -6359,27 +6360,84 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"you do not have permission to manage inspections for this property\"\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"date\": \"2026-09-20\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/:property_id/inspection-slots/batch",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        ":property_id",
+                        "inspection-slots",
+                        "batch"
+                      ],
+                      "variable": [
+                        {
+                          "key": "property_id",
+                          "value": "{{property_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "bacdcb65-4d12-42c4-bac1-f7d4e747e061"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 19:09:11 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "83"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"cannot create or book inspection slots for a past date\"\n}"
                 }
               ]
             },
             {
-              "name": "Get Bookings",
+              "name": "Get Inspections  With Booking ID",
               "request": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/inspections/:inspection_id",
+                  "raw": "{{apiUrl}}/inspections/:booking_id",
                   "host": [
                     "{{apiUrl}}"
                   ],
                   "path": [
                     "inspections",
-                    ":inspection_id"
+                    ":booking_id"
                   ],
                   "variable": [
                     {
-                      "key": "inspection_id",
-                      "value": "{{inspection_id}}"
+                      "key": "booking_id",
+                      "value": "{{booking_id}}"
                     }
                   ]
                 }
@@ -6426,6 +6484,52 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/:inspection_id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        ":inspection_id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "inspection_id",
+                          "value": "{{inspection_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "d0437e07-f971-4d76-bd76-c838c33686ef"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 19:19:13 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection details retrieved successfully\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n      \"slot_id\": \"70368da4-42be-4c27-8461-656351a079e8\",\n      \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"tenant_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"host_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"status\": \"confirmed\",\n      \"notes\": \"I want it to be as seeamless as possible\",\n      \"created_at\": \"2026-09-23T20:14:51.185451+01:00\",\n      \"updated_at\": \"2026-09-23T20:14:51.185451+01:00\"\n    },\n    \"slot\": {\n      \"id\": \"70368da4-42be-4c27-8461-656351a079e8\",\n      \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"slot_date\": \"2026-09-24\",\n      \"start_time\": \"09:30\",\n      \"end_time\": \"10:00\",\n      \"status\": \"booked\",\n      \"created_at\": \"2026-09-23T20:09:59.948166+01:00\",\n      \"updated_at\": \"2026-09-23T20:14:51.185451+01:00\"\n    },\n    \"property\": {\n      \"id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"listing_id\": \"APT-2026-ad7f7a\",\n      \"listing_type\": \"apartment\",\n      \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n      \"address\": {\n        \"lga\": \"Eti-Osa\",\n        \"area\": \"Lekki Phase 1\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"street\": \"123 Admiralty Way\",\n        \"country\": \"Nigeria\"\n      },\n      \"images\": {\n        \"main\": \"https://example.com/images/apt001_main.jpg\",\n        \"gallery\": [\n          \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n          \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n        ]\n      }\n    },\n    \"tenant\": {\n      \"id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"full_name\": \"miss isabel reinger\",\n      \"email\": \"antwon.hand14@gmail.com\",\n      \"phone_number\": \"0811547550\"\n    },\n    \"host\": {\n      \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"full_name\": \"josh hoppe\",\n      \"email\": \"delbert_volkman@hotmail.com\",\n      \"phone_number\": \"483-824-8808\"\n    }\n  }\n}"
                 }
               ]
             }
@@ -6484,6 +6588,45 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Inspections retrieved successfully\",\n  \"data\": {\n    \"inspections\": [\n      {\n        \"booking\": {\n          \"id\": \"5a95c109-41f9-4b8a-9d3c-505808fd9627\",\n          \"slot_id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"tenant_id\": \"usr_20260901233234\",\n          \"host_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n          \"status\": \"confirmed\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"created_at\": \"2026-09-08T15:27:03.658951+01:00\",\n          \"updated_at\": \"2026-09-08T15:27:03.658951+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"slot_date\": \"2026-09-08\",\n          \"start_time\": \"09:30\",\n          \"end_time\": \"10:00\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n          \"updated_at\": \"2026-09-08T15:27:03.658951+01:00\"\n        },\n        \"property\": {\n          \"id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"listing_id\": \"APT-2026-3078ff\",\n          \"listing_type\": \"apartment\",\n          \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n          \"address\": {\n            \"lga\": \"Eti-Osa\",\n            \"area\": \"Lekki Phase 1\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"street\": \"123 Admiralty Way\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n              \"https://example.com/images/apt001_1.jpg\",\n              \"https://example.com/images/apt001_2.jpg\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"usr_20260901233234\",\n          \"full_name\": \"Douglas Hammes\",\n          \"email\": \"Jalyn_Walsh59@gmail.com\",\n          \"phone_number\": \"494-402-8781\"\n        },\n        \"host\": {\n          \"id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n          \"full_name\": \"Jeanne Kovacek\",\n          \"email\": \"Reynold_Grimes@yahoo.com\",\n          \"phone_number\": \"972-834-2043\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"has_next\": false,\n      \"has_prev\": false,\n      \"per_page\": 20,\n      \"total_pages\": 1,\n      \"total_records\": 1\n    }\n  }\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e6c6d699-a938-4a52-af67-3dec61e3859f"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 19:18:36 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspections retrieved successfully\",\n  \"data\": {\n    \"inspections\": [\n      {\n        \"booking\": {\n          \"id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n          \"slot_id\": \"70368da4-42be-4c27-8461-656351a079e8\",\n          \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n          \"tenant_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n          \"host_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n          \"status\": \"confirmed\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"created_at\": \"2026-09-23T20:14:51.185451+01:00\",\n          \"updated_at\": \"2026-09-23T20:14:51.185451+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"70368da4-42be-4c27-8461-656351a079e8\",\n          \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n          \"slot_date\": \"2026-09-24\",\n          \"start_time\": \"09:30\",\n          \"end_time\": \"10:00\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-09-23T20:09:59.948166+01:00\",\n          \"updated_at\": \"2026-09-23T20:14:51.185451+01:00\"\n        },\n        \"property\": {\n          \"id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n          \"listing_id\": \"APT-2026-ad7f7a\",\n          \"listing_type\": \"apartment\",\n          \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n          \"address\": {\n            \"lga\": \"Eti-Osa\",\n            \"area\": \"Lekki Phase 1\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"street\": \"123 Admiralty Way\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n              \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n              \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n          \"full_name\": \"miss isabel reinger\",\n          \"email\": \"antwon.hand14@gmail.com\",\n          \"phone_number\": \"0811547550\"\n        },\n        \"host\": {\n          \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n          \"full_name\": \"josh hoppe\",\n          \"email\": \"delbert_volkman@hotmail.com\",\n          \"phone_number\": \"483-824-8808\"\n        }\n      },\n      {\n        \"booking\": {\n          \"id\": \"857d9ab7-a0db-4573-9a2f-835b5a156610\",\n          \"slot_id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"tenant_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n          \"host_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n          \"status\": \"confirmed\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"created_at\": \"2026-09-23T20:12:31.303908+01:00\",\n          \"updated_at\": \"2026-09-23T20:12:31.303908+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"slot_date\": \"2026-09-08\",\n          \"start_time\": \"09:30\",\n          \"end_time\": \"10:00\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n          \"updated_at\": \"2026-09-23T20:12:31.303908+01:00\"\n        },\n        \"property\": {\n          \"id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"listing_id\": \"APT-2026-3078ff\",\n          \"listing_type\": \"apartment\",\n          \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n          \"address\": {\n            \"lga\": \"Eti-Osa\",\n            \"area\": \"Lekki Phase 1\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"street\": \"123 Admiralty Way\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n              \"https://example.com/images/apt001_1.jpg\",\n              \"https://example.com/images/apt001_2.jpg\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n          \"full_name\": \"miss isabel reinger\",\n          \"email\": \"antwon.hand14@gmail.com\",\n          \"phone_number\": \"0811547550\"\n        },\n        \"host\": {\n          \"id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n          \"full_name\": \"jeanne kovacek\",\n          \"email\": \"reynold_grimes@yahoo.com\",\n          \"phone_number\": \"972-834-2043\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"has_next\": false,\n      \"has_prev\": false,\n      \"per_page\": 20,\n      \"total_pages\": 1,\n      \"total_records\": 2\n    }\n  }\n}"
                 }
               ]
             },
@@ -6494,7 +6637,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"status\": \"cancelled\", // \"confirmed\", \"cancelled\", \"completed\", \"no_show\"\n    \"reason\": \"The tenant didnt show up due to an emergency\" // optional\n}",
+                  "raw": "{\n    \"status\": \"completed\", // \"confirmed\", \"cancelled\", \"completed\", \"no_show\"\n    \"reason\": \"The tenant didnt show up due to an emergency\" // optional\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6899,7 +7042,7 @@
                   "variable": [
                     {
                       "key": "property_id",
-                      "value": "3078ff0c-9976-4e2f-b13e-7d541fd7177f"
+                      "value": "ad7f7a69-09fc-44e4-a5e5-15ceccd31701"
                     },
                     {
                       "key": "proid",
@@ -6911,7 +7054,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -6967,7 +7110,7 @@
                   "body": "{\n  \"success\": true,\n  \"message\": \"Inspection scheduled successfully\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"5a95c109-41f9-4b8a-9d3c-505808fd9627\",\n      \"slot_id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n      \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n      \"tenant_id\": \"usr_20260901233234\",\n      \"host_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"status\": \"confirmed\",\n      \"notes\": \"I want it to be as seeamless as possible\",\n      \"created_at\": \"2026-09-08T15:27:03.658951+01:00\",\n      \"updated_at\": \"2026-09-08T15:27:03.658951+01:00\"\n    },\n    \"slot\": {\n      \"id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n      \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n      \"slot_date\": \"2026-09-08\",\n      \"start_time\": \"09:30\",\n      \"end_time\": \"10:00\",\n      \"status\": \"booked\",\n      \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n      \"updated_at\": \"2026-09-08T15:27:03.658951+01:00\"\n    },\n    \"property\": {\n      \"id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n      \"listing_id\": \"APT-2026-3078ff\",\n      \"listing_type\": \"apartment\",\n      \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n      \"address\": {\n        \"lga\": \"Eti-Osa\",\n        \"area\": \"Lekki Phase 1\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"street\": \"123 Admiralty Way\",\n        \"country\": \"Nigeria\"\n      },\n      \"images\": {\n        \"main\": \"https://example.com/images/apt001_main.jpg\",\n        \"gallery\": [\n          \"https://example.com/images/apt001_1.jpg\",\n          \"https://example.com/images/apt001_2.jpg\"\n        ]\n      }\n    },\n    \"tenant\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"Douglas Hammes\",\n      \"email\": \"Jalyn_Walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\"\n    },\n    \"host\": {\n      \"id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"full_name\": \"Jeanne Kovacek\",\n      \"email\": \"Reynold_Grimes@yahoo.com\",\n      \"phone_number\": \"972-834-2043\"\n    }\n  }\n}"
                 },
                 {
-                  "name": "Error - Invalid Slot ID",
+                  "name": "400 - bad request",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -7021,6 +7164,66 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"slot_id is required\"\n}"
+                },
+                {
+                  "name": "400 - bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"slot_id\": \"{{slot_id}}\",\n    \"notes\": \"I want it to be as seeamless as possible\" // this is optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/:property_id/inspections",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        ":property_id",
+                        "inspections"
+                      ],
+                      "variable": [
+                        {
+                          "key": "property_id",
+                          "value": "1f8c38e9-9734-4e53-8c06-c8962b6040f4"
+                        },
+                        {
+                          "key": "proid",
+                          "value": "81ccbb42-3789-4617-bdb1-d0be28ab6cf1"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "8a4b693c-22f7-4c5b-b892-33d57e145d7d"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 13:25:29 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "75"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"slot does not belong to the specified property\"\n}"
                 }
               ]
             },
@@ -7030,7 +7233,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability",
+                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability?date=2026-09-24",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -7042,9 +7245,8 @@
                   "query": [
                     {
                       "key": "date",
-                      "value": "YYYY-MM-DD",
-                      "description": "Optional filter, format YYYY-MM-DD",
-                      "disabled": true
+                      "value": "2026-09-24",
+                      "description": "Optional filter, format YYYY-MM-DD"
                     }
                   ],
                   "variable": [
@@ -7058,7 +7260,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "GET",
                     "header": [],
@@ -12054,6 +12256,1197 @@
       "description": "Postman collection for Renta Modular Freemium Entitlement & Billing Subsystem. Covers Client Catalog, Checkout, Entitlement checking, Paystack Webhooks, and Admin Dynamic State Pricing & Kill-Switches."
     },
     {
+      "name": "Rating And Review",
+      "item": [
+        {
+          "name": "GET REVIEWS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/reviews/{{target_type}}/{{target_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{target_type}}",
+                "{{target_id}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "the target types are: `'listing', 'agent', 'service_provider', 'landlord'`\n\nwhile the target id could be the agent id, service provider id, listing id or landlord id"
+          },
+          "response": [
+            {
+              "name": "200 - Success (EMPTY)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{target_type}}/{{target_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{target_type}}",
+                    "{{target_id}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": null,
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": null,
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "520315ba-596f-4ba7-881d-4ffdafaccc27"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:09:23 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "311"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reviews retrieved successfully\",\n  \"data\": {\n    \"target_type\": \"agent\",\n    \"target_id\": \"01a0aa0e-ee7b-72e2-9de6-e3b5f660947d\",\n    \"average_rating\": 0,\n    \"total_reviews\": 0,\n    \"star_distribution\": {\n      \"1\": 0,\n      \"2\": 0,\n      \"3\": 0,\n      \"4\": 0,\n      \"5\": 0\n    },\n    \"sub_rating_averages\": {},\n    \"reviews\": null,\n    \"page\": 1,\n    \"page_size\": 10,\n    \"total_pages\": 1\n  }\n}"
+            },
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_target_type}}/{{review_target_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_target_type}}",
+                    "{{review_target_id}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": null,
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": null,
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "579243e8-e65d-4677-9548-4101d6630fbe"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:31:03 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "926"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reviews retrieved successfully\",\n  \"data\": {\n    \"target_type\": \"listing\",\n    \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"average_rating\": 4.5,\n    \"total_reviews\": 1,\n    \"star_distribution\": {\n      \"1\": 0,\n      \"2\": 0,\n      \"3\": 0,\n      \"4\": 0,\n      \"5\": 1\n    },\n    \"sub_rating_averages\": {},\n    \"reviews\": [\n      {\n        \"id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n        \"reviewer_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"reviewer_name\": \"miss isabel reinger\",\n        \"target_type\": \"listing\",\n        \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n        \"interaction_type\": \"completed_inspection\",\n        \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n        \"is_verified_interaction\": true,\n        \"rating\": 4.5,\n        \"headline\": \"Great property and location\",\n        \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n        \"is_flagged\": false,\n        \"created_at\": \"2026-09-23T20:26:52.5859+01:00\",\n        \"updated_at\": \"2026-09-23T20:26:52.5859+01:00\"\n      }\n    ],\n    \"page\": 1,\n    \"page_size\": 10,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Review by review id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/reviews/{{review_target_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_target_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "731b41f0-675f-407e-8061-9f43e9eac556"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:32:28 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "680"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Review retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n    \"reviewer_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"reviewer_name\": \"miss isabel reinger\",\n    \"target_type\": \"listing\",\n    \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"interaction_type\": \"completed_inspection\",\n    \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n    \"is_verified_interaction\": true,\n    \"rating\": 4.5,\n    \"headline\": \"Great property and location\",\n    \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n    \"is_flagged\": false,\n    \"created_at\": \"2026-09-23T20:26:52.5859+01:00\",\n    \"updated_at\": \"2026-09-23T20:26:52.5859+01:00\"\n  }\n}"
+            },
+            {
+              "name": "404 - Not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "3ea525f3-4cad-4a82-a55b-b96b2184624e"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:10:31 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "45"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"review not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Validate Review Eligibility",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/reviews/eligibility?target_type={{review_target_type}}&target_id={{review_target_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "eligibility"
+              ],
+              "query": [
+                {
+                  "key": "target_type",
+                  "value": "{{review_target_type}}",
+                  "description": "'listing', 'agent', 'service_provider', 'landlord'"
+                },
+                {
+                  "key": "target_id",
+                  "value": "{{review_target_id}}",
+                  "description": "id of either the agent, service provider, landlord, listing"
+                }
+              ]
+            },
+            "description": "reports whether a user can review a target and the verifying interaction."
+          },
+          "response": [
+            {
+              "name": "200 - sUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/eligibility?target_type={{review_target_type}}&target_id={{review_target_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "eligibility"
+                  ],
+                  "query": [
+                    {
+                      "key": "target_type",
+                      "value": "{{review_target_type}}",
+                      "description": "'listing', 'agent', 'service_provider', 'landlord'"
+                    },
+                    {
+                      "key": "target_id",
+                      "value": "{{review_target_id}}",
+                      "description": "id of either the agent, service provider, landlord, listing"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "029be605-186f-4a0e-91fb-44b8a5fece6a"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:32:52 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "363"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Eligibility checked successfully\",\n  \"data\": {\n    \"can_review\": true,\n    \"interaction_type\": \"completed_inspection\",\n    \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n    \"has_reviewed\": true,\n    \"existing_review_id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n    \"message\": \"You have already reviewed this entity. Submitting will update your existing review.\"\n  }\n}"
+            },
+            {
+              "name": "200 - Cannot review yourself",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/eligibility?target_type={{review_target_type}}&target_id={{review_target_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "eligibility"
+                  ],
+                  "query": [
+                    {
+                      "key": "target_type",
+                      "value": "{{review_target_type}}",
+                      "description": "'listing', 'agent', 'service_provider', 'landlord'"
+                    },
+                    {
+                      "key": "target_id",
+                      "value": "{{review_target_id}}",
+                      "description": "id of either the agent, service provider, landlord, listing"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "7b09323c-8628-44b6-ae77-684a2c919fb1"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:31:07 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "171"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Eligibility checked successfully\",\n  \"data\": {\n    \"can_review\": false,\n    \"has_reviewed\": false,\n    \"message\": \"you cannot review yourself or your own property\"\n  }\n}"
+            },
+            {
+              "name": "400 - Bad request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/eligibility",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "eligibility"
+                  ],
+                  "query": [
+                    {
+                      "key": "target_type",
+                      "value": "...",
+                      "description": "'listing', 'agent', 'service_provider', 'landlord'",
+                      "disabled": true
+                    },
+                    {
+                      "key": "target_id",
+                      "value": "...",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "972b0bf7-d577-4278-8f8d-458e90a8acb9"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:12:06 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "67"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"target_type and target_id are required\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update review",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"rating\": \"\", // optional\n    \"headline\": \"\", // optional\n    \"review\": \"\", // optional\n    \"sub_ratings\": [] // optional\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/reviews/{{review_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 - Bad request",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "f695c660-383d-4488-b8cd-f5d612af3b6f"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:34:13 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "52"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request payload\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_type\": \"{{review_target_type}}\",\n  \"target_id\": \"{{review_target_id}}\",\n  \"rating\": 4.5,\n  \"headline\": \"Great property and location\",\n  \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n  \"sub_ratings\": {\n    \"cleanliness\": 5,\n    \"location\": 4,\n    \"communication\": 5,\n    \"value\": 4\n  } // optional\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/reviews",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews"
+              ]
+            },
+            "description": "## Create Review\n\nSubmits a review for a specific target (e.g. a listing or a user) after a completed interaction such as an inspection.\n\n### Endpoint\n`POST {{apiUrl}}/reviews`\n\n### Authentication\nRequires a valid bearer token (via the `access_token` variable).\n\n### Request Body\n\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `target_type` | string | Yes | The type of entity being reviewed (e.g. `\"listing\"`, `\"user\"`). Sourced from `{{review_target_type}}`. |\n| `target_id` | string | Yes | The UUID of the entity being reviewed. Sourced from `{{review_target_id}}`. |\n| `rating` | number | Yes | Overall rating score (e.g. `4.5`). |\n| `headline` | string | Yes | A short summary title for the review. |\n| `review` | string | Yes | The full review text. |\n| `sub_ratings` | object | No | Optional breakdown of ratings by category. |\n| `sub_ratings.cleanliness` | number | No | Cleanliness score. |\n| `sub_ratings.location` | number | No | Location score. |\n| `sub_ratings.communication` | number | No | Communication score. |\n| `sub_ratings.value` | number | No | Value-for-money score. |\n\n### Response\n\n**201 Created** — Review submitted successfully.\n\n```json\n{\n  \"success\": true,\n  \"message\": \"Review submitted successfully\",\n  \"data\": {\n    \"id\": \"<review-uuid>\",\n    \"reviewer_id\": \"<user-uuid>\",\n    \"reviewer_name\": \"...\",\n    \"target_type\": \"listing\",\n    \"target_id\": \"<target-uuid>\",\n    \"interaction_type\": \"completed_inspection\",\n    \"interaction_id\": \"<interaction-uuid>\",\n    \"is_verified_interaction\": true,\n    \"rating\": 4.5,\n    \"headline\": \"...\",\n    \"review\": \"...\",\n    \"is_flagged\": false,\n    \"created_at\": \"...\",\n    \"updated_at\": \"...\"\n  }\n}\n```\n\n### Notes\n- A review can only be submitted after a verified interaction (e.g. a completed inspection).\n- The `sub_ratings` field is optional but recommended for a more detailed review.\n- Set `{{review_target_type}}` and `{{review_target_id}}` in your collection or environment variables before sending."
+          },
+          "response": [
+            {
+              "name": "200 - success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"target_type\": \"{{review_target_type}}\",\n  \"target_id\": \"{{review_target_id}}\",\n  \"rating\": 4.5,\n  \"headline\": \"Great property and location\",\n  \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n  \"sub_ratings\": {\n    \"cleanliness\": 5,\n    \"location\": 4,\n    \"communication\": 5,\n    \"value\": 4\n  } // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "8b119314-5e40-4072-9eaf-f3e503eec0c9"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:26:52 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "680"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Review submitted successfully\",\n  \"data\": {\n    \"id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n    \"reviewer_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"reviewer_name\": \"miss isabel reinger\",\n    \"target_type\": \"listing\",\n    \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"interaction_type\": \"completed_inspection\",\n    \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n    \"is_verified_interaction\": true,\n    \"rating\": 4.5,\n    \"headline\": \"Great property and location\",\n    \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n    \"is_flagged\": false,\n    \"created_at\": \"2026-09-23T20:26:52.5859+01:00\",\n    \"updated_at\": \"2026-09-23T20:26:52.5859+01:00\"\n  }\n}"
+            },
+            {
+              "name": "400 - Bad request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "eea98d58-f177-4fec-a52a-450bc14a7eec"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:48:17 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "49"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request body\"\n}"
+            },
+            {
+              "name": "400 - Invalid types",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"target_type\": \"property\",\n  \"target_id\": \"prop_123456\",\n  \"rating\": 4.5,\n  \"headline\": \"Great property and location\",\n  \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n  \"sub_ratings\": {\n    \"cleanliness\": 5,\n    \"location\": 4,\n    \"communication\": 5,\n    \"value\": 4\n  } // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "7cf8c217-e3d3-44c4-b18a-4718fd1e6cf1"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:50:01 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "103"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"invalid target type; must be listing, agent, service_provider, or landlord\"\n}"
+            },
+            {
+              "name": "403 - forbidden",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"target_type\": \"{{review_target_type}}\",\n  \"target_id\": \"{{review_target_id}}\",\n  \"rating\": 4.5,\n  \"headline\": \"Great property and location\",\n  \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n  \"sub_ratings\": {\n    \"cleanliness\": 5,\n    \"location\": 4,\n    \"communication\": 5,\n    \"value\": 4\n  } // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "da9654ee-4ec7-4d09-8704-55a633af6f1b"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 13:10:12 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "102"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"you do not have a verified interaction allowing you to review this entity\"\n}"
+            },
+            {
+              "name": "500 - listing not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"target_type\": \"{{review_target_type}}\",\n  \"target_id\": \"listing\",\n  \"rating\": 4.5,\n  \"headline\": \"Great property and location\",\n  \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n  \"sub_ratings\": {\n    \"cleanliness\": 5,\n    \"location\": 4,\n    \"communication\": 5,\n    \"value\": 4\n  } // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews"
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "0ef27289-00f8-4aaa-a738-23c33f11fc0f"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 12:51:16 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "55"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"property listing not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE Review",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/reviews/{{review_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "404 - Not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "ca7eece6-2406-4163-9b63-5000304f95e2"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:34:21 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "45"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"review not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Flag review",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": [
+            {
+              "name": "400 - Bad request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}/flag",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}",
+                    "flag"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "14f674ca-8d1f-4480-bbeb-443cb1e43f28"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:41:22 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "52"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request payload\"\n}"
+            },
+            {
+              "name": "400 - Empty review",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}/flag",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}",
+                    "flag"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "216951a9-9915-4da9-ade2-b394aa8e1c57"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:42:28 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "73"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"reason for reporting this review is required\"\n}"
+            },
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reason\": \"{{$randomCatchPhraseDescriptor}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}/flag",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}",
+                    "flag"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "cc21f080-d870-46b8-863a-4abb6cc7ee37"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:43:28 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Review reported for moderation\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Respond to review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"response_text\": \"fire tho! ready to cop this bad boy up!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/reviews/{{review_id}}/response",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}",
+                "response"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"response_text\": \"fire tho! ready to cop this bad boy up!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}/response",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}",
+                    "response"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "6dd12451-03f0-42a9-a468-bf4ca8a3c0f0"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:39:36 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "787"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Response posted successfully\",\n  \"data\": {\n    \"id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n    \"reviewer_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"reviewer_name\": \"miss isabel reinger\",\n    \"target_type\": \"listing\",\n    \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"interaction_type\": \"completed_inspection\",\n    \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n    \"is_verified_interaction\": true,\n    \"rating\": 4.5,\n    \"headline\": \"Great property and location\",\n    \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n    \"response_text\": \"fire tho! ready to cop this bad boy up!\",\n    \"responded_at\": \"2026-09-23T20:39:36.36561+01:00\",\n    \"is_flagged\": false,\n    \"created_at\": \"2026-09-23T20:26:52.5859+01:00\",\n    \"updated_at\": \"2026-09-23T20:39:36.36561+01:00\"\n  }\n}"
+            },
+            {
+              "name": "400 - Bad request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}/response",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}",
+                    "response"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "fb3e4bd2-71c1-4306-99b8-70758975f76a"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:35:59 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "103"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"invalid target type; must be listing, agent, service_provider, or landlord\"\n}"
+            },
+            {
+              "name": "404 - Not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"response_text\": \"fire tho! ready to cop this bad boy up!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_target_id}}/response",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_target_id}}",
+                    "response"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "c18ec560-a867-44e3-9ef7-b458a8aef5a6"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:38:14 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "45"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"review not found\"\n}"
+            },
+            {
+              "name": "403 - Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"response_text\": \"fire tho! ready to cop this bad boy up!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/reviews/{{review_id}}/response",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "reviews",
+                    "{{review_id}}",
+                    "response"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "4535b8d2-1b8c-4fd8-968d-63e5a1625959"
+                },
+                {
+                  "key": "date",
+                  "value": "Wed, 23 Sep 2026 19:39:04 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "98"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"only the reviewed person or property owner can respond to this review\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "HEALTH CHECK",
       "request": {
         "method": "GET",
@@ -12274,7 +13667,7 @@
   "variable": [
     {
       "key": "access_token",
-      "value": ""
+      "secret": true
     },
     {
       "key": "referral_code",
@@ -12301,7 +13694,7 @@
       "value": ""
     },
     {
-      "key": "inspection_id",
+      "key": "booking_id",
       "value": ""
     },
     {
@@ -12362,6 +13755,22 @@
     },
     {
       "key": "state",
+      "value": ""
+    },
+    {
+      "key": "review_target_type",
+      "value": ""
+    },
+    {
+      "key": "review_target_id",
+      "value": ""
+    },
+    {
+      "key": "target_type",
+      "value": ""
+    },
+    {
+      "key": "review_id",
       "value": ""
     }
   ]
