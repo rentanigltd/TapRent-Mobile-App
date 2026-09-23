@@ -1,13 +1,25 @@
-import { selectIsAuthenticated } from '@/features/auth/authSelectors';
+import { Palette } from '@/constants/theme';
+import { selectIsAuthenticated, selectIsAuthInitialized } from '@/features/auth/authSelectors';
 import { Redirect, Stack } from 'expo-router';
+import React from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSelector } from 'react-redux';
 
 export default function AppLayout() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isInitialized = useSelector(selectIsAuthInitialized);
+
+  if (!isInitialized) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={Palette.primary.forestGreen} />
+      </View>
+    );
+  }
 
   if (!isAuthenticated) {
-    // Redirect to onboarding/auth entry if not authenticated
-    return <Redirect href="/(auth)" />;
+    // Redirect to auth entry if not authenticated
+    return <Redirect href="/(auth)/welcome" />;
   }
 
   return (
@@ -41,3 +53,12 @@ export default function AppLayout() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
