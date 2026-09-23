@@ -1,15 +1,16 @@
-import { selectToken, selectUser } from '@/features/auth/authSelectors';
+import { selectToken, selectUser } from "@/features/auth/authSelectors";
 import {
   ChatMessage,
+  ChatMessageReply,
   UserPresenceData,
   UserReadData,
   UserTypingData,
   WSEventType,
   WSOutboundFrame,
-} from '@/types/message';
-import { useToast } from '@omnitoast/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+} from "@/types/message";
+import { useToast } from "@omnitoast/native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 
 export interface ChatWebSocketState {
   isConnected: boolean;
@@ -22,14 +23,15 @@ export interface ChatWebSocketState {
 
 const getWsUrl = (token: string): string => {
   if (process.env.EXPO_PUBLIC_WS_URL) {
-    const raw = process.env.EXPO_PUBLIC_WS_URL.replace(/\/+$/, '');
+    const raw = process.env.EXPO_PUBLIC_WS_URL.replace(/\/+$/, "");
     return `${raw}?token=${encodeURIComponent(token)}`;
   }
 
-  const rawBaseUrl = process.env.EXPO_PUBLIC_BASE_URL || 'http://localhost:8080/api/v1';
-  const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, '');
-  const wsScheme = cleanBaseUrl.startsWith('https') ? 'wss' : 'ws';
-  const hostPath = cleanBaseUrl.replace(/^https?:\/\//, '');
+  const rawBaseUrl =
+    process.env.EXPO_PUBLIC_BASE_URL || "http://localhost:8080/api/v1";
+  const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, "");
+  const wsScheme = cleanBaseUrl.startsWith("https") ? "wss" : "ws";
+  const hostPath = cleanBaseUrl.replace(/^https?:\/\//, "");
 
   return `${wsScheme}://${hostPath}/ws/chat?token=${encodeURIComponent(token)}`;
 };
@@ -37,16 +39,22 @@ const getWsUrl = (token: string): string => {
 export const useChatWebSocket = (targetConversationId?: string) => {
   const token = useSelector(selectToken);
   const currentUser = useSelector(selectUser);
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const reconnectAttemptsRef = useRef<number>(0);
-  const activeConversationIdRef = useRef<string | null>(targetConversationId || null);
+  const activeConversationIdRef = useRef<string | null>(
+    targetConversationId || null,
+  );
 
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [typingUsers, setTypingUsers] = useState<Record<string, boolean>>({});
-  const [readReceipts, setReadReceipts] = useState<Record<string, { lastMessageId: string; readAt: string }>>({});
+  const [readReceipts, setReadReceipts] = useState<
+    Record<string, { lastMessageId: string; readAt: string }>
+  >({});
   const [userPresence, setUserPresence] = useState<Record<string, string>>({});
   const [lastEvent, setLastEvent] = useState<WSOutboundFrame | null>(null);
   const [latestMessage, setLatestMessage] = useState<ChatMessage | null>(null);
@@ -67,53 +75,70 @@ export const useChatWebSocket = (targetConversationId?: string) => {
     }
   }, []);
 
-  const subscribe = useCallback((conversationId: string) => {
-    activeConversationIdRef.current = conversationId;
-    sendRaw({
-      action: 'subscribe',
-      conversation_id: conversationId,
-    });
-  }, [sendRaw]);
+  const subscribe = useCallback(
+    (conversationId: string) => {
+      activeConversationIdRef.current = conversationId;
+      sendRaw({
+        action: "subscribe",
+        conversation_id: conversationId,
+      });
+    },
+    [sendRaw],
+  );
 
-  const unsubscribe = useCallback((conversationId: string) => {
-    if (activeConversationIdRef.current === conversationId) {
-      activeConversationIdRef.current = null;
-    }
-    sendRaw({
-      action: 'unsubscribe',
-      conversation_id: conversationId,
-    });
-  }, [sendRaw]);
+  const unsubscribe = useCallback(
+    (conversationId: string) => {
+      if (activeConversationIdRef.current === conversationId) {
+        activeConversationIdRef.current = null;
+      }
+      sendRaw({
+        action: "unsubscribe",
+        conversation_id: conversationId,
+      });
+    },
+    [sendRaw],
+  );
 
-  const sendMessage = useCallback((
-    conversationId: string,
-    content: string,
-    messageType: 'text' | 'image' | 'document' = 'text',
-    mediaUrls: string[] = []
-  ) => {
-    sendRaw({
-      action: 'send_message',
-      conversation_id: conversationId,
-      message_type: messageType,
-      content,
-      media_urls: mediaUrls,
-    });
-  }, [sendRaw]);
+  const sendMessage = useCallback(
+    (
+      conversationId: string,
+      content: string,
+      messageType: "text" | "image" | "document" = "text",
+      mediaUrls: string[] = [],
+      replyTo?: ChatMessageReply | null,
+    ) => {
+      sendRaw({
+        action: "send_message",
+        conversation_id: conversationId,
+        message_type: messageType,
+        content,
+        media_urls: mediaUrls,
+        reply_to: replyTo,
+      });
+    },
+    [sendRaw],
+  );
 
-  const sendTyping = useCallback((conversationId: string, isTyping: boolean) => {
-    sendRaw({
-      action: isTyping ? 'typing_start' : 'typing_stop',
-      conversation_id: conversationId,
-    });
-  }, [sendRaw]);
+  const sendTyping = useCallback(
+    (conversationId: string, isTyping: boolean) => {
+      sendRaw({
+        action: isTyping ? "typing_start" : "typing_stop",
+        conversation_id: conversationId,
+      });
+    },
+    [sendRaw],
+  );
 
-  const markRead = useCallback((conversationId: string, lastMessageId: string) => {
-    sendRaw({
-      action: 'mark_read',
-      conversation_id: conversationId,
-      last_message_id: lastMessageId,
-    });
-  }, [sendRaw]);
+  const markRead = useCallback(
+    (conversationId: string, lastMessageId: string) => {
+      sendRaw({
+        action: "mark_read",
+        conversation_id: conversationId,
+        last_message_id: lastMessageId,
+      });
+    },
+    [sendRaw],
+  );
 
   const connect = useCallback(() => {
     if (!token) return;
@@ -147,19 +172,19 @@ export const useChatWebSocket = (targetConversationId?: string) => {
           const payloadData = raw.data || raw.payload || {};
 
           switch (eventName) {
-            case 'message:new': {
+            case "message:new": {
               const msg = payloadData as ChatMessage;
               setLatestMessage(msg);
               break;
             }
 
-            case 'message:edited': {
+            case "message:edited": {
               const msg = payloadData as ChatMessage;
               setEditedMessage(msg);
               break;
             }
 
-            case 'message:deleted': {
+            case "message:deleted": {
               const msgId = payloadData.message_id || payloadData.id;
               if (msgId) {
                 setDeletedMessageId(msgId);
@@ -167,7 +192,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
               break;
             }
 
-            case 'user:typing': {
+            case "user:typing": {
               const typingData = payloadData as UserTypingData;
               if (typingData.user_id !== currentUser?.id) {
                 setTypingUsers((prev) => ({
@@ -178,7 +203,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
               break;
             }
 
-            case 'user:read': {
+            case "user:read": {
               const readData = payloadData as UserReadData;
               setReadReceipts((prev) => ({
                 ...prev,
@@ -190,7 +215,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
               break;
             }
 
-            case 'user:presence': {
+            case "user:presence": {
               const presenceData = payloadData as UserPresenceData;
               if (presenceData.user_id) {
                 setUserPresence((prev) => ({
@@ -201,9 +226,12 @@ export const useChatWebSocket = (targetConversationId?: string) => {
               break;
             }
 
-            case 'error': {
-              const errorMsg = payloadData.message || 'WebSocket operation failed';
-              toast.error(errorMsg);
+            case "error": {
+              const errorMsg =
+                payloadData.message || "WebSocket operation failed";
+              modal.error({
+                message: errorMsg,
+              });
               break;
             }
 
@@ -211,7 +239,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
               break;
           }
         } catch (err) {
-          console.warn('[WebSocket Parsing Error]:', err);
+          console.warn("[WebSocket Parsing Error]:", err);
         }
       };
 
@@ -221,11 +249,11 @@ export const useChatWebSocket = (targetConversationId?: string) => {
       };
 
       ws.onerror = (error) => {
-        console.warn('[WebSocket Error]:', error);
+        console.warn("[WebSocket Error]:", error);
         ws.close();
       };
     } catch (err) {
-      console.warn('[WebSocket Connection Exception]:', err);
+      console.warn("[WebSocket Connection Exception]:", err);
       scheduleReconnect();
     }
   }, [token, currentUser?.id, subscribe, toast]);
@@ -242,7 +270,10 @@ export const useChatWebSocket = (targetConversationId?: string) => {
     const maxInterval = 30000;
     const jitter = Math.random() * 500;
 
-    const delay = Math.min(initialInterval * Math.pow(2, attempts) + jitter, maxInterval);
+    const delay = Math.min(
+      initialInterval * Math.pow(2, attempts) + jitter,
+      maxInterval,
+    );
     reconnectAttemptsRef.current += 1;
 
     reconnectTimeoutRef.current = setTimeout(() => {

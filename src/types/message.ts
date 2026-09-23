@@ -61,6 +61,15 @@ export interface Conversation {
   unread?: boolean;
 }
 
+export interface ChatMessageReply {
+  id: string;
+  sender_id?: string;
+  sender_name?: string;
+  content?: string;
+  message_type?: 'text' | 'image' | 'document' | string;
+  media_url?: string;
+}
+
 export interface ChatMessage {
   id: string;
   conversation_id: string;
@@ -68,6 +77,7 @@ export interface ChatMessage {
   message_type: 'text' | 'image' | 'document' | string;
   content: string;
   media_urls?: string[];
+  reply_to?: ChatMessageReply | null;
   is_edited?: boolean;
   edited_at?: string | null;
   is_deleted?: boolean;
