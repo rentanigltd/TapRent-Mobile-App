@@ -55,13 +55,13 @@ export default function PremiumScreen() {
             <Ionicons
               name={isAccessActive ? 'checkmark-circle' : 'time-outline'}
               size={20}
-              color={isAccessActive ? Palette.primary.darkGreen : Palette.accent.brickRed}
+              color={isAccessActive ? Palette.primary.darkGreen : Palette.semantic.error}
             />
             <View style={styles.statusBannerTextFlex}>
               <Text
                 style={[
                   styles.statusBannerTitle,
-                  { color: isAccessActive ? Palette.primary.darkGreen : Palette.accent.brickRed },
+                  { color: isAccessActive ? Palette.primary.darkGreen : Palette.semantic.error },
                 ]}
               >
                 {isAccessActive ? 'Active Subscription' : 'Freemium / Inactive Plan'}

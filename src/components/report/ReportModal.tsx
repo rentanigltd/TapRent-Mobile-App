@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     flex: 2,
     height: 48,
     borderRadius: 12,
-    backgroundColor: Palette.accent.brickRed || '#D9383A',
+    backgroundColor: Palette.semantic.error,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
