@@ -1,3 +1,4 @@
+import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
 import { useToast } from '@omnitoast/native';
@@ -142,6 +143,11 @@ export default function PublicAgentProfileScreen() {
                 <Text style={styles.infoTitle}>Platform Membership</Text>
                 <Text style={styles.infoValue}>Member since {memberDateStr}</Text>
               </View>
+            </View>
+
+            {/* Reviews & Ratings Section */}
+            <View style={styles.reviewsSection}>
+              <ReviewList targetType="agent" targetId={id} />
             </View>
 
             {/* Direct Action Buttons */}
@@ -382,5 +388,13 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.neutrals.white,
     fontSize: 12,
+  },
+  reviewsSection: {
+    marginTop: SpacingScale.md,
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.lg,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
   },
 });

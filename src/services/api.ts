@@ -96,6 +96,7 @@ export const api = createApi({
     'MatchAlerts',
     'Billing',
     'Reports',
+    'Reviews',
   ],
   endpoints: () => ({}),
 });

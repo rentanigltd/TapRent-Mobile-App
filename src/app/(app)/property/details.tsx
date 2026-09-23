@@ -1,3 +1,4 @@
+import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
@@ -202,6 +203,11 @@ const PropertyDetails = () => {
                             </View>
                         ))}
                     </View>
+                </View>
+
+                {/* Reviews & Ratings Section */}
+                <View style={styles.sectionContainer}>
+                    <ReviewList targetType="listing" targetId={property.id} />
                 </View>
 
                 {/* Agent / Owner Card */}

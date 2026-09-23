@@ -1,3 +1,4 @@
+import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useGetLandlordPublicProfileQuery } from '@/services/landlordApi';
 import { useToast } from '@omnitoast/native';
@@ -126,6 +127,11 @@ export default function PublicLandlordProfileScreen() {
                   All payment transactions & tenancy agreements are handled securely through Renta Escrow.
                 </Text>
               </View>
+            </View>
+
+            {/* Reviews & Ratings Section */}
+            <View style={styles.reviewsSection}>
+              <ReviewList targetType="landlord" targetId={id} />
             </View>
 
             {/* Primary Action */}
@@ -342,5 +348,13 @@ const styles = StyleSheet.create({
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+  },
+  reviewsSection: {
+    marginTop: SpacingScale.md,
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.lg,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
   },
 });
