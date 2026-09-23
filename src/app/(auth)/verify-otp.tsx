@@ -22,6 +22,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { setAuthSuccess } from '@/features/auth/authSlice';
 import { useSendPhoneOtpMutation, useVerifyPhoneOtpMutation } from '@/services/authApi';
+import { saveAuthSession } from '@/utils/authStorage';
+import { setOnboardingCompleted } from '@/utils/onboardingStorage';
 import { useDispatch } from 'react-redux';
 
 const VerifyOTP = () => {
@@ -90,17 +92,27 @@ const VerifyOTP = () => {
                 }).unwrap();
 
                 if (response.success || response.data?.is_phone_verified) {
+                    const userObj = {
+                        id: params.userId,
+                        full_name: params.fullName,
+                        email: params.email,
+                        phone_number: params.phoneNumber,
+                        role: params.role,
+                        tradeCategory: params.tradeCategory,
+                    };
+
+                    if (params.token) {
+                        await saveAuthSession({
+                            token: params.token,
+                            user: userObj,
+                        });
+                        await setOnboardingCompleted();
+                    }
+
                     dispatch(
                         setAuthSuccess({
                             token: params.token || '',
-                            user: {
-                                id: params.userId,
-                                full_name: params.fullName,
-                                email: params.email,
-                                phone_number: params.phoneNumber,
-                                role: params.role,
-                                tradeCategory: params.tradeCategory,
-                            },
+                            user: userObj,
                         })
                     );
 

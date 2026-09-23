@@ -3,6 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 const initialState: AuthState = {
   isAuthenticated: false,
+  isInitialized: false,
   token: null,
   refreshToken: null,
   user: null,
@@ -12,6 +13,9 @@ export const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    setInitialized: (state, action: PayloadAction<boolean>) => {
+      state.isInitialized = action.payload;
+    },
     setAuthenticated: (state, action: PayloadAction<boolean>) => {
       state.isAuthenticated = action.payload;
     },
@@ -38,8 +42,8 @@ export const authSlice = createSlice({
       state,
       action: PayloadAction<{
         token: string;
-        refreshToken?: string;
-        refresh_token?: string;
+        refreshToken?: string | null;
+        refresh_token?: string | null;
         user: {
           id?: string;
           full_name?: string;
@@ -52,11 +56,19 @@ export const authSlice = createSlice({
           accountType?: string;
           referral_code?: string;
           tradeCategory?: string;
+          avatar?: string;
+          avatar_url?: string;
+          kycStatus?: string;
+          country?: string;
+          state?: string;
+          lga?: string;
+          profile?: any;
         };
       }>
     ) => {
       const { token, refreshToken, refresh_token, user } = action.payload;
       state.isAuthenticated = true;
+      state.isInitialized = true;
       state.token = token;
       state.refreshToken = refreshToken || refresh_token || null;
 
@@ -80,6 +92,11 @@ export const authSlice = createSlice({
         activeRole: user.active_role || (user.role ? user.role.toLowerCase() : undefined),
         referralCode: user.referral_code,
         tradeCategory: user.tradeCategory,
+        avatar: user.avatar || user.avatar_url || user.profile?.avatar_url,
+        kycStatus: user.kycStatus || user.profile?.verification_status,
+        country: user.country || user.profile?.country,
+        state: user.state || user.profile?.state,
+        lga: user.lga || user.profile?.lga,
       };
     },
     updateUserProfile: (
@@ -133,6 +150,7 @@ export const authSlice = createSlice({
     },
     logout: (state) => {
       state.isAuthenticated = false;
+      state.isInitialized = true;
       state.token = null;
       state.refreshToken = null;
       state.user = null;
@@ -141,6 +159,7 @@ export const authSlice = createSlice({
 });
 
 export const {
+  setInitialized,
   setAuthenticated,
   setAccountType,
   setTradeCategory,

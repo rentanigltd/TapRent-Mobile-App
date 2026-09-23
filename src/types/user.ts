@@ -20,6 +20,7 @@ export interface User {
 
 export interface AuthState {
     isAuthenticated: boolean;
+    isInitialized?: boolean;
     token: string | null;
     refreshToken: string | null;
     user: User | null;

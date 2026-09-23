@@ -18,6 +18,7 @@ export interface UserProfileInfo {
     lga?: string;
     id_type?: string;
     id_number?: string;
+    avatar_url?: string;
     verification_status?: string;
     created_at?: string;
     updated_at?: string;
@@ -25,10 +26,15 @@ export interface UserProfileInfo {
 
 export interface LoginUser {
     id: string;
+    user_id?: string;
     full_name: string;
+    name?: string;
     email: string;
     phone_number: string;
+    phone?: string;
     role: string;
+    avatar?: string;
+    avatar_url?: string;
     referral_code?: string;
     profile?: UserProfileInfo;
     created_at?: string;

@@ -1,5 +1,6 @@
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
+import { clearAuthSession } from '@/utils/authStorage';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
 import { useGetUserProfileQuery, useUpdateGeneralKycMutation } from '@/services/userApi';
@@ -155,9 +156,10 @@ export function useProfile() {
         } catch (error) {
           console.warn('Logout API error:', error);
         } finally {
+          await clearAuthSession();
           dispatch(logout());
           toast.info('Logged out successfully');
-          router.replace('/(auth)');
+          router.replace('/(auth)/welcome');
         }
       },
     });

@@ -6,6 +6,8 @@ import { AppInput } from '@/components/ui/app-input';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { setAuthSuccess } from '@/features/auth/authSlice';
 import { useLoginMutation } from '@/services/authApi';
+import { saveAuthSession } from '@/utils/authStorage';
+import { setOnboardingCompleted } from '@/utils/onboardingStorage';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -58,22 +60,45 @@ const Welcome = () => {
             console.log('login response', response);
 
             if (response.success && response.data) {
+                const data = response.data;
+                const token = data.access_token || (data as any).token;
+                const refreshToken = data.refresh_token || (data as any).refreshToken;
+                const userObj = data.user || (data as any);
+
+                const userPayload = {
+                    id: userObj.id || userObj.user_id,
+                    full_name: userObj.full_name || userObj.name,
+                    email: userObj.email,
+                    phone_number: userObj.phone_number || userObj.phone,
+                    role: userObj.role,
+                    active_role: userObj.role,
+                    referral_code: userObj.referral_code,
+                    avatar: userObj.avatar || userObj.avatar_url || userObj.profile?.avatar_url,
+                    kycStatus: userObj.profile?.verification_status,
+                    country: userObj.profile?.country,
+                    state: userObj.profile?.state,
+                    lga: userObj.profile?.lga,
+                    profile: userObj.profile,
+                };
+
+                // Persist session to local storage so user remains logged in
+                await saveAuthSession({
+                    token,
+                    refreshToken,
+                    user: userPayload,
+                });
+
+                // Mark onboarding completed
+                await setOnboardingCompleted();
+
                 dispatch(
                     setAuthSuccess({
-                        token: response.data.access_token,
-                        refresh_token: response.data.refresh_token,
-                        user: {
-                            id: response.data.user.id,
-                            full_name: response.data.user.full_name,
-                            email: response.data.user.email,
-                            phone_number: response.data.user.phone_number,
-                            role: response.data.user.role,
-                            referral_code: response.data.user.referral_code,
-                        },
+                        token,
+                        refresh_token: refreshToken,
+                        user: userPayload,
                     })
                 );
 
-                // toast.success(response.message || 'Login successful!');
                 router.replace('/(app)/(tabs)');
             } else {
                 const errorMessage = response.error || "";
