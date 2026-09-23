@@ -80,6 +80,15 @@ export const chatApi = api.injectEndpoints({
         { type: 'Conversations' as any, id: conversationId },
       ],
     }),
+
+    markConversationRead: builder.mutation<ApiResponse<void>, { conversationId: string; last_message_id: string }>({
+      query: ({ conversationId, last_message_id }) => ({
+        url: `/conversations/${conversationId}/read`,
+        method: 'POST',
+        body: { last_message_id },
+      }),
+      invalidatesTags: ['Conversations' as any],
+    }),
   }),
   overrideExisting: true,
 });
@@ -90,4 +99,5 @@ export const {
   useCreateConversationMutation,
   useEditMessageMutation,
   useDeleteMessageMutation,
+  useMarkConversationReadMutation,
 } = chatApi;

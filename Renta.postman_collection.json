@@ -480,6 +480,17 @@
           "item": [
             {
               "name": "Send Email OTP (Authenticated User)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"debug_otp\", pm.response.json().data.debug_otp)"
+                    ]
+                  }
+                }
+              ],
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -500,7 +511,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"email\": \"delbert_volkman@hotmail.com\"\n}",
+                  "raw": "{\n    \"email\": \"omoregbeeolawson@gmail.com\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -671,7 +682,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"otp\": \"482049\"\n}",
+                  "raw": "{\n    \"otp\": \"{{debug_otp}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -692,6 +703,61 @@
                 "description": "Confirms OTP for the authenticated user and sets `is_email_verified = true` in both `users` and `user_profiles` tables. Unlocks all platform operational actions."
               },
               "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"otp\": \"{{debug_otp}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/email/verify-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "email",
+                        "verify-otp"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "780f1701-e194-4ff8-81eb-cea2e947b422"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 14:46:58 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "99"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Email address verified successfully\",\n  \"data\": {\n    \"is_email_verified\": true\n  }\n}"
+                },
                 {
                   "name": "410 - EXPIRED",
                   "originalRequest": {
@@ -1241,7 +1307,7 @@
           },
           "response": [
             {
-              "name": "SUCCESS",
+              "name": "200 - SUCCESS",
               "originalRequest": {
                 "method": "POST",
                 "header": [],
@@ -1286,7 +1352,7 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"access_token\": \"\",\n    \"refresh_token\": \"9b73dd7d-e258-4d29-8417-4033b1542246-082a5d7a-e76e-4780-9d3d-bff4e209bced\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": 1788416672,\n    \"user\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"Douglas Hammes\",\n      \"email\": \"Jalyn_Walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\",\n      \"role\": \"tenant\",\n      \"referral_code\": \"\",\n      \"profile\": {\n        \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n        \"user_id\": \"usr_20260901233234\",\n        \"country\": \"\",\n        \"state\": \"\",\n        \"lga\": \"\",\n        \"id_type\": \"\",\n        \"id_number\": \"\",\n        \"verification_status\": \"pending\",\n        \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n        \"updated_at\": \"2026-09-02T16:13:27.563106+01:00\"\n      },\n      \"created_at\": \"2026-09-01T23:32:34.764934+01:00\",\n      \"updated_at\": \"2026-09-01T23:32:34.764934+01:00\"\n    }\n  }\n}"
             },
             {
-              "name": "Error - Invalid Email or Password",
+              "name": "401 - Unauthorized",
               "originalRequest": {
                 "method": "POST",
                 "header": [],
@@ -1331,7 +1397,7 @@
               "body": "{\n  \"success\": false,\n  \"error\": \"invalid email or password\"\n}"
             },
             {
-              "name": "ERROR - TOO MANY REQUEST",
+              "name": "429 - TOO MANY REQUEST",
               "originalRequest": {
                 "method": "POST",
                 "header": [],
@@ -2370,7 +2436,124 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"Apartments in Ikeja\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Ikeja\",\n    \"listing_type\": \"apartment\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "cd622530-3fa4-437c-8a9f-be1064e05f20"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 14:48:32 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "353"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Match alert created successfully\",\n  \"data\": {\n    \"id\": \"alt_f3e6c2c2-ce9\",\n    \"user_id\": \"usr_20260902110204\",\n    \"title\": \"Apartments in Ikeja\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Ikeja\",\n    \"listing_type\": \"apartment\",\n    \"is_active\": true,\n    \"created_at\": \"2026-09-21T15:48:32.220616+01:00\",\n    \"updated_at\": \"2026-09-21T15:48:32.220616+01:00\",\n    \"is_subscribed_tier\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"Apartments in Ikeja\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Ikeja\",\n    \"listing_type\": \"apartment\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "69661e5d-8c1d-4ec1-bfe2-7769305923bb"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 14:49:21 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "124"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"free accounts are limited to 5 active match alert. Upgrade to Renta Premium for up to 20 alerts\"\n}"
+                }
+              ]
             },
             {
               "name": "2. Create Match Alert (Subscriber Tier - Advanced)",
@@ -2388,10 +2571,10 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n  \"state\": \"Lagos\",\n  \"lga\": \"Eti-Osa\",\n  \"listing_type\": \"duplex\",\n  \"neighborhood\": \"Lekki Phase 1\",\n  \"min_price\": 2000000,\n  \"max_price\": 4500000,\n  \"amenities\": [\"24/7 Security\", \"Borehole\", \"Prepaid Meter\"],\n  \"property_features\": {\n    \"min_bedrooms\": 3,\n    \"max_bedrooms\": 4,\n    \"furnishing\": \"semi_furnished\"\n  }\n}",
+                  "raw": "{\n    \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Eti-Osa\",\n    \"listing_type\": \"duplex\",\n    \"neighborhood\": \"Lekki Phase 1\",\n    \"min_price\": 2000000,\n    \"max_price\": 4500000,\n    \"amenities\": [\n        \"24/7 Security\",\n        \"Borehole\",\n        \"Prepaid Meter\"\n    ],\n    \"property_features\": {\n        \"min_bedrooms\": 3,\n        \"max_bedrooms\": 4,\n        \"furnishing\": \"semi_furnished\"\n    }\n}",
                   "options": {
                     "raw": {
-                      "language": "text"
+                      "language": "json"
                     }
                   }
                 },
@@ -2406,7 +2589,66 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "403 - Forbidden for Free users",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Eti-Osa\",\n    \"listing_type\": \"duplex\",\n    \"neighborhood\": \"Lekki Phase 1\",\n    \"min_price\": 2000000,\n    \"max_price\": 4500000,\n    \"amenities\": [\n        \"24/7 Security\",\n        \"Borehole\",\n        \"Prepaid Meter\"\n    ],\n    \"property_features\": {\n        \"min_bedrooms\": 3,\n        \"max_bedrooms\": 4,\n        \"furnishing\": \"semi_furnished\"\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "76bddf8c-5d1f-467a-89a2-e62542b5362c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 14:53:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "141"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"advanced filters (price bounds, amenities, detailed features, neighborhood) require a Renta Premium subscription\"\n}"
+                }
+              ]
             },
             {
               "name": "3. List Tenant Match Alerts",
@@ -2429,18 +2671,104 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e3fd9906-c116-4b8f-99c8-e0e974d29269"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 14:54:28 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "358"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Match alerts retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"alt_f3e6c2c2-ce9\",\n      \"user_id\": \"usr_20260902110204\",\n      \"title\": \"Apartments in Ikeja\",\n      \"state\": \"Lagos\",\n      \"lga\": \"Ikeja\",\n      \"listing_type\": \"apartment\",\n      \"is_active\": true,\n      \"created_at\": \"2026-09-21T15:48:32.220616+01:00\",\n      \"updated_at\": \"2026-09-21T15:48:32.220616+01:00\",\n      \"is_subscribed_tier\": false\n    }\n  ]\n}"
+                },
+                {
+                  "name": "200 - Success (empty)",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "cb37fec7-ff2a-49c0-9acd-9171a36d0b7c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 15:10:22 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "75"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Match alerts retrieved successfully\",\n  \"data\": []\n}"
+                }
+              ]
             },
             {
               "name": "4. Toggle (Pause/Resume) Match Alert",
               "request": {
                 "method": "PATCH",
-                "header": [
-                  {
-                    "key": "Authorization",
-                    "value": "Bearer {{tenant_access_token}}"
-                  }
-                ],
+                "header": [],
                 "url": {
                   "raw": "{{apiUrl}}/tenant/match-alerts/:id/toggle",
                   "host": [
@@ -2455,12 +2783,110 @@
                   "variable": [
                     {
                       "key": "id",
-                      "value": "ma_sample_alert_id"
+                      "value": "{{sample_alert_id}}"
                     }
                   ]
-                }
+                },
+                "description": "This acts as a toggle where by if the alert ID is valid then it toogles the is_active state from `true` to `false` or vice-versa.\n\n**Response:**\n\n``` json\n{\n    \"success\": true,\n    \"message\": \"Match alert updated successfully\",\n    \"data\": {\n        \"id\": \"alt_f3e6c2c2-ce9\",\n        \"user_id\": \"usr_20260902110204\",\n        \"title\": \"Apartments in Ikeja\",\n        \"state\": \"Lagos\",\n        \"lga\": \"Ikeja\",\n        \"listing_type\": \"apartment\",\n        \"is_active\": true,\n        \"created_at\": \"2026-09-21T15:48:32.220616+01:00\",\n        \"updated_at\": \"2026-09-21T16:03:11.577483+01:00\",\n        \"is_subscribed_tier\": false\n    }\n}\n\n ```"
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts/:id/toggle",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts",
+                        ":id",
+                        "toggle"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{sample_alert_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "9c912127-c9b2-4d26-9115-161efcd50e63"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 15:03:11 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "353"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Match alert updated successfully\",\n  \"data\": {\n    \"id\": \"alt_f3e6c2c2-ce9\",\n    \"user_id\": \"usr_20260902110204\",\n    \"title\": \"Apartments in Ikeja\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Ikeja\",\n    \"listing_type\": \"apartment\",\n    \"is_active\": true,\n    \"created_at\": \"2026-09-21T15:48:32.220616+01:00\",\n    \"updated_at\": \"2026-09-21T16:03:11.577483+01:00\",\n    \"is_subscribed_tier\": false\n  }\n}"
+                },
+                {
+                  "name": "500 - Internal Server Error / alert not found",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts/:id/toggle",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts",
+                        ":id",
+                        "toggle"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{sample_alert_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Internal Server Error",
+                  "code": 500,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "784c28d2-dd1d-4612-a7cc-e0d3a2ff6e3c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 15:09:50 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Failed to toggle match alert\"\n}"
+                }
+              ]
             },
             {
               "name": "5. Delete Match Alert",
@@ -2485,12 +2911,117 @@
                   "variable": [
                     {
                       "key": "id",
-                      "value": "ma_sample_alert_id"
+                      "value": "{{sample_alert_id}}"
                     }
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{sample_alert_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "31c03720-aa71-4447-b791-47cf478828ed"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 15:09:24 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "62"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Match alert deleted successfully\"\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{tenant_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/match-alerts/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "match-alerts",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{sample_alert_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "96f30543-440c-4085-b01b-fe3134bec4f7"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 21 Sep 2026 15:09:35 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "50"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Match alert not found\"\n}"
+                }
+              ]
             }
           ],
           "description": "# Match Alerts Subsystem (Subsystem B)\n\n## 1\\. Overview & Architecture\n\nThe **Match Alerts Subsystem** enables prospective tenants to save precise property search criteria and automatically receive real-time in-app notifications and priority email alerts when matching real estate listings are published on Renta.\n\n---\n\n## 2\\. Feature Tiers & Business Rules\n\n### Free Tier vs. Subscriber (Premium) Tier\n\n| Capability | Free Tier | Subscriber Tier (Renta Premium) |\n| --- | --- | --- |\n| **Max Active Alerts** | **1 active alert** | **Up to 10 active alerts** |\n| **Basic Filters** | State, LGA, Listing Type | State, LGA, Listing Type |\n| **Price Filtering** | ❌ Blocked (`403 Forbidden`) | ✅ Supported (`min_price`, `max_price`) |\n| **Amenities Filtering** | ❌ Blocked (`403 Forbidden`) | ✅ Supported (e.g. `24/7 Security`, `Borehole`, `Pool`) |\n| **Detailed Features** | ❌ Blocked (`403 Forbidden`) | ✅ Supported (`min_bedrooms`, `max_bedrooms`, `furnishing`, etc.) |\n| **Neighborhood / Estate** | ❌ Blocked (`403 Forbidden`) | ✅ Supported (`neighborhood`) |\n| **Notification Channels** | In-app notification | **In-app notification + Instant Priority Email via Resend** |\n\n### Property Type Coverage\n\nThe subsystem supports all Nigerian residential and commercial property categories:\n\n- `apartment`\n    \n- `house`\n    \n- `duplex`\n    \n- `shop`\n    \n- `office`\n    \n- `warehouse`\n    \n- `land`\n    \n- `estate`\n    \n- `commercial`\n    \n- `other`\n    \n\n---\n\n## 3\\. API Reference\n\nAll match alert endpoints require authentication with `Authorization: Bearer` .\n\n### 3.1 Create Match Alert\n\n**`POST /api/v1/tenant/match-alerts`**\n\n#### Free Tier Request Example\n\n``` json\n{\n  \"title\": \"Apartments in Ikeja\",\n  \"state\": \"Lagos\",\n  \"lga\": \"Ikeja\",\n  \"listing_type\": \"apartment\"\n}\n\n ```\n\n#### Subscriber (Advanced) Request Example\n\n``` json\n{\n  \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n  \"state\": \"Lagos\",\n  \"lga\": \"Eti-Osa\",\n  \"listing_type\": \"duplex\",\n  \"neighborhood\": \"Lekki Phase 1\",\n  \"min_price\": 2000000,\n  \"max_price\": 4500000,\n  \"amenities\": [\"24/7 Security\", \"Borehole\", \"Prepaid Meter\"],\n  \"property_features\": {\n    \"min_bedrooms\": 3,\n    \"max_bedrooms\": 4,\n    \"furnishing\": \"semi_furnished\"\n  }\n}\n\n ```\n\n#### Response (`201 Created`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Match alert created successfully\",\n  \"data\": {\n    \"id\": \"ma_849204810293\",\n    \"user_id\": \"usr_tenant_123\",\n    \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Eti-Osa\",\n    \"listing_type\": \"duplex\",\n    \"neighborhood\": \"Lekki Phase 1\",\n    \"min_price\": 2000000,\n    \"max_price\": 4500000,\n    \"amenities\": [\"24/7 Security\", \"Borehole\", \"Prepaid Meter\"],\n    \"property_features\": {\n      \"min_bedrooms\": 3,\n      \"max_bedrooms\": 4,\n      \"furnishing\": \"semi_furnished\"\n    },\n    \"is_active\": true,\n    \"created_at\": \"2026-09-20T21:40:00Z\",\n    \"updated_at\": \"2026-09-20T21:40:00Z\",\n    \"is_subscribed_tier\": true\n  }\n}\n\n ```\n\n#### Common Error Responses\n\n- **`400 Bad Request`**: Missing `state`, `lga`, or `listing_type`, or `min_price > max_price`.\n    \n- **`403 Forbidden`**:\n    - `free accounts are limited to 1 active match alert. Upgrade to Renta Premium for up to 10 alerts`\n        \n    - `advanced filters (price bounds, amenities, detailed features, neighborhood) require a Renta Premium subscription`\n        \n    - `maximum limit of 10 match alerts reached`\n        \n\n---\n\n### 3.2 List Match Alerts\n\n**`GET /api/v1/tenant/match-alerts`**\n\nReturns all match alerts created by the authenticated tenant.\n\n#### Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Match alerts retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"ma_849204810293\",\n      \"user_id\": \"usr_tenant_123\",\n      \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n      \"state\": \"Lagos\",\n      \"lga\": \"Eti-Osa\",\n      \"listing_type\": \"duplex\",\n      \"neighborhood\": \"Lekki Phase 1\",\n      \"min_price\": 2000000,\n      \"max_price\": 4500000,\n      \"amenities\": [\"24/7 Security\", \"Borehole\"],\n      \"property_features\": {\n        \"min_bedrooms\": 3\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-20T21:40:00Z\",\n      \"updated_at\": \"2026-09-20T21:40:00Z\",\n      \"is_subscribed_tier\": true\n    }\n  ]\n}\n\n ```\n\n---\n\n### 3.3 Pause / Resume (Toggle) Match Alert\n\n**`PATCH /api/v1/tenant/match-alerts/{id}/toggle`**\n\nAllows tenants to temporarily deactivate an alert (e.g., when they have found a place or want to pause alerts) without deleting their saved filters. Toggling an inactive alert back to active re-evaluates the free/subscriber active count limit.\n\n#### Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Match alert updated successfully\",\n  \"data\": {\n    \"id\": \"ma_849204810293\",\n    \"user_id\": \"usr_tenant_123\",\n    \"title\": \"3-Bed Duplex in Lekki Phase 1\",\n    \"is_active\": false,\n    \"updated_at\": \"2026-09-20T21:45:00Z\",\n    \"is_subscribed_tier\": true\n  }\n}\n\n ```\n\n---\n\n### 3.4 Delete Match Alert\n\n**`DELETE /api/v1/tenant/match-alerts/{id}`**\n\nPermanently deletes the saved match alert.\n\n#### Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Match alert deleted successfully\",\n  \"data\": null\n}\n\n ```\n\n---\n\n## 4\\. Mobile Client Integration Notes\n\n1. **Viewing Matched Property**:\n    \n    - When the client receives an in-app notification:\n        \n        ``` json\n        {\n          \"id\": \"notif_001\",\n          \"entity_type\": \"property\",\n          \"entity_id\": \"prop_991823\",\n          \"title\": \"New Matching Property Published! 🏠\",\n          \"message\": \"A property matching your alert 'Apartments in Ikeja' was just published: 3 Bedroom Flat for NGN 2,500,000\"\n        }\n        \n         ```\n        \n    - Tapping the notification should trigger navigation to:  \n        `GET /api/v1/properties/{entity_id}` (e.g. `GET /api/v1/properties/prop_991823`) to render the full property overview, images, specs, and inspection booking options.\n        \n2. **Upgrading to Premium**:\n    \n    - When a free tier user attempts to add a second alert or configure price/amenities/bedroom filters, handle the `403 Forbidden` response by showing a modern Renta Premium upgrade prompt."
@@ -8255,7 +8786,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"recipient_id\": \"{{RECIPIENT_ID}}\",\n    \"context_type\": \"property\", // property', 'hire_agent', 'service_request', 'tenancy', 'direct'\n    \"context_id\": \"{{property_id}}\",\n    \"initial_message\": \"Hello, this is not supposed to work?\",\n    \"media_urls\": []\n}",
+              "raw": "{\n    \"recipient_id\": \"{{RECIPIENT_ID}}\",\n    \"context_type\": \"property\", // property', 'hire_agent', 'service_request', 'tenancy', 'direct'\n    \"context_id\": \"{{property_id}}\", // optional\n    \"initial_message\": \"Hello, this is not supposed to work?\", // optional\n    \"media_urls\": [] // optional\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8405,7 +8936,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"recipient_id\": \"{{RECIPIENT_ID}}\",\n  \"context_type\": \"hire_agent\", // property', 'hire_agent', 'service_request', 'tenancy', 'direct'\n  \"context_id\": \"prop_request_01\",\n  \"initial_message\": \"Hello, I want to engage your agency to scout 3-bedroom duplexes in Lekki Phase 1 within ₦6M budget.\",\n  \"media_urls\": []\n}",
+              "raw": "{\n  \"recipient_id\": \"{{RECIPIENT_ID}}\",\n  \"context_type\": \"hire_agent\", // property', 'hire_agent', 'service_request', 'tenancy', 'direct'\n  \"context_id\": \"prop_request_01\", // optional\n  \"initial_message\": \"Hello, I want to engage your agency to scout 3-bedroom duplexes in Lekki Phase 1 within ₦6M budget.\", // optional\n  \"media_urls\": [] // optional\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9692,6 +10223,1837 @@
       "description": "Postman collection for Renta In-App Messaging Milestone 1: Contextual conversations (Property, Hire Agent, Service Request, Tenancy, Direct), message lifecycle, soft deletion, 15-min edit guards, read receipts, and file uploads."
     },
     {
+      "name": "Subscription & Management",
+      "item": [
+        {
+          "name": "Admin - Dynamic Services & Pricing",
+          "item": [
+            {
+              "name": "1. Admin - List Platform Services",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/services",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "services"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/services",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "services"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "8507b9e1-7cc3-40dc-99c0-8d7ce01de315"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:18:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "1554"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Platform services retrieved successfully\",\n  \"data\": [\n    {\n      \"code\": \"match_alerts\",\n      \"name\": \"Match Alerts (Advanced)\",\n      \"description\": \"Real-time multi-criteria property alerts for tenants\",\n      \"is_monetized\": true,\n      \"freemium_rules\": {\n        \"free_alerts_limit\": 1,\n        \"advanced_filters_allowed\": false\n      },\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"code\": \"job_plug\",\n      \"name\": \"Job Plug Artisan Leads\",\n      \"description\": \"Local job lead discovery and client chat for tradespeople\",\n      \"is_monetized\": true,\n      \"freemium_rules\": {\n        \"trial_days\": 30\n      },\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"code\": \"legal_docs\",\n      \"name\": \"Legal Document Generator\",\n      \"description\": \"Standard Tenancy Agreements, Notices to Quit, and Receipts\",\n      \"is_monetized\": true,\n      \"freemium_rules\": {\n        \"free_templates\": [\n          \"basic_rent_receipt\"\n        ]\n      },\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"code\": \"listing_boost\",\n      \"name\": \"Listing Booster\",\n      \"description\": \"Enhanced search visibility and highlight badge for listings\",\n      \"is_monetized\": true,\n      \"freemium_rules\": {},\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"code\": \"inspection_fee\",\n      \"name\": \"Inspection Platform Fee\",\n      \"description\": \"Platform service charge on physical property inspections\",\n      \"is_monetized\": true,\n      \"freemium_rules\": {\n        \"min_fee_ngn\": 500,\n        \"platform_percentage\": 10\n      },\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    }\n  ]\n}"
+                },
+                {
+                  "name": "401 - Unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/services",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "services"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "3b9ddf91-cfe9-4d6c-bb7c-59079194dbd7"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 21:51:57 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "2. Admin - Toggle Service Monetization (Kill Switch)",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"is_monetized\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/services/{{service}}/monetization",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "services",
+                    "{{service}}",
+                    "monetization"
+                  ]
+                },
+                "description": "This endpoints handles the switching of monetization for a particular service based on the service code"
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"is_monetized\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/services/{{service}}/monetization",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "services",
+                        "{{service}}",
+                        "monetization"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "58c06448-7789-4377-9da5-f9a97bf6b6ea"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:23:36 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "127"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service monetization updated successfully\",\n  \"data\": {\n    \"is_monetized\": false,\n    \"service_code\": \"job_plug\"\n  }\n}"
+                },
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"is_monetized\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/services/job_plug/monetization",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "services",
+                        "job_plug",
+                        "monetization"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "50cfb66a-6d4c-4f7b-a767-d826cf0de84a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 21:52:18 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "3.0 Admin Create Plan",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"service_code\": \"listing_boost\",\n    \"code\": \"listing_boost_100days\",\n    \"name\": \"100-Day Listing Boost\",\n    \"billing_type\": \"duration_pass\",\n    \"duration_days\": 100,\n    \"units_credited\": 0,\n    \"features\": {\n        \"highlight_badge\": true,\n        \"priority_search\": true\n    },\n    \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"service_code\": \"listing_boost\",\n    \"code\": \"listing_boost_100days\",\n    \"name\": \"100-Day Listing Boost\",\n    \"billing_type\": \"duration_pass\",\n    \"duration_days\": 100,\n    \"units_credited\": 0,\n    \"features\": {\n        \"highlight_badge\": true,\n        \"priority_search\": true\n    },\n    \"is_active\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "aaac7cdc-92e4-4149-9115-cda550353b7b"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:34:51 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "431"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service plan created successfully\",\n  \"data\": {\n    \"id\": \"pln_fb9d280cd055\",\n    \"service_code\": \"listing_boost\",\n    \"code\": \"listing_boost_100days\",\n    \"name\": \"100-Day Listing Boost\",\n    \"billing_type\": \"duration_pass\",\n    \"duration_days\": 100,\n    \"units_credited\": 0,\n    \"features\": {\n      \"highlight_badge\": true,\n      \"priority_search\": true\n    },\n    \"is_active\": true,\n    \"created_at\": \"2026-09-23T00:34:51.877465+01:00\",\n    \"updated_at\": \"2026-09-23T00:34:51.877465+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "7a890d67-1391-4c0a-853b-b762b75a97d4"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:24:52 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "84"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"service_code, code, name, and billing_type are required\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "3.1 Admin - List All Plans",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "72fd407d-f12a-4fd4-b8ae-398f88e0f64b"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:19:41 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Plans retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"pln_jp_monthly_01\",\n      \"service_code\": \"job_plug\",\n      \"code\": \"job_plug_monthly\",\n      \"name\": \"Job Plug Artisan Pro (Monthly)\",\n      \"billing_type\": \"recurring\",\n      \"duration_days\": 30,\n      \"units_credited\": 0,\n      \"features\": {\n        \"pro_badge\": true,\n        \"instant_alerts\": true,\n        \"unlocked_leads\": true\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"pln_jp_weekly_01\",\n      \"service_code\": \"job_plug\",\n      \"code\": \"job_plug_1week_pass\",\n      \"name\": \"Job Plug 1-Week Access Pass\",\n      \"billing_type\": \"duration_pass\",\n      \"duration_days\": 7,\n      \"units_credited\": 0,\n      \"features\": {\n        \"instant_alerts\": true,\n        \"unlocked_leads\": true\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"pln_doc_single_01\",\n      \"service_code\": \"legal_docs\",\n      \"code\": \"legal_doc_single\",\n      \"name\": \"Single Legal Document\",\n      \"billing_type\": \"pay_per_use\",\n      \"duration_days\": 0,\n      \"units_credited\": 1,\n      \"features\": {\n        \"templates_allowed\": [\n          \"tenancy_agreement\",\n          \"notice_to_quit\",\n          \"rent_receipt\"\n        ]\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"pln_doc_unlimited_01\",\n      \"service_code\": \"legal_docs\",\n      \"code\": \"legal_docs_monthly\",\n      \"name\": \"Unlimited Legal Documents Pack\",\n      \"billing_type\": \"recurring\",\n      \"duration_days\": 30,\n      \"units_credited\": 0,\n      \"features\": {\n        \"unlimited_docs\": true,\n        \"custom_agency_branding\": true\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"pln_boost_14d_01\",\n      \"service_code\": \"listing_boost\",\n      \"code\": \"listing_boost_14days\",\n      \"name\": \"14-Day Listing Boost\",\n      \"billing_type\": \"duration_pass\",\n      \"duration_days\": 14,\n      \"units_credited\": 0,\n      \"features\": {\n        \"highlight_badge\": true,\n        \"priority_search\": true\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"pln_boost_7d_01\",\n      \"service_code\": \"listing_boost\",\n      \"code\": \"listing_boost_7days\",\n      \"name\": \"7-Day Listing Boost\",\n      \"billing_type\": \"duration_pass\",\n      \"duration_days\": 7,\n      \"units_credited\": 0,\n      \"features\": {\n        \"highlight_badge\": true,\n        \"priority_search\": true\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"pln_ma_monthly_01\",\n      \"service_code\": \"match_alerts\",\n      \"code\": \"match_alerts_monthly\",\n      \"name\": \"Match Alerts Premium (Monthly)\",\n      \"billing_type\": \"recurring\",\n      \"duration_days\": 30,\n      \"units_credited\": 0,\n      \"features\": {\n        \"max_alerts\": 10,\n        \"email_alerts\": true,\n        \"advanced_filters\": true\n      },\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    }\n  ]\n}"
+                },
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "2092ecdd-c06f-412a-9921-63993da6264f"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 21:52:51 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "4. Admin - Set State Price Override (Rivers)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"price\": 1800.0,\n    \"currency\": \"NGN\",\n    \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans/pln_jp_weekly_01/prices/Rivers",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans",
+                    "pln_jp_weekly_01",
+                    "prices",
+                    "Rivers"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"price\": 1800.0,\n    \"currency\": \"NGN\",\n    \"is_active\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/pln_jp_weekly_01/prices/Rivers",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "pln_jp_weekly_01",
+                        "prices",
+                        "Rivers"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "61b9eafc-70bd-495d-97e3-9f92d2ee4831"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 21:53:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"price\": 1800.0,\n    \"currency\": \"NGN\",\n    \"is_active\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/pln_jp_weekly_01/prices/Rivers",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "pln_jp_weekly_01",
+                        "prices",
+                        "Rivers"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "8e6dc54d-4aa0-4fe0-808e-94fd9c0f3136"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:21:17 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "283"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"State price configured successfully\",\n  \"data\": {\n    \"id\": \"prc_ed28a414a424\",\n    \"plan_id\": \"pln_jp_weekly_01\",\n    \"state\": \"Rivers\",\n    \"price\": 1800,\n    \"currency\": \"NGN\",\n    \"is_active\": true,\n    \"created_at\": \"2026-09-23T00:21:17.3475+01:00\",\n    \"updated_at\": \"2026-09-23T00:21:17.3475+01:00\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "5. Admin - Delete State Price Override",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/lagos",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans",
+                    "{{plan_id}}",
+                    "prices",
+                    "lagos"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/lagos",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "lagos"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "082ce565-9813-4dd0-b1b4-f8226f740b68"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:36:30 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"State price override removed successfully; reverted to default\"\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/Rivers",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "Rivers"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "398f6222-5fb2-4376-ac15-03216b799cc4"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 23:35:56 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "59"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"State price override not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "List State Billing Plans with prices",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans",
+                    "{{plan_id}}",
+                    "prices"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "712fd4b1-40ad-4ba1-9f2d-bdb931cc7ca1"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:01:34 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "500"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"State prices retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"prc_jp_m_def\",\n      \"plan_id\": \"pln_jp_monthly_01\",\n      \"state\": \"default\",\n      \"price\": 3500,\n      \"currency\": \"NGN\",\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    },\n    {\n      \"id\": \"prc_jp_m_abuja\",\n      \"plan_id\": \"pln_jp_monthly_01\",\n      \"state\": \"Abuja\",\n      \"price\": 5500,\n      \"currency\": \"NGN\",\n      \"is_active\": true,\n      \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n      \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n    }\n  ]\n}"
+                },
+                {
+                  "name": "403 - Forbidden",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "2518bfde-263c-471b-81c2-ea01507ccca1"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:09:53 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Set and Update State Plan Pricing",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"price\": 2000,\n    \"currency\": \"NGN\", // Optional, Default is NGN\n    \"is_active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans",
+                    "{{plan_id}}",
+                    "prices",
+                    "{{state}}"
+                  ]
+                },
+                "description": "This endpoint allows the creation (if not existing) and the updating of state prices by an admin.\n\n**params:**\n\n| **name** | **description** |\n| --- | --- |\n| plan_id | plan id from the plans table |\n| state | state you want to create or update |\n\n**BODY:**\n\n---\n\n| **name** | **type** | **mandatory / optional** |\n| --- | --- | --- |\n| price | float | mandatory |\n| currency | string | optional, default is NGN |\n| is_active | boolean | optional |\n\n**RESPONSE:**\n\n200 - SUCCESS\n\n``` json\n{\n    \"success\": true,\n    \"message\": \"State price configured successfully\",\n    \"data\": {\n        \"id\": \"prc_db3bf93e21a8\",\n        \"plan_id\": \"pln_jp_monthly_01\",\n        \"state\": \"Edo\",\n        \"price\": 2000,\n        \"currency\": \"NGN\",\n        \"is_active\": true,\n        \"created_at\": \"2026-09-23T07:12:31.98796+01:00\",\n        \"updated_at\": \"2026-09-23T07:12:38.821246+01:00\"\n    }\n}\n\n ```"
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"price\": 1000,\n    \"currency\": \"NGN\", // Optional, Default is NGN\n    \"is_active\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "{{state}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "34c8e035-dd5e-4d64-9386-dc7338efbb9b"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:07:18 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "285"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"State price configured successfully\",\n  \"data\": {\n    \"id\": \"prc_94d31ed791f7\",\n    \"plan_id\": \"pln_jp_monthly_01\",\n    \"state\": \"Edo\",\n    \"price\": 1000,\n    \"currency\": \"NGN\",\n    \"is_active\": true,\n    \"created_at\": \"2026-09-23T07:07:18.409769+01:00\",\n    \"updated_at\": \"2026-09-23T07:07:18.409769+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "{{state}}"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "eebb9cf8-ef56-430c-961b-a82f8b8920b1"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:04:32 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "52"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request payload\"\n}"
+                },
+                {
+                  "name": "403 - Forbidden",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"price\": 1000,\n    \"currency\": \"NGN\", // Optional, Default is NGN\n    \"is_active\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "{{state}}"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "2edf95e7-775b-46c3-b11f-975984f2a892"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:09:32 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Delete - State pricing plan",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "plans",
+                    "{{plan_id}}",
+                    "prices",
+                    "{{state}}"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "{{state}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "ffce880b-c20d-43f9-b540-dcc93f55bd86"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:11:24 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"State price override removed successfully; reverted to default\"\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/plans/{{plan_id}}/prices/{{state}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "plans",
+                        "{{plan_id}}",
+                        "prices",
+                        "{{state}}"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "d77f9603-9a96-4b14-9685-9eeb1ea4fb87"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 06:11:49 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "59"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"State price override not found\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Client - Billing & Entitlements",
+          "item": [
+            {
+              "name": "1. Get Localized Pricing Catalog (Lagos)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/billing/catalog",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "catalog"
+                  ],
+                  "query": [
+                    {
+                      "key": "state",
+                      "value": "Lagos",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "**`GET /api/v1/billing/catalog?state={state}`**  \n_Public / Authenticated_\n\nResolves the price for the requested state, falling back to the `default` price for states without specific overrides.\n\n```\n{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"is_monetized\": true,\n        \"freemium_rules\": { \"trial_days\": 30 }\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"price\": 2000.0,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        }\n      ]\n    }\n  ]\n}\n\n ```\n\n---"
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/catalog?state=Lagos",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "catalog"
+                      ],
+                      "query": [
+                        {
+                          "key": "state",
+                          "value": "Lagos"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e64c66ac-c552-4be4-9c51-c798527b3d35"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 21:54:21 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"match_alerts\",\n        \"name\": \"Match Alerts (Advanced)\",\n        \"description\": \"Real-time multi-criteria property alerts for tenants\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_alerts_limit\": 1,\n          \"advanced_filters_allowed\": false\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_ma_monthly_01\",\n          \"service_code\": \"match_alerts\",\n          \"code\": \"match_alerts_monthly\",\n          \"name\": \"Match Alerts Premium (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"max_alerts\": 10,\n            \"email_alerts\": true,\n            \"advanced_filters\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 2000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"description\": \"Local job lead discovery and client chat for tradespeople\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"trial_days\": 30\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 2000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        },\n        {\n          \"id\": \"pln_jp_monthly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_monthly\",\n          \"name\": \"Job Plug Artisan Pro (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"pro_badge\": true,\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 6000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"legal_docs\",\n        \"name\": \"Legal Document Generator\",\n        \"description\": \"Standard Tenancy Agreements, Notices to Quit, and Receipts\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_templates\": [\n            \"basic_rent_receipt\"\n          ]\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_doc_single_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_single\",\n          \"name\": \"Single Legal Document\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"templates_allowed\": [\n              \"tenancy_agreement\",\n              \"notice_to_quit\",\n              \"rent_receipt\"\n            ]\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 3500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        },\n        {\n          \"id\": \"pln_doc_unlimited_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_docs_monthly\",\n          \"name\": \"Unlimited Legal Documents Pack\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"unlimited_docs\": true,\n            \"custom_agency_branding\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 10000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"listing_boost\",\n        \"name\": \"Listing Booster\",\n        \"description\": \"Enhanced search visibility and highlight badge for listings\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {},\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_boost_7d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_7days\",\n          \"name\": \"7-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 6000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        },\n        {\n          \"id\": \"pln_boost_14d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_14days\",\n          \"name\": \"14-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 14,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 11000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"inspection_fee\",\n        \"name\": \"Inspection Platform Fee\",\n        \"description\": \"Platform service charge on physical property inspections\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"min_fee_ngn\": 500,\n          \"platform_percentage\": 10\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": null\n    }\n  ]\n}"
+                }
+              ]
+            },
+            {
+              "name": "2. Get Localized Pricing Catalog (Default Fallback)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/billing/catalog?state=Kano",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "catalog"
+                  ],
+                  "query": [
+                    {
+                      "key": "state",
+                      "value": "Kano"
+                    }
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/catalog?state=Kano",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "catalog"
+                      ],
+                      "query": [
+                        {
+                          "key": "state",
+                          "value": "Kano"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "4e0d59dd-4eef-4e59-a8eb-1e6591b5c870"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:04:05 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"match_alerts\",\n        \"name\": \"Match Alerts (Advanced)\",\n        \"description\": \"Real-time multi-criteria property alerts for tenants\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_alerts_limit\": 1,\n          \"advanced_filters_allowed\": false\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_ma_monthly_01\",\n          \"service_code\": \"match_alerts\",\n          \"code\": \"match_alerts_monthly\",\n          \"name\": \"Match Alerts Premium (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"max_alerts\": 10,\n            \"email_alerts\": true,\n            \"advanced_filters\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 1500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"description\": \"Local job lead discovery and client chat for tradespeople\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"trial_days\": 30\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 1000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_jp_monthly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_monthly\",\n          \"name\": \"Job Plug Artisan Pro (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"pro_badge\": true,\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 3500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"legal_docs\",\n        \"name\": \"Legal Document Generator\",\n        \"description\": \"Standard Tenancy Agreements, Notices to Quit, and Receipts\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_templates\": [\n            \"basic_rent_receipt\"\n          ]\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_doc_single_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_single\",\n          \"name\": \"Single Legal Document\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"templates_allowed\": [\n              \"tenancy_agreement\",\n              \"notice_to_quit\",\n              \"rent_receipt\"\n            ]\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 2500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_doc_unlimited_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_docs_monthly\",\n          \"name\": \"Unlimited Legal Documents Pack\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"unlimited_docs\": true,\n            \"custom_agency_branding\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 10000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"listing_boost\",\n        \"name\": \"Listing Booster\",\n        \"description\": \"Enhanced search visibility and highlight badge for listings\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {},\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_boost_7d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_7days\",\n          \"name\": \"7-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 4000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_boost_14d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_14days\",\n          \"name\": \"14-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 14,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 7500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"inspection_fee\",\n        \"name\": \"Inspection Platform Fee\",\n        \"description\": \"Platform service charge on physical property inspections\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"min_fee_ngn\": 500,\n          \"platform_percentage\": 10\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": null\n    }\n  ]\n}"
+                }
+              ]
+            },
+            {
+              "name": "3. Get User Entitlements (All Services)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/billing/entitlements",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "entitlements"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - SUccess",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/entitlements",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "entitlements"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "758cda2a-c8be-475e-8c91-8a2c85794642"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:17:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "1158"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"User entitlements retrieved successfully\",\n  \"data\": [\n    {\n      \"service_code\": \"match_alerts\",\n      \"service_name\": \"Match Alerts (Advanced)\",\n      \"is_monetized\": true,\n      \"has_access\": false,\n      \"status\": \"expired\",\n      \"days_remaining\": 0,\n      \"units_balance\": 0,\n      \"freemium_rules\": {\n        \"advanced_filters_allowed\": false,\n        \"free_alerts_limit\": 1\n      }\n    },\n    {\n      \"service_code\": \"job_plug\",\n      \"service_name\": \"Job Plug Artisan Leads\",\n      \"is_monetized\": true,\n      \"has_access\": false,\n      \"status\": \"expired\",\n      \"days_remaining\": 0,\n      \"units_balance\": 0,\n      \"freemium_rules\": {\n        \"trial_days\": 30\n      }\n    },\n    {\n      \"service_code\": \"legal_docs\",\n      \"service_name\": \"Legal Document Generator\",\n      \"is_monetized\": true,\n      \"has_access\": false,\n      \"status\": \"expired\",\n      \"days_remaining\": 0,\n      \"units_balance\": 0,\n      \"freemium_rules\": {\n        \"free_templates\": [\n          \"basic_rent_receipt\"\n        ]\n      }\n    },\n    {\n      \"service_code\": \"listing_boost\",\n      \"service_name\": \"Listing Booster\",\n      \"is_monetized\": true,\n      \"has_access\": false,\n      \"status\": \"expired\",\n      \"days_remaining\": 0,\n      \"units_balance\": 0,\n      \"freemium_rules\": {}\n    },\n    {\n      \"service_code\": \"inspection_fee\",\n      \"service_name\": \"Inspection Platform Fee\",\n      \"is_monetized\": true,\n      \"has_access\": false,\n      \"status\": \"expired\",\n      \"days_remaining\": 0,\n      \"units_balance\": 0,\n      \"freemium_rules\": {\n        \"min_fee_ngn\": 500,\n        \"platform_percentage\": 10\n      }\n    }\n  ]\n}"
+                },
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/entitlements",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "entitlements"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "5708cbf9-f09c-4781-ab0d-1d2c2351aefb"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:05:38 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "4. Check Service Access (Job Plug)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/billing/services/job_plug/access",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "services",
+                    "job_plug",
+                    "access"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/services/job_plug/access",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "services",
+                        "job_plug",
+                        "access"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "9999fc29-fea7-4081-b993-f940e13106e7"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:08:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/services/job_plug/access",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "services",
+                        "job_plug",
+                        "access"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f7681a34-20ef-455f-8743-9f858de6ab96"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:10:54 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "279"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service access status retrieved successfully\",\n  \"data\": {\n    \"service_code\": \"job_plug\",\n    \"service_name\": \"Job Plug Artisan Leads\",\n    \"is_monetized\": true,\n    \"has_access\": false,\n    \"status\": \"expired\",\n    \"days_remaining\": 0,\n    \"units_balance\": 0,\n    \"freemium_rules\": {\n      \"trial_days\": 30\n    }\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "5. Initiate Checkout (1-Week Job Plug Pass)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"plan_id\": \"pln_jp_weekly_01\",\n  \"state\": \"Lagos\", // optional\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/billing/checkout",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "checkout"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"plan_id\": \"pln_jp_weekly_01\",\n  \"state\": \"Lagos\",\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/checkout",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "checkout"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "c1b60ff2-c7d3-4f14-8a0f-5d6134170576"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:06:25 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                },
+                {
+                  "name": "500 - Error",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"plan_id\": \"pln_jp_weekly_01\",\n  \"state\": \"Lagos\", // optional\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/checkout",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "checkout"
+                      ]
+                    }
+                  },
+                  "status": "Internal Server Error",
+                  "code": 500,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "5e5da05c-81f9-4d78-8603-98d7fb1e8d72"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:19:02 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "132"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Failed to initiate payment: failed to initialize payment gateway: paystack secret key is not configured\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "6. Paystack Webhook Receiver (charge.success)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-paystack-signature",
+                    "value": "{{paystack_signature}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"event\": \"charge.success\",\n  \"data\": {\n    \"id\": 12345678,\n    \"reference\": \"ref_renta_sample_ref\",\n    \"amount\": 200000,\n    \"channel\": \"card\",\n    \"currency\": \"NGN\",\n    \"status\": \"success\",\n    \"paid_at\": \"2026-09-22T22:30:00Z\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/webhooks/paystack",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "webhooks",
+                    "paystack"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "401 - Invalid signature",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "x-paystack-signature",
+                        "value": "{{paystack_signature}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"event\": \"charge.success\",\n  \"data\": {\n    \"id\": 12345678,\n    \"reference\": \"ref_renta_sample_ref\",\n    \"amount\": 200000,\n    \"channel\": \"card\",\n    \"currency\": \"NGN\",\n    \"status\": \"success\",\n    \"paid_at\": \"2026-09-22T22:30:00Z\"\n  }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/webhooks/paystack",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "webhooks",
+                        "paystack"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "da5f0d1b-61a0-4807-8840-e1a5da7d23ec"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 22 Sep 2026 22:06:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "54"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid webhook signature\"\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "Postman collection for Renta Modular Freemium Entitlement & Billing Subsystem. Covers Client Catalog, Checkout, Entitlement checking, Paystack Webhooks, and Admin Dynamic State Pricing & Kill-Switches."
+    },
+    {
       "name": "HEALTH CHECK",
       "request": {
         "method": "GET",
@@ -9988,6 +12350,18 @@
     },
     {
       "key": "MESSAGE_ID",
+      "value": ""
+    },
+    {
+      "key": "service",
+      "value": ""
+    },
+    {
+      "key": "plan_id",
+      "value": ""
+    },
+    {
+      "key": "state",
       "value": ""
     }
   ]

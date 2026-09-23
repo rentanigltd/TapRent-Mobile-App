@@ -5,6 +5,7 @@ import {
     useDeleteMessageMutation,
     useEditMessageMutation,
     useGetConversationMessagesQuery,
+    useMarkConversationReadMutation,
 } from '@/services/chatApi';
 import { ChatMessage } from '@/types/message';
 import { UserAvatar } from '@/utils/avatar';
@@ -81,6 +82,14 @@ const ChatDetails = () => {
 
     const [deleteMessageApi] = useDeleteMessageMutation();
     const [editMessageApi] = useEditMessageMutation();
+    const [markConversationReadApi] = useMarkConversationReadMutation();
+
+    const handleMarkRead = (lastMsgId: string) => {
+        markRead(conversationId, lastMsgId);
+        if (conversationId && conversationId !== 'cnv_demo') {
+            markConversationReadApi({ conversationId, last_message_id: lastMsgId });
+        }
+    };
 
     // WebSocket Integration Hook
     const {
@@ -154,7 +163,7 @@ const ChatDetails = () => {
             // Auto mark read if there are messages
             if (formatted.length > 0) {
                 const lastMsg = formatted[formatted.length - 1];
-                markRead(conversationId, lastMsg.id);
+                handleMarkRead(lastMsg.id);
             }
         } else if (conversationId === 'cnv_demo') {
             setMessages(INITIAL_FALLBACK_MESSAGES);
@@ -189,7 +198,7 @@ const ChatDetails = () => {
                 return [...prev, newMsgFormatted];
             });
 
-            markRead(conversationId, latestMessage.id);
+            handleMarkRead(latestMessage.id);
 
             setTimeout(() => {
                 flatListRef.current?.scrollToEnd({ animated: true });
