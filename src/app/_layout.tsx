@@ -17,8 +17,39 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Provider } from 'react-redux';
+import { Provider, useDispatch } from 'react-redux';
+import { setAuthSuccess, setInitialized } from '@/features/auth/authSlice';
+import { getAuthSession } from '@/utils/authStorage';
 
+function AuthSessionInitializer() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    async function restoreSession() {
+      try {
+        const session = await getAuthSession();
+        if (session && session.token) {
+          dispatch(
+            setAuthSuccess({
+              token: session.token,
+              refreshToken: session.refreshToken,
+              user: session.user,
+            })
+          );
+        } else {
+          dispatch(setInitialized(true));
+        }
+      } catch (error) {
+        console.error('Failed to restore auth session:', error);
+        dispatch(setInitialized(true));
+      }
+    }
+
+    restoreSession();
+  }, [dispatch]);
+
+  return null;
+}
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -55,6 +86,7 @@ export default function RootLayout() {
 
   return (
     <Provider store={store}>
+      <AuthSessionInitializer />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ToastProvider
           defaultPosition="top"
