@@ -5,6 +5,7 @@ import { usePremium } from '@/hooks/usePremium';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,10 +20,15 @@ export default function PremiumScreen() {
     billingCycle,
     setBillingCycle,
     plan,
+    currentEntitlement,
+    isCatalogLoading,
+    isCheckoutLoading,
     handleSubscribe,
     handleShowInfo,
     handleGoBack,
   } = usePremium();
+
+  const isAccessActive = currentEntitlement?.has_access;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -38,13 +44,51 @@ export default function PremiumScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Entitlement Active Status Badge */}
+        {currentEntitlement ? (
+          <View
+            style={[
+              styles.statusBanner,
+              isAccessActive ? styles.statusBannerActive : styles.statusBannerInactive,
+            ]}
+          >
+            <Ionicons
+              name={isAccessActive ? 'checkmark-circle' : 'time-outline'}
+              size={20}
+              color={isAccessActive ? Palette.primary.darkGreen : Palette.accent.brickRed}
+            />
+            <View style={styles.statusBannerTextFlex}>
+              <Text
+                style={[
+                  styles.statusBannerTitle,
+                  { color: isAccessActive ? Palette.primary.darkGreen : Palette.accent.brickRed },
+                ]}
+              >
+                {isAccessActive ? 'Active Subscription' : 'Freemium / Inactive Plan'}
+              </Text>
+              <Text style={styles.statusBannerSub}>
+                {isAccessActive
+                  ? `${currentEntitlement.days_remaining} days remaining on ${currentEntitlement.service_name}`
+                  : 'Upgrade today to unlock unlimited features and priority lead access.'}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
         {/* Diamond Hero Card */}
-        <PremiumHeroCard
-          plan={plan}
-          accountType={accountType}
-          billingCycle={billingCycle}
-          onSelectBillingCycle={setBillingCycle}
-        />
+        {isCatalogLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+            <Text style={styles.loadingText}>Fetching localized catalog...</Text>
+          </View>
+        ) : (
+          <PremiumHeroCard
+            plan={plan}
+            accountType={accountType}
+            billingCycle={billingCycle}
+            onSelectBillingCycle={setBillingCycle}
+          />
+        )}
 
         {/* Feature List */}
         <PremiumFeatureListCard title={plan.title} features={plan.features} />
@@ -59,9 +103,22 @@ export default function PremiumScreen() {
         </View>
 
         {/* Subscribe CTA */}
-        <TouchableOpacity style={styles.subscribeBtn} activeOpacity={0.85} onPress={handleSubscribe}>
-          <Ionicons name="flash-outline" size={20} color={Palette.neutrals.white} />
-          <Text style={styles.subscribeBtnText}>Upgrade Now - {plan.title}</Text>
+        <TouchableOpacity
+          style={[styles.subscribeBtn, isCheckoutLoading && styles.subscribeBtnDisabled]}
+          activeOpacity={0.85}
+          onPress={handleSubscribe}
+          disabled={isCheckoutLoading}
+        >
+          {isCheckoutLoading ? (
+            <ActivityIndicator color={Palette.neutrals.white} size="small" />
+          ) : (
+            <>
+              <Ionicons name="flash-outline" size={20} color={Palette.neutrals.white} />
+              <Text style={styles.subscribeBtnText}>
+                {isAccessActive ? 'Renew / Extend Subscription' : `Upgrade Now - ${plan.title}`}
+              </Text>
+            </>
+          )}
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -96,6 +153,46 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
     flexGrow: 1,
   },
+  statusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    padding: SpacingScale.sm,
+    gap: 10,
+    borderWidth: 1,
+  },
+  statusBannerActive: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.lightGreen,
+  },
+  statusBannerInactive: {
+    backgroundColor: '#FFF0F0',
+    borderColor: '#FFCDCD',
+  },
+  statusBannerTextFlex: {
+    flex: 1,
+  },
+  statusBannerTitle: {
+    fontFamily: 'P700',
+    fontSize: 13,
+  },
+  statusBannerSub: {
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: Palette.neutrals.ink,
+    marginTop: 2,
+  },
+  loadingContainer: {
+    padding: SpacingScale.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    fontFamily: 'P400',
+    fontSize: 13,
+    color: Palette.neutrals.grey,
+    marginTop: SpacingScale.sm,
+  },
   guaranteeCard: {
     backgroundColor: Palette.primary.paleGreen,
     borderRadius: 16,
@@ -129,6 +226,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     marginBottom: SpacingScale.lg,
+  },
+  subscribeBtnDisabled: {
+    opacity: 0.6,
   },
   subscribeBtnText: {
     fontFamily: 'P700',

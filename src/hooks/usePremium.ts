@@ -1,16 +1,24 @@
 import { selectAccountType } from '@/features/auth/authSelectors';
+import {
+  useGetCatalogQuery,
+  useGetEntitlementsQuery,
+  useInitiateCheckoutMutation,
+} from '@/services/billingApi';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
 export type BillingCycle = 'monthly' | 'annual';
 
 export interface PlanDetails {
+  id?: string;
   title: string;
   monthlyPrice: string;
   annualPrice: string;
   features: string[];
+  serviceCode?: string;
 }
 
 export function usePremium() {
@@ -18,12 +26,48 @@ export function usePremium() {
   const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
 
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('annual');
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [selectedState, setSelectedState] = useState<string>('');
 
+  // API Queries
+  const { data: catalog, isLoading: isCatalogLoading, refetch: refetchCatalog } = useGetCatalogQuery(selectedState);
+  const { data: entitlements, isLoading: isEntitlementsLoading, refetch: refetchEntitlements } = useGetEntitlementsQuery();
+  const [initiateCheckout, { isLoading: isCheckoutLoading }] = useInitiateCheckoutMutation();
+
+  // Find dynamic plan based on account role or service
   const getPlanDetails = (): PlanDetails => {
+    // Map account role to target service code
+    let targetServiceCode = 'match_alerts';
+    if (accountType === 'Landlord') targetServiceCode = 'listing_boost';
+    else if (accountType === 'Agent') targetServiceCode = 'listing_boost';
+    else if (accountType === 'Service Provider') targetServiceCode = 'job_plug';
+
+    // Find in catalog
+    const catalogItem = catalog?.find((item) => item.service.code === targetServiceCode);
+    if (catalogItem && catalogItem.plans && catalogItem.plans.length > 0) {
+      const activePlan = catalogItem.plans[0];
+      const priceNgn = activePlan.price_ngn || 0;
+      const formattedPrice = `₦${priceNgn.toLocaleString()}`;
+
+      return {
+        id: activePlan.id,
+        title: activePlan.name || catalogItem.service.name,
+        monthlyPrice: formattedPrice,
+        annualPrice: `₦${Math.round(priceNgn * 0.8).toLocaleString()}`,
+        features: activePlan.features || [
+          catalogItem.service.description,
+          'Instant real-time platform priority',
+          '0% hidden charges or lock-in contracts',
+        ],
+        serviceCode: targetServiceCode,
+      };
+    }
+
+    // Fallback static plans if catalog is loading or empty
     switch (accountType) {
       case 'Landlord':
         return {
+          id: 'pln_landlord_unlimited',
           title: 'Landlord Unlimited',
           monthlyPrice: '₦9,999',
           annualPrice: '₦7,999',
@@ -34,9 +78,11 @@ export function usePremium() {
             'Full access to Legal Vault contract generator',
             'Tenant background credit check tools',
           ],
+          serviceCode: 'listing_boost',
         };
       case 'Agent':
         return {
+          id: 'pln_agent_pro',
           title: 'Agent Pro Plan',
           monthlyPrice: '₦14,999',
           annualPrice: '₦11,999',
@@ -47,9 +93,11 @@ export function usePremium() {
             'Verified Agent badge on public directory',
             'Direct tenant application management portal',
           ],
+          serviceCode: 'listing_boost',
         };
       case 'Service Provider':
         return {
+          id: 'pln_jp_weekly_01',
           title: 'Artisan Job Plug Pro',
           monthlyPrice: '₦4,999',
           annualPrice: '₦3,999',
@@ -60,9 +108,11 @@ export function usePremium() {
             'Job request push notifications in real-time',
             'Verified Service Provider badge',
           ],
+          serviceCode: 'job_plug',
         };
       default:
         return {
+          id: 'pln_ma_monthly_01',
           title: 'Tenant Pro VIP',
           monthlyPrice: '₦2,999',
           annualPrice: '₦1,999',
@@ -73,22 +123,49 @@ export function usePremium() {
             '0% processing fee on rent wallet transfers',
             'Free tenancy agreement downloads in Vault',
           ],
+          serviceCode: 'match_alerts',
         };
     }
   };
 
   const plan = getPlanDetails();
 
+  // Active entitlement for current service
+  const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
+
   const handleSubscribe = () => {
     const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
     modal.info({
       title: `Subscribe to ${plan.title}`,
-      message: `Total charge: ${price}/month (billed ${billingCycle}). Cancel anytime from app settings.`,
-      confirmLabel: 'Subscribe',
+      message: `Total charge: ${price} (billed ${billingCycle}). Cancel anytime from settings.`,
+      confirmLabel: 'Proceed to Checkout',
       cancelLabel: 'Cancel',
-      onConfirm: () => {
-        toast.success(`Welcome to ${plan.title}! Your premium perks are now active.`);
-        router.back();
+      onConfirm: async () => {
+        try {
+          const planIdToUse = plan.id || 'pln_ma_monthly_01';
+          const checkoutRes = await initiateCheckout({
+            plan_id: planIdToUse,
+            state: selectedState,
+            redirect_url: 'renta://billing/callback',
+          }).unwrap();
+
+          const checkoutUrl = checkoutRes.checkout_url || checkoutRes.authorization_url;
+
+          if (checkoutUrl) {
+            toast.info('Opening secure Paystack checkout...');
+            const browserResult = await WebBrowser.openAuthSessionAsync(checkoutUrl, 'renta://billing/callback');
+            if (browserResult.type === 'success' || browserResult.type === 'dismiss') {
+              refetchEntitlements();
+              toast.success('Thank you! Updating your subscription entitlements...');
+            }
+          } else {
+            toast.success(`Subscription request submitted for ${plan.title}.`);
+            refetchEntitlements();
+          }
+        } catch (err: any) {
+          const errorMsg = err?.data?.error || err?.data?.message || 'Failed to initiate checkout. Please try again.';
+          toast.error(errorMsg);
+        }
       },
     });
   };
@@ -105,9 +182,19 @@ export function usePremium() {
     accountType,
     billingCycle,
     setBillingCycle,
+    selectedState,
+    setSelectedState,
     plan,
+    catalog,
+    entitlements,
+    currentEntitlement,
+    isCatalogLoading,
+    isEntitlementsLoading,
+    isCheckoutLoading,
     handleSubscribe,
     handleShowInfo,
     handleGoBack,
+    refetchCatalog,
+    refetchEntitlements,
   };
 }

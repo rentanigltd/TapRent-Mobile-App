@@ -1,0 +1,272 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useSubmitReportMutation } from '@/services/reportApi';
+import { ReportTargetType } from '@/types/report';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+interface ReportModalProps {
+  visible: boolean;
+  onClose: () => void;
+  targetType: ReportTargetType;
+  targetId: string;
+  targetTitle?: string;
+}
+
+const COMMON_REASONS = [
+  'Fraudulent or Scam listing',
+  'Inaccurate price or property details',
+  'Duplicate listing',
+  'Unresponsive or rude seller/agent',
+  'Inappropriate content or harassment',
+  'Other issue',
+];
+
+export function ReportModal({
+  visible,
+  onClose,
+  targetType,
+  targetId,
+  targetTitle,
+}: ReportModalProps) {
+  const { toast } = useToast();
+  const [selectedReason, setSelectedReason] = useState<string>(COMMON_REASONS[0]);
+  const [details, setDetails] = useState<string>('');
+  const [submitReport, { isLoading }] = useSubmitReportMutation();
+
+  const handleSubmit = async () => {
+    if (!selectedReason) {
+      toast.error('Please select a reason for reporting.');
+      return;
+    }
+    try {
+      await submitReport({
+        target_type: targetType,
+        target_id: targetId,
+        reason: selectedReason,
+        details: details.trim() || undefined,
+      }).unwrap();
+
+      toast.success('Report submitted successfully. Our team will investigate.');
+      onClose();
+      setDetails('');
+    } catch (err: any) {
+      const errMsg = err?.data?.error || err?.data?.message || 'Failed to submit report. Please try again.';
+      toast.error(errMsg);
+    }
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.modalCard}>
+          {/* Header */}
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.title}>Submit Report</Text>
+              {targetTitle ? (
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  Reporting: {targetTitle}
+                </Text>
+              ) : null}
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={22} color={Palette.neutrals.charcoal} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            <Text style={styles.label}>Select Reason:</Text>
+            {COMMON_REASONS.map((reason) => {
+              const isSelected = selectedReason === reason;
+              return (
+                <TouchableOpacity
+                  key={reason}
+                  style={[styles.reasonOption, isSelected && styles.reasonOptionSelected]}
+                  onPress={() => setSelectedReason(reason)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={20}
+                    color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.grey}
+                  />
+                  <Text style={[styles.reasonText, isSelected && styles.reasonTextSelected]}>
+                    {reason}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+
+            <Text style={[styles.label, { marginTop: SpacingScale.md }]}>
+              Additional Information (Optional):
+            </Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Provide additional context or evidence details..."
+              placeholderTextColor={Palette.neutrals.grey}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              value={details}
+              onChangeText={setDetails}
+            />
+          </ScrollView>
+
+          {/* Footer Actions */}
+          <View style={styles.footer}>
+            <TouchableOpacity style={styles.cancelBtn} onPress={onClose} disabled={isLoading}>
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.submitBtn, isLoading && styles.submitBtnDisabled]}
+              onPress={handleSubmit}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={Palette.neutrals.white} size="small" />
+              ) : (
+                <>
+                  <Ionicons name="flag" size={18} color={Palette.neutrals.white} />
+                  <Text style={styles.submitBtnText}>Submit Report</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '85%',
+    paddingTop: SpacingScale.md,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.neutrals.lightGrey,
+  },
+  title: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.charcoal,
+  },
+  subtitle: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.grey,
+    marginTop: 2,
+    maxWidth: 240,
+  },
+  closeBtn: {
+    padding: 6,
+  },
+  body: {
+    padding: SpacingScale.md,
+  },
+  label: {
+    fontFamily: 'P600',
+    fontSize: 14,
+    color: Palette.neutrals.charcoal,
+    marginBottom: SpacingScale.xs,
+  },
+  reasonOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.lightGrey,
+    marginBottom: 8,
+    gap: 10,
+  },
+  reasonOptionSelected: {
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  reasonText: {
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.charcoal,
+    flex: 1,
+  },
+  reasonTextSelected: {
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: Palette.neutrals.lightGrey,
+    borderRadius: 12,
+    padding: 12,
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.charcoal,
+    minHeight: 100,
+  },
+  footer: {
+    flexDirection: 'row',
+    padding: SpacingScale.md,
+    gap: SpacingScale.md,
+    borderTopWidth: 1,
+    borderTopColor: Palette.neutrals.lightGrey,
+  },
+  cancelBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.lightGrey,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelBtnText: {
+    fontFamily: 'P600',
+    fontSize: 15,
+    color: Palette.neutrals.charcoal,
+  },
+  submitBtn: {
+    flex: 2,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: Palette.accent.brickRed || '#D9383A',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  submitBtnDisabled: {
+    opacity: 0.6,
+  },
+  submitBtnText: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.white,
+  },
+});
