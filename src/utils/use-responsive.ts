@@ -5,17 +5,37 @@ const BASE_WIDTH = 375
 const BASE_HEIGHT = 812
 
 // Dynamic dimensions that update on rotation/split-screen
-let screenDimensions = Dimensions.get('window')
+let screenDimensions: ScaledSize = { width: BASE_WIDTH, height: BASE_HEIGHT, scale: 1, fontScale: 1 }
+try {
+  const initial = Dimensions.get('window')
+  if (initial && initial.width > 0) {
+    screenDimensions = initial
+  }
+} catch (e) {}
 
-// Listen to dimension changes
-Dimensions.addEventListener('change', ({ window }) => {
-  screenDimensions = window
-})
+// Listen to dimension changes safely
+try {
+  if (typeof Dimensions?.addEventListener === 'function') {
+    Dimensions.addEventListener('change', ({ window }) => {
+      if (window && window.width > 0) {
+        screenDimensions = window
+      }
+    })
+  }
+} catch (e) {}
 
 /**
  * Get current screen dimensions (updates on rotation)
  */
-const getScreenDimensions = (): ScaledSize => screenDimensions
+const getScreenDimensions = (): ScaledSize => {
+  try {
+    const current = Dimensions.get('window')
+    if (current && current.width > 0) {
+      return current
+    }
+  } catch (e) {}
+  return screenDimensions
+}
 
 /**
  * Width percentage to DP
