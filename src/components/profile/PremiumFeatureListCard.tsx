@@ -12,12 +12,14 @@ export const PremiumFeatureListCard: React.FC<PremiumFeatureListCardProps> = ({
   title,
   features,
 }) => {
+  const featureList = Array.isArray(features) ? features : [];
+
   return (
     <View style={styles.sectionCard}>
       <Text style={styles.sectionTitle}>What's Included in {title}</Text>
 
       <View style={styles.featureList}>
-        {features.map((feat, idx) => (
+        {featureList.map((feat, idx) => (
           <View key={idx} style={styles.featureRow}>
             <View style={styles.checkIconBox}>
               <Ionicons name="checkmark" size={16} color={Palette.primary.darkGreen} />

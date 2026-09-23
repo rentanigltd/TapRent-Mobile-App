@@ -54,11 +54,14 @@ export function usePremium() {
         title: activePlan.name || catalogItem.service.name,
         monthlyPrice: formattedPrice,
         annualPrice: `₦${Math.round(priceNgn * 0.8).toLocaleString()}`,
-        features: activePlan.features || [
-          catalogItem.service.description,
-          'Instant real-time platform priority',
-          '0% hidden charges or lock-in contracts',
-        ],
+        features:
+          Array.isArray(activePlan.features) && activePlan.features.length > 0
+            ? activePlan.features
+            : [
+                catalogItem.service.description || 'Full platform access',
+                'Instant real-time platform priority',
+                '0% hidden charges or lock-in contracts',
+              ],
         serviceCode: targetServiceCode,
       };
     }
