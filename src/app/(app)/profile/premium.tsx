@@ -1,9 +1,8 @@
-import { PremiumFeatureListCard } from '@/components/profile/PremiumFeatureListCard';
-import { PremiumHeroCard } from '@/components/profile/PremiumHeroCard';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { usePremium } from '@/hooks/usePremium';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import { PremiumFeatureListCard } from "@/components/profile/PremiumFeatureListCard";
+import { PremiumHeroCard } from "@/components/profile/PremiumHeroCard";
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { usePremium } from "@/hooks/usePremium";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import {
   ActivityIndicator,
   ScrollView,
@@ -11,8 +10,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function PremiumScreen() {
   const {
@@ -31,45 +30,76 @@ export default function PremiumScreen() {
   const isAccessActive = currentEntitlement?.has_access;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={handleGoBack} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={handleGoBack}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name="arrow-back"
+            size={22}
+            color={Palette.neutrals.white}
+          />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Renta Premium</Text>
-        <TouchableOpacity onPress={handleShowInfo} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="diamond-outline" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={handleShowInfo}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name="diamond-outline"
+            size={22}
+            color={Palette.neutrals.white}
+          />
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Entitlement Active Status Badge */}
         {currentEntitlement ? (
           <View
             style={[
               styles.statusBanner,
-              isAccessActive ? styles.statusBannerActive : styles.statusBannerInactive,
+              isAccessActive
+                ? styles.statusBannerActive
+                : styles.statusBannerInactive,
             ]}
           >
             <Ionicons
-              name={isAccessActive ? 'checkmark-circle' : 'time-outline'}
+              name={isAccessActive ? "checkmark-circle" : "time-outline"}
               size={20}
-              color={isAccessActive ? Palette.primary.darkGreen : Palette.semantic.error}
+              color={
+                isAccessActive
+                  ? Palette.primary.darkGreen
+                  : Palette.semantic.error
+              }
             />
             <View style={styles.statusBannerTextFlex}>
               <Text
                 style={[
                   styles.statusBannerTitle,
-                  { color: isAccessActive ? Palette.primary.darkGreen : Palette.semantic.error },
+                  {
+                    color: isAccessActive
+                      ? Palette.primary.darkGreen
+                      : Palette.semantic.error,
+                  },
                 ]}
               >
-                {isAccessActive ? 'Active Subscription' : 'Freemium / Inactive Plan'}
+                {isAccessActive
+                  ? "Active Subscription"
+                  : "Freemium / Inactive Plan"}
               </Text>
               <Text style={styles.statusBannerSub}>
                 {isAccessActive
                   ? `${currentEntitlement.days_remaining} days remaining on ${currentEntitlement.service_name}`
-                  : 'Upgrade today to unlock unlimited features and priority lead access.'}
+                  : "Upgrade today to unlock unlimited features and priority lead access."}
               </Text>
             </View>
           </View>
@@ -79,7 +109,9 @@ export default function PremiumScreen() {
         {isCatalogLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-            <Text style={styles.loadingText}>Fetching localized catalog...</Text>
+            <Text style={styles.loadingText}>
+              Fetching localized catalog...
+            </Text>
           </View>
         ) : (
           <PremiumHeroCard
@@ -95,16 +127,27 @@ export default function PremiumScreen() {
 
         {/* Guarantee Note */}
         <View style={styles.guaranteeCard}>
-          <Ionicons name="shield-checkmark-outline" size={24} color={Palette.primary.darkGreen} />
+          <Ionicons
+            name="shield-checkmark-outline"
+            size={24}
+            color={Palette.primary.darkGreen}
+          />
           <View style={styles.guaranteeTextFlex}>
-            <Text style={styles.guaranteeTitle}>30-Day Satisfaction Guarantee</Text>
-            <Text style={styles.guaranteeSub}>Cancel anytime without lock-in contracts or hidden fees.</Text>
+            <Text style={styles.guaranteeTitle}>
+              30-Day Satisfaction Guarantee
+            </Text>
+            <Text style={styles.guaranteeSub}>
+              Cancel anytime without lock-in contracts or hidden fees.
+            </Text>
           </View>
         </View>
 
         {/* Subscribe CTA */}
         <TouchableOpacity
-          style={[styles.subscribeBtn, isCheckoutLoading && styles.subscribeBtnDisabled]}
+          style={[
+            styles.subscribeBtn,
+            isCheckoutLoading && styles.subscribeBtnDisabled,
+          ]}
           activeOpacity={0.85}
           onPress={handleSubscribe}
           disabled={isCheckoutLoading}
@@ -113,9 +156,15 @@ export default function PremiumScreen() {
             <ActivityIndicator color={Palette.neutrals.white} size="small" />
           ) : (
             <>
-              <Ionicons name="flash-outline" size={20} color={Palette.neutrals.white} />
+              <Ionicons
+                name="flash-outline"
+                size={20}
+                color={Palette.neutrals.white}
+              />
               <Text style={styles.subscribeBtnText}>
-                {isAccessActive ? 'Renew / Extend Subscription' : `Upgrade Now - ${plan.title}`}
+                {isAccessActive
+                  ? "Renew / Extend Subscription"
+                  : `Upgrade Now - ${plan.title}`}
               </Text>
             </>
           )}
@@ -133,9 +182,9 @@ const styles = StyleSheet.create({
   headerBar: {
     height: 56,
     backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
@@ -143,7 +192,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.white,
   },
   scrollContent: {
@@ -154,8 +203,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   statusBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderRadius: 12,
     padding: SpacingScale.sm,
     gap: 10,
@@ -166,29 +215,29 @@ const styles = StyleSheet.create({
     borderColor: Palette.primary.lightGreen,
   },
   statusBannerInactive: {
-    backgroundColor: '#FFF0F0',
-    borderColor: '#FFCDCD',
+    backgroundColor: "#FFF0F0",
+    borderColor: "#FFCDCD",
   },
   statusBannerTextFlex: {
     flex: 1,
   },
   statusBannerTitle: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 13,
   },
   statusBannerSub: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 11,
     color: Palette.neutrals.ink,
     marginTop: 2,
   },
   loadingContainer: {
     padding: SpacingScale.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   loadingText: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ash,
     marginTop: SpacingScale.sm,
@@ -197,8 +246,8 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.paleGreen,
     borderRadius: 16,
     padding: SpacingScale.md,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: SpacingScale.md,
     borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
@@ -207,12 +256,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   guaranteeTitle: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 13,
     color: Palette.primary.darkGreen,
   },
   guaranteeSub: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 11,
     color: Palette.neutrals.ink,
     marginTop: 2,
@@ -221,9 +270,9 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     height: 52,
     borderRadius: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
     marginBottom: SpacingScale.lg,
   },
@@ -231,8 +280,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   subscribeBtnText: {
-    fontFamily: 'P700',
-    fontSize: 16,
+    fontFamily: "P700",
+    fontSize: 14,
     color: Palette.neutrals.white,
   },
 });
