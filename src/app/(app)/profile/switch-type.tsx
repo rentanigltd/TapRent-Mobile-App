@@ -1,6 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { setAccountType } from '@/features/auth/authSlice';
+import { updateStoredAuthUser } from '@/utils/authStorage';
 import { useUpdateActiveRoleMutation } from '@/services/userApi';
 import { AccountRole } from '@/types/user';
 import { useToast } from '@omnitoast/native';
@@ -63,6 +64,11 @@ export default function SwitchTypeScreen() {
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         dispatch(setAccountType(roleItem.id));
+        updateStoredAuthUser({
+          role: roleItem.roleKey,
+          active_role: roleItem.roleKey,
+          accountType: roleItem.id,
+        });
         toast.success(`Switched active account role to ${roleItem.title}`);
 
         try {

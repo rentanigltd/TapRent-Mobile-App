@@ -1,6 +1,6 @@
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout, updateUserProfile } from '@/features/auth/authSlice';
-import { clearAuthSession } from '@/utils/authStorage';
+import { clearAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
 import { useGetUserProfileQuery, useUpdateGeneralKycMutation } from '@/services/userApi';
@@ -74,6 +74,18 @@ export function useProfile() {
           lga: generalData.kyc?.lga,
         })
       );
+      updateStoredAuthUser({
+        full_name: generalData.full_name,
+        name: generalData.full_name,
+        email: generalData.email,
+        phone_number: generalData.phone_number,
+        phone: generalData.phone_number,
+        avatar: generalData.kyc?.avatar_url,
+        kycStatus: generalData.kyc?.verification_status,
+        country: generalData.kyc?.country,
+        state: generalData.kyc?.state,
+        lga: generalData.kyc?.lga,
+      });
     } else if (user) {
       setEditName(user.name || '');
       setEditPhone(user.phone || '');
@@ -133,6 +145,15 @@ export function useProfile() {
             lga: editLga,
           })
         );
+        updateStoredAuthUser({
+          full_name: editName,
+          name: editName,
+          phone_number: editPhone,
+          phone: editPhone,
+          avatar: editAvatar || userAvatar,
+          state: editState,
+          lga: editLga,
+        });
         toast.success('Profile updated successfully!');
         setIsEditing(false);
       } else {
