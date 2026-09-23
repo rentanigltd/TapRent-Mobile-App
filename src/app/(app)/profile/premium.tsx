@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: 'P400',
     fontSize: 13,
-    color: Palette.neutrals.grey,
+    color: Palette.neutrals.ash,
     marginTop: SpacingScale.sm,
   },
   guaranteeCard: {

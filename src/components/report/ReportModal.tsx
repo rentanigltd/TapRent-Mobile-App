@@ -99,7 +99,7 @@ export function ReportModal({
                   <Ionicons
                     name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
                     size={20}
-                    color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.grey}
+                    color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
                   />
                   <Text style={[styles.reasonText, isSelected && styles.reasonTextSelected]}>
                     {reason}
@@ -114,7 +114,7 @@ export function ReportModal({
             <TextInput
               style={styles.textInput}
               placeholder="Provide additional context or evidence details..."
-              placeholderTextColor={Palette.neutrals.grey}
+              placeholderTextColor={Palette.neutrals.ash}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: 'P400',
     fontSize: 12,
-    color: Palette.neutrals.grey,
+    color: Palette.neutrals.ash,
     marginTop: 2,
     maxWidth: 240,
   },
