@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 
 export function useReferrals() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const user = useSelector(selectUser);
 
   const referralCode = `RENTA-${(user?.id || '9921').slice(-4).toUpperCase()}`;
@@ -27,7 +27,10 @@ export function useReferrals() {
   };
 
   const handleRedeem = () => {
-    toast.success('Reward points converted into ₦5,000 Wallet balance!');
+    modal.success({
+      title: "Success",
+      message: 'Reward points converted into ₦5,000 Wallet balance!',
+    });
   };
 
   const handleShowInfo = () => {

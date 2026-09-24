@@ -39,7 +39,7 @@ export function ReportModal({
   targetId,
   targetTitle,
 }: ReportModalProps) {
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const [selectedReason, setSelectedReason] = useState<string>(COMMON_REASONS[0]);
   const [details, setDetails] = useState<string>('');
   const [submitReport, { isLoading }] = useSubmitReportMutation();
@@ -57,12 +57,18 @@ export function ReportModal({
         details: details.trim() || undefined,
       }).unwrap();
 
-      toast.success('Report submitted successfully. Our team will investigate.');
+      modal.success({
+        title: "Success",
+        message: 'Report submitted successfully. Our team will investigate.',
+      });
       onClose();
       setDetails('');
     } catch (err: any) {
       const errMsg = err?.data?.error || err?.data?.message || 'Failed to submit report. Please try again.';
-      toast.error(errMsg);
+      modal.error({
+        title: "Error",
+        message: errMsg,
+      });
     }
   };
 

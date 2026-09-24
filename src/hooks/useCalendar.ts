@@ -37,7 +37,7 @@ function getStartOfWeek(date: Date): Date {
 }
 
 export function useCalendar() {
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
   const isServiceProvider = accountType === 'Service Provider';
 
@@ -163,14 +163,19 @@ export function useCalendar() {
           inspection_id: inspectionId,
           body: { status: 'completed' },
         }).unwrap();
-        toast.success('Inspection marked as completed');
+        modal.success({
+          title: "Success",
+          message: 'Inspection marked as completed',
+        });
       } catch (err: any) {
-        toast.error(
-          err?.data?.message || err?.data?.error || 'Failed to update inspection status'
-        );
+        modal.error({
+          title: "Error",
+          message:
+            err?.data?.message || err?.data?.error || 'Failed to update inspection status',
+        });
       }
     },
-    [updateInspectionStatus, toast]
+    [updateInspectionStatus, modal]
   );
 
   // Action: Mark incomplete / cancel
@@ -183,12 +188,14 @@ export function useCalendar() {
         }).unwrap();
         toast.info('Inspection marked as incomplete');
       } catch (err: any) {
-        toast.error(
-          err?.data?.message || err?.data?.error || 'Failed to update inspection status'
-        );
+        modal.error({
+          title: "Error",
+          message:
+            err?.data?.message || err?.data?.error || 'Failed to update inspection status',
+        });
       }
     },
-    [cancelInspection, toast]
+    [cancelInspection, toast, modal]
   );
 
   return {

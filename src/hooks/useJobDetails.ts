@@ -87,7 +87,10 @@ export function useJobDetails() {
       setProposedQuote(quote);
       setProposedNote(note);
       setIsSubmitting(false);
-      toast.success(`Application submitted to ${job.clientName}!`);
+      modal.success({
+        title: "Success",
+        message: `Application submitted to ${job.clientName}!`,
+      });
     }, 600);
   };
 

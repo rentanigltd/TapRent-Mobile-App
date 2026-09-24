@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 export function useCreateListing() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
@@ -99,7 +99,10 @@ export function useCreateListing() {
       }
     } catch (err: any) {
       console.error('[Cloudinary Multi-Upload Error]:', err);
-      toast.error(err?.message || 'Failed to upload photos to Cloudinary');
+      modal.error({
+        title: "Error",
+        message: err?.message || 'Failed to upload photos to Cloudinary',
+      });
     } finally {
       setIsUploadingImage(false);
       setUploadProgress(null);
@@ -204,7 +207,10 @@ export function useCreateListing() {
       };
 
       dispatch(addProperty(newProperty));
-      toast.success(res?.message || 'New property listing posted successfully!');
+      modal.success({
+        title: "Success",
+        message: res?.message || 'New property listing posted successfully!',
+      });
       router.back();
     } catch (err: any) {
       console.error('[API Create Property Error]:', err);
@@ -214,7 +220,10 @@ export function useCreateListing() {
           : Array.isArray(err?.data?.message)
             ? err.data.message.join(', ')
             : err?.message || 'Failed to post property listing to backend server.';
-      toast.error(errorMessage);
+      modal.error({
+        title: "Error",
+        message: errorMessage,
+      });
     }
   };
 

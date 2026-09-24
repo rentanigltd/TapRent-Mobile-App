@@ -87,7 +87,7 @@ export function BatchInspectionSlotModal({
   propertyTitle,
   onSuccess,
 }: BatchInspectionSlotModalProps) {
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const [createBatchSlots, { isLoading }] = useCreateInspectionSlotsBatchMutation();
 
   const upcomingDays = getUpcomingDays(14);
@@ -151,15 +151,17 @@ export function BatchInspectionSlotModal({
         },
       }).unwrap();
 
-      toast.success(
-        res?.message || 'Inspection slots generated successfully!'
-      );
+      modal.success({
+        title: "Success",
+        message: res?.message || 'Inspection slots generated successfully!',
+      });
       if (onSuccess) onSuccess();
       onClose();
     } catch (err: any) {
-      toast.error(
-        err?.data?.message || err?.data?.error || 'Failed to generate inspection slots'
-      );
+      modal.error({
+        title: "Error",
+        message: err?.data?.message || err?.data?.error || 'Failed to generate inspection slots',
+      });
     }
   };
 

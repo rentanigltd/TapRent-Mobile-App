@@ -42,7 +42,7 @@ export function ReviewForm({
   existingReviewId,
   isUpdate = false,
 }: ReviewFormProps) {
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const [rating, setRating] = useState(0);
   const [headline, setHeadline] = useState('');
   const [reviewText, setReviewText] = useState('');
@@ -92,7 +92,10 @@ export function ReviewForm({
           review: reviewText.trim(),
           sub_ratings: subRatingsPayload,
         }).unwrap();
-        toast.success('Review updated successfully!');
+        modal.success({
+          title: "Success",
+          message: 'Review updated successfully!',
+        });
       } else {
         await createReview({
           target_type: targetType,
@@ -102,7 +105,10 @@ export function ReviewForm({
           review: reviewText.trim(),
           sub_ratings: subRatingsPayload,
         }).unwrap();
-        toast.success('Review submitted successfully!');
+        modal.success({
+          title: "Success",
+          message: 'Review submitted successfully!',
+        });
       }
       onClose();
     } catch (err: any) {
@@ -110,7 +116,10 @@ export function ReviewForm({
         err?.data?.error ||
         err?.data?.message ||
         'Failed to submit review. Please try again.';
-      toast.error(errMsg);
+      modal.error({
+        title: "Error",
+        message: errMsg,
+      });
     }
   };
 

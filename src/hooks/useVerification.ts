@@ -141,7 +141,10 @@ export function useVerification() {
     try {
       const response = await verifyUserEmailOtp({ email: userEmail, otp: code }).unwrap();
       if (response.success) {
-        toast.success(response.message || 'Email address verified successfully!');
+        modal.success({
+          title: "Success",
+          message: response.message || 'Email address verified successfully!',
+        });
         setEmailOtpSent(false);
         setEmailOtp(['', '', '', '', '', '']);
       } else {
@@ -193,7 +196,10 @@ export function useVerification() {
     try {
       const response = await verifyUserPhoneOtp({ phone_number: userPhone, otp: code }).unwrap();
       if (response.success || response.data?.is_phone_verified) {
-        toast.success(response.message || 'Phone number verified successfully!');
+        modal.success({
+          title: "Success",
+          message: response.message || 'Phone number verified successfully!',
+        });
         setPhoneOtpSent(false);
         setPhoneOtp(['', '', '', '', '', '']);
       } else {
@@ -272,7 +278,10 @@ export function useVerification() {
       }).unwrap();
 
       if (response.success) {
-        toast.success(response.message || 'KYC Information submitted successfully!');
+        modal.success({
+          title: "Success",
+          message: response.message || 'KYC Information submitted successfully!',
+        });
         router.back();
       } else {
         modal.error({

@@ -86,7 +86,10 @@ export function useAccountType() {
             user: userObj,
           }),
         );
-        toast.success(response.message || "Account registered successfully!");
+        modal.success({
+          title: "Success",
+          message: response.message || "Account registered successfully!",
+        });
         router.replace("/(app)/(tabs)");
       } else if (response.success && response.message) {
         modal.success({

@@ -116,10 +116,16 @@ const VerifyOTP = () => {
                         })
                     );
 
-                    toast.success(response.message || 'Phone number verified successfully!');
+                    modal.success({
+                        title: "Success",
+                        message: response.message || 'Phone number verified successfully!',
+                    });
                     router.replace('/(app)/(tabs)');
                 } else {
-                    toast.error(response.error || 'Verification code not found or expired');
+                    modal.error({
+                        title: "Error",
+                        message: response.error || 'Verification code not found or expired',
+                    });
                 }
             } catch (err: any) {
                 let errorMessage = err?.data?.error || err?.data?.message || err?.message || 'Verification failed. Please try again.';
@@ -129,7 +135,10 @@ const VerifyOTP = () => {
                 });
             }
         } else {
-            toast.success('Password reset successfully! Please log in.');
+            modal.success({
+                title: "Success",
+                message: 'Password reset successfully! Please log in.',
+            });
             router.replace('/(auth)/welcome');
         }
     };
@@ -137,7 +146,10 @@ const VerifyOTP = () => {
     const handleResendOTP = async () => {
         const phone = params.phoneNumber || '';
         if (!phone) {
-            toast.error('Phone number not found. Please try registering again.');
+            modal.error({
+                title: "Error",
+                message: 'Phone number not found. Please try registering again.',
+            });
             return;
         }
 
@@ -147,9 +159,15 @@ const VerifyOTP = () => {
             }).unwrap();
 
             if (response.success) {
-                toast.success(response.message || 'Verification code sent successfully!');
+                modal.success({
+                    title: "Success",
+                    message: response.message || 'Verification code sent successfully!',
+                });
             } else {
-                toast.error(response.error || 'Failed to resend verification code');
+                modal.error({
+                    title: "Error",
+                    message: response.error || 'Failed to resend verification code',
+                });
             }
         } catch (err: any) {
             let errorMessage = 'Failed to resend OTP. Please try again.';
@@ -168,7 +186,10 @@ const VerifyOTP = () => {
             } else if (typeof err?.error === 'string') {
                 errorMessage = err.error;
             }
-            toast.error(errorMessage);
+            modal.error({
+                title: "Error",
+                message: errorMessage,
+            });
         }
     };
 

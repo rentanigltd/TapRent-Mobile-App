@@ -50,7 +50,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const [createMatchAlert, { isLoading: isSaving }] = useCreateMatchAlertMutation();
 
   const {
@@ -87,7 +87,10 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         max_price: maxPriceNum,
       }).unwrap();
 
-      toast.success('Match Alert created! You will be notified when matching listings are posted.');
+      modal.success({
+        title: "Success",
+        message: 'Match Alert created! You will be notified when matching listings are posted.',
+      });
       onClose();
     } catch (err: any) {
       const status = err?.status;
@@ -98,7 +101,10 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           'Free accounts are limited to 1 active match alert. Upgrade to Renta Premium for up to 10 alerts & advanced filters!'
         );
       } else {
-        toast.error(errorMsg);
+        modal.error({
+          title: "Error",
+          message: errorMsg,
+        });
       }
     }
   };

@@ -69,7 +69,10 @@ export function useBoostListing() {
       confirmLabel: 'Pay & Boost',
       cancelLabel: 'Cancel',
       onConfirm: () => {
-        toast.success(`Boost activated successfully for ${activePkg?.title}!`);
+        modal.success({
+          title: "Success",
+          message: `Boost activated successfully for ${activePkg?.title}!`,
+        });
         router.back();
       },
     });

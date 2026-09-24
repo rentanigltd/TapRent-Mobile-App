@@ -51,7 +51,10 @@ export default function TenantMatchAlertsScreen() {
       if (err?.status === 403) {
         toast.info('Active alerts limit reached. Upgrade to Renta Premium for up to 10 alerts!');
       } else {
-        toast.error(errorMsg);
+        modal.error({
+          title: "Error",
+          message: errorMsg,
+        });
       }
     } finally {
       setTogglingId(null);
@@ -67,9 +70,15 @@ export default function TenantMatchAlertsScreen() {
       onConfirm: async () => {
         try {
           await deleteAlertApi(alert.id).unwrap();
-          toast.success('Match alert deleted');
+          modal.success({
+            title: "Success",
+            message: 'Match alert deleted successfully',
+          });
         } catch (err: any) {
-          toast.error(err?.data?.message || 'Failed to delete match alert');
+          modal.error({
+            title: "Error",
+            message: err?.data?.message || 'Failed to delete match alert',
+          });
         }
       },
     });

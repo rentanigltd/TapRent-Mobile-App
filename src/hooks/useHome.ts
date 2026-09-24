@@ -23,7 +23,7 @@ export const DEFAULT_FILTERS: FilterState = {
 
 export function useHome() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const dispatch = useDispatch();
 
   const {
@@ -191,7 +191,10 @@ export function useHome() {
     } catch {
       // Revert if API fails
       dispatch(toggleFavorite(propertyId));
-      toast.error('Failed to update favorite');
+      modal.error({
+        title: "Error",
+        message: 'Failed to update favorite',
+      });
     }
   };
 

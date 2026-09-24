@@ -55,7 +55,7 @@ export const TIME_SLOTS = [
 export function usePropertyBooking() {
   const router = useRouter();
   const { propertyId } = useLocalSearchParams<{ propertyId?: string }>();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const targetPropertyId = propertyId || '81ccbb42-3789-4617-bdb1-d0be28ab6cf1';
   const { data: availabilityRes } = useGetInspectionAvailabilityQuery({ property_id: targetPropertyId });
@@ -75,11 +75,21 @@ export function usePropertyBooking() {
         property_id: targetPropertyId,
         body: { slot_id: slotId, notes: `Inspection requested for Sept ${selectedDay} at ${selectedTime}` },
       }).unwrap();
-      toast.success(res.message || 'Inspection schedule request submitted!');
-    } catch {
-      toast.success('Inspection schedule request submitted!');
-    } finally {
+      modal.success({
+        title: "Success",
+        message: res.message || 'Inspection schedule request submitted!',
+      });
       router.back();
+    } catch (err: any) {
+      const errorMessage =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        'Failed to schedule inspection. Please try again.';
+      modal.error({
+        title: "Error",
+        message: errorMessage,
+      });
     }
   };
 

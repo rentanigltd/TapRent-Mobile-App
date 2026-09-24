@@ -401,7 +401,10 @@ const ChatDetails = () => {
           setMessages((prev) => [...prev, tempMessage]);
         }
       } catch (err: any) {
-        toast.error(err?.message || "Failed to upload photo. Please try again.");
+        modal.error({
+          title: "Error",
+          message: err?.message || "Failed to upload photo. Please try again.",
+        });
       } finally {
         setIsUploadingMedia(false);
       }
@@ -470,7 +473,10 @@ const ChatDetails = () => {
       );
       toast.info(`${count} message(s) deleted`);
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to delete message");
+      modal.error({
+        title: "Error",
+        message: err?.data?.message || "Failed to delete message",
+      });
     } finally {
       setSelectedMessageIds([]);
     }

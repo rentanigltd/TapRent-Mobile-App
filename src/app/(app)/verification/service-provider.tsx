@@ -46,7 +46,7 @@ const EXPERIENCE_OPTIONS = [
 
 export default function ServiceProviderVerificationScreen() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -89,7 +89,10 @@ export default function ServiceProviderVerificationScreen() {
         toast.success('Document uploaded successfully!');
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to upload document');
+      modal.error({
+        title: "Error",
+        message: err?.message || 'Failed to upload document',
+      });
     } finally {
       loader(false);
     }
@@ -127,7 +130,10 @@ export default function ServiceProviderVerificationScreen() {
     setIsSubmitting(true);
     setTimeout(() => {
       setIsSubmitting(false);
-      toast.success('Verification details submitted for review!');
+      modal.success({
+        title: "Success",
+        message: 'Verification details submitted for review!',
+      });
       router.replace('/(app)/(tabs)');
     }, 1200);
   };

@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from 'react-redux';
 export function usePropertyDetails() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const dispatch = useDispatch();
 
   const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
@@ -152,9 +152,20 @@ export function usePropertyDetails() {
     if (!property) return;
     try {
       const res = await applyForRent({ property_id: property.id }).unwrap();
-      toast.success(res.message || 'Rent application submitted successfully!');
-    } catch {
-      toast.success('Rent application submitted to landlord!');
+      modal.success({
+        title: "Success",
+        message: res.message || 'Rent application submitted successfully!',
+      });
+    } catch (err: any) {
+      const errorMessage =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        'Failed to submit rent application. Please try again.';
+      modal.error({
+        title: "Error",
+        message: errorMessage,
+      });
     }
   };
 

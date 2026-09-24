@@ -117,7 +117,10 @@ export function useProfile() {
         toast.success('New profile photo uploaded!');
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to upload profile photo');
+      modal.error({
+        title: "Error",
+        message: err?.message || 'Failed to upload profile photo',
+      });
     } finally {
       setIsUploadingAvatar(false);
     }
@@ -154,14 +157,23 @@ export function useProfile() {
           state: editState,
           lga: editLga,
         });
-        toast.success('Profile updated successfully!');
+        modal.success({
+          title: "Success",
+          message: 'Profile updated successfully!',
+        });
         setIsEditing(false);
       } else {
-        toast.error(res.error || 'Failed to update profile');
+        modal.error({
+          title: "Error",
+          message: res.error || 'Failed to update profile',
+        });
       }
     } catch (err: any) {
       console.error('[Update Profile Error]:', err);
-      toast.error(err?.data?.message || err?.message || 'Failed to update profile details');
+      modal.error({
+        title: "Error",
+        message: err?.data?.message || err?.message || 'Failed to update profile details',
+      });
     }
   };
 

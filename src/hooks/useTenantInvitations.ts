@@ -40,7 +40,7 @@ const MOCK_APPLICATIONS: ApplicationItem[] = [
 
 export function useTenantInvitations() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const [inviteInput, setInviteInput] = useState('');
   const [applications, setApplications] = useState<ApplicationItem[]>(MOCK_APPLICATIONS);
@@ -51,7 +51,10 @@ export function useTenantInvitations() {
       return;
     }
 
-    toast.success(`Tenant invitation link sent to ${inviteInput}`);
+    modal.success({
+      title: "Success",
+      message: `Tenant invitation link sent to ${inviteInput}`,
+    });
     setInviteInput('');
   };
 

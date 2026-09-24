@@ -52,7 +52,10 @@ const ForgotPassword = () => {
 
   const handleSendOTP = () => {
     if (!validateForm()) return;
-    toast.info("OTP code sent to your email and phone number.");
+    modal.success({
+      title: "Success",
+      message: "OTP code sent to your email and phone number.",
+    });
     router.push({
       pathname: "/(auth)/verify-otp",
       params: { email, phoneNumber },

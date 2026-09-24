@@ -159,15 +159,24 @@ export function usePremium() {
             const browserResult = await WebBrowser.openAuthSessionAsync(checkoutUrl, 'renta://billing/callback');
             if (browserResult.type === 'success' || browserResult.type === 'dismiss') {
               refetchEntitlements();
-              toast.success('Thank you! Updating your subscription entitlements...');
+              modal.success({
+                title: "Success",
+                message: 'Thank you! Updating your subscription entitlements...',
+              });
             }
           } else {
-            toast.success(`Subscription request submitted for ${plan.title}.`);
+            modal.success({
+              title: "Success",
+              message: `Subscription request submitted for ${plan.title}.`,
+            });
             refetchEntitlements();
           }
         } catch (err: any) {
           const errorMsg = err?.data?.error || err?.data?.message || 'Failed to initiate checkout. Please try again.';
-          toast.error(errorMsg);
+          modal.error({
+            title: "Error",
+            message: errorMsg,
+          });
         }
       },
     });

@@ -22,7 +22,7 @@ export const TRADE_CATEGORIES: TradeCategory[] = [
 
 export function useServiceRequest() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const [selectedTrade, setSelectedTrade] = useState('plumbing');
   const [urgency, setUrgency] = useState<'normal' | 'urgent' | 'emergency'>('normal');
@@ -55,7 +55,10 @@ export function useServiceRequest() {
       }
     } catch (err: any) {
       console.warn('Image pick/upload error:', err);
-      toast.error(err?.message || 'Unable to pick photos. Please try again.');
+      modal.error({
+        title: "Error",
+        message: err?.message || 'Unable to pick photos. Please try again.',
+      });
     } finally {
       setIsUploading(false);
     }
@@ -90,11 +93,17 @@ export function useServiceRequest() {
       const { saveNewTicket } = await import('@/utils/ticketStorage');
       await saveNewTicket(newTicket);
 
-      toast.success('Maintenance ticket created! A verified artisan will be assigned.');
+      modal.success({
+        title: "Success",
+        message: 'Maintenance ticket created! A verified artisan will be assigned.',
+      });
       router.back();
     } catch (err: any) {
       console.warn('Failed to submit service request:', err);
-      toast.error(err?.message || 'Failed to submit request. Please try again.');
+      modal.error({
+        title: "Error",
+        message: err?.message || 'Failed to submit request. Please try again.',
+      });
     } finally {
       setIsSubmitting(false);
     }
