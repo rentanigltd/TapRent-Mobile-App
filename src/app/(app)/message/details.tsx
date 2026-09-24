@@ -11,8 +11,10 @@ import {
 import { SwipeableMessageRow } from "@/components/messages/SwipeableMessageRow";
 import { ChatMessage, ChatMessageReply } from "@/types/message";
 import { UserAvatar } from "@/utils/avatar";
-import { useToast } from "@omnitoast/native";
+import { uploadImageToCloudinary } from "@/utils/cloudinary";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { useToast } from "@omnitoast/native";
+import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -141,6 +143,8 @@ const ChatDetails = () => {
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [replyingToMessage, setReplyingToMessage] = useState<ChatMessage | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
   const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
@@ -308,11 +312,40 @@ const ChatDetails = () => {
     }
   };
 
-  const handleSendMessage = () => {
-    if (!inputText.trim()) return;
+  // Fast, instant image picker without thread-blocking base64 encoding
+  const handlePickImage = async () => {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        toast.error("Permission to access photo gallery is required!");
+        return;
+      }
 
-    const content = inputText.trim();
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.8,
+        base64: false,
+      });
+
+      if (result.canceled || !result.assets || result.assets.length === 0) {
+        return;
+      }
+
+      setSelectedImageUri(result.assets[0].uri);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to select image");
+    }
+  };
+
+  const handleSendMessage = async () => {
+    const textContent = inputText.trim();
+    const imageToUpload = selectedImageUri;
+
+    if (!textContent && !imageToUpload) return;
+
     setInputText("");
+    setSelectedImageUri(null);
 
     if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
     sendTyping(conversationId, false);
@@ -332,26 +365,68 @@ const ChatDetails = () => {
 
     setReplyingToMessage(null);
 
-    if (isConnected && conversationId !== "cnv_demo") {
-      sendMessage(conversationId, content, "text", [], replyData);
+    if (imageToUpload) {
+      try {
+        setIsUploadingMedia(true);
+        // Upload file to Cloudinary and get hosted HTTPS URL
+        const uploadRes = await uploadImageToCloudinary(imageToUpload);
+        const secureUrl = uploadRes.secure_url;
+
+        if (!secureUrl) {
+          throw new Error("Cloudinary did not return a secure URL");
+        }
+
+        const caption = textContent || "Photo";
+
+        if (isConnected && conversationId !== "cnv_demo") {
+          // Send Cloudinary URL to backend
+          sendMessage(conversationId, caption, "image", [secureUrl], replyData);
+        } else {
+          const tempMessage: ChatMessage = {
+            id: Date.now().toString(),
+            conversation_id: conversationId,
+            sender_id: currentUser?.id || "current_user",
+            message_type: "image",
+            content: caption,
+            text: caption,
+            media_urls: [secureUrl],
+            reply_to: replyData,
+            timestamp: new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            created_at: new Date().toISOString(),
+            isSender: true,
+          };
+          setMessages((prev) => [...prev, tempMessage]);
+        }
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to upload photo. Please try again.");
+      } finally {
+        setIsUploadingMedia(false);
+      }
     } else {
-      // Optimistic / Demo fallback message
-      const tempMessage: ChatMessage = {
-        id: Date.now().toString(),
-        conversation_id: conversationId,
-        sender_id: currentUser?.id || "current_user",
-        message_type: "text",
-        content,
-        text: content,
-        reply_to: replyData,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        created_at: new Date().toISOString(),
-        isSender: true,
-      };
-      setMessages((prev) => [...prev, tempMessage]);
+      // Standard text message
+      if (isConnected && conversationId !== "cnv_demo") {
+        sendMessage(conversationId, textContent, "text", [], replyData);
+      } else {
+        const tempMessage: ChatMessage = {
+          id: Date.now().toString(),
+          conversation_id: conversationId,
+          sender_id: currentUser?.id || "current_user",
+          message_type: "text",
+          content: textContent,
+          text: textContent,
+          reply_to: replyData,
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          created_at: new Date().toISOString(),
+          isSender: true,
+        };
+        setMessages((prev) => [...prev, tempMessage]);
+      }
     }
 
     setTimeout(() => {
@@ -942,13 +1017,50 @@ const ChatDetails = () => {
           </View>
         )}
 
+        {/* Attached Photo Preview Bar */}
+        {selectedImageUri && (
+          <View style={styles.imagePreviewBanner}>
+            <Image
+              source={{ uri: selectedImageUri }}
+              style={styles.imagePreviewThumbnail}
+              resizeMode="cover"
+            />
+            <View style={styles.imagePreviewTextGroup}>
+              <Text style={styles.imagePreviewTitle}>Photo attached</Text>
+              <Text style={styles.imagePreviewSubtitle}>
+                Will upload to Cloudinary and send URL
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.imagePreviewClose}
+              onPress={() => setSelectedImageUri(null)}
+              disabled={isUploadingMedia}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="close-circle" size={22} color="#EF4444" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Bottom Input Action Bar */}
         <View style={styles.bottomInputContainer}>
+          <TouchableOpacity
+            style={styles.attachmentButton}
+            activeOpacity={0.7}
+            onPress={handlePickImage}
+            disabled={isUploadingMedia}
+          >
+            <Ionicons
+              name="image-outline"
+              size={22}
+              color={Palette.primary.darkGreen}
+            />
+          </TouchableOpacity>
 
           <View style={styles.inputWrapper}>
             <TextInput
               ref={inputRef}
-              placeholder="Type a message..."
+              placeholder={selectedImageUri ? "Add a caption..." : "Type a message..."}
               placeholderTextColor="#9CA3AF"
               style={styles.input}
               value={inputText}
@@ -962,28 +1074,31 @@ const ChatDetails = () => {
             </TouchableOpacity>
           </View>
 
-          {inputText.trim().length > 0 ? (
-            <TouchableOpacity
-              style={styles.sendIconButton}
-              onPress={handleSendMessage}
-              activeOpacity={0.8}
-            >
+          <TouchableOpacity
+            style={[
+              styles.sendIconButton,
+              (!inputText.trim() && !selectedImageUri && !isUploadingMedia) &&
+                styles.sendIconButtonDisabled,
+            ]}
+            onPress={handleSendMessage}
+            disabled={(!inputText.trim() && !selectedImageUri) || isUploadingMedia}
+            activeOpacity={0.8}
+          >
+            {isUploadingMedia ? (
+              <ActivityIndicator size="small" color={Palette.neutrals.white} />
+            ) : (
               <Ionicons
                 name="send"
                 size={16}
-                color={Palette.neutrals.white}
+                color={
+                  inputText.trim() || selectedImageUri
+                    ? Palette.neutrals.white
+                    : "#9CA3AF"
+                }
                 style={{ marginLeft: 2 }}
               />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity style={styles.micButton} activeOpacity={0.7}>
-              <Ionicons
-                name="mic-outline"
-                size={20}
-                color={Palette.primary.darkGreen}
-              />
-            </TouchableOpacity>
-          )}
+            )}
+          </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -1335,14 +1450,6 @@ const styles = StyleSheet.create({
   emojiButton: {
     paddingLeft: 6,
   },
-  micButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#F3F4F6",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   sendIconButton: {
     width: 38,
     height: 38,
@@ -1350,6 +1457,43 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     alignItems: "center",
     justifyContent: "center",
+  },
+  sendIconButtonDisabled: {
+    backgroundColor: "#E5E7EB",
+  },
+  imagePreviewBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F0FDF4",
+    borderTopWidth: 1,
+    borderTopColor: "#DCFCE7",
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 8,
+    gap: 10,
+  },
+  imagePreviewThumbnail: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: "#E5E7EB",
+  },
+  imagePreviewTextGroup: {
+    flex: 1,
+  },
+  imagePreviewTitle: {
+    ...Typography.caption,
+    fontFamily: "P600",
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
+  },
+  imagePreviewSubtitle: {
+    ...Typography.caption,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    fontSize: 10,
+  },
+  imagePreviewClose: {
+    padding: 4,
   },
 
   // WhatsApp-style Quoted Reply Inside Bubbles
