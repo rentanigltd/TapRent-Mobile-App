@@ -1,15 +1,15 @@
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
 import {
   useGetCatalogQuery,
   useGetEntitlementsQuery,
   useInitiateCheckoutMutation,
-} from '@/services/billingApi';
-import { BillingPlan } from '@/types/billing';
-import { useToast } from '@omnitoast/native';
-import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
-import { useSelector } from 'react-redux';
+} from "@/services/billingApi";
+import { BillingPlan } from "@/types/billing";
+import { useToast } from "@omnitoast/native";
+import { useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
+import { useSelector } from "react-redux";
 
 export interface EnrichedPlanItem {
   plan: BillingPlan;
@@ -19,13 +19,17 @@ export interface EnrichedPlanItem {
 
 export function useSubscriptions() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
-  const [activeTab, setActiveTab] = useState<'entitlements' | 'catalog'>('entitlements');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [checkingOutPlanId, setCheckingOutPlanId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"entitlements" | "catalog">(
+    "entitlements",
+  );
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [checkingOutPlanId, setCheckingOutPlanId] = useState<string | null>(
+    null,
+  );
 
   const {
     data: entitlements = [],
@@ -58,25 +62,27 @@ export function useSubscriptions() {
       if (checkoutUrl) {
         await WebBrowser.openBrowserAsync(checkoutUrl);
         refetchEntitlements();
-        toast.success('Checking subscription status...');
+        toast.success("Checking subscription status...");
       } else {
-        toast.success(`Plan request submitted! Ref: ${res.reference || plan.id}`);
+        modal.success({
+          title: "Success",
+          message: `Plan request submitted! Ref: ${res.reference || plan.id}`,
+        });
         refetchEntitlements();
       }
     } catch (err: any) {
-      toast.error(
-        err?.data?.message ||
-          err?.data?.error ||
-          err?.message ||
-          'Failed to initiate checkout. Please try again.',
-      );
+      console.log("checkout error", err);
+      modal.error({
+        title: "Error",
+        message: err?.data?.message || err?.data?.error || err?.message,
+      });
     } finally {
       setCheckingOutPlanId(null);
     }
   };
 
   const activeCount = entitlements.filter(
-    (e) => e.status === 'active' || e.has_access,
+    (e) => e.status === "active" || e.has_access,
   ).length;
 
   const allPlans: EnrichedPlanItem[] = [];
@@ -93,7 +99,7 @@ export function useSubscriptions() {
   });
 
   const filteredPlans =
-    selectedCategory === 'all'
+    selectedCategory === "all"
       ? allPlans
       : allPlans.filter((item) => item.serviceCode === selectedCategory);
 
