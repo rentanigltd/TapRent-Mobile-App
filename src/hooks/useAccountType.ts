@@ -103,7 +103,10 @@ export function useAccountType() {
     } catch (err: any) {
       const errorMessage =
         err?.data?.message || err?.message || "Registration failed";
-      toast.error(errorMessage);
+      modal.error({
+        title: "Error",
+        message: errorMessage,
+      });
     }
   };
 
