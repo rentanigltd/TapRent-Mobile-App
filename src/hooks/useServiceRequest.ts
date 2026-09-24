@@ -65,18 +65,39 @@ export function useServiceRequest() {
     setPhotos((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!description.trim()) {
       toast.error('Please enter a short description of the issue.');
       return;
     }
 
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast.success('Service Request submitted! A verified artisan will reach out to you shortly.');
+    try {
+      setIsSubmitting(true);
+      const categoryObj = TRADE_CATEGORIES.find((c) => c.id === selectedTrade);
+      const newTicket = {
+        id: `tkt-${Date.now()}`,
+        trade: selectedTrade,
+        tradeLabel: categoryObj?.label || selectedTrade,
+        urgency,
+        description: description.trim(),
+        address: address.trim() || undefined,
+        contactPhone: contactPhone.trim() || undefined,
+        photos,
+        status: 'submitted' as const,
+        createdAt: new Date().toISOString(),
+      };
+
+      const { saveNewTicket } = await import('@/utils/ticketStorage');
+      await saveNewTicket(newTicket);
+
+      toast.success('Maintenance ticket created! A verified artisan will be assigned.');
       router.back();
-    }, 1200);
+    } catch (err: any) {
+      console.warn('Failed to submit service request:', err);
+      toast.error(err?.message || 'Failed to submit request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return {
