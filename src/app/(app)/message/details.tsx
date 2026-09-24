@@ -4,15 +4,14 @@ import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import {
     useDeleteMessageMutation,
     useEditMessageMutation,
+    useGetConversationDetailsQuery,
     useGetConversationMessagesQuery,
     useMarkConversationReadMutation,
 } from "@/services/chatApi";
 import { SwipeableMessageRow } from "@/components/messages/SwipeableMessageRow";
 import { ChatMessage, ChatMessageReply } from "@/types/message";
 import { UserAvatar } from "@/utils/avatar";
-import { uploadImageToCloudinary } from "@/utils/cloudinary";
 import { useToast } from "@omnitoast/native";
-import * as ImagePicker from "expo-image-picker";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -82,6 +81,11 @@ const ChatDetails = () => {
     { skip: !conversationId || conversationId === "cnv_demo" },
   );
 
+  const { data: conversationDetailsData } = useGetConversationDetailsQuery(
+    conversationId,
+    { skip: !conversationId || conversationId === "cnv_demo" },
+  );
+
   const [deleteMessageApi] = useDeleteMessageMutation();
   const [editMessageApi] = useEditMessageMutation();
   const [markConversationReadApi] = useMarkConversationReadMutation();
@@ -100,16 +104,44 @@ const ChatDetails = () => {
     sendTyping,
     markRead,
     typingUsers,
+    readReceipts,
     latestMessage,
     editedMessage,
     deletedMessageId,
     userPresence,
   } = useChatWebSocket(conversationId);
 
+  // Read receipts computation
+  const participants = (conversationDetailsData?.data as any)?.participants || [];
+  const recipientParticipant = Array.isArray(participants)
+    ? participants.find((p: any) => p.user_id !== currentUser?.id)
+    : null;
+  const initialRecipientLastRead = recipientParticipant?.last_read_at;
+
+  const activeRecipientReadAt =
+    (recipientParticipant && readReceipts[recipientParticipant.user_id]?.readAt) ||
+    Object.values(readReceipts)[0]?.readAt ||
+    initialRecipientLastRead;
+
+  const getOutgoingStatus = (msg: ChatMessage) => {
+    if (msg.status === "read") return "read";
+    if (activeRecipientReadAt && msg.created_at) {
+      const msgTime = new Date(msg.created_at).getTime();
+      const readTime = new Date(activeRecipientReadAt).getTime();
+      if (!isNaN(msgTime) && !isNaN(readTime) && msgTime <= readTime) {
+        return "read";
+      }
+    }
+    if (msg.status === "delivered") return "delivered";
+    if (msg.id && !msg.id.startsWith("local_")) {
+      return "delivered";
+    }
+    return "sent";
+  };
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [replyingToMessage, setReplyingToMessage] = useState<ChatMessage | null>(null);
-  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -327,90 +359,6 @@ const ChatDetails = () => {
     }, 100);
   };
 
-  const handlePickAndUploadImage = async () => {
-    try {
-      const permissionResult =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permissionResult.granted) {
-        toast.error("Permission to access camera roll is required!");
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        quality: 0.8,
-        base64: true,
-      });
-
-      if (result.canceled || !result.assets || result.assets.length === 0) {
-        return;
-      }
-
-      const asset = result.assets[0];
-      setIsUploadingMedia(true);
-
-      const uploadResult = await uploadImageToCloudinary(
-        asset.uri,
-        asset.base64 || undefined,
-      );
-      const secureUrl = uploadResult.secure_url;
-
-      if (secureUrl) {
-        const replyData: ChatMessageReply | undefined = replyingToMessage
-          ? {
-              id: replyingToMessage.id,
-              sender_id: replyingToMessage.sender_id,
-              sender_name: replyingToMessage.isSender
-                ? "You"
-                : replyingToMessage.sender?.full_name || userName,
-              content: replyingToMessage.text || replyingToMessage.content,
-              message_type: replyingToMessage.message_type,
-              media_url: replyingToMessage.media_urls?.[0],
-            }
-          : undefined;
-
-        setReplyingToMessage(null);
-
-        if (isConnected && conversationId !== "cnv_demo") {
-          sendMessage(
-            conversationId,
-            "Photo attachment",
-            "image",
-            [secureUrl],
-            replyData,
-          );
-        } else {
-          const tempMessage: ChatMessage = {
-            id: Date.now().toString(),
-            conversation_id: conversationId,
-            sender_id: currentUser?.id || "current_user",
-            message_type: "image",
-            content: "Photo attachment",
-            media_urls: [secureUrl],
-            text: "Photo attachment",
-            reply_to: replyData,
-            timestamp: new Date().toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-            created_at: new Date().toISOString(),
-            isSender: true,
-          };
-          setMessages((prev) => [...prev, tempMessage]);
-        }
-        setTimeout(() => {
-          flatListRef.current?.scrollToEnd({ animated: true });
-        }, 100);
-      }
-    } catch (err: any) {
-      modal.error({
-        message: err.message || "Failed to upload photo",
-      });
-    } finally {
-      setIsUploadingMedia(false);
-    }
-  };
 
   const handleLongPressMessage = (id: string) => {
     if (selectedMessageIds.includes(id)) {
@@ -823,11 +771,34 @@ const ChatDetails = () => {
                               <Text style={styles.outgoingTimestamp}>
                                 {item.timestamp}
                               </Text>
-                              <Ionicons
-                                name="checkmark-done"
-                                size={14}
-                                color="#A7F3D0"
-                              />
+                              {(() => {
+                                const status = getOutgoingStatus(item);
+                                if (status === "read") {
+                                  return (
+                                    <Ionicons
+                                      name="checkmark-done"
+                                      size={14}
+                                      color="#38BDF8"
+                                    />
+                                  );
+                                }
+                                if (status === "delivered") {
+                                  return (
+                                    <Ionicons
+                                      name="checkmark-done"
+                                      size={14}
+                                      color="rgba(255, 255, 255, 0.75)"
+                                    />
+                                  );
+                                }
+                                return (
+                                  <Ionicons
+                                    name="checkmark"
+                                    size={14}
+                                    color="rgba(255, 255, 255, 0.75)"
+                                  />
+                                );
+                              })()}
                             </View>
                           </View>
                         </TouchableOpacity>
@@ -973,25 +944,6 @@ const ChatDetails = () => {
 
         {/* Bottom Input Action Bar */}
         <View style={styles.bottomInputContainer}>
-          <TouchableOpacity
-            style={styles.attachmentButton}
-            activeOpacity={0.7}
-            onPress={handlePickAndUploadImage}
-            disabled={isUploadingMedia}
-          >
-            {isUploadingMedia ? (
-              <ActivityIndicator
-                size="small"
-                color={Palette.primary.darkGreen}
-              />
-            ) : (
-              <Ionicons
-                name="add"
-                size={22}
-                color={Palette.primary.darkGreen}
-              />
-            )}
-          </TouchableOpacity>
 
           <View style={styles.inputWrapper}>
             <TextInput

@@ -19,18 +19,25 @@ export interface BillingService {
 export interface BillingPlan {
   id: string;
   service_code: string;
+  code?: string;
   name: string;
-  description: string;
-  billing_cycle: 'weekly' | 'monthly' | 'annual' | 'one_time';
-  price_ngn: number;
-  features?: string[];
+  description?: string;
+  billing_cycle?: 'weekly' | 'monthly' | 'annual' | 'one_time' | string;
+  billing_type?: 'duration_pass' | 'recurring' | 'pay_per_use' | string;
+  duration_days?: number;
+  units_credited?: number;
+  price?: number;
+  price_ngn?: number;
+  currency?: string;
+  features?: string[] | Record<string, any>;
   is_active?: boolean;
   state?: string;
+  state_applied?: string;
 }
 
 export interface CatalogItem {
   service: BillingService;
-  plans: BillingPlan[];
+  plans: BillingPlan[] | null;
 }
 
 export interface UserEntitlement {

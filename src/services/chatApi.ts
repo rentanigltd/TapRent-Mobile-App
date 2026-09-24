@@ -51,6 +51,13 @@ export const chatApi = api.injectEndpoints({
       ],
     }),
 
+    getConversationDetails: builder.query<ApiResponse<Conversation>, string>({
+      query: (conversationId) => `/conversations/${conversationId}`,
+      providesTags: (result, error, conversationId) => [
+        { type: 'Conversations' as any, id: conversationId },
+      ],
+    }),
+
     createConversation: builder.mutation<ApiResponse<Conversation>, CreateConversationPayload>({
       query: (body) => ({
         url: '/conversations',
@@ -95,6 +102,7 @@ export const chatApi = api.injectEndpoints({
 
 export const {
   useGetConversationsQuery,
+  useGetConversationDetailsQuery,
   useGetConversationMessagesQuery,
   useCreateConversationMutation,
   useEditMessageMutation,
