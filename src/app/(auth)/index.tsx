@@ -33,9 +33,11 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const IMAGE_AREA_HEIGHT = SCREEN_HEIGHT * 0.5;
-const BUBBLE_SIZE = SCREEN_WIDTH * 0.8;
+const IMAGE_AREA_HEIGHT = SCREEN_HEIGHT * 0.44;
+const BUBBLE_SIZE = SCREEN_WIDTH * 0.78;
 
 type Slide = { image: any; title: string; description: string };
 
@@ -160,64 +162,55 @@ export default function OnboardingScreen() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      {/* Header */}
-      {/* <View style={styles.header}>
-                {currentSlideIndex > 0 ? (
-                    <Pressable onPress={handlePrevSlide} style={styles.backBtn} hitSlop={12}>
-                        <Ionicons name="chevron-back" size={22} color={Palette.primary.darkGreen} />
-                    </Pressable>
-                ) : (
-                    <View style={styles.backBtn} />
-                )}
-            </View> */}
+      <SafeAreaView style={styles.safeArea}>
+        {/* Carousel */}
+        <GestureDetector gesture={panGesture}>
+          <Animated.View style={[styles.carousel, animatedContainerStyle]}>
+            {SLIDES.map((slide, index) => (
+              <View key={index} style={styles.slide}>
+                {/* Illustration area */}
+                <View style={styles.imageArea}>
+                  <View style={styles.bubble} />
+                  <Image
+                    source={slide.image}
+                    style={styles.slideImage}
+                    resizeMode="contain"
+                  />
+                </View>
 
-      {/* Carousel */}
-      <GestureDetector gesture={panGesture}>
-        <Animated.View style={[styles.carousel, animatedContainerStyle]}>
-          {SLIDES.map((slide, index) => (
-            <View key={index} style={styles.slide}>
-              {/* Illustration area */}
-              <View style={styles.imageArea}>
-                <View style={styles.bubble} />
-                <Image
-                  source={slide.image}
-                  style={styles.slideImage}
-                  resizeMode="contain"
-                />
+                {/* Text content */}
+                <View style={styles.content}>
+                  <Text style={styles.title}>{slide.title}</Text>
+                  <Text style={styles.description}>{slide.description}</Text>
+                </View>
               </View>
+            ))}
+          </Animated.View>
+        </GestureDetector>
 
-              {/* Text content */}
-              <View style={styles.content}>
-                <Text style={styles.title}>{slide.title}</Text>
-                <Text style={styles.description}>{slide.description}</Text>
-              </View>
-            </View>
-          ))}
-        </Animated.View>
-      </GestureDetector>
+        {/* Footer */}
+        <View style={styles.footer}>
+          {/* Pagination dots */}
+          <View style={styles.pagination}>
+            {SLIDES.map((_, i) => (
+              <Dot key={i} isActive={currentSlideIndex === i} />
+            ))}
+          </View>
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        {/* Pagination dots */}
-        <View style={styles.pagination}>
-          {SLIDES.map((_, i) => (
-            <Dot key={i} isActive={currentSlideIndex === i} />
-          ))}
+          {/* Nav row */}
+          <View style={styles.navRow}>
+            {/* Next / Get Started */}
+            {isLastSlide && (
+              <Pressable
+                style={[styles.nextBtn, styles.nextBtnFull]}
+                onPress={handleGetStarted}
+              >
+                <Text style={styles.nextBtnText}>Get Started</Text>
+              </Pressable>
+            )}
+          </View>
         </View>
-
-        {/* Nav row */}
-        <View style={styles.navRow}>
-          {/* Next / Get Started */}
-          {isLastSlide && (
-            <Pressable
-              style={[styles.nextBtn, styles.nextBtnFull]}
-              onPress={handleGetStarted}
-            >
-              <Text style={styles.nextBtnText}>Get Started</Text>
-            </Pressable>
-          )}
-        </View>
-      </View>
+      </SafeAreaView>
     </GestureHandlerRootView>
   );
 }
@@ -226,6 +219,11 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: Palette.neutrals.white,
+  },
+  safeArea: {
+    flex: 1,
+    backgroundColor: Palette.neutrals.white,
+    justifyContent: "space-between",
   },
   header: {
     height: 56,
@@ -241,9 +239,13 @@ const styles = StyleSheet.create({
   carousel: {
     flexDirection: "row",
     width: SCREEN_WIDTH * SLIDES.length,
+    flex: 1,
   },
   slide: {
     width: SCREEN_WIDTH,
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   imageArea: {
     height: IMAGE_AREA_HEIGHT,
@@ -263,7 +265,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: SpacingScale.xl,
-    paddingTop: SpacingScale.lg,
+    paddingTop: SpacingScale.xl,
     alignItems: "center",
   },
   title: {
@@ -307,7 +309,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: SpacingScale.xl,
-    paddingBottom: SpacingScale["5xl"],
+    paddingBottom: SpacingScale["2xl"],
     paddingTop: SpacingScale.md,
     gap: SpacingScale.lg,
   },
@@ -325,6 +327,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    minHeight: 48,
   },
   nextBtn: {
     flexDirection: "row",
