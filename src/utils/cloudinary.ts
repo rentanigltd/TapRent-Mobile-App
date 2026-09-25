@@ -113,8 +113,8 @@ export const pickAndUploadImage = async (
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      quality: 0.8,
-      base64: true,
+      quality: 0.9,
+      base64: false,
       ...options,
     });
 
@@ -173,8 +173,8 @@ export const pickAndUploadMultipleImages = async (
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
       selectionLimit: maxLimit,
-      quality: 0.8,
-      base64: true,
+      quality: 0.9,
+      base64: false,
     });
 
     if (result.canceled || !result.assets || result.assets.length === 0) {
