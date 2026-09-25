@@ -1,13 +1,13 @@
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import { addProperty } from '@/features/properties/propertiesSlice';
-import { useLocationPicker } from '@/hooks/useLocationPicker';
-import { useCreatePropertyMutation } from '@/services/propertiesApi';
-import { Property } from '@/types/property';
-import { pickAndUploadMultipleImages } from '@/utils/cloudinary';
-import { useToast } from '@omnitoast/native';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
+import { addProperty } from "@/features/properties/propertiesSlice";
+import { useLocationPicker } from "@/hooks/useLocationPicker";
+import { useCreatePropertyMutation } from "@/services/propertiesApi";
+import { Property } from "@/types/property";
+import { pickAndUploadMultipleImages } from "@/utils/cloudinary";
+import { useToast } from "@omnitoast/native";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 export function useCreateListing() {
   const router = useRouter();
@@ -16,51 +16,55 @@ export function useCreateListing() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
-  const [createProperty, { isLoading: isPostingApi }] = useCreatePropertyMutation();
+  const [createProperty, { isLoading: isPostingApi }] =
+    useCreatePropertyMutation();
 
-  const isLandlord = accountType === 'Landlord';
+  const isLandlord = accountType === "Landlord";
 
   const currentUserName =
-    user?.name || (isLandlord ? 'Property Owner' : 'Verified Agent');
-  const currentUserPhone = user?.phone || '+234 800 000 0000';
-  const currentUserAvatar = user?.avatar || '';
+    user?.name || (isLandlord ? "Property Owner" : "Verified Agent");
+  const currentUserPhone = user?.phone || "+234 800 000 0000";
+  const currentUserAvatar = user?.avatar || "";
 
   // Step state
   const [step, setStep] = useState<1 | 2>(1);
 
   // Form State
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [category, setCategory] = useState('');
-  const [city, setCity] = useState('');
-  const [area, setArea] = useState('');
-  const [street, setStreet] = useState('');
-  const [nearestBusStop, setNearestBusStop] = useState('');
-  const [houseNumber, setHouseNumber] = useState('');
+  const [category, setCategory] = useState("");
+  const [city, setCity] = useState("");
+  const [area, setArea] = useState("");
+  const [street, setStreet] = useState("");
+  const [nearestBusStop, setNearestBusStop] = useState("");
+  const [houseNumber, setHouseNumber] = useState("");
 
   // Location Hook
-  const location = useLocationPicker('');
+  const location = useLocationPicker("");
 
   const [hasModernFacilities, setHasModernFacilities] = useState(true);
   const [isStoreyBuilding, setIsStoreyBuilding] = useState(false);
-  const [bathrooms, setBathrooms] = useState('1');
+  const [bathrooms, setBathrooms] = useState("1");
 
-  const [compound, setCompound] = useState('');
-  const [waterSystem, setWaterSystem] = useState('');
-  const [hoursOfLight, setHoursOfLight] = useState('');
-  const [rent, setRent] = useState('');
-  const [agentFee, setAgentFee] = useState(isLandlord ? '₦0' : '');
-  const [cautionFee, setCautionFee] = useState('');
-  const [agreementFee, setAgreementFee] = useState('');
-  const [serviceCharge, setServiceCharge] = useState('');
-  const [inspectionFee, setInspectionFee] = useState('');
+  const [compound, setCompound] = useState("");
+  const [waterSystem, setWaterSystem] = useState("");
+  const [hoursOfLight, setHoursOfLight] = useState("");
+  const [rent, setRent] = useState("");
+  const [agentFee, setAgentFee] = useState(isLandlord ? "₦0" : "");
+  const [cautionFee, setCautionFee] = useState("");
+  const [agreementFee, setAgreementFee] = useState("");
+  const [serviceCharge, setServiceCharge] = useState("");
+  const [inspectionFee, setInspectionFee] = useState("");
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{
+    current: number;
+    total: number;
+  } | null>(null);
 
   const handleAddImage = async () => {
     const remainingSlots = 8 - uploadedImages.length;
     if (remainingSlots <= 0) {
-      toast.info('Maximum 8 photos per property listing');
+      toast.info("Maximum 8 photos per property listing");
       return;
     }
 
@@ -76,13 +80,15 @@ export function useCreateListing() {
         onSingleSuccess: (localUri, secureUrl) => {
           // Replace localUri with Cloudinary secureUrl progressively
           setUploadedImages((prev) =>
-            prev.map((item) => (item === localUri ? secureUrl : item))
+            prev.map((item) => (item === localUri ? secureUrl : item)),
           );
         },
         onSingleError: (localUri, error) => {
           // Remove failed local URI from UI
           setUploadedImages((prev) => prev.filter((item) => item !== localUri));
-          toast.error(`Photo upload failed: ${error.message || 'Network error'}`);
+          toast.error(
+            `Photo upload failed: ${error.message || "Network error"}`,
+          );
         },
         onProgress: (current, total) => {
           setUploadProgress({ current, total });
@@ -90,18 +96,18 @@ export function useCreateListing() {
       });
 
       if (finalUrls.length > 0) {
-        console.log('[Cloudinary Multi-Upload Complete] URLs:', finalUrls);
-        toast.success(
-          finalUrls.length === 1
-            ? 'Photo uploaded to Cloudinary successfully!'
-            : `${finalUrls.length} photos uploaded to Cloudinary successfully!`
-        );
+        console.log("[Cloudinary Multi-Upload Complete] URLs:", finalUrls);
+        // toast.success(
+        //   finalUrls.length === 1
+        //     ? 'Photo uploaded to Cloudinary successfully!'
+        //     : `${finalUrls.length} photos uploaded to Cloudinary successfully!`
+        // );
       }
     } catch (err: any) {
-      console.error('[Cloudinary Multi-Upload Error]:', err);
+      console.error("[Cloudinary Multi-Upload Error]:", err);
       modal.error({
         title: "Error",
-        message: err?.message || 'Failed to upload photos to Cloudinary',
+        message: err?.message || "Failed to upload photos to Cloudinary",
       });
     } finally {
       setIsUploadingImage(false);
@@ -115,7 +121,7 @@ export function useCreateListing() {
 
   const handleNextStep = () => {
     if (!category || !location.stateName || !area) {
-      toast.info('Please fill in required property details in Step 1');
+      toast.info("Please fill in required property details in Step 1");
       return;
     }
     setStep(2);
@@ -123,41 +129,48 @@ export function useCreateListing() {
 
   const handlePostListing = async () => {
     if (!category || !rent) {
-      toast.info('Please fill in required listing details');
+      toast.info("Please fill in required listing details");
       return;
     }
 
     if (uploadedImages.length === 0) {
-      toast.info('Please upload at least 1 property photo before posting');
+      toast.info("Please upload at least 1 property photo before posting");
       return;
     }
 
-    if (isUploadingImage || uploadedImages.some((url) => !url.startsWith('http'))) {
-      toast.info('Please wait a moment for photos to finish uploading to Cloudinary');
+    if (
+      isUploadingImage ||
+      uploadedImages.some((url) => !url.startsWith("http"))
+    ) {
+      toast.info(
+        "Please wait a moment for photos to finish uploading to Cloudinary",
+      );
       return;
     }
 
-    const numericRent = parseInt(rent.replace(/[^0-9]/g, ''), 10) || 200000;
-    const numericServiceCharge = parseInt(serviceCharge.replace(/[^0-9]/g, ''), 10) || 10000;
-    const numericCautionFee = parseInt(cautionFee.replace(/[^0-9]/g, ''), 10) || 20000;
+    const numericRent = parseInt(rent.replace(/[^0-9]/g, ""), 10) || 200000;
+    const numericServiceCharge =
+      parseInt(serviceCharge.replace(/[^0-9]/g, ""), 10) || 10000;
+    const numericCautionFee =
+      parseInt(cautionFee.replace(/[^0-9]/g, ""), 10) || 20000;
 
     const payload = {
       apartment_listing: {
-        status: 'for_rent',
+        status: "for_rent",
         price: numericRent,
-        currency: 'NGN',
+        currency: "NGN",
         address: {
-          street: street || 'Main Street',
-          area: area || 'Central Area',
-          lga: location.lga || 'Local Govt',
-          city: city || 'City',
-          state: location.stateName || 'State',
-          country: 'Nigeria',
+          street: street || "Main Street",
+          area: area || "Central Area",
+          lga: location.lga || "Local Govt",
+          city: city || "City",
+          state: location.stateName || "State",
+          country: "Nigeria",
         },
         agent_contact: {
           name: currentUserName,
           phone: currentUserPhone,
-          email: user?.email || '',
+          email: user?.email || "",
         },
         property_description: `Newly listed ${category} in ${area}, ${city}, ${location.stateName}. Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound} compound.`,
         images: {
@@ -165,8 +178,10 @@ export function useCreateListing() {
           gallery: uploadedImages.slice(1),
         },
         apartment_specifications: {
-          apartment_type: category.toLowerCase().includes('self') ? 'self_contain' : 'flat',
-          bedrooms: category.includes('Self') ? 1 : 2,
+          apartment_type: category.toLowerCase().includes("self")
+            ? "self_contain"
+            : "flat",
+          bedrooms: category.includes("Self") ? 1 : 2,
           bathrooms: 1,
           is_serviced: hasModernFacilities,
           service_charge: numericServiceCharge,
@@ -178,9 +193,12 @@ export function useCreateListing() {
     };
 
     try {
-      console.log('[Posting Property Listing to Backend API]:', JSON.stringify(payload, null, 2));
+      console.log(
+        "[Posting Property Listing to Backend API]:",
+        JSON.stringify(payload, null, 2),
+      );
       const res = await createProperty(payload).unwrap();
-      console.log('[Backend API Property Creation Response]:', res);
+      console.log("[Backend API Property Creation Response]:", res);
 
       const createdItem = res?.data;
 
@@ -195,31 +213,32 @@ export function useCreateListing() {
         agentName: currentUserName,
         agentAvatar: currentUserAvatar,
         agentPhone: currentUserPhone,
-        timePosted: 'Just now',
+        timePosted: "Just now",
         imageCount: uploadedImages.length,
         imageUrl: uploadedImages[0],
         images: uploadedImages,
         isFavorite: false,
-        bedrooms: category.includes('Self') ? 1 : 2,
+        bedrooms: category.includes("Self") ? 1 : 2,
         bathrooms: 1,
         powerSupply: hoursOfLight,
-        amenities: [waterSystem, compound, 'Prepaid Meter', 'Tiled Floor'],
+        amenities: [waterSystem, compound, "Prepaid Meter", "Tiled Floor"],
       };
 
       dispatch(addProperty(newProperty));
       modal.success({
         title: "Success",
-        message: res?.message || 'New property listing posted successfully!',
+        message: res?.message || "New property listing posted successfully!",
       });
       router.back();
     } catch (err: any) {
-      console.error('[API Create Property Error]:', err);
+      console.error("[API Create Property Error]:", err);
       const errorMessage =
-        typeof err?.data?.message === 'string'
+        typeof err?.data?.message === "string"
           ? err.data.message
           : Array.isArray(err?.data?.message)
-            ? err.data.message.join(', ')
-            : err?.message || 'Failed to post property listing to backend server.';
+            ? err.data.message.join(", ")
+            : err?.message ||
+              "Failed to post property listing to backend server.";
       modal.error({
         title: "Error",
         message: errorMessage,
