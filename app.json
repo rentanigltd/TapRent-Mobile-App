@@ -10,7 +10,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/app-logo.jpg",
-      "bundleIdentifier": "com.mydove2.RENTAMOBILEAPP",
+      "bundleIdentifier": "com.renta.mobileapp",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app requires access to your photo library to upload property photos and identity KYC documents.",
         "NSCameraUsageDescription": "This app requires access to your camera to take property photos and identity selfie verification.",
@@ -25,7 +25,7 @@
         "monochromeImage": "./assets/app-logo.jpg"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mydove2.RENTAMOBILEAPP"
+      "package": "com.renta.mobileapp"
     },
     "splash": {
       "image": "./assets/images/splash-logo.png",
