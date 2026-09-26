@@ -45,15 +45,15 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
 
         {isUploadingAvatar ? (
           <View style={styles.avatarOverlay}>
-            <ActivityIndicator size="small" color="#FFF" />
+            <ActivityIndicator size="small" color={Palette.neutrals.white} />
           </View>
         ) : isEditing ? (
           <View style={styles.cameraBadge}>
-            <Ionicons name="camera" size={14} color="#FFF" />
+            <Ionicons name="camera" size={14} color={Palette.neutrals.white} />
           </View>
         ) : (
           <View style={styles.cameraBadge}>
-            <Ionicons name="pencil" size={12} color="#FFF" />
+            <Ionicons name="pencil" size={12} color={Palette.neutrals.white} />
           </View>
         )}
       </TouchableOpacity>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   userName: {
     ...Typography.h2,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.primary.darkGreen,
     marginBottom: 2,
     textTransform: 'capitalize',
   },
