@@ -8,6 +8,7 @@ import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
+import { Linking } from 'react-native';
 import { useSelector } from 'react-redux';
 
 export type BillingCycle = 'monthly' | 'annual';
@@ -146,28 +147,53 @@ export function usePremium() {
       onConfirm: async () => {
         try {
           const planIdToUse = plan.id || 'pln_ma_monthly_01';
-          const checkoutRes = await initiateCheckout({
+          const checkoutRes: any = await initiateCheckout({
             plan_id: planIdToUse,
-            state: selectedState,
+            state: selectedState || 'Lagos',
             redirect_url: 'renta://billing/callback',
           }).unwrap();
 
-          const checkoutUrl = checkoutRes.checkout_url || checkoutRes.authorization_url;
+          console.log('[Checkout API Response]:', checkoutRes);
 
-          if (checkoutUrl) {
+          const checkoutUrl =
+            (typeof checkoutRes === 'string' ? checkoutRes : null) ||
+            checkoutRes?.checkout_url ||
+            checkoutRes?.authorization_url ||
+            checkoutRes?.payment_url ||
+            checkoutRes?.url ||
+            checkoutRes?.data?.checkout_url ||
+            checkoutRes?.data?.authorization_url ||
+            checkoutRes?.data?.payment_url;
+
+          if (checkoutUrl && typeof checkoutUrl === 'string') {
             toast.info('Opening secure Paystack checkout...');
-            const browserResult = await WebBrowser.openAuthSessionAsync(checkoutUrl, 'renta://billing/callback');
-            if (browserResult.type === 'success' || browserResult.type === 'dismiss') {
+
+            let opened = false;
+            try {
+              const res = await WebBrowser.openBrowserAsync(checkoutUrl);
+              opened = true;
               refetchEntitlements();
-              modal.success({
-                title: "Success",
-                message: 'Thank you! Updating your subscription entitlements...',
-              });
+            } catch (wErr) {
+              console.warn('WebBrowser.openBrowserAsync failed, trying Linking:', wErr);
+            }
+
+            if (!opened) {
+              const canOpen = await Linking.canOpenURL(checkoutUrl);
+              if (canOpen) {
+                await Linking.openURL(checkoutUrl);
+                refetchEntitlements();
+              } else {
+                modal.error({
+                  title: 'Error',
+                  message: 'Could not open checkout URL in browser.',
+                });
+              }
             }
           } else {
-            modal.success({
-              title: "Success",
-              message: `Subscription request submitted for ${plan.title}.`,
+            console.warn('No checkout URL returned:', checkoutRes);
+            modal.error({
+              title: 'Checkout Error',
+              message: checkoutRes?.message || checkoutRes?.error || 'No payment checkout URL returned from server.',
             });
             refetchEntitlements();
           }
