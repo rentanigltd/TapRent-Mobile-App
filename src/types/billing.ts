@@ -77,3 +77,17 @@ export interface CheckoutResponse {
   status?: string;
   message?: string;
 }
+
+export interface PropertyBoostStatus {
+  property_id: string;
+  is_boosted: boolean;
+  boost_expires_at?: string;
+  plan_name?: string;
+  days_remaining?: number;
+}
+
+export interface PropertyBoostCheckoutPayload {
+  property_id: string;
+  plan_id: string;
+  state?: string;
+}

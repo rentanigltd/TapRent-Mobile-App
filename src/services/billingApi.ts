@@ -2,6 +2,8 @@ import {
   CatalogItem,
   CheckoutPayload,
   CheckoutResponse,
+  PropertyBoostCheckoutPayload,
+  PropertyBoostStatus,
   ServiceAccess,
   UserEntitlement,
 } from '@/types/billing';
@@ -45,6 +47,27 @@ export const billingApi = api.injectEndpoints({
       transformResponse: (response: ApiResponse<CheckoutResponse>) => response.data,
       invalidatesTags: ['Billing'],
     }),
+
+    // Property Boost Status (GET /properties/:property_id/boost)
+    getPropertyBoostStatus: builder.query<PropertyBoostStatus, string>({
+      query: (propertyId) => `/properties/${propertyId}/boost`,
+      transformResponse: (response: ApiResponse<PropertyBoostStatus>) => response.data,
+      providesTags: (_res, _err, propertyId) => [{ type: 'Billing', id: propertyId }],
+    }),
+
+    // Initiate Property Boost Checkout (POST /properties/:property_id/boost/checkout)
+    initiatePropertyBoostCheckout: builder.mutation<
+      CheckoutResponse,
+      PropertyBoostCheckoutPayload
+    >({
+      query: ({ property_id, ...body }) => ({
+        url: `/properties/${property_id}/boost/checkout`,
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response: ApiResponse<CheckoutResponse>) => response.data,
+      invalidatesTags: ['Billing', 'Properties'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -54,4 +77,6 @@ export const {
   useGetEntitlementsQuery,
   useGetServiceAccessQuery,
   useInitiateCheckoutMutation,
+  useGetPropertyBoostStatusQuery,
+  useInitiatePropertyBoostCheckoutMutation,
 } = billingApi;
