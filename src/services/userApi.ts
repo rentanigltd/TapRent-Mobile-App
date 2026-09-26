@@ -23,7 +23,7 @@ export const userApi = api.injectEndpoints({
     updateGeneralKyc: builder.mutation<ApiResponse<UserKycInfo>, UpdateGeneralKycPayload>({
       query: (payload) => ({
         url: '/user/profile',
-        method: 'POST',
+        method: 'PATCH',
         body: payload,
       }),
       invalidatesTags: ['User'],
