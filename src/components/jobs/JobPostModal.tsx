@@ -1,0 +1,366 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useCreateJobMutation } from '@/services/jobsApi';
+import { JobCategory } from '@/types/job';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+interface JobPostModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onSuccess?: () => void;
+}
+
+const CATEGORIES: { label: string; value: JobCategory; icon: string }[] = [
+  { label: 'Plumbing', value: 'plumbing', icon: 'water-outline' },
+  { label: 'Electrical', value: 'electrical', icon: 'flash-outline' },
+  { label: 'Carpentry', value: 'carpentry', icon: 'hammer-outline' },
+  { label: 'Painting', value: 'painting', icon: 'color-palette-outline' },
+  { label: 'Cleaning', value: 'cleaning', icon: 'sparkles-outline' },
+  { label: 'Moving', value: 'moving', icon: 'bus-outline' },
+  { label: 'HVAC / AC Repair', value: 'hvac', icon: 'snow-outline' },
+  { label: 'Roofing', value: 'roofing', icon: 'home-outline' },
+  { label: 'Masonry', value: 'masonry', icon: 'construct-outline' },
+  { label: 'Appliance Repair', value: 'appliance_repair', icon: 'build-outline' },
+];
+
+export function JobPostModal({ visible, onClose, onSuccess }: JobPostModalProps) {
+  const { toast } = useToast();
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState<JobCategory>('plumbing');
+  const [budgetAmount, setBudgetAmount] = useState('');
+  const [state, setState] = useState('Lagos');
+  const [city, setCity] = useState('Lekki');
+  const [lga, setLga] = useState('Eti-Osa');
+  const [address, setAddress] = useState('');
+
+  const [createJob, { isLoading }] = useCreateJobMutation();
+
+  const handleSubmit = async (publishImmediately: boolean) => {
+    if (!title.trim()) {
+      toast.error('Please enter a job title.');
+      return;
+    }
+    if (!description.trim()) {
+      toast.error('Please enter a job description.');
+      return;
+    }
+    const parsedBudget = parseFloat(budgetAmount);
+    if (isNaN(parsedBudget) || parsedBudget <= 0) {
+      toast.error('Please enter a valid budget amount in Naira.');
+      return;
+    }
+
+    try {
+      await createJob({
+        title: title.trim(),
+        description: description.trim(),
+        category,
+        budget_amount: parsedBudget,
+        budget_type: 'negotiable',
+        currency: 'NGN',
+        state: state.trim() || undefined,
+        city: city.trim() || undefined,
+        lga: lga.trim() || undefined,
+        address: address.trim() || undefined,
+        status: publishImmediately ? 'published' : 'draft',
+      }).unwrap();
+
+      toast.success(
+        publishImmediately
+          ? 'Job published successfully! Local artisans can now view and bid.'
+          : 'Job saved as draft.'
+      );
+
+      // Reset form
+      setTitle('');
+      setDescription('');
+      setBudgetAmount('');
+      setAddress('');
+      onClose();
+      if (onSuccess) onSuccess();
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.data?.message || 'Failed to post job listing.';
+      toast.error(msg);
+    }
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.modalCard}>
+          {/* Header */}
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.title}>Post a Job Lead</Text>
+              <Text style={styles.subtitle}>Connect directly with local certified artisans</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={22} color={Palette.neutrals.charcoal} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            {/* Category Selector */}
+            <Text style={styles.label}>Select Trade Category *</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
+              {CATEGORIES.map((cat) => {
+                const isSelected = category === cat.value;
+                return (
+                  <TouchableOpacity
+                    key={cat.value}
+                    style={[styles.categoryPill, isSelected && styles.categoryPillSelected]}
+                    onPress={() => setCategory(cat.value)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name={cat.icon as any}
+                      size={16}
+                      color={isSelected ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
+                    <Text style={[styles.categoryText, isSelected && styles.categoryTextSelected]}>
+                      {cat.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {/* Title */}
+            <Text style={styles.label}>Job Title *</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="e.g. Repair leaking kitchen PPR pipe & tap replacement"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={title}
+              onChangeText={setTitle}
+            />
+
+            {/* Description */}
+            <Text style={styles.label}>Detailed Description *</Text>
+            <TextInput
+              style={[styles.textInput, styles.textArea]}
+              placeholder="Describe the problem, required materials, or urgency..."
+              placeholderTextColor={Palette.neutrals.ash}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              value={description}
+              onChangeText={setDescription}
+            />
+
+            {/* Budget */}
+            <Text style={styles.label}>Budget (NGN ₦) *</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="e.g. 25000"
+              placeholderTextColor={Palette.neutrals.ash}
+              keyboardType="numeric"
+              value={budgetAmount}
+              onChangeText={setBudgetAmount}
+            />
+
+            {/* Location */}
+            <Text style={styles.label}>State & City Location</Text>
+            <View style={styles.rowGrid}>
+              <TextInput
+                style={[styles.textInput, styles.flexInput]}
+                placeholder="State (e.g. Lagos)"
+                placeholderTextColor={Palette.neutrals.ash}
+                value={state}
+                onChangeText={setState}
+              />
+              <TextInput
+                style={[styles.textInput, styles.flexInput]}
+                placeholder="City/Area (e.g. Lekki)"
+                placeholderTextColor={Palette.neutrals.ash}
+                value={city}
+                onChangeText={setCity}
+              />
+            </View>
+
+            <TextInput
+              style={[styles.textInput, { marginTop: 8 }]}
+              placeholder="Street Address or Landmark (Optional)"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={address}
+              onChangeText={setAddress}
+            />
+          </ScrollView>
+
+          {/* Footer Actions */}
+          <View style={styles.footer}>
+            <TouchableOpacity
+              style={styles.draftBtn}
+              onPress={() => handleSubmit(false)}
+              disabled={isLoading}
+            >
+              <Text style={styles.draftBtnText}>Save Draft</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.publishBtn, isLoading && styles.btnDisabled]}
+              onPress={() => handleSubmit(true)}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={Palette.neutrals.white} size="small" />
+              ) : (
+                <>
+                  <Ionicons name="paper-plane" size={16} color={Palette.neutrals.white} />
+                  <Text style={styles.publishBtnText}>Publish Job</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '90%',
+    paddingTop: SpacingScale.md,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.neutrals.mist,
+  },
+  title: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.charcoal,
+  },
+  subtitle: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  closeBtn: {
+    padding: 6,
+  },
+  body: {
+    padding: SpacingScale.md,
+  },
+  label: {
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: Palette.neutrals.charcoal,
+    marginTop: SpacingScale.sm,
+    marginBottom: 6,
+  },
+  categoryScroll: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  categoryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: Palette.primary.paleGreen,
+    marginRight: 8,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
+  categoryPillSelected: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  categoryText: {
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.primary.darkGreen,
+  },
+  categoryTextSelected: {
+    color: Palette.neutrals.white,
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    borderRadius: 12,
+    padding: 12,
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.ink,
+  },
+  textArea: {
+    minHeight: 90,
+  },
+  rowGrid: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  flexInput: {
+    flex: 1,
+  },
+  footer: {
+    flexDirection: 'row',
+    padding: SpacingScale.md,
+    gap: SpacingScale.md,
+    borderTopWidth: 1,
+    borderTopColor: Palette.neutrals.mist,
+  },
+  draftBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  draftBtnText: {
+    fontFamily: 'P600',
+    fontSize: 14,
+    color: Palette.neutrals.charcoal,
+  },
+  publishBtn: {
+    flex: 2,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  btnDisabled: {
+    opacity: 0.6,
+  },
+  publishBtnText: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.white,
+  },
+});

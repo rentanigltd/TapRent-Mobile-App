@@ -97,6 +97,7 @@ export const api = createApi({
     'Billing',
     'Reports',
     'Reviews',
+    'Jobs',
   ],
   endpoints: () => ({}),
 });

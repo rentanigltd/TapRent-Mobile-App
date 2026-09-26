@@ -1,0 +1,369 @@
+import { UserAvatar } from '@/utils/avatar';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  useAcceptProposalMutation,
+  useGetJobApplicationsQuery,
+  useRejectProposalMutation,
+} from '@/services/jobsApi';
+import { JobApplication, JobListing } from '@/types/job';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+interface JobApplicationsModalProps {
+  visible: boolean;
+  onClose: () => void;
+  job: JobListing | null;
+}
+
+export function JobApplicationsModal({
+  visible,
+  onClose,
+  job,
+}: JobApplicationsModalProps) {
+  const { toast } = useToast();
+
+  const jobId = job?.id || '';
+  const { data: applications, isLoading, refetch } = useGetJobApplicationsQuery(jobId, {
+    skip: !jobId || !visible,
+  });
+
+  const [acceptProposal, { isLoading: isAccepting }] = useAcceptProposalMutation();
+  const [rejectProposal, { isLoading: isRejecting }] = useRejectProposalMutation();
+
+  const handleAccept = async (app: JobApplication) => {
+    try {
+      await acceptProposal({ jobId, appId: app.id }).unwrap();
+      toast.success(
+        `Application accepted! ${app.applicant?.full_name || 'Artisan'} has been assigned to this job.`
+      );
+      refetch();
+      onClose();
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.data?.message || 'Failed to accept application.';
+      toast.error(msg);
+    }
+  };
+
+  const handleReject = async (app: JobApplication) => {
+    try {
+      await rejectProposal({ jobId, appId: app.id }).unwrap();
+      toast.info('Proposal rejected.');
+      refetch();
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.data?.message || 'Failed to reject application.';
+      toast.error(msg);
+    }
+  };
+
+  if (!job) return null;
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.modalCard}>
+          {/* Header */}
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.title}>Received Proposals</Text>
+              <Text style={styles.subtitle} numberOfLines={1}>
+                {job.title} ({applications?.length || 0} proposals)
+              </Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={22} color={Palette.neutrals.charcoal} />
+            </TouchableOpacity>
+          </View>
+
+          {/* List Body */}
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            {isLoading ? (
+              <View style={styles.loadingBox}>
+                <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+                <Text style={styles.loadingText}>Loading submitted proposals...</Text>
+              </View>
+            ) : !applications || applications.length === 0 ? (
+              <View style={styles.emptyBox}>
+                <Ionicons name="documents-outline" size={40} color={Palette.neutrals.ash} />
+                <Text style={styles.emptyTitle}>No Proposals Yet</Text>
+                <Text style={styles.emptySub}>
+                  Artisans in your local area will submit quotes shortly.
+                </Text>
+              </View>
+            ) : (
+              applications.map((app) => {
+                const applicantName = app.applicant?.full_name || 'Service Provider';
+                const isWinner = job.assigned_application_id === app.id || app.status === 'accepted';
+                const isRejected = app.status === 'rejected';
+
+                return (
+                  <View
+                    key={app.id}
+                    style={[
+                      styles.appCard,
+                      isWinner && styles.appCardWinner,
+                      isRejected && styles.appCardRejected,
+                    ]}
+                  >
+                    {/* Header Row */}
+                    <View style={styles.appHeaderRow}>
+                      <UserAvatar name={applicantName} size={42} />
+                      <View style={styles.applicantInfo}>
+                        <Text style={styles.applicantName}>{applicantName}</Text>
+                        <View style={styles.tagRow}>
+                          <Ionicons name="star" size={12} color={Palette.accent.gold} />
+                          <Text style={styles.tagText}>
+                            {app.applicant?.rating ? `${app.applicant.rating.toFixed(1)} ★` : 'New Artisan'} •{' '}
+                            {app.applicant?.completed_jobs_count || 0} jobs done
+                          </Text>
+                        </View>
+                      </View>
+                      <View style={styles.quoteBox}>
+                        <Text style={styles.quoteAmount}>₦{app.proposed_amount.toLocaleString()}</Text>
+                        <Text style={styles.quoteDuration}>{app.estimated_duration_days} day(s)</Text>
+                      </View>
+                    </View>
+
+                    {/* Message Pitch */}
+                    <Text style={styles.messageText}>"{app.message}"</Text>
+
+                    {/* Actions Row */}
+                    <View style={styles.actionRow}>
+                      {isWinner ? (
+                        <View style={styles.statusBadgeWinner}>
+                          <Ionicons name="checkmark-circle" size={16} color={Palette.primary.darkGreen} />
+                          <Text style={styles.statusBadgeTextWinner}>Assigned Winner</Text>
+                        </View>
+                      ) : isRejected ? (
+                        <View style={styles.statusBadgeRejected}>
+                          <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
+                          <Text style={styles.statusBadgeTextRejected}>Rejected</Text>
+                        </View>
+                      ) : (
+                        <>
+                          <TouchableOpacity
+                            style={styles.rejectBtn}
+                            onPress={() => handleReject(app)}
+                            disabled={isRejecting || isAccepting}
+                          >
+                            <Text style={styles.rejectBtnText}>Reject</Text>
+                          </TouchableOpacity>
+
+                          <TouchableOpacity
+                            style={styles.acceptBtn}
+                            onPress={() => handleAccept(app)}
+                            disabled={isAccepting || isRejecting}
+                          >
+                            {isAccepting ? (
+                              <ActivityIndicator color={Palette.neutrals.white} size="small" />
+                            ) : (
+                              <>
+                                <Ionicons name="checkmark" size={16} color={Palette.neutrals.white} />
+                                <Text style={styles.acceptBtnText}>Hire & Assign</Text>
+                              </>
+                            )}
+                          </TouchableOpacity>
+                        </>
+                      )}
+                    </View>
+                  </View>
+                );
+              })
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '90%',
+    paddingTop: SpacingScale.md,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.neutrals.mist,
+  },
+  title: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.charcoal,
+  },
+  subtitle: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+    maxWidth: 240,
+  },
+  closeBtn: {
+    padding: 6,
+  },
+  body: {
+    padding: SpacingScale.md,
+  },
+  loadingBox: {
+    padding: SpacingScale.xl,
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontFamily: 'P400',
+    fontSize: 13,
+    color: Palette.neutrals.ash,
+    marginTop: SpacingScale.sm,
+  },
+  emptyBox: {
+    padding: SpacingScale.xl,
+    alignItems: 'center',
+  },
+  emptyTitle: {
+    fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.neutrals.charcoal,
+    marginTop: SpacingScale.sm,
+  },
+  emptySub: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  appCard: {
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    marginBottom: SpacingScale.md,
+    backgroundColor: Palette.neutrals.white,
+  },
+  appCardWinner: {
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  appCardRejected: {
+    borderColor: Palette.neutrals.mist,
+    opacity: 0.6,
+  },
+  appHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  applicantInfo: {
+    flex: 1,
+  },
+  applicantName: {
+    fontFamily: 'P700',
+    fontSize: 14,
+    color: Palette.neutrals.charcoal,
+  },
+  tagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  tagText: {
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: Palette.neutrals.ash,
+  },
+  quoteBox: {
+    alignItems: 'flex-end',
+  },
+  quoteAmount: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.primary.darkGreen,
+  },
+  quoteDuration: {
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  messageText: {
+    fontFamily: 'P400',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+    fontStyle: 'italic',
+    marginTop: SpacingScale.sm,
+    marginBottom: SpacingScale.sm,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+  },
+  rejectBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+  },
+  rejectBtnText: {
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.neutrals.charcoal,
+  },
+  acceptBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+    gap: 6,
+  },
+  acceptBtnText: {
+    fontFamily: 'P700',
+    fontSize: 12,
+    color: Palette.neutrals.white,
+  },
+  statusBadgeWinner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statusBadgeTextWinner: {
+    fontFamily: 'P700',
+    fontSize: 13,
+    color: Palette.primary.darkGreen,
+  },
+  statusBadgeRejected: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  statusBadgeTextRejected: {
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.semantic.error,
+  },
+});
