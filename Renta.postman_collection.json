@@ -4710,6 +4710,281 @@
           ]
         },
         {
+          "name": "Review Management",
+          "item": [
+            {
+              "name": "Get Flagged reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/reviews/flagged",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "reviews",
+                    "flagged"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "2",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/reviews/flagged",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "reviews",
+                        "flagged"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "9948616b-10b6-4354-856e-82f207c60061"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 23:09:57 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "896"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Flagged reviews retrieved successfully\",\n  \"data\": {\n    \"reviews\": [\n      {\n        \"id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n        \"reviewer_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"reviewer_name\": \"miss isabel reinger\",\n        \"target_type\": \"listing\",\n        \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n        \"interaction_type\": \"completed_inspection\",\n        \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n        \"is_verified_interaction\": true,\n        \"rating\": 4.5,\n        \"headline\": \"Great property and location\",\n        \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n        \"response_text\": \"fire tho! ready to cop this bad boy up!\",\n        \"responded_at\": \"2026-09-23T20:39:36.36561+01:00\",\n        \"is_flagged\": true,\n        \"flag_reason\": \"transitional\",\n        \"created_at\": \"2026-09-23T20:26:52.5859+01:00\",\n        \"updated_at\": \"2026-09-24T00:07:39.967845+01:00\"\n      }\n    ],\n    \"total_count\": 1,\n    \"page\": 1,\n    \"page_size\": 20,\n    \"total_pages\": 1\n  }\n}"
+                },
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/reviews/flagged",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "reviews",
+                        "flagged"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "b1d7b251-8e48-45d5-9214-930d861991b2"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 23:09:09 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Unflag a review by review id",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/reviews/{{review_id}}/unflag",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "reviews",
+                        "{{review_id}}",
+                        "unflag"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "58b5304a-82c1-44f3-90d8-fc966575f5d0"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 23:11:50 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "792"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Review flag cleared successfully\",\n  \"data\": {\n    \"id\": \"01a0cfbc-32a9-7afe-b714-3732b3dc9fc4\",\n    \"reviewer_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"reviewer_name\": \"miss isabel reinger\",\n    \"target_type\": \"listing\",\n    \"target_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"interaction_type\": \"completed_inspection\",\n    \"interaction_id\": \"1fc60146-0fad-4546-af5d-f60eb6b50395\",\n    \"is_verified_interaction\": true,\n    \"rating\": 4.5,\n    \"headline\": \"Great property and location\",\n    \"review\": \"The property was clean, comfortable, and exactly as described. The location was also convenient.\",\n    \"response_text\": \"fire tho! ready to cop this bad boy up!\",\n    \"responded_at\": \"2026-09-23T20:39:36.36561+01:00\",\n    \"is_flagged\": false,\n    \"created_at\": \"2026-09-23T20:26:52.5859+01:00\",\n    \"updated_at\": \"2026-09-24T00:11:50.018223+01:00\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "DELETE A REVIEW",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/reviews/{{review_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "reviews",
+                    "{{review_id}}"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/reviews/{{review_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "reviews",
+                        "{{review_id}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e39b2324-c33f-4ebd-ab60-b2ae7be5048a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 23:16:24 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "61"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Review deleted by administrator\"\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/reviews/{{review_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "reviews",
+                        "{{review_id}}"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "c0992778-92a8-47de-9471-c7d460a9037c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Wed, 23 Sep 2026 23:15:50 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "45"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"review not found\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "Verify User Registration Application",
           "request": {
             "method": "POST",
@@ -4744,7 +5019,7 @@
           },
           "response": [
             {
-              "name": "SUCCESS",
+              "name": "200 - SUCCESS",
               "originalRequest": {
                 "method": "POST",
                 "header": [],
@@ -4797,60 +5072,7 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"User profile verification updated successfully\",\n  \"data\": {\n    \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n    \"user_id\": \"usr_20260901233234\",\n    \"country\": \"Nigeria\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Agege\",\n    \"id_type\": \"nin\",\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"http://placeimg.com/640/480\",\n    \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n    \"verification_status\": \"verified\",\n    \"verified_at\": \"2026-09-04T11:35:23.845652+01:00\",\n    \"verified_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n    \"updated_at\": \"2026-09-04T11:35:23.845802+01:00\"\n  }\n}"
             },
             {
-              "name": "ERROR - User Not Found",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n    \"action\": \"approve\" // \"approve\" or \"reject\"\n    // \"expires_at\": \"\",\n    // \"rejection_reason\": \"\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{apiUrl}}/admin/users/:id/verify",
-                  "host": [
-                    "{{apiUrl}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "users",
-                    ":id",
-                    "verify"
-                  ],
-                  "variable": [
-                    {
-                      "key": "id",
-                      "value": "01a062ae-1014-7c90-8cb8-c7e82f4b270c"
-                    }
-                  ]
-                }
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "content-type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "date",
-                  "value": "Fri, 04 Sep 2026 10:29:08 GMT"
-                },
-                {
-                  "key": "content-length",
-                  "value": "43"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"success\": false,\n  \"error\": \"user not found\"\n}"
-            },
-            {
-              "name": "Error",
+              "name": "400 - Bad request",
               "originalRequest": {
                 "method": "POST",
                 "header": [],
@@ -4901,6 +5123,59 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"error\": \"action must be either approve or reject\"\n}"
+            },
+            {
+              "name": "404 - User Not Found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"action\": \"approve\" // \"approve\" or \"reject\"\n    // \"expires_at\": \"\",\n    // \"rejection_reason\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/users/:id/verify",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    ":id",
+                    "verify"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "01a062ae-1014-7c90-8cb8-c7e82f4b270c"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Fri, 04 Sep 2026 10:29:08 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "43"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"user not found\"\n}"
             }
           ]
         },
@@ -4922,7 +5197,7 @@
           },
           "response": [
             {
-              "name": "SUCCESS",
+              "name": "200 - SUCCESS",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
@@ -5572,7 +5847,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties",
+                  "raw": "{{apiUrl}}/properties?search=lekki+phase+1",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -5582,8 +5857,7 @@
                   "query": [
                     {
                       "key": "search",
-                      "value": "lekki+phase+1",
-                      "disabled": true
+                      "value": "lekki+phase+1"
                     },
                     {
                       "key": "listing_type",
@@ -6079,6 +6353,66 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Get Sponsored post",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/properties/sponsored",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "sponsored"
+                  ]
+                },
+                "description": "Dedicated endpoint for home screen sponsored carousels/widgets with location and listing type filters."
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS (Empty)",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/sponsored",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "sponsored"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "2f46608a-e38f-404a-9968-ed2d301987b2"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 24 Sep 2026 21:09:02 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "83"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Sponsored properties retrieved successfully\",\n  \"data\": []\n}"
                 }
               ]
             }
@@ -7563,6 +7897,3014 @@
       "name": "JOB/SERVICE PROVIDERS",
       "item": [
         {
+          "name": "1. Service Provider Profile (Artisan)",
+          "item": [
+            {
+              "name": "Get Service Provider Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/service-provider/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "service-provider",
+                    "profile"
+                  ]
+                },
+                "description": "Fetches the authenticated artisan's trade profile, category lock, 30-day trial status, rating, and completed jobs count."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "d778bbeb-56e7-42ea-8554-cd0820c0666d"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:46:26 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "705"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile loaded successfully\",\n  \"data\": {\n    \"id\": \"1e08afb1-a133-42fc-bca9-bab31a46751c\",\n    \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"trial_start_date\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"trial_end_date\": \"2026-10-25T14:45:40.99108+01:00\",\n    \"trial_days_remaining\": 29,\n    \"is_subscribed\": false,\n    \"rating\": 5,\n    \"completed_jobs_count\": 0,\n    \"created_at\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"updated_at\": \"2026-09-25T14:45:40.99108+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "401 - Unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "3ac5b083-f9aa-46ff-a763-174895e216b6"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:44:29 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e4650b60-9aaa-4683-a460-e7ed2681963d"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:45:09 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "63"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Service provider profile not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Upsert Service Provider Profile (Set Category Lock)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"business_name\": \"Apex Plumbing & Drainage Works\",\n  \"category\": \"plumbing\",\n  \"sub_categories\": [\"pipe_fitting\", \"water_heater\", \"drainage_clearing\"],\n  \"years_of_experience\": 6,\n  \"certifications\": [\"NABTEB Plumbing Craft Certificate\"],\n  \"service_radius_km\": 25\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/service-provider/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "service-provider",
+                    "profile"
+                  ]
+                },
+                "description": "Creates or updates an artisan trade profile. Note: Trade category cannot be changed once established (Category Lock rule)."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"business_name\": \"Apex Plumbing & Drainage Works\",\n  \"category\": \"plumbing\",\n  \"sub_categories\": [\"pipe_fitting\", \"water_heater\", \"drainage_clearing\"],\n  \"years_of_experience\": 6,\n  \"certifications\": [\"NABTEB Plumbing Craft Certificate\"],\n  \"service_radius_km\": 25\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "d147e307-398c-4c26-ba20-a0236214976f"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:45:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "704"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile saved successfully\",\n  \"data\": {\n    \"id\": \"1e08afb1-a133-42fc-bca9-bab31a46751c\",\n    \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"trial_start_date\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"trial_end_date\": \"2026-10-25T14:45:40.99108+01:00\",\n    \"trial_days_remaining\": 29,\n    \"is_subscribed\": false,\n    \"rating\": 5,\n    \"completed_jobs_count\": 0,\n    \"created_at\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"updated_at\": \"2026-09-25T14:45:40.99108+01:00\"\n  }\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2. Job Listings (Client / Poster)",
+          "item": [
+            {
+              "name": "Create Job (Draft)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Repair leaking pipe behind kitchen sink\",\n    \"description\": \"The main water supply pipe connected to the kitchen mixer tap has cracked and is causing water leakage onto the floor. Need a certified plumber with replacement PVC/copper joints.\",\n    \"category\": \"plumbing\",\n    \"service_type\": \"pipe_leak_repair\",\n    \"budget_amount\": 35000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"fixed\",\n    \"address\": \"Block 4, Flat 2, Admiralty Way, Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"city\": \"Lagos\",\n    \"lga\": \"Eti-Osa\",\n    \"latitude\": 6.4474,\n    \"longitude\": 3.4723,\n    \"attachments\": [\n        \"https://res.cloudinary.com/renta/image/upload/v1/jobs/leaking_pipe_1.jpg\",\n        \"https://res.cloudinary.com/renta/image/upload/v1/jobs/kitchen_sink_damage.jpg\"\n    ],\n    \"preferred_start_date\": \"2026-09-26T09:00:00Z\",\n    \"preferred_completion_date\": \"2026-09-26T14:00:00Z\",\n    \"application_deadline\": \"2026-09-25T20:00:00Z\",\n    \"publish_immediately\": false // this flag is used to publish or create a draft.\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs"
+                  ]
+                },
+                "description": "Creates a new repair/service job listing in DRAFT status. Set `publish_immediately: true` to publish directly to the marketplace."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"Repair leaking pipe behind kitchen sink\",\n    \"description\": \"The main water supply pipe connected to the kitchen mixer tap has cracked and is causing water leakage onto the floor. Need a certified plumber with replacement PVC/copper joints.\",\n    \"category\": \"plumbing\",\n    \"service_type\": \"pipe_leak_repair\",\n    \"budget_amount\": 35000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"fixed\",\n    \"address\": \"Block 4, Flat 2, Admiralty Way, Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"city\": \"Lagos\",\n    \"lga\": \"Eti-Osa\",\n    \"latitude\": 6.4474,\n    \"longitude\": 3.4723,\n    \"attachments\": [\n        \"https://res.cloudinary.com/renta/image/upload/v1/jobs/leaking_pipe_1.jpg\",\n        \"https://res.cloudinary.com/renta/image/upload/v1/jobs/kitchen_sink_damage.jpg\"\n    ],\n    \"preferred_start_date\": \"2026-09-26T09:00:00Z\",\n    \"preferred_completion_date\": \"2026-09-26T14:00:00Z\",\n    \"application_deadline\": \"2026-09-25T20:00:00Z\",\n    \"publish_immediately\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "38c351e5-d71a-4828-b39f-a141e80eeb40"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:48:56 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "1119"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job listing created successfully\",\n  \"data\": {\n    \"id\": \"19675dfc-d61f-4a9f-92df-93dbd2a2126d\",\n    \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"title\": \"Repair leaking pipe behind kitchen sink\",\n    \"description\": \"The main water supply pipe connected to the kitchen mixer tap has cracked and is causing water leakage onto the floor. Need a certified plumber with replacement PVC/copper joints.\",\n    \"category\": \"plumbing\",\n    \"service_type\": \"pipe_leak_repair\",\n    \"budget_amount\": 35000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"fixed\",\n    \"status\": \"draft\",\n    \"address\": \"Block 4, Flat 2, Admiralty Way, Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"city\": \"Lagos\",\n    \"lga\": \"Eti-Osa\",\n    \"latitude\": 6.4474,\n    \"longitude\": 3.4723,\n    \"attachments\": [\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/leaking_pipe_1.jpg\",\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/kitchen_sink_damage.jpg\"\n    ],\n    \"preferred_start_date\": \"2026-09-26T09:00:00Z\",\n    \"preferred_completion_date\": \"2026-09-26T14:00:00Z\",\n    \"application_deadline\": \"2026-09-25T20:00:00Z\",\n    \"created_at\": \"2026-09-25T14:48:56.872062+01:00\",\n    \"updated_at\": \"2026-09-25T14:48:56.872062+01:00\",\n    \"application_count\": 0\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Create Job (Publish Immediately)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Urgent AC Installation & Gas Refill\",\n    \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 45000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"negotiable\",\n    \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"latitude\": 9.0765,\n    \"longitude\": 7.4818,\n    \"attachments\": [\n        \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"publish_immediately\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs"
+                  ]
+                },
+                "description": "Creates and immediately publishes a job to the marketplace feed and triggers background worker notifications."
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"Urgent AC Installation & Gas Refill\",\n    \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 45000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"negotiable\",\n    \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"latitude\": 9.0765,\n    \"longitude\": 7.4818,\n    \"attachments\": [\n        \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"publish_immediately\": true\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "a6ffd74f-bc79-4eca-877c-b134afb56e86"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:55:10 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "861"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job listing created successfully\",\n  \"data\": {\n    \"id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"title\": \"Urgent AC Installation & Gas Refill\",\n    \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 45000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"negotiable\",\n    \"status\": \"published\",\n    \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"latitude\": 9.0765,\n    \"longitude\": 7.4818,\n    \"attachments\": [\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"published_at\": \"2026-09-25T14:55:10.971895569+01:00\",\n    \"created_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"updated_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"application_count\": 0\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "List Jobs (Browse Public Feed & Filters)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "plumbing",
+                      "description": "Trade category (plumbing, electrical, carpentry, painting, etc.)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "service_type",
+                      "value": "pipe",
+                      "description": "Sub-specialty keyword match",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "published",
+                      "description": "Filter by status: published, in_progress, completed, etc. Defaults to published for public feed.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "state",
+                      "value": "Lagos",
+                      "description": "Nigerian State",
+                      "disabled": true
+                    },
+                    {
+                      "key": "city",
+                      "value": "Lagos",
+                      "description": "City",
+                      "disabled": true
+                    },
+                    {
+                      "key": "lga",
+                      "value": "Eti-Osa",
+                      "description": "Local Government Area",
+                      "disabled": true
+                    },
+                    {
+                      "key": "min_budget",
+                      "value": "10000",
+                      "description": "Minimum budget amount in Naira",
+                      "disabled": true
+                    },
+                    {
+                      "key": "max_budget",
+                      "value": "80000",
+                      "description": "Maximum budget amount in Naira",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "sink",
+                      "description": "Full-text search keyword in title, description, or address",
+                      "disabled": true
+                    },
+                    {
+                      "key": "lat",
+                      "value": "6.4474",
+                      "description": "Client latitude for geospatial proximity query",
+                      "disabled": true
+                    },
+                    {
+                      "key": "lng",
+                      "value": "3.4723",
+                      "description": "Client longitude for geospatial proximity query",
+                      "disabled": true
+                    },
+                    {
+                      "key": "radius_km",
+                      "value": "15",
+                      "description": "Radius in kilometers (Haversine formula bounding box)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Pagination page number",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "description": "Pagination page size (max 100)",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Public marketplace feed with multi-criteria filtering, keyword search, pagination, and geospatial Haversine radius calculation."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs"
+                      ],
+                      "query": [
+                        {
+                          "key": "category",
+                          "value": "plumbing",
+                          "description": "Trade category (plumbing, electrical, carpentry, painting, etc.)",
+                          "disabled": true
+                        },
+                        {
+                          "key": "service_type",
+                          "value": "pipe",
+                          "description": "Sub-specialty keyword match",
+                          "disabled": true
+                        },
+                        {
+                          "key": "status",
+                          "value": "published",
+                          "description": "Filter by status: published, in_progress, completed, etc. Defaults to published for public feed.",
+                          "disabled": true
+                        },
+                        {
+                          "key": "state",
+                          "value": "Lagos",
+                          "description": "Nigerian State",
+                          "disabled": true
+                        },
+                        {
+                          "key": "city",
+                          "value": "Lagos",
+                          "description": "City",
+                          "disabled": true
+                        },
+                        {
+                          "key": "lga",
+                          "value": "Eti-Osa",
+                          "description": "Local Government Area",
+                          "disabled": true
+                        },
+                        {
+                          "key": "min_budget",
+                          "value": "10000",
+                          "description": "Minimum budget amount in Naira",
+                          "disabled": true
+                        },
+                        {
+                          "key": "max_budget",
+                          "value": "80000",
+                          "description": "Maximum budget amount in Naira",
+                          "disabled": true
+                        },
+                        {
+                          "key": "search",
+                          "value": "sink",
+                          "description": "Full-text search keyword in title, description, or address",
+                          "disabled": true
+                        },
+                        {
+                          "key": "lat",
+                          "value": "6.4474",
+                          "description": "Client latitude for geospatial proximity query",
+                          "disabled": true
+                        },
+                        {
+                          "key": "lng",
+                          "value": "3.4723",
+                          "description": "Client longitude for geospatial proximity query",
+                          "disabled": true
+                        },
+                        {
+                          "key": "radius_km",
+                          "value": "15",
+                          "description": "Radius in kilometers (Haversine formula bounding box)",
+                          "disabled": true
+                        },
+                        {
+                          "key": "page",
+                          "value": "1",
+                          "description": "Pagination page number",
+                          "disabled": true
+                        },
+                        {
+                          "key": "limit",
+                          "value": "10",
+                          "description": "Pagination page size (max 100)",
+                          "disabled": true
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "55406395-6913-49d9-803b-6fb436729028"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:56:09 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "951"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Jobs retrieved successfully\",\n  \"data\": {\n    \"jobs\": [\n      {\n        \"id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"title\": \"Urgent AC Installation & Gas Refill\",\n        \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n        \"category\": \"hvac\",\n        \"service_type\": \"ac_installation\",\n        \"budget_amount\": 45000,\n        \"currency\": \"NGN\",\n        \"budget_type\": \"negotiable\",\n        \"status\": \"published\",\n        \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n        \"state\": \"Abuja\",\n        \"city\": \"Abuja\",\n        \"lga\": \"Municipal\",\n        \"latitude\": 9.0765,\n        \"longitude\": 7.4818,\n        \"attachments\": [\n          \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n        ],\n        \"published_at\": \"2026-09-25T14:55:10.971895+01:00\",\n        \"created_at\": \"2026-09-25T14:55:10.971957+01:00\",\n        \"updated_at\": \"2026-09-25T14:55:10.971957+01:00\",\n        \"owner_name\": \"miss isabel reinger\",\n        \"application_count\": 0\n      }\n    ],\n    \"total_count\": 1,\n    \"page\": 1,\n    \"limit\": 10,\n    \"total_pages\": 1\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Get Job Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Retrieves comprehensive details of a job, including applicant count, owner name, assigned artisan, and current status."
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "bbd5a52d-7ec8-4f61-b8aa-829d6df57be9"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:58:59 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "887"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job retrieved successfully\",\n  \"data\": {\n    \"id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"title\": \"Urgent AC Installation & Gas Refill\",\n    \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 45000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"negotiable\",\n    \"status\": \"published\",\n    \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"latitude\": 9.0765,\n    \"longitude\": 7.4818,\n    \"attachments\": [\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"published_at\": \"2026-09-25T14:55:10.971895+01:00\",\n    \"created_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"updated_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"owner_name\": \"miss isabel reinger\",\n    \"application_count\": 0\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Update Job (Owner Only)",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Repair burst kitchen sink pipe & inspect bathroom drain\",\n    \"budget_amount\": 40000,\n    \"budget_type\": \"fixed\",\n    \"description\": \"Updated scope: water supply pipe burst under sink, plus slow drain in main bathroom.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Updates job listing details. Only permitted while job is in DRAFT or PUBLISHED status."
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"Repair burst kitchen sink pipe & inspect bathroom drain\",\n    \"budget_amount\": 40000,\n    \"budget_type\": \"fixed\",\n    \"description\": \"Updated scope: water supply pipe burst under sink, plus slow drain in main bathroom.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "16549491-5291-4615-8e91-21a8efdfd6cd"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:59:37 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "895"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job listing updated successfully\",\n  \"data\": {\n    \"id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"title\": \"Repair burst kitchen sink pipe & inspect bathroom drain\",\n    \"description\": \"Updated scope: water supply pipe burst under sink, plus slow drain in main bathroom.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 40000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"fixed\",\n    \"status\": \"published\",\n    \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"latitude\": 9.0765,\n    \"longitude\": 7.4818,\n    \"attachments\": [\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"published_at\": \"2026-09-25T14:55:10.971895+01:00\",\n    \"created_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"updated_at\": \"2026-09-25T14:59:37.901186+01:00\",\n    \"owner_name\": \"miss isabel reinger\",\n    \"application_count\": 0\n  }\n}"
+                },
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"title\": \"Repair burst kitchen sink pipe & inspect bathroom drain\",\n    \"budget_amount\": 40000,\n    \"budget_type\": \"fixed\",\n    \"description\": \"Updated scope: water supply pipe burst under sink, plus slow drain in main bathroom.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e60c0324-fdae-421f-bdf9-fe33c1c79205"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:05:50 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "List My Posted Jobs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/user/jobs",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "jobs"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "published",
+                      "description": "draft, published",
+                      "disabled": true
+                    },
+                    {
+                      "key": "category",
+                      "value": "plumbing",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lists all jobs created by the authenticated user across all statuses (draft, published, in_progress, completed, cancelled)."
+              },
+              "response": [
+                {
+                  "name": "200 - OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/jobs",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "jobs"
+                      ],
+                      "query": [
+                        {
+                          "key": "status",
+                          "value": "published",
+                          "disabled": true
+                        },
+                        {
+                          "key": "category",
+                          "value": "plumbing",
+                          "disabled": true
+                        },
+                        {
+                          "key": "page",
+                          "value": "1",
+                          "disabled": true
+                        },
+                        {
+                          "key": "limit",
+                          "value": "10",
+                          "disabled": true
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "a8d96df2-b718-4574-b1a6-1236083a98e7"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:03:22 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Your posted jobs retrieved successfully\",\n  \"data\": {\n    \"jobs\": [\n      {\n        \"id\": \"c0f1085c-e5a9-4dae-8f05-067b3959dc6c\",\n        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"title\": \"Urgent AC Installation & Gas Refill\",\n        \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n        \"category\": \"hvac\",\n        \"service_type\": \"ac_installation\",\n        \"budget_amount\": 45000,\n        \"currency\": \"NGN\",\n        \"budget_type\": \"negotiable\",\n        \"status\": \"published\",\n        \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n        \"state\": \"Abuja\",\n        \"city\": \"Abuja\",\n        \"lga\": \"Municipal\",\n        \"latitude\": 9.0765,\n        \"longitude\": 7.4818,\n        \"attachments\": [\n          \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n        ],\n        \"published_at\": \"2026-09-25T14:58:16.648708+01:00\",\n        \"created_at\": \"2026-09-25T14:58:16.648787+01:00\",\n        \"updated_at\": \"2026-09-25T14:58:16.648787+01:00\",\n        \"owner_name\": \"miss isabel reinger\",\n        \"application_count\": 0\n      },\n      {\n        \"id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"title\": \"Repair burst kitchen sink pipe & inspect bathroom drain\",\n        \"description\": \"Updated scope: water supply pipe burst under sink, plus slow drain in main bathroom.\",\n        \"category\": \"hvac\",\n        \"service_type\": \"ac_installation\",\n        \"budget_amount\": 40000,\n        \"currency\": \"NGN\",\n        \"budget_type\": \"fixed\",\n        \"status\": \"published\",\n        \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n        \"state\": \"Abuja\",\n        \"city\": \"Abuja\",\n        \"lga\": \"Municipal\",\n        \"latitude\": 9.0765,\n        \"longitude\": 7.4818,\n        \"attachments\": [\n          \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n        ],\n        \"published_at\": \"2026-09-25T14:55:10.971895+01:00\",\n        \"created_at\": \"2026-09-25T14:55:10.971957+01:00\",\n        \"updated_at\": \"2026-09-25T14:59:37.901186+01:00\",\n        \"owner_name\": \"miss isabel reinger\",\n        \"application_count\": 0\n      },\n      {\n        \"id\": \"19675dfc-d61f-4a9f-92df-93dbd2a2126d\",\n        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"title\": \"Repair leaking pipe behind kitchen sink\",\n        \"description\": \"The main water supply pipe connected to the kitchen mixer tap has cracked and is causing water leakage onto the floor. Need a certified plumber with replacement PVC/copper joints.\",\n        \"category\": \"plumbing\",\n        \"service_type\": \"pipe_leak_repair\",\n        \"budget_amount\": 35000,\n        \"currency\": \"NGN\",\n        \"budget_type\": \"fixed\",\n        \"status\": \"draft\",\n        \"address\": \"Block 4, Flat 2, Admiralty Way, Lekki Phase 1\",\n        \"state\": \"Lagos\",\n        \"city\": \"Lagos\",\n        \"lga\": \"Eti-Osa\",\n        \"latitude\": 6.4474,\n        \"longitude\": 3.4723,\n        \"attachments\": [\n          \"https://res.cloudinary.com/renta/image/upload/v1/jobs/leaking_pipe_1.jpg\",\n          \"https://res.cloudinary.com/renta/image/upload/v1/jobs/kitchen_sink_damage.jpg\"\n        ],\n        \"preferred_start_date\": \"2026-09-26T10:00:00+01:00\",\n        \"preferred_completion_date\": \"2026-09-26T15:00:00+01:00\",\n        \"application_deadline\": \"2026-09-25T21:00:00+01:00\",\n        \"created_at\": \"2026-09-25T14:48:56.872062+01:00\",\n        \"updated_at\": \"2026-09-25T14:48:56.872062+01:00\",\n        \"owner_name\": \"miss isabel reinger\",\n        \"application_count\": 0\n      }\n    ],\n    \"total_count\": 3,\n    \"page\": 1,\n    \"limit\": 10,\n    \"total_pages\": 1\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Delete Draft Job (Owner or Admin Only)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Permanently deletes a job listing. Only draft jobs can be deleted; published or active jobs must be cancelled instead."
+              },
+              "response": [
+                {
+                  "name": "403 - Unauthorized",
+                  "originalRequest": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "b2229b4f-c806-4452-b33c-3e64e0a09b3c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:03:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3. Job Lifecycle Actions",
+          "item": [
+            {
+              "name": "Publish Job",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/publish",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "publish"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Transitions a job from DRAFT to PUBLISHED. Triggers background worker notifications to matching service providers."
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/publish",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "publish"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "b0767da0-58d7-40f6-8621-e09af4e1eb5e"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 13:47:22 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "42"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"job not found\"\n}"
+                },
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/publish",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "publish"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "ffbbcfb8-91d0-436e-a403-bf7cdd837d64"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:06:16 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                },
+                {
+                  "name": "409 - conflict",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/publish",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "publish"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "dfde24e3-0bac-4472-a2f2-076438fdc467"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:06:45 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "102"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"invalid job status transition: cannot publish job from status 'published'\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Close Applications (Owner or Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/close-applications",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "close-applications"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Owner stops accepting new proposals while reviewing existing applications. Status transitions to `applications_closed`."
+              },
+              "response": [
+                {
+                  "name": "403 - unauthorized",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/close-applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "close-applications"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "9bfe7141-a51c-4d23-99d9-42d2c1da1324"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:11:03 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Start Job (Commence Work)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/start",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "start"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Owner or assigned provider marks work as officially started. Transitions job status to `in_progress`."
+              },
+              "response": [
+                {
+                  "name": "403 - unauthorized",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/start",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "start"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "7978c248-cfa0-40ee-b937-5ebe5a320965"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:08:15 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Complete Job",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"Replaced burst 3/4 inch PPR pipe, installed brass shutoff valve, and tested water pressure for 30 minutes with zero leaks.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/complete",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "complete"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Marks job completed with deliverable notes. Increments artisan's completed jobs count and unlocks client review eligibility."
+              },
+              "response": [
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"notes\": \"Replaced burst 3/4 inch PPR pipe, installed brass shutoff valve, and tested water pressure for 30 minutes with zero leaks.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/complete",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "complete"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "6a0a601b-8bdf-4e79-95d2-010dba522a29"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:10:01 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Cancel Job (Owner or Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Plumber resolved the issue independently through estate facility management before artisan arrival.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/cancel",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "cancel"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Cancels a job with a mandatory cancellation reason. Permitted from draft, published, applications_closed, or in_progress states."
+              },
+              "response": [
+                {
+                  "name": "403 - unauthorized",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"reason\": \"Plumber resolved the issue independently through estate facility management before artisan arrival.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/cancel",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "cancel"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "92b5f968-a951-4818-9655-2f369466aff5"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:10:36 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Get Job Audit Events History",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/events",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "events"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Retrieves the immutable audit event history for a job (creation, edits, publication, proposals received, acceptance, completion, cancellation)."
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/events",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "events"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "08490ec1-9210-424b-a3d1-83b24fd9db58"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:07:06 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "1034"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job events retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"caf139ed-1687-4f9a-b9ee-34d1ad8ad7f3\",\n      \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n      \"actor_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"actor_name\": \"miss isabel reinger\",\n      \"event_type\": \"JOB_PUBLISHED\",\n      \"from_status\": \"draft\",\n      \"to_status\": \"published\",\n      \"metadata\": {},\n      \"created_at\": \"2026-09-25T14:55:10.971957+01:00\"\n    },\n    {\n      \"id\": \"a04403a5-c84d-4694-8d07-66aa76e6379e\",\n      \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n      \"actor_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"actor_name\": \"miss isabel reinger\",\n      \"event_type\": \"JOB_CREATED\",\n      \"to_status\": \"published\",\n      \"metadata\": {\n        \"title\": \"Urgent AC Installation & Gas Refill\",\n        \"budget\": 45000,\n        \"category\": \"hvac\"\n      },\n      \"created_at\": \"2026-09-25T14:55:10.971957+01:00\"\n    },\n    {\n      \"id\": \"31cf7d71-b33c-4a01-8757-6b59bddbcfd0\",\n      \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n      \"actor_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"actor_name\": \"miss isabel reinger\",\n      \"event_type\": \"JOB_UPDATED\",\n      \"metadata\": {},\n      \"created_at\": \"2026-09-25T14:59:37.901186+01:00\"\n    }\n  ]\n}"
+                },
+                {
+                  "name": "403 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/events",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "events"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "dc0a7dee-efed-4263-8481-47cacd5522c0"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:07:45 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4. Job Applications & Proposals",
+          "item": [
+            {
+              "name": "Apply To Job (Artisan Proposal)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/applications",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "applications"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Artisan submits proposal. Enforces: (1) cannot apply to own job, (2) database UNIQUE constraint preventing duplicate bids, (3) trade category matching."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f72ff5d8-2772-4cca-866f-b140b38fd3c6"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:12:03 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "768"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job application submitted successfully\",\n  \"data\": {\n    \"id\": \"0cdb5811-03b1-432f-b934-ae158a590ca8\",\n    \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"applicant_id\": \"usr_20260901233234\",\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\",\n    \"status\": \"pending\",\n    \"applied_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"created_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"updated_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"applicant_name\": \"douglas hammes\",\n    \"applicant_phone\": \"494-402-8781\",\n    \"applicant_avatar\": \"http://placeimg.com/640/480/abstract\",\n    \"applicant_rating\": 5\n  }\n}"
+                },
+                {
+                  "name": "409 - duplicate",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "34aebf92-01b4-4c58-84c1-e234345032ad"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:12:19 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "89"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"duplicate application: user has already applied for this job\"\n}"
+                },
+                {
+                  "name": "409 - cant apply to own job",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "820af740-88f9-410a-b610-1be5c983eb89"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:24:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "69"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"you cannot apply to your own job listing\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "List Applications For Job (Owner Only)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/applications",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "applications"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    }
+                  ]
+                },
+                "description": "Owner views all submitted proposals for their job, enriched with artisan ratings, business name, and proposed fee."
+              },
+              "response": [
+                {
+                  "name": "403 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "1241cd2b-a2fe-4b14-bfb5-84795d1b82e1"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:12:37 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Get Specific Application Details",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/applications/:appId",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "applications",
+                    ":appId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    },
+                    {
+                      "key": "appId",
+                      "value": "{{application_id}}"
+                    }
+                  ]
+                },
+                "description": "Retrieves single application proposal details. Accessible only by the job owner or the applicant."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "50cba99e-3b68-4a41-9a9c-5cf06c579bc7"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:15:00 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "764"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Application retrieved successfully\",\n  \"data\": {\n    \"id\": \"0cdb5811-03b1-432f-b934-ae158a590ca8\",\n    \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"applicant_id\": \"usr_20260901233234\",\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\",\n    \"status\": \"pending\",\n    \"applied_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"created_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"updated_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"applicant_name\": \"douglas hammes\",\n    \"applicant_phone\": \"494-402-8781\",\n    \"applicant_avatar\": \"http://placeimg.com/640/480/abstract\",\n    \"applicant_rating\": 5\n  }\n}"
+                },
+                {
+                  "name": "404 - not found",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "0902cb55-e3a1-48a9-b805-0714bf08dea3"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:13:52 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "54"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"job application not found\"\n}"
+                },
+                {
+                  "name": "200 - Success (application withdraw status)",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "152e702d-6cac-4489-8414-bf06560d4f0c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:24:07 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "815"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Application retrieved successfully\",\n  \"data\": {\n    \"id\": \"0cdb5811-03b1-432f-b934-ae158a590ca8\",\n    \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"applicant_id\": \"usr_20260901233234\",\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\",\n    \"status\": \"withdrawn\",\n    \"applied_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"withdrawn_at\": \"2026-09-25T16:21:34.33529+01:00\",\n    \"created_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"updated_at\": \"2026-09-25T16:21:34.331577+01:00\",\n    \"applicant_name\": \"douglas hammes\",\n    \"applicant_phone\": \"494-402-8781\",\n    \"applicant_avatar\": \"http://placeimg.com/640/480/abstract\",\n    \"applicant_rating\": 5\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "List My Submitted Applications (Artisan)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/user/job-applications",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "job-applications"
+                  ]
+                },
+                "description": "Lists all job applications submitted by the authenticated artisan across all jobs, with statuses (pending, accepted, rejected, withdrawn)."
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/job-applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "job-applications"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "9f722f2f-2f2b-4e68-830e-b23a3cbd6525"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:14:27 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "776"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Your job applications retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"0cdb5811-03b1-432f-b934-ae158a590ca8\",\n      \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n      \"applicant_id\": \"usr_20260901233234\",\n      \"proposed_amount\": 30000,\n      \"currency\": \"NGN\",\n      \"estimated_duration_days\": 1,\n      \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\",\n      \"status\": \"pending\",\n      \"applied_at\": \"2026-09-25T16:12:03.494337+01:00\",\n      \"created_at\": \"2026-09-25T16:12:03.494337+01:00\",\n      \"updated_at\": \"2026-09-25T16:12:03.494337+01:00\",\n      \"applicant_name\": \"douglas hammes\",\n      \"applicant_phone\": \"494-402-8781\",\n      \"applicant_avatar\": \"http://placeimg.com/640/480/abstract\",\n      \"applicant_rating\": 5\n    }\n  ]\n}"
+                }
+              ]
+            },
+            {
+              "name": "Accept Application (Owner Selects Winning Artisan)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/applications/:appId/accept",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "applications",
+                    ":appId",
+                    "accept"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    },
+                    {
+                      "key": "appId",
+                      "value": "{{application_id}}"
+                    }
+                  ]
+                },
+                "description": "Critical atomic operation: Locks job via `SELECT FOR UPDATE`, assigns winning artisan, transitions job to `in_progress`, and automatically rejects all competing proposals."
+              },
+              "response": [
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/accept",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "accept"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "83438108-02ed-4a10-ada3-6b3ea7129fde"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:18:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                },
+                {
+                  "name": "409 - conflict",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/accept",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "accept"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "4b361be5-74f1-46ba-9422-3d2f73837440"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:23:41 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "80"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"application has already been processed or withdrawn\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Reject Application (Owner Rejects Proposal)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reason\": \"Proposed quote is above our allocated budget.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/applications/:appId/reject",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "applications",
+                    ":appId",
+                    "reject"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    },
+                    {
+                      "key": "appId",
+                      "value": "{{application_id}}"
+                    }
+                  ]
+                },
+                "description": "Owner explicitly rejects a specific application."
+              },
+              "response": [
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"reason\": \"Proposed quote is above our allocated budget.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "text"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/reject",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "reject"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "e6dd186e-99e4-4aff-97f9-719907ca8289"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:19:21 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                },
+                {
+                  "name": "409 - conflict",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"reason\": \"Proposed quote is above our allocated budget.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/reject",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "reject"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "287411df-3fc4-450e-9251-fea2d57e1f13"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:23:23 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "80"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"application has already been processed or withdrawn\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Withdraw Application (Artisan Withdraws Proposal)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/jobs/:id/applications/:appId/withdraw",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "jobs",
+                    ":id",
+                    "applications",
+                    ":appId",
+                    "withdraw"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{job_id}}"
+                    },
+                    {
+                      "key": "appId",
+                      "value": "{{application_id}}"
+                    }
+                  ]
+                },
+                "description": "Artisan withdraws their pending application before selection (e.g. if their schedule becomes unavailable)."
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/withdraw",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "withdraw"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "20f4f437-ed9f-4c51-a793-ab8fa73a70d5"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:21:34 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "819"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Application withdrawn successfully\",\n  \"data\": {\n    \"id\": \"0cdb5811-03b1-432f-b934-ae158a590ca8\",\n    \"job_id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"applicant_id\": \"usr_20260901233234\",\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\",\n    \"status\": \"withdrawn\",\n    \"applied_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"withdrawn_at\": \"2026-09-25T16:21:34.335290258+01:00\",\n    \"created_at\": \"2026-09-25T16:12:03.494337+01:00\",\n    \"updated_at\": \"2026-09-25T16:21:34.331577+01:00\",\n    \"applicant_name\": \"douglas hammes\",\n    \"applicant_phone\": \"494-402-8781\",\n    \"applicant_avatar\": \"http://placeimg.com/640/480/abstract\",\n    \"applicant_rating\": 5\n  }\n}"
+                },
+                {
+                  "name": "500 - already withdrawn",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/withdraw",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "withdraw"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Internal Server Error",
+                  "code": 500,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "220e3cdc-11aa-4936-9c35-7bb6dc05fcbf"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:21:52 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "67"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"application has already been withdrawn\"\n}"
+                },
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications/:appId/withdraw",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications",
+                        ":appId",
+                        "withdraw"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        },
+                        {
+                          "key": "appId",
+                          "value": "{{application_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "945c0a5a-3280-4e00-822d-0db4b39b4c26"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Fri, 25 Sep 2026 15:22:55 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "92"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "Get Profile",
           "request": {
             "method": "GET",
@@ -7580,7 +10922,7 @@
           },
           "response": [
             {
-              "name": "ERROR - Profile Not Found",
+              "name": "404 - Profile Not Found",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
@@ -7617,7 +10959,8 @@
             }
           ]
         }
-      ]
+      ],
+      "description": "Comprehensive Postman collection for Renta's Job / Service Listing Marketplace. Covers Service Provider profiles, Job lifecycle management (Draft, Publish, Start, Complete, Cancel), Job Applications, atomic acceptance, competitor rejection, geospatial proximity filtering, and audit history logs."
     },
     {
       "name": "REPORTING AND MODERATION",
@@ -11646,7 +14989,7 @@
                     }
                   ]
                 },
-                "description": "**`GET /api/v1/billing/catalog?state={state}`**  \n_Public / Authenticated_\n\nResolves the price for the requested state, falling back to the `default` price for states without specific overrides.\n\n```\n{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"is_monetized\": true,\n        \"freemium_rules\": { \"trial_days\": 30 }\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"price\": 2000.0,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        }\n      ]\n    }\n  ]\n}\n\n ```\n\n---"
+                "description": "**`GET /api/v1/billing/catalog?state={state}`**  \n_Public / Authenticated_\n\nResolves the price for the requested state, falling back to the `default` price for states without specific overrides.\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"is_monetized\": true,\n        \"freemium_rules\": { \"trial_days\": 30 }\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"price\": 2000.0,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"Lagos\"\n        }\n      ]\n    }\n  ]\n}\n\n ```\n\n---"
               },
               "response": [
                 {
@@ -11703,7 +15046,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/billing/catalog?state=Kano",
+                  "raw": "{{apiUrl}}/billing/catalog",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -11714,7 +15057,8 @@
                   "query": [
                     {
                       "key": "state",
-                      "value": "Kano"
+                      "value": "Kano",
+                      "disabled": true
                     }
                   ]
                 }
@@ -12018,7 +15362,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"plan_id\": \"pln_jp_weekly_01\",\n  \"state\": \"Lagos\", // optional\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
+                  "raw": "{\n  \"plan_id\": \"pln_ma_monthly_01\",\n  \"state\": \"Lagos\", // optional\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -12037,6 +15381,64 @@
                 }
               },
               "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"plan_id\": \"pln_ma_monthly_01\",\n  \"state\": \"Lagos\", // optional\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/checkout",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "checkout"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "6d512aa4-c517-4f93-bd2c-28306cbfd31a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 24 Sep 2026 10:00:27 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "331"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Checkout transaction initialized successfully\",\n  \"data\": {\n    \"reference\": \"ref_renta_4195324950764317\",\n    \"authorization_url\": \"https://checkout.paystack.com/j1vokgapwe7n86y\",\n    \"access_code\": \"j1vokgapwe7n86y\",\n    \"amount\": 2000,\n    \"currency\": \"NGN\",\n    \"plan_name\": \"Match Alerts Premium (Monthly)\",\n    \"service_code\": \"match_alerts\"\n  }\n}"
+                },
                 {
                   "name": "401 - unauthorized",
                   "originalRequest": {
@@ -12249,6 +15651,149 @@
                   "body": "{\n  \"success\": false,\n  \"error\": \"Invalid webhook signature\"\n}"
                 }
               ]
+            },
+            {
+              "name": "7. Get Property boost status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/properties/{{property_id}}/boost",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "{{property_id}}",
+                    "boost"
+                  ]
+                },
+                "description": "Returns active boost status, duration remaining (days & hours), and badge details."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/boost",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "boost"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "92b58615-4537-4ccd-8f3d-b6357a36f7aa"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 24 Sep 2026 21:20:53 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "155"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Property boost status retrieved successfully\",\n  \"data\": {\n    \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"is_boosted\": false\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "8. Initiate Boost listing",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"plan_id\": \"{{boost_plan_id}}\",\n    \"state\": \"{{state}}\" // optional, but this handles the state of preference to boost the listing to\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/properties/{{property_id}}/boost/checkout",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "{{property_id}}",
+                    "boost",
+                    "checkout"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "403 - Forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"plan_id\": \"{{boost_plan_id}}\",\n    \"state\": \"{{state}}\" // optional, but this handles the state of preference to boost the listing to\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/boost/checkout",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "boost",
+                        "checkout"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "ae15a6aa-2f8a-4cc9-b0ae-4adeea69503d"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 24 Sep 2026 21:26:01 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "93"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Only the property owner or assigned agent can boost this listing\"\n}"
+                }
+              ]
             }
           ]
         }
@@ -12264,14 +15809,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{apiUrl}}/reviews/{{target_type}}/{{target_id}}",
+              "raw": "{{apiUrl}}/reviews/{{review_target_type}}/{{review_target_id}}",
               "host": [
                 "{{apiUrl}}"
               ],
               "path": [
                 "reviews",
-                "{{target_type}}",
-                "{{target_id}}"
+                "{{review_target_type}}",
+                "{{review_target_id}}"
               ],
               "query": [
                 {
@@ -12403,13 +15948,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{apiUrl}}/reviews/{{review_target_id}}",
+              "raw": "{{apiUrl}}/reviews/{{review_id}}",
               "host": [
                 "{{apiUrl}}"
               ],
               "path": [
                 "reviews",
-                "{{review_target_id}}"
+                "{{review_id}}"
               ]
             }
           },
@@ -13074,10 +16619,27 @@
         {
           "name": "Flag review",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"{{$randomCatchPhraseDescriptor}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": ""
+              "raw": "{{apiUrl}}/reviews/{{review_id}}/flag",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}",
+                "flag"
+              ]
             }
           },
           "response": [
@@ -13771,6 +17333,10 @@
     },
     {
       "key": "review_id",
+      "value": ""
+    },
+    {
+      "key": "job_id",
       "value": ""
     }
   ]
