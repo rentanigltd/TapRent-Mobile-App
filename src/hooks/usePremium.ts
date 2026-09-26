@@ -45,6 +45,7 @@ export function usePremium() {
 
     // Find in catalog
     const catalogItem = catalog?.find((item) => item.service.code === targetServiceCode);
+    console.log('catalogItem', catalogItem);
     if (catalogItem && catalogItem.plans && catalogItem.plans.length > 0) {
       const activePlan = catalogItem.plans[0];
       const priceNgn = activePlan.price_ngn || 0;
@@ -59,10 +60,10 @@ export function usePremium() {
           Array.isArray(activePlan.features) && activePlan.features.length > 0
             ? activePlan.features
             : [
-                catalogItem.service.description || 'Full platform access',
-                'Instant real-time platform priority',
-                '0% hidden charges or lock-in contracts',
-              ],
+              catalogItem.service.description || 'Full platform access',
+              'Instant real-time platform priority',
+              '0% hidden charges or lock-in contracts',
+            ],
         serviceCode: targetServiceCode,
       };
     }
@@ -71,13 +72,13 @@ export function usePremium() {
     switch (accountType) {
       case 'Landlord':
         return {
-          id: 'pln_landlord_unlimited',
-          title: 'Landlord Unlimited',
+          id: 'pln_boost_7d_01',
+          title: 'Landlord Listing Boost Pro',
           monthlyPrice: '₦9,999',
           annualPrice: '₦7,999',
           features: [
             'Post unlimited direct property listings',
-            'No agency commission fees charged',
+            'Top search ranking boost for active listings',
             'Automated SMS rent due reminders to tenants',
             'Full access to Legal Vault contract generator',
             'Tenant background credit check tools',
@@ -86,8 +87,8 @@ export function usePremium() {
         };
       case 'Agent':
         return {
-          id: 'pln_agent_pro',
-          title: 'Agent Pro Plan',
+          id: 'pln_boost_7d_01',
+          title: 'Agent Pro Listing Boost',
           monthlyPrice: '₦14,999',
           annualPrice: '₦11,999',
           features: [
@@ -136,6 +137,7 @@ export function usePremium() {
 
   // Active entitlement for current service
   const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
+  console.log('currentEntitlement', currentEntitlement);
 
   const handleSubscribe = () => {
     const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
@@ -171,6 +173,7 @@ export function usePremium() {
             let opened = false;
             try {
               const res = await WebBrowser.openBrowserAsync(checkoutUrl);
+              console.log('WebBrowser.openBrowserAsync', res);
               opened = true;
               refetchEntitlements();
             } catch (wErr) {
@@ -180,7 +183,8 @@ export function usePremium() {
             if (!opened) {
               const canOpen = await Linking.canOpenURL(checkoutUrl);
               if (canOpen) {
-                await Linking.openURL(checkoutUrl);
+                const res = await Linking.openURL(checkoutUrl);
+                console.log('Linking.openURL', res);
                 refetchEntitlements();
               } else {
                 modal.error({
@@ -198,9 +202,19 @@ export function usePremium() {
             refetchEntitlements();
           }
         } catch (err: any) {
-          const errorMsg = err?.data?.error || err?.data?.message || 'Failed to initiate checkout. Please try again.';
+          console.error('[Checkout] Full error:', err);
+          console.error('[Checkout] Status:', err?.status);
+          console.error('[Checkout] Data:', err?.data);
+          console.error('[Checkout] Error:', err?.error);
+
+          const errorMsg =
+            err?.data?.error ||
+            err?.data?.message ||
+            err?.message ||
+            'Failed to initiate payment. Please try again later.';
+
           modal.error({
-            title: "Error",
+            title: 'Checkout Error',
             message: errorMsg,
           });
         }
