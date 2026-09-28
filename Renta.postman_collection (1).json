@@ -2237,7 +2237,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - success",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -2281,6 +2281,56 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Tenancy application submitted successfully\",\n  \"data\": {\n    \"id\": \"01a09bc3-8bd7-779f-8b66-c0227bcdaa06\",\n    \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n    \"tenant_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"property_title\": \"\",\n    \"property_address\": \"\",\n    \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"status\": \"pending\",\n    \"proposed_move_in_date\": \"2027-08-21\",\n    \"lease_duration_months\": 6,\n    \"offered_rent\": 34000,\n    \"notes\": \"I am willing to accept the terms as long as i can bring my cat!\",\n    \"created_at\": \"2026-09-13T18:14:38.935488222+01:00\",\n    \"updated_at\": \"2026-09-13T18:14:38.93548827+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"proposed_move_in_date\": \"2027-08-21\", // YYYY-MM-DD\n    \"lease_duration_months\": 6,\n    \"offered_rent\": 34000.00, // optional but this is used where user tries to negotiate rent they are willing to pay\n    \"notes\": \"I am willing to accept the terms as long as i can bring my cat!\" // Optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/apply",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "apply"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "5510a18e-ab6b-4522-86c7-33630f50c93a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sat, 26 Sep 2026 14:20:28 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "62"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"cannot apply to your own property\"\n}"
                 }
               ]
             },
@@ -2339,6 +2389,47 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"No active tenancy found\"\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/tenancies/active",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "tenancies",
+                        "active"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "a9f50d22-eb40-4129-910f-a963c5aa470a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sat, 26 Sep 2026 14:18:06 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "653"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Active tenancy loaded successfully\",\n  \"data\": {\n    \"tenancy_id\": \"01a09bf1-90dd-7828-b3aa-7682f88f72df\",\n    \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n    \"property_title\": \"LND-2026-fc8c11\",\n    \"property_address\": \"Ogun State, Ibeju-Lekki\",\n    \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"landlord_name\": \"josh hoppe\",\n    \"landlord_email\": \"delbert_volkman@hotmail.com\",\n    \"landlord_phone\": \"483-824-8808\",\n    \"start_date\": \"2026-10-01\",\n    \"end_date\": \"2027-09-30\",\n    \"rent_amount\": 1500000,\n    \"payment_frequency\": \"annually\",\n    \"caution_fee\": 100000,\n    \"service_charge\": 50000,\n    \"days_remaining\": 369,\n    \"status\": \"active\",\n    \"created_at\": \"2026-09-13T19:04:54.877161+01:00\"\n  }\n}"
                 }
               ]
             },
@@ -3245,7 +3336,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "GET",
                     "header": [],
@@ -8075,10 +8166,10 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"business_name\": \"Apex Plumbing & Drainage Works\",\n  \"category\": \"plumbing\",\n  \"sub_categories\": [\"pipe_fitting\", \"water_heater\", \"drainage_clearing\"],\n  \"years_of_experience\": 6,\n  \"certifications\": [\"NABTEB Plumbing Craft Certificate\"],\n  \"service_radius_km\": 25\n}",
+                  "raw": "{\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n        \"pipe_fitting\",\n        \"water_heater\",\n        \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n        \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25\n}",
                   "options": {
                     "raw": {
-                      "language": "text"
+                      "language": "json"
                     }
                   }
                 },
@@ -8152,6 +8243,170 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile saved successfully\",\n  \"data\": {\n    \"id\": \"1e08afb1-a133-42fc-bca9-bab31a46751c\",\n    \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"trial_start_date\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"trial_end_date\": \"2026-10-25T14:45:40.99108+01:00\",\n    \"trial_days_remaining\": 29,\n    \"is_subscribed\": false,\n    \"rating\": 5,\n    \"completed_jobs_count\": 0,\n    \"created_at\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"updated_at\": \"2026-09-25T14:45:40.99108+01:00\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Claim 30-Day Free Trial (Artisan Opt-In)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/service-provider/trial/claim",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "service-provider",
+                    "trial",
+                    "claim"
+                  ]
+                },
+                "description": "Claims the 30-day free trial on the artisan's service provider profile. Precondition: Artisan must be approved by an administrator first (approval_status == 'approved'). Sets trial_start_date to NOW() and trial_end_date to NOW() + 30 days."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/trial/claim",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "trial",
+                        "claim"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "391a5ead-3594-44f4-b194-02e033fc6f74"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:53:33 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "235"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"30-day free trial activated successfully\",\n  \"data\": {\n    \"trial_start_date\": \"2026-09-27T22:53:33.816068+01:00\",\n    \"trial_end_date\": \"2026-10-27T22:53:33.816068+01:00\",\n    \"trial_days_remaining\": 29,\n    \"status\": \"trial_active\"\n  }\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/trial/claim",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "trial",
+                        "claim"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "54365032-e53f-4b15-9309-77c5be18981d"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:44:44 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "63"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"service provider profile not found\"\n}"
+                },
+                {
+                  "name": "409 - conflict",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/trial/claim",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "trial",
+                        "claim"
+                      ]
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "097b16f6-8bec-4c4e-a418-e97494d282fc"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:53:44 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "76"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"you have already claimed your 30-day free trial\"\n}"
                 }
               ]
             }
@@ -8599,7 +8854,7 @@
                     }
                   ]
                 },
-                "description": "Retrieves comprehensive details of a job, including applicant count, owner name, assigned artisan, and current status."
+                "description": "Retrieves comprehensive details of a job, including applicant count, owner name, assigned artisan, and current status.\n\nPublic / Unsubscribed Teaser View: Returns title, description, category, budget amount, currency, attachments, state, and city. Masks exact street address ('🔒 Subscribe to view exact street address'), sets coordinates to null, hides owner identity, and sets 'is_redacted: true' with 'redaction_reason: active_subscription_or_trial_required'."
               },
               "response": [
                 {
@@ -8647,6 +8902,98 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Job retrieved successfully\",\n  \"data\": {\n    \"id\": \"59a68ba2-c87e-4cce-a312-5f9c3453d45e\",\n    \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"title\": \"Urgent AC Installation & Gas Refill\",\n    \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 45000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"negotiable\",\n    \"status\": \"published\",\n    \"address\": \"Plot 12, Wuse 2, Cadastral Zone\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"latitude\": 9.0765,\n    \"longitude\": 7.4818,\n    \"attachments\": [\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"published_at\": \"2026-09-25T14:55:10.971895+01:00\",\n    \"created_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"updated_at\": \"2026-09-25T14:55:10.971957+01:00\",\n    \"owner_name\": \"miss isabel reinger\",\n    \"application_count\": 0\n  }\n}"
+                },
+                {
+                  "name": "200 - Success (REDACTED DETAIL)",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "6f783715-cc71-4380-9a6c-33d46be56d05"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 05:35:34 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "922"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Job retrieved successfully\",\n  \"data\": {\n    \"id\": \"c0f1085c-e5a9-4dae-8f05-067b3959dc6c\",\n    \"owner_id\": \"\",\n    \"title\": \"Urgent AC Installation & Gas Refill\",\n    \"description\": \"Need an HVAC technician to install a 1.5HP Panasonic split AC and recharge R410A refrigerant gas.\",\n    \"category\": \"hvac\",\n    \"service_type\": \"ac_installation\",\n    \"budget_amount\": 45000,\n    \"currency\": \"NGN\",\n    \"budget_type\": \"negotiable\",\n    \"status\": \"published\",\n    \"address\": \"🔒 Subscribe to view exact street address\",\n    \"state\": \"Abuja\",\n    \"city\": \"Abuja\",\n    \"lga\": \"Municipal\",\n    \"attachments\": [\n      \"https://res.cloudinary.com/renta/image/upload/v1/jobs/ac_wall_bracket.jpg\"\n    ],\n    \"published_at\": \"2026-09-25T14:58:16.648708+01:00\",\n    \"created_at\": \"2026-09-25T14:58:16.648787+01:00\",\n    \"updated_at\": \"2026-09-25T14:58:16.648787+01:00\",\n    \"owner_name\": \"🔒 Hidden (Active Subscribers Only)\",\n    \"application_count\": 0,\n    \"is_redacted\": true,\n    \"redaction_reason\": \"active_subscription_or_trial_required\"\n  }\n}"
+                },
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "0cc0b35a-5b30-4d95-8f7a-ddaa42c98b89"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 05:53:34 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "67"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Missing or invalid authorization token\"\n}"
                 }
               ]
             },
@@ -9978,6 +10325,71 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"you cannot apply to your own job listing\"\n}"
+                },
+                {
+                  "name": "403 - verification required",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"proposed_amount\": 30000,\n    \"currency\": \"NGN\",\n    \"estimated_duration_days\": 1,\n    \"message\": \"Hello! I am a certified plumber based in Lekki Phase 1 with 6 years experience. I have genuine PPR fittings and heat fusion machines in my van and can arrive in 20 minutes.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/jobs/:id/applications",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "jobs",
+                        ":id",
+                        "applications"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{job_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "37fb0733-c06d-4de1-a845-1213ad418db8"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 06:52:24 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "131"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Account verification required: please verify your email address or phone number to access this feature\"\n}"
                 }
               ]
             },
@@ -10899,6 +11311,449 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"unauthorized: you do not have permission to perform this action\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5. Admin Review & Approvals (Job Plug)",
+          "item": [
+            {
+              "name": "List Pending Service Provider Profiles",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/service-providers/pending?page=1&limit=20",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "service-providers",
+                    "pending"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20"
+                    }
+                  ]
+                },
+                "description": "Admin queues and audits all artisan / service provider profiles awaiting administrative approval."
+              },
+              "response": [
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/service-providers/pending?page=1&limit=20",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "service-providers",
+                        "pending"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "limit",
+                          "value": "20"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "9c6f17d6-b130-41cd-a78b-ec744ecb8257"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:46:15 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/service-providers/pending?page=1&limit=20",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "service-providers",
+                        "pending"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1"
+                        },
+                        {
+                          "key": "limit",
+                          "value": "20"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "40690deb-cd1c-47ae-aa6f-97064865c2bc"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:46:45 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "728"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Pending service provider profiles retrieved successfully\",\n  \"data\": {\n    \"limit\": 20,\n    \"page\": 1,\n    \"profiles\": [\n      {\n        \"id\": \"624ca6ec-cd94-4717-971a-f1b91ae9ef8b\",\n        \"user_id\": \"01a0832e-df2c-7271-ab4d-eaa76587a46b\",\n        \"business_name\": \"Apex Plumbing & Drainage Works\",\n        \"category\": \"plumbing\",\n        \"sub_categories\": [\n          \"pipe_fitting\",\n          \"water_heater\",\n          \"drainage_clearing\"\n        ],\n        \"years_of_experience\": 6,\n        \"certifications\": [\n          \"NABTEB Plumbing Craft Certificate\"\n        ],\n        \"service_radius_km\": 25,\n        \"approval_status\": \"pending_approval\",\n        \"has_claimed_trial\": false,\n        \"trial_days_remaining\": 0,\n        \"is_subscribed\": false,\n        \"rating\": 5,\n        \"completed_jobs_count\": 0,\n        \"created_at\": \"2026-09-27T22:46:05.338688+01:00\",\n        \"updated_at\": \"2026-09-27T22:46:05.338688+01:00\"\n      }\n    ],\n    \"total_count\": 1\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Review Service Provider Profile (Approve)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"action\": \"approve\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/service-providers/:id/review",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "service-providers",
+                    ":id",
+                    "review"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{artisan_user_id}}"
+                    }
+                  ]
+                },
+                "description": "Admin approves an artisan profile, enabling them to claim their 30-day free trial and apply for marketplace jobs.\n\nThis helps to act as a means of accepting/deactivating/suspending artisians profile from activity"
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"action\": \"approve\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/service-providers/:id/review",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "service-providers",
+                        ":id",
+                        "review"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{artisan_user_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "68a54d87-d2e3-4379-865b-169c8b0a1bb0"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:48:15 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "761"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile reviewed successfully\",\n  \"data\": {\n    \"id\": \"624ca6ec-cd94-4717-971a-f1b91ae9ef8b\",\n    \"user_id\": \"01a0832e-df2c-7271-ab4d-eaa76587a46b\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"approval_status\": \"approved\",\n    \"approved_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"approved_at\": \"2026-09-27T22:48:15.111093+01:00\",\n    \"has_claimed_trial\": false,\n    \"trial_days_remaining\": 0,\n    \"is_subscribed\": false,\n    \"rating\": 5,\n    \"completed_jobs_count\": 0,\n    \"created_at\": \"2026-09-27T22:46:05.338688+01:00\",\n    \"updated_at\": \"2026-09-27T22:48:15.111093+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"action\": \"accepted\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/service-providers/:id/review",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "service-providers",
+                        ":id",
+                        "review"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{artisan_user_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "c6e5bc14-2abd-451c-9936-75b5edaf3ceb"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:47:42 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "81"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"invalid review action: must be 'approve' or 'reject'\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Review Service Provider Profile (Reject)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"action\": \"reject\",\n    \"reason\": \"Invalid vocational qualification certificate or unverified contact details.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/service-providers/:id/review",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "service-providers",
+                    ":id",
+                    "review"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{artisan_user_id}}"
+                    }
+                  ]
+                },
+                "description": "Admin rejects an artisan profile with a specified reason. The artisan is prevented from claiming the trial or bidding.\n\nThis helps to act as a means of deactivating/suspending artisians profile from activity even after the profile was previously accepted"
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{admin_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"action\": \"reject\",\n    \"reason\": \"Invalid vocational qualification certificate or unverified contact details.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/service-providers/:id/review",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "service-providers",
+                        ":id",
+                        "review"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "{{artisan_user_id}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "ad148c58-19f7-475f-b86b-b0813dab9f71"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 27 Sep 2026 21:48:47 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "858"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile reviewed successfully\",\n  \"data\": {\n    \"id\": \"624ca6ec-cd94-4717-971a-f1b91ae9ef8b\",\n    \"user_id\": \"01a0832e-df2c-7271-ab4d-eaa76587a46b\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"approval_status\": \"rejected\",\n    \"approved_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"approved_at\": \"2026-09-27T22:48:47.625743+01:00\",\n    \"rejection_reason\": \"Invalid vocational qualification certificate or unverified contact details.\",\n    \"has_claimed_trial\": false,\n    \"trial_days_remaining\": 0,\n    \"is_subscribed\": false,\n    \"rating\": 5,\n    \"completed_jobs_count\": 0,\n    \"created_at\": \"2026-09-27T22:46:05.338688+01:00\",\n    \"updated_at\": \"2026-09-27T22:48:47.625743+01:00\"\n  }\n}"
                 }
               ]
             }
@@ -17337,6 +18192,10 @@
     },
     {
       "key": "job_id",
+      "value": ""
+    },
+    {
+      "key": "artisan_user_id",
       "value": ""
     }
   ]
