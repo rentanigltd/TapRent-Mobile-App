@@ -148,7 +148,11 @@ export default function PorterScreen() {
         {/* Tab 2: Tickets */}
         {activeTab === 'tickets' && (
           <View style={styles.tabContent}>
-            <PorterTicketsList tickets={tickets} />
+            <PorterTicketsList
+              tickets={tickets}
+              landlordId={leaseSummary.landlordId}
+              propertyAddress={leaseSummary.propertyAddress}
+            />
           </View>
         )}
 

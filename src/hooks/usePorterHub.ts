@@ -15,10 +15,10 @@ import {
   MaintenanceTicket,
   PorterLeaseSummary,
 } from '@/types/porter';
-import { getStoredTickets } from '@/utils/ticketStorage';
+import { useGetConversationsQuery } from '@/services/chatApi';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 export function usePorterHub() {
@@ -28,13 +28,19 @@ export function usePorterHub() {
   const user = useSelector(selectUser);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'tickets' | 'documents'>('overview');
-  const [tickets, setTickets] = useState<MaintenanceTicket[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Tenant API queries (only run when tenant)
   const isTenant = accountType === 'Tenant';
   const isLandlord = accountType === 'Landlord';
   const isAgent = accountType === 'Agent';
+
+  // Backend conversations query (shared across tenant, landlord, and artisan)
+  const {
+    data: conversationsRes,
+    isLoading: isLoadingConversations,
+    refetch: refetchConversations,
+  } = useGetConversationsQuery();
 
   const {
     data: activeTenancyRes,
@@ -71,25 +77,62 @@ export function usePorterHub() {
     refetch: refetchProperties,
   } = useGetMyPropertiesQuery(undefined, { skip: isTenant });
 
-  // Load tickets from persistent storage
-  const loadTickets = useCallback(async () => {
-    try {
-      const stored = await getStoredTickets();
-      setTickets(stored);
-    } catch (e) {
-      console.warn('Failed to load tickets in usePorterHub:', e);
+  // Map backend service request conversations to MaintenanceTicket objects
+  const tickets: MaintenanceTicket[] = useMemo(() => {
+    const rawData = conversationsRes?.data;
+    let list: any[] = [];
+    if (Array.isArray(rawData)) {
+      list = rawData;
+    } else if (rawData && typeof rawData === 'object') {
+      if (Array.isArray((rawData as any).conversations)) {
+        list = (rawData as any).conversations;
+      } else if (Array.isArray((rawData as any).items)) {
+        list = (rawData as any).items;
+      }
     }
-  }, []);
 
-  useEffect(() => {
-    loadTickets();
-  }, [loadTickets]);
+    const serviceConvs = list.filter((c: any) => c.context_type === 'service_request');
+
+    return serviceConvs.map((c: any) => {
+      const msg = c.last_message_preview || '';
+      let tradeLabel = 'General Maintenance';
+      let trade = 'general';
+      let cleanDesc = msg;
+      let urgency: MaintenanceTicket['urgency'] = 'normal';
+
+      const tradeMatch = msg.match(/^\[(.*?)\]\s*([\s\S]*)$/);
+      if (tradeMatch) {
+        tradeLabel = tradeMatch[1];
+        cleanDesc = tradeMatch[2];
+      }
+
+      if (msg.toLowerCase().includes('emergency')) urgency = 'emergency';
+      else if (msg.toLowerCase().includes('urgent')) urgency = 'urgent';
+
+      return {
+        id: c.context_id || c.id,
+        trade,
+        tradeLabel,
+        urgency,
+        description: cleanDesc,
+        photos: c.media_urls || [],
+        status: (c.status || 'submitted') as MaintenanceTicket['status'],
+        createdAt: c.created_at || new Date().toISOString(),
+        conversationId: c.id,
+        assignedArtisan: c.recipient && c.recipient.role === 'service_provider' ? {
+          name: c.recipient.full_name || 'Assigned Artisan',
+          phone: c.recipient.phone_number || '',
+          trade: tradeLabel,
+        } : undefined,
+      };
+    });
+  }, [conversationsRes]);
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
       await Promise.allSettled([
-        loadTickets(),
+        refetchConversations(),
         isTenant && refetchTenancy(),
         isTenant && refetchTenantApps(),
         isLandlord && refetchDashboard(),
@@ -104,7 +147,7 @@ export function usePorterHub() {
     isTenant,
     isLandlord,
     isAgent,
-    loadTickets,
+    refetchConversations,
     refetchTenancy,
     refetchTenantApps,
     refetchDashboard,
@@ -208,6 +251,7 @@ export function usePorterHub() {
   const pendingAppsCount = tenantAppsRes?.data?.length || 0;
 
   const isLoading =
+    isLoadingConversations ||
     (isTenant && isLoadingTenancy) ||
     (isLandlord && (isLoadingDashboard || isLoadingProperties));
 
@@ -226,6 +270,6 @@ export function usePorterHub() {
     isLoading,
     isRefreshing,
     onRefresh,
-    reloadTickets: loadTickets,
+    reloadTickets: refetchConversations,
   };
 }

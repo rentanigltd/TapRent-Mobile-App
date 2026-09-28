@@ -14,16 +14,38 @@ import {
 interface PorterTicketsListProps {
   tickets: MaintenanceTicket[];
   onNewRequest?: () => void;
+  landlordId?: string;
+  propertyAddress?: string;
 }
 
-export function PorterTicketsList({ tickets, onNewRequest }: PorterTicketsListProps) {
+export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyAddress }: PorterTicketsListProps) {
   const router = useRouter();
 
   const handleCreateRequest = () => {
     if (onNewRequest) {
       onNewRequest();
     } else {
-      router.push('/(app)/profile/service-request');
+      router.push({
+        pathname: '/(app)/profile/service-request',
+        params: {
+          recipientId: landlordId,
+          propertyAddress: propertyAddress,
+        },
+      });
+    }
+  };
+
+  const handleOpenChat = (convId?: string, label?: string) => {
+    if (convId) {
+      router.push({
+        pathname: '/(app)/message/details',
+        params: {
+          id: convId,
+          userName: label || 'Maintenance Issue',
+        },
+      });
+    } else {
+      router.push('/(app)/(tabs)/message');
     }
   };
 
@@ -155,7 +177,7 @@ export function PorterTicketsList({ tickets, onNewRequest }: PorterTicketsListPr
                     <TouchableOpacity
                       style={styles.contactBtn}
                       activeOpacity={0.8}
-                      onPress={() => router.push('/(app)/(tabs)/message')}
+                      onPress={() => handleOpenChat(ticket.conversationId || ticket.id, ticket.tradeLabel)}
                     >
                       <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
                       <Text style={styles.contactBtnText}>Chat</Text>

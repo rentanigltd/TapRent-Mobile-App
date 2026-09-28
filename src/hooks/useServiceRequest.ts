@@ -1,7 +1,11 @@
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { useCreateConversationMutation } from '@/services/chatApi';
+import { useGetActiveTenancyQuery } from '@/services/tenantApi';
 import { pickAndUploadMultipleImages } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
 
 export interface TradeCategory {
   id: string;
@@ -23,12 +27,20 @@ export const TRADE_CATEGORIES: TradeCategory[] = [
 export function useServiceRequest() {
   const router = useRouter();
   const { toast, modal } = useToast();
+  const params = useLocalSearchParams<{ recipientId?: string; propertyAddress?: string; landlordId?: string }>();
+  const user = useSelector(selectUser);
+  const accountType = useSelector(selectAccountType);
+
+  const [createConversation, { isLoading: isCreatingConversation }] = useCreateConversationMutation();
+  const { data: activeTenancyRes } = useGetActiveTenancyQuery(undefined, {
+    skip: accountType !== 'Tenant',
+  });
 
   const [selectedTrade, setSelectedTrade] = useState('plumbing');
   const [urgency, setUrgency] = useState<'normal' | 'urgent' | 'emergency'>('normal');
   const [description, setDescription] = useState('');
-  const [address, setAddress] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
+  const [address, setAddress] = useState(params.propertyAddress || '');
+  const [contactPhone, setContactPhone] = useState(user?.phone || '');
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -77,32 +89,58 @@ export function useServiceRequest() {
     try {
       setIsSubmitting(true);
       const categoryObj = TRADE_CATEGORIES.find((c) => c.id === selectedTrade);
-      const newTicket = {
-        id: `tkt-${Date.now()}`,
-        trade: selectedTrade,
-        tradeLabel: categoryObj?.label || selectedTrade,
-        urgency,
-        description: description.trim(),
-        address: address.trim() || undefined,
-        contactPhone: contactPhone.trim() || undefined,
-        photos,
-        status: 'submitted' as const,
-        createdAt: new Date().toISOString(),
-      };
+      const tradeLabel = categoryObj?.label || selectedTrade;
 
-      const { saveNewTicket } = await import('@/utils/ticketStorage');
-      await saveNewTicket(newTicket);
+      // Determine recipient: from search params or active tenancy record
+      const targetRecipientId =
+        params.recipientId ||
+        params.landlordId ||
+        activeTenancyRes?.data?.landlord_id ||
+        activeTenancyRes?.data?.landlord?.id;
+
+      if (!targetRecipientId) {
+        modal.info({
+          title: "Select Recipient",
+          message: "Please assign an active tenancy or select an artisan from Directory to dispatch this request to.",
+          confirmLabel: "View Directory",
+          cancelLabel: "Cancel",
+          onConfirm: () => router.push('/(app)/(tabs)/more'),
+        });
+        return;
+      }
+
+      const formattedMessage = `[${tradeLabel}] ${description.trim()}\nUrgency: ${urgency.toUpperCase()}${address ? `\nAddress: ${address.trim()}` : ''}${contactPhone ? `\nContact Phone: ${contactPhone.trim()}` : ''}`;
+
+      const res = await createConversation({
+        recipient_id: targetRecipientId,
+        context_type: 'service_request',
+        context_id: `tkt_${Date.now()}`,
+        initial_message: formattedMessage,
+        media_urls: photos,
+      }).unwrap();
 
       modal.success({
-        title: "Success",
-        message: 'Maintenance ticket created! A verified artisan will be assigned.',
+        title: "Request Submitted",
+        message: "Your maintenance request has been submitted to your landlord and recorded on the backend.",
       });
-      router.back();
+
+      const conversationId = res?.data?.id || (res as any)?.id;
+      if (conversationId) {
+        router.replace({
+          pathname: '/(app)/message/details',
+          params: {
+            id: conversationId,
+            userName: tradeLabel,
+          },
+        });
+      } else {
+        router.back();
+      }
     } catch (err: any) {
       console.warn('Failed to submit service request:', err);
       modal.error({
         title: "Error",
-        message: err?.message || 'Failed to submit request. Please try again.',
+        message: err?.data?.error || err?.data?.message || err?.message || 'Failed to submit request. Please try again.',
       });
     } finally {
       setIsSubmitting(false);
@@ -125,7 +163,7 @@ export function useServiceRequest() {
     setContactPhone,
     photos,
     isUploading,
-    isSubmitting,
+    isSubmitting: isSubmitting || isCreatingConversation,
     handlePickImages,
     handleRemovePhoto,
     handleSubmit,

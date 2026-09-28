@@ -16,6 +16,7 @@ export interface MaintenanceTicket {
     avatar?: string;
     trade: string;
   };
+  conversationId?: string;
 }
 
 export interface PorterLeaseSummary {

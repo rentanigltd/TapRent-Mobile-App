@@ -4,9 +4,10 @@ import { ChatMessage, Conversation } from '@/types/message';
 
 export interface CreateConversationPayload {
   recipient_id: string;
-  context_type?: 'direct' | 'property' | string;
+  context_type?: 'direct' | 'property' | 'service_request' | 'tenancy' | 'hire_agent' | string;
   context_id?: string;
   initial_message?: string;
+  media_urls?: string[];
 }
 
 export interface GetMessagesParams {
@@ -30,7 +31,7 @@ export interface DeleteMessagePayload {
 
 export const chatApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getConversations: builder.query<ApiResponse<Conversation[]>, void>({
+    getConversations: builder.query<ApiResponse<any>, void>({
       query: () => '/conversations',
       providesTags: ['Conversations' as any],
     }),
