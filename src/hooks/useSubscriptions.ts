@@ -60,21 +60,50 @@ export function useSubscriptions() {
       const checkoutUrl = res.checkout_url || res.authorization_url;
 
       if (checkoutUrl) {
-        await WebBrowser.openBrowserAsync(checkoutUrl);
-        refetchEntitlements();
-        toast.success("Checking subscription status...");
+        const browserRes = await WebBrowser.openBrowserAsync(checkoutUrl);
+        if (browserRes.type === 'cancel') {
+          toast.info("Checkout cancelled. No subscription was activated.");
+          await refetchEntitlements();
+          return;
+        }
+
+        toast.info("Verifying subscription with server...");
+        let confirmed = false;
+        for (let i = 0; i < 3; i++) {
+          const updated = await refetchEntitlements();
+          const ent = (updated.data || []).find((e) => e.service_code === plan.service_code);
+          if (ent && ent.has_access && ent.status !== 'expired') {
+            confirmed = true;
+            break;
+          }
+          if (i < 2) {
+            await new Promise((r) => setTimeout(r, 2500));
+          }
+        }
+
+        if (confirmed) {
+          modal.success({
+            title: "Subscription Active",
+            message: `Your plan ${plan.name} has been activated!`,
+          });
+        } else {
+          modal.info({
+            title: "Payment Processing",
+            message: "Payment submitted. Your plan will activate once confirmed by the payment gateway.",
+          });
+        }
       } else {
-        modal.success({
-          title: "Success",
-          message: `Plan request submitted! Ref: ${res.reference || plan.id}`,
+        modal.error({
+          title: "Error",
+          message: res.message || "Failed to retrieve checkout URL from server.",
         });
-        refetchEntitlements();
+        await refetchEntitlements();
       }
     } catch (err: any) {
       console.log("checkout error", err);
       modal.error({
         title: "Error",
-        message: err?.data?.message || err?.data?.error || err?.message,
+        message: err?.data?.message || err?.data?.error || err?.message || "Failed to initiate payment",
       });
     } finally {
       setCheckingOutPlanId(null);
@@ -82,7 +111,7 @@ export function useSubscriptions() {
   };
 
   const activeCount = entitlements.filter(
-    (e) => e.status === "active" || e.has_access,
+    (e) => e.has_access && e.status !== "expired" && e.status !== "inactive",
   ).length;
 
   const allPlans: EnrichedPlanItem[] = [];

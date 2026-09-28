@@ -22,12 +22,17 @@ export default function PremiumScreen() {
     currentEntitlement,
     isCatalogLoading,
     isCheckoutLoading,
+    isVerifyingPayment,
     handleSubscribe,
     handleShowInfo,
     handleGoBack,
   } = usePremium();
 
-  const isAccessActive = currentEntitlement?.has_access;
+  const isAccessActive = Boolean(
+    currentEntitlement &&
+    currentEntitlement.has_access &&
+    currentEntitlement.status !== "expired"
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -146,14 +151,21 @@ export default function PremiumScreen() {
         <TouchableOpacity
           style={[
             styles.subscribeBtn,
-            isCheckoutLoading && styles.subscribeBtnDisabled,
+            (isCheckoutLoading || isVerifyingPayment) && styles.subscribeBtnDisabled,
           ]}
           activeOpacity={0.85}
           onPress={handleSubscribe}
-          disabled={isCheckoutLoading}
+          disabled={isCheckoutLoading || isVerifyingPayment}
         >
-          {isCheckoutLoading ? (
-            <ActivityIndicator color={Palette.neutrals.white} size="small" />
+          {isCheckoutLoading || isVerifyingPayment ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <ActivityIndicator color={Palette.neutrals.white} size="small" />
+              <Text style={styles.subscribeBtnText}>
+                {isVerifyingPayment
+                  ? "Verifying Subscription..."
+                  : "Connecting to Paystack..."}
+              </Text>
+            </View>
           ) : (
             <>
               <Ionicons

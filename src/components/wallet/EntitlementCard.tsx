@@ -47,7 +47,7 @@ export function EntitlementCard({ item, onSelectService }: EntitlementCardProps)
   };
 
   const getStatusBadge = () => {
-    if (item.status === 'active' || item.has_access) {
+    if (item.has_access && item.status !== 'expired' && item.status !== 'inactive') {
       return {
         label: 'Active',
         dotColor: '#10B981',

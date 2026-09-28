@@ -134,9 +134,10 @@ export function usePremium() {
 
   const plan = getPlanDetails();
 
-  // Active entitlement for current service
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+
+  // Active entitlement for current service (strictly server-authoritative)
   const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
-  console.log('currentEntitlement', currentEntitlement);
 
   const handleSubscribe = () => {
     const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
@@ -170,11 +171,10 @@ export function usePremium() {
             toast.info('Opening secure Paystack checkout...');
 
             let opened = false;
+            let browserResult: WebBrowser.WebBrowserResult | null = null;
             try {
-              const res = await WebBrowser.openBrowserAsync(checkoutUrl);
-              console.log('WebBrowser.openBrowserAsync', res);
+              browserResult = await WebBrowser.openBrowserAsync(checkoutUrl);
               opened = true;
-              refetchEntitlements();
             } catch (wErr) {
               console.warn('WebBrowser.openBrowserAsync failed, trying Linking:', wErr);
             }
@@ -182,15 +182,55 @@ export function usePremium() {
             if (!opened) {
               const canOpen = await Linking.canOpenURL(checkoutUrl);
               if (canOpen) {
-                const res = await Linking.openURL(checkoutUrl);
-                console.log('Linking.openURL', res);
-                refetchEntitlements();
+                await Linking.openURL(checkoutUrl);
+                opened = true;
               } else {
                 modal.error({
                   title: 'Error',
                   message: 'Could not open checkout URL in browser.',
                 });
+                return;
               }
+            }
+
+            // If user explicitly dismissed or cancelled the browser session
+            if (browserResult && browserResult.type === 'cancel') {
+              toast.info('Checkout cancelled. No subscription was activated.');
+              await refetchEntitlements();
+              return;
+            }
+
+            // User returned from browser: verify server-side entitlement
+            setIsVerifyingPayment(true);
+            toast.info('Verifying subscription with server...');
+
+            let verified = false;
+            try {
+              for (let attempt = 0; attempt < 3; attempt++) {
+                const refreshed = await refetchEntitlements();
+                const ent = (refreshed.data || []).find((e) => e.service_code === plan.serviceCode);
+                if (ent && ent.has_access && ent.status !== 'expired') {
+                  verified = true;
+                  break;
+                }
+                if (attempt < 2) {
+                  await new Promise((r) => setTimeout(r, 2500));
+                }
+              }
+
+              if (verified) {
+                modal.success({
+                  title: 'Subscription Activated',
+                  message: `Congratulations! Your ${plan.title} is now active.`,
+                });
+              } else {
+                modal.info({
+                  title: 'Payment Processing',
+                  message: 'Your payment was submitted. Your account will automatically activate once confirmation is received from Paystack.',
+                });
+              }
+            } finally {
+              setIsVerifyingPayment(false);
             }
           } else {
             console.warn('No checkout URL returned:', checkoutRes);
@@ -202,10 +242,6 @@ export function usePremium() {
           }
         } catch (err: any) {
           console.error('[Checkout] Full error:', err);
-          console.error('[Checkout] Status:', err?.status);
-          console.error('[Checkout] Data:', err?.data);
-          console.error('[Checkout] Error:', err?.error);
-
           const errorMsg =
             err?.data?.error ||
             err?.data?.message ||
@@ -242,6 +278,7 @@ export function usePremium() {
     isCatalogLoading,
     isEntitlementsLoading,
     isCheckoutLoading,
+    isVerifyingPayment,
     handleSubscribe,
     handleShowInfo,
     handleGoBack,
