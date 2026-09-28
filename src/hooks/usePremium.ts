@@ -45,10 +45,9 @@ export function usePremium() {
 
     // Find in catalog
     const catalogItem = catalog?.find((item) => item.service.code === targetServiceCode);
-    console.log('catalogItem', catalogItem);
     if (catalogItem && catalogItem.plans && catalogItem.plans.length > 0) {
       const activePlan = catalogItem.plans[0];
-      const priceNgn = activePlan.price_ngn || 0;
+      const priceNgn = activePlan.price_ngn ?? activePlan.price ?? 0;
       const formattedPrice = `₦${priceNgn.toLocaleString()}`;
 
       return {
@@ -68,14 +67,14 @@ export function usePremium() {
       };
     }
 
-    // Fallback static plans if catalog is loading or empty
+    // Fallback plans aligned with live backend catalog pricing
     switch (accountType) {
       case 'Landlord':
         return {
           id: 'pln_boost_7d_01',
-          title: 'Landlord Listing Boost Pro',
-          monthlyPrice: '₦9,999',
-          annualPrice: '₦7,999',
+          title: 'Landlord Listing Boost (7 Days)',
+          monthlyPrice: '₦4,000',
+          annualPrice: '₦3,200',
           features: [
             'Post unlimited direct property listings',
             'Top search ranking boost for active listings',
@@ -88,9 +87,9 @@ export function usePremium() {
       case 'Agent':
         return {
           id: 'pln_boost_7d_01',
-          title: 'Agent Pro Listing Boost',
-          monthlyPrice: '₦14,999',
-          annualPrice: '₦11,999',
+          title: 'Agent Listing Boost (7 Days)',
+          monthlyPrice: '₦4,000',
+          annualPrice: '₦3,200',
           features: [
             'Post unlimited property listings across states',
             'Top search ranking boost for all active listings',
@@ -103,9 +102,9 @@ export function usePremium() {
       case 'Service Provider':
         return {
           id: 'pln_jp_weekly_01',
-          title: 'Artisan Job Plug Pro',
-          monthlyPrice: '₦4,999',
-          annualPrice: '₦3,999',
+          title: 'Artisan Job Plug (1-Week Pass)',
+          monthlyPrice: '₦1,000',
+          annualPrice: '₦800',
           features: [
             'Top listing placement in trade directory',
             'Direct phone call & WhatsApp client connection',
@@ -118,9 +117,9 @@ export function usePremium() {
       default:
         return {
           id: 'pln_ma_monthly_01',
-          title: 'Tenant Pro VIP',
-          monthlyPrice: '₦2,999',
-          annualPrice: '₦1,999',
+          title: 'Tenant Match Alerts (Monthly)',
+          monthlyPrice: '₦1,500',
+          annualPrice: '₦1,200',
           features: [
             'Verified Tenant badge on application submissions',
             'Priority inspection booking with landlords',
