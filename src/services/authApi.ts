@@ -37,6 +37,22 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    sendPublicEmailOtp: builder.mutation<ApiResponse<{ email: string; expires_in_seconds: number; debug_otp?: string }>, { email: string }>({
+      query: (data) => ({
+        url: '/auth/email/send-otp',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
+    verifyPublicEmailOtp: builder.mutation<ApiResponse<{ is_email_verified?: boolean }>, { email: string; otp: string }>({
+      query: (data) => ({
+        url: '/auth/email/verify-otp',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
     getTenantProfile: builder.query<ApiResponse<TenantProfileData>, void>({
       query: () => '/tenant/profile',
       providesTags: ['User'],
@@ -67,6 +83,8 @@ export const {
   useRegisterMutation,
   useVerifyPhoneOtpMutation,
   useSendPhoneOtpMutation,
+  useSendPublicEmailOtpMutation,
+  useVerifyPublicEmailOtpMutation,
   useGetTenantProfileQuery,
   useResetPasswordMutation,
   useLogoutMutation,

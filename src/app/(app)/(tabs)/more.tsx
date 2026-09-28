@@ -128,6 +128,12 @@ const More = () => {
                 onPress: () => router.push('/(app)/profile/service-request'),
             },
             {
+                id: 'myJobs',
+                title: 'My Job Leads & Bids (Job Plug)',
+                icon: 'briefcase-outline',
+                onPress: () => router.push('/(app)/profile/jobs' as any),
+            },
+            {
                 id: 'hireAgent',
                 title: 'Hire an Agent (Delegate Management)',
                 icon: 'people-outline',
@@ -147,6 +153,12 @@ const More = () => {
                 title: 'My Listing (Analytics & Re-validation)',
                 icon: 'business-outline',
                 onPress: () => router.push('/(app)/property/listings'),
+            },
+            {
+                id: 'myJobs',
+                title: 'Job Leads & Quotes (Job Plug)',
+                icon: 'hammer-outline',
+                onPress: () => router.push('/(app)/profile/jobs' as any),
             },
             {
                 id: 'boostListing',
@@ -182,6 +194,12 @@ const More = () => {
                 onPress: () => router.push('/(app)/profile/porter'),
             },
             {
+                id: 'myJobs',
+                title: 'My Service Requests & Jobs (Job Plug)',
+                icon: 'construct-outline',
+                onPress: () => router.push('/(app)/profile/jobs' as any),
+            },
+            {
                 id: 'portal',
                 title: 'Document Vault (Lease Agreements)',
                 icon: 'document-text-outline',
@@ -196,17 +214,25 @@ const More = () => {
             {
                 id: 'serviceRequests',
                 title: 'Submit Service Request',
-                icon: 'construct-outline',
+                icon: 'build-outline',
                 onPress: () => router.push('/(app)/profile/service-request'),
             }
         );
     } else if (accountType === 'Service Provider') {
-        roleItems.push({
-            id: 'availableHire',
-            title: 'Available to Hire (Trade Isolated)',
-            icon: 'briefcase-outline',
-            onPress: () => toast.success(`Status set to Available for Hire in ${tradeCategory}`),
-        });
+        roleItems.push(
+            {
+                id: 'availableHire',
+                title: 'Available to Hire (Trade Isolated)',
+                icon: 'briefcase-outline',
+                onPress: () => toast.success(`Status set to Available for Hire in ${tradeCategory}`),
+            },
+            {
+                id: 'myProposals',
+                title: 'My Submitted Proposals (Job Plug)',
+                icon: 'document-text-outline',
+                onPress: () => router.push('/(app)/profile/jobs' as any),
+            }
+        );
     }
 
     const menuSections: MenuSection[] = [

@@ -1,6 +1,6 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { ServiceProviderProfileData, UpdateServiceProviderProfilePayload } from '@/types/service-provider';
+import { ClaimTrialResponseData, ServiceProviderProfileData, UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 
 export const serviceProviderApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -17,6 +17,14 @@ export const serviceProviderApi = api.injectEndpoints({
       }),
       invalidatesTags: ['ServiceProvider', 'User'],
     }),
+
+    claimFreeTrial: builder.mutation<ApiResponse<ClaimTrialResponseData>, void>({
+      query: () => ({
+        url: '/service-provider/trial/claim',
+        method: 'POST',
+      }),
+      invalidatesTags: ['ServiceProvider', 'User'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -24,4 +32,5 @@ export const serviceProviderApi = api.injectEndpoints({
 export const {
   useGetServiceProviderProfileQuery,
   useUpdateServiceProviderProfileMutation,
+  useClaimFreeTrialMutation,
 } = serviceProviderApi;

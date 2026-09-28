@@ -3,7 +3,9 @@ import { ApiResponse } from '@/types/authApi';
 import {
   CheckEligibilityParams,
   CreateReviewPayload,
+  FlagReviewPayload,
   GetReviewsParams,
+  RespondToReviewPayload,
   Review,
   ReviewEligibilityData,
   ReviewsListData,
@@ -68,6 +70,26 @@ export const reviewApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Reviews'],
     }),
+
+    // POST /reviews/{review_id}/flag
+    flagReview: builder.mutation<ApiResponse<void>, FlagReviewPayload>({
+      query: ({ reviewId, reason }) => ({
+        url: `/reviews/${reviewId}/flag`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['Reviews'],
+    }),
+
+    // POST /reviews/{review_id}/response
+    respondToReview: builder.mutation<ApiResponse<void>, RespondToReviewPayload>({
+      query: ({ reviewId, response_text }) => ({
+        url: `/reviews/${reviewId}/response`,
+        method: 'POST',
+        body: { response_text },
+      }),
+      invalidatesTags: ['Reviews'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -79,4 +101,6 @@ export const {
   useCreateReviewMutation,
   useUpdateReviewMutation,
   useDeleteReviewMutation,
+  useFlagReviewMutation,
+  useRespondToReviewMutation,
 } = reviewApi;

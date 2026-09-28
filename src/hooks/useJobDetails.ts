@@ -1,7 +1,15 @@
-import { useCreateConversationMutation } from '@/services/chatApi';
-import { useToast } from '@omnitoast/native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useCreateConversationMutation } from "@/services/chatApi";
+import {
+  useGetJobByIdQuery,
+  useGetMySubmittedProposalsQuery,
+  useSubmitProposalMutation,
+  useWithdrawProposalMutation,
+} from "@/services/jobsApi";
+import { useClaimFreeTrialMutation } from "@/services/serviceProviderApi";
+import { JobApplication, JobListing } from "@/types/job";
+import { useToast } from "@omnitoast/native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useMemo } from "react";
 
 export interface JobDetailsData {
   id: string;
@@ -17,113 +25,279 @@ export interface JobDetailsData {
   priceRange: string;
   scopeOfWork: string[];
   description: string;
+  isRedacted: boolean;
+  status: string;
+  ownerId?: string;
 }
 
-const DEFAULT_JOB: JobDetailsData = {
-  id: '1',
-  title: 'Electrician Service Needed',
-  category: 'Electrical Work',
-  clientName: 'Kristin Cooper',
-  clientAvatar: '',
-  clientRating: '4.8 ★',
-  clientReviewsCount: 14,
-  memberSince: 'March 2024',
-  timeAgo: '10m ago',
-  location: 'Olorunsogo, Ibadan, Oyo State',
-  priceRange: '₦7,000 - ₦10,000',
-  scopeOfWork: [
-    'Troubleshoot electrical fault in master bedroom & hallway',
-    'Inspect and fix tripping main circuit breaker',
-    'Replace 3 worn wall sockets and testing voltage stability',
-    'Ensure all safety grounding connections are secure',
-  ],
-  description:
-    'Looking for a certified and experienced electrician to resolve recurring power trips in a 3-bedroom apartment. Must bring standard diagnostic multimeter and replacement sockets.',
-};
+function formatTimeAgo(isoString?: string): string {
+  if (!isoString) return "Recently";
+  const diffMs = Date.now() - new Date(isoString).getTime();
+  const mins = Math.floor(diffMs / (1000 * 60));
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+function formatBudget(job?: JobListing): string {
+  if (!job) return "₦0";
+  if (job.budget_amount) return `₦${job.budget_amount.toLocaleString()}`;
+  if (job.budget_min && job.budget_max) {
+    return `₦${job.budget_min.toLocaleString()} - ₦${job.budget_max.toLocaleString()}`;
+  }
+  return "Negotiable";
+}
 
 export function useJobDetails() {
   const router = useRouter();
-  const params = useLocalSearchParams<{
-    id?: string;
-    title?: string;
-    clientName?: string;
-    location?: string;
-    priceRange?: string;
-  }>();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const jobId = params.id || "";
   const { toast, modal } = useToast();
 
-  const [job] = useState<JobDetailsData>({
-    ...DEFAULT_JOB,
-    id: params.id || DEFAULT_JOB.id,
-    title: params.title || DEFAULT_JOB.title,
-    clientName: params.clientName || DEFAULT_JOB.clientName,
-    location: params.location || DEFAULT_JOB.location,
-    priceRange: params.priceRange || DEFAULT_JOB.priceRange,
+  const {
+    data: jobData,
+    isLoading: isJobLoading,
+    isError: isJobError,
+    refetch: refetchJob,
+  } = useGetJobByIdQuery(jobId, {
+    skip: !jobId,
   });
 
-  const [isApplied, setIsApplied] = useState<boolean>(false);
-  const [appliedDate, setAppliedDate] = useState<string>('');
-  const [proposedQuote, setProposedQuote] = useState<string>('');
-  const [proposedNote, setProposedNote] = useState<string>('');
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const { data: myProposals, refetch: refetchProposals } =
+    useGetMySubmittedProposalsQuery(undefined, {
+      skip: !jobId,
+    });
 
-  const handleApplySubmit = (quote: string, note: string) => {
-    if (!quote.trim()) {
-      toast.error('Please enter your estimated fee proposal.');
+  const [submitProposalMutation, { isLoading: isSubmitting }] =
+    useSubmitProposalMutation();
+  const [withdrawProposalMutation, { isLoading: isWithdrawing }] =
+    useWithdrawProposalMutation();
+  const [claimTrialMutation, { isLoading: isClaimingTrial }] =
+    useClaimFreeTrialMutation();
+  const [createConversation] = useCreateConversationMutation();
+
+  // Find active application for this job
+  const existingApplication: JobApplication | undefined = useMemo(() => {
+    if (jobData?.my_application) return jobData.my_application;
+    if (myProposals && jobId) {
+      return myProposals.find(
+        (p) => p.job_id === jobId && p.status !== "withdrawn",
+      );
+    }
+    return undefined;
+  }, [jobData, myProposals, jobId]);
+
+  const isApplied = Boolean(
+    existingApplication && existingApplication.status !== "withdrawn",
+  );
+  const appliedDate = existingApplication
+    ? new Date(existingApplication.created_at).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+  const proposedQuote = existingApplication
+    ? existingApplication.proposed_amount.toLocaleString()
+    : "";
+  const proposedNote = existingApplication?.message || "";
+
+  const job: JobDetailsData = useMemo(() => {
+    if (!jobData) {
+      return {
+        id: jobId,
+        title: "Loading Job Details...",
+        category: "Artisan Service",
+        clientName: "Client",
+        clientAvatar: "",
+        clientRating: "5.0 ★",
+        clientReviewsCount: 0,
+        memberSince: "Member",
+        timeAgo: "Just now",
+        location: "Nigeria",
+        priceRange: "Negotiable",
+        scopeOfWork: [],
+        description: "",
+        isRedacted: false,
+        status: "published",
+        ownerId: undefined,
+      };
+    }
+
+    const locParts = [
+      jobData.address,
+      jobData.lga,
+      jobData.city,
+      jobData.state,
+    ].filter(Boolean);
+    const location = locParts.length > 0 ? locParts.join(", ") : "Nigeria";
+
+    // Parse description or attachments into scope items if available
+    const scopeOfWork: string[] = [];
+    if (jobData.service_type) {
+      scopeOfWork.push(`Service Category: ${jobData.service_type}`);
+    }
+    if (jobData.scheduled_date) {
+      scopeOfWork.push(
+        `Scheduled Target Date: ${new Date(jobData.scheduled_date).toLocaleDateString()}`,
+      );
+    }
+    if (jobData.category) {
+      scopeOfWork.push(`Trade Required: ${jobData.category.toUpperCase()}`);
+    }
+    if (scopeOfWork.length === 0) {
+      scopeOfWork.push("Verify work site and scope upon arrival");
+      scopeOfWork.push("Provide itemized invoice for materials if required");
+    }
+
+    return {
+      id: jobData.id,
+      title: jobData.title,
+      category: jobData.category || "General Repair",
+      clientName: jobData.owner?.full_name || "Client",
+      clientAvatar: jobData.owner?.avatar_url || "",
+      clientRating: "4.9 ★",
+      clientReviewsCount: 8,
+      memberSince: "2024",
+      timeAgo: formatTimeAgo(jobData.created_at),
+      location,
+      priceRange: formatBudget(jobData),
+      scopeOfWork,
+      description: jobData.description,
+      isRedacted: Boolean(jobData.is_redacted),
+      status: jobData.status,
+      ownerId: jobData.owner_id,
+    };
+  }, [jobData, jobId]);
+
+  const handleApplySubmit = async (
+    quote: string,
+    note: string,
+    durationDays: number = 1,
+  ) => {
+    const cleanQuote = quote.replace(/,/g, "").trim();
+    const parsedQuote = parseFloat(cleanQuote);
+    if (isNaN(parsedQuote) || parsedQuote <= 0) {
+      modal.error({
+        title: "Invalid Quote",
+        message: "Please enter a valid estimated fee proposal in Naira.",
+      });
       return;
     }
 
-    setIsSubmitting(true);
-    setTimeout(() => {
-      const nowFormatted = new Date().toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+    if (!note.trim()) {
+      modal.error({
+        title: "Cover Note Required",
+        message:
+          "Please provide a brief availability note or pitch to the client.",
       });
-      setIsApplied(true);
-      setAppliedDate(nowFormatted);
-      setProposedQuote(quote);
-      setProposedNote(note);
-      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      await submitProposalMutation({
+        jobId,
+        body: {
+          proposed_amount: parsedQuote,
+          estimated_duration_days: durationDays || 1,
+          message: note.trim(),
+          currency: "NGN",
+        },
+      }).unwrap();
+
       modal.success({
         title: "Success",
-        message: `Application submitted to ${job.clientName}!`,
+        message: `Application submitted to ${job.clientName}! You will be notified when the client responds.`,
       });
-    }, 600);
+      refetchJob();
+      refetchProposals();
+    } catch (err: any) {
+      const msg =
+        err?.data?.error || err?.data?.message || "Failed to submit proposal.";
+      modal.error({
+        title: "Error",
+        message: msg,
+      });
+    }
   };
 
   const handleRevokeApplication = () => {
-    modal.error({
-      title: 'Revoke Application',
-      message: 'Are you sure you want to withdraw your proposal for this job?',
-      confirmLabel: 'Withdraw',
-      cancelLabel: 'Cancel',
-      onConfirm: () => {
-        setIsApplied(false);
-        setAppliedDate('');
-        setProposedQuote('');
-        setProposedNote('');
-        toast.info('Application withdrawn successfully.');
+    if (!existingApplication) return;
+
+    modal.info({
+      title: "Revoke Application",
+      message: "Are you sure you want to withdraw your proposal for this job?",
+      confirmLabel: "Withdraw",
+      cancelLabel: "Cancel",
+      onConfirm: async () => {
+        try {
+          const res = await withdrawProposalMutation({
+            jobId,
+            appId: existingApplication.id,
+          }).unwrap();
+
+          console.log("res", res);
+
+          modal.success({
+            title: "Success",
+            message: "Application withdrawn successfully.",
+          });
+          refetchJob();
+          refetchProposals();
+        } catch (err: any) {
+          const msg =
+            err?.data?.error ||
+            err?.data?.message ||
+            "Failed to withdraw application.";
+          modal.error({
+            title: "Error",
+            message: msg,
+          });
+        }
       },
     });
   };
 
-  const [createConversation] = useCreateConversationMutation();
+  const handleClaimTrial = async () => {
+    try {
+      const res = await claimTrialMutation().unwrap();
+      modal.success({
+        title: "Success",
+        message:
+          res.message ||
+          "Your 30-day free trial has been activated! You can now view all unredacted job locations and submit bids.",
+      });
+      refetchJob();
+    } catch (err: any) {
+      const msg =
+        err?.data?.error ||
+        err?.data?.message ||
+        "Could not claim free trial. Profile may require admin verification first.";
+      modal.error({
+        title: "Error",
+        message: msg,
+      });
+    }
+  };
 
   const handleChatWithClient = async () => {
+    const recipientId = job.ownerId || job.id;
     try {
       const response = await createConversation({
-        recipient_id: job.id,
-        context_type: 'service_request',
+        recipient_id: recipientId,
+        context_type: "service_request",
         context_id: job.id,
-        initial_message: `Hello ${job.clientName}, I am interested in your ${job.title} job.`,
+        initial_message: `Hello ${job.clientName}, I am contacting you regarding your job "${job.title}".`,
       }).unwrap();
 
       const convId = response?.data?.id || `chat_${job.id}`;
       router.push({
-        pathname: '/(app)/message/details',
+        pathname: "/(app)/message/details",
         params: {
           id: convId,
           userName: job.clientName,
@@ -132,7 +306,7 @@ export function useJobDetails() {
       });
     } catch {
       router.push({
-        pathname: '/(app)/message/details',
+        pathname: "/(app)/message/details",
         params: {
           id: `chat_${job.id}`,
           userName: job.clientName,
@@ -148,13 +322,19 @@ export function useJobDetails() {
 
   return {
     job,
+    isJobLoading,
+    isJobError,
+    refetchJob,
     isApplied,
     appliedDate,
     proposedQuote,
     proposedNote,
     isSubmitting,
+    isWithdrawing,
+    isClaimingTrial,
     handleApplySubmit,
     handleRevokeApplication,
+    handleClaimTrial,
     handleChatWithClient,
     handleGoBack,
   };

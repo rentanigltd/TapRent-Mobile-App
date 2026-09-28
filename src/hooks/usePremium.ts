@@ -152,7 +152,7 @@ export function usePremium() {
           const checkoutRes: any = await initiateCheckout({
             plan_id: planIdToUse,
             state: selectedState || 'Lagos',
-            redirect_url: 'renta://billing/callback',
+            redirect_url: 'https://app.renta.ng/billing/callback',
           }).unwrap();
 
           console.log('[Checkout API Response]:', checkoutRes);

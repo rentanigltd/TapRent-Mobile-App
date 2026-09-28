@@ -1,12 +1,23 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useFlagReviewMutation, useRespondToReviewMutation } from '@/services/reviewApi';
 import { Review } from '@/types/review';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { StarRating } from './StarRating';
 
 interface ReviewItemProps {
   review: Review;
+  canRespond?: boolean;
 }
 
 function getTimeAgo(dateStr: string): string {
@@ -27,7 +38,67 @@ function getTimeAgo(dateStr: string): string {
   return `${diffMonths}mo ago`;
 }
 
-export function ReviewItem({ review }: ReviewItemProps) {
+export function ReviewItem({ review, canRespond }: ReviewItemProps) {
+  const { modal } = useToast();
+  const [flagModalVisible, setFlagModalVisible] = useState(false);
+  const [flagReason, setFlagReason] = useState('Inappropriate or inaccurate content');
+  const [respondModalVisible, setRespondModalVisible] = useState(false);
+  const [responseText, setResponseText] = useState('');
+
+  const [flagReviewMutation, { isLoading: isFlagging }] = useFlagReviewMutation();
+  const [respondToReviewMutation, { isLoading: isResponding }] = useRespondToReviewMutation();
+
+  const handleFlagSubmit = async () => {
+    try {
+      await flagReviewMutation({
+        reviewId: review.id,
+        reason: flagReason.trim(),
+      }).unwrap();
+
+      setFlagModalVisible(false);
+      modal.success({
+        title: 'Success',
+        message: 'Review flagged successfully. Our moderation team will inspect this report.',
+      });
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.data?.message || 'Failed to flag review.';
+      modal.error({
+        title: 'Error',
+        message: msg,
+      });
+    }
+  };
+
+  const handleRespondSubmit = async () => {
+    if (!responseText.trim()) {
+      modal.error({
+        title: 'Error',
+        message: 'Please enter your response before submitting.',
+      });
+      return;
+    }
+
+    try {
+      await respondToReviewMutation({
+        reviewId: review.id,
+        response_text: responseText.trim(),
+      }).unwrap();
+
+      setRespondModalVisible(false);
+      setResponseText('');
+      modal.success({
+        title: 'Success',
+        message: 'Response posted successfully.',
+      });
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.data?.message || 'Failed to post response.';
+      modal.error({
+        title: 'Error',
+        message: msg,
+      });
+    }
+  };
+
   // Extract initials for avatar
   const initials = review.reviewer_name
     .split(' ')
@@ -55,6 +126,13 @@ export function ReviewItem({ review }: ReviewItemProps) {
                 color={Palette.primary.forestGreen}
               />
             )}
+            <TouchableOpacity
+              onPress={() => setFlagModalVisible(true)}
+              style={styles.flagBtn}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="flag-outline" size={14} color={Palette.neutrals.ash} />
+            </TouchableOpacity>
           </View>
           <View style={styles.ratingTimeRow}>
             <StarRating rating={review.rating} size={12} />
@@ -72,12 +150,25 @@ export function ReviewItem({ review }: ReviewItemProps) {
       <Text style={styles.reviewText}>{review.review}</Text>
 
       {/* Verified badge */}
-      {review.is_verified_interaction && (
-        <View style={styles.verifiedBadge}>
-          <Ionicons name="shield-checkmark" size={12} color={Palette.primary.forestGreen} />
-          <Text style={styles.verifiedText}>Verified {review.interaction_type?.replace(/_/g, ' ')}</Text>
-        </View>
-      )}
+      <View style={styles.metaActionRow}>
+        {review.is_verified_interaction && (
+          <View style={styles.verifiedBadge}>
+            <Ionicons name="shield-checkmark" size={12} color={Palette.primary.forestGreen} />
+            <Text style={styles.verifiedText}>Verified {review.interaction_type?.replace(/_/g, ' ')}</Text>
+          </View>
+        )}
+
+        {canRespond && !review.response_text && (
+          <TouchableOpacity
+            style={styles.respondBtn}
+            onPress={() => setRespondModalVisible(true)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="chatbubble-outline" size={13} color={Palette.primary.darkGreen} />
+            <Text style={styles.respondBtnText}>Respond</Text>
+          </TouchableOpacity>
+        )}
+      </View>
 
       {/* Owner response (if any) */}
       {review.response_text ? (
@@ -86,6 +177,88 @@ export function ReviewItem({ review }: ReviewItemProps) {
           <Text style={styles.responseText}>{review.response_text}</Text>
         </View>
       ) : null}
+
+      {/* Flag Review Modal */}
+      <Modal visible={flagModalVisible} transparent animationType="fade">
+        <View style={styles.modalBackdrop}>
+          <View style={styles.dialogCard}>
+            <Text style={styles.dialogTitle}>Report / Flag Review</Text>
+            <Text style={styles.dialogSub}>
+              Please describe why this review violates platform terms:
+            </Text>
+            <TextInput
+              style={styles.dialogInput}
+              value={flagReason}
+              onChangeText={setFlagReason}
+              multiline
+              numberOfLines={3}
+              placeholder="e.g. Inappropriate language, spam, or false statement..."
+              placeholderTextColor={Palette.neutrals.ash}
+            />
+            <View style={styles.dialogBtnRow}>
+              <TouchableOpacity
+                style={styles.dialogCancelBtn}
+                onPress={() => setFlagModalVisible(false)}
+                disabled={isFlagging}
+              >
+                <Text style={styles.dialogCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.dialogConfirmBtn}
+                onPress={handleFlagSubmit}
+                disabled={isFlagging}
+              >
+                {isFlagging ? (
+                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                ) : (
+                  <Text style={styles.dialogConfirmText}>Submit Flag</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Respond to Review Modal */}
+      <Modal visible={respondModalVisible} transparent animationType="fade">
+        <View style={styles.modalBackdrop}>
+          <View style={styles.dialogCard}>
+            <Text style={styles.dialogTitle}>Respond to Review</Text>
+            <Text style={styles.dialogSub}>
+              Your response will be visible publicly beneath this review.
+            </Text>
+            <TextInput
+              style={styles.dialogInput}
+              value={responseText}
+              onChangeText={setResponseText}
+              multiline
+              numberOfLines={4}
+              placeholder="Thank you for your feedback! We are glad to hear..."
+              placeholderTextColor={Palette.neutrals.ash}
+            />
+            <View style={styles.dialogBtnRow}>
+              <TouchableOpacity
+                style={styles.dialogCancelBtn}
+                onPress={() => setRespondModalVisible(false)}
+                disabled={isResponding}
+              >
+                <Text style={styles.dialogCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.dialogConfirmBtn, { backgroundColor: Palette.primary.darkGreen }]}
+                onPress={handleRespondSubmit}
+                disabled={isResponding}
+              >
+                {isResponding ? (
+                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                ) : (
+                  <Text style={styles.dialogConfirmText}>Post Response</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -129,6 +302,9 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
     flex: 1,
   },
+  flagBtn: {
+    padding: 4,
+  },
   ratingTimeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -153,22 +329,40 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.charcoal,
     lineHeight: 20,
   },
+  metaActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: SpacingScale.sm,
+  },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: SpacingScale.sm,
     backgroundColor: Palette.primary.paleGreen,
     paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
     borderRadius: 12,
-    alignSelf: 'flex-start',
   },
   verifiedText: {
     fontSize: 10,
     fontFamily: 'P500',
     color: Palette.primary.forestGreen,
     textTransform: 'capitalize',
+  },
+  respondBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  respondBtnText: {
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.primary.darkGreen,
   },
   responseContainer: {
     marginTop: SpacingScale.sm,
@@ -189,5 +383,73 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     color: Palette.neutrals.charcoal,
     lineHeight: 18,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SpacingScale.lg,
+  },
+  dialogCard: {
+    width: '100%',
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.lg,
+    gap: 12,
+  },
+  dialogTitle: {
+    fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.neutrals.ink,
+  },
+  dialogSub: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    lineHeight: 16,
+  },
+  dialogInput: {
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    borderRadius: 10,
+    padding: 10,
+    fontFamily: 'P400',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+    minHeight: 70,
+    textAlignVertical: 'top',
+  },
+  dialogBtnRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 4,
+  },
+  dialogCancelBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+  },
+  dialogCancelText: {
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: Palette.neutrals.ash,
+  },
+  dialogConfirmBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: Palette.semantic.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 100,
+  },
+  dialogConfirmText: {
+    fontFamily: 'P700',
+    fontSize: 13,
+    color: Palette.neutrals.white,
   },
 });

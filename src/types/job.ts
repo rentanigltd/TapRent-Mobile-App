@@ -47,6 +47,8 @@ export interface JobListing {
   attachments?: string[];
   created_at: string;
   updated_at: string;
+  is_redacted?: boolean;
+  my_application?: JobApplication;
   owner?: {
     id: string;
     full_name: string;
