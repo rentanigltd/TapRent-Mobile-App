@@ -54,7 +54,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
               user: userPayload,
             })
           );
-          saveAuthSession({
+          await saveAuthSession({
             token: newAccessToken,
             refreshToken: newRefreshToken,
             user: userPayload,
@@ -62,15 +62,15 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
           // Retry initial request with new token
           result = await baseQuery(args, api, extraOptions);
         } else {
-          clearAuthSession();
+          await clearAuthSession();
           api.dispatch(logout());
         }
       } else {
-        clearAuthSession();
+        await clearAuthSession();
         api.dispatch(logout());
       }
     } else {
-      clearAuthSession();
+      await clearAuthSession();
       api.dispatch(logout());
     }
   }
