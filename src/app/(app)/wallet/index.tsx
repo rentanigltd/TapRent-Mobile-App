@@ -74,6 +74,7 @@ export default function SubscriptionsAndServicesScreen() {
       </View>
 
       <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -209,6 +210,10 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
     color: Palette.neutrals.white,
     fontSize: 17,
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#FAFAFA',
   },
   scrollContent: {
     backgroundColor: '#FAFAFA',
