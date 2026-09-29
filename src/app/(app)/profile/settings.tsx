@@ -1,9 +1,13 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { logout } from '@/features/auth/authSlice';
+import { useDeleteUserAccountMutation } from '@/services/userApi';
+import { clearAuthSession } from '@/utils/authStorage';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,10 +15,14 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch } from 'react-redux';
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const { toast, modal } = useToast();
+
+  const [deleteAccount, { isLoading: isDeleting }] = useDeleteUserAccountMutation();
 
   const handleChangePassword = () => {
     toast.info('Password reset instructions sent to your email.');
@@ -23,11 +31,28 @@ export default function SettingsScreen() {
   const handleDeleteAccount = () => {
     modal.error({
       title: 'Delete Account',
-      message: 'Are you sure you want to request account deletion?',
-      confirmLabel: 'Delete',
+      message:
+        'Are you sure you want to permanently delete your Renta account? All your profile information, listings, and messages will be removed permanently.',
+      confirmLabel: 'Permanently Delete',
       cancelLabel: 'Cancel',
-      onConfirm: () => {
-        toast.error('Account deletion request submitted.');
+      onConfirm: async () => {
+        try {
+          await deleteAccount().unwrap();
+          await clearAuthSession();
+          dispatch(logout());
+          toast.success('Your account has been successfully deleted.');
+          router.replace('/(auth)/welcome' as any);
+        } catch (err: any) {
+          const errMsg =
+            err?.data?.message ||
+            err?.data?.error ||
+            err?.message ||
+            'Failed to delete account. Please try again later.';
+          modal.error({
+            title: 'Account Deletion Failed',
+            message: errMsg,
+          });
+        }
       },
     });
   };
@@ -36,7 +61,11 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Dark Green Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Settings</Text>
@@ -62,11 +91,19 @@ export default function SettingsScreen() {
         <View style={styles.sectionGroup}>
           <Text style={styles.sectionHeading}>Account Settings</Text>
           <TouchableOpacity
-            style={styles.settingItem}
+            style={[styles.settingItem, isDeleting && { opacity: 0.6 }]}
             activeOpacity={0.7}
             onPress={handleDeleteAccount}
+            disabled={isDeleting}
           >
-            <Text style={styles.itemText}>Delete Account</Text>
+            <View style={styles.deleteRow}>
+              <Text style={[styles.itemText, styles.dangerText]}>
+                {isDeleting ? 'Deleting Account...' : 'Delete Account'}
+              </Text>
+              {isDeleting && (
+                <ActivityIndicator size="small" color="#EF4444" />
+              )}
+            </View>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -110,12 +147,21 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   settingItem: {
-    paddingVertical: 6,
+    paddingVertical: 10,
+  },
+  deleteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   itemText: {
     fontFamily: 'P400',
     fontSize: 14,
     color: Palette.neutrals.ash,
+  },
+  dangerText: {
+    color: '#EF4444',
+    fontFamily: 'P600',
   },
   divider: {
     height: 1,

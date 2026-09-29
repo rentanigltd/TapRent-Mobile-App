@@ -56,10 +56,11 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User', 'Auth'],
     }),
 
-    deleteUserAccount: builder.mutation<ApiResponse<void>, void>({
-      query: () => ({
+    deleteUserAccount: builder.mutation<ApiResponse<void>, { password?: string; reason?: string } | void>({
+      query: (body) => ({
         url: '/user/account',
         method: 'DELETE',
+        body: body || {},
       }),
       invalidatesTags: ['User', 'Auth'],
     }),
