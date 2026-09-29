@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Aligned native status bar with `backgroundColor: Palette.primary.darkGreen` and `light-content` bar style on `SafeAreaView` with top/bottom edge controls for seamless status bar immersion without cutouts or visual glitches.
   - Implemented branded dark green top header with back navigation and secure shield badge.
   - Designed curved content surface (`borderTopLeftRadius: 24`, `borderTopRightRadius: 24`, `backgroundColor: Palette.neutrals.offWhite`) for a modern, layered mobile appearance.
+- **Component Modularization (`src/components/settings/`)**:
+  - Refactored `settings.tsx` from 680+ monolithic lines into focused components: `SettingsHeader`, `SettingsProfileCard`, `SettingsSecuritySection`, `SettingsPreferencesSection`, `SettingsDataSection`, and `SettingsDangerZone` with unified barrel export in `index.ts`.
 - **Enhanced Feature Modules**:
   - **Account Summary Card**: Elevated profile view with user avatar initials, display name, registered email, and active role pill badge.
   - **Security & Credentials**: Integrated password change trigger with automatic reset OTP dispatch via `useForgotPasswordMutation`, plus encrypted session indicators.
