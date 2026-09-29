@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Service Provider Profile & Verification End-to-End API Integration
+
+- **Postman API Contract Alignment (`src/types/service-provider.ts`)**:
+  - Aligned `ServiceProviderProfileData` and `UpdateServiceProviderProfilePayload` with the exact backend schema.
+  - Added support for `business_name`, `category`, `sub_categories`, `years_of_experience`, `certifications`, `service_radius_km`, `rating`, `completed_jobs_count`, `approval_status`, and `trial_days_remaining`.
+  - Removed obsolete `hourly_rate` and `trade_category` properties.
+- **Service Provider Profile Query & Dynamic UI (`src/hooks/useProfile.ts`, `ProfessionalInfoCard.tsx`)**:
+  - Wires `useGetServiceProviderProfileQuery` dynamically based on the active Service Provider account role.
+  - Completely removed hardcoded dummy strings (`"Mardek"`, `"12 years"`, `"4 hours"`, `"8-6pm daily"`, `"10 deals"`, `"4 active plans"`, `"₦3,500.00 - ₦20,000.00"`).
+  - Wired live fields for business name, trade category, subcategory badges, years of experience, client rating, completed jobs, and verification/approval status.
+  - Connected `handleSaveProfile` to update both general user KYC (`PATCH /user/profile`) and service provider profile (`PUT /service-provider/profile`).
+- **Real Service Provider Verification Workflow (`src/app/(app)/verification/service-provider.tsx`)**:
+  - Completely replaced simulated `setTimeout` submission with real backend mutations.
+  - Submits government ID documents and selfie avatar to `PATCH /user/profile`.
+  - Submits business name, trade category, experience, and trade certification to `PUT /service-provider/profile`.
+  - Updates Redux state, Expo SecureStore session, and displays error/success modals before safe navigation.
+
 ### feat: Comprehensive Session, Token & Cache Purge on Logout
 
 - **Multi-Layer Cache & Token Cleanup (`src/utils/authStorage.ts`)**:

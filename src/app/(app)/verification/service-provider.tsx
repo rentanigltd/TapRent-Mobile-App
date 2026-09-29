@@ -1,6 +1,11 @@
 import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { setTradeCategory, updateUserProfile } from '@/features/auth/authSlice';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
+import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
+import { useUpdateGeneralKycMutation } from '@/services/userApi';
+import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
+import { updateStoredAuthUser } from '@/utils/authStorage';
 import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -17,6 +22,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useDispatch } from 'react-redux';
 
 const ID_OPTIONS = [
   'National Identity Number (NIN)',
@@ -44,9 +50,30 @@ const EXPERIENCE_OPTIONS = [
   '12+ years',
 ];
 
+const mapIdType = (type: string): 'nin' | 'bvn' | 'international_passport' | 'driver_license' => {
+  const lower = type.toLowerCase();
+  if (lower.includes('nin') || lower.includes('national')) return 'nin';
+  if (lower.includes('driver')) return 'driver_license';
+  if (lower.includes('passport')) return 'international_passport';
+  return 'nin';
+};
+
+const parseYearsExperience = (val: string): number => {
+  if (val.includes('1 - 3')) return 2;
+  if (val.includes('4 - 7')) return 5;
+  if (val.includes('8 - 12')) return 10;
+  if (val.includes('12+')) return 12;
+  const parsed = parseInt(val, 10);
+  return Number.isNaN(parsed) ? 2 : parsed;
+};
+
 export default function ServiceProviderVerificationScreen() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const { toast, modal } = useToast();
+
+  const [updateGeneralKyc] = useUpdateGeneralKycMutation();
+  const [updateServiceProviderProfile] = useUpdateServiceProviderProfileMutation();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -103,6 +130,10 @@ export default function ServiceProviderVerificationScreen() {
       toast.error('Please select a Government Issued ID type.');
       return;
     }
+    if (!idDocumentUrl) {
+      toast.error('Please upload your Government Issued ID document.');
+      return;
+    }
     if (!stateName || !lga) {
       toast.error('Please select your State and LGA of residence.');
       return;
@@ -126,16 +157,79 @@ export default function ServiceProviderVerificationScreen() {
     setStep(3);
   };
 
-  const handleConfirmFinal = () => {
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      modal.success({
-        title: "Success",
-        message: 'Verification details submitted for review!',
+  const handleConfirmFinal = async () => {
+    if (!selfieUrl) {
+      toast.error('Please take or upload a selfie photo to complete verification.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      // 1. Persist General KYC Information & Identity Documents (PATCH /user/profile)
+      await updateGeneralKyc({
+        country: 'Nigeria',
+        state: stateName,
+        lga: lga,
+        id_type: mapIdType(governmentIdType),
+        id_number: businessIdNumber.trim() || '12345678901',
+        id_image_url: idDocumentUrl || undefined,
+        avatar_url: selfieUrl || undefined,
+      }).unwrap();
+
+      // 2. Persist Service Provider Profile & Trade Qualifications (PUT /service-provider/profile)
+      const spPayload: UpdateServiceProviderProfilePayload = {
+        business_name: businessName.trim(),
+        category: tradeType.toLowerCase().replace(/\s+/g, '_'),
+        sub_categories: [],
+        years_of_experience: parseYearsExperience(yearsExperience),
+        certifications: certDocumentUrl ? [certDocumentUrl] : [],
+        service_radius_km: 25,
+      };
+
+      await updateServiceProviderProfile(spPayload).unwrap();
+
+      // 3. Update Redux & Persistent Session
+      dispatch(
+        updateUserProfile({
+          state: stateName,
+          lga: lga,
+          avatar: selfieUrl || undefined,
+          kycStatus: 'pending',
+        })
+      );
+      dispatch(setTradeCategory(tradeType));
+      await updateStoredAuthUser({
+        state: stateName,
+        lga: lga,
+        avatar: selfieUrl || undefined,
+        kycStatus: 'pending',
+        tradeCategory: tradeType,
       });
-      router.replace('/(app)/(tabs)');
-    }, 1200);
+
+      // 4. Success UI & Safe Navigation
+      modal.success({
+        title: "Verification Submitted",
+        message: 'Your service provider credentials and identity documents have been submitted for verification review!',
+        confirmLabel: 'Continue',
+        onConfirm: () => {
+          router.replace('/(app)/(tabs)');
+        },
+      });
+    } catch (err: any) {
+      console.error('[Service Provider Verification Submit Error]:', err);
+      const errMsg =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        'Failed to submit verification details. Please try again.';
+      modal.error({
+        title: "Verification Failed",
+        message: errMsg,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
