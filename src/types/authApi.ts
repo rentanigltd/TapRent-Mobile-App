@@ -125,3 +125,28 @@ export interface TenantProfileData {
 export interface LogoutPayload {
     refresh_token?: string;
 }
+
+export interface ForgotPasswordPayload {
+    email: string;
+}
+
+export interface ForgotPasswordResponseData {
+    email: string;
+    expires_in_seconds?: number;
+    debug_otp?: string;
+}
+
+export interface VerifyForgotPasswordOtpPayload {
+    email: string;
+    otp: string;
+}
+
+export interface VerifyForgotPasswordOtpResponseData {
+    reset_token: string;
+    expires_in_seconds?: number;
+}
+
+export interface ResetPasswordPayload {
+    reset_token: string;
+    password: string;
+}

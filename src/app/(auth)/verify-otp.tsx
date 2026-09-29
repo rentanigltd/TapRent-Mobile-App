@@ -21,7 +21,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { setAuthSuccess } from '@/features/auth/authSlice';
-import { useSendPhoneOtpMutation, useVerifyPhoneOtpMutation } from '@/services/authApi';
+import {
+    useForgotPasswordMutation,
+    useResetPasswordMutation,
+    useSendPhoneOtpMutation,
+    useVerifyForgotPasswordOtpMutation,
+    useVerifyPhoneOtpMutation,
+} from '@/services/authApi';
 import { saveAuthSession } from '@/utils/authStorage';
 import { setOnboardingCompleted } from '@/utils/onboardingStorage';
 import { useDispatch } from 'react-redux';
@@ -44,8 +50,15 @@ const VerifyOTP = () => {
     const mode = params.mode || 'signup';
     const isSignupMode = mode === 'signup';
 
-    const [verifyPhoneOtp, { isLoading: isVerifying }] = useVerifyPhoneOtpMutation();
-    const [sendPhoneOtp, { isLoading: isResending }] = useSendPhoneOtpMutation();
+    const [verifyPhoneOtp, { isLoading: isVerifyingPhone }] = useVerifyPhoneOtpMutation();
+    const [sendPhoneOtp, { isLoading: isResendingPhone }] = useSendPhoneOtpMutation();
+
+    const [forgotPassword, { isLoading: isResendingForgotEmail }] = useForgotPasswordMutation();
+    const [verifyForgotPasswordOtp, { isLoading: isVerifyingForgotOtp }] = useVerifyForgotPasswordOtpMutation();
+    const [resetPassword, { isLoading: isResettingPassword }] = useResetPasswordMutation();
+
+    const isVerifying = isSignupMode ? isVerifyingPhone : (isVerifyingForgotOtp || isResettingPassword);
+    const isResending = isSignupMode ? isResendingPhone : isResendingForgotEmail;
 
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
     const [newPassword, setNewPassword] = useState('');
@@ -82,9 +95,9 @@ const VerifyOTP = () => {
         if (!validateOtp()) return;
 
         const fullOtp = otp.join('');
-        const phone = params.phoneNumber || '';
 
         if (isSignupMode) {
+            const phone = params.phoneNumber || '';
             try {
                 const response = await verifyPhoneOtp({
                     phone_number: phone,
@@ -135,61 +148,137 @@ const VerifyOTP = () => {
                 });
             }
         } else {
-            modal.success({
-                title: "Success",
-                message: 'Password reset successfully! Please log in.',
-            });
-            router.replace('/(auth)/welcome');
+            const email = params.email || '';
+            if (!email) {
+                modal.error({
+                    title: "Missing Email",
+                    message: "Email address is missing. Please restart the password reset process.",
+                });
+                return;
+            }
+
+            try {
+                // Step 1: Confirm OTP code to obtain password reset token
+                const verifyRes = await verifyForgotPasswordOtp({
+                    email,
+                    otp: fullOtp,
+                }).unwrap();
+
+                const resetToken = verifyRes.data?.reset_token;
+                if (!resetToken) {
+                    modal.error({
+                        title: "Verification Failed",
+                        message: "Unable to obtain password reset authorization. Please try again.",
+                    });
+                    return;
+                }
+
+                // Step 2: Submit new password with the reset token
+                const resetRes = await resetPassword({
+                    reset_token: resetToken,
+                    password: newPassword,
+                }).unwrap();
+
+                modal.success({
+                    title: "Password Reset Successful",
+                    message:
+                        resetRes.message ||
+                        "Password reset successfully. Please log in with your new password.",
+                });
+                router.replace('/(auth)/welcome');
+            } catch (err: any) {
+                const errorMessage =
+                    err?.data?.error ||
+                    err?.data?.message ||
+                    err?.message ||
+                    "Failed to reset password. Please check your OTP code and try again.";
+
+                modal.error({
+                    title: "Reset Failed",
+                    message: errorMessage,
+                });
+            }
         }
     };
 
     const handleResendOTP = async () => {
-        const phone = params.phoneNumber || '';
-        if (!phone) {
-            modal.error({
-                title: "Error",
-                message: 'Phone number not found. Please try registering again.',
-            });
-            return;
-        }
-
-        try {
-            const response = await sendPhoneOtp({
-                phone_number: phone,
-            }).unwrap();
-
-            if (response.success) {
-                modal.success({
-                    title: "Success",
-                    message: response.message || 'Verification code sent successfully!',
-                });
-            } else {
+        if (isSignupMode) {
+            const phone = params.phoneNumber || '';
+            if (!phone) {
                 modal.error({
                     title: "Error",
-                    message: response.error || 'Failed to resend verification code',
+                    message: 'Phone number not found. Please try registering again.',
+                });
+                return;
+            }
+
+            try {
+                const response = await sendPhoneOtp({
+                    phone_number: phone,
+                }).unwrap();
+
+                if (response.success) {
+                    modal.success({
+                        title: "Success",
+                        message: response.message || 'Verification code sent successfully!',
+                    });
+                    return;
+                } else {
+                    modal.error({
+                        title: "Error",
+                        message: response.error || 'Failed to resend verification code',
+                    });
+                }
+            } catch (err: any) {
+                let errorMessage = 'Failed to resend OTP. Please try again.';
+                if (err?.status === 'FETCH_ERROR') {
+                    errorMessage = 'Network error: Unable to connect to server.';
+                } else if (err?.status === 'PARSING_ERROR' || err?.originalStatus === 404) {
+                    errorMessage = 'API endpoint not found (404). Please check server.';
+                } else if (err?.data) {
+                    if (typeof err.data.message === 'string') {
+                        errorMessage = err.data.message;
+                    } else if (typeof err.data.error === 'string') {
+                        errorMessage = err.data.error;
+                    }
+                }
+                modal.error({
+                    title: "Error",
+                    message: errorMessage,
                 });
             }
-        } catch (err: any) {
-            let errorMessage = 'Failed to resend OTP. Please try again.';
-            if (err?.status === 'FETCH_ERROR') {
-                errorMessage = 'Network error: Unable to connect to server.';
-            } else if (err?.status === 'PARSING_ERROR' || err?.originalStatus === 404) {
-                errorMessage = 'API endpoint not found (404). Please check server.';
-            } else if (err?.data) {
-                if (typeof err.data.message === 'string') {
-                    errorMessage = err.data.message;
-                } else if (Array.isArray(err.data.message) && err.data.message.length > 0) {
-                    errorMessage = err.data.message.join(', ');
-                } else if (typeof err.data.error === 'string' && err.data.error !== 'Bad Request') {
-                    errorMessage = err.data.error;
-                }
-            } else if (typeof err?.error === 'string') {
-                errorMessage = err.error;
+        } else {
+            const email = params.email || '';
+            if (!email) {
+                modal.error({
+                    title: "Error",
+                    message: 'Email address not found. Please restart the forgot password process.',
+                });
+                return;
             }
-            modal.error({
-                title: "Error",
-                message: errorMessage,
-            });
+
+            try {
+                const response = await forgotPassword({
+                    email,
+                }).unwrap();
+
+                modal.success({
+                    title: "Code Resent",
+                    message:
+                        response.message ||
+                        'A new password reset code has been sent to your email.',
+                });
+            } catch (err: any) {
+                const errorMessage =
+                    err?.data?.error ||
+                    err?.data?.message ||
+                    err?.message ||
+                    'Failed to resend reset code. Please try again.';
+                modal.error({
+                    title: "Resend Failed",
+                    message: errorMessage,
+                });
+            }
         }
     };
 
@@ -223,14 +312,18 @@ const VerifyOTP = () => {
                     </View>
 
                     {/* Title */}
-                    <Text style={styles.title}>OTP Verification</Text>
+                    <Text style={styles.title}>
+                        {isSignupMode ? 'OTP Verification' : 'Reset Password'}
+                    </Text>
 
                     {/* Reusable Security Illustration */}
                     <OtpIllustration />
 
                     {/* Subtitle */}
                     <Text style={styles.subtitle}>
-                        An OTP has been sent to you via{'\n'} SMS
+                        {isSignupMode
+                            ? "An OTP has been sent to you via\n SMS"
+                            : `A 6-digit OTP code has been sent to\n${params.email || 'your email'}`}
                     </Text>
 
                     {/* Reusable OTP Input Component */}

@@ -1,5 +1,22 @@
 import { api } from '@/services/api';
-import { ApiResponse, LoginPayload, LoginResponseData, LogoutPayload, RegisterPayload, RegisterResponseData, SendPhoneOtpPayload, SendPhoneOtpResponseData, TenantProfileData, VerifyPhoneOtpPayload, VerifyPhoneOtpResponseData } from '@/types/authApi';
+import {
+  ApiResponse,
+  ForgotPasswordPayload,
+  ForgotPasswordResponseData,
+  LoginPayload,
+  LoginResponseData,
+  LogoutPayload,
+  RegisterPayload,
+  RegisterResponseData,
+  ResetPasswordPayload,
+  SendPhoneOtpPayload,
+  SendPhoneOtpResponseData,
+  TenantProfileData,
+  VerifyForgotPasswordOtpPayload,
+  VerifyForgotPasswordOtpResponseData,
+  VerifyPhoneOtpPayload,
+  VerifyPhoneOtpResponseData,
+} from '@/types/authApi';
 
 export const authApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -58,7 +75,23 @@ export const authApi = api.injectEndpoints({
       providesTags: ['User'],
     }),
 
-    resetPassword: builder.mutation<{ message: string }, { email?: string; phoneNumber?: string; newPassword?: string }>({
+    forgotPassword: builder.mutation<ApiResponse<ForgotPasswordResponseData>, ForgotPasswordPayload>({
+      query: (data) => ({
+        url: '/auth/forgot-password',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
+    verifyForgotPasswordOtp: builder.mutation<ApiResponse<VerifyForgotPasswordOtpResponseData>, VerifyForgotPasswordOtpPayload>({
+      query: (data) => ({
+        url: '/auth/forgot-password/verify-otp',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
+    resetPassword: builder.mutation<ApiResponse<{ message?: string }>, ResetPasswordPayload>({
       query: (data) => ({
         url: '/auth/reset-password',
         method: 'POST',
@@ -86,6 +119,8 @@ export const {
   useSendPublicEmailOtpMutation,
   useVerifyPublicEmailOtpMutation,
   useGetTenantProfileQuery,
+  useForgotPasswordMutation,
+  useVerifyForgotPasswordOtpMutation,
   useResetPasswordMutation,
   useLogoutMutation,
 } = authApi;

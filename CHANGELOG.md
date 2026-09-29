@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### feat: End-to-End Forgot Password & Reset Password Flow
+
+- **API Mutations (`authApi.ts`)**:
+  - Implemented `forgotPassword` (`POST /api/v1/auth/forgot-password`) to initiate OTP code dispatch to registered email.
+  - Implemented `verifyForgotPasswordOtp` (`POST /api/v1/auth/forgot-password/verify-otp`) to confirm 6-digit OTP and obtain a `reset_token`.
+  - Implemented `resetPassword` (`POST /api/v1/auth/reset-password`) to atomically update account password using `reset_token`.
+- **UI & Navigation Wiring**:
+  - Connected [`forgot-password.tsx`](file:///c:/apps/RENTA-MOBILE-APP/src/app/(auth)/forgot-password.tsx) to `useForgotPasswordMutation`, validating email format, displaying loading state on submit, and navigating to verification.
+  - Connected [`verify-otp.tsx`](file:///c:/apps/RENTA-MOBILE-APP/src/app/(auth)/verify-otp.tsx) in `reset-password` mode to verify OTP, obtain authorization token, and submit new password, with instant resend functionality.
+- **Type Definitions (`authApi.ts`)**: Added strict interfaces for `ForgotPasswordPayload`, `ForgotPasswordResponseData`, `VerifyForgotPasswordOtpPayload`, `VerifyForgotPasswordOtpResponseData`, and `ResetPasswordPayload`.
+
 ### fix: Authoritative Paystack Checkout Callback Interception & Return-to-App Flow
 
 - **Authoritative Gatekeeping**: Made `onShouldStartLoadWithRequest` the authoritative callback interceptor in `PaystackCheckoutModal.tsx`, returning `false` to abort navigation before the callback page renders or sends network requests to the web server.

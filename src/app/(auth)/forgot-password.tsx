@@ -1,65 +1,82 @@
 import RENTALOGO from "@/assets/renta-log";
 import { AppInput } from "@/components/ui/app-input";
 import {
-    BorderRadius,
-    Palette,
-    SpacingScale,
-    Typography,
+  BorderRadius,
+  Palette,
+  SpacingScale,
+  Typography,
 } from "@/constants/theme";
+import { useForgotPasswordMutation } from "@/services/authApi";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ForgotPassword = () => {
   const router = useRouter();
-  const { toast, modal } = useToast();
+  const { modal } = useToast();
+  const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
 
   const [email, setEmail] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
   const [errors, setErrors] = useState<{
     email?: string;
-    phoneNumber?: string;
   }>({});
 
   const validateForm = () => {
-    const newErrors: { email?: string; phoneNumber?: string } = {};
-    if (!email.trim()) {
+    const newErrors: { email?: string } = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       newErrors.email = "Email address is required";
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
+    } else if (!/\S+@\S+\.\S+/.test(trimmedEmail)) {
       newErrors.email = "Please enter a valid email address";
-    }
-
-    if (!phoneNumber.trim()) {
-      newErrors.phoneNumber = "Phone number is required";
-    } else if (phoneNumber.length < 10) {
-      newErrors.phoneNumber = "Please enter a valid phone number";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSendOTP = () => {
-    if (!validateForm()) return;
-    modal.success({
-      title: "Success",
-      message: "OTP code sent to your email and phone number.",
-    });
-    router.push({
-      pathname: "/(auth)/verify-otp",
-      params: { email, phoneNumber },
-    });
+  const handleSendOTP = async () => {
+    if (!validateForm() || isLoading) return;
+
+    const trimmedEmail = email.trim().toLowerCase();
+
+    try {
+      const response = await forgotPassword({ email: trimmedEmail }).unwrap();
+
+      modal.success({
+        title: "Code Sent",
+        message:
+          response.message ||
+          "If an account is associated with this email, a verification code has been sent.",
+      });
+
+      router.push({
+        pathname: "/(auth)/verify-otp",
+        params: { email: trimmedEmail, mode: "reset-password" },
+      });
+    } catch (err: any) {
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Unable to send password reset code. Please try again.";
+
+      modal.error({
+        title: "Request Failed",
+        message: errorMessage,
+      });
+    }
   };
 
   return (
@@ -98,11 +115,11 @@ const ForgotPassword = () => {
           {/* Title & Subtitle */}
           <Text style={styles.title}>Forgot Password</Text>
           <Text style={styles.subtitle}>
-            Enter your registered email address and phone number to receive a
-            verification OTP code.
+            Enter your registered email address to receive a 6-digit password
+            reset verification code.
           </Text>
 
-          {/* Inputs */}
+          {/* Email Input */}
           <AppInput
             label="Email Address"
             placeholder="username@gmail.com"
@@ -114,35 +131,22 @@ const ForgotPassword = () => {
             }}
             keyboardType="email-address"
             autoCapitalize="none"
+            autoCorrect={false}
             error={errors.email}
-          />
-
-          <AppInput
-            label="Phone Number"
-            placeholder="08123456789"
-            value={phoneNumber}
-            onChangeText={(text) => {
-              setPhoneNumber(text);
-              if (errors.phoneNumber)
-                setErrors((prev) => ({ ...prev, phoneNumber: undefined }));
-            }}
-            keyboardType="phone-pad"
-            maxLength={11}
-            leftAccessory={
-              <View style={styles.countryCodeBadge}>
-                <Text style={styles.countryCodeText}>+234</Text>
-              </View>
-            }
-            error={errors.phoneNumber}
           />
 
           {/* Send Code Button */}
           <TouchableOpacity
-            style={styles.continueButton}
+            style={[styles.continueButton, isLoading && styles.continueButtonDisabled]}
             activeOpacity={0.85}
             onPress={handleSendOTP}
+            disabled={isLoading}
           >
-            <Text style={styles.continueButtonText}>Send Code</Text>
+            {isLoading ? (
+              <ActivityIndicator size="small" color={Palette.neutrals.white} />
+            ) : (
+              <Text style={styles.continueButtonText}>Send Code</Text>
+            )}
           </TouchableOpacity>
 
           {/* Back to Login Link */}
@@ -227,6 +231,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: SpacingScale.lg,
     marginBottom: SpacingScale.lg,
+  },
+  continueButtonDisabled: {
+    opacity: 0.7,
   },
   continueButtonText: {
     ...Typography.bodyM,
