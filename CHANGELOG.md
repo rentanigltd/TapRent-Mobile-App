@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Real Report API Integration & Dummy Data Removal (`profile/report.tsx`)
+
+- **Removed Mock & Dummy Data**:
+  - Removed hardcoded Unsplash stock images, replacing with live entity banner contexts (`title`, `image`, and `target_type` parameters from property or profile screens).
+  - Eliminated mock `toast.success` submission dummy handler in favor of real backend mutation.
+- **API Wiring (`reportApi.ts`)**:
+  - Connected `useSubmitReportMutation` to dispatch structured `ReportPayload` (`target_type`, `target_id`, `reason`, `details`) to `POST /reports`.
+  - Connected `useGetMyReportsQuery` to fetch user report history from `GET /user/reports` with pull-to-refresh.
+- **Dual Tab Experience**:
+  - Added "Submit Report" and "My Reports" tab switcher with live report badge count.
+  - Implemented dynamic report reason sets tailored to properties vs. accounts/artisans.
+  - Added report history cards displaying target reference, reason, timestamp, and review status chips (`Pending`, `Under Review`, `Resolved`, `Closed`).
+- **Context Routing**: Updated `usePropertyDetails.ts` to forward listing ID, title, and cover photo to the report screen.
+
 ### feat: Elevated Settings UI & System StatusBar Alignment
 
 - **Design System & Theme Tokens**:

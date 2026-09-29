@@ -15,17 +15,18 @@ export const reportApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (response: ApiResponse<UserReportItem>) => response.data,
+      transformResponse: (response: any) => response?.data ?? response,
       invalidatesTags: ['Reports'],
     }),
 
     getMyReports: builder.query<UserReportItem[], void>({
       query: () => '/user/reports',
-      transformResponse: (response: ApiResponse<UserReportsResponse | UserReportItem[]>) => {
-        if (Array.isArray(response.data)) {
-          return response.data;
+      transformResponse: (response: any) => {
+        const payload = response?.data ?? response;
+        if (Array.isArray(payload)) {
+          return payload;
         }
-        return response.data?.reports || [];
+        return payload?.reports || [];
       },
       providesTags: ['Reports'],
     }),

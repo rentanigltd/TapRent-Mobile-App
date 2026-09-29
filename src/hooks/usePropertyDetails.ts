@@ -170,7 +170,15 @@ export function usePropertyDetails() {
   };
 
   const handleReportListing = () => {
-    router.push('/(app)/profile/report');
+    router.push({
+      pathname: '/(app)/profile/report',
+      params: {
+        targetType: 'property',
+        targetId: baseProperty?.id || id || '',
+        title: baseProperty?.title || 'Property Listing',
+        image: baseProperty?.images?.[0] || '',
+      },
+    });
   };
 
   const handleOwnerPress = () => {
