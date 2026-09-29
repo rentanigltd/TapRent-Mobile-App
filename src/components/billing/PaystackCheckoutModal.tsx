@@ -57,8 +57,11 @@ const BACKOFF_DELAYS = [0, 2000, 4000, 7000, 10000];
 
 function extractReferenceFromUrl(urlStr: string): string | null {
   try {
-    const match = urlStr.match(/[?&](?:reference|trxref)=([^&#]+)/);
-    return match ? decodeURIComponent(match[1]) : null;
+    const refMatch = urlStr.match(/[?&]reference=([^&#]+)/);
+    if (refMatch) return decodeURIComponent(refMatch[1]);
+    const trxMatch = urlStr.match(/[?&]trxref=([^&#]+)/);
+    if (trxMatch) return decodeURIComponent(trxMatch[1]);
+    return null;
   } catch {
     return null;
   }
@@ -67,16 +70,40 @@ function extractReferenceFromUrl(urlStr: string): string | null {
 function isCallbackUrl(urlStr: string): boolean {
   if (!urlStr) return false;
   const lower = urlStr.toLowerCase();
-  return (
+
+  // 1. Explicit /billing/callback paths on any domain
+  if (
+    lower.includes('/billing/callback') ||
     lower.includes('renta.ng/billing/callback') ||
-    lower.includes('renta.com.ng/billing/callback') ||
-    lower.includes('/billing/callback')
-  );
+    lower.includes('renta.com.ng/billing/callback')
+  ) {
+    return true;
+  }
+
+  // 2. Any Renta domain containing Paystack callback query parameters
+  if (
+    (lower.includes('renta.ng') || lower.includes('renta.com.ng')) &&
+    (lower.includes('trxref=') || lower.includes('reference='))
+  ) {
+    return true;
+  }
+
+  // 3. Fallback: Any URL matching standard Paystack callback signature with both trxref and reference
+  // This guarantees no Paystack success redirect slips through to render on any web server
+  if (lower.includes('trxref=') && lower.includes('reference=')) {
+    return true;
+  }
+
+  return false;
 }
 
 function isPaystackCloseUrl(urlStr: string): boolean {
   if (!urlStr) return false;
-  return urlStr.toLowerCase().includes('standard.paystack.co/close');
+  const lower = urlStr.toLowerCase();
+  return (
+    lower.includes('standard.paystack.co/close') ||
+    lower.includes('checkout.paystack.com/close')
+  );
 }
 
 export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
@@ -113,6 +140,7 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
 
   const handleStartVerification = useCallback(
     async (refString?: string) => {
+      // Guarantee verification happens only once per checkout attempt
       if (hasTriggeredVerification.current) return;
       hasTriggeredVerification.current = true;
 
@@ -149,17 +177,45 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
     [detectedReference, initialReference, onVerifyEntitlement, onSuccess]
   );
 
-  const handleShouldStartLoadWithRequest = (request: { url: string }) => {
-    const url = request.url;
+  /**
+   * Primary interception mechanism:
+   * Intercept the Paystack callback BEFORE the WebView attempts to render it.
+   * Return false so the callback page never loads or sends requests to the server.
+   */
+  const handleShouldStartLoadWithRequest = (request: any): boolean => {
+    const url = request?.url || '';
+    const method = request?.method || (Platform.OS === 'android' ? 'GET' : 'GET');
+    const navType = request?.navigationType;
+    const mainDocUrl = request?.mainDocumentURL;
+    const callbackDetected = isCallbackUrl(url);
+    const extractedRef = extractReferenceFromUrl(url);
 
-    // 1. Intercept Renta Callback
-    if (isCallbackUrl(url)) {
-      const extractedRef = extractReferenceFromUrl(url);
+    // Development logging for every WebView navigation
+    console.log(`[PaystackWebView] URL: ${url}`);
+    if (method) console.log(`[PaystackWebView] method: ${method}`);
+    if (navType) console.log(`[PaystackWebView] navigationType: ${navType}`);
+    if (mainDocUrl) console.log(`[PaystackWebView] mainDocumentURL: ${mainDocUrl}`);
+    console.log(`[PaystackWebView] callback detected: ${callbackDetected}`);
+    console.log(`[PaystackWebView] reference: ${extractedRef || 'none'}`);
+
+    // 1. Authoritative Callback Interception
+    if (callbackDetected) {
+      // Abort any ongoing network request in the WebView immediately
+      try {
+        webViewRef.current?.stopLoading();
+      } catch {
+        // Safe no-op
+      }
+
       if (extractedRef) {
         setDetectedReference(extractedRef);
       }
+
+      // Start verification flow (guarded by hasTriggeredVerification.current)
       handleStartVerification(extractedRef || undefined);
-      return false; // Prevent WebView from loading the callback page over network
+
+      // Never allow the callback URL to render inside the WebView
+      return false;
     }
 
     // 2. Intercept Paystack Close URL
@@ -169,20 +225,27 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
       return false;
     }
 
-    // 3. Allow all legitimate 3DS, bank redirect, and payment URLs
+    // 3. Allow legitimate 3DS, bank redirect, and payment URLs
     return true;
   };
 
+  /**
+   * Navigation state observer:
+   * Keep for logging/state observation ONLY.
+   * Do NOT call handleStartVerification from here to avoid duplicate triggers.
+   */
   const handleNavigationStateChange = (navState: WebViewNavigation) => {
     const url = navState.url;
+    const callbackDetected = isCallbackUrl(url);
+    const extractedRef = extractReferenceFromUrl(url);
 
-    if (isCallbackUrl(url)) {
-      const extractedRef = extractReferenceFromUrl(url);
-      if (extractedRef) {
-        setDetectedReference(extractedRef);
-      }
-      handleStartVerification(extractedRef || undefined);
-    } else if (isPaystackCloseUrl(url)) {
+    console.log(`[PaystackWebView] [NavState] URL: ${url}`);
+    console.log(`[PaystackWebView] [NavState] callback detected: ${callbackDetected}`);
+    if (extractedRef) {
+      console.log(`[PaystackWebView] [NavState] reference: ${extractedRef}`);
+    }
+
+    if (isPaystackCloseUrl(url)) {
       setPaymentState('cancelled');
       onCancel();
     }
@@ -266,15 +329,23 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
             startInLoadingState={true}
             originWhitelist={['*']}
             allowsBackForwardNavigationGestures={true}
+            setSupportMultipleWindows={false}
             onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
             onNavigationStateChange={handleNavigationStateChange}
             onLoadEnd={() => setIsWebViewLoading(false)}
+            onHttpError={(syntheticEvent: any) => {
+              const { nativeEvent } = syntheticEvent;
+              console.warn(
+                `[PaystackWebView] HTTP error: ${nativeEvent.statusCode} ${nativeEvent.description} URL: ${nativeEvent.url}`
+              );
+            }}
             onError={(syntheticEvent: any) => {
               const { nativeEvent } = syntheticEvent;
               // Ignore abort error caused by returning false in shouldStartLoadWithRequest
               if (
                 nativeEvent.description?.includes('ERR_ABORTED') ||
-                nativeEvent.code === -999
+                nativeEvent.code === -999 ||
+                nativeEvent.description?.includes('net::ERR_UNKNOWN_URL_SCHEME')
               ) {
                 return;
               }

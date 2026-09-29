@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### fix: Authoritative Paystack Checkout Callback Interception & Return-to-App Flow
+
+- **Authoritative Gatekeeping**: Made `onShouldStartLoadWithRequest` the authoritative callback interceptor in `PaystackCheckoutModal.tsx`, returning `false` to abort navigation before the callback page renders or sends network requests to the web server.
+- **Root Cause Resolution ("Method Not Allowed")**: Identified that unhandled callback routes or fallback endpoints (such as `api.renta.com.ng`) return HTTP 405 "Method Not Allowed" when requested directly by the WebView. Intercepting the request prior to network transmission guarantees the server error page never loads or displays.
+- **Eliminated Duplicate Verification**: Removed redundant `handleStartVerification` invocation from `onNavigationStateChange` to prevent race conditions and duplicate polling loops, preserving `hasTriggeredVerification.current` as a single-execution guard per checkout session.
+- **Detailed Navigation Telemetry**: Added development logging for all WebView navigation attempts (`URL`, `method`, `navigationType`, `mainDocumentURL`, `callback detected`, and `reference`).
+- **Comprehensive Matcher**: Enhanced `isCallbackUrl` and `extractReferenceFromUrl` to robustly catch all callback variations across domains and Paystack query signatures (`trxref` / `reference`).
+
 ### feat: Complete Job & Service Marketplace (Job Plug) End-to-End Implementation
 
 - **API & Endpoints Integration**:
