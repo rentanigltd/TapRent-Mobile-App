@@ -1,22 +1,39 @@
 import { Palette, SpacingScale } from '@/constants/theme';
-import { BillingCycle, PlanDetails } from '@/hooks/usePremium';
+import { PlanDetails } from '@/hooks/usePremium';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface PremiumHeroCardProps {
   plan: PlanDetails;
+  availablePlans?: PlanDetails[];
+  selectedPlanId?: string | null;
+  onSelectPlan?: (planId: string) => void;
   accountType: string | null;
-  billingCycle: BillingCycle;
-  onSelectBillingCycle: (cycle: BillingCycle) => void;
 }
 
 export const PremiumHeroCard: React.FC<PremiumHeroCardProps> = ({
   plan,
+  availablePlans = [],
+  selectedPlanId,
+  onSelectPlan,
   accountType,
-  billingCycle,
-  onSelectBillingCycle,
 }) => {
+  const plans = availablePlans.length > 0 ? availablePlans : [plan];
+  const activeId = selectedPlanId || plan.id;
+
+  const getPlanShortLabel = (p: PlanDetails) => {
+    // Extract bracket text if present (e.g. "Listing Boost (7 Days)" -> "7 Days")
+    const match = p.title.match(/\((.*?)\)/);
+    if (match && match[1]) {
+      return match[1];
+    }
+    if (p.durationLabel) {
+      return p.durationLabel.replace(/^\/\s*/, '');
+    }
+    return p.title;
+  };
+
   return (
     <View style={styles.heroCard}>
       <View style={styles.diamondIconBox}>
@@ -28,33 +45,38 @@ export const PremiumHeroCard: React.FC<PremiumHeroCardProps> = ({
         Designed specifically to supercharge your {accountType || 'user'} workspace.
       </Text>
 
-      {/* Billing Toggle */}
-      <View style={styles.toggleRow}>
-        <TouchableOpacity
-          style={[styles.toggleBtn, billingCycle === 'monthly' && styles.toggleBtnActive]}
-          onPress={() => onSelectBillingCycle('monthly')}
-        >
-          <Text style={[styles.toggleText, billingCycle === 'monthly' && styles.toggleTextActive]}>
-            Monthly
+      {/* Synchronized Catalog Plan Selector */}
+      {plans.length > 1 ? (
+        <View style={styles.toggleRow}>
+          {plans.map((p) => {
+            const isSelected = p.id === activeId;
+            return (
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.toggleBtn, isSelected && styles.toggleBtnActive]}
+                onPress={() => onSelectPlan?.(p.id)}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.toggleText, isSelected && styles.toggleTextActive]}>
+                  {getPlanShortLabel(p)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      ) : (
+        <View style={styles.singlePlanBadge}>
+          <Ionicons name="checkmark-circle" size={14} color={Palette.primary.darkGreen} />
+          <Text style={styles.singlePlanBadgeText}>
+            Official Plan • {plan.durationLabel.replace(/^\/\s*/, '')}
           </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.toggleBtn, billingCycle === 'annual' && styles.toggleBtnActive]}
-          onPress={() => onSelectBillingCycle('annual')}
-        >
-          <Text style={[styles.toggleText, billingCycle === 'annual' && styles.toggleTextActive]}>
-            Annual (Save 20%)
-          </Text>
-        </TouchableOpacity>
-      </View>
+        </View>
+      )}
 
       {/* Pricing Box */}
       <View style={styles.priceBox}>
-        <Text style={styles.priceAmount}>
-          {billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice}
-        </Text>
-        <Text style={styles.priceSub}>/ month</Text>
+        <Text style={styles.priceAmount}>{plan.formattedPrice}</Text>
+        <Text style={styles.priceSub}>{plan.durationLabel}</Text>
       </View>
     </View>
   );
@@ -99,6 +121,7 @@ const styles = StyleSheet.create({
     padding: 4,
     marginTop: 8,
     width: '100%',
+    gap: 4,
   },
   toggleBtn: {
     flex: 1,
@@ -117,6 +140,21 @@ const styles = StyleSheet.create({
   toggleTextActive: {
     color: Palette.neutrals.white,
     fontFamily: 'P700',
+  },
+  singlePlanBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginTop: 6,
+  },
+  singlePlanBadgeText: {
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.primary.darkGreen,
   },
   priceBox: {
     flexDirection: 'row',

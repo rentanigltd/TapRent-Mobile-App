@@ -7,27 +7,32 @@ import {
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking } from 'react-native';
 import { useSelector } from 'react-redux';
 
-export type BillingCycle = 'monthly' | 'annual';
-
-export interface PlanDetails {
-  id?: string;
+export interface PlanOption {
+  id: string;
   title: string;
-  monthlyPrice: string;
-  annualPrice: string;
+  price: number;
+  formattedPrice: string;
+  durationLabel: string;
+  billingType?: string;
   features: string[];
-  serviceCode?: string;
+  serviceCode: string;
+  monthlyPrice?: string;
+  annualPrice?: string;
 }
+
+export type PlanDetails = PlanOption;
+export type BillingCycle = 'monthly' | 'annual' | string;
 
 export function usePremium() {
   const router = useRouter();
   const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
 
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [selectedState, setSelectedState] = useState<string>('');
 
   // API Queries
@@ -35,104 +40,149 @@ export function usePremium() {
   const { data: entitlements, isLoading: isEntitlementsLoading, refetch: refetchEntitlements } = useGetEntitlementsQuery();
   const [initiateCheckout, { isLoading: isCheckoutLoading }] = useInitiateCheckoutMutation();
 
-  // Find dynamic plan based on account role or service
-  const getPlanDetails = (): PlanDetails => {
-    // Map account role to target service code
-    let targetServiceCode = 'match_alerts';
-    if (accountType === 'Landlord') targetServiceCode = 'listing_boost';
-    else if (accountType === 'Agent') targetServiceCode = 'listing_boost';
-    else if (accountType === 'Service Provider') targetServiceCode = 'job_plug';
+  // Map account role to target service code
+  let targetServiceCode = 'match_alerts';
+  if (accountType === 'Landlord') targetServiceCode = 'listing_boost';
+  else if (accountType === 'Agent') targetServiceCode = 'listing_boost';
+  else if (accountType === 'Service Provider') targetServiceCode = 'job_plug';
 
-    // Find in catalog
-    const catalogItem = catalog?.find((item) => item.service.code === targetServiceCode);
+  const catalogItem = catalog?.find((item) => item.service.code === targetServiceCode);
+
+  // Real plans from catalog
+  const availablePlans: PlanOption[] = useMemo(() => {
     if (catalogItem && catalogItem.plans && catalogItem.plans.length > 0) {
-      const activePlan = catalogItem.plans[0];
-      const priceNgn = activePlan.price_ngn ?? activePlan.price ?? 0;
-      const formattedPrice = `₦${priceNgn.toLocaleString()}`;
+      return catalogItem.plans.map((p) => {
+        const priceVal = p.price_ngn ?? p.price ?? 0;
+        let duration = '/ month';
+        if (p.duration_days) {
+          duration = p.duration_days === 30 ? '/ month' : `/ ${p.duration_days} days`;
+        } else if (p.billing_type === 'pay_per_use') {
+          duration = '/ use';
+        }
 
-      return {
-        id: activePlan.id,
-        title: activePlan.name || catalogItem.service.name,
-        monthlyPrice: formattedPrice,
-        annualPrice: `₦${Math.round(priceNgn * 0.8).toLocaleString()}`,
-        features:
-          Array.isArray(activePlan.features) && activePlan.features.length > 0
-            ? activePlan.features
-            : [
-              catalogItem.service.description || 'Full platform access',
-              'Instant real-time platform priority',
-              '0% hidden charges or lock-in contracts',
-            ],
-        serviceCode: targetServiceCode,
-      };
+        const formatted = `₦${priceVal.toLocaleString()}`;
+
+        return {
+          id: p.id,
+          title: p.name || catalogItem.service.name,
+          price: priceVal,
+          formattedPrice: formatted,
+          durationLabel: duration,
+          billingType: p.billing_type,
+          monthlyPrice: formatted,
+          annualPrice: formatted,
+          features:
+            Array.isArray(p.features) && p.features.length > 0
+              ? p.features
+              : [
+                  catalogItem.service.description || 'Full platform access',
+                  'Instant real-time platform priority',
+                  '0% hidden charges or lock-in contracts',
+                ],
+          serviceCode: targetServiceCode,
+        };
+      });
     }
 
-    // Fallback plans aligned with live backend catalog pricing
-    switch (accountType) {
-      case 'Landlord':
-        return {
+    // Default fallbacks matching real backend catalog schema
+    if (accountType === 'Landlord' || accountType === 'Agent') {
+      return [
+        {
           id: 'pln_boost_7d_01',
-          title: 'Landlord Listing Boost (7 Days)',
+          title: 'Listing Boost (7 Days)',
+          price: 4000,
+          formattedPrice: '₦4,000',
+          durationLabel: '/ 7 days',
+          billingType: 'duration_pass',
           monthlyPrice: '₦4,000',
-          annualPrice: '₦3,200',
+          annualPrice: '₦4,000',
           features: [
             'Post unlimited direct property listings',
             'Top search ranking boost for active listings',
             'Automated SMS rent due reminders to tenants',
             'Full access to Legal Vault contract generator',
-            'Tenant background credit check tools',
           ],
           serviceCode: 'listing_boost',
-        };
-      case 'Agent':
-        return {
-          id: 'pln_boost_7d_01',
-          title: 'Agent Listing Boost (7 Days)',
-          monthlyPrice: '₦4,000',
-          annualPrice: '₦3,200',
+        },
+        {
+          id: 'pln_boost_14d_01',
+          title: 'Listing Boost (14 Days)',
+          price: 7500,
+          formattedPrice: '₦7,500',
+          durationLabel: '/ 14 days',
+          billingType: 'duration_pass',
+          monthlyPrice: '₦7,500',
+          annualPrice: '₦7,500',
           features: [
-            'Post unlimited property listings across states',
-            'Top search ranking boost for all active listings',
-            'Lead phone call analytics & inquiry tracking',
-            'Verified Agent badge on public directory',
-            'Direct tenant application management portal',
+            'Post unlimited direct property listings',
+            'Top search ranking boost for 14 days',
+            'Automated SMS rent due reminders to tenants',
+            'Full access to Legal Vault contract generator',
           ],
           serviceCode: 'listing_boost',
-        };
-      case 'Service Provider':
-        return {
+        },
+      ];
+    } else if (accountType === 'Service Provider') {
+      return [
+        {
           id: 'pln_jp_weekly_01',
-          title: 'Artisan Job Plug (1-Week Pass)',
+          title: 'Job Plug (1-Week Pass)',
+          price: 1000,
+          formattedPrice: '₦1,000',
+          durationLabel: '/ 7 days',
+          billingType: 'duration_pass',
           monthlyPrice: '₦1,000',
-          annualPrice: '₦800',
+          annualPrice: '₦1,000',
           features: [
             'Top listing placement in trade directory',
             'Direct phone call & WhatsApp client connection',
             '0% platform commission on completed jobs',
-            'Job request push notifications in real-time',
+          ],
+          serviceCode: 'job_plug',
+        },
+        {
+          id: 'pln_jp_monthly_01',
+          title: 'Job Plug (Monthly)',
+          price: 3500,
+          formattedPrice: '₦3,500',
+          durationLabel: '/ month',
+          billingType: 'recurring',
+          monthlyPrice: '₦3,500',
+          annualPrice: '₦3,500',
+          features: [
+            'Top listing placement for 30 days',
+            'Unlimited leads & client calls',
             'Verified Service Provider badge',
           ],
           serviceCode: 'job_plug',
-        };
-      default:
-        return {
-          id: 'pln_ma_monthly_01',
-          title: 'Tenant Match Alerts (Monthly)',
-          monthlyPrice: '₦1,500',
-          annualPrice: '₦1,200',
-          features: [
-            'Verified Tenant badge on application submissions',
-            'Priority inspection booking with landlords',
-            'Instant Match Alert notifications for new listings',
-            '0% processing fee on rent wallet transfers',
-            'Free tenancy agreement downloads in Vault',
-          ],
-          serviceCode: 'match_alerts',
-        };
+        },
+      ];
     }
-  };
 
-  const plan = getPlanDetails();
+    return [
+      {
+        id: 'pln_ma_monthly_01',
+        title: 'Match Alerts Premium (Monthly)',
+        price: 1500,
+        formattedPrice: '₦1,500',
+        durationLabel: '/ month',
+        billingType: 'recurring',
+        monthlyPrice: '₦1,500',
+        annualPrice: '₦1,500',
+        features: [
+          'Verified Tenant badge on application submissions',
+          'Priority inspection booking with landlords',
+          'Instant Match Alert notifications for new listings',
+          '0% processing fee on rent wallet transfers',
+          'Free tenancy agreement downloads in Vault',
+        ],
+        serviceCode: 'match_alerts',
+      },
+    ];
+  }, [catalogItem, accountType, targetServiceCode]);
+
+  const activePlan = availablePlans.find((p) => p.id === selectedPlanId) || availablePlans[0];
+  const plan = activePlan;
 
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
 
@@ -140,15 +190,14 @@ export function usePremium() {
   const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
 
   const handleSubscribe = () => {
-    const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
     modal.info({
       title: `Subscribe to ${plan.title}`,
-      message: `Total charge: ${price} (billed ${billingCycle}). Cancel anytime from settings.`,
+      message: `Total charge: ${plan.formattedPrice} (${plan.durationLabel.replace(/^\/\s*/, '')}). Cancel anytime from settings.`,
       confirmLabel: 'Proceed to Checkout',
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         try {
-          const planIdToUse = plan.id || 'pln_ma_monthly_01';
+          const planIdToUse = plan.id;
           const checkoutRes: any = await initiateCheckout({
             plan_id: planIdToUse,
             state: selectedState || 'Lagos',
@@ -267,8 +316,10 @@ export function usePremium() {
 
   return {
     accountType,
-    billingCycle,
-    setBillingCycle,
+    availablePlans,
+    activePlan,
+    selectedPlanId,
+    setSelectedPlanId,
     selectedState,
     setSelectedState,
     plan,

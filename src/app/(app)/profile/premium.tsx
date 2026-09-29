@@ -16,8 +16,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function PremiumScreen() {
   const {
     accountType,
-    billingCycle,
-    setBillingCycle,
+    availablePlans,
+    selectedPlanId,
+    setSelectedPlanId,
     plan,
     currentEntitlement,
     isCatalogLoading,
@@ -121,9 +122,10 @@ export default function PremiumScreen() {
         ) : (
           <PremiumHeroCard
             plan={plan}
+            availablePlans={availablePlans}
+            selectedPlanId={selectedPlanId}
+            onSelectPlan={setSelectedPlanId}
             accountType={accountType}
-            billingCycle={billingCycle}
-            onSelectBillingCycle={setBillingCycle}
           />
         )}
 
