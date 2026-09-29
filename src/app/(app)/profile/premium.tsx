@@ -39,7 +39,7 @@ export default function PremiumScreen() {
   const isAccessActive = Boolean(
     currentEntitlement &&
     currentEntitlement.has_access &&
-    currentEntitlement.status !== "expired"
+    currentEntitlement.status !== "expired",
   );
 
   return (
@@ -160,14 +160,17 @@ export default function PremiumScreen() {
         <TouchableOpacity
           style={[
             styles.subscribeBtn,
-            (isCheckoutLoading || isCheckoutModalVisible) && styles.subscribeBtnDisabled,
+            (isCheckoutLoading || isCheckoutModalVisible) &&
+              styles.subscribeBtnDisabled,
           ]}
           activeOpacity={0.85}
           onPress={handleSubscribe}
           disabled={isCheckoutLoading || isCheckoutModalVisible}
         >
           {isCheckoutLoading ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
               <ActivityIndicator color={Palette.neutrals.white} size="small" />
               <Text style={styles.subscribeBtnText}>
                 Connecting to Paystack...
@@ -175,11 +178,11 @@ export default function PremiumScreen() {
             </View>
           ) : (
             <>
-              <Ionicons
+              {/* <Ionicons
                 name="flash-outline"
                 size={20}
                 color={Palette.neutrals.white}
-              />
+              /> */}
               <Text style={styles.subscribeBtnText}>
                 {isAccessActive
                   ? "Renew / Extend Subscription"
