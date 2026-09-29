@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useCreateListing } from '@/hooks/useCreateListing';
-import { StepHeader } from '@/components/listing/step-header';
-import { PropertyImagesPicker } from '@/components/listing/property-images-picker';
-import { StepOneLocationForm } from '@/components/listing/step-one-location-form';
-import { StepTwoFeaturesForm } from '@/components/listing/step-two-features-form';
-import { BatchInspectionSlotModal } from '@/components/landlord/BatchInspectionSlotModal';
+import { PropertyImagesPicker } from "@/components/listing/property-images-picker";
+import { StepHeader } from "@/components/listing/step-header";
+import { StepOneLocationForm } from "@/components/listing/step-one-location-form";
+import { StepTwoFeaturesForm } from "@/components/listing/step-two-features-form";
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { useCreateListing } from "@/hooks/useCreateListing";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CreateListingScreen() {
   const [slotModalVisible, setSlotModalVisible] = useState(false);
@@ -78,7 +85,7 @@ export default function CreateListingScreen() {
   } = location;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
@@ -86,7 +93,11 @@ export default function CreateListingScreen() {
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons
+            name="arrow-back"
+            size={22}
+            color={Palette.neutrals.white}
+          />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>New Listing</Text>
         <TouchableOpacity
@@ -95,7 +106,7 @@ export default function CreateListingScreen() {
           activeOpacity={0.7}
         >
           <Ionicons
-            name={step === 1 ? 'arrow-forward' : 'checkmark-sharp'}
+            name={step === 1 ? "arrow-forward" : "checkmark-sharp"}
             size={22}
             color={Palette.neutrals.white}
           />
@@ -107,8 +118,8 @@ export default function CreateListingScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -190,13 +201,13 @@ export default function CreateListingScreen() {
       </KeyboardAvoidingView>
 
       {/* Batch Inspection Slot Modal */}
-      <BatchInspectionSlotModal
+      {/* <BatchInspectionSlotModal
         visible={slotModalVisible}
         onClose={() => setSlotModalVisible(false)}
         propertyId="new-listing-temp"
         propertyTitle={`${category} at ${area}`}
         onSuccess={() => setSlotConfigured(true)}
-      />
+      /> */}
     </SafeAreaView>
   );
 }
@@ -209,9 +220,9 @@ const styles = StyleSheet.create({
   headerBar: {
     height: 56,
     backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
@@ -219,12 +230,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.white,
   },
   scrollContent: {
     flexGrow: 1,
-    backgroundColor: '#F7F9F7',
+    backgroundColor: "#F7F9F7",
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,

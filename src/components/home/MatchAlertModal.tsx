@@ -1,10 +1,10 @@
-import { LocationPicker } from '@/components/ui/location-picker';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useLocationPicker } from '@/hooks/useLocationPicker';
-import { useCreateMatchAlertMutation } from '@/services/matchAlertApi';
-import { useToast } from '@omnitoast/native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import { LocationPicker } from "@/components/ui/location-picker";
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { useLocationPicker } from "@/hooks/useLocationPicker";
+import { useCreateMatchAlertMutation } from "@/services/matchAlertApi";
+import { useToast } from "@omnitoast/native";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -14,7 +14,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
+} from "react-native";
 
 interface MatchAlertModalProps {
   visible: boolean;
@@ -22,28 +22,28 @@ interface MatchAlertModalProps {
 }
 
 const CATEGORY_OPTIONS = [
-  'House',
-  'Land',
-  'Apartment',
-  'Duplex',
-  'Commercial',
-  'Office',
-  'Warehouse',
-  'Estate',
-  'Others',
+  "House",
+  "Land",
+  "Apartment",
+  "Duplex",
+  "Commercial",
+  "Office",
+  "Warehouse",
+  "Estate",
+  "Others",
 ];
 
 const mapCategoryToListingType = (cat: string): string => {
   const lower = cat.toLowerCase();
-  if (lower === 'house') return 'house';
-  if (lower === 'land') return 'land';
-  if (lower === 'apartment') return 'apartment';
-  if (lower === 'duplex') return 'duplex';
-  if (lower === 'commercial') return 'commercial';
-  if (lower === 'office') return 'office';
-  if (lower === 'warehouse') return 'warehouse';
-  if (lower === 'estate') return 'estate';
-  return 'other';
+  if (lower === "house") return "house";
+  if (lower === "land") return "land";
+  if (lower === "apartment") return "apartment";
+  if (lower === "duplex") return "duplex";
+  if (lower === "commercial") return "commercial";
+  if (lower === "office") return "office";
+  if (lower === "warehouse") return "warehouse";
+  if (lower === "estate") return "estate";
+  return "other";
 };
 
 export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
@@ -51,7 +51,8 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   onClose,
 }) => {
   const { toast, modal } = useToast();
-  const [createMatchAlert, { isLoading: isSaving }] = useCreateMatchAlertMutation();
+  const [createMatchAlert, { isLoading: isSaving }] =
+    useCreateMatchAlertMutation();
 
   const {
     stateName: preferredState,
@@ -62,20 +63,20 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     isLoadingLgas,
     handleStateSelect,
     setLga: setPreferredLga,
-  } = useLocationPicker('');
+  } = useLocationPicker("");
 
-  const [selectedCategory, setSelectedCategory] = useState('House');
-  const [maxBudget, setMaxBudget] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState("House");
+  const [maxBudget, setMaxBudget] = useState("");
 
   const handleSaveAlert = async () => {
     if (!preferredState || !preferredLga) {
-      toast.error('Please select both a State and LGA.');
+      toast.error("Please select both a State and LGA.");
       return;
     }
 
     const listingType = mapCategoryToListingType(selectedCategory);
     const title = `${selectedCategory}s in ${preferredLga}, ${preferredState}`;
-    const cleanBudget = maxBudget.replace(/[^0-9]/g, '');
+    const cleanBudget = maxBudget.replace(/[^0-9]/g, "");
     const maxPriceNum = cleanBudget ? Number(cleanBudget) : undefined;
 
     try {
@@ -89,17 +90,27 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
       modal.success({
         title: "Success",
-        message: 'Match Alert created! You will be notified when matching listings are posted.',
+        message:
+          "Match Alert created! You will be notified when matching listings are posted.",
       });
       onClose();
     } catch (err: any) {
       const status = err?.status;
-      const errorMsg = err?.data?.message || err?.data?.error || 'Failed to create match alert';
+      const errorMsg =
+        err?.data?.message ||
+        err?.data?.error ||
+        "Failed to create match alert";
 
-      if (status === 403 || errorMsg.includes('free accounts') || errorMsg.includes('Premium')) {
-        toast.info(
-          'Free accounts are limited to 1 active match alert. Upgrade to Renta Premium for up to 10 alerts & advanced filters!'
-        );
+      if (
+        status === 403 ||
+        errorMsg.includes("free accounts") ||
+        errorMsg.includes("Premium")
+      ) {
+        modal.info({
+          title: "Match Alert Limit Reached",
+          message:
+            "Free accounts are limited to 1 active match alert. Upgrade to Renta Premium for up to 10 alerts & advanced filters!",
+        });
       } else {
         modal.error({
           title: "Error",
@@ -125,7 +136,11 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
-              <Ionicons name="notifications-outline" size={22} color={Palette.primary.darkGreen} />
+              <Ionicons
+                name="notifications-outline"
+                size={22}
+                color={Palette.primary.darkGreen}
+              />
               <Text style={styles.title}>Create Match Alert</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -136,12 +151,17 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           {/* Info Banner Tooltip */}
           <View style={styles.infoBox}>
             <Text style={styles.infoText}>
-              <Text style={{ fontFamily: 'P700' }}>How it works: </Text>
-              Save your location and budget preferences. Renta will automatically send instant push and SMS alerts the moment a matching property is listed!
+              <Text style={{ fontFamily: "P700" }}>How it works: </Text>
+              Save your location and budget preferences. Renta will
+              automatically send instant push and SMS alerts the moment a
+              matching property is listed!
             </Text>
           </View>
 
-          <ScrollView style={styles.formScroll} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.formScroll}
+            showsVerticalScrollIndicator={false}
+          >
             {/* Preferred State & LGA */}
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
@@ -168,7 +188,11 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
             {/* Target Category */}
             <Text style={styles.fieldLabel}>Property Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryWrap}
+            >
               {CATEGORY_OPTIONS.map((cat) => {
                 const isSelected = selectedCategory === cat;
                 return (
@@ -177,7 +201,14 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                     style={[styles.catChip, isSelected && styles.catChipActive]}
                     onPress={() => setSelectedCategory(cat)}
                   >
-                    <Text style={[styles.catChipText, isSelected && styles.catChipTextActive]}>{cat}</Text>
+                    <Text
+                      style={[
+                        styles.catChipText,
+                        isSelected && styles.catChipTextActive,
+                      ]}
+                    >
+                      {cat}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -217,49 +248,49 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
   },
   modalSheet: {
     backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: SpacingScale.lg,
-    maxHeight: '85%',
+    maxHeight: "85%",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: SpacingScale.md,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   title: {
     ...Typography.h3,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
   },
   closeBtn: {
     padding: 4,
   },
   infoBox: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: "#FEF3C7",
     borderRadius: 12,
     padding: SpacingScale.md,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     marginBottom: SpacingScale.lg,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: "#FDE68A",
   },
   infoText: {
     ...Typography.bodyS,
-    fontFamily: 'P400',
-    color: '#92400E',
+    fontFamily: "P400",
+    color: "#92400E",
     flex: 1,
     fontSize: 12.5,
     lineHeight: 18,
@@ -269,28 +300,28 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     ...Typography.caption,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.ink,
     marginBottom: 6,
     marginTop: 10,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
   },
   input: {
     height: 44,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#F9FAFB',
+    borderColor: "#D1D5DB",
+    backgroundColor: "#F9FAFB",
     paddingHorizontal: 12,
     ...Typography.bodyS,
-    fontFamily: 'P500',
+    fontFamily: "P500",
     color: Palette.neutrals.ink,
   },
   categoryWrap: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     paddingVertical: 4,
   },
@@ -298,9 +329,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
   },
   catChipActive: {
     backgroundColor: Palette.primary.darkGreen,
@@ -308,7 +339,7 @@ const styles = StyleSheet.create({
   },
   catChipText: {
     ...Typography.caption,
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.neutrals.ink,
   },
   catChipTextActive: {
@@ -319,12 +350,12 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 12,
     backgroundColor: Palette.primary.darkGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   saveBtnText: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.white,
   },
 });

@@ -1,4 +1,5 @@
-import React from 'react';
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -6,9 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+} from "react-native";
 
 interface StepTwoFeaturesFormProps {
   isLandlord: boolean;
@@ -77,46 +76,92 @@ export function StepTwoFeaturesForm({
 }: StepTwoFeaturesFormProps) {
   return (
     <View style={styles.formContainer}>
-      <Text style={styles.formSectionHeading}>Building & Power Specifications</Text>
+      <Text style={styles.formSectionHeading}>
+        Building & Power Specifications
+      </Text>
 
       {/* Toggle Switches */}
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <View style={styles.labelContainer}>
-            <Text style={styles.label} numberOfLines={2}>Modern Facilities (Water, Light)</Text>
+            <Text style={styles.label} numberOfLines={2}>
+              Modern Facilities (Water, Light)
+            </Text>
           </View>
           <View style={styles.radioRow}>
             <TouchableOpacity
-              style={[styles.radioBtn, hasModernFacilities && styles.radioBtnActive]}
+              style={[
+                styles.radioBtn,
+                hasModernFacilities && styles.radioBtnActive,
+              ]}
               onPress={() => setHasModernFacilities(true)}
             >
-              <Text style={[styles.radioText, hasModernFacilities && styles.radioTextActive]}>Yes</Text>
+              <Text
+                style={[
+                  styles.radioText,
+                  hasModernFacilities && styles.radioTextActive,
+                ]}
+              >
+                Yes
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.radioBtn, !hasModernFacilities && styles.radioBtnActive]}
+              style={[
+                styles.radioBtn,
+                !hasModernFacilities && styles.radioBtnActive,
+              ]}
               onPress={() => setHasModernFacilities(false)}
             >
-              <Text style={[styles.radioText, !hasModernFacilities && styles.radioTextActive]}>No</Text>
+              <Text
+                style={[
+                  styles.radioText,
+                  !hasModernFacilities && styles.radioTextActive,
+                ]}
+              >
+                No
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
 
         <View style={styles.fieldHalf}>
           <View style={styles.labelContainer}>
-            <Text style={styles.label} numberOfLines={2}>Storey Building</Text>
+            <Text style={styles.label} numberOfLines={2}>
+              Storey Building
+            </Text>
           </View>
           <View style={styles.radioRow}>
             <TouchableOpacity
-              style={[styles.radioBtn, isStoreyBuilding && styles.radioBtnActive]}
+              style={[
+                styles.radioBtn,
+                isStoreyBuilding && styles.radioBtnActive,
+              ]}
               onPress={() => setIsStoreyBuilding(true)}
             >
-              <Text style={[styles.radioText, isStoreyBuilding && styles.radioTextActive]}>Yes</Text>
+              <Text
+                style={[
+                  styles.radioText,
+                  isStoreyBuilding && styles.radioTextActive,
+                ]}
+              >
+                Yes
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.radioBtn, !isStoreyBuilding && styles.radioBtnActive]}
+              style={[
+                styles.radioBtn,
+                !isStoreyBuilding && styles.radioBtnActive,
+              ]}
               onPress={() => setIsStoreyBuilding(false)}
             >
-              <Text style={[styles.radioText, !isStoreyBuilding && styles.radioTextActive]}>No</Text>
+              <Text
+                style={[
+                  styles.radioText,
+                  !isStoreyBuilding && styles.radioTextActive,
+                ]}
+              >
+                No
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -182,7 +227,9 @@ export function StepTwoFeaturesForm({
         </View>
       </View>
 
-      <Text style={[styles.formSectionHeading, { marginTop: 12 }]}>Financial & Fee Breakdown</Text>
+      <Text style={[styles.formSectionHeading, { marginTop: 12 }]}>
+        Financial & Fee Breakdown
+      </Text>
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
@@ -196,12 +243,14 @@ export function StepTwoFeaturesForm({
           />
         </View>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Agent Fee {isLandlord ? '(Excluded for Landlord)' : ''}</Text>
+          <Text style={styles.label}>
+            Agent Fee {isLandlord ? "(Excluded for Landlord)" : ""}
+          </Text>
           <TextInput
             style={[styles.input, isLandlord && styles.disabledInput]}
-            value={isLandlord ? '₦0 (Direct Listing)' : agentFee}
+            value={isLandlord ? "₦0 (Direct Listing)" : agentFee}
             onChangeText={setAgentFee}
-            placeholder={isLandlord ? '' : 'e.g. ₦20,000'}
+            placeholder={isLandlord ? "" : "e.g. ₦20,000"}
             placeholderTextColor="#9CA3AF"
             editable={!isLandlord}
           />
@@ -243,7 +292,7 @@ export function StepTwoFeaturesForm({
       </View>
 
       {/* Inspection Slot Schedule Setup for Landlords/Agents */}
-      <View style={styles.slotScheduleCard}>
+      {/* <View style={styles.slotScheduleCard}>
         <View style={styles.slotScheduleHeader}>
           <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
           <View style={{ flex: 1 }}>
@@ -264,7 +313,7 @@ export function StepTwoFeaturesForm({
             {slotConfigured ? 'Inspection Slots Configured ✓' : 'Configure Inspection Slots Batch'}
           </Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
 
       <View style={styles.actionBtnRow}>
         <TouchableOpacity
@@ -272,7 +321,11 @@ export function StepTwoFeaturesForm({
           onPress={onBackStep}
           activeOpacity={0.85}
         >
-          <Ionicons name="arrow-back" size={16} color={Palette.primary.darkGreen} />
+          <Ionicons
+            name="arrow-back"
+            size={16}
+            color={Palette.primary.darkGreen}
+          />
           <Text style={styles.backStepBtnText}>Back</Text>
         </TouchableOpacity>
 
@@ -300,16 +353,16 @@ const styles = StyleSheet.create({
     padding: SpacingScale.md,
     gap: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
   },
   formSectionHeading: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
     marginBottom: SpacingScale.xs,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: SpacingScale.md,
   },
   fieldHalf: {
@@ -317,15 +370,15 @@ const styles = StyleSheet.create({
   },
   labelContainer: {
     minHeight: 34,
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
     marginBottom: 4,
   },
   fullWidthField: {
-    width: '100%',
+    width: "100%",
   },
   label: {
     ...Typography.caption,
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.neutrals.ink,
     marginBottom: 0,
   },
@@ -333,19 +386,19 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#F9FAFB',
+    borderColor: "#D1D5DB",
+    backgroundColor: "#F9FAFB",
     paddingHorizontal: 12,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ink,
   },
   disabledInput: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: "#E5E7EB",
     color: Palette.neutrals.ash,
   },
   radioRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
   },
   radioBtn: {
@@ -353,10 +406,10 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#F9FAFB',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: "#D1D5DB",
+    backgroundColor: "#F9FAFB",
+    alignItems: "center",
+    justifyContent: "center",
   },
   radioBtnActive: {
     backgroundColor: Palette.primary.darkGreen,
@@ -364,7 +417,7 @@ const styles = StyleSheet.create({
   },
   radioText: {
     ...Typography.caption,
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.neutrals.ink,
   },
   radioTextActive: {
@@ -380,25 +433,25 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   slotScheduleHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   slotScheduleTitle: {
     ...Typography.bodyS,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
   },
   slotScheduleDesc: {
     ...Typography.caption,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     color: Palette.neutrals.ink,
     fontSize: 10,
   },
   configureSlotsBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: Palette.neutrals.white,
     borderRadius: 10,
     height: 40,
@@ -408,12 +461,12 @@ const styles = StyleSheet.create({
   },
   configureSlotsBtnText: {
     ...Typography.caption,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
     fontSize: 11,
   },
   actionBtnRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: SpacingScale.md,
     marginTop: SpacingScale.md,
   },
@@ -423,14 +476,14 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Palette.primary.darkGreen,
     paddingHorizontal: SpacingScale.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
   },
   backStepBtnText: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
   },
   postBtnFlex: {
@@ -438,12 +491,12 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     height: 48,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   postBtnText: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.white,
   },
 });
