@@ -11,7 +11,7 @@ import { selectUser } from "@/features/auth/authSelectors";
 import { logout } from "@/features/auth/authSlice";
 import { useForgotPasswordMutation } from "@/services/authApi";
 import { useDeleteUserAccountMutation } from "@/services/userApi";
-import { clearAuthSession } from "@/utils/authStorage";
+import { clearAppSessionAndCache } from "@/utils/authStorage";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -95,8 +95,7 @@ export default function SettingsScreen() {
       onConfirm: async () => {
         try {
           await deleteAccount().unwrap();
-          await clearAuthSession();
-          dispatch(logout());
+          await clearAppSessionAndCache(dispatch);
           modal.success({
             title: "Account Deleted",
             message: "Your account has been successfully deleted.",

@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Comprehensive Session, Token & Cache Purge on Logout
+
+- **Multi-Layer Cache & Token Cleanup (`src/utils/authStorage.ts`)**:
+  - Implemented `clearAppSessionAndCache(dispatch)` to ensure complete sanitization of user data upon logout.
+  - **Secure Storage Token Wipe**: Deletes access token (`renta_access_token`), refresh token (`renta_refresh_token`), and serialized user session (`renta_auth_user`) from Expo `SecureStore` (and local storage/in-memory fallbacks).
+  - **Persistent App Cache Eviction**: Scans and removes all `@renta*` and cache keys from `AsyncStorage`.
+  - **RTK Query State Reset**: Calls `api.util.resetApiState()` across all API endpoints (chat, listings, notifications, reports, profile) to eliminate stale data lingering in Redux memory.
+  - **Redux Slice State Reset**: Dispatches `logout()` to reset auth credentials, plus `setProperties([])` and `clearAllFavorites()` to clear private property state.
+- **Harmonized Logout Flow Across the App**:
+  - Connected `clearAppSessionAndCache` to the More tab (`src/app/(app)/(tabs)/more.tsx`).
+  - Connected `clearAppSessionAndCache` to the Profile view (`src/hooks/useProfile.ts`).
+  - Connected `clearAppSessionAndCache` to Account Deletion (`src/app/(app)/profile/settings.tsx`).
+  - Connected `clearAppSessionAndCache` to token expiration refresh failure in the central API layer (`src/services/api.ts`).
+
 ### feat: Modular Architecture for Job Details Screen (`service-provider/job-details.tsx`)
 
 - **Component Decomposition (`src/components/jobs/details/`)**:

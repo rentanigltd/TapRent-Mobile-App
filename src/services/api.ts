@@ -1,5 +1,5 @@
 import { logout, setAuthSuccess } from '@/features/auth/authSlice';
-import { clearAuthSession, saveAuthSession } from '@/utils/authStorage';
+import { clearAppSessionAndCache, saveAuthSession } from '@/utils/authStorage';
 import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 
 const rawBaseUrl = process.env.EXPO_PUBLIC_BASE_URL;
@@ -62,16 +62,13 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
           // Retry initial request with new token
           result = await baseQuery(args, api, extraOptions);
         } else {
-          await clearAuthSession();
-          api.dispatch(logout());
+          await clearAppSessionAndCache(api.dispatch);
         }
       } else {
-        await clearAuthSession();
-        api.dispatch(logout());
+        await clearAppSessionAndCache(api.dispatch);
       }
     } else {
-      await clearAuthSession();
-      api.dispatch(logout());
+      await clearAppSessionAndCache(api.dispatch);
     }
   }
 

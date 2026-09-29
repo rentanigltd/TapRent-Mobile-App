@@ -222,3 +222,56 @@ export const clearAuthSession = async (): Promise<void> => {
     console.error('Failed to clear auth session from SecureStore:', error);
   }
 };
+
+/**
+ * Completely wipe all authenticated tokens, cached data, and state upon logout.
+ * Clears:
+ * 1. SecureStore tokens and user session
+ * 2. Cached app data from AsyncStorage
+ * 3. RTK Query API cache across all endpoints
+ * 4. Redux auth slice state
+ * 5. Redux properties slice state
+ */
+export const clearAppSessionAndCache = async (dispatch?: (action: any) => void): Promise<void> => {
+  // 1. Clear tokens & session from SecureStore / storage fallbacks
+  await clearAuthSession();
+
+  // 2. Clear any lingering app cache from AsyncStorage
+  try {
+    const keys = await AsyncStorage.getAllKeys();
+    const appDataKeys = keys.filter(
+      (k) => k.startsWith('@renta') || k.startsWith('renta') || k.includes('cache')
+    );
+    if (appDataKeys.length > 0) {
+      await AsyncStorage.multiRemove(appDataKeys);
+    }
+  } catch (err) {
+    console.warn('Failed to clear AsyncStorage keys:', err);
+  }
+
+  // 3. Reset Redux and RTK Query state
+  if (dispatch) {
+    try {
+      const { api } = require('@/services/api');
+      dispatch(api.util.resetApiState());
+    } catch {
+      // Ignore if circular
+    }
+
+    try {
+      const { logout } = require('@/features/auth/authSlice');
+      dispatch(logout());
+    } catch {
+      // Ignore
+    }
+
+    try {
+      const { setProperties, clearAllFavorites } = require('@/features/properties/propertiesSlice');
+      dispatch(setProperties([]));
+      dispatch(clearAllFavorites());
+    } catch {
+      // Ignore
+    }
+  }
+};
+

@@ -1,7 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
 import { logout } from '@/features/auth/authSlice';
-import { clearAuthSession } from '@/utils/authStorage';
+import { clearAppSessionAndCache, clearAuthSession } from '@/utils/authStorage';
 import { useLogoutMutation } from '@/services/authApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
@@ -62,8 +62,7 @@ const More = () => {
                 } catch (error) {
                     console.warn('Logout API error:', error);
                 } finally {
-                    await clearAuthSession();
-                    dispatch(logout());
+                    await clearAppSessionAndCache(dispatch);
                     toast.info('Logged out successfully');
                     router.replace('/(auth)/welcome');
                 }
