@@ -1,6 +1,11 @@
 const https = require('https');
 const assert = require('assert');
 
+if (!process.env.RENTA_SMOKE_LANDLORD_PASSWORD) {
+  console.error('ERROR: Set RENTA_SMOKE_LANDLORD_PASSWORD environment variable before running.');
+  process.exit(1);
+}
+
 function apiCall(options, data) {
   return new Promise((resolve, reject) => {
     const req = https.request(options, (res) => {
@@ -44,7 +49,7 @@ async function runTest() {
     path: '/api/v1/auth/login',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' }
-  }, { email: 'irechukwuezekiel@gmail.com', password: '9%7g564F12' });
+  }, { email: 'irechukwuezekiel@gmail.com', password: process.env.RENTA_SMOKE_LANDLORD_PASSWORD });
 
   assert.strictEqual(landlordLogin.status, 200, 'Landlord login failed');
   const landlordToken = landlordLogin.body.data.access_token;

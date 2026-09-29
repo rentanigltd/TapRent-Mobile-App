@@ -4,7 +4,11 @@ const BASE_HOST = 'api.renta.com.ng';
 const TENANT_EMAIL = 'agwuezekieldevs@gmail.com';
 const TENANT_PASS = 'Agwu@123';
 const LANDLORD_EMAIL = 'irechukwuezekiel@gmail.com';
-const LANDLORD_PASS = '9%7g564F12';
+const LANDLORD_PASS = process.env.RENTA_SMOKE_LANDLORD_PASSWORD;
+if (!LANDLORD_PASS) {
+  console.error('ERROR: Set RENTA_SMOKE_LANDLORD_PASSWORD environment variable before running.');
+  process.exit(1);
+}
 
 function api(method, path, body, token) {
   return new Promise((resolve, reject) => {
