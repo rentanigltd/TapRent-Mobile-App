@@ -1,9 +1,9 @@
-import { NotificationCard } from '@/components/notifications/NotificationCard';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { AppNotification } from '@/types/notification';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
-import { FlatList, ListRenderItem, StyleSheet, Text, View } from 'react-native';
+import { NotificationCard } from "@/components/notifications/NotificationCard";
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { AppNotification } from "@/types/notification";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import React from "react";
+import { FlatList, ListRenderItem, StyleSheet, Text, View } from "react-native";
 
 interface NotificationListProps {
   notifications: AppNotification[];
@@ -15,12 +15,10 @@ export const NotificationList: React.FC<NotificationListProps> = ({
   onNotificationPress,
 }) => {
   const renderItem: ListRenderItem<AppNotification> = ({ item }) => (
-    <NotificationCard
-      notification={item}
-      onPress={onNotificationPress}
-    />
+    <NotificationCard notification={item} onPress={onNotificationPress} />
   );
 
+  console.log("NotificationList", notifications);
   return (
     <FlatList
       data={notifications}
@@ -42,7 +40,8 @@ export const NotificationList: React.FC<NotificationListProps> = ({
           </View>
           <Text style={styles.emptyTitle}>All Caught Up!</Text>
           <Text style={styles.emptySubtitle}>
-            You don't have any notifications right now. We'll alert you when there are updates on your listings, applications, or bookings.
+            You don't have any notifications right now. We'll alert you when
+            there are updates on your listings, applications, or bookings.
           </Text>
         </View>
       )}
@@ -54,18 +53,18 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: SpacingScale.md,
     paddingTop: SpacingScale.md,
-    paddingBottom: SpacingScale['3xl'],
+    paddingBottom: SpacingScale["3xl"],
   },
   emptyListContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: SpacingScale.xl,
-    paddingVertical: SpacingScale['2xl'],
+    paddingVertical: SpacingScale["2xl"],
   },
   iconCircle: {
     width: 80,
@@ -74,22 +73,22 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.paleGreen,
     borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: SpacingScale.md,
   },
   emptyTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
     marginBottom: SpacingScale.xs,
-    textAlign: 'center',
+    textAlign: "center",
   },
   emptySubtitle: {
     ...Typography.bodyS,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     color: Palette.neutrals.ash,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 20,
     maxWidth: 290,
   },
