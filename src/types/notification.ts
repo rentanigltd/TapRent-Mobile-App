@@ -4,4 +4,6 @@ export interface AppNotification {
   description: string;
   time: string;
   isRead?: boolean;
+  type?: string;
+  data?: any;
 }

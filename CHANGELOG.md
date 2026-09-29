@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Dedicated Notification Details Page & Read vs Unread Indicators
+
+- **Visual Read vs Unread Identification (`NotificationCard.tsx`)**:
+  - **Unread Notifications**: Elevated white card surface, bold `P700` typography, prominent `4px` forest green accent left border, unread status dot, and "NEW" pill badge.
+  - **Read Notifications**: Soft muted background (`offWhite`), standard `P600/P400` typography, and double checkmark read status indicator.
+  - **Human-Readable Timestamps**: Formatted raw ISO timestamps into relative timestamps (`Just now`, `5m ago`, `2h ago`, `Yesterday`, `Sep 29`).
+- **Dedicated Notification Detail Screen (`notification/[id].tsx`)**:
+  - Built a full-screen notification reader displaying category icon badge (Messages, Listing Boosts, Inspections, Billing, or System Alerts), full title, human-readable date & time, read status pill, and full message description.
+  - **Automatic Read Mutation**: Automatically triggers `useMarkNotificationReadMutation` upon entering the detail page to update server read state immediately.
+  - **Context-Aware Deep Linking**: "Open Chat Conversation" routing to `/(app)/(tabs)/message`, "View My Listings" for boosts, "View Inspection Calendar" for bookings, and "Back to Notifications".
+- **Stack Navigation & Type Updates**: Registered `notification/[id]` in `_layout.tsx` and extended `AppNotification` with `type` and `data` properties.
+
 ### feat: Real Report API Integration & Dummy Data Removal (`profile/report.tsx`)
 
 - **Removed Mock & Dummy Data**:

@@ -26,6 +26,7 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="notification/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/details" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/listings" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="property/create-listing" options={{ animation: 'slide_from_right' }} />

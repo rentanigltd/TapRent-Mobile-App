@@ -33,21 +33,30 @@ const NotificationScreen = () => {
 
   const notifications: AppNotification[] = apiNotifications.map((n) => ({
     id: n.id || Math.random().toString(),
-    title: n.title || "Notification",
-    description: n.message || "",
-    time: n.created_at || "Recently",
+    title: n.title || 'Notification',
+    description: n.message || '',
+    time: n.created_at || 'Recently',
     isRead: n.is_read ?? false,
+    type: n.type,
+    data: n.data,
   }));
 
-  console.log("NotificationScreen", notifications);
-
-  const handleNotificationPress = async (item: AppNotification) => {
-    toast.info(`Opened: ${item.title}`);
-    try {
-      await markRead(item.id).unwrap();
-    } catch {
-      // Ignore fallback
+  const handleNotificationPress = (item: AppNotification) => {
+    if (!item.isRead) {
+      markRead(item.id).unwrap().catch(() => {});
     }
+
+    router.push({
+      pathname: '/(app)/notification/[id]',
+      params: {
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        time: item.time,
+        type: item.type || '',
+        isRead: 'true',
+      },
+    });
   };
 
   const handleSupportPress = () => {
