@@ -1,11 +1,23 @@
-import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectUser } from '@/features/auth/authSelectors';
-import { useGetMyReportsQuery, useSubmitReportMutation } from '@/services/reportApi';
-import { ReportPayload, ReportTargetType, UserReportItem } from '@/types/report';
-import { useToast } from '@omnitoast/native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import {
+  BorderRadius,
+  Palette,
+  SpacingScale,
+  Typography,
+} from "@/constants/theme";
+import { selectUser } from "@/features/auth/authSelectors";
+import {
+  useGetMyReportsQuery,
+  useSubmitReportMutation,
+} from "@/services/reportApi";
+import {
+  ReportPayload,
+  ReportTargetType,
+  UserReportItem,
+} from "@/types/report";
+import { useToast } from "@omnitoast/native";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -19,9 +31,9 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useSelector } from "react-redux";
 
 interface ReasonOption {
   id: string;
@@ -31,70 +43,70 @@ interface ReasonOption {
 
 const PROPERTY_REASONS: ReasonOption[] = [
   {
-    id: 'fake_listing',
-    label: 'Outdated or fake listing',
-    icon: 'location-outline',
+    id: "fake_listing",
+    label: "Outdated or fake listing",
+    icon: "location-outline",
   },
   {
-    id: 'hidden_costs',
-    label: 'Hidden costs or deceptive pricing',
-    icon: 'cash-outline',
+    id: "hidden_costs",
+    label: "Hidden costs or deceptive pricing",
+    icon: "cash-outline",
   },
   {
-    id: 'inaccurate_info',
-    label: 'Inaccurate photos or specifications',
-    icon: 'images-outline',
+    id: "inaccurate_info",
+    label: "Inaccurate photos or specifications",
+    icon: "images-outline",
   },
   {
-    id: 'slow_communication',
-    label: 'Unresponsive or unreachable host',
-    icon: 'chatbubble-ellipses-outline',
+    id: "slow_communication",
+    label: "Unresponsive or unreachable host",
+    icon: "chatbubble-ellipses-outline",
   },
   {
-    id: 'scam_fraud',
-    label: 'Suspected scam or payment extortion',
-    icon: 'shield-outline',
+    id: "scam_fraud",
+    label: "Suspected scam or payment extortion",
+    icon: "shield-outline",
   },
   {
-    id: 'other',
-    label: 'Other problem with this listing',
-    icon: 'alert-circle-outline',
+    id: "other",
+    label: "Other problem with this listing",
+    icon: "alert-circle-outline",
   },
 ];
 
 const GENERAL_REASONS: ReasonOption[] = [
   {
-    id: 'fraud_account',
-    label: 'Fraudulent account or identity theft',
-    icon: 'person-remove-outline',
+    id: "fraud_account",
+    label: "Fraudulent account or identity theft",
+    icon: "person-remove-outline",
   },
   {
-    id: 'harassment',
-    label: 'Harassment, abusive chat or intimidation',
-    icon: 'warning-outline',
+    id: "harassment",
+    label: "Harassment, abusive chat or intimidation",
+    icon: "warning-outline",
   },
   {
-    id: 'breach_contract',
-    label: 'Breach of agreement or inspection failure',
-    icon: 'document-text-outline',
+    id: "breach_contract",
+    label: "Breach of agreement or inspection failure",
+    icon: "document-text-outline",
   },
   {
-    id: 'payment_fraud',
-    label: 'Unauthorized payment or external transfer scam',
-    icon: 'card-outline',
+    id: "payment_fraud",
+    label: "Unauthorized payment or external transfer scam",
+    icon: "card-outline",
   },
   {
-    id: 'other',
-    label: 'Other policy or safety violation',
-    icon: 'alert-circle-outline',
+    id: "other",
+    label: "Other policy or safety violation",
+    icon: "alert-circle-outline",
   },
 ];
 
 const TARGET_TYPES: { id: ReportTargetType; label: string; icon: string }[] = [
-  { id: 'property', label: 'Property', icon: 'home-outline' },
-  { id: 'agent', label: 'Agent', icon: 'briefcase-outline' },
-  { id: 'service_provider', label: 'Artisan', icon: 'construct-outline' },
-  { id: 'user', label: 'User / Host', icon: 'person-outline' },
+  { id: "property", label: "Property", icon: "home-outline" },
+  { id: "agent", label: "Agent", icon: "briefcase-outline" },
+  { id: "service_provider", label: "Artisan", icon: "construct-outline" },
+  { id: "user", label: "User / Host", icon: "person-outline" },
 ];
 
 export default function ReportScreen() {
@@ -110,21 +122,25 @@ export default function ReportScreen() {
   }>();
 
   // Active Tab: 'form' | 'history'
-  const [activeTab, setActiveTab] = useState<'form' | 'history'>('form');
+  const [activeTab, setActiveTab] = useState<"form" | "history">("form");
 
   // Form states
   const initialTargetType: ReportTargetType =
-    params.targetType === 'property' ||
-    params.targetType === 'agent' ||
-    params.targetType === 'service_provider' ||
-    params.targetType === 'user'
+    params.targetType === "property" ||
+    params.targetType === "agent" ||
+    params.targetType === "service_provider" ||
+    params.targetType === "user"
       ? params.targetType
-      : 'property';
+      : "property";
 
-  const [targetType, setTargetType] = useState<ReportTargetType>(initialTargetType);
-  const [customTargetId, setCustomTargetId] = useState<string>(params.targetId || '');
-  const [selectedReasonId, setSelectedReasonId] = useState<string>('fake_listing');
-  const [detailsText, setDetailsText] = useState<string>('');
+  const [targetType, setTargetType] =
+    useState<ReportTargetType>(initialTargetType);
+  const [customTargetId, setCustomTargetId] = useState<string>(
+    params.targetId || "",
+  );
+  const [selectedReasonId, setSelectedReasonId] =
+    useState<string>("fake_listing");
+  const [detailsText, setDetailsText] = useState<string>("");
 
   // API hooks
   const [submitReport, { isLoading: isSubmitting }] = useSubmitReportMutation();
@@ -136,7 +152,7 @@ export default function ReportScreen() {
   } = useGetMyReportsQuery();
 
   const reasonsList = useMemo(() => {
-    return targetType === 'property' ? PROPERTY_REASONS : GENERAL_REASONS;
+    return targetType === "property" ? PROPERTY_REASONS : GENERAL_REASONS;
   }, [targetType]);
 
   const selectedReasonObj = useMemo(() => {
@@ -147,11 +163,11 @@ export default function ReportScreen() {
 
   const handleSubmitReport = async () => {
     if (!effectiveTargetId) {
-      toast.error('Please enter the reference ID or name of the target.');
+      toast.error("Please enter the reference ID or name of the target.");
       return;
     }
 
-    const reasonLabel = selectedReasonObj?.label || 'Safety issue reported';
+    const reasonLabel = selectedReasonObj?.label || "Safety issue reported";
     const payload: ReportPayload = {
       target_type: targetType,
       target_id: effectiveTargetId,
@@ -162,13 +178,13 @@ export default function ReportScreen() {
     try {
       await submitReport(payload).unwrap();
       modal.success({
-        title: 'Report Submitted',
+        title: "Report Submitted",
         message:
-          'Thank you for alerting our Trust & Safety team. We will review your report and take appropriate action.',
-        confirmLabel: 'View My Reports',
+          "Thank you for alerting our Trust & Safety team. We will review your report and take appropriate action.",
+        confirmLabel: "View My Reports",
         onConfirm: () => {
-          setActiveTab('history');
-          setDetailsText('');
+          setActiveTab("history");
+          setDetailsText("");
         },
       });
     } catch (err: any) {
@@ -176,46 +192,46 @@ export default function ReportScreen() {
         err?.data?.message ||
         err?.data?.error ||
         err?.message ||
-        'Failed to submit report. Please try again.';
+        "Failed to submit report. Please try again.";
       modal.error({
-        title: 'Submission Failed',
+        title: "Submission Failed",
         message: errMsg,
       });
     }
   };
 
-  const getStatusBadge = (status: UserReportItem['status']) => {
+  const getStatusBadge = (status: UserReportItem["status"]) => {
     switch (status) {
-      case 'resolved':
+      case "resolved":
         return {
           bg: Palette.semantic.successBg,
           text: Palette.semantic.successGreen,
-          label: 'Resolved',
+          label: "Resolved",
         };
-      case 'under_review':
+      case "under_review":
         return {
           bg: Palette.semantic.infoLight,
           text: Palette.semantic.brandBlue,
-          label: 'Under Review',
+          label: "Under Review",
         };
-      case 'dismissed':
+      case "dismissed":
         return {
           bg: Palette.neutrals.mist,
           text: Palette.neutrals.ash,
-          label: 'Closed',
+          label: "Closed",
         };
-      case 'pending':
+      case "pending":
       default:
         return {
           bg: Palette.semantic.warningBg,
           text: Palette.semantic.warning,
-          label: 'Pending Review',
+          label: "Pending Review",
         };
     }
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar
         barStyle="light-content"
         backgroundColor={Palette.primary.darkGreen}
@@ -229,48 +245,69 @@ export default function ReportScreen() {
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={24} color={Palette.neutrals.white} />
+          <Ionicons
+            name="arrow-back"
+            size={24}
+            color={Palette.neutrals.white}
+          />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Trust & Safety</Text>
         <View style={styles.headerBadge}>
-          <Ionicons name="shield-checkmark" size={14} color={Palette.primary.forestGreen} />
-          <Text style={styles.headerBadgeText}>Protected</Text>
+          {/* <Ionicons name="shield-checkmark" size={14} color={Palette.primary.forestGreen} />
+          <Text style={styles.headerBadgeText}>Protected</Text> */}
         </View>
       </View>
 
       {/* Tab Switcher */}
       <View style={styles.tabBar}>
         <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'form' && styles.tabButtonActive]}
-          onPress={() => setActiveTab('form')}
+          style={[
+            styles.tabButton,
+            activeTab === "form" && styles.tabButtonActive,
+          ]}
+          onPress={() => setActiveTab("form")}
           activeOpacity={0.8}
         >
           <Ionicons
             name="flag-outline"
             size={16}
-            color={activeTab === 'form' ? Palette.primary.darkGreen : Palette.neutrals.ash}
+            color={
+              activeTab === "form"
+                ? Palette.primary.darkGreen
+                : Palette.neutrals.ash
+            }
           />
           <Text
-            style={[styles.tabButtonText, activeTab === 'form' && styles.tabButtonTextActive]}
+            style={[
+              styles.tabButtonText,
+              activeTab === "form" && styles.tabButtonTextActive,
+            ]}
           >
             Submit Report
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'history' && styles.tabButtonActive]}
-          onPress={() => setActiveTab('history')}
+          style={[
+            styles.tabButton,
+            activeTab === "history" && styles.tabButtonActive,
+          ]}
+          onPress={() => setActiveTab("history")}
           activeOpacity={0.8}
         >
           <Ionicons
             name="time-outline"
             size={16}
-            color={activeTab === 'history' ? Palette.primary.darkGreen : Palette.neutrals.ash}
+            color={
+              activeTab === "history"
+                ? Palette.primary.darkGreen
+                : Palette.neutrals.ash
+            }
           />
           <Text
             style={[
               styles.tabButtonText,
-              activeTab === 'history' && styles.tabButtonTextActive,
+              activeTab === "history" && styles.tabButtonTextActive,
             ]}
           >
             My Reports
@@ -284,10 +321,10 @@ export default function ReportScreen() {
       </View>
 
       {/* Main Content */}
-      {activeTab === 'form' ? (
+      {activeTab === "form" ? (
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -298,16 +335,19 @@ export default function ReportScreen() {
             {params.targetId ? (
               <View style={styles.targetContextCard}>
                 {params.image ? (
-                  <Image source={{ uri: params.image }} style={styles.targetImage} />
+                  <Image
+                    source={{ uri: params.image }}
+                    style={styles.targetImage}
+                  />
                 ) : (
                   <View style={styles.targetImagePlaceholder}>
                     <Ionicons
                       name={
-                        targetType === 'property'
-                          ? 'home'
-                          : targetType === 'service_provider'
-                          ? 'construct'
-                          : 'person'
+                        targetType === "property"
+                          ? "home"
+                          : targetType === "service_provider"
+                            ? "construct"
+                            : "person"
                       }
                       size={28}
                       color={Palette.primary.forestGreen}
@@ -317,7 +357,7 @@ export default function ReportScreen() {
                 <View style={styles.targetContextMeta}>
                   <View style={styles.typeBadge}>
                     <Text style={styles.typeBadgeText}>
-                      {targetType.replace('_', ' ').toUpperCase()}
+                      {targetType.replace("_", " ").toUpperCase()}
                     </Text>
                   </View>
                   <Text style={styles.targetTitle} numberOfLines={1}>
@@ -344,7 +384,9 @@ export default function ReportScreen() {
                         onPress={() => {
                           setTargetType(t.id);
                           setSelectedReasonId(
-                            t.id === 'property' ? 'fake_listing' : 'fraud_account'
+                            t.id === "property"
+                              ? "fake_listing"
+                              : "fraud_account",
                           );
                         }}
                         activeOpacity={0.8}
@@ -353,7 +395,9 @@ export default function ReportScreen() {
                           name={t.icon as any}
                           size={16}
                           color={
-                            isSelected ? Palette.neutrals.white : Palette.primary.darkGreen
+                            isSelected
+                              ? Palette.neutrals.white
+                              : Palette.primary.darkGreen
                           }
                         />
                         <Text
@@ -371,7 +415,8 @@ export default function ReportScreen() {
 
                 <View style={styles.inputWrapper}>
                   <Text style={styles.inputLabel}>
-                    Target Reference / ID / Name <Text style={styles.requiredAsterisk}>*</Text>
+                    Target Reference / ID / Name{" "}
+                    <Text style={styles.requiredAsterisk}>*</Text>
                   </Text>
                   <TextInput
                     style={styles.textInput}
@@ -389,8 +434,9 @@ export default function ReportScreen() {
             <View style={styles.headingSection}>
               <Text style={styles.mainTitle}>What's the issue?</Text>
               <Text style={styles.subtitle}>
-                Select the option that best describes what you observed. Accurate reports help us
-                investigate quickly and keep the community secure.
+                Select the option that best describes what you observed.
+                Accurate reports help us investigate quickly and keep the
+                community secure.
               </Text>
             </View>
 
@@ -418,7 +464,9 @@ export default function ReportScreen() {
                         name={item.icon as any}
                         size={18}
                         color={
-                          isSelected ? Palette.primary.darkGreen : Palette.neutrals.white
+                          isSelected
+                            ? Palette.primary.darkGreen
+                            : Palette.neutrals.white
                         }
                       />
                     </View>
@@ -446,7 +494,9 @@ export default function ReportScreen() {
             {/* Additional Details Text Area */}
             <View style={styles.detailsContainer}>
               <View style={styles.detailsHeaderRow}>
-                <Text style={styles.inputLabel}>Additional Details (Optional)</Text>
+                <Text style={styles.inputLabel}>
+                  Additional Details (Optional)
+                </Text>
                 <Text style={styles.charCount}>{detailsText.length}/500</Text>
               </View>
               <TextInput
@@ -476,17 +526,25 @@ export default function ReportScreen() {
               <TouchableOpacity
                 style={[
                   styles.submitBtn,
-                  (!effectiveTargetId || isSubmitting) && styles.submitBtnDisabled,
+                  (!effectiveTargetId || isSubmitting) &&
+                    styles.submitBtnDisabled,
                 ]}
                 activeOpacity={0.85}
                 onPress={handleSubmitReport}
                 disabled={!effectiveTargetId || isSubmitting}
               >
                 {isSubmitting ? (
-                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                  <ActivityIndicator
+                    size="small"
+                    color={Palette.neutrals.white}
+                  />
                 ) : (
                   <>
-                    <Ionicons name="send" size={16} color={Palette.neutrals.white} />
+                    <Ionicons
+                      name="send"
+                      size={16}
+                      color={Palette.neutrals.white}
+                    />
                     <Text style={styles.submitBtnText}>Submit Report</Text>
                   </>
                 )}
@@ -510,62 +568,89 @@ export default function ReportScreen() {
         >
           {isLoadingReports ? (
             <View style={styles.centerLoading}>
-              <ActivityIndicator size="large" color={Palette.primary.forestGreen} />
+              <ActivityIndicator
+                size="large"
+                color={Palette.primary.forestGreen}
+              />
               <Text style={styles.loadingText}>Loading your reports...</Text>
             </View>
           ) : myReports.length === 0 ? (
             <View style={styles.emptyContainer}>
               <View style={styles.emptyIconCircle}>
-                <Ionicons name="shield-outline" size={42} color={Palette.primary.forestGreen} />
+                <Ionicons
+                  name="shield-outline"
+                  size={42}
+                  color={Palette.primary.forestGreen}
+                />
               </View>
               <Text style={styles.emptyTitle}>No Reports Filed</Text>
               <Text style={styles.emptySubtitle}>
-                You haven't reported any listings or accounts yet. When you report an incident, you
-                can track its investigation status here.
+                You haven't reported any listings or accounts yet. When you
+                report an incident, you can track its investigation status here.
               </Text>
               <TouchableOpacity
                 style={styles.newReportBtn}
                 activeOpacity={0.8}
-                onPress={() => setActiveTab('form')}
+                onPress={() => setActiveTab("form")}
               >
-                <Ionicons name="flag-outline" size={18} color={Palette.neutrals.white} />
+                <Ionicons
+                  name="flag-outline"
+                  size={18}
+                  color={Palette.neutrals.white}
+                />
                 <Text style={styles.newReportBtnText}>Submit a Report</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.reportsList}>
               <Text style={styles.reportsCountHeader}>
-                {myReports.length} {myReports.length === 1 ? 'Report' : 'Reports'} Filed
+                {myReports.length}{" "}
+                {myReports.length === 1 ? "Report" : "Reports"} Filed
               </Text>
               {myReports.map((report) => {
                 const badge = getStatusBadge(report.status);
                 const createdDate = report.created_at
-                  ? new Date(report.created_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
+                  ? new Date(report.created_at).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
                     })
-                  : 'Recent';
+                  : "Recent";
 
                 return (
                   <View key={report.id} style={styles.reportCard}>
                     <View style={styles.reportCardTop}>
                       <View style={styles.reportTypeBadge}>
                         <Text style={styles.reportTypeBadgeText}>
-                          {(report.target_type || 'Listing').toUpperCase()}
+                          {(report.target_type || "Listing").toUpperCase()}
                         </Text>
                       </View>
-                      <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
-                        <Text style={[styles.statusBadgeText, { color: badge.text }]}>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: badge.bg },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.statusBadgeText,
+                            { color: badge.text },
+                          ]}
+                        >
                           {badge.label}
                         </Text>
                       </View>
                     </View>
 
-                    <Text style={styles.reportReasonTitle}>{report.reason}</Text>
+                    <Text style={styles.reportReasonTitle}>
+                      {report.reason}
+                    </Text>
 
                     {report.details ? (
-                      <Text style={styles.reportDetailsSnippet} numberOfLines={2}>
+                      <Text
+                        style={styles.reportDetailsSnippet}
+                        numberOfLines={2}
+                      >
                         "{report.details}"
                       </Text>
                     ) : null}
@@ -595,9 +680,9 @@ const styles = StyleSheet.create({
   headerBar: {
     height: 56,
     backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
@@ -605,26 +690,25 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.white,
     fontSize: 18,
   },
   headerBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: BorderRadius.full,
     gap: 4,
   },
   headerBadgeText: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     fontSize: 12,
     color: Palette.primary.forestGreen,
   },
   tabBar: {
-    flexDirection: 'row',
+    flexDirection: "row",
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: SpacingScale.md,
     paddingBottom: SpacingScale.sm,
@@ -632,25 +716,25 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 10,
     borderRadius: BorderRadius.lg,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     gap: 6,
   },
   tabButtonActive: {
     backgroundColor: Palette.neutrals.offWhite,
   },
   tabButtonText: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     fontSize: 13,
     color: Palette.neutrals.mist,
   },
   tabButtonTextActive: {
     color: Palette.primary.darkGreen,
-    fontFamily: 'P700',
+    fontFamily: "P700",
   },
   countBadge: {
     backgroundColor: Palette.accent.gold,
@@ -659,7 +743,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
   },
   countBadgeText: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 11,
     color: Palette.neutrals.ink,
   },
@@ -673,8 +757,8 @@ const styles = StyleSheet.create({
     gap: SpacingScale.lg,
   },
   targetContextCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.sm,
@@ -693,32 +777,32 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 12,
     backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   targetContextMeta: {
     flex: 1,
     gap: 2,
   },
   typeBadge: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: Palette.primary.paleGreen,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: BorderRadius.sm,
   },
   typeBadgeText: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 10,
     color: Palette.primary.darkGreen,
   },
   targetTitle: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 14,
     color: Palette.neutrals.ink,
   },
   targetIdSubtitle: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 11,
     color: Palette.neutrals.ash,
   },
@@ -731,18 +815,18 @@ const styles = StyleSheet.create({
     gap: SpacingScale.sm,
   },
   sectionLabel: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 13,
     color: Palette.neutrals.ink,
   },
   targetTypeChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 6,
   },
   targetTypeChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: Palette.primary.paleGreen,
     borderRadius: BorderRadius.full,
     paddingHorizontal: 12,
@@ -756,7 +840,7 @@ const styles = StyleSheet.create({
     borderColor: Palette.primary.darkGreen,
   },
   targetTypeChipText: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     fontSize: 12,
     color: Palette.primary.darkGreen,
   },
@@ -768,7 +852,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   inputLabel: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     fontSize: 12,
     color: Palette.neutrals.charcoal,
   },
@@ -780,7 +864,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ink,
   },
@@ -788,12 +872,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   mainTitle: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 20,
     color: Palette.neutrals.ink,
   },
   subtitle: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ash,
     lineHeight: 18,
@@ -806,8 +890,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   optionPillSelected: {
@@ -818,22 +902,22 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   optionIconCircleSelected: {
     backgroundColor: Palette.primary.paleGreen,
   },
   optionLabel: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.neutrals.white,
     flex: 1,
     fontSize: 13,
   },
   optionLabelSelected: {
     color: Palette.neutrals.white,
-    fontFamily: 'P700',
+    fontFamily: "P700",
   },
   checkIcon: {
     marginLeft: 4,
@@ -842,12 +926,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   detailsHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   charCount: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 11,
     color: Palette.neutrals.silver,
   },
@@ -858,13 +942,13 @@ const styles = StyleSheet.create({
     borderColor: Palette.neutrals.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ink,
     minHeight: 80,
   },
   actionsRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: SpacingScale.md,
     marginTop: SpacingScale.sm,
     marginBottom: SpacingScale.xl,
@@ -874,11 +958,11 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
     backgroundColor: Palette.neutrals.mist,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   cancelBtnText: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     fontSize: 14,
     color: Palette.neutrals.charcoal,
   },
@@ -887,16 +971,16 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
     backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 8,
   },
   submitBtnDisabled: {
     opacity: 0.6,
   },
   submitBtnText: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 14,
     color: Palette.neutrals.white,
   },
@@ -910,20 +994,20 @@ const styles = StyleSheet.create({
   },
   centerLoading: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SpacingScale['3xl'],
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SpacingScale["3xl"],
     gap: SpacingScale.md,
   },
   loadingText: {
-    fontFamily: 'P500',
+    fontFamily: "P500",
     fontSize: 14,
     color: Palette.neutrals.ash,
   },
   emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SpacingScale['3xl'],
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SpacingScale["3xl"],
     paddingHorizontal: SpacingScale.xl,
     gap: SpacingScale.md,
   },
@@ -932,25 +1016,25 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   emptyTitle: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 18,
     color: Palette.neutrals.ink,
   },
   emptySubtitle: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ash,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 19,
   },
   newReportBtn: {
     marginTop: SpacingScale.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -958,7 +1042,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   newReportBtnText: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 14,
     color: Palette.neutrals.white,
   },
@@ -966,10 +1050,10 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
   },
   reportsCountHeader: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 13,
     color: Palette.neutrals.charcoal,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   reportCard: {
@@ -981,9 +1065,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   reportCardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   reportTypeBadge: {
     backgroundColor: Palette.primary.paleGreen,
@@ -992,7 +1076,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.sm,
   },
   reportTypeBadgeText: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 10,
     color: Palette.primary.darkGreen,
   },
@@ -1002,37 +1086,37 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
   },
   statusBadgeText: {
-    fontFamily: 'P600',
+    fontFamily: "P600",
     fontSize: 11,
   },
   reportReasonTitle: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     fontSize: 15,
     color: Palette.neutrals.ink,
   },
   reportDetailsSnippet: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 12,
     color: Palette.neutrals.slate,
-    fontStyle: 'italic',
+    fontStyle: "italic",
   },
   reportCardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     borderTopWidth: 1,
     borderTopColor: Palette.neutrals.mist,
     paddingTop: 8,
     marginTop: 4,
   },
   reportRefText: {
-    fontFamily: 'P500',
+    fontFamily: "P500",
     fontSize: 11,
     color: Palette.neutrals.silver,
     flex: 1,
   },
   reportDateText: {
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 11,
     color: Palette.neutrals.ash,
   },
