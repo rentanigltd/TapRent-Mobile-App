@@ -6,9 +6,7 @@ import {
 } from '@/services/billingApi';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import { useMemo, useState } from 'react';
-import { Linking } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 export interface PlanOption {
@@ -184,12 +182,29 @@ export function usePremium() {
   const activePlan = availablePlans.find((p) => p.id === selectedPlanId) || availablePlans[0];
   const plan = activePlan;
 
-  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+  const [isCheckoutModalVisible, setIsCheckoutModalVisible] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [checkoutReference, setCheckoutReference] = useState<string | null>(null);
 
   // Active entitlement for current service (strictly server-authoritative)
   const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
 
+  const verifyEntitlement = useCallback(async (): Promise<boolean> => {
+    try {
+      const refreshed = await refetchEntitlements();
+      const ent = (refreshed.data || []).find((e) => e.service_code === plan.serviceCode);
+      return Boolean(ent && ent.has_access && ent.status !== 'expired');
+    } catch {
+      return false;
+    }
+  }, [plan.serviceCode, refetchEntitlements]);
+
   const handleSubscribe = () => {
+    if (isCheckoutLoading || isCheckoutModalVisible) {
+      // Guard against rapid duplicate taps
+      return;
+    }
+
     modal.info({
       title: `Subscribe to ${plan.title}`,
       message: `Total charge: ${plan.formattedPrice} (${plan.durationLabel.replace(/^\/\s*/, '')}). Cancel anytime from settings.`,
@@ -201,86 +216,31 @@ export function usePremium() {
           const checkoutRes: any = await initiateCheckout({
             plan_id: planIdToUse,
             state: selectedState || 'Lagos',
-            redirect_url: 'https://app.renta.ng/billing/callback',
+            redirect_url: 'https://renta.ng/billing/callback',
           }).unwrap();
 
           console.log('[Checkout API Response]:', checkoutRes);
 
-          const checkoutUrl =
+          const url =
             (typeof checkoutRes === 'string' ? checkoutRes : null) ||
-            checkoutRes?.checkout_url ||
             checkoutRes?.authorization_url ||
+            checkoutRes?.checkout_url ||
             checkoutRes?.payment_url ||
             checkoutRes?.url ||
-            checkoutRes?.data?.checkout_url ||
             checkoutRes?.data?.authorization_url ||
+            checkoutRes?.data?.checkout_url ||
             checkoutRes?.data?.payment_url;
 
-          if (checkoutUrl && typeof checkoutUrl === 'string') {
-            toast.info('Opening secure Paystack checkout...');
+          const ref =
+            checkoutRes?.reference ||
+            checkoutRes?.data?.reference ||
+            checkoutRes?.access_code ||
+            null;
 
-            let opened = false;
-            let browserResult: WebBrowser.WebBrowserResult | null = null;
-            try {
-              browserResult = await WebBrowser.openBrowserAsync(checkoutUrl);
-              opened = true;
-            } catch (wErr) {
-              console.warn('WebBrowser.openBrowserAsync failed, trying Linking:', wErr);
-            }
-
-            if (!opened) {
-              const canOpen = await Linking.canOpenURL(checkoutUrl);
-              if (canOpen) {
-                await Linking.openURL(checkoutUrl);
-                opened = true;
-              } else {
-                modal.error({
-                  title: 'Error',
-                  message: 'Could not open checkout URL in browser.',
-                });
-                return;
-              }
-            }
-
-            // If user explicitly dismissed or cancelled the browser session
-            if (browserResult && browserResult.type === 'cancel') {
-              toast.info('Checkout cancelled. No subscription was activated.');
-              await refetchEntitlements();
-              return;
-            }
-
-            // User returned from browser: verify server-side entitlement
-            setIsVerifyingPayment(true);
-            toast.info('Verifying subscription with server...');
-
-            let verified = false;
-            try {
-              for (let attempt = 0; attempt < 3; attempt++) {
-                const refreshed = await refetchEntitlements();
-                const ent = (refreshed.data || []).find((e) => e.service_code === plan.serviceCode);
-                if (ent && ent.has_access && ent.status !== 'expired') {
-                  verified = true;
-                  break;
-                }
-                if (attempt < 2) {
-                  await new Promise((r) => setTimeout(r, 2500));
-                }
-              }
-
-              if (verified) {
-                modal.success({
-                  title: 'Subscription Activated',
-                  message: `Congratulations! Your ${plan.title} is now active.`,
-                });
-              } else {
-                modal.info({
-                  title: 'Payment Processing',
-                  message: 'Your payment was submitted. Your account will automatically activate once confirmation is received from Paystack.',
-                });
-              }
-            } finally {
-              setIsVerifyingPayment(false);
-            }
+          if (url && typeof url === 'string') {
+            setCheckoutUrl(url);
+            setCheckoutReference(ref);
+            setIsCheckoutModalVisible(true);
           } else {
             console.warn('No checkout URL returned:', checkoutRes);
             modal.error({
@@ -306,6 +266,26 @@ export function usePremium() {
     });
   };
 
+  const handleCheckoutSuccess = useCallback(() => {
+    setIsCheckoutModalVisible(false);
+    modal.success({
+      title: 'Subscription Activated',
+      message: `Congratulations! Your ${plan.title} is now active.`,
+    });
+    refetchEntitlements();
+  }, [modal, plan.title, refetchEntitlements]);
+
+  const handleCheckoutCancel = useCallback(() => {
+    setIsCheckoutModalVisible(false);
+    toast.info('Checkout cancelled. No subscription was activated.');
+    refetchEntitlements();
+  }, [refetchEntitlements, toast]);
+
+  const handleCloseCheckoutModal = useCallback(() => {
+    setIsCheckoutModalVisible(false);
+    refetchEntitlements();
+  }, [refetchEntitlements]);
+
   const handleShowInfo = () => {
     toast.info('Unlock maximum reach & role privileges.');
   };
@@ -329,8 +309,14 @@ export function usePremium() {
     isCatalogLoading,
     isEntitlementsLoading,
     isCheckoutLoading,
-    isVerifyingPayment,
+    isCheckoutModalVisible,
+    checkoutUrl,
+    checkoutReference,
     handleSubscribe,
+    handleCheckoutSuccess,
+    handleCheckoutCancel,
+    handleCloseCheckoutModal,
+    verifyEntitlement,
     handleShowInfo,
     handleGoBack,
     refetchCatalog,

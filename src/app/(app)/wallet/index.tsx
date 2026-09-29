@@ -1,3 +1,4 @@
+import { PaystackCheckoutModal } from '@/components/billing';
 import {
   CategoryFilterChips,
   EntitlementCard,
@@ -36,8 +37,16 @@ export default function SubscriptionsAndServicesScreen() {
     isRefreshing,
     activeCount,
     filteredPlans,
+    isCheckoutModalVisible,
+    checkoutUrl,
+    checkoutReference,
+    selectedPlanForCheckout,
     handleRefresh,
     handleCheckout,
+    handleCheckoutSuccess,
+    handleCheckoutCancel,
+    handleCloseCheckoutModal,
+    verifyEntitlement,
   } = useSubscriptions();
 
   const handleSelectServiceForUpgrade = (serviceCode: string) => {
@@ -156,6 +165,25 @@ export default function SubscriptionsAndServicesScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* In-App Paystack Checkout Modal */}
+      <PaystackCheckoutModal
+        visible={isCheckoutModalVisible}
+        checkoutUrl={checkoutUrl}
+        initialReference={checkoutReference}
+        planName={selectedPlanForCheckout?.name || 'Subscription Plan'}
+        amountFormatted={
+          selectedPlanForCheckout?.price_ngn
+            ? `₦${selectedPlanForCheckout.price_ngn.toLocaleString()}`
+            : selectedPlanForCheckout?.price
+            ? `₦${selectedPlanForCheckout.price.toLocaleString()}`
+            : undefined
+        }
+        onClose={handleCloseCheckoutModal}
+        onSuccess={handleCheckoutSuccess}
+        onCancel={handleCheckoutCancel}
+        onVerifyEntitlement={verifyEntitlement}
+      />
     </SafeAreaView>
   );
 }

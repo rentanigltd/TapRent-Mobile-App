@@ -76,6 +76,10 @@ export interface CheckoutResponse {
   access_code?: string;
   status?: string;
   message?: string;
+  amount?: number;
+  currency?: string;
+  plan_name?: string;
+  service_code?: string;
 }
 
 export interface PropertyBoostStatus {

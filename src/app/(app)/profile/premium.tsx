@@ -1,3 +1,4 @@
+import { PaystackCheckoutModal } from "@/components/billing";
 import { PremiumFeatureListCard } from "@/components/profile/PremiumFeatureListCard";
 import { PremiumHeroCard } from "@/components/profile/PremiumHeroCard";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
@@ -23,8 +24,14 @@ export default function PremiumScreen() {
     currentEntitlement,
     isCatalogLoading,
     isCheckoutLoading,
-    isVerifyingPayment,
+    isCheckoutModalVisible,
+    checkoutUrl,
+    checkoutReference,
     handleSubscribe,
+    handleCheckoutSuccess,
+    handleCheckoutCancel,
+    handleCloseCheckoutModal,
+    verifyEntitlement,
     handleShowInfo,
     handleGoBack,
   } = usePremium();
@@ -153,19 +160,17 @@ export default function PremiumScreen() {
         <TouchableOpacity
           style={[
             styles.subscribeBtn,
-            (isCheckoutLoading || isVerifyingPayment) && styles.subscribeBtnDisabled,
+            (isCheckoutLoading || isCheckoutModalVisible) && styles.subscribeBtnDisabled,
           ]}
           activeOpacity={0.85}
           onPress={handleSubscribe}
-          disabled={isCheckoutLoading || isVerifyingPayment}
+          disabled={isCheckoutLoading || isCheckoutModalVisible}
         >
-          {isCheckoutLoading || isVerifyingPayment ? (
+          {isCheckoutLoading ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <ActivityIndicator color={Palette.neutrals.white} size="small" />
               <Text style={styles.subscribeBtnText}>
-                {isVerifyingPayment
-                  ? "Verifying Subscription..."
-                  : "Connecting to Paystack..."}
+                Connecting to Paystack...
               </Text>
             </View>
           ) : (
@@ -184,6 +189,19 @@ export default function PremiumScreen() {
           )}
         </TouchableOpacity>
       </ScrollView>
+
+      {/* In-App Paystack Checkout Modal */}
+      <PaystackCheckoutModal
+        visible={isCheckoutModalVisible}
+        checkoutUrl={checkoutUrl}
+        initialReference={checkoutReference}
+        planName={plan.title}
+        amountFormatted={plan.formattedPrice}
+        onClose={handleCloseCheckoutModal}
+        onSuccess={handleCheckoutSuccess}
+        onCancel={handleCheckoutCancel}
+        onVerifyEntitlement={verifyEntitlement}
+      />
     </SafeAreaView>
   );
 }
