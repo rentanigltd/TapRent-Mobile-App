@@ -352,6 +352,531 @@
           ]
         },
         {
+          "name": "Forgot Password",
+          "item": [
+            {
+              "name": "Initiate Token Request",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"fg_email\", pm.response.json().data.email);\npm.collectionVariables.set(\"debug_otp\", pm.response.json().data.debug_otp);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"Jalyn_Walsh59@gmail.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/forgot-password",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"email\": \"user@renta.ng\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/forgot-password",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "forgot-password"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "9"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "6b86af72-b364-4b8c-8770-601debb30b1f"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:16:54 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "167"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"If an account is associated with this email, a verification code has been sent.\",\n  \"data\": {\n    \"email\": \"user@renta.ng\",\n    \"expires_in_seconds\": 600\n  }\n}"
+                },
+                {
+                  "name": "429 - Too Many Request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"email\": \"Jalyn_Walsh59@gmail.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/forgot-password",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "forgot-password"
+                      ]
+                    }
+                  },
+                  "status": "Too Many Requests",
+                  "code": 429,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "7"
+                    },
+                    {
+                      "key": "retry-after",
+                      "value": "3535"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "c09cdee7-37de-4233-805e-89322e378842"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:45:12 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "109"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Too many password reset requests for this email. Please try again in 58 minutes.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Verify OTP",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"reset_token\", pm.response.json().data.reset_token)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{fg_email}}\",\n    \"otp\": \"{{debug_otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/forgot-password/verify-otp",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password",
+                    "verify-otp"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"email\": \"{{fg_email}}\",\n    \"otp\": \"{{debug_otp}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/forgot-password/verify-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "forgot-password",
+                        "verify-otp"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "8"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "38c48b01-7c5f-46c8-b0fb-bfe0f343fab3"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:23:24 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "408"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Verification code confirmed successfully\",\n  \"data\": {\n    \"reset_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidXNyXzIwMjYwOTAxMjMzMjM0IiwiZW1haWwiOiJqYWx5bl93YWxzaDU5QGdtYWlsLmNvbSIsInB1cnBvc2UiOiJwYXNzd29yZF9yZXNldCIsInN1YiI6InVzcl8yMDI2MDkwMTIzMzIzNCIsImV4cCI6MTc5MDY3NDcwNCwiaWF0IjoxNzkwNjczODA0fQ.TWS0JRbUjZw4rLH_jLEwFyZoWlwkSEttXBQzB7kQv8U\",\n    \"expires_in_seconds\": 900\n  }\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/forgot-password/verify-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "forgot-password",
+                        "verify-otp"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "9"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f6d2c668-c9f1-4a1a-8a89-b11c5c39901a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:18:31 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "49"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request body\"\n}"
+                },
+                {
+                  "name": "410 - Expired",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"email\": \"user@renta.ng\",\n    \"otp\": \"619283\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/forgot-password/verify-otp",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "forgot-password",
+                        "verify-otp"
+                      ]
+                    }
+                  },
+                  "status": "Gone",
+                  "code": 410,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "8"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "90a039df-0cf1-4e1a-b247-e1118fe4392a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:19:15 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "67"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"verification code not found or expired\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Reset Password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{artisan_access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reset_token\": \"{{reset_token}}\",\n    \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/reset-password",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/reset-password",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "reset-password"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "9"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "674c3682-bdff-4490-a628-5506ccd6d4c8"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:20:53 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "61"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"password reset token is required\"\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"reset_token\": \"{{reset_token}}\",\n    \"password\": \"{{password}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/auth/reset-password",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "reset-password"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "ratelimit-limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "ratelimit-remaining",
+                      "value": "6"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "b6c1af3c-fe6b-46fd-8797-df32ab8d669e"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 29 Sep 2026 09:44:44 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "96"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Password reset successfully. Please log in with your new password.\"\n}"
+                }
+              ]
+            }
+          ],
+          "description": "This handles the case of a user forgetting their password and initiating a forgot password request."
+        },
+        {
           "name": "Register An Account",
           "request": {
             "method": "POST",
@@ -18196,6 +18721,14 @@
     },
     {
       "key": "artisan_user_id",
+      "value": ""
+    },
+    {
+      "key": "fg_email",
+      "value": ""
+    },
+    {
+      "key": "reset_token",
       "value": ""
     }
   ]
