@@ -1,5 +1,6 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import * as WebBrowser from 'expo-web-browser';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,7 +12,24 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView, WebViewNavigation } from 'react-native-webview';
+import type { WebView as WebViewType, WebViewNavigation } from 'react-native-webview';
+
+// Gracefully resolve native WebView module so running development builds don't crash
+let NativeWebView: React.ComponentType<any> | null = null;
+let isNativeWebViewAvailable = false;
+
+try {
+  const rnw = require('react-native-webview');
+  NativeWebView = rnw.WebView || rnw.default;
+  if (NativeWebView) {
+    isNativeWebViewAvailable = true;
+  }
+} catch (e) {
+  isNativeWebViewAvailable = false;
+  console.warn(
+    '[PaystackCheckoutModal] RNCWebViewModule is not compiled into the current binary. Rebuild development client with `npx expo run:android` or EAS build to enable native in-app WebView.'
+  );
+}
 
 export type PaymentState =
   | 'idle'
@@ -76,7 +94,7 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
   const [detectedReference, setDetectedReference] = useState<string | null>(null);
   const [isWebViewLoading, setIsWebViewLoading] = useState(true);
   const [verificationAttempt, setVerificationAttempt] = useState(0);
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef<WebViewType>(null);
   const hasTriggeredVerification = useRef(false);
 
   // Reset state whenever modal opens with a new checkoutUrl
@@ -175,6 +193,21 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
     onCancel();
   };
 
+  const handleFallbackBrowserOpen = async () => {
+    if (!checkoutUrl) return;
+    try {
+      const res = await WebBrowser.openBrowserAsync(checkoutUrl);
+      if (res.type === 'cancel') {
+        handleUserCancel();
+        return;
+      }
+      // When user returns, verify entitlement
+      handleStartVerification();
+    } catch (e) {
+      console.error('[PaystackCheckout] Browser fallback error:', e);
+    }
+  };
+
   if (!visible) return null;
 
   return (
@@ -216,15 +249,15 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
         </View>
 
         {/* Progress Bar when webview is loading initially */}
-        {isWebViewLoading && paymentState === 'checkout_open' && (
+        {isWebViewLoading && paymentState === 'checkout_open' && isNativeWebViewAvailable && (
           <View style={styles.progressBarContainer}>
             <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
           </View>
         )}
 
         {/* In-App WebView Checkout Container */}
-        {paymentState === 'checkout_open' && checkoutUrl ? (
-          <WebView
+        {paymentState === 'checkout_open' && checkoutUrl && isNativeWebViewAvailable && NativeWebView ? (
+          <NativeWebView
             ref={webViewRef}
             source={{ uri: checkoutUrl }}
             style={styles.webview}
@@ -236,7 +269,7 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
             onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
             onNavigationStateChange={handleNavigationStateChange}
             onLoadEnd={() => setIsWebViewLoading(false)}
-            onError={(syntheticEvent) => {
+            onError={(syntheticEvent: any) => {
               const { nativeEvent } = syntheticEvent;
               // Ignore abort error caused by returning false in shouldStartLoadWithRequest
               if (
@@ -248,6 +281,22 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
               console.warn('[PaystackWebView] Navigation error:', nativeEvent);
             }}
           />
+        ) : paymentState === 'checkout_open' && checkoutUrl && !isNativeWebViewAvailable ? (
+          <View style={styles.fallbackContainer}>
+            <Ionicons name="card-outline" size={48} color={Palette.primary.darkGreen} />
+            <Text style={styles.fallbackTitle}>Paystack Payment Ready</Text>
+            <Text style={styles.fallbackSubtitle}>
+              To enable the in-app WebView directly inside this build, rebuild the development client binary with `npx expo run:android`.
+            </Text>
+            <TouchableOpacity
+              style={styles.fallbackBtn}
+              activeOpacity={0.85}
+              onPress={handleFallbackBrowserOpen}
+            >
+              <Text style={styles.fallbackBtnText}>Proceed to Secure Payment</Text>
+              <Ionicons name="arrow-forward" size={18} color={Palette.neutrals.white} />
+            </TouchableOpacity>
+          </View>
         ) : null}
 
         {/* Overlay: Verifying Payment with Server */}
@@ -387,6 +436,43 @@ const styles = StyleSheet.create({
   webview: {
     flex: 1,
     backgroundColor: Palette.neutrals.white,
+  },
+  fallbackContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SpacingScale.xl,
+    gap: SpacingScale.md,
+  },
+  fallbackTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    textAlign: 'center',
+  },
+  fallbackSubtitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    lineHeight: 20,
+    maxWidth: 320,
+  },
+  fallbackBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 14,
+    marginTop: 12,
+  },
+  fallbackBtnText: {
+    fontFamily: 'P700',
+    fontSize: 14,
+    color: Palette.neutrals.white,
   },
   centerOverlay: {
     position: 'absolute',
