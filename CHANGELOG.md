@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Modular Architecture for Job Details Screen (`service-provider/job-details.tsx`)
+
+- **Component Decomposition (`src/components/jobs/details/`)**:
+  - Refactored `job-details.tsx` from 730+ monolithic lines down to ~150 clean lines.
+  - Extracted atomic subcomponents:
+    - **`JobDetailsHeader`**: Header bar with back button, screen title, and client chat action.
+    - **`JobPaywallBanner`**: Amber alert banner for free trial and pro subscription paywall locks.
+    - **`JobClientCard`**: Client profile card with avatar, rating, review count, and verification status.
+    - **`JobOverviewCard`**: Job title, time badge, client budget range, and location.
+    - **`JobScopeCard`**: Scope of work & requirements checklist.
+    - **`JobProposalForm`**: Bidding form with estimated fee input, completion timeline, and cover note.
+    - **`JobAppliedCard`**: Post-submission card with proposal fee, submission date, chat button, and withdrawal action.
+    - **`JobLockedCard`**: Lock status card for unactivated trial accounts.
+    - **`JobLoadingState` & `JobErrorState`**: Centralized feedback and retry state handlers.
+    - **`index.ts`**: Barrel export for clean consumption.
+
 ### feat: Dedicated Notification Details Page & Read vs Unread Indicators
 
 - **Visual Read vs Unread Identification (`NotificationCard.tsx`)**:
