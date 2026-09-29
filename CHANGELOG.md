@@ -5,7 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+### feat: Elevated Settings UI & System StatusBar Alignment
+
+- **Design System & Theme Tokens**:
+  - Aligned native status bar with `backgroundColor: Palette.primary.darkGreen` and `light-content` bar style on `SafeAreaView` with top/bottom edge controls for seamless status bar immersion without cutouts or visual glitches.
+  - Implemented branded dark green top header with back navigation and secure shield badge.
+  - Designed curved content surface (`borderTopLeftRadius: 24`, `borderTopRightRadius: 24`, `backgroundColor: Palette.neutrals.offWhite`) for a modern, layered mobile appearance.
+- **Enhanced Feature Modules**:
+  - **Account Summary Card**: Elevated profile view with user avatar initials, display name, registered email, and active role pill badge.
+  - **Security & Credentials**: Integrated password change trigger with automatic reset OTP dispatch via `useForgotPasswordMutation`, plus encrypted session indicators.
+  - **Preferences & Notifications**: Added interactive toggles for Push Notifications, Email Statements/Invoices, and Property Alerts.
+  - **App & Storage**: Added cache clearing action with confirmation modal and dynamic app version indicator.
+  - **Danger Zone**: Designed high-contrast caution card with warning description and permanent account deletion modal wired to `useDeleteUserAccountMutation` and `clearAuthSession`.
 
 ### feat: End-to-End Forgot Password & Reset Password Flow
 
