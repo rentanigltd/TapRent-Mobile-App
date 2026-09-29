@@ -41,6 +41,7 @@ export function useDirectories() {
 
   // Extract Landlord List
   const landlordsList = useMemo<PublicLandlordProfile[]>(() => {
+    console.log('[Directory] Raw landlordRes:', JSON.stringify(landlordRes, null, 2));
     if (!landlordRes?.data) return [];
     if (Array.isArray(landlordRes.data)) return landlordRes.data;
     if (Array.isArray(landlordRes.data.landlords)) return landlordRes.data.landlords;
@@ -49,6 +50,7 @@ export function useDirectories() {
 
   // Extract Agent List
   const agentsList = useMemo<PublicAgentProfile[]>(() => {
+    console.log('[Directory] Raw agentRes:', JSON.stringify(agentRes, null, 2));
     if (!agentRes?.data) return [];
     if (Array.isArray(agentRes.data)) return agentRes.data;
     if (Array.isArray(agentRes.data.agents)) return agentRes.data.agents;
