@@ -37,6 +37,14 @@ export default function ProfileScreen() {
     userAvatar,
     userLocation,
     verificationStatus,
+    isServiceProvider,
+    serviceProviderData,
+    editBusinessName,
+    setEditBusinessName,
+    editYearsExperience,
+    setEditYearsExperience,
+    editCategory,
+    setEditCategory,
     handlePickAvatar,
     handleSaveProfile,
     handleLogoutPress,
@@ -110,6 +118,22 @@ export default function ProfileScreen() {
           accountType={accountType}
           verificationStatus={verificationStatus}
           onVerificationPress={() => router.push('/(app)/verification')}
+          businessName={serviceProviderData?.business_name}
+          category={serviceProviderData?.category}
+          subCategories={serviceProviderData?.sub_categories}
+          yearsExperience={serviceProviderData?.years_of_experience}
+          serviceRadiusKm={serviceProviderData?.service_radius_km}
+          rating={serviceProviderData?.rating}
+          completedJobsCount={serviceProviderData?.completed_jobs_count}
+          approvalStatus={serviceProviderData?.approval_status}
+          trialDaysRemaining={serviceProviderData?.trial_days_remaining}
+          isEditing={isEditing}
+          editBusinessName={editBusinessName}
+          onEditBusinessNameChange={setEditBusinessName}
+          editYearsExperience={editYearsExperience}
+          onEditYearsExperienceChange={setEditYearsExperience}
+          editCategory={editCategory}
+          onEditCategoryChange={setEditCategory}
         />
 
         {/* Save / Cancel Action Buttons */}

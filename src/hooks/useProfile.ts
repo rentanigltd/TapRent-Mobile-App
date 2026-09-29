@@ -1,9 +1,11 @@
 import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
-import { logout, updateUserProfile } from '@/features/auth/authSlice';
+import { logout, setTradeCategory, updateUserProfile } from '@/features/auth/authSlice';
 import { clearAppSessionAndCache, clearAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
+import { useGetServiceProviderProfileQuery, useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
 import { useGetUserProfileQuery, useUpdateGeneralKycMutation } from '@/services/userApi';
+import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 import { pickAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
@@ -23,12 +25,35 @@ export function useProfile() {
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
-  const [updateGeneralKyc, { isLoading: isSavingProfile }] = useUpdateGeneralKycMutation();
+  const [updateGeneralKyc, { isLoading: isSavingGeneralKyc }] = useUpdateGeneralKycMutation();
+  const [updateServiceProviderProfile, { isLoading: isSavingServiceProvider }] = useUpdateServiceProviderProfileMutation();
+  const isSavingProfile = isSavingGeneralKyc || isSavingServiceProvider;
+
+  const normalizedRole = (
+    generalData?.active_role ||
+    user?.activeRole ||
+    user?.accountType ||
+    accountType ||
+    ''
+  ).toLowerCase();
+
+  const isTenant = normalizedRole === 'tenant';
+  const isServiceProvider =
+    normalizedRole === 'service_provider' ||
+    normalizedRole.includes('service');
 
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
-    skip: (generalData?.active_role || user?.activeRole || accountType?.toLowerCase()) !== 'tenant',
+    skip: !isTenant,
   });
   const tenantData = tenantProfileRes?.data;
+
+  const {
+    data: serviceProviderProfileRes,
+    isLoading: isLoadingServiceProviderProfile,
+  } = useGetServiceProviderProfileQuery(undefined, {
+    skip: !isServiceProvider,
+  });
+  const serviceProviderData = serviceProviderProfileRes?.data;
 
   // Edit Mode State
   const [isEditing, setIsEditing] = useState(false);
@@ -36,6 +61,11 @@ export function useProfile() {
   const [editPhone, setEditPhone] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+
+  // Service Provider Edit Fields
+  const [editBusinessName, setEditBusinessName] = useState('');
+  const [editYearsExperience, setEditYearsExperience] = useState('');
+  const [editCategory, setEditCategory] = useState('');
 
   const {
     stateName: editState,
@@ -93,6 +123,22 @@ export function useProfile() {
     }
   }, [generalData, user, dispatch]);
 
+  useEffect(() => {
+    if (serviceProviderData) {
+      if (serviceProviderData.business_name) {
+        setEditBusinessName(serviceProviderData.business_name);
+      }
+      if (serviceProviderData.category) {
+        setEditCategory(serviceProviderData.category);
+      }
+      if (serviceProviderData.years_of_experience !== undefined) {
+        setEditYearsExperience(String(serviceProviderData.years_of_experience));
+      }
+    } else if (user?.tradeCategory) {
+      setEditCategory(user.tradeCategory);
+    }
+  }, [serviceProviderData, user?.tradeCategory]);
+
   const userName = generalData?.full_name || tenantData?.full_name || user?.name || '';
   const userEmail = generalData?.email || tenantData?.email || user?.email || '';
   const userPhone = generalData?.phone_number || tenantData?.phone_number || user?.phone || '';
@@ -128,7 +174,8 @@ export function useProfile() {
 
   const handleSaveProfile = async () => {
     try {
-      const payload = {
+      // 1. General Profile / KYC Update
+      const kycPayload = {
         country: 'Nigeria',
         state: editState || generalData?.kyc?.state || 'State',
         lga: editLga || generalData?.kyc?.lga || 'LGA',
@@ -137,42 +184,59 @@ export function useProfile() {
         avatar_url: editAvatar || userAvatar,
       };
 
-      const res = await updateGeneralKyc(payload).unwrap();
-      if (res.success || res.data) {
-        dispatch(
-          updateUserProfile({
-            name: editName,
-            phone: editPhone,
-            avatar: editAvatar || userAvatar,
-            state: editState,
-            lga: editLga,
-          })
-        );
-        updateStoredAuthUser({
-          full_name: editName,
+      await updateGeneralKyc(kycPayload).unwrap();
+
+      // 2. Service Provider Profile Update (if Service Provider)
+      if (isServiceProvider) {
+        const businessName = editBusinessName.trim() || serviceProviderData?.business_name || editName.trim() || 'Artisan Services';
+        const category = editCategory.trim().toLowerCase() || serviceProviderData?.category || 'general_repairs';
+        const parsedYears = editYearsExperience ? parseInt(editYearsExperience, 10) : (serviceProviderData?.years_of_experience ?? 1);
+
+        const spPayload: UpdateServiceProviderProfilePayload = {
+          business_name: businessName,
+          category,
+          sub_categories: serviceProviderData?.sub_categories || [],
+          years_of_experience: Number.isNaN(parsedYears) ? 1 : parsedYears,
+          certifications: serviceProviderData?.certifications || [],
+          service_radius_km: serviceProviderData?.service_radius_km ?? 25,
+        };
+
+        await updateServiceProviderProfile(spPayload).unwrap();
+      }
+
+      dispatch(
+        updateUserProfile({
           name: editName,
-          phone_number: editPhone,
           phone: editPhone,
           avatar: editAvatar || userAvatar,
           state: editState,
           lga: editLga,
-        });
-        modal.success({
-          title: "Success",
-          message: 'Profile updated successfully!',
-        });
-        setIsEditing(false);
-      } else {
-        modal.error({
-          title: "Error",
-          message: res.error || 'Failed to update profile',
-        });
+        })
+      );
+      if (editCategory) {
+        dispatch(setTradeCategory(editCategory));
       }
+      updateStoredAuthUser({
+        full_name: editName,
+        name: editName,
+        phone_number: editPhone,
+        phone: editPhone,
+        avatar: editAvatar || userAvatar,
+        state: editState,
+        lga: editLga,
+        tradeCategory: editCategory || undefined,
+      });
+
+      modal.success({
+        title: "Success",
+        message: 'Profile updated successfully!',
+      });
+      setIsEditing(false);
     } catch (err: any) {
       console.error('[Update Profile Error]:', err);
       modal.error({
         title: "Error",
-        message: err?.data?.message || err?.message || 'Failed to update profile details',
+        message: err?.data?.message || err?.data?.error || err?.message || 'Failed to update profile details',
       });
     }
   };
@@ -224,6 +288,15 @@ export function useProfile() {
     userAvatar,
     userLocation,
     verificationStatus,
+    isServiceProvider,
+    serviceProviderData,
+    isLoadingServiceProviderProfile,
+    editBusinessName,
+    setEditBusinessName,
+    editYearsExperience,
+    setEditYearsExperience,
+    editCategory,
+    setEditCategory,
     handlePickAvatar,
     handleSaveProfile,
     handleLogoutPress,

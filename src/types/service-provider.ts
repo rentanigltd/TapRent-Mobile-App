@@ -1,15 +1,19 @@
 export interface ServiceProviderProfileData {
     id: string;
     user_id: string;
-    trade_category?: string;
     business_name?: string;
-    hourly_rate?: string | number;
-    rating?: number;
-    verification_status?: string;
+    category?: string;
+    sub_categories?: string[];
+    years_of_experience?: number;
+    certifications?: string[];
+    service_radius_km?: number;
     approval_status?: 'pending_approval' | 'approved' | 'rejected' | string;
     has_claimed_trial?: boolean;
     trial_start_date?: string;
     trial_end_date?: string;
+    trial_days_remaining?: number;
+    is_subscribed?: boolean;
+    rating?: number;
     completed_jobs_count?: number;
     created_at?: string;
     updated_at?: string;
@@ -23,9 +27,12 @@ export interface ClaimTrialResponseData {
 }
 
 export interface UpdateServiceProviderProfilePayload {
-    trade_category?: string;
-    business_name?: string;
-    hourly_rate?: string | number;
+    business_name: string;
+    category: string;
+    sub_categories?: string[];
+    years_of_experience?: number;
+    certifications?: string[];
+    service_radius_km?: number;
 }
 
 export interface ServiceJobItem {
