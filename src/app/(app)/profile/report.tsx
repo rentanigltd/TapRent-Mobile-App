@@ -134,7 +134,7 @@ export default function ReportScreen() {
 
   const handleSubmitReport = async () => {
     if (!effectiveTargetId) {
-      toast.error('Please enter the reference ID or name of the target.');
+      toast.error('Please enter a reference name or ID.');
       return;
     }
 
@@ -151,7 +151,7 @@ export default function ReportScreen() {
       modal.success({
         title: 'Report Submitted',
         message:
-          'Thank you for alerting our Trust & Safety team. We will review your report and take appropriate action.',
+          'Your report has been submitted. We will review it shortly.',
         confirmLabel: 'View My Reports',
         onConfirm: () => {
           setActiveTab('history');
@@ -180,7 +180,7 @@ export default function ReportScreen() {
       />
 
       {/* Header Bar */}
-      <ReportHeader onBack={() => router.back()} title="Trust & Safety" />
+      <ReportHeader onBack={() => router.back()} title="Report an Issue" />
 
       {/* Tab Switcher */}
       <ReportTabs

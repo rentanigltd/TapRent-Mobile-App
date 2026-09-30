@@ -73,7 +73,7 @@ export default function DirectoryScreen() {
         </View>
 
         <View style={styles.cardFooter}>
-          <Text style={styles.viewProfileText}>View Profile & Listings</Text>
+          <Text style={styles.viewProfileText}>View Profile</Text>
           <Ionicons name="chevron-forward" size={16} color={Palette.primary.darkGreen} />
         </View>
       </TouchableOpacity>
@@ -122,7 +122,7 @@ export default function DirectoryScreen() {
         </View>
 
         <View style={styles.cardFooter}>
-          <Text style={styles.viewProfileText}>View Profile & Properties</Text>
+          <Text style={styles.viewProfileText}>View Profile</Text>
           <Ionicons name="chevron-forward" size={16} color={Palette.primary.darkGreen} />
         </View>
       </TouchableOpacity>
@@ -136,7 +136,7 @@ export default function DirectoryScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Directory & Profiles</Text>
+        <Text style={styles.headerTitle}>Directory</Text>
         <View style={{ width: 34 }} />
       </View>
 
@@ -175,7 +175,7 @@ export default function DirectoryScreen() {
               color={activeTab === 'agents' ? Palette.primary.darkGreen : Palette.neutrals.ash}
             />
             <Text style={[styles.tabText, activeTab === 'agents' && styles.activeTabText]}>
-              Verified Agents
+              Agents
             </Text>
           </TouchableOpacity>
 
@@ -200,7 +200,7 @@ export default function DirectoryScreen() {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
             <Text style={styles.loadingText}>
-              Loading {activeTab === 'agents' ? 'Agents' : 'Landlords'} directory...
+              Loading {activeTab === 'agents' ? 'agents' : 'landlords'}...
             </Text>
           </View>
         ) : activeTab === 'agents' ? (
@@ -222,7 +222,7 @@ export default function DirectoryScreen() {
                 <Ionicons name="people-outline" size={48} color={Palette.primary.darkGreen} />
                 <Text style={styles.emptyTitle}>No agents found</Text>
                 <Text style={styles.emptySubtitle}>
-                  {searchQuery ? `No results matching "${searchQuery}"` : 'Directory is currently empty.'}
+                  {searchQuery ? `No results matching "${searchQuery}"` : 'No agents available.'}
                 </Text>
               </View>
             }
@@ -246,7 +246,7 @@ export default function DirectoryScreen() {
                 <Ionicons name="business-outline" size={48} color={Palette.primary.darkGreen} />
                 <Text style={styles.emptyTitle}>No landlords found</Text>
                 <Text style={styles.emptySubtitle}>
-                  {searchQuery ? `No results matching "${searchQuery}"` : 'Directory is currently empty.'}
+                  {searchQuery ? `No results matching "${searchQuery}"` : 'No landlords available.'}
                 </Text>
               </View>
             }

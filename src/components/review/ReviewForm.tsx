@@ -161,7 +161,7 @@ export function ReviewForm({
               </View>
 
               {/* Sub-ratings (optional) */}
-              <Text style={styles.label}>Detailed Ratings (optional)</Text>
+              <Text style={styles.label}>Detailed Ratings</Text>
               <View style={styles.subRatingsGrid}>
                 {SUB_RATING_CATEGORIES.map((cat) => (
                   <View key={cat.key} style={styles.subRatingItem}>

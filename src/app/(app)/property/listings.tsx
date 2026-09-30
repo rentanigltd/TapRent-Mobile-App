@@ -59,7 +59,7 @@ export default function ListingsScreen() {
         <View style={styles.banner}>
           <Ionicons name="calendar" size={20} color={Palette.primary.darkGreen} />
           <View style={styles.bannerTextContainer}>
-            <Text style={styles.bannerTitle}>Inspection Slot Schedules</Text>
+            <Text style={styles.bannerTitle}>Inspection Schedules</Text>
           </View>
         </View>
       ) : null}

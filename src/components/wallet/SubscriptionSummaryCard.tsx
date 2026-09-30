@@ -63,7 +63,7 @@ export function SubscriptionSummaryCard({
               activeTab === 'entitlements' && styles.tabTextActive,
             ]}
           >
-            My Services ({totalServicesCount})
+            My Services
           </Text>
         </TouchableOpacity>
 

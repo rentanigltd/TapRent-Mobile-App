@@ -56,13 +56,13 @@ export default function BoostListingScreen() {
             color={Palette.neutrals.white}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Boost Property Listing</Text>
+        <Text style={styles.headerTitle}>Boost a Listing</Text>
         <TouchableOpacity
           onPress={() =>
             modal.info({
-              title: "Boost Property Listing",
+              title: "Boost a Listing",
               message:
-                "Boosted listings receive top search placement and up to 10x more tenant inquiries via Paystack-secured promotion.",
+                "Boosted listings appear at the top of search results and receive more tenant inquiries.",
             })
           }
           style={styles.iconBtn}

@@ -62,7 +62,7 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({
         <View style={styles.selfieAttachedContainer}>
           <View style={styles.selfieSuccessRow}>
             <Ionicons name="checkmark-circle" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.selfieSuccessText}>Selfie photo captured</Text>
+            <Text style={styles.selfieSuccessText}>Photo captured</Text>
           </View>
           <TouchableOpacity
             onPress={handlePickSelfie}
@@ -71,12 +71,12 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({
             activeOpacity={0.7}
           >
             <Ionicons name="camera-reverse-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.retakeBtnText}>Retake Photo</Text>
+            <Text style={styles.retakeBtnText}>Retake</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <Text style={styles.selfieGuidance}>
-          Tap the circle above to open your camera and take a selfie. Ensure your face is centered and environment has good lighting.
+          Position your face in the circle with good lighting.
         </Text>
       )}
 
@@ -89,7 +89,7 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({
         {isSubmittingKyc ? (
           <ActivityIndicator color={Palette.neutrals.white} />
         ) : (
-          <Text style={styles.actionBtnText}>Confirm</Text>
+          <Text style={styles.actionBtnText}>Submit Verification</Text>
         )}
       </TouchableOpacity>
     </View>

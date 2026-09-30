@@ -126,7 +126,7 @@ export function useVerification() {
     } catch (err: any) {
       modal.error({
         title: "Error",
-        message: err?.data?.error || err?.data?.message || err?.message || "Failed to send email OTP",
+        message: err?.data?.error || err?.data?.message || err?.message || "Failed to send email verification code",
       });
     }
   };
@@ -134,7 +134,7 @@ export function useVerification() {
   const handleVerifyEmailOtp = async () => {
     const code = emailOtp.join('');
     if (code.length < 6) {
-      toast.error('Please enter the full 6-digit OTP code sent to your email');
+      toast.error('Please enter the 6-digit code sent to your email');
       return;
     }
 
@@ -150,7 +150,7 @@ export function useVerification() {
       } else {
         modal.error({
           title: "Error",
-          message: response.error || "Email OTP verification failed",
+          message: response.error || "Email verification failed",
         });
       }
     } catch (err: any) {
@@ -169,7 +169,7 @@ export function useVerification() {
         setPhoneOtpSent(true);
         const debugOtp = response.data?.debug_otp;
         const msg = debugOtp
-          ? `OTP sent to ${userPhone}! (Debug Code: ${debugOtp})`
+          ? `Code sent to ${userPhone}! (Debug Code: ${debugOtp})`
           : response.message || `Verification code sent to ${userPhone}`;
         toast.success(msg);
       } else {
@@ -181,7 +181,7 @@ export function useVerification() {
     } catch (err: any) {
       modal.error({
         title: "Error",
-        message: err?.data?.error || err?.data?.message || err?.message || "Failed to send phone OTP",
+        message: err?.data?.error || err?.data?.message || err?.message || "Failed to send verification code",
       });
     }
   };
@@ -189,7 +189,7 @@ export function useVerification() {
   const handleVerifyPhoneOtp = async () => {
     const code = phoneOtp.join('');
     if (code.length < 6) {
-      toast.error('Please enter the full 6-digit OTP code sent to your phone');
+      toast.error('Please enter the 6-digit code sent to your phone');
       return;
     }
 
@@ -205,7 +205,7 @@ export function useVerification() {
       } else {
         modal.error({
           title: "Error",
-          message: response.error || "Phone OTP verification failed",
+          message: response.error || "Phone verification failed",
         });
       }
     } catch (err: any) {
@@ -225,7 +225,7 @@ export function useVerification() {
       });
       if (url) {
         setIdImageUrl(url);
-        toast.success('ID document uploaded successfully!');
+        toast.success('Document uploaded.');
       }
     } catch (err: any) {
       modal.error({
@@ -245,7 +245,7 @@ export function useVerification() {
       });
       if (url) {
         setAvatarUrl(url);
-        toast.success('Selfie captured successfully!');
+        toast.success('Photo captured.');
       }
     } catch (err: any) {
       modal.error({
@@ -265,7 +265,7 @@ export function useVerification() {
       });
       return;
     }
-    toast.info('Document details recorded. Proceeding to Selfie Verification.');
+    toast.info('Details saved. Please take a selfie to continue.');
     setStep(2);
   };
 
@@ -284,13 +284,13 @@ export function useVerification() {
       if (response.success) {
         modal.success({
           title: "Success",
-          message: response.message || 'KYC Information submitted successfully!',
+          message: response.message || 'Verification submitted successfully.',
         });
         router.back();
       } else {
         modal.error({
           title: "Error",
-          message: response.error || "Failed to submit KYC details.",
+          message: response.error || "Failed to submit verification details.",
         });
       }
     } catch (err: any) {
@@ -299,7 +299,7 @@ export function useVerification() {
           ? err.data.message
           : Array.isArray(err?.data?.message)
             ? err.data.message.join(', ')
-            : 'Failed to submit KYC verification.';
+            : 'Failed to submit verification.';
       modal.error({
         title: "Error",
         message: errorMessage,

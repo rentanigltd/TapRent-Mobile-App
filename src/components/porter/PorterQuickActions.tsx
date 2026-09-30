@@ -135,7 +135,7 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
             <TouchableOpacity
               style={styles.actionCard}
               activeOpacity={0.8}
-              onPress={() => toast.info('Status updated: You are currently Available for bookings.')}
+              onPress={() => toast.info('Status updated: Available for hire.')}
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="briefcase-outline" size={20} color={Palette.primary.darkGreen} />

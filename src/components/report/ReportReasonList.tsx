@@ -92,7 +92,7 @@ export function ReportReasonList({
       {/* Additional Details Text Area */}
       <View style={styles.detailsContainer}>
         <View style={styles.detailsHeaderRow}>
-          <Text style={styles.inputLabel}>Additional Details (Optional)</Text>
+          <Text style={styles.inputLabel}>Additional Details</Text>
           <Text style={styles.charCount}>{detailsText.length}/500</Text>
         </View>
         <TextInput

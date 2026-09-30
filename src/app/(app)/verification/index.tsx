@@ -73,7 +73,7 @@ export default function VerificationScreen() {
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.bannerSubtitle}>
-          Complete contact & identity verifications to unlock full access to RENTA.
+          Verify your contact details and identity to access all features.
         </Text>
 
         {/* Segmented Control Tabs */}
@@ -89,7 +89,7 @@ export default function VerificationScreen() {
               color={activeTab === 'contact' ? Palette.primary.darkGreen : Palette.neutrals.white}
             />
             <Text style={[styles.segmentText, activeTab === 'contact' && styles.segmentTextActive]}>
-              Contact OTP
+              Contact Info
             </Text>
           </TouchableOpacity>
 
@@ -104,7 +104,7 @@ export default function VerificationScreen() {
               color={activeTab === 'kyc' ? Palette.primary.darkGreen : Palette.neutrals.white}
             />
             <Text style={[styles.segmentText, activeTab === 'kyc' && styles.segmentTextActive]}>
-              Government KYC
+              ID Verification
             </Text>
           </TouchableOpacity>
         </View>

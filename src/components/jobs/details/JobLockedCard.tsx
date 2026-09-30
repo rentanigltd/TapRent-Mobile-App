@@ -12,9 +12,9 @@ export function JobLockedCard({ isClaimingTrial, onClaimTrial }: JobLockedCardPr
   return (
     <View style={styles.lockedSectionCard}>
       <Ionicons name="shield-outline" size={32} color={Palette.neutrals.ash} />
-      <Text style={styles.lockedTitle}>Bidding Locked</Text>
+      <Text style={styles.lockedTitle}>Proposals Locked</Text>
       <Text style={styles.lockedSub}>
-        You need an active subscription or free trial to submit fee proposals to clients.
+        You need an active subscription or free trial to submit proposals.
       </Text>
       <TouchableOpacity
         style={styles.claimTrialBtn}

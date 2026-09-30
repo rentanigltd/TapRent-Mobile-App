@@ -77,7 +77,7 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
       <View style={styles.headerRow}>
         <View>
           <Text style={styles.title}>Maintenance Requests</Text>
-          <Text style={styles.subtitle}>Track repairs and dispatch verified artisans</Text>
+          <Text style={styles.subtitle}>Track and manage your repair requests</Text>
         </View>
 
         <TouchableOpacity

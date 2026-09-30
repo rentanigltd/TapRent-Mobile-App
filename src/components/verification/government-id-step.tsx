@@ -41,7 +41,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
 }) => {
   return (
     <View style={styles.card}>
-      <Text style={styles.stepTitle}>Government Issued ID</Text>
+      <Text style={styles.stepTitle}>Government ID</Text>
 
       <View style={styles.fieldGroup}>
         <Text style={styles.label}>Select ID Type</Text>
@@ -53,7 +53,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
 
       <AppInput
         label="ID Number"
-        placeholder="Enter your ID / NIN number"
+        placeholder="Enter ID or NIN"
         value={idNumber}
         onChangeText={setIdNumber}
         keyboardType="number-pad"
@@ -74,7 +74,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
           <View style={styles.previewOverlay}>
             <View style={styles.badgeSuccess}>
               <Ionicons name="checkmark-circle" size={14} color={Palette.neutrals.white} />
-              <Text style={styles.badgeSuccessText}>ID Document Attached</Text>
+              <Text style={styles.badgeSuccessText}>Document Attached</Text>
             </View>
             <TouchableOpacity
               style={styles.changeDocBtn}
@@ -94,13 +94,13 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
         >
           <Ionicons name="cloud-upload-outline" size={32} color={Palette.primary.darkGreen} />
           <Text style={styles.uploadTitle}>Upload ID Document</Text>
-          <Text style={styles.uploadSubtext}>Tap to pick photo from gallery or document</Text>
+          <Text style={styles.uploadSubtext}>Choose from gallery or documents</Text>
         </TouchableOpacity>
       )}
 
       <View style={{ marginBottom: 12 }}>
         <LocationPicker
-          label="State of Residence"
+          label="State"
           placeholder="Select State"
           value={stateName}
           options={statesList}
@@ -111,7 +111,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
 
       <View style={{ marginBottom: 12 }}>
         <LocationPicker
-          label="LGA of Residence"
+          label="LGA"
           placeholder="Select LGA"
           value={lga}
           options={lgasList}
@@ -125,7 +125,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
         activeOpacity={0.85}
         onPress={handleVerifyStep1}
       >
-        <Text style={styles.actionBtnText}>Verify</Text>
+        <Text style={styles.actionBtnText}>Continue</Text>
       </TouchableOpacity>
     </View>
   );

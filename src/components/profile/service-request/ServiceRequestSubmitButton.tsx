@@ -21,7 +21,7 @@ export function ServiceRequestSubmitButton({
       onPress={onSubmit}
     >
       <Text style={styles.submitBtnText}>
-        {isSubmitting ? 'Submitting Request...' : 'Send Request to Artisans'}
+        {isSubmitting ? 'Submitting...' : 'Send Request'}
       </Text>
     </TouchableOpacity>
   );

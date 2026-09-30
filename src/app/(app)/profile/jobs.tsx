@@ -269,7 +269,7 @@ export default function MyJobsScreen() {
     switch (status) {
       case 'published':
       case 'accepted':
-        return { bg: Palette.primary.paleGreen, text: Palette.primary.darkGreen, label: status === 'accepted' ? 'Accepted Winner' : 'Published' };
+        return { bg: Palette.primary.paleGreen, text: Palette.primary.darkGreen, label: status === 'accepted' ? 'Accepted' : 'Published' };
       case 'in_progress':
       case 'pending':
         return { bg: '#DBEAFE', text: '#1D4ED8', label: status === 'pending' ? 'Pending Review' : 'In Progress' };
@@ -299,7 +299,7 @@ export default function MyJobsScreen() {
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
-          {isArtisan ? 'My Submitted Quotes' : 'My Posted Jobs'}
+          {isArtisan ? 'My Proposals' : 'My Jobs'}
         </Text>
         {!isArtisan ? (
           <TouchableOpacity
@@ -357,7 +357,7 @@ export default function MyJobsScreen() {
         {isCurrentLoading ? (
           <View style={styles.centerBox}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-            <Text style={styles.loadingText}>Loading marketplace items...</Text>
+            <Text style={styles.loadingText}>Loading...</Text>
           </View>
         ) : isArtisan ? (
           /* Artisan Proposals View */
@@ -367,8 +367,8 @@ export default function MyJobsScreen() {
               <Text style={styles.emptyTitle}>No Proposals Found</Text>
               <Text style={styles.emptySub}>
                 {activeTab === 'all'
-                  ? 'You have not submitted proposals to any open job listings yet.'
-                  : `No proposals currently marked as ${activeTab}.`}
+                  ? 'You have not submitted any proposals yet.'
+                  : `No ${activeTab} proposals.`}
               </Text>
               <TouchableOpacity
                 style={styles.emptyCta}
@@ -376,7 +376,7 @@ export default function MyJobsScreen() {
                 onPress={() => router.push('/(app)/(tabs)')}
               >
                 <Ionicons name="construct-outline" size={18} color={Palette.neutrals.white} />
-                <Text style={styles.emptyCtaText}>Browse Open Jobs Feed</Text>
+                <Text style={styles.emptyCtaText}>Browse Jobs</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -396,10 +396,10 @@ export default function MyJobsScreen() {
                   </View>
 
                   <View style={styles.quoteHighlightBox}>
-                    <Text style={styles.quoteHighlightLabel}>Your Proposed Fee:</Text>
+                    <Text style={styles.quoteHighlightLabel}>Proposed Fee:</Text>
                     <Text style={styles.quoteHighlightAmount}>₦{prop.proposed_amount?.toLocaleString()}</Text>
                     <Text style={styles.quoteHighlightDuration}>
-                      Est. Duration: {prop.estimated_duration_days} day(s)
+                      Est. Duration: {prop.estimated_duration_days} days
                     </Text>
                   </View>
 
@@ -430,7 +430,7 @@ export default function MyJobsScreen() {
                       }
                     >
                       <Ionicons name="eye-outline" size={14} color={Palette.neutrals.white} />
-                      <Text style={styles.primaryActionBtnText}>View Job Details</Text>
+                      <Text style={styles.primaryActionBtnText}>View Details</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -442,10 +442,10 @@ export default function MyJobsScreen() {
           !clientJobs || clientJobs.length === 0 ? (
             <View style={styles.emptyCard}>
               <Ionicons name="briefcase-outline" size={48} color={Palette.neutrals.ash} />
-              <Text style={styles.emptyTitle}>No Job Listings Found</Text>
+              <Text style={styles.emptyTitle}>No Jobs Found</Text>
               <Text style={styles.emptySub}>
                 {activeTab === 'all'
-                  ? 'You have not posted any repair or maintenance job requests yet.'
+                  ? 'You have not posted any jobs yet.'
                   : `No jobs currently in ${activeTab.replace('_', ' ')} status.`}
               </Text>
               <TouchableOpacity
@@ -454,7 +454,7 @@ export default function MyJobsScreen() {
                 onPress={() => setPostModalVisible(true)}
               >
                 <Ionicons name="add-circle-outline" size={18} color={Palette.neutrals.white} />
-                <Text style={styles.emptyCtaText}>Post Your First Job Lead</Text>
+                <Text style={styles.emptyCtaText}>Post a Job</Text>
               </TouchableOpacity>
             </View>
           ) : (

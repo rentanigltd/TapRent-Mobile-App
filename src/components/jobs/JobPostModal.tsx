@@ -162,7 +162,7 @@ export function JobPostModal({ visible, onClose, onSuccess }: JobPostModalProps)
             />
 
             {/* Budget */}
-            <Text style={styles.label}>Budget (NGN ₦) *</Text>
+            <Text style={styles.label}>Budget (₦) *</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. 25000"

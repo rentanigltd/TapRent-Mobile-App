@@ -78,7 +78,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
-        <Text style={styles.loadingText}>Fetching available artisan jobs...</Text>
+        <Text style={styles.loadingText}>Loading available jobs...</Text>
       </View>
     );
   }
@@ -89,13 +89,13 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     return (
       <View style={styles.centerContainer}>
         <Ionicons name="construct-outline" size={44} color={Palette.neutrals.silver} />
-        <Text style={styles.emptyTitle}>No Open Jobs Right Now</Text>
+        <Text style={styles.emptyTitle}>No Open Jobs</Text>
         <Text style={styles.emptySubtitle}>
-          New client maintenance requests will appear here as soon as they are published.
+          New jobs will appear here as they are posted.
         </Text>
         <TouchableOpacity style={styles.refreshBtn} onPress={() => refetch()}>
           <Ionicons name="reload-outline" size={16} color={Palette.neutrals.white} />
-          <Text style={styles.refreshBtnText}>Refresh Feed</Text>
+          <Text style={styles.refreshBtnText}>Refresh</Text>
         </TouchableOpacity>
       </View>
     );
@@ -164,7 +164,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
               activeOpacity={0.85}
               onPress={() => handleNavigateToDetails(job)}
             >
-              <Text style={styles.applyBtnText}>View Details & Quote</Text>
+              <Text style={styles.applyBtnText}>View Details</Text>
               <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
             </TouchableOpacity>
           </TouchableOpacity>

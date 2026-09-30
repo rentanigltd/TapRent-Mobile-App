@@ -90,16 +90,16 @@ const Home = () => {
                             >
                                 <View style={styles.emptyContainer}>
                                     <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
-                                    <Text style={styles.emptyTitle}>No matching properties</Text>
+                                    <Text style={styles.emptyTitle}>No Properties Found</Text>
                                     <Text style={styles.emptySubtitle}>
-                                        Try tweaking your filter selections or search terms.
+                                        Try adjusting your filters or search terms.
                                     </Text>
                                     <TouchableOpacity
                                         style={styles.resetButton}
                                         onPress={handleResetFilters}
                                         activeOpacity={0.8}
                                     >
-                                        <Text style={styles.resetButtonText}>Reset All Filters</Text>
+                                        <Text style={styles.resetButtonText}>Reset Filters</Text>
                                     </TouchableOpacity>
                                 </View>
                             </ScrollView>

@@ -40,8 +40,7 @@ export const NotificationList: React.FC<NotificationListProps> = ({
           </View>
           <Text style={styles.emptyTitle}>All Caught Up!</Text>
           <Text style={styles.emptySubtitle}>
-            You don't have any notifications right now. We'll alert you when
-            there are updates on your listings, applications, or bookings.
+            You have no new notifications. We'll alert you when there are updates.
           </Text>
         </View>
       )}

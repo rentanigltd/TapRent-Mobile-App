@@ -257,7 +257,7 @@ export function BatchInspectionSlotModal({
 
                   {/* Manual Date Input Option */}
                   <View style={styles.manualInputRow}>
-                    <Text style={styles.manualInputLabel}>Or enter date (YYYY-MM-DD):</Text>
+                    <Text style={styles.manualInputLabel}>Or enter date:</Text>
                     <TextInput
                       style={styles.manualInput}
                       value={date}
@@ -377,7 +377,7 @@ export function BatchInspectionSlotModal({
 
             {/* Slot Duration Selector */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Slot Duration (Minutes)</Text>
+              <Text style={styles.label}>Slot Duration</Text>
               <View style={styles.optionsRow}>
                 {DURATION_OPTIONS.map((mins) => (
                   <TouchableOpacity

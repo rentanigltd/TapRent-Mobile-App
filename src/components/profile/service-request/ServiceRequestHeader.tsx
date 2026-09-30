@@ -14,7 +14,7 @@ export function ServiceRequestHeader({ onBack, onInfoPress }: ServiceRequestHead
       <TouchableOpacity onPress={onBack} style={styles.iconBtn} activeOpacity={0.7}>
         <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
       </TouchableOpacity>
-      <Text style={styles.headerTitle}>Submit Service Request</Text>
+      <Text style={styles.headerTitle}>Service Request</Text>
       <TouchableOpacity onPress={onInfoPress} style={styles.iconBtn} activeOpacity={0.7}>
         <Ionicons name="information-circle-outline" size={22} color={Palette.neutrals.white} />
       </TouchableOpacity>

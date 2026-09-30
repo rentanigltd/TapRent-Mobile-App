@@ -79,7 +79,7 @@ const NotificationScreen = () => {
           />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Notification</Text>
+        <Text style={styles.headerTitle}>Notifications</Text>
 
         <TouchableOpacity
           style={styles.supportButton}

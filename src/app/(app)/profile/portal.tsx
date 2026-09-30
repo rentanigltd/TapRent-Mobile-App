@@ -14,10 +14,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const LEGAL_DOCUMENTS = [
   { id: '1', title: 'Standard Tenancy Agreement', type: 'PDF Document', icon: 'document-text-outline' },
-  { id: '2', title: 'Rent Payment Receipt Generator', type: 'Interactive Form', icon: 'receipt-outline' },
-  { id: '3', title: '7-Day Notice to Quit Template', type: 'Legal Notice', icon: 'warning-outline' },
+  { id: '2', title: 'Rent Payment Receipt', type: 'Receipt', icon: 'receipt-outline' },
+  { id: '3', title: '7-Day Notice to Quit', type: 'Legal Notice', icon: 'warning-outline' },
   { id: '4', title: 'Property Condition & Inventory Form', type: 'Checklist', icon: 'clipboard-outline' },
-  { id: '5', title: 'Tenant Invitations & Applications', type: 'Management Tool', icon: 'mail-unread-outline' },
+  { id: '5', title: 'Tenant Invitations', type: 'Document', icon: 'mail-unread-outline' },
 ];
 
 export default function PortalScreen() {
@@ -37,7 +37,7 @@ export default function PortalScreen() {
       confirmLabel: 'Report',
       cancelLabel: 'Cancel',
       onConfirm: () => {
-        toast.error('Account report submitted to legal review team.');
+        toast.error('Report submitted. Our support team will review it.');
       },
     });
   };
@@ -49,14 +49,14 @@ export default function PortalScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Portal</Text>
+        <Text style={styles.headerTitle}>My Documents</Text>
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="shield-checkmark-outline" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.sectionTitle}>Generate Legal Document</Text>
+        <Text style={styles.sectionTitle}>Legal Documents</Text>
 
         <View style={styles.docList}>
           {LEGAL_DOCUMENTS.map((doc) => (

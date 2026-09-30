@@ -36,7 +36,7 @@ export function JobProposalForm({
       <Text style={styles.cardHeaderTitle}>Submit Proposal & Quote</Text>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.inputLabel}>YOUR ESTIMATED FEE (₦) *</Text>
+        <Text style={styles.inputLabel}>ESTIMATED FEE (₦) *</Text>
         <TextInput
           style={styles.textInput}
           value={quoteInput}
@@ -48,7 +48,7 @@ export function JobProposalForm({
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.inputLabel}>ESTIMATED COMPLETION TIME (DAYS) *</Text>
+        <Text style={styles.inputLabel}>ESTIMATED DAYS TO COMPLETE *</Text>
         <TextInput
           style={styles.textInput}
           value={durationInput}

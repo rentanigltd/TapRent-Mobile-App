@@ -107,12 +107,12 @@ export default function PremiumScreen() {
               >
                 {isAccessActive
                   ? "Active Subscription"
-                  : "Freemium / Inactive Plan"}
+                  : "Free Plan"}
               </Text>
               <Text style={styles.statusBannerSub}>
                 {isAccessActive
                   ? `${currentEntitlement.days_remaining} days remaining on ${currentEntitlement.service_name}`
-                  : "Upgrade today to unlock unlimited features and priority lead access."}
+                  : "Upgrade to unlock all features and priority access."}
               </Text>
             </View>
           </View>
@@ -123,7 +123,7 @@ export default function PremiumScreen() {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
             <Text style={styles.loadingText}>
-              Fetching localized catalog...
+              Loading plans...
             </Text>
           </View>
         ) : (

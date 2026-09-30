@@ -77,7 +77,7 @@ export function StepTwoFeaturesForm({
   return (
     <View style={styles.formContainer}>
       <Text style={styles.formSectionHeading}>
-        Building & Power Specifications
+        Building & Power
       </Text>
 
       {/* Toggle Switches */}
@@ -85,7 +85,7 @@ export function StepTwoFeaturesForm({
         <View style={styles.fieldHalf}>
           <View style={styles.labelContainer}>
             <Text style={styles.label} numberOfLines={2}>
-              Modern Facilities (Water, Light)
+              Modern Facilities
             </Text>
           </View>
           <View style={styles.radioRow}>
@@ -228,7 +228,7 @@ export function StepTwoFeaturesForm({
       </View>
 
       <Text style={[styles.formSectionHeading, { marginTop: 12 }]}>
-        Financial & Fee Breakdown
+        Pricing & Fees
       </Text>
 
       <View style={styles.row}>
@@ -243,12 +243,10 @@ export function StepTwoFeaturesForm({
           />
         </View>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>
-            Agent Fee {isLandlord ? "(Excluded for Landlord)" : ""}
-          </Text>
+          <Text style={styles.label}>Agent Fee</Text>
           <TextInput
             style={[styles.input, isLandlord && styles.disabledInput]}
-            value={isLandlord ? "₦0 (Direct Listing)" : agentFee}
+            value={isLandlord ? "₦0" : agentFee}
             onChangeText={setAgentFee}
             placeholder={isLandlord ? "" : "e.g. ₦20,000"}
             placeholderTextColor="#9CA3AF"
@@ -259,7 +257,7 @@ export function StepTwoFeaturesForm({
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Agreement & Legal Fee</Text>
+          <Text style={styles.label}>Agreement Fee</Text>
           <TextInput
             style={styles.input}
             value={agreementFee}

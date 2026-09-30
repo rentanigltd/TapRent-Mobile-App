@@ -240,8 +240,8 @@ export function useBoostListing() {
   const handleCheckoutSuccess = useCallback(() => {
     setIsCheckoutModalVisible(false);
     modal.success({
-      title: "Boost Activated!",
-      message: `Your property listing has been successfully boosted with ${activePkg?.title}!`,
+      title: "Boost Activated",
+      message: "Your listing is now boosted.",
     });
     refetchBoostStatus();
     // Invalidate properties cache so the app updates badge
@@ -249,11 +249,11 @@ export function useBoostListing() {
     setTimeout(() => {
       router.back();
     }, 1200);
-  }, [activePkg?.title, dispatch, modal, refetchBoostStatus, router]);
+  }, [dispatch, modal, refetchBoostStatus, router]);
 
   const handleCheckoutCancel = useCallback(() => {
     setIsCheckoutModalVisible(false);
-    toast.info("Boost checkout was cancelled.");
+    toast.info("Checkout cancelled.");
     refetchBoostStatus();
   }, [refetchBoostStatus, toast]);
 

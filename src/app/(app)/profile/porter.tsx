@@ -52,7 +52,7 @@ export default function PorterScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Porter</Text>
         <TouchableOpacity
-          onPress={() => toast.info('Porter Hub: Operations, leases, tickets & legal vault.')}
+          onPress={() => toast.info('Manage leases, requests, and documents in one place.')}
           style={styles.iconBtn}
           activeOpacity={0.7}
         >

@@ -64,7 +64,7 @@ export default function JobDetailsScreen() {
       />
 
       {isJobLoading ? (
-        <JobLoadingState message="Fetching job listing details..." />
+        <JobLoadingState message="Loading job details..." />
       ) : isJobError ? (
         <JobErrorState onRetry={() => refetchJob()} />
       ) : (

@@ -106,7 +106,7 @@ export function SubmitProposalModal({
             </View>
 
             {/* Proposed Amount */}
-            <Text style={styles.label}>Your Quote Amount (NGN ₦) *</Text>
+            <Text style={styles.label}>Your Quote Amount (₦) *</Text>
             <TextInput
               style={styles.textInput}
               placeholder={`e.g. ${job.budget_amount || 30000}`}
@@ -117,7 +117,7 @@ export function SubmitProposalModal({
             />
 
             {/* Duration Days */}
-            <Text style={styles.label}>Estimated Completion Time (Days) *</Text>
+            <Text style={styles.label}>Estimated Days to Complete *</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. 1"
@@ -128,10 +128,10 @@ export function SubmitProposalModal({
             />
 
             {/* Cover Message / Pitch */}
-            <Text style={styles.label}>Pitch / Message to Client *</Text>
+            <Text style={styles.label}>Message to Client *</Text>
             <TextInput
               style={[styles.textInput, styles.textArea]}
-              placeholder="Introduce your experience, tools, availability, or PPR/electrical equipment details..."
+              placeholder="Briefly describe your experience and availability..."
               placeholderTextColor={Palette.neutrals.ash}
               multiline
               numberOfLines={4}

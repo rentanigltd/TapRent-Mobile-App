@@ -143,7 +143,7 @@ export const ContactOtpStep: React.FC<ContactOtpStepProps> = ({
           <View style={styles.otpActionSection}>
             {!phoneOtpSent ? (
               <AppButton
-                title="Send SMS OTP Code"
+                title="Send Verification Code"
                 onPress={handleSendPhoneOtp}
                 loading={isSendingPhoneOtp}
                 style={styles.sendOtpBtn}
@@ -167,7 +167,7 @@ export const ContactOtpStep: React.FC<ContactOtpStepProps> = ({
                     disabled={isSendingPhoneOtp}
                   >
                     <Text style={styles.resendBtnText}>
-                      {isSendingPhoneOtp ? 'Sending...' : 'Resend SMS'}
+                      {isSendingPhoneOtp ? 'Sending...' : 'Resend Code'}
                     </Text>
                   </TouchableOpacity>
 

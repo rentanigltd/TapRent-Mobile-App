@@ -31,7 +31,7 @@ export default function ReferralsScreen() {
         <TouchableOpacity onPress={handleGoBack} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Refer & Earn Rewards</Text>
+        <Text style={styles.headerTitle}>Refer & Earn</Text>
         <TouchableOpacity onPress={handleShowInfo} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="gift-outline" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
@@ -54,7 +54,7 @@ export default function ReferralsScreen() {
         {/* Redeem Button */}
         <TouchableOpacity style={styles.redeemBtn} onPress={handleRedeem} activeOpacity={0.85}>
           <Ionicons name="wallet-outline" size={20} color={Palette.primary.darkGreen} />
-          <Text style={styles.redeemBtnText}>Redeem Points to Wallet Balance</Text>
+          <Text style={styles.redeemBtnText}>Redeem to Wallet</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

@@ -32,7 +32,7 @@ const VAULT_DOCS: DocumentItem[] = [
   },
   {
     id: 'doc-receipt',
-    title: 'Rent Payment Receipt Generator',
+    title: 'Rent Payment Receipt',
     type: 'Financial Proof',
     icon: 'receipt-outline',
     category: 'receipt',
@@ -48,7 +48,7 @@ const VAULT_DOCS: DocumentItem[] = [
   },
   {
     id: 'doc-notice',
-    title: 'Notice to Quit & Tenancy Communications',
+    title: 'Notice to Quit',
     type: 'Statutory Notice',
     icon: 'warning-outline',
     category: 'legal',
@@ -69,7 +69,7 @@ export function DocumentVaultList({ leaseSummary }: DocumentVaultListProps) {
   };
 
   const handleDownload = () => {
-    toast.success(`Exported ${selectedDoc?.title || 'document'} to device storage.`);
+    toast.success(`Saved ${selectedDoc?.title || 'document'} to device.`);
     setSelectedDoc(null);
   };
 
@@ -82,7 +82,7 @@ export function DocumentVaultList({ leaseSummary }: DocumentVaultListProps) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Document Vault</Text>
+        <Text style={styles.title}>My Documents</Text>
         <Text style={styles.subtitle}>Verified digital agreements and payment records</Text>
       </View>
 

@@ -60,7 +60,7 @@ export function IssuePhotosCard({
           <Text style={styles.uploadTitle}>
             {photos.length === 0 ? 'Attach Photos of Issue' : 'Add Another Photo'}
           </Text>
-          <Text style={styles.uploadSub}>Tap to open device gallery (Max 3 photos)</Text>
+          <Text style={styles.uploadSub}>Upload up to 3 photos</Text>
         </TouchableOpacity>
       )}
     </View>

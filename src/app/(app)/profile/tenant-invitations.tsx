@@ -35,9 +35,9 @@ export default function TenantInvitationsScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Tenant Applications</Text>
+        <Text style={styles.headerTitle}>Tenant Invitations</Text>
         <TouchableOpacity
-          onPress={() => toast.info('Send direct digital lease invitations to your tenants.')}
+          onPress={() => toast.info('Send lease invitations to prospective tenants.')}
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
@@ -77,7 +77,7 @@ export default function TenantInvitationsScreen() {
         {isLoading && applications.length === 0 ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-            <Text style={styles.loadingText}>Fetching applications...</Text>
+            <Text style={styles.loadingText}>Loading applications...</Text>
           </View>
         ) : applications.length === 0 ? (
           <View style={styles.emptyCard}>
@@ -86,7 +86,7 @@ export default function TenantInvitationsScreen() {
             </View>
             <Text style={styles.emptyTitle}>No Applications Yet</Text>
             <Text style={styles.emptySub}>
-              Prospective tenants who apply to your listed properties will appear here for your review and approval.
+              Tenants who apply to your listings will appear here for review.
             </Text>
           </View>
         ) : (

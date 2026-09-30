@@ -13,11 +13,10 @@ export function JobPaywallBanner({ isClaimingTrial, onClaimTrial }: JobPaywallBa
     <View style={styles.paywallBanner}>
       <View style={styles.paywallHeader}>
         <Ionicons name="lock-closed" size={20} color="#D97706" />
-        <Text style={styles.paywallTitle}>Full Details Redacted</Text>
+        <Text style={styles.paywallTitle}>Client Details Locked</Text>
       </View>
       <Text style={styles.paywallText}>
-        Client phone number, full street address, and bidding are locked. Activate your 30-Day Free Trial
-        or upgrade to Job Plug Pro to unlock unlimited leads.
+        Client contact info and address are locked. Start your 30-day free trial or subscribe to access all leads.
       </Text>
       <TouchableOpacity
         style={[styles.claimTrialBtn, isClaimingTrial && { opacity: 0.7 }]}

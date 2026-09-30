@@ -7,7 +7,7 @@ interface JobLoadingStateProps {
   message?: string;
 }
 
-export function JobLoadingState({ message = 'Fetching job listing details...' }: JobLoadingStateProps) {
+export function JobLoadingState({ message = 'Loading job details...' }: JobLoadingStateProps) {
   return (
     <View style={styles.centerBox}>
       <ActivityIndicator size="large" color={Palette.primary.paleGreen} />
@@ -25,7 +25,7 @@ interface JobErrorStateProps {
 export function JobErrorState({
   onRetry,
   title = 'Unable to Load Job',
-  subtitle = 'Could not load details for this listing. Please check your connection.',
+  subtitle = 'Could not load details for this job. Please check your connection.',
 }: JobErrorStateProps) {
   return (
     <View style={styles.centerBox}>

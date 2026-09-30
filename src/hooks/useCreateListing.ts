@@ -143,7 +143,7 @@ export function useCreateListing() {
       uploadedImages.some((url) => !url.startsWith("http"))
     ) {
       toast.info(
-        "Please wait a moment for photos to finish uploading to Cloudinary",
+        "Please wait for photos to finish uploading.",
       );
       return;
     }
@@ -238,7 +238,7 @@ export function useCreateListing() {
           : Array.isArray(err?.data?.message)
             ? err.data.message.join(", ")
             : err?.message ||
-              "Failed to post property listing to backend server.";
+              "Failed to create listing. Please try again.";
       modal.error({
         title: "Error",
         message: errorMessage,

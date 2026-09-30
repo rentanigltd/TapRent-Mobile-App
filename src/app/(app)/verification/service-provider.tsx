@@ -149,19 +149,19 @@ export default function ServiceProviderVerificationScreen() {
 
   const handleStep1Continue = () => {
     if (!governmentIdType) {
-      toast.error('Please select a Government Issued ID type.');
+      toast.error('Please select an ID type.');
       return;
     }
     if (!idDocumentUrl) {
-      toast.error('Please upload your Government Issued ID document.');
+      toast.error('Please upload your ID document.');
       return;
     }
     if (!stateName || !lga) {
-      toast.error('Please select your State and LGA of residence.');
+      toast.error('Please select your State and LGA.');
       return;
     }
     if (!tradeType) {
-      toast.error('Please select your Trade Type.');
+      toast.error('Please select your trade.');
       return;
     }
     setStep(2);
@@ -169,11 +169,11 @@ export default function ServiceProviderVerificationScreen() {
 
   const handleStep2Verify = () => {
     if (!businessName.trim()) {
-      toast.error('Please enter your Business Name.');
+      toast.error('Please enter your business name.');
       return;
     }
     if (!yearsExperience) {
-      toast.error('Please select your Years of Experience.');
+      toast.error('Please select your experience.');
       return;
     }
     setStep(3);
@@ -181,7 +181,7 @@ export default function ServiceProviderVerificationScreen() {
 
   const handleConfirmFinal = async () => {
     if (!selfieUrl) {
-      toast.error('Please take or upload a selfie photo to complete verification.');
+      toast.error('Please take a selfie to complete verification.');
       return;
     }
 
@@ -232,7 +232,7 @@ export default function ServiceProviderVerificationScreen() {
       // 4. Success UI & Safe Navigation
       modal.success({
         title: "Verification Submitted",
-        message: 'Your service provider credentials and identity documents have been submitted for verification review!',
+        message: 'Your verification details have been submitted for review.',
         confirmLabel: 'Continue',
         onConfirm: () => {
           router.replace('/(app)/(tabs)');
@@ -276,7 +276,7 @@ export default function ServiceProviderVerificationScreen() {
             {step === 3 ? 'Take a Selfie' : 'Verify as a Service Provider'}
           </Text>
           <Text style={styles.screenSubtitle}>
-            All information for this account is secured,{'\n'}complete the form to be a Service Provider
+            Complete your verification to get hired as a Service Provider.
           </Text>
         </View>
 
@@ -284,7 +284,7 @@ export default function ServiceProviderVerificationScreen() {
         {step === 1 && (
           <View style={styles.formContainer}>
             <LocationPicker
-              label="Government issued ID"
+              label="Government ID"
               placeholder="Select an option"
               options={ID_OPTIONS}
               value={governmentIdType}
@@ -321,7 +321,7 @@ export default function ServiceProviderVerificationScreen() {
             </TouchableOpacity>
 
             <LocationPicker
-              label="State of Residence"
+              label="State"
               placeholder="Select an option"
               options={statesList}
               value={stateName}
@@ -330,7 +330,7 @@ export default function ServiceProviderVerificationScreen() {
             />
 
             <LocationPicker
-              label="LGA of Residence"
+              label="LGA"
               placeholder="Select an option"
               options={lgasList}
               value={lga}
@@ -339,7 +339,7 @@ export default function ServiceProviderVerificationScreen() {
             />
 
             <LocationPicker
-              label="Trade Type"
+              label="Trade"
               placeholder="Select an option"
               options={TRADE_OPTIONS}
               value={tradeType}
@@ -416,7 +416,7 @@ export default function ServiceProviderVerificationScreen() {
             />
 
             <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.85} onPress={handleStep2Verify}>
-              <Text style={styles.primaryBtnText}>Verify</Text>
+              <Text style={styles.primaryBtnText}>Continue</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -459,7 +459,7 @@ export default function ServiceProviderVerificationScreen() {
               onPress={handleConfirmFinal}
             >
               <Text style={styles.primaryBtnText}>
-                {isSubmitting ? 'Submitting...' : 'Confirm'}
+                {isSubmitting ? 'Submitting...' : 'Submit Verification'}
               </Text>
             </TouchableOpacity>
           </View>

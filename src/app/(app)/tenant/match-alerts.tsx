@@ -96,7 +96,7 @@ export default function TenantMatchAlertsScreen() {
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Saved Match Alerts</Text>
+        <Text style={styles.headerTitle}>Match Alerts</Text>
 
         <TouchableOpacity
           style={styles.headerAddBtn}
@@ -112,7 +112,7 @@ export default function TenantMatchAlertsScreen() {
         <View style={styles.infoBox}>
           <Ionicons name="notifications-circle-outline" size={22} color="#92400E" />
           <Text style={styles.infoText}>
-            Renta automatically monitors new listings and sends instant push & email alerts the moment a matching property is posted!
+            Get notified the moment a property matching your preferences is listed.
           </Text>
         </View>
 
@@ -135,9 +135,9 @@ export default function TenantMatchAlertsScreen() {
                 <View style={styles.emptyIconCircle}>
                   <Ionicons name="notifications-off-outline" size={42} color={Palette.primary.darkGreen} />
                 </View>
-                <Text style={styles.emptyTitle}>No Active Match Alerts</Text>
+                <Text style={styles.emptyTitle}>No Match Alerts</Text>
                 <Text style={styles.emptySub}>
-                  Set up instant alerts for your preferred state, LGA, property category, and budget.
+                  Set up alerts for your preferred location, property type, and budget.
                 </Text>
                 <TouchableOpacity
                   style={styles.createAlertBtn}
