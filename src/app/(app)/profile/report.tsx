@@ -5,83 +5,83 @@ import {
   ReportReasonList,
   ReportTabs,
   ReportTargetCard,
-} from '@/components/report';
-import { Palette, SpacingScale } from '@/constants/theme';
+} from "@/components/report";
+import { Palette, SpacingScale } from "@/constants/theme";
 import {
   useGetMyReportsQuery,
   useSubmitReportMutation,
-} from '@/services/reportApi';
-import { ReportPayload, ReportTargetType } from '@/types/report';
-import { useToast } from '@omnitoast/native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+} from "@/services/reportApi";
+import { ReportPayload, ReportTargetType } from "@/types/report";
+import { useToast } from "@omnitoast/native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const PROPERTY_REASONS: ReasonOption[] = [
   {
-    id: 'fake_listing',
-    label: 'Outdated or fake listing',
-    icon: 'location-outline',
+    id: "fake_listing",
+    label: "Outdated or fake listing",
+    icon: "location-outline",
   },
   {
-    id: 'hidden_costs',
-    label: 'Hidden costs or deceptive pricing',
-    icon: 'cash-outline',
+    id: "hidden_costs",
+    label: "Hidden costs or deceptive pricing",
+    icon: "cash-outline",
   },
   {
-    id: 'inaccurate_info',
-    label: 'Inaccurate photos or specifications',
-    icon: 'images-outline',
+    id: "inaccurate_info",
+    label: "Inaccurate photos or specifications",
+    icon: "images-outline",
   },
   {
-    id: 'slow_communication',
-    label: 'Unresponsive or unreachable host',
-    icon: 'chatbubble-ellipses-outline',
+    id: "slow_communication",
+    label: "Unresponsive or unreachable host",
+    icon: "chatbubble-ellipses-outline",
   },
   {
-    id: 'scam_fraud',
-    label: 'Suspected scam or payment extortion',
-    icon: 'shield-outline',
+    id: "scam_fraud",
+    label: "Suspected scam or payment extortion",
+    icon: "shield-outline",
   },
   {
-    id: 'other',
-    label: 'Other problem with this listing',
-    icon: 'alert-circle-outline',
+    id: "other",
+    label: "Other problem with this listing",
+    icon: "alert-circle-outline",
   },
 ];
 
 const GENERAL_REASONS: ReasonOption[] = [
   {
-    id: 'fraud_account',
-    label: 'Fraudulent account or identity theft',
-    icon: 'person-remove-outline',
+    id: "fraud_account",
+    label: "Fraudulent account or identity theft",
+    icon: "person-remove-outline",
   },
   {
-    id: 'harassment',
-    label: 'Harassment, abusive chat or intimidation',
-    icon: 'warning-outline',
+    id: "harassment",
+    label: "Harassment, abusive chat or intimidation",
+    icon: "warning-outline",
   },
   {
-    id: 'breach_contract',
-    label: 'Breach of agreement or inspection failure',
-    icon: 'document-text-outline',
+    id: "breach_contract",
+    label: "Breach of agreement or inspection failure",
+    icon: "document-text-outline",
   },
   {
-    id: 'payment_fraud',
-    label: 'Unauthorized payment or external transfer scam',
-    icon: 'card-outline',
+    id: "payment_fraud",
+    label: "Unauthorized payment or external transfer scam",
+    icon: "card-outline",
   },
   {
-    id: 'other',
-    label: 'Other policy or safety violation',
-    icon: 'alert-circle-outline',
+    id: "other",
+    label: "Other policy or safety violation",
+    icon: "alert-circle-outline",
   },
 ];
 
@@ -97,21 +97,25 @@ export default function ReportScreen() {
   }>();
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<'form' | 'history'>('form');
+  const [activeTab, setActiveTab] = useState<"form" | "history">("form");
 
   // Form State
   const initialTargetType: ReportTargetType =
-    params.targetType === 'property' ||
-    params.targetType === 'agent' ||
-    params.targetType === 'service_provider' ||
-    params.targetType === 'user'
+    params.targetType === "property" ||
+    params.targetType === "agent" ||
+    params.targetType === "service_provider" ||
+    params.targetType === "user"
       ? params.targetType
-      : 'property';
+      : "property";
 
-  const [targetType, setTargetType] = useState<ReportTargetType>(initialTargetType);
-  const [customTargetId, setCustomTargetId] = useState<string>(params.targetId || '');
-  const [selectedReasonId, setSelectedReasonId] = useState<string>('fake_listing');
-  const [detailsText, setDetailsText] = useState<string>('');
+  const [targetType, setTargetType] =
+    useState<ReportTargetType>(initialTargetType);
+  const [customTargetId, setCustomTargetId] = useState<string>(
+    params.targetId || "",
+  );
+  const [selectedReasonId, setSelectedReasonId] =
+    useState<string>("fake_listing");
+  const [detailsText, setDetailsText] = useState<string>("");
 
   // API hooks
   const [submitReport, { isLoading: isSubmitting }] = useSubmitReportMutation();
@@ -123,7 +127,7 @@ export default function ReportScreen() {
   } = useGetMyReportsQuery();
 
   const reasonsList = useMemo(() => {
-    return targetType === 'property' ? PROPERTY_REASONS : GENERAL_REASONS;
+    return targetType === "property" ? PROPERTY_REASONS : GENERAL_REASONS;
   }, [targetType]);
 
   const selectedReasonObj = useMemo(() => {
@@ -134,11 +138,11 @@ export default function ReportScreen() {
 
   const handleSubmitReport = async () => {
     if (!effectiveTargetId) {
-      toast.error('Please enter a reference name or ID.');
+      toast.error("Please enter a reference name or ID.");
       return;
     }
 
-    const reasonLabel = selectedReasonObj?.label || 'Safety issue reported';
+    const reasonLabel = selectedReasonObj?.label || "Safety issue reported";
     const payload: ReportPayload = {
       target_type: targetType,
       target_id: effectiveTargetId,
@@ -147,15 +151,17 @@ export default function ReportScreen() {
     };
 
     try {
-      await submitReport(payload).unwrap();
+      const res = await submitReport(payload).unwrap();
+      console.log("Res", res);
       modal.success({
-        title: 'Report Submitted',
+        title: "Report Submitted",
         message:
-          'Your report has been submitted. We will review it shortly.',
-        confirmLabel: 'View My Reports',
+          res?.reason ||
+          "Your report has been submitted. We will review it shortly.",
+        confirmLabel: "View My Reports",
         onConfirm: () => {
-          setActiveTab('history');
-          setDetailsText('');
+          setActiveTab("history");
+          setDetailsText("");
         },
       });
     } catch (err: any) {
@@ -163,16 +169,16 @@ export default function ReportScreen() {
         err?.data?.message ||
         err?.data?.error ||
         err?.message ||
-        'Failed to submit report. Please try again.';
+        "Failed to submit report. Please try again.";
       modal.error({
-        title: 'Submission Failed',
+        title: "Submission Failed",
         message: errMsg,
       });
     }
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar
         barStyle="light-content"
         backgroundColor={Palette.primary.darkGreen}
@@ -190,10 +196,10 @@ export default function ReportScreen() {
       />
 
       {/* Main Content */}
-      {activeTab === 'form' ? (
+      {activeTab === "form" ? (
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -205,7 +211,9 @@ export default function ReportScreen() {
               targetType={targetType}
               onTargetTypeChange={(type) => {
                 setTargetType(type);
-                setSelectedReasonId(type === 'property' ? 'fake_listing' : 'fraud_account');
+                setSelectedReasonId(
+                  type === "property" ? "fake_listing" : "fraud_account",
+                );
               }}
               targetId={params.targetId}
               targetTitle={params.title}
@@ -235,7 +243,7 @@ export default function ReportScreen() {
           isLoading={isLoadingReports}
           isFetching={isFetchingReports}
           onRefresh={refetchReports}
-          onNewReportPress={() => setActiveTab('form')}
+          onNewReportPress={() => setActiveTab("form")}
         />
       )}
     </SafeAreaView>
