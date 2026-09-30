@@ -12,7 +12,7 @@ interface SettingsDataSectionProps {
 export function SettingsDataSection({
   onClearCache,
   version = 'v2.4.1',
-  build = 'Build 2026.09 (Production release)',
+  build = 'Build 2026.09',
 }: SettingsDataSectionProps) {
   return (
     <View style={styles.sectionContainer}>
@@ -27,8 +27,8 @@ export function SettingsDataSection({
             <Ionicons name="trash-outline" size={20} color={Palette.primary.forestGreen} />
           </View>
           <View style={styles.menuRowTextContainer}>
-            <Text style={styles.menuRowTitle}>Clear Cached Media</Text>
-            <Text style={styles.menuRowSubtitle}>Free up local temporary query storage</Text>
+            <Text style={styles.menuRowTitle}>Clear Cache</Text>
+            <Text style={styles.menuRowSubtitle}>Free up local storage space</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={Palette.neutrals.silver} />
         </TouchableOpacity>

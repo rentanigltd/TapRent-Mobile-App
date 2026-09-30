@@ -38,7 +38,7 @@ const SelectAccountType = () => {
         {/* Title & Subtitle */}
         <Text style={styles.title}>Select Account Type</Text>
         <Text style={styles.subtitle}>
-          Select your role to access tailored tools and features. Terms & Conditions apply.
+          Choose how you want to use Renta.
         </Text>
 
         {/* Account Type Option Cards */}
@@ -58,9 +58,9 @@ const SelectAccountType = () => {
         {/* Trade Category Selection for Service Providers */}
         {selectedType === 'Service Provider' && (
           <View style={styles.tradeSection}>
-            <Text style={styles.tradeTitle}>Select Primary Trade Category</Text>
+            <Text style={styles.tradeTitle}>Select Your Trade</Text>
             <Text style={styles.tradeSubtitle}>
-              Trade Isolation: You will strictly receive job alerts and searches within this selected trade.
+              You will receive job alerts and requests for this trade.
             </Text>
             <View style={styles.tradeGrid}>
               {TRADE_CATEGORIES.map((trade) => {

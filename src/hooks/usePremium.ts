@@ -87,7 +87,7 @@ export function usePremium() {
       return [
         {
           id: 'pln_boost_7d_01',
-          title: 'Listing Boost (7 Days)',
+          title: '7-Day Listing Boost',
           price: 4000,
           formattedPrice: '₦4,000',
           durationLabel: '/ 7 days',
@@ -104,7 +104,7 @@ export function usePremium() {
         },
         {
           id: 'pln_boost_14d_01',
-          title: 'Listing Boost (14 Days)',
+          title: '14-Day Listing Boost',
           price: 7500,
           formattedPrice: '₦7,500',
           durationLabel: '/ 14 days',
@@ -124,7 +124,7 @@ export function usePremium() {
       return [
         {
           id: 'pln_jp_weekly_01',
-          title: 'Job Plug (1-Week Pass)',
+          title: 'Job Plug — 1 Week',
           price: 1000,
           formattedPrice: '₦1,000',
           durationLabel: '/ 7 days',
@@ -140,7 +140,7 @@ export function usePremium() {
         },
         {
           id: 'pln_jp_monthly_01',
-          title: 'Job Plug (Monthly)',
+          title: 'Job Plug — Monthly',
           price: 3500,
           formattedPrice: '₦3,500',
           durationLabel: '/ month',
@@ -160,7 +160,7 @@ export function usePremium() {
     return [
       {
         id: 'pln_ma_monthly_01',
-        title: 'Match Alerts Premium (Monthly)',
+        title: 'Match Alerts — Monthly',
         price: 1500,
         formattedPrice: '₦1,500',
         durationLabel: '/ month',
@@ -287,7 +287,7 @@ export function usePremium() {
   }, [refetchEntitlements]);
 
   const handleShowInfo = () => {
-    toast.info('Unlock maximum reach & role privileges.');
+    toast.info('Unlock maximum reach and features.');
   };
 
   const handleGoBack = () => {

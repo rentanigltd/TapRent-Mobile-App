@@ -1,10 +1,10 @@
 import { AccountRole } from "@/types/user";
 
 const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] = [
-    { id: 'Tenant', label: 'Tenant', description: 'Search listings, book inspections in escrow, and submit service requests.' },
-    { id: 'Landlord', label: 'Landlord', description: 'Direct listings (no agency fees), self-managed calendar, and delegate to Agents.' },
-    { id: 'Agent', label: 'Agent', description: 'List with agency fees, track analytics, monthly availability re-validation, legal docs.' },
-    { id: 'Service Provider', label: 'Service Provider', description: 'Trade-isolated job alerts, direct client messaging, 30-day free trial.' },
+    { id: 'Tenant', label: 'Tenant', description: 'Search listings, schedule inspections, and submit service requests.' },
+    { id: 'Landlord', label: 'Landlord', description: 'List properties directly, manage your calendar, and delegate to agents.' },
+    { id: 'Agent', label: 'Agent', description: 'List properties, track analytics, manage agreements, and invite tenants.' },
+    { id: 'Service Provider', label: 'Service Provider', description: 'Get local job alerts, message clients directly, and grow your trade.' },
 ];
 
 const TRADE_CATEGORIES = [

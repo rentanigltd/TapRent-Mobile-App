@@ -70,7 +70,7 @@ const VerifyOTP = () => {
 
         const fullOtp = otp.join('');
         if (fullOtp.length < 6) {
-            newErrors.otp = 'Please enter the complete 6-digit OTP code';
+            newErrors.otp = 'Please enter the 6-digit code';
         }
 
         if (!isSignupMode) {
@@ -313,7 +313,7 @@ const VerifyOTP = () => {
 
                     {/* Title */}
                     <Text style={styles.title}>
-                        {isSignupMode ? 'OTP Verification' : 'Reset Password'}
+                        {isSignupMode ? 'Verify Phone' : 'Reset Password'}
                     </Text>
 
                     {/* Reusable Security Illustration */}
@@ -322,8 +322,8 @@ const VerifyOTP = () => {
                     {/* Subtitle */}
                     <Text style={styles.subtitle}>
                         {isSignupMode
-                            ? "An OTP has been sent to you via\n SMS"
-                            : `A 6-digit OTP code has been sent to\n${params.email || 'your email'}`}
+                            ? "We sent a 6-digit code to your phone"
+                            : `We sent a 6-digit code to\n${params.email || 'your email'}`}
                     </Text>
 
                     {/* Reusable OTP Input Component */}
@@ -346,7 +346,7 @@ const VerifyOTP = () => {
                         <Text style={styles.resendText}>
                             Didn't receive a code?{' '}
                             <Text style={styles.resendHighlight}>
-                                {isResending ? 'Sending...' : 'Resend OTP'}
+                                {isResending ? 'Sending...' : 'Resend Code'}
                             </Text>
                         </Text>
                     </TouchableOpacity>

@@ -101,7 +101,7 @@ export function useServiceRequest() {
       if (!targetRecipientId) {
         modal.info({
           title: "Select Recipient",
-          message: "Please assign an active tenancy or select an artisan from Directory to dispatch this request to.",
+          message: "Please select an artisan from the directory or link an active tenancy to send this request.",
           confirmLabel: "View Directory",
           cancelLabel: "Cancel",
           onConfirm: () => router.push('/(app)/directory' as any),
@@ -121,7 +121,7 @@ export function useServiceRequest() {
 
       modal.success({
         title: "Request Submitted",
-        message: "Your maintenance request has been submitted to your landlord and recorded on the backend.",
+        message: "Your service request has been sent successfully.",
       });
 
       const conversationId = res?.data?.id || (res as any)?.id;

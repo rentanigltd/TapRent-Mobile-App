@@ -44,7 +44,7 @@ export function SettingsSecuritySection({
           </View>
           <View style={styles.menuRowTextContainer}>
             <Text style={styles.menuRowTitle}>Account Protection</Text>
-            <Text style={styles.menuRowSubtitle}>JWT session active & encrypted</Text>
+            <Text style={styles.menuRowSubtitle}>Signed in securely</Text>
           </View>
           <View style={styles.statusBadgeGreen}>
             <Text style={styles.statusBadgeGreenText}>Active</Text>

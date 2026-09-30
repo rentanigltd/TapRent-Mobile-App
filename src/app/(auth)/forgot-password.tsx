@@ -115,8 +115,7 @@ const ForgotPassword = () => {
           {/* Title & Subtitle */}
           <Text style={styles.title}>Forgot Password</Text>
           <Text style={styles.subtitle}>
-            Enter your registered email address to receive a 6-digit password
-            reset verification code.
+            Enter your email address to receive a password reset code.
           </Text>
 
           {/* Email Input */}

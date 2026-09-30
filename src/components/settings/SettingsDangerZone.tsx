@@ -21,7 +21,7 @@ export function SettingsDangerZone({
             <Ionicons name="warning-outline" size={22} color={Palette.semantic.error} />
           </View>
           <View style={styles.dangerTextContainer}>
-            <Text style={styles.dangerTitle}>Permanently Delete Account</Text>
+            <Text style={styles.dangerTitle}>Delete Account</Text>
             <Text style={styles.dangerSubtitle}>
               This action will immediately erase your profile, property listings, messages, and
               payment records. It cannot be undone.
@@ -40,7 +40,7 @@ export function SettingsDangerZone({
           ) : (
             <>
               <Ionicons name="trash-outline" size={18} color={Palette.neutrals.white} />
-              <Text style={styles.deleteButtonText}>Delete My Account</Text>
+              <Text style={styles.deleteButtonText}>Delete Account</Text>
             </>
           )}
         </TouchableOpacity>

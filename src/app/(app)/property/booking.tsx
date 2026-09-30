@@ -45,9 +45,9 @@ export default function InspectionBookingScreen() {
         <View style={styles.escrowBanner}>
           <Ionicons name="lock-closed" size={20} color={Palette.primary.darkGreen} />
           <View style={styles.escrowTextContent}>
-            <Text style={styles.escrowTitle}>Inspection Fee Held in Escrow</Text>
+            <Text style={styles.escrowTitle}>Secure Inspection Fee</Text>
             <Text style={styles.escrowSubtext}>
-              Funds remain protected until both you and the host confirm inspection completion.
+              Your fee is protected until the inspection is completed.
             </Text>
           </View>
         </View>
@@ -149,7 +149,7 @@ export default function InspectionBookingScreen() {
           {isBooking ? (
             <ActivityIndicator color={Palette.neutrals.white} size="small" />
           ) : (
-            <Text style={styles.confirmBtnText}>Confirm Schedule & Deposit in Escrow</Text>
+            <Text style={styles.confirmBtnText}>Confirm & Book Inspection</Text>
           )}
         </TouchableOpacity>
 

@@ -71,7 +71,7 @@ const Signup = () => {
           </View>
 
           {/* Title */}
-          <Text style={styles.title}>Register an Account</Text>
+          <Text style={styles.title}>Create Account</Text>
 
           {/* STEP 1 FLOW */}
           {step === 1 && (

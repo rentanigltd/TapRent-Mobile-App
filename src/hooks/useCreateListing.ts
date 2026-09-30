@@ -107,7 +107,7 @@ export function useCreateListing() {
       console.error("[Cloudinary Multi-Upload Error]:", err);
       modal.error({
         title: "Error",
-        message: err?.message || "Failed to upload photos to Cloudinary",
+        message: err?.message || "Failed to upload photos. Please try again.",
       });
     } finally {
       setIsUploadingImage(false);

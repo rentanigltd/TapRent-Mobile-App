@@ -22,28 +22,28 @@ const ROLES: { id: AccountRole; roleKey: string; title: string; description: str
     id: 'Tenant',
     roleKey: 'tenant',
     title: 'Tenant',
-    description: 'Find verified properties, book inspections in escrow, access tenant vault & service requests.',
+    description: 'Find verified properties, schedule inspections, and manage your tenancy.',
     icon: 'home-outline',
   },
   {
     id: 'Landlord',
     roleKey: 'landlord',
     title: 'Landlord',
-    description: 'Direct listings (no agency fees), self-management inspection calendar & Hire an Agent delegation.',
+    description: 'List properties directly, manage inspections, and delegate to verified agents.',
     icon: 'business-outline',
   },
   {
     id: 'Agent',
     roleKey: 'agent',
     title: 'Agent',
-    description: 'List with agency fees, listing analytics (opens/clicks), legal document templates & tenant invites.',
+    description: 'List properties, track viewings, manage agreements, and invite tenants.',
     icon: 'people-outline',
   },
   {
     id: 'Service Provider',
     roleKey: 'service_provider',
     title: 'Service Provider',
-    description: 'Trade-isolated job alerts, direct client messaging for pricing negotiation & 30-day free trial.',
+    description: 'Get job alerts in your trade, message clients directly, and grow your business.',
     icon: 'construct-outline',
   },
 ];
@@ -58,8 +58,8 @@ export default function SwitchTypeScreen() {
   const handleSelectRole = (roleItem: typeof ROLES[number]) => {
 
     modal.info({
-      title: 'Password Protected Switch',
-      message: `Security Check: Are you sure you want to switch your active profile to ${roleItem.title}?`,
+      title: 'Switch Profile',
+      message: `Are you sure you want to switch to ${roleItem.title}?`,
       confirmLabel: 'Switch',
       cancelLabel: 'Cancel',
       onConfirm: async () => {

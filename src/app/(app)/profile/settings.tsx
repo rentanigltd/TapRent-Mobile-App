@@ -76,11 +76,11 @@ export default function SettingsScreen() {
     modal.info({
       title: "Clear Cache",
       message:
-        "Do you want to clear temporary media cache and local cached queries?",
+        "Clear temporary app data and cache?",
       confirmLabel: "Clear",
       cancelLabel: "Cancel",
       onConfirm: () => {
-        toast.success("Application temporary cache cleared.");
+        toast.success("Cache cleared successfully.");
       },
     });
   };
@@ -90,7 +90,7 @@ export default function SettingsScreen() {
       title: "Delete Account",
       message:
         "Are you sure you want to permanently delete your Renta account? All your profile information, listings, applications, and messages will be removed permanently. This action cannot be undone.",
-      confirmLabel: "Permanently Delete",
+      confirmLabel: "Delete Account",
       cancelLabel: "Cancel",
       onConfirm: async () => {
         try {

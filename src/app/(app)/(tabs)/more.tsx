@@ -75,14 +75,14 @@ const More = () => {
 
   const handleHireAgentRequest = () => {
     modal.info({
-      title: "Hire an Agent Delegation",
+      title: "Hire an Agent",
       message:
-        "Hand off property management to a RENTA-assigned agent. An agent coordinator will contact you to review your property portfolio.",
+        "Connect with a verified agent to manage your properties. An agent coordinator will contact you shortly.",
       confirmLabel: "Submit Request",
       cancelLabel: "Cancel",
       onConfirm: () => {
         toast.success(
-          "Agent delegation request submitted! A coordinator will call you within 24 hours.",
+          "Agent request submitted! A coordinator will contact you within 24 hours.",
         );
       },
     });
@@ -99,146 +99,6 @@ const More = () => {
           : "Service Provider Hub";
 
   const roleItems: MenuItem[] = [];
-
-  // if (accountType === 'Landlord') {
-  //     roleItems.push(
-  //         {
-  //             id: 'listings',
-  //             title: 'My Listing (Direct - No Agency Fee)',
-  //             icon: 'business-outline',
-  //             onPress: () => router.push('/(app)/property/listings'),
-  //         },
-  //         {
-  //             id: 'boostListing',
-  //             title: 'Boost Listing (Marketplace Visibility)',
-  //             icon: 'rocket-outline',
-  //             onPress: () => router.push('/(app)/property/boost'),
-  //         },
-  //         {
-  //             id: 'porter',
-  //             title: 'My Porter (Property Management)',
-  //             icon: 'shield-checkmark-outline',
-  //             onPress: () => router.push('/(app)/profile/porter'),
-  //         },
-  //         {
-  //             id: 'portal',
-  //             title: 'Document Vault (Legal Agreements & Receipts)',
-  //             icon: 'document-text-outline',
-  //             onPress: () => router.push('/(app)/profile/portal'),
-  //         },
-  //         {
-  //             id: 'serviceRequests',
-  //             title: 'Submit Service Request',
-  //             icon: 'construct-outline',
-  //             onPress: () => router.push('/(app)/profile/service-request'),
-  //         },
-  //         {
-  //             id: 'myJobs',
-  //             title: 'My Job Leads & Bids (Job Plug)',
-  //             icon: 'briefcase-outline',
-  //             onPress: () => router.push('/(app)/profile/jobs' as any),
-  //         },
-  //         {
-  //             id: 'hireAgent',
-  //             title: 'Hire an Agent (Delegate Management)',
-  //             icon: 'people-outline',
-  //             onPress: handleHireAgentRequest,
-  //         }
-  //     );
-  // } else if (accountType === 'Agent') {
-  //     roleItems.push(
-  //         {
-  //             id: 'getHired',
-  //             title: 'Get Hired (Submit Availability)',
-  //             icon: 'briefcase-outline',
-  //             onPress: () => toast.success('Agent availability updated! You are visible for landlord hiring requests.'),
-  //         },
-  //         {
-  //             id: 'listings',
-  //             title: 'My Listing (Analytics & Re-validation)',
-  //             icon: 'business-outline',
-  //             onPress: () => router.push('/(app)/property/listings'),
-  //         },
-  //         {
-  //             id: 'myJobs',
-  //             title: 'Job Leads & Quotes (Job Plug)',
-  //             icon: 'hammer-outline',
-  //             onPress: () => router.push('/(app)/profile/jobs' as any),
-  //         },
-  //         {
-  //             id: 'boostListing',
-  //             title: 'Boost Listing (Marketplace Visibility)',
-  //             icon: 'rocket-outline',
-  //             onPress: () => router.push('/(app)/property/boost'),
-  //         },
-  //         {
-  //             id: 'porter',
-  //             title: 'My Porter (Management Tool)',
-  //             icon: 'shield-checkmark-outline',
-  //             onPress: () => router.push('/(app)/profile/porter'),
-  //         },
-  //         {
-  //             id: 'portal',
-  //             title: 'Document Vault (Legal Templates)',
-  //             icon: 'document-text-outline',
-  //             onPress: () => router.push('/(app)/profile/portal'),
-  //         },
-  //         {
-  //             id: 'tenantInvites',
-  //             title: 'Tenant Invitations & Applications',
-  //             icon: 'mail-unread-outline',
-  //             onPress: () => router.push('/(app)/profile/tenant-invitations'),
-  //         }
-  //     );
-  // } else if (accountType === 'Tenant') {
-  //     roleItems.push(
-  //         {
-  //             id: 'porter',
-  //             title: 'My Porter (Tenancy Hub)',
-  //             icon: 'shield-checkmark-outline',
-  //             onPress: () => router.push('/(app)/profile/porter'),
-  //         },
-  //         {
-  //             id: 'myJobs',
-  //             title: 'My Service Requests & Jobs (Job Plug)',
-  //             icon: 'construct-outline',
-  //             onPress: () => router.push('/(app)/profile/jobs' as any),
-  //         },
-  //         {
-  //             id: 'portal',
-  //             title: 'Document Vault (Lease Agreements)',
-  //             icon: 'document-text-outline',
-  //             onPress: () => router.push('/(app)/profile/portal'),
-  //         },
-  //         {
-  //             id: 'hireAgent',
-  //             title: 'Hire an Agent',
-  //             icon: 'people-outline',
-  //             onPress: () => router.push('/(app)/directory' as any),
-  //         },
-  //         {
-  //             id: 'serviceRequests',
-  //             title: 'Submit Service Request',
-  //             icon: 'build-outline',
-  //             onPress: () => router.push('/(app)/profile/service-request'),
-  //         }
-  //     );
-  // } else if (accountType === 'Service Provider') {
-  //     roleItems.push(
-  //         {
-  //             id: 'availableHire',
-  //             title: 'Available to Hire (Trade Isolated)',
-  //             icon: 'briefcase-outline',
-  //             onPress: () => toast.success(`Status set to Available for Hire in ${tradeCategory}`),
-  //         },
-  //         {
-  //             id: 'myProposals',
-  //             title: 'My Submitted Proposals (Job Plug)',
-  //             icon: 'document-text-outline',
-  //             onPress: () => router.push('/(app)/profile/jobs' as any),
-  //         }
-  //     );
-  // }
 
   if (accountType === "Landlord") {
     roleItems.push(
@@ -399,19 +259,19 @@ const More = () => {
         },
         {
           id: "switch",
-          title: "Switch Account Role",
+          title: "Switch Account",
           icon: "swap-horizontal-outline",
           onPress: () => router.push("/(app)/profile/switch-type"),
         },
         {
           id: "referrals",
-          title: "Refer & Earn Rewards",
+          title: "Refer & Earn",
           icon: "gift-outline",
           onPress: () => router.push("/(app)/profile/referrals"),
         },
         {
           id: "matchAlerts",
-          title: "Saved Match Alerts",
+          title: "Match Alerts",
           icon: "notifications-outline",
           onPress: () => router.push("/(app)/tenant/match-alerts"),
         },
@@ -435,13 +295,13 @@ const More = () => {
         },
         {
           id: "directory",
-          title: "Landlord & Agent Directory",
+          title: "Directory",
           icon: "people-outline",
           onPress: () => router.push("/(app)/directory" as any),
         },
         {
           id: "premium",
-          title: "Premium Features",
+          title: "Premium",
           icon: "diamond-outline",
           onPress: () => router.push("/(app)/profile/premium"),
         },
@@ -453,13 +313,13 @@ const More = () => {
       items: [
         {
           id: "settings",
-          title: "My Settings",
+          title: "Settings",
           icon: "settings-outline",
           onPress: () => router.push("/(app)/profile/settings"),
         },
         {
           id: "report",
-          title: "Report a Situation",
+          title: "Report an Issue",
           icon: "warning-outline",
           isDanger: true,
           onPress: () => router.push("/(app)/profile/report"),
