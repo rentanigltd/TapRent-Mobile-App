@@ -21,7 +21,7 @@ export function useDirectories() {
     refetch: refetchLandlords,
   } = useSearchLandlordsQuery(
     { query: debouncedQuery || undefined },
-    { skip: activeTab !== 'landlords', refetchOnMountOrArgChange: true }
+    { /* skip: activeTab !== 'landlords', */ refetchOnMountOrArgChange: true }
   );
 
   // Agents Query
@@ -36,7 +36,7 @@ export function useDirectories() {
       state: selectedState || undefined,
       specialty: selectedSpecialty || undefined,
     },
-    { skip: activeTab !== 'agents', refetchOnMountOrArgChange: true }
+    { /* skip: activeTab !== 'agents', */ refetchOnMountOrArgChange: true }
   );
 
   // Extract Landlord List
