@@ -243,7 +243,9 @@ export function StepTwoFeaturesForm({
           />
         </View>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Agent Fee</Text>
+          <Text style={styles.label}>
+            Agent Fee {isLandlord ? "(Direct Listing)" : ""}
+          </Text>
           <TextInput
             style={[styles.input, isLandlord && styles.disabledInput]}
             value={isLandlord ? "₦0" : agentFee}

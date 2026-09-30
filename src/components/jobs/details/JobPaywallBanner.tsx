@@ -16,7 +16,7 @@ export function JobPaywallBanner({ isClaimingTrial, onClaimTrial }: JobPaywallBa
         <Text style={styles.paywallTitle}>Client Details Locked</Text>
       </View>
       <Text style={styles.paywallText}>
-        Client contact info and address are locked. Start your 30-day free trial or subscribe to access all leads.
+        Client contact details, address, and proposal submissions are locked. Start your 30-day free trial or subscribe to access all leads.
       </Text>
       <TouchableOpacity
         style={[styles.claimTrialBtn, isClaimingTrial && { opacity: 0.7 }]}

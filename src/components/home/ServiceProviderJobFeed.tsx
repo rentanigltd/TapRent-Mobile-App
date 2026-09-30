@@ -164,7 +164,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
               activeOpacity={0.85}
               onPress={() => handleNavigateToDetails(job)}
             >
-              <Text style={styles.applyBtnText}>View Details</Text>
+              <Text style={styles.applyBtnText}>View & Quote</Text>
               <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
             </TouchableOpacity>
           </TouchableOpacity>

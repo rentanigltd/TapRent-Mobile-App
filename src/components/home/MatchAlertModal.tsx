@@ -109,7 +109,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         modal.info({
           title: "Match Alert Limit Reached",
           message:
-            "You can have 1 active match alert. Upgrade to Premium for up to 10 alerts.",
+            "Free accounts can have 1 active match alert. Upgrade to Premium for up to 10 alerts.",
         });
       } else {
         modal.error({

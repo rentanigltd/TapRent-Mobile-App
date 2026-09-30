@@ -205,7 +205,7 @@ const More = () => {
       },
       {
         id: "myJobs",
-        title: "My Jobs & Requests",
+        title: "My Jobs",
         icon: "construct-outline",
         onPress: () => router.push("/(app)/profile/jobs" as any),
       },

@@ -74,7 +74,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
           <View style={styles.previewOverlay}>
             <View style={styles.badgeSuccess}>
               <Ionicons name="checkmark-circle" size={14} color={Palette.neutrals.white} />
-              <Text style={styles.badgeSuccessText}>Document Attached</Text>
+              <Text style={styles.badgeSuccessText}>ID Document Attached</Text>
             </View>
             <TouchableOpacity
               style={styles.changeDocBtn}
@@ -100,7 +100,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
 
       <View style={{ marginBottom: 12 }}>
         <LocationPicker
-          label="State"
+          label="State of Residence"
           placeholder="Select State"
           value={stateName}
           options={statesList}
@@ -111,7 +111,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
 
       <View style={{ marginBottom: 12 }}>
         <LocationPicker
-          label="LGA"
+          label="LGA of Residence"
           placeholder="Select LGA"
           value={lga}
           options={lgasList}

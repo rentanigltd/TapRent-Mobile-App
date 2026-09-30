@@ -321,7 +321,7 @@ export default function ServiceProviderVerificationScreen() {
             </TouchableOpacity>
 
             <LocationPicker
-              label="State"
+              label="State of Residence"
               placeholder="Select an option"
               options={statesList}
               value={stateName}
@@ -330,7 +330,7 @@ export default function ServiceProviderVerificationScreen() {
             />
 
             <LocationPicker
-              label="LGA"
+              label="LGA of Residence"
               placeholder="Select an option"
               options={lgasList}
               value={lga}
@@ -339,7 +339,7 @@ export default function ServiceProviderVerificationScreen() {
             />
 
             <LocationPicker
-              label="Trade"
+              label="Trade Category"
               placeholder="Select an option"
               options={TRADE_OPTIONS}
               value={tradeType}
