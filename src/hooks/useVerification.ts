@@ -8,7 +8,7 @@ import {
   useVerifyUserEmailOtpMutation,
   useVerifyUserPhoneOtpMutation,
 } from '@/services/userApi';
-import { pickAndUploadImage } from '@/utils/cloudinary';
+import { pickAndUploadImage, takePhotoAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -220,7 +220,9 @@ export function useVerification() {
   const handlePickDocument = async () => {
     try {
       setIsUploadingDocument(true);
-      const url = await pickAndUploadImage();
+      const url = await pickAndUploadImage({
+        onImageSelected: (localUri) => setIdImageUrl(localUri),
+      });
       if (url) {
         setIdImageUrl(url);
         toast.success('ID document uploaded successfully!');
@@ -238,15 +240,17 @@ export function useVerification() {
   const handlePickSelfie = async () => {
     try {
       setIsUploadingSelfie(true);
-      const url = await pickAndUploadImage();
+      const url = await takePhotoAndUploadImage({
+        onPhotoCaptured: (localUri) => setAvatarUrl(localUri),
+      });
       if (url) {
         setAvatarUrl(url);
-        toast.success('Selfie uploaded successfully!');
+        toast.success('Selfie captured successfully!');
       }
     } catch (err: any) {
       modal.error({
         title: "Error",
-        message: err.message || "Failed to upload selfie image",
+        message: err.message || "Failed to take selfie",
       });
     } finally {
       setIsUploadingSelfie(false);

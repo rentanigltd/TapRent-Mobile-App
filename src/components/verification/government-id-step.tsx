@@ -2,8 +2,7 @@ import { AppInput } from '@/components/ui/app-input';
 import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface GovernmentIdStepProps {
   docTypeLabel: string;
@@ -60,28 +59,44 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
         keyboardType="number-pad"
       />
 
-      <TouchableOpacity
-        style={styles.uploadDropzone}
-        activeOpacity={0.8}
-        onPress={handlePickDocument}
-        disabled={isUploadingDocument}
-      >
-        {isUploadingDocument ? (
+      {isUploadingDocument ? (
+        <View style={styles.uploadDropzone}>
           <ActivityIndicator color={Palette.primary.darkGreen} />
-        ) : idImageUrl ? (
-          <>
-            <Ionicons name="checkmark-circle-outline" size={32} color={Palette.primary.darkGreen} />
-            <Text style={styles.uploadTitle}>Document Uploaded to Cloudinary!</Text>
-            <Text numberOfLines={1} style={styles.uploadSubtext}>{idImageUrl}</Text>
-          </>
-        ) : (
-          <>
-            <Ionicons name="cloud-upload-outline" size={32} color={Palette.primary.darkGreen} />
-            <Text style={styles.uploadTitle}>Upload ID Document</Text>
-            <Text style={styles.uploadSubtext}>Tap to pick photo from gallery or camera</Text>
-          </>
-        )}
-      </TouchableOpacity>
+          <Text style={styles.uploadTitle}>Uploading ID Document...</Text>
+        </View>
+      ) : idImageUrl ? (
+        <View style={styles.previewContainer}>
+          <Image
+            source={{ uri: idImageUrl }}
+            style={styles.idPreviewImage}
+            resizeMode="cover"
+          />
+          <View style={styles.previewOverlay}>
+            <View style={styles.badgeSuccess}>
+              <Ionicons name="checkmark-circle" size={14} color={Palette.neutrals.white} />
+              <Text style={styles.badgeSuccessText}>ID Document Attached</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.changeDocBtn}
+              onPress={handlePickDocument}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="camera-reverse-outline" size={14} color={Palette.neutrals.white} />
+              <Text style={styles.changeDocText}>Change</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : (
+        <TouchableOpacity
+          style={styles.uploadDropzone}
+          activeOpacity={0.8}
+          onPress={handlePickDocument}
+        >
+          <Ionicons name="cloud-upload-outline" size={32} color={Palette.primary.darkGreen} />
+          <Text style={styles.uploadTitle}>Upload ID Document</Text>
+          <Text style={styles.uploadSubtext}>Tap to pick photo from gallery or document</Text>
+        </TouchableOpacity>
+      )}
 
       <View style={{ marginBottom: 12 }}>
         <LocationPicker
@@ -190,5 +205,56 @@ const styles = StyleSheet.create({
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+  },
+  previewContainer: {
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.lightGreen,
+    backgroundColor: '#F3F4F6',
+    height: 180,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  idPreviewImage: {
+    width: '100%',
+    height: '100%',
+  },
+  previewOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  badgeSuccess: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  badgeSuccessText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+    fontSize: 12,
+  },
+  changeDocBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  changeDocText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+    fontSize: 12,
   },
 });

@@ -6,7 +6,7 @@ import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProvi
 import { useUpdateGeneralKycMutation } from '@/services/userApi';
 import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 import { updateStoredAuthUser } from '@/utils/authStorage';
-import { pickAndUploadImage } from '@/utils/cloudinary';
+import { pickAndUploadImage, takePhotoAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -110,7 +110,9 @@ export default function ServiceProviderVerificationScreen() {
   const handlePickDocument = async (setter: (url: string) => void, loader: (val: boolean) => void) => {
     try {
       loader(true);
-      const url = await pickAndUploadImage();
+      const url = await pickAndUploadImage({
+        onImageSelected: (localUri) => setter(localUri),
+      });
       if (url) {
         setter(url);
         toast.success('Document uploaded successfully!');
@@ -122,6 +124,26 @@ export default function ServiceProviderVerificationScreen() {
       });
     } finally {
       loader(false);
+    }
+  };
+
+  const handleTakeSelfie = async () => {
+    try {
+      setIsUploadingSelfie(true);
+      const url = await takePhotoAndUploadImage({
+        onPhotoCaptured: (localUri) => setSelfieUrl(localUri),
+      });
+      if (url) {
+        setSelfieUrl(url);
+        toast.success('Selfie captured successfully!');
+      }
+    } catch (err: any) {
+      modal.error({
+        title: "Error",
+        message: err?.message || 'Failed to take selfie',
+      });
+    } finally {
+      setIsUploadingSelfie(false);
     }
   };
 
@@ -280,8 +302,11 @@ export default function ServiceProviderVerificationScreen() {
                 <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
               ) : idDocumentUrl ? (
                 <View style={styles.uploadedPreview}>
-                  <Ionicons name="checkmark-circle" size={32} color={Palette.primary.darkGreen} />
-                  <Text style={styles.uploadedText}>ID Document Uploaded</Text>
+                  <Image source={{ uri: idDocumentUrl }} style={{ width: '100%', height: 160, borderRadius: 12 }} resizeMode="cover" />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                    <Ionicons name="camera-reverse-outline" size={16} color={Palette.primary.darkGreen} />
+                    <Text style={styles.uploadedText}>Change Document</Text>
+                  </View>
                 </View>
               ) : (
                 <>
@@ -402,15 +427,22 @@ export default function ServiceProviderVerificationScreen() {
             <TouchableOpacity
               style={styles.selfieCircle}
               activeOpacity={0.8}
-              onPress={() => handlePickDocument(setSelfieUrl, setIsUploadingSelfie)}
+              onPress={handleTakeSelfie}
               disabled={isUploadingSelfie}
             >
-              {isUploadingSelfie ? (
+              {selfieUrl ? (
+                <>
+                  <Image source={{ uri: selfieUrl }} style={styles.selfieImage} />
+                  {isUploadingSelfie && (
+                    <View style={styles.uploadingOverlay}>
+                      <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                    </View>
+                  )}
+                </>
+              ) : isUploadingSelfie ? (
                 <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-              ) : selfieUrl ? (
-                <Image source={{ uri: selfieUrl }} style={styles.selfieImage} />
               ) : (
-                <Ionicons name="person-circle-outline" size={110} color={Palette.primary.darkGreen} />
+                <Ionicons name="camera" size={60} color={Palette.primary.darkGreen} />
               )}
             </TouchableOpacity>
 
@@ -595,6 +627,16 @@ const styles = StyleSheet.create({
   selfieImage: {
     width: '100%',
     height: '100%',
+  },
+  uploadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bulletList: {
     gap: 6,

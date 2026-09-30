@@ -91,11 +91,16 @@ export const uploadImageToCloudinary = async (
   });
 };
 
+export interface SingleUploadOptions extends ImagePicker.ImagePickerOptions {
+  /** Called immediately after user selects photo, passing local file URI */
+  onImageSelected?: (localUri: string) => void;
+}
+
 /**
  * Helper to open device image picker and upload the selected photo to Cloudinary.
  */
 export const pickAndUploadImage = async (
-  options?: ImagePicker.ImagePickerOptions
+  options?: SingleUploadOptions
 ): Promise<string | null> => {
   try {
     if (!ImagePicker || !ImagePicker.requestMediaLibraryPermissionsAsync) {
@@ -110,12 +115,14 @@ export const pickAndUploadImage = async (
       throw new Error('Permission to access camera roll is required!');
     }
 
+    const { onImageSelected, ...pickerOptions } = options || {};
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
       quality: 0.9,
       base64: false,
-      ...options,
+      ...pickerOptions,
     });
 
     if (result.canceled || !result.assets || result.assets.length === 0) {
@@ -123,12 +130,73 @@ export const pickAndUploadImage = async (
     }
 
     const asset = result.assets[0];
+    if (onImageSelected && asset.uri) {
+      onImageSelected(asset.uri);
+    }
+
     const uploadResult = await uploadImageToCloudinary(asset.uri, asset.base64 || undefined);
     return uploadResult.secure_url;
   } catch (err: any) {
     if (err?.message?.includes('ExponentImagePicker') || err?.message?.includes('Native module')) {
       throw new Error(
         'Image Picker native module not loaded. Please restart Expo Metro server with: npx expo start -c'
+      );
+    }
+    throw err;
+  }
+};
+
+export interface TakePhotoOptions extends ImagePicker.ImagePickerOptions {
+  /** Called immediately after user captures and confirms photo, passing local file URI */
+  onPhotoCaptured?: (localUri: string) => void;
+}
+
+/**
+ * Helper to open device camera (defaulting to front camera for selfies)
+ * and upload the captured photo to Cloudinary.
+ */
+export const takePhotoAndUploadImage = async (
+  options?: TakePhotoOptions
+): Promise<string | null> => {
+  try {
+    if (!ImagePicker || !ImagePicker.requestCameraPermissionsAsync) {
+      throw new Error(
+        'Native module ExponentImagePicker is not loaded. Please restart your Metro bundler using: npx expo start --clear'
+      );
+    }
+
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      throw new Error('Camera permission is required to take a selfie!');
+    }
+
+    const { onPhotoCaptured, ...pickerOptions } = options || {};
+
+    const result = await ImagePicker.launchCameraAsync({
+      cameraType: ImagePicker.CameraType.front,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.85,
+      base64: false,
+      ...pickerOptions,
+    });
+
+    if (result.canceled || !result.assets || result.assets.length === 0) {
+      return null;
+    }
+
+    const asset = result.assets[0];
+    if (onPhotoCaptured && asset.uri) {
+      onPhotoCaptured(asset.uri);
+    }
+
+    const uploadResult = await uploadImageToCloudinary(asset.uri, asset.base64 || undefined);
+    return uploadResult.secure_url;
+  } catch (err: any) {
+    if (err?.message?.includes('ExponentImagePicker') || err?.message?.includes('Native module')) {
+      throw new Error(
+        'Camera native module not loaded. Please restart Expo Metro server with: npx expo start -c'
       );
     }
     throw err;

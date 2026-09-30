@@ -23,31 +23,68 @@ export const SelfieStep: React.FC<SelfieStepProps> = ({
       <Text style={styles.stepTitleCenter}>Take a Selfie</Text>
 
       <View style={styles.selfieGraphicWrapper}>
-        <TouchableOpacity
-          style={styles.selfieCircle}
-          onPress={handlePickSelfie}
-          disabled={isUploadingSelfie}
-          activeOpacity={0.8}
-        >
-          {isUploadingSelfie ? (
-            <ActivityIndicator color={Palette.primary.darkGreen} />
-          ) : avatarUrl ? (
-            <Image source={{ uri: avatarUrl }} style={{ width: 120, height: 120, borderRadius: 60 }} />
-          ) : (
-            <Ionicons name="camera-outline" size={44} color={Palette.primary.darkGreen} />
+        <View style={styles.circleOuterWrapper}>
+          <TouchableOpacity
+            style={styles.selfieCircle}
+            onPress={handlePickSelfie}
+            disabled={isUploadingSelfie}
+            activeOpacity={0.8}
+          >
+            {avatarUrl ? (
+              <>
+                <Image source={{ uri: avatarUrl }} style={styles.selfieImage} resizeMode="cover" />
+                {isUploadingSelfie && (
+                  <View style={styles.uploadingOverlay}>
+                    <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                    <Text style={styles.uploadingText}>Uploading...</Text>
+                  </View>
+                )}
+              </>
+            ) : isUploadingSelfie ? (
+              <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+            ) : (
+              <Ionicons name="camera" size={48} color={Palette.primary.darkGreen} />
+            )}
+          </TouchableOpacity>
+          {avatarUrl && !isUploadingSelfie && (
+            <TouchableOpacity
+              style={styles.badgeRetake}
+              onPress={handlePickSelfie}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="camera-reverse" size={16} color={Palette.neutrals.white} />
+            </TouchableOpacity>
           )}
-        </TouchableOpacity>
+        </View>
       </View>
 
-      <Text style={styles.selfieGuidance}>
-        Tap the circle above to take or upload your selfie photo to Cloudinary. Ensure environment has good lighting.
-      </Text>
+      {avatarUrl ? (
+        <View style={styles.selfieAttachedContainer}>
+          <View style={styles.selfieSuccessRow}>
+            <Ionicons name="checkmark-circle" size={18} color={Palette.primary.darkGreen} />
+            <Text style={styles.selfieSuccessText}>Selfie photo captured</Text>
+          </View>
+          <TouchableOpacity
+            onPress={handlePickSelfie}
+            disabled={isUploadingSelfie}
+            style={styles.retakeBtn}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="camera-reverse-outline" size={16} color={Palette.primary.darkGreen} />
+            <Text style={styles.retakeBtnText}>Retake Photo</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <Text style={styles.selfieGuidance}>
+          Tap the circle above to open your camera and take a selfie. Ensure your face is centered and environment has good lighting.
+        </Text>
+      )}
 
       <TouchableOpacity
-        style={[styles.actionBtn, isSubmittingKyc && styles.actionBtnDisabled]}
+        style={[styles.actionBtn, (isSubmittingKyc || !avatarUrl || isUploadingSelfie) && styles.actionBtnDisabled]}
         activeOpacity={0.85}
         onPress={handleConfirmSelfie}
-        disabled={isSubmittingKyc}
+        disabled={isSubmittingKyc || !avatarUrl || isUploadingSelfie}
       >
         {isSubmittingKyc ? (
           <ActivityIndicator color={Palette.neutrals.white} />
@@ -78,17 +115,91 @@ const styles = StyleSheet.create({
   selfieGraphicWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SpacingScale.xl,
+    paddingVertical: SpacingScale.lg,
+  },
+  circleOuterWrapper: {
+    width: 140,
+    height: 140,
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   selfieCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
     backgroundColor: Palette.primary.paleGreen,
     borderWidth: 2,
     borderColor: Palette.primary.lightGreen,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  selfieImage: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+  },
+  badgeRetake: {
+    position: 'absolute',
+    bottom: 2,
+    right: 2,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.primary.darkGreen,
+    borderWidth: 2.5,
+    borderColor: Palette.neutrals.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+  },
+  uploadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  uploadingText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+    fontSize: 11,
+  },
+  selfieAttachedContainer: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  selfieSuccessRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  selfieSuccessText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+    fontSize: 13,
+  },
+  retakeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  retakeBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
   },
   selfieGuidance: {
     ...Typography.caption,
@@ -107,7 +218,7 @@ const styles = StyleSheet.create({
     marginTop: SpacingScale.md,
   },
   actionBtnDisabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
   actionBtnText: {
     ...Typography.bodyM,
