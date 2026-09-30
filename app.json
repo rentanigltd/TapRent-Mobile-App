@@ -25,7 +25,11 @@
         "monochromeImage": "./assets/app-logo.jpg"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.renta.mobileapp"
+      "package": "com.renta.mobileapp",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "splash": {
       "image": "./assets/images/splash-logo.png",
@@ -65,6 +69,12 @@
       "eas": {
         "projectId": "c4334d5a-9521-4d37-8781-e1634a22fa73"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c4334d5a-9521-4d37-8781-e1634a22fa73"
     }
   }
 }
