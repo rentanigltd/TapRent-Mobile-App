@@ -113,34 +113,6 @@ const ChatDetails = () => {
     userPresence,
   } = useChatWebSocket(conversationId);
 
-  // Read receipts computation
-  const participants = (conversationDetailsData?.data as any)?.participants || [];
-  const recipientParticipant = Array.isArray(participants)
-    ? participants.find((p: any) => p.user_id !== currentUser?.id)
-    : null;
-  const initialRecipientLastRead = recipientParticipant?.last_read_at;
-
-  const activeRecipientReadAt =
-    (recipientParticipant && readReceipts[recipientParticipant.user_id]?.readAt) ||
-    Object.values(readReceipts)[0]?.readAt ||
-    initialRecipientLastRead;
-
-  const getOutgoingStatus = (msg: ChatMessage) => {
-    if (msg.status === "read") return "read";
-    if (activeRecipientReadAt && msg.created_at) {
-      const msgTime = new Date(msg.created_at).getTime();
-      const readTime = new Date(activeRecipientReadAt).getTime();
-      if (!isNaN(msgTime) && !isNaN(readTime) && msgTime <= readTime) {
-        return "read";
-      }
-    }
-    if (msg.status === "delivered") return "delivered";
-    if (msg.id && !msg.id.startsWith("local_")) {
-      return "delivered";
-    }
-    return "sent";
-  };
-
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
@@ -151,6 +123,74 @@ const ChatDetails = () => {
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
 
+  // Read receipts & presence computation
+  const participants = (conversationDetailsData?.data as any)?.participants || [];
+  const recipientParticipant = Array.isArray(participants)
+    ? participants.find((p: any) => p.user_id !== currentUser?.id)
+    : null;
+  const recipientUserId =
+    recipientParticipant?.user_id ||
+    (conversationDetailsData?.data as any)?.recipient?.user_id ||
+    (conversationDetailsData?.data as any)?.recipient_id;
+
+  const initialRecipientLastRead = recipientParticipant?.last_read_at;
+
+  const activeReceipt =
+    (recipientUserId && readReceipts[recipientUserId]) ||
+    Object.values(readReceipts)[0];
+
+  const activeRecipientReadAt = activeReceipt?.readAt || initialRecipientLastRead;
+  const activeRecipientLastMsgId = activeReceipt?.lastMessageId;
+
+  // Find index of the latest read message from recipient in current message list
+  const lastReadMsgIndex = activeRecipientLastMsgId
+    ? messages.findIndex((m) => m.id === activeRecipientLastMsgId)
+    : -1;
+
+  // Is the other user online or typing?
+  const isOtherUserTyping = Object.values(typingUsers).some(Boolean);
+  const isOtherUserOnline = recipientUserId
+    ? userPresence[recipientUserId] === "online"
+    : false;
+
+  const getOutgoingStatus = (msg: ChatMessage, index?: number): "sending" | "sent" | "delivered" | "read" => {
+    // 1. Pending / Sending (local message awaiting server response)
+    if (msg.status === "sending" || (msg.id && msg.id.startsWith("local_"))) {
+      return "sending";
+    }
+
+    // 2. Read State
+    if (msg.status === "read") return "read";
+
+    if (
+      lastReadMsgIndex !== -1 &&
+      typeof index === "number" &&
+      index <= lastReadMsgIndex
+    ) {
+      return "read";
+    }
+
+    if (activeRecipientLastMsgId && msg.id === activeRecipientLastMsgId) {
+      return "read";
+    }
+
+    if (activeRecipientReadAt && msg.created_at) {
+      const msgTime = new Date(msg.created_at).getTime();
+      const readTime = new Date(activeRecipientReadAt).getTime();
+      if (!isNaN(msgTime) && !isNaN(readTime) && msgTime <= readTime) {
+        return "read";
+      }
+    }
+
+    // 3. Delivered State (Recipient is connected / online in conversation)
+    if (msg.status === "delivered" || isOtherUserOnline || isOtherUserTyping) {
+      return "delivered";
+    }
+
+    // 4. Sent State (Confirmed by server with valid server ID, but recipient offline / not read)
+    return "sent";
+  };
+
   const handleInitiateReply = (message: ChatMessage) => {
     setReplyingToMessage(message);
     setTimeout(() => {
@@ -160,10 +200,6 @@ const ChatDetails = () => {
 
   const flatListRef = useRef<FlatList>(null);
   const isSelectionMode = selectedMessageIds.length > 0;
-
-  // Is the other user online or typing?
-  const isOtherUserTyping = Object.values(typingUsers).some(Boolean);
-  const isOtherUserOnline = userPresence[params.id || ""] === "online";
 
   // Populate history messages
   useEffect(() => {
@@ -735,7 +771,7 @@ const ChatDetails = () => {
                   </View>
                 ) : null
               }
-              renderItem={({ item }) => {
+              renderItem={({ item, index }) => {
                 const isSelected = selectedMessageIds.includes(item.id);
 
                 // System Notification Badge
@@ -853,7 +889,16 @@ const ChatDetails = () => {
                                 {item.timestamp}
                               </Text>
                               {(() => {
-                                const status = getOutgoingStatus(item);
+                                const status = getOutgoingStatus(item, index);
+                                if (status === "sending") {
+                                  return (
+                                    <Ionicons
+                                      name="time-outline"
+                                      size={12}
+                                      color="rgba(255, 255, 255, 0.6)"
+                                    />
+                                  );
+                                }
                                 if (status === "read") {
                                   return (
                                     <Ionicons
