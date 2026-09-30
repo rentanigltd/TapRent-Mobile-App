@@ -104,7 +104,7 @@ export function useServiceRequest() {
           message: "Please assign an active tenancy or select an artisan from Directory to dispatch this request to.",
           confirmLabel: "View Directory",
           cancelLabel: "Cancel",
-          onConfirm: () => router.push('/(app)/(tabs)/more'),
+          onConfirm: () => router.push('/(app)/directory' as any),
         });
         return;
       }
