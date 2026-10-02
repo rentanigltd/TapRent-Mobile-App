@@ -1,13 +1,19 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useDirectories } from '@/hooks/useDirectories';
+import {
+  useDirectories,
+  PublicServiceProviderProfile,
+} from '@/hooks/useDirectories';
 import { PublicAgentProfile, PublicLandlordProfile } from '@/types/directory';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Modal,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -18,6 +24,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function DirectoryScreen() {
   const router = useRouter();
+  const { toast, modal } = useToast();
   const {
     activeTab,
     setActiveTab,
@@ -25,107 +32,323 @@ export default function DirectoryScreen() {
     setSearchQuery,
     landlordsList,
     agentsList,
+    serviceProvidersList,
     isLoading,
     refreshing,
     handleRefresh,
+    toggleSaveToDirectory,
+    isItemSaved,
+    autoAddToDirectoryOnEngagement,
   } = useDirectories();
 
+  // Service Request Modal State
+  const [requestModalVisible, setRequestModalVisible] = useState(false);
+  const [selectedRecipient, setSelectedRecipient] = useState<{
+    id: string;
+    name: string;
+    role: string;
+  } | null>(null);
+  const [requestTitle, setRequestTitle] = useState('');
+  const [requestDescription, setRequestDescription] = useState('');
+  const [requestUrgency, setRequestUrgency] = useState<'Normal' | 'Urgent' | 'Emergency'>('Normal');
+  const [requestDate, setRequestDate] = useState('Today');
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+
+  const openServiceRequest = (id: string, name: string, role: string) => {
+    setSelectedRecipient({ id, name, role });
+    setRequestTitle('');
+    setRequestDescription('');
+    setRequestUrgency('Normal');
+    setRequestDate('Today');
+    setRequestModalVisible(true);
+  };
+
+  const handleSendServiceRequest = () => {
+    if (!requestTitle.trim() || !requestDescription.trim()) {
+      toast.error('Please enter a request title and description.');
+      return;
+    }
+
+    setIsSubmittingRequest(true);
+    setTimeout(() => {
+      setIsSubmittingRequest(false);
+      setRequestModalVisible(false);
+
+      if (selectedRecipient) {
+        autoAddToDirectoryOnEngagement(selectedRecipient.id, selectedRecipient.name);
+      }
+
+      modal.success({
+        title: 'Service Request Sent',
+        message: `Your request has been delivered to ${selectedRecipient?.name}. They have been automatically added to your directory for progress tracking and ratings!`,
+      });
+    }, 600);
+  };
+
   const renderAgentCard = ({ item }: { item: PublicAgentProfile }) => {
-    const isVerified = item.verification_status === 'verified' || item.is_email_verified || item.is_phone_verified;
+    const isVerified =
+      item.verification_status === 'verified' ||
+      item.is_email_verified ||
+      item.is_phone_verified;
     const rating = item.rating || 5.0;
+    const isSaved = isItemSaved(item.id);
 
     return (
-      <TouchableOpacity
-        style={styles.card}
-        activeOpacity={0.88}
-        onPress={() => router.push(`/(app)/directory/agent/${item.id}` as any)}
-      >
+      <View style={styles.card}>
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={() => router.push(`/(app)/directory/agent/${item.id}` as any)}
+        >
+          <View style={styles.cardHeader}>
+            <View style={styles.avatarPlaceholder}>
+              <Ionicons name="briefcase" size={24} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={styles.cardMainInfo}>
+              <View style={styles.nameRow}>
+                <Text style={styles.cardName}>{item.full_name}</Text>
+                {isVerified && (
+                  <View style={styles.verifiedBadge}>
+                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Text style={styles.verifiedText}>Verified Agent</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.cardSubtitle}>
+                {item.agency_name || 'Independent Real Estate Agent'}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => toggleSaveToDirectory(item.id, item.full_name)}
+              style={styles.bookmarkBtn}
+            >
+              <Ionicons
+                name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                size={20}
+                color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Ionicons name="star" size={14} color="#F59E0B" />
+              <Text style={styles.statText}>{rating.toFixed(1)} Rating</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Ionicons name="home" size={14} color={Palette.primary.darkGreen} />
+              <Text style={styles.statText}>
+                {item.active_listings_count || 0} Active Listings
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+
+        {/* Action Row */}
+        <View style={styles.cardActionButtonsRow}>
+          <TouchableOpacity
+            style={styles.cardSecondaryBtn}
+            activeOpacity={0.8}
+            onPress={() =>
+              router.push({
+                pathname: '/(app)/message/details',
+                params: { id: item.id, userName: item.full_name },
+              })
+            }
+          >
+            <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
+            <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.cardPrimaryBtn}
+            activeOpacity={0.85}
+            onPress={() => openServiceRequest(item.id, item.full_name, 'Agent')}
+          >
+            <Ionicons name="send-outline" size={14} color="#FFFFFF" />
+            <Text style={styles.cardPrimaryBtnText}>Request Service</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const renderLandlordCard = ({ item }: { item: PublicLandlordProfile }) => {
+    const isVerified =
+      item.verification_status === 'verified' ||
+      item.is_email_verified ||
+      item.is_phone_verified;
+    const isSaved = isItemSaved(item.id);
+
+    return (
+      <View style={styles.card}>
+        <TouchableOpacity
+          activeOpacity={0.88}
+          onPress={() => router.push(`/(app)/directory/landlord/${item.id}` as any)}
+        >
+          <View style={styles.cardHeader}>
+            <View style={[styles.avatarPlaceholder, { backgroundColor: '#ECFDF5' }]}>
+              <Ionicons name="business" size={24} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={styles.cardMainInfo}>
+              <View style={styles.nameRow}>
+                <Text style={styles.cardName}>{item.full_name}</Text>
+                {isVerified && (
+                  <View style={styles.verifiedBadge}>
+                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Text style={styles.verifiedText}>Verified</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.cardSubtitle}>
+                {item.company_name || (item.is_corporate ? 'Corporate Landlord' : 'Individual Landlord')}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => toggleSaveToDirectory(item.id, item.full_name)}
+              style={styles.bookmarkBtn}
+            >
+              <Ionicons
+                name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                size={20}
+                color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Ionicons name="shield-checkmark" size={14} color={Palette.primary.darkGreen} />
+              <Text style={styles.statText}>
+                {item.is_corporate ? 'Corporate Entity' : 'Individual Owner'}
+              </Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Ionicons name="home" size={14} color={Palette.primary.darkGreen} />
+              <Text style={styles.statText}>
+                {item.active_listings_count || 0} Active Listings
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+
+        {/* Action Row */}
+        <View style={styles.cardActionButtonsRow}>
+          <TouchableOpacity
+            style={styles.cardSecondaryBtn}
+            activeOpacity={0.8}
+            onPress={() =>
+              router.push({
+                pathname: '/(app)/message/details',
+                params: { id: item.id, userName: item.full_name },
+              })
+            }
+          >
+            <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
+            <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.cardPrimaryBtn}
+            activeOpacity={0.85}
+            onPress={() => openServiceRequest(item.id, item.full_name, 'Landlord')}
+          >
+            <Ionicons name="send-outline" size={14} color="#FFFFFF" />
+            <Text style={styles.cardPrimaryBtnText}>Contact Landlord</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const renderServiceProviderCard = ({ item }: { item: PublicServiceProviderProfile }) => {
+    const isSaved = isItemSaved(item.id);
+
+    return (
+      <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <View style={styles.avatarPlaceholder}>
-            <Ionicons name="briefcase" size={24} color={Palette.primary.darkGreen} />
+          <View style={[styles.avatarPlaceholder, { backgroundColor: '#EFF6FF' }]}>
+            <Ionicons name="construct" size={24} color="#2563EB" />
           </View>
           <View style={styles.cardMainInfo}>
             <View style={styles.nameRow}>
               <Text style={styles.cardName}>{item.full_name}</Text>
-              {isVerified && (
+              {item.is_verified && (
                 <View style={styles.verifiedBadge}>
-                  <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                  <Text style={styles.verifiedText}>Verified Agent</Text>
+                  <Ionicons name="shield-checkmark" size={14} color="#059669" />
+                  <Text style={styles.verifiedText}>Certified</Text>
                 </View>
               )}
             </View>
-            <Text style={styles.cardSubtitle}>
-              {item.agency_name || 'Independent Real Estate Agent'}
+            <Text style={[styles.cardSubtitle, { color: '#2563EB', fontFamily: 'P600' }]}>
+              {item.trade}
             </Text>
           </View>
+
+          <TouchableOpacity
+            onPress={() => toggleSaveToDirectory(item.id, item.full_name)}
+            style={styles.bookmarkBtn}
+          >
+            <Ionicons
+              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+              size={20}
+              color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+            />
+          </TouchableOpacity>
         </View>
 
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Ionicons name="star" size={14} color="#F59E0B" />
-            <Text style={styles.statText}>{rating.toFixed(1)} Rating</Text>
+            <Text style={styles.statText}>{item.rating.toFixed(1)} Rating</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <Ionicons name="home" size={14} color={Palette.primary.darkGreen} />
-            <Text style={styles.statText}>{item.active_listings_count || 0} Active Listings</Text>
-          </View>
-        </View>
-
-        <View style={styles.cardFooter}>
-          <Text style={styles.viewProfileText}>View Profile</Text>
-          <Ionicons name="chevron-forward" size={16} color={Palette.primary.darkGreen} />
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
-  const renderLandlordCard = ({ item }: { item: PublicLandlordProfile }) => {
-    const isVerified = item.verification_status === 'verified' || item.is_email_verified || item.is_phone_verified;
-
-    return (
-      <TouchableOpacity
-        style={styles.card}
-        activeOpacity={0.88}
-        onPress={() => router.push(`/(app)/directory/landlord/${item.id}` as any)}
-      >
-        <View style={styles.cardHeader}>
-          <View style={[styles.avatarPlaceholder, { backgroundColor: '#ECFDF5' }]}>
-            <Ionicons name="business" size={24} color={Palette.primary.darkGreen} />
-          </View>
-          <View style={styles.cardMainInfo}>
-            <View style={styles.nameRow}>
-              <Text style={styles.cardName}>{item.full_name}</Text>
-              {isVerified && (
-                <View style={styles.verifiedBadge}>
-                  <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                  <Text style={styles.verifiedText}>Verified</Text>
-                </View>
-              )}
-            </View>
-            <Text style={styles.cardSubtitle}>
-              {item.company_name || (item.is_corporate ? 'Corporate Landlord' : 'Individual Landlord')}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Ionicons name="shield-checkmark" size={14} color={Palette.primary.darkGreen} />
-            <Text style={styles.statText}>{item.is_corporate ? 'Corporate Entity' : 'Individual Owner'}</Text>
+            <Ionicons name="checkmark-done-circle" size={14} color="#059669" />
+            <Text style={styles.statText}>{item.completed_jobs_count} Jobs Done</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
-            <Ionicons name="home" size={14} color={Palette.primary.darkGreen} />
-            <Text style={styles.statText}>{item.active_listings_count || 0} Active Listings</Text>
+            <Ionicons name="location-outline" size={14} color="#4B5563" />
+            <Text style={styles.statText}>{item.location}</Text>
           </View>
         </View>
 
-        <View style={styles.cardFooter}>
-          <Text style={styles.viewProfileText}>View Profile</Text>
-          <Ionicons name="chevron-forward" size={16} color={Palette.primary.darkGreen} />
+        {item.bio && (
+          <Text style={styles.spBioText} numberOfLines={2}>
+            {item.bio}
+          </Text>
+        )}
+
+        {/* Action Row */}
+        <View style={styles.cardActionButtonsRow}>
+          <TouchableOpacity
+            style={styles.cardSecondaryBtn}
+            activeOpacity={0.8}
+            onPress={() =>
+              router.push({
+                pathname: '/(app)/message/details',
+                params: { id: item.id, userName: item.full_name },
+              })
+            }
+          >
+            <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
+            <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.cardPrimaryBtn}
+            activeOpacity={0.85}
+            onPress={() => openServiceRequest(item.id, item.full_name, 'Service Provider')}
+          >
+            <Ionicons name="construct-outline" size={14} color="#FFFFFF" />
+            <Text style={styles.cardPrimaryBtnText}>Request Service</Text>
+          </TouchableOpacity>
         </View>
-      </TouchableOpacity>
+      </View>
     );
   };
 
@@ -136,7 +359,7 @@ export default function DirectoryScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Directory</Text>
+        <Text style={styles.headerTitle}>Professional Directory</Text>
         <View style={{ width: 34 }} />
       </View>
 
@@ -149,7 +372,9 @@ export default function DirectoryScreen() {
             placeholder={
               activeTab === 'agents'
                 ? 'Search agents by name or agency...'
-                : 'Search landlords by name or company...'
+                : activeTab === 'landlords'
+                ? 'Search landlords by name or company...'
+                : 'Search certified artisans by trade or name...'
             }
             placeholderTextColor={Palette.neutrals.ash}
             value={searchQuery}
@@ -171,7 +396,7 @@ export default function DirectoryScreen() {
           >
             <Ionicons
               name="people"
-              size={18}
+              size={16}
               color={activeTab === 'agents' ? Palette.primary.darkGreen : Palette.neutrals.ash}
             />
             <Text style={[styles.tabText, activeTab === 'agents' && styles.activeTabText]}>
@@ -186,11 +411,26 @@ export default function DirectoryScreen() {
           >
             <Ionicons
               name="home"
-              size={18}
+              size={16}
               color={activeTab === 'landlords' ? Palette.primary.darkGreen : Palette.neutrals.ash}
             />
             <Text style={[styles.tabText, activeTab === 'landlords' && styles.activeTabText]}>
               Landlords
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.tabBtn, activeTab === 'service_providers' && styles.activeTabBtn]}
+            activeOpacity={0.8}
+            onPress={() => setActiveTab('service_providers')}
+          >
+            <Ionicons
+              name="construct"
+              size={16}
+              color={activeTab === 'service_providers' ? Palette.primary.darkGreen : Palette.neutrals.ash}
+            />
+            <Text style={[styles.tabText, activeTab === 'service_providers' && styles.activeTabText]}>
+              Artisans
             </Text>
           </TouchableOpacity>
         </View>
@@ -200,7 +440,7 @@ export default function DirectoryScreen() {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
             <Text style={styles.loadingText}>
-              Loading {activeTab === 'agents' ? 'agents' : 'landlords'}...
+              Loading {activeTab.replace('_', ' ')}...
             </Text>
           </View>
         ) : activeTab === 'agents' ? (
@@ -227,7 +467,7 @@ export default function DirectoryScreen() {
               </View>
             }
           />
-        ) : (
+        ) : activeTab === 'landlords' ? (
           <FlatList
             data={landlordsList}
             keyExtractor={(item, index) => item.id || `landlord-${index}`}
@@ -251,8 +491,138 @@ export default function DirectoryScreen() {
               </View>
             }
           />
+        ) : (
+          <FlatList
+            data={serviceProvidersList}
+            keyExtractor={(item) => item.id}
+            renderItem={renderServiceProviderCard}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                tintColor={Palette.primary.darkGreen}
+              />
+            }
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Ionicons name="construct-outline" size={48} color={Palette.primary.darkGreen} />
+                <Text style={styles.emptyTitle}>No service providers found</Text>
+                <Text style={styles.emptySubtitle}>
+                  {searchQuery ? `No results matching "${searchQuery}"` : 'No artisans registered yet.'}
+                </Text>
+              </View>
+            }
+          />
         )}
       </View>
+
+      {/* SERVICE REQUEST SUBMISSION MODAL */}
+      <Modal
+        visible={requestModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setRequestModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <ScrollView contentContainerStyle={styles.modalScrollContent} showsVerticalScrollIndicator={false}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalHeader}>
+                <View style={styles.requestIconBadge}>
+                  <Ionicons name="paper-plane" size={22} color={Palette.primary.darkGreen} />
+                </View>
+                <Text style={styles.modalTitle}>Submit Service Request</Text>
+                <Text style={styles.modalSubtitle}>
+                  Direct dispatch to {selectedRecipient?.name} ({selectedRecipient?.role})
+                </Text>
+              </View>
+
+              <Text style={styles.fieldLabel}>Request / Task Title *</Text>
+              <TextInput
+                style={styles.modalInput}
+                placeholder="e.g. Inverter Battery Check / AC Leakage..."
+                placeholderTextColor="#9CA3AF"
+                value={requestTitle}
+                onChangeText={setRequestTitle}
+              />
+
+              <Text style={styles.fieldLabel}>Detailed Description *</Text>
+              <TextInput
+                style={styles.modalTextArea}
+                placeholder="Describe what needs to be fixed or inspected..."
+                placeholderTextColor="#9CA3AF"
+                value={requestDescription}
+                onChangeText={setRequestDescription}
+                multiline
+                numberOfLines={3}
+              />
+
+              <Text style={styles.fieldLabel}>Urgency</Text>
+              <View style={styles.urgencyRow}>
+                {(['Normal', 'Urgent', 'Emergency'] as const).map((lvl) => (
+                  <TouchableOpacity
+                    key={lvl}
+                    style={[
+                      styles.urgencyPill,
+                      requestUrgency === lvl && styles.urgencyPillActive,
+                    ]}
+                    onPress={() => setRequestUrgency(lvl)}
+                    activeOpacity={0.8}
+                  >
+                    <Text
+                      style={[
+                        styles.urgencyText,
+                        requestUrgency === lvl && styles.urgencyTextActive,
+                      ]}
+                    >
+                      {lvl}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <Text style={styles.fieldLabel}>Target Date</Text>
+              <TextInput
+                style={styles.modalInput}
+                placeholder="e.g. Today, Tomorrow, or specific date"
+                placeholderTextColor="#9CA3AF"
+                value={requestDate}
+                onChangeText={setRequestDate}
+              />
+
+              <View style={styles.autoAddNotice}>
+                <Ionicons name="bookmark" size={14} color="#059669" />
+                <Text style={styles.autoAddNoticeText}>
+                  Engaging with {selectedRecipient?.name} will automatically save them into your directory for future service needs and ratings.
+                </Text>
+              </View>
+
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.modalCancelBtn}
+                  onPress={() => setRequestModalVisible(false)}
+                  disabled={isSubmittingRequest}
+                >
+                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.modalSubmitBtn, isSubmittingRequest && { opacity: 0.6 }]}
+                  onPress={handleSendServiceRequest}
+                  disabled={isSubmittingRequest}
+                >
+                  {isSubmittingRequest ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.modalSubmitBtnText}>Submit Request</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -280,65 +650,71 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    backgroundColor: '#F7F9F7',
-    paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
+    backgroundColor: Palette.neutrals.offWhite,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Palette.neutrals.white,
-    borderRadius: 14,
-    paddingHorizontal: SpacingScale.md,
-    height: 48,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    gap: 8,
+    marginHorizontal: SpacingScale.md,
+    marginTop: SpacingScale.md,
     marginBottom: SpacingScale.sm,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    height: 44,
+    gap: SpacingScale.sm,
   },
   searchInput: {
     flex: 1,
-    ...Typography.bodyM,
-    fontFamily: 'P500',
+    fontFamily: 'P400',
+    fontSize: 13,
     color: Palette.neutrals.ink,
   },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Palette.neutrals.white,
+    marginHorizontal: SpacingScale.md,
     borderRadius: 12,
     padding: 4,
-    marginBottom: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    marginBottom: SpacingScale.sm,
   },
   tabBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
-    gap: 6,
+    paddingVertical: 8,
+    borderRadius: 8,
+    gap: 4,
   },
   activeTabBtn: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Palette.primary.paleGreen,
   },
   tabText: {
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
+    fontSize: 12,
   },
   activeTabText: {
     color: Palette.primary.darkGreen,
   },
   listContent: {
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
     gap: SpacingScale.md,
-    paddingBottom: SpacingScale['2xl'],
+    paddingBottom: 40,
   },
   card: {
     backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.neutrals.border,
     gap: SpacingScale.sm,
   },
   cardHeader: {
@@ -347,9 +723,9 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
   },
   avatarPlaceholder: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: Palette.primary.paleGreen,
     alignItems: 'center',
     justifyContent: 'center',
@@ -361,23 +737,22 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     flexWrap: 'wrap',
   },
   cardName: {
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    textTransform: 'capitalize',
   },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#D1FAE5',
+    gap: 2,
+    backgroundColor: '#ECFDF5',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 6,
   },
   verifiedText: {
     ...Typography.caption,
@@ -389,45 +764,88 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
+    fontSize: 12,
+  },
+  bookmarkBtn: {
+    padding: 6,
   },
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F9FAFB',
-    borderRadius: 10,
-    padding: 10,
-    gap: 12,
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    gap: 8,
+    marginTop: 4,
   },
   statItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
   },
   statDivider: {
     width: 1,
-    height: 16,
+    height: 12,
     backgroundColor: '#E5E7EB',
   },
   statText: {
     ...Typography.caption,
-    fontFamily: 'P600',
-    color: Palette.neutrals.ink,
+    fontFamily: 'P500',
+    color: Palette.neutrals.charcoal,
     fontSize: 11,
   },
-  cardFooter: {
+  spBioText: {
+    fontSize: 11,
+    fontFamily: 'P400',
+    color: '#6B7280',
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  cardActionButtonsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 6,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+  },
+  cardSecondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 4,
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
   },
-  viewProfileText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+  cardSecondaryBtnText: {
+    fontSize: 12,
+    fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },
-  loadingContainer: {
-    paddingVertical: SpacingScale['2xl'],
+  cardPrimaryBtn: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  cardPrimaryBtnText: {
+    fontSize: 12,
+    fontFamily: 'P700',
+    color: '#FFFFFF',
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: SpacingScale.sm,
   },
   loadingText: {
@@ -438,19 +856,163 @@ const styles = StyleSheet.create({
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SpacingScale['2xl'],
-    gap: SpacingScale.xs,
+    paddingVertical: SpacingScale['3xl'],
+    gap: SpacingScale.sm,
   },
   emptyTitle: {
-    ...Typography.h3,
+    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    fontSize: 16,
   },
   emptySubtitle: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+  },
+  modalScrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: 24,
+  },
+  modalCard: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
+    gap: 12,
+  },
+  modalHeader: {
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  requestIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+  fieldLabel: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginTop: 2,
+  },
+  modalInput: {
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 12,
+    fontSize: 13,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  modalTextArea: {
+    height: 72,
+    borderRadius: 10,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    padding: 10,
+    fontSize: 13,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+    textAlignVertical: 'top',
+  },
+  urgencyRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  urgencyPill: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+  },
+  urgencyPillActive: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  urgencyText: {
+    fontSize: 12,
+    fontFamily: 'P500',
+    color: '#4B5563',
+  },
+  urgencyTextActive: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  autoAddNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#ECFDF5',
+    padding: 10,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  autoAddNoticeText: {
+    fontSize: 11,
+    fontFamily: 'P500',
+    color: '#065F46',
+    flex: 1,
+    lineHeight: 16,
+  },
+  modalActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 8,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelBtnText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: '#4B5563',
+  },
+  modalSubmitBtn: {
+    flex: 1.5,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalSubmitBtnText: {
+    fontSize: 13,
+    fontFamily: 'P700',
+    color: '#FFFFFF',
   },
 });

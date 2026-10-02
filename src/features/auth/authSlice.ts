@@ -1,5 +1,5 @@
-import { AccountRole, AuthState } from '@/types/user';
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { AccountRole, AuthState } from "@/types/user";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 const initialState: AuthState = {
   isAuthenticated: false,
@@ -10,7 +10,7 @@ const initialState: AuthState = {
 };
 
 export const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     setInitialized: (state, action: PayloadAction<boolean>) => {
@@ -22,11 +22,12 @@ export const authSlice = createSlice({
     setAccountType: (state, action: PayloadAction<AccountRole | string>) => {
       if (state.user) {
         state.user.accountType = action.payload;
-        const lower = (action.payload || '').toLowerCase();
-        if (lower === 'tenant') state.user.activeRole = 'tenant';
-        else if (lower === 'landlord') state.user.activeRole = 'landlord';
-        else if (lower === 'agent') state.user.activeRole = 'agent';
-        else if (lower === 'service provider' || lower === 'service_provider') state.user.activeRole = 'service_provider';
+        const lower = (action.payload || "").toLowerCase();
+        if (lower === "tenant") state.user.activeRole = "tenant";
+        else if (lower === "landlord") state.user.activeRole = "landlord";
+        else if (lower === "agent") state.user.activeRole = "agent";
+        else if (lower === "service provider" || lower === "service_provider")
+          state.user.activeRole = "service_provider";
       } else {
         state.user = { accountType: action.payload };
       }
@@ -64,7 +65,7 @@ export const authSlice = createSlice({
           lga?: string;
           profile?: any;
         };
-      }>
+      }>,
     ) => {
       const { token, refreshToken, refresh_token, user } = action.payload;
       state.isAuthenticated = true;
@@ -77,19 +78,21 @@ export const authSlice = createSlice({
       let mappedRole = rawRole;
       if (mappedRole) {
         const lower = mappedRole.toLowerCase();
-        if (lower === 'tenant') mappedRole = 'Tenant';
-        else if (lower === 'landlord') mappedRole = 'Landlord';
-        else if (lower === 'agent') mappedRole = 'Agent';
-        else if (lower === 'service_provider' || lower === 'service provider') mappedRole = 'Service Provider';
+        if (lower === "tenant") mappedRole = "Tenant";
+        else if (lower === "landlord") mappedRole = "Landlord";
+        else if (lower === "agent") mappedRole = "Agent";
+        else if (lower === "service_provider" || lower === "service provider")
+          mappedRole = "Service Provider";
       }
 
       state.user = {
         id: user.id,
-        name: user.full_name || user.name || '',
-        email: user.email || '',
-        phone: user.phone_number || user.phone || '',
+        name: user.full_name || user.name || "",
+        email: user.email || "",
+        phone: user.phone_number || user.phone || "",
         accountType: mappedRole,
-        activeRole: user.active_role || (user.role ? user.role.toLowerCase() : undefined),
+        activeRole:
+          user.active_role || (user.role ? user.role.toLowerCase() : undefined),
         referralCode: user.referral_code,
         tradeCategory: user.tradeCategory,
         avatar: user.avatar || user.avatar_url || user.profile?.avatar_url,
@@ -111,7 +114,7 @@ export const authSlice = createSlice({
         country?: string;
         state?: string;
         lga?: string;
-      }>
+      }>,
     ) => {
       if (state.user) {
         const p = action.payload;
@@ -121,10 +124,11 @@ export const authSlice = createSlice({
         if (p.activeRole) {
           state.user.activeRole = p.activeRole;
           const lower = p.activeRole.toLowerCase();
-          if (lower === 'tenant') state.user.accountType = 'Tenant';
-          else if (lower === 'landlord') state.user.accountType = 'Landlord';
-          else if (lower === 'agent') state.user.accountType = 'Agent';
-          else if (lower === 'service_provider') state.user.accountType = 'Service Provider';
+          if (lower === "tenant") state.user.accountType = "Tenant";
+          else if (lower === "landlord") state.user.accountType = "Landlord";
+          else if (lower === "agent") state.user.accountType = "Agent";
+          else if (lower === "service_provider")
+            state.user.accountType = "Service Provider";
         }
         if (p.avatar) state.user.avatar = p.avatar;
         if (p.kycStatus) state.user.kycStatus = p.kycStatus;
@@ -135,7 +139,10 @@ export const authSlice = createSlice({
     },
     loginSuccess: (
       state,
-      action: PayloadAction<{ name?: string; email?: string; phone?: string; avatar?: string } | undefined>
+      action: PayloadAction<
+        | { name?: string; email?: string; phone?: string; avatar?: string }
+        | undefined
+      >,
     ) => {
       state.isAuthenticated = true;
       if (action.payload) {
@@ -166,7 +173,6 @@ export const {
   setAuthSuccess,
   updateUserProfile,
   loginSuccess,
-  logout
+  logout,
 } = authSlice.actions;
 export default authSlice.reducer;
-

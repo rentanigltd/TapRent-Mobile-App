@@ -18,6 +18,8 @@ const Home = () => {
         userAvatar,
         accountType,
         isServiceProvider,
+        isLandlordOrAgent,
+        handleCreateListingPress,
         greeting,
         isFetchingProperties,
         isRefreshing,
@@ -30,7 +32,9 @@ const Home = () => {
         setMatchAlertModalVisible,
         handleSearchChange,
         handleFilterPress,
+        handleOpenTypeFilter,
         handleOpenCategoryFilter,
+        handleOpenMatchAlert,
         handleResetFilters,
         handleApplyFilters,
         handleNotificationPress,
@@ -40,12 +44,14 @@ const Home = () => {
 
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
-            {/* Header Component with Notification Bell */}
+            {/* Header Component with Notification Bell and Quick Listing Add */}
             <HomeHeader
                 userName={userName}
                 greeting={greeting}
                 avatarUrl={userAvatar}
                 isServiceProvider={isServiceProvider}
+                isLandlordOrAgent={isLandlordOrAgent}
+                onCreateListingPress={handleCreateListingPress}
                 onSearchChange={handleSearchChange}
                 onFilterPress={handleFilterPress}
                 onNotificationPress={handleNotificationPress}
@@ -56,10 +62,13 @@ const Home = () => {
                 <ServiceProviderJobFeed />
             ) : (
                 <>
-                    {/* Dynamic Filter Chips Bar */}
+                    {/* Dynamic Filter Chips Bar (All, Match Alert, Type, Category, Filters) */}
                     <FilterChips
                         filters={filters}
+                        onOpenMatchAlert={handleOpenMatchAlert}
+                        onOpenTypeFilter={handleOpenTypeFilter}
                         onOpenCategoryFilter={handleOpenCategoryFilter}
+                        onOpenAllFilters={() => setFilterModalVisible(true)}
                         onResetFilters={handleResetFilters}
                     />
 

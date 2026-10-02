@@ -1,11 +1,24 @@
 import { AppInput } from '@/components/ui/app-input';
 import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { DocumentOption } from '@/hooks/useVerification';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 interface GovernmentIdStepProps {
-  docTypeLabel: string;
+  accountCategory: 'personal' | 'corporate';
+  onSelectAccountCategory: (cat: 'personal' | 'corporate') => void;
+  selectedDocOption: DocumentOption;
+  onSelectDocOption: (opt: DocumentOption) => void;
+  availableDocOptions: DocumentOption[];
   idNumber: string;
   setIdNumber: (val: string) => void;
   handlePickDocument: () => void;
@@ -23,7 +36,11 @@ interface GovernmentIdStepProps {
 }
 
 export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
-  docTypeLabel,
+  accountCategory,
+  onSelectAccountCategory,
+  selectedDocOption,
+  onSelectDocOption,
+  availableDocOptions,
   idNumber,
   setIdNumber,
   handlePickDocument,
@@ -39,30 +56,141 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
   setLga,
   handleVerifyStep1,
 }) => {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   return (
     <View style={styles.card}>
-      <Text style={styles.stepTitle}>Government ID</Text>
+      <Text style={styles.stepTitle}>Identity & Verification</Text>
 
-      <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Select ID Type</Text>
-        <View style={styles.dropdownBox}>
-          <Text style={styles.dropdownText}>{docTypeLabel}</Text>
-          <Ionicons name="chevron-down" size={18} color={Palette.neutrals.ink} />
-        </View>
+      {/* Account Category Selector (Personal vs Corporate) */}
+      <View style={styles.categoryToggleContainer}>
+        <TouchableOpacity
+          style={[
+            styles.categoryToggleBtn,
+            accountCategory === 'personal' && styles.categoryToggleBtnActive,
+          ]}
+          onPress={() => onSelectAccountCategory('personal')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="person-outline"
+            size={16}
+            color={
+              accountCategory === 'personal'
+                ? Palette.primary.darkGreen
+                : Palette.neutrals.ash
+            }
+          />
+          <Text
+            style={[
+              styles.categoryToggleText,
+              accountCategory === 'personal' && styles.categoryToggleTextActive,
+            ]}
+          >
+            Personal Account
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.categoryToggleBtn,
+            accountCategory === 'corporate' && styles.categoryToggleBtnActive,
+          ]}
+          onPress={() => onSelectAccountCategory('corporate')}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="business-outline"
+            size={16}
+            color={
+              accountCategory === 'corporate'
+                ? Palette.primary.darkGreen
+                : Palette.neutrals.ash
+            }
+          />
+          <Text
+            style={[
+              styles.categoryToggleText,
+              accountCategory === 'corporate' && styles.categoryToggleTextActive,
+            ]}
+          >
+            Corporate Account
+          </Text>
+        </TouchableOpacity>
       </View>
 
+      {/* Document Type Dropdown */}
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>
+          {accountCategory === 'corporate'
+            ? 'Select Corporate Verification Document'
+            : 'Select Government ID Type'}
+        </Text>
+        <TouchableOpacity
+          style={styles.dropdownBox}
+          activeOpacity={0.7}
+          onPress={() => setDropdownOpen((prev) => !prev)}
+        >
+          <Text style={styles.dropdownText}>{selectedDocOption.label}</Text>
+          <Ionicons
+            name={dropdownOpen ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={Palette.neutrals.ink}
+          />
+        </TouchableOpacity>
+
+        {dropdownOpen && (
+          <View style={styles.dropdownList}>
+            {availableDocOptions.map((opt) => {
+              const isSelected = selectedDocOption.key === opt.key;
+              return (
+                <TouchableOpacity
+                  key={opt.key}
+                  style={[
+                    styles.dropdownItem,
+                    isSelected && styles.dropdownItemActive,
+                  ]}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    onSelectDocOption(opt);
+                    setDropdownOpen(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.dropdownItemText,
+                      isSelected && styles.dropdownItemTextActive,
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                  {isSelected && (
+                    <Ionicons
+                      name="checkmark"
+                      size={16}
+                      color={Palette.primary.forestGreen}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
+      </View>
+
+      {/* ID Number */}
       <AppInput
-        label="ID Number"
-        placeholder="Enter ID or NIN"
+        label={`${selectedDocOption.label} Number`}
+        placeholder={`Enter your ${selectedDocOption.label} Number`}
         value={idNumber}
         onChangeText={setIdNumber}
-        keyboardType="number-pad"
       />
 
+      {/* Document Upload Box */}
       {isUploadingDocument ? (
         <View style={styles.uploadDropzone}>
           <ActivityIndicator color={Palette.primary.darkGreen} />
-          <Text style={styles.uploadTitle}>Uploading ID Document...</Text>
+          <Text style={styles.uploadTitle}>Uploading Document...</Text>
         </View>
       ) : idImageUrl ? (
         <View style={styles.previewContainer}>
@@ -73,15 +201,23 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
           />
           <View style={styles.previewOverlay}>
             <View style={styles.badgeSuccess}>
-              <Ionicons name="checkmark-circle" size={14} color={Palette.neutrals.white} />
-              <Text style={styles.badgeSuccessText}>ID Document Attached</Text>
+              <Ionicons
+                name="checkmark-circle"
+                size={14}
+                color={Palette.neutrals.white}
+              />
+              <Text style={styles.badgeSuccessText}>Document Attached</Text>
             </View>
             <TouchableOpacity
               style={styles.changeDocBtn}
               onPress={handlePickDocument}
               activeOpacity={0.8}
             >
-              <Ionicons name="camera-reverse-outline" size={14} color={Palette.neutrals.white} />
+              <Ionicons
+                name="camera-reverse-outline"
+                size={14}
+                color={Palette.neutrals.white}
+              />
               <Text style={styles.changeDocText}>Change</Text>
             </TouchableOpacity>
           </View>
@@ -92,15 +228,28 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
           activeOpacity={0.8}
           onPress={handlePickDocument}
         >
-          <Ionicons name="cloud-upload-outline" size={32} color={Palette.primary.darkGreen} />
-          <Text style={styles.uploadTitle}>Upload ID Document</Text>
-          <Text style={styles.uploadSubtext}>Choose from gallery or documents</Text>
+          <Ionicons
+            name="cloud-upload-outline"
+            size={32}
+            color={Palette.primary.darkGreen}
+          />
+          <Text style={styles.uploadTitle}>
+            Upload {selectedDocOption.label}
+          </Text>
+          <Text style={styles.uploadSubtext}>
+            Upload a clear photo or scanned document
+          </Text>
         </TouchableOpacity>
       )}
 
-      <View style={{ marginBottom: 12 }}>
+      {/* Location of Operation / Residence */}
+      <View style={{ marginBottom: 4 }}>
         <LocationPicker
-          label="State of Residence"
+          label={
+            accountCategory === 'corporate'
+              ? 'Business State of Operation'
+              : 'State of Residence'
+          }
           placeholder="Select State"
           value={stateName}
           options={statesList}
@@ -109,9 +258,13 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
         />
       </View>
 
-      <View style={{ marginBottom: 12 }}>
+      <View style={{ marginBottom: 4 }}>
         <LocationPicker
-          label="LGA of Residence"
+          label={
+            accountCategory === 'corporate'
+              ? 'Business LGA of Operation'
+              : 'LGA of Residence'
+          }
           placeholder="Select LGA"
           value={lga}
           options={lgasList}
@@ -125,7 +278,7 @@ export const GovernmentIdStep: React.FC<GovernmentIdStepProps> = ({
         activeOpacity={0.85}
         onPress={handleVerifyStep1}
       >
-        <Text style={styles.actionBtnText}>Continue</Text>
+        <Text style={styles.actionBtnText}>Continue to Selfie Verification</Text>
       </TouchableOpacity>
     </View>
   );
@@ -146,8 +299,42 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
     fontSize: 16,
   },
-  fieldGroup: {
+  categoryToggleContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#F3F4F6',
+    borderRadius: 12,
+    padding: 4,
     gap: 4,
+  },
+  categoryToggleBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 10,
+    gap: 6,
+  },
+  categoryToggleBtnActive: {
+    backgroundColor: Palette.neutrals.white,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  categoryToggleText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+    fontSize: 12,
+  },
+  categoryToggleTextActive: {
+    color: Palette.primary.darkGreen,
+    fontFamily: 'P700',
+  },
+  fieldGroup: {
+    gap: 6,
   },
   label: {
     ...Typography.caption,
@@ -155,20 +342,49 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   dropdownBox: {
-    height: 44,
-    borderRadius: 10,
+    height: 46,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: '#F9FAFB',
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   dropdownText: {
     ...Typography.bodyS,
-    fontFamily: 'P400',
+    fontFamily: 'P600',
     color: Palette.neutrals.ink,
+  },
+  dropdownList: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    overflow: 'hidden',
+    marginTop: 4,
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  dropdownItemActive: {
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  dropdownItemText: {
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  dropdownItemTextActive: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
   },
   uploadDropzone: {
     borderRadius: 14,
@@ -199,7 +415,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: SpacingScale.md,
+    marginTop: SpacingScale.sm,
   },
   actionBtnText: {
     ...Typography.bodyM,

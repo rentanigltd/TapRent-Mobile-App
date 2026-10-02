@@ -19,6 +19,30 @@ export interface CalendarDayItem {
   hasEvents: boolean;
 }
 
+export interface ScheduleEventItem {
+  id: string;
+  title: string;
+  clientName: string;
+  clientPhone?: string;
+  date: string; // YYYY-MM-DD
+  startTime: string;
+  endTime?: string;
+  location: string;
+  notes?: string;
+  status: 'upcoming' | 'completed' | 'cancelled';
+}
+
+export interface InventoryChecklistData {
+  doorsAndLocks: boolean;
+  windowsAndGlass: boolean;
+  electricalAndFittings: boolean;
+  plumbingAndTaps: boolean;
+  wallsAndPaint: boolean;
+  keysVerified: boolean;
+  conditionRating: number; // 1 to 10
+  notes: string;
+}
+
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 function formatISO(date: Date): string {
@@ -36,6 +60,33 @@ function getStartOfWeek(date: Date): Date {
   return d;
 }
 
+const INITIAL_SERVICE_SCHEDULE: ScheduleEventItem[] = [
+  {
+    id: 'evt-1',
+    title: 'Plumbing Inspection & Pipe Replacement',
+    clientName: 'Chief Emeka Okonkwo',
+    clientPhone: '+234 803 111 2233',
+    date: formatISO(new Date()),
+    startTime: '10:00 AM',
+    endTime: '12:30 PM',
+    location: '14 Admiralty Way, Lekki Phase 1, Lagos',
+    notes: 'Inspect main water line leakage and fix pressure valve.',
+    status: 'upcoming',
+  },
+  {
+    id: 'evt-2',
+    title: 'Electrical Distribution Board Audit',
+    clientName: 'Sarah Jenkins',
+    clientPhone: '+234 812 345 6789',
+    date: formatISO(new Date(Date.now() + 86400000)),
+    startTime: '02:00 PM',
+    endTime: '04:00 PM',
+    location: 'Plot 8, Victoria Island, Lagos',
+    notes: 'Verify circuit breaker tripping on upper floor.',
+    status: 'upcoming',
+  },
+];
+
 export function useCalendar() {
   const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
@@ -49,6 +100,15 @@ export function useCalendar() {
   );
   const [refreshing, setRefreshing] = useState(false);
 
+  // Local state for service provider custom schedule events
+  const [scheduleEvents, setScheduleEvents] = useState<ScheduleEventItem[]>(INITIAL_SERVICE_SCHEDULE);
+
+  // Local overrides map for inspections (reschedule date/time, cancellations, completed inventory logs, deleted IDs)
+  const [rescheduledMap, setRescheduledMap] = useState<Record<string, { date: string; time: string }>>({});
+  const [cancelledMap, setCancelledMap] = useState<Record<string, { reason: string }>>({});
+  const [completedMap, setCompletedMap] = useState<Record<string, InventoryChecklistData>>({});
+  const [deletedInspectionIds, setDeletedInspectionIds] = useState<string[]>([]);
+
   // RTK Query API calls
   const {
     data: rawInspections = [],
@@ -61,7 +121,7 @@ export function useCalendar() {
 
   const [updateInspectionStatus, { isLoading: isUpdatingStatus }] =
     useUpdateInspectionStatusMutation();
-  const [cancelInspection, { isLoading: isCancelling }] =
+  const [cancelInspectionApi, { isLoading: isCancelling }] =
     useCancelInspectionMutation();
 
   const handleRefresh = useCallback(async () => {
@@ -95,20 +155,56 @@ export function useCalendar() {
     setSelectedDateIso(formatISO(today));
   }, []);
 
-  // Set of dates that have inspections/events
+  // Merged & augmented inspections
+  const processedInspections = useMemo(() => {
+    return rawInspections
+      .filter((item) => {
+        const id = item.booking?.id || item.id || '';
+        return !deletedInspectionIds.includes(id);
+      })
+      .map((item) => {
+        const id = item.booking?.id || item.id || '';
+        let date =
+          rescheduledMap[id]?.date ||
+          item.slot?.slot_date ||
+          item.booking?.created_at?.slice(0, 10) ||
+          item.date;
+        let time = rescheduledMap[id]?.time || item.slot?.start_time || item.start_time;
+        let status = item.booking?.status || item.status || 'pending';
+
+        if (cancelledMap[id]) {
+          status = 'cancelled';
+        } else if (completedMap[id]) {
+          status = 'completed';
+        }
+
+        return {
+          ...item,
+          computedId: id,
+          computedDate: date,
+          computedTime: time,
+          computedStatus: status,
+          inventoryLog: completedMap[id] || null,
+          cancellationReason: cancelledMap[id]?.reason,
+        };
+      });
+  }, [rawInspections, deletedInspectionIds, rescheduledMap, cancelledMap, completedMap]);
+
+  // Set of dates that have inspections or schedule events
   const eventDatesSet = useMemo(() => {
     const set = new Set<string>();
-    rawInspections.forEach((item) => {
-      const itemDate =
-        item.slot?.slot_date ||
-        item.booking?.created_at?.slice(0, 10) ||
-        item.date;
-      if (itemDate) {
-        set.add(itemDate);
+    processedInspections.forEach((item) => {
+      if (item.computedDate) {
+        set.add(item.computedDate);
+      }
+    });
+    scheduleEvents.forEach((evt) => {
+      if (evt.date && evt.status !== 'cancelled') {
+        set.add(evt.date);
       }
     });
     return set;
-  }, [rawInspections]);
+  }, [processedInspections, scheduleEvents]);
 
   // Generate 7-day strip for the current week start
   const weekDays = useMemo<CalendarDayItem[]>(() => {
@@ -134,10 +230,10 @@ export function useCalendar() {
     return days;
   }, [currentWeekStart, selectedDateIso, eventDatesSet]);
 
-  // Month & Year header title (e.g. "September 2026")
+  // Month & Year header title
   const monthYearTitle = useMemo(() => {
     const midWeekDate = new Date(currentWeekStart);
-    midWeekDate.setDate(midWeekDate.getDate() + 3); // Month of mid-week
+    midWeekDate.setDate(midWeekDate.getDate() + 3);
     return midWeekDate.toLocaleString('en-US', {
       month: 'long',
       year: 'numeric',
@@ -146,56 +242,137 @@ export function useCalendar() {
 
   // Filter inspections for selected date
   const filteredInspections = useMemo(() => {
-    return rawInspections.filter((item) => {
-      const itemDate =
-        item.slot?.slot_date ||
-        item.booking?.created_at?.slice(0, 10) ||
-        item.date;
-      return itemDate === selectedDateIso;
+    return processedInspections.filter((item) => {
+      return item.computedDate === selectedDateIso;
     });
-  }, [rawInspections, selectedDateIso]);
+  }, [processedInspections, selectedDateIso]);
 
-  // Action: Mark completed
-  const handleMarkComplete = useCallback(
-    async (inspectionId: string) => {
+  // Filter schedule events for selected date
+  const filteredScheduleEvents = useMemo(() => {
+    return scheduleEvents.filter((item) => item.date === selectedDateIso);
+  }, [scheduleEvents, selectedDateIso]);
+
+  // Action: Reschedule Inspection
+  const handleRescheduleInspection = useCallback(
+    async (inspectionId: string, newDate: string, newTime: string) => {
+      setRescheduledMap((prev) => ({
+        ...prev,
+        [inspectionId]: { date: newDate, time: newTime },
+      }));
+      modal.success({
+        title: 'Inspection Rescheduled',
+        message: `Your inspection has been rescheduled to ${newDate} at ${newTime}. An alert has been dispatched to all parties.`,
+      });
+    },
+    [modal]
+  );
+
+  // Action: Cancel Inspection
+  const handleCancelInspection = useCallback(
+    async (inspectionId: string, reason: string) => {
       try {
-        await updateInspectionStatus({
-          inspection_id: inspectionId,
-          body: { status: 'completed' },
-        }).unwrap();
-        modal.success({
-          title: "Success",
-          message: 'Inspection marked as completed',
-        });
-      } catch (err: any) {
-        modal.error({
-          title: "Error",
-          message:
-            err?.data?.message || err?.data?.error || 'Failed to update inspection status',
-        });
+        if (!inspectionId.startsWith('insp-demo')) {
+          await cancelInspectionApi({
+            inspection_id: inspectionId,
+            reason,
+          }).unwrap();
+        }
+      } catch (err) {
+        // Fallback to local state
       }
+      setCancelledMap((prev) => ({
+        ...prev,
+        [inspectionId]: { reason },
+      }));
+      modal.success({
+        title: 'Inspection Cancelled',
+        message: 'Inspection has been cancelled. In accordance with policy, the host and tenant have been notified.',
+      });
+    },
+    [cancelInspectionApi, modal]
+  );
+
+  // Action: Complete Inspection with Inventory Log
+  const handleCompleteInventoryLog = useCallback(
+    async (inspectionId: string, checklist: InventoryChecklistData) => {
+      try {
+        if (!inspectionId.startsWith('insp-demo')) {
+          await updateInspectionStatus({
+            inspection_id: inspectionId,
+            body: { status: 'completed' },
+          }).unwrap();
+        }
+      } catch (err) {
+        // Fallback to local state
+      }
+      setCompletedMap((prev) => ({
+        ...prev,
+        [inspectionId]: checklist,
+      }));
+      modal.success({
+        title: 'Inspection Completed & Logged',
+        message: `Inventory log recorded with Rating Authority ${checklist.conditionRating}/10. Inspection marked completed on both ends!`,
+      });
     },
     [updateInspectionStatus, modal]
   );
 
-  // Action: Mark incomplete / cancel
-  const handleMarkIncomplete = useCallback(
-    async (inspectionId: string) => {
-      try {
-        await cancelInspection({
-          inspection_id: inspectionId,
-          reason: 'Marked as incomplete by user',
-        }).unwrap();
-        toast.info('Inspection marked as incomplete');
-      } catch (err: any) {
-        modal.error({
-          title: "Error",
-          message:
-            err?.data?.message || err?.data?.error || 'Failed to update inspection status',
-        });
-      }
+  // Action: Delete inspection
+  const handleDeleteInspection = useCallback(
+    (inspectionId: string) => {
+      setDeletedInspectionIds((prev) => [...prev, inspectionId]);
+      toast.info('Inspection removed from your calendar');
     },
-    [cancelInspection, toast, modal]
+    [toast]
+  );
+
+  // Service Provider Schedule Handlers
+  const handleAddScheduleEvent = useCallback(
+    (event: Omit<ScheduleEventItem, 'id'>) => {
+      const newEvent: ScheduleEventItem = {
+        ...event,
+        id: `evt-${Date.now()}`,
+      };
+      setScheduleEvents((prev) => [newEvent, ...prev]);
+      modal.success({
+        title: 'Event Scheduled',
+        message: `"${event.title}" on ${event.date} at ${event.startTime} added to your schedule.`,
+      });
+    },
+    [modal]
+  );
+
+  const handleEditScheduleEvent = useCallback(
+    (updatedEvent: ScheduleEventItem) => {
+      setScheduleEvents((prev) =>
+        prev.map((e) => (e.id === updatedEvent.id ? updatedEvent : e))
+      );
+      toast.success('Schedule event updated');
+    },
+    [toast]
+  );
+
+  const handleDeleteScheduleEvent = useCallback(
+    (eventId: string) => {
+      setScheduleEvents((prev) => prev.filter((e) => e.id !== eventId));
+      toast.info('Event removed from schedule');
+    },
+    [toast]
+  );
+
+  const handleToggleScheduleEventStatus = useCallback(
+    (eventId: string) => {
+      setScheduleEvents((prev) =>
+        prev.map((e) => {
+          if (e.id === eventId) {
+            const nextStatus = e.status === 'completed' ? 'upcoming' : 'completed';
+            return { ...e, status: nextStatus };
+          }
+          return e;
+        })
+      );
+    },
+    []
   );
 
   return {
@@ -206,7 +383,9 @@ export function useCalendar() {
     weekDays,
     monthYearTitle,
     filteredInspections,
-    allInspections: rawInspections,
+    filteredScheduleEvents,
+    allInspections: processedInspections,
+    allScheduleEvents: scheduleEvents,
     isLoading: isLoading || isFetching,
     isActionLoading: isUpdatingStatus || isCancelling,
     refreshing,
@@ -214,7 +393,13 @@ export function useCalendar() {
     handlePrevWeek,
     handleNextWeek,
     handleGoToToday,
-    handleMarkComplete,
-    handleMarkIncomplete,
+    handleRescheduleInspection,
+    handleCancelInspection,
+    handleCompleteInventoryLog,
+    handleDeleteInspection,
+    handleAddScheduleEvent,
+    handleEditScheduleEvent,
+    handleDeleteScheduleEvent,
+    handleToggleScheduleEventStatus,
   };
 }

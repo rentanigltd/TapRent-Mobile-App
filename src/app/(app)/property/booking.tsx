@@ -1,5 +1,5 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { CALENDAR_DAYS, DAYS_HEADER, TIME_SLOTS, usePropertyBooking } from '@/hooks/usePropertyBooking';
+import { DAYS_HEADER, TIME_SLOTS, usePropertyBooking } from '@/hooks/usePropertyBooking';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -15,8 +15,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function InspectionBookingScreen() {
   const {
     router,
+    monthTitle,
+    calendarDays,
+    isPrevDisabled,
+    handlePrevMonth,
+    handleNextMonth,
     selectedDay,
-    setSelectedDay,
+    selectedMonth,
+    selectedYear,
+    handleSelectDay,
     selectedTime,
     setSelectedTime,
     isBooking,
@@ -55,12 +62,21 @@ export default function InspectionBookingScreen() {
         {/* Month Calendar Box */}
         <View style={styles.calendarCard}>
           <View style={styles.monthHeader}>
-            <Text style={styles.monthTitle}>September 2026</Text>
+            <Text style={styles.monthTitle}>{monthTitle}</Text>
             <View style={styles.arrowRow}>
-              <TouchableOpacity style={styles.navBtn}>
+              <TouchableOpacity
+                style={[styles.navBtn, isPrevDisabled && { opacity: 0.3 }]}
+                onPress={handlePrevMonth}
+                disabled={isPrevDisabled}
+                activeOpacity={0.7}
+              >
                 <Ionicons name="chevron-back" size={18} color={Palette.neutrals.ink} />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.navBtn}>
+              <TouchableOpacity
+                style={styles.navBtn}
+                onPress={handleNextMonth}
+                activeOpacity={0.7}
+              >
                 <Ionicons name="chevron-forward" size={18} color={Palette.neutrals.ink} />
               </TouchableOpacity>
             </View>
@@ -75,17 +91,24 @@ export default function InspectionBookingScreen() {
 
           {/* Month Days Grid */}
           <View style={styles.daysGrid}>
-            {CALENDAR_DAYS.map((item, idx) => {
-              const isSelected = selectedDay === item.date && !item.isOtherMonth;
+            {calendarDays.map((item, idx) => {
+              const isSelected =
+                !item.isOtherMonth &&
+                !item.isPast &&
+                selectedDay === item.date &&
+                selectedMonth === item.month &&
+                selectedYear === item.year;
+
               return (
                 <TouchableOpacity
                   key={idx}
-                  activeOpacity={0.8}
-                  disabled={item.isOtherMonth}
-                  onPress={() => setSelectedDay(item.date)}
+                  activeOpacity={item.isPast ? 1 : 0.8}
+                  disabled={item.isOtherMonth || item.isPast}
+                  onPress={() => handleSelectDay(item)}
                   style={[
                     styles.dateCell,
                     item.isOtherMonth && styles.dateCellMuted,
+                    item.isPast && styles.dateCellPast,
                     item.hasInspection && styles.dateCellHasInspection,
                     isSelected && styles.dateCellSelected,
                   ]}
@@ -94,6 +117,7 @@ export default function InspectionBookingScreen() {
                     style={[
                       styles.dateCellText,
                       item.isOtherMonth && styles.dateCellTextMuted,
+                      item.isPast && styles.dateCellTextPast,
                       item.hasInspection && styles.dateCellTextHasInspection,
                       isSelected && styles.dateCellTextSelected,
                     ]}
@@ -246,6 +270,10 @@ const styles = StyleSheet.create({
   dateCellMuted: {
     opacity: 0.3,
   },
+  dateCellPast: {
+    backgroundColor: '#F3F4F6',
+    opacity: 0.3,
+  },
   dateCellHasInspection: {
     backgroundColor: Palette.primary.darkGreen,
   },
@@ -258,6 +286,10 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
+  },
+  dateCellTextPast: {
+    color: '#9CA3AF',
+    textDecorationLine: 'line-through',
   },
   dateCellTextMuted: {
     color: Palette.neutrals.ash,

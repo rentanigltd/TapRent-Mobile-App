@@ -6,6 +6,7 @@ import { usePremium } from "@/hooks/usePremium";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import {
   ActivityIndicator,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -27,7 +28,18 @@ export default function PremiumScreen() {
     isCheckoutModalVisible,
     checkoutUrl,
     checkoutReference,
+    isPaymentOptionsModalVisible,
+    setIsPaymentOptionsModalVisible,
+    applyRewardPoints,
+    setApplyRewardPoints,
+    selectedPaymentMethod,
+    setSelectedPaymentMethod,
+    walletCashBalance,
+    userRewardPoints,
+    pointsDiscount,
+    finalPriceNgn,
     handleSubscribe,
+    handleConfirmPayment,
     handleCheckoutSuccess,
     handleCheckoutCancel,
     handleCloseCheckoutModal,
@@ -193,6 +205,121 @@ export default function PremiumScreen() {
         </TouchableOpacity>
       </ScrollView>
 
+      {/* Payment Options Modal (Points & Wallet Balance - Document Item 3.17) */}
+      <Modal
+        visible={isPaymentOptionsModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsPaymentOptionsModalVisible(false)}
+      >
+        <View style={styles.paymentModalOverlay}>
+          <View style={styles.paymentModalCard}>
+            <View style={styles.paymentModalHeader}>
+              <Text style={styles.paymentModalTitle}>Select Payment Method</Text>
+              <TouchableOpacity onPress={() => setIsPaymentOptionsModalVisible(false)}>
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.planSummaryBox}>
+              <Text style={styles.planSummaryTitle}>{plan.title}</Text>
+              <Text style={styles.planSummaryPrice}>
+                {plan.formattedPrice} {plan.durationLabel}
+              </Text>
+            </View>
+
+            {/* Points Application Toggle */}
+            <TouchableOpacity
+              style={styles.pointsToggleCard}
+              activeOpacity={0.8}
+              onPress={() => setApplyRewardPoints(!applyRewardPoints)}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                <Ionicons
+                  name={applyRewardPoints ? "checkbox" : "square-outline"}
+                  size={22}
+                  color={applyRewardPoints ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.pointsToggleTitle}>Apply Reward Points</Text>
+                  <Text style={styles.pointsToggleSub}>
+                    {userRewardPoints.toLocaleString()} Points available (Save ₦{pointsDiscount.toLocaleString()})
+                  </Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            {/* Payment Method Selector */}
+            <Text style={styles.paymentMethodHeading}>Pay Via:</Text>
+            <TouchableOpacity
+              style={[
+                styles.paymentMethodOption,
+                selectedPaymentMethod === "card" && styles.paymentMethodOptionSelected,
+              ]}
+              onPress={() => setSelectedPaymentMethod("card")}
+            >
+              <Ionicons
+                name="card-outline"
+                size={20}
+                color={selectedPaymentMethod === "card" ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={styles.paymentMethodTitle}>Debit Card / Bank Transfer</Text>
+                <Text style={styles.paymentMethodSub}>Secure Paystack checkout</Text>
+              </View>
+              <Ionicons
+                name={selectedPaymentMethod === "card" ? "radio-button-on" : "radio-button-off"}
+                size={20}
+                color={selectedPaymentMethod === "card" ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.paymentMethodOption,
+                selectedPaymentMethod === "wallet" && styles.paymentMethodOptionSelected,
+              ]}
+              onPress={() => setSelectedPaymentMethod("wallet")}
+            >
+              <Ionicons
+                name="wallet-outline"
+                size={20}
+                color={selectedPaymentMethod === "wallet" ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={styles.paymentMethodTitle}>Renta Wallet Balance</Text>
+                <Text style={styles.paymentMethodSub}>
+                  Available Cash: ₦{walletCashBalance.toLocaleString()}
+                </Text>
+              </View>
+              <Ionicons
+                name={selectedPaymentMethod === "wallet" ? "radio-button-on" : "radio-button-off"}
+                size={20}
+                color={selectedPaymentMethod === "wallet" ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+            </TouchableOpacity>
+
+            {/* Total Due */}
+            <View style={styles.totalDueRow}>
+              <Text style={styles.totalDueLabel}>Total to Pay:</Text>
+              <Text style={styles.totalDueAmount}>₦{finalPriceNgn.toLocaleString()}</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.confirmPayBtn}
+              onPress={handleConfirmPayment}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.confirmPayBtnText}>
+                {selectedPaymentMethod === "wallet"
+                  ? "Pay from Wallet Balance"
+                  : "Proceed to Paystack"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       {/* In-App Paystack Checkout Modal */}
       <PaystackCheckoutModal
         visible={isCheckoutModalVisible}
@@ -318,5 +445,131 @@ const styles = StyleSheet.create({
     fontFamily: "P700",
     fontSize: 14,
     color: Palette.neutrals.white,
+  },
+  paymentModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    justifyContent: "flex-end",
+  },
+  paymentModalCard: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: SpacingScale.lg,
+    maxHeight: "85%",
+  },
+  paymentModalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: SpacingScale.md,
+  },
+  paymentModalTitle: {
+    ...Typography.h3,
+    fontFamily: "P700",
+    color: Palette.neutrals.ink,
+  },
+  planSummaryBox: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: "#D1FAE5",
+    borderRadius: 14,
+    padding: SpacingScale.md,
+    marginBottom: SpacingScale.md,
+  },
+  planSummaryTitle: {
+    fontSize: 15,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+  },
+  planSummaryPrice: {
+    fontSize: 13,
+    fontFamily: "P500",
+    color: "#065F46",
+    marginTop: 2,
+  },
+  pointsToggleCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FEF3C7",
+    borderWidth: 1,
+    borderColor: "#FDE68A",
+    borderRadius: 14,
+    padding: SpacingScale.md,
+    marginBottom: SpacingScale.md,
+  },
+  pointsToggleTitle: {
+    fontSize: 13,
+    fontFamily: "P700",
+    color: "#92400E",
+  },
+  pointsToggleSub: {
+    fontSize: 11,
+    fontFamily: "P500",
+    color: "#B45309",
+    marginTop: 2,
+  },
+  paymentMethodHeading: {
+    fontSize: 13,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+    marginBottom: 8,
+  },
+  paymentMethodOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: SpacingScale.md,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    marginBottom: 10,
+    backgroundColor: "#F9FAFB",
+  },
+  paymentMethodOptionSelected: {
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  paymentMethodTitle: {
+    fontSize: 14,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+  },
+  paymentMethodSub: {
+    fontSize: 11,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  totalDueRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
+    paddingTop: SpacingScale.md,
+    marginTop: SpacingScale.sm,
+    marginBottom: SpacingScale.md,
+  },
+  totalDueLabel: {
+    fontSize: 14,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+  },
+  totalDueAmount: {
+    fontSize: 18,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+  },
+  confirmPayBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    marginBottom: SpacingScale.sm,
+  },
+  confirmPayBtnText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontFamily: "P700",
   },
 });

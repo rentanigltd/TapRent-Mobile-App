@@ -6,16 +6,23 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 interface SettingsSecuritySectionProps {
   onChangePassword: () => void;
   isSendingPasswordReset: boolean;
+  onChangePhoneNumber?: () => void;
+  twoFactorEnabled?: boolean;
+  onToggleTwoFactor?: (val: boolean) => void;
 }
 
 export function SettingsSecuritySection({
   onChangePassword,
   isSendingPasswordReset,
+  onChangePhoneNumber,
+  twoFactorEnabled = true,
+  onToggleTwoFactor,
 }: SettingsSecuritySectionProps) {
   return (
     <View style={styles.sectionContainer}>
       <Text style={styles.sectionHeaderTitle}>Security & Credentials</Text>
       <View style={styles.cardGroup}>
+        {/* Change Password */}
         <TouchableOpacity
           style={styles.menuRow}
           activeOpacity={0.7}
@@ -38,13 +45,32 @@ export function SettingsSecuritySection({
 
         <View style={styles.rowDivider} />
 
+        {/* Change Phone Number */}
+        <TouchableOpacity
+          style={styles.menuRow}
+          activeOpacity={0.7}
+          onPress={onChangePhoneNumber}
+        >
+          <View style={styles.iconBox}>
+            <Ionicons name="call-outline" size={20} color={Palette.primary.forestGreen} />
+          </View>
+          <View style={styles.menuRowTextContainer}>
+            <Text style={styles.menuRowTitle}>Change Phone Number</Text>
+            <Text style={styles.menuRowSubtitle}>Update your verified contact number</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={Palette.neutrals.silver} />
+        </TouchableOpacity>
+
+        <View style={styles.rowDivider} />
+
+        {/* Two-Factor Authentication */}
         <View style={styles.menuRow}>
           <View style={styles.iconBox}>
             <Ionicons name="shield-checkmark-outline" size={20} color={Palette.primary.forestGreen} />
           </View>
           <View style={styles.menuRowTextContainer}>
-            <Text style={styles.menuRowTitle}>Account Protection</Text>
-            <Text style={styles.menuRowSubtitle}>Signed in securely</Text>
+            <Text style={styles.menuRowTitle}>Two-Factor Authentication (2FA)</Text>
+            <Text style={styles.menuRowSubtitle}>Require password verification for sensitive actions</Text>
           </View>
           <View style={styles.statusBadgeGreen}>
             <Text style={styles.statusBadgeGreenText}>Active</Text>

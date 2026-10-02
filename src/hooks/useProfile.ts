@@ -1,16 +1,35 @@
-import { selectAccountType, selectRefreshToken, selectUser } from '@/features/auth/authSelectors';
-import { logout, setTradeCategory, updateUserProfile } from '@/features/auth/authSlice';
-import { clearAppSessionAndCache, clearAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
-import { useLocationPicker } from '@/hooks/useLocationPicker';
-import { useGetTenantProfileQuery, useLogoutMutation } from '@/services/authApi';
-import { useGetServiceProviderProfileQuery, useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
-import { useGetUserProfileQuery, useUpdateGeneralKycMutation } from '@/services/userApi';
-import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
-import { pickAndUploadImage } from '@/utils/cloudinary';
-import { useToast } from '@omnitoast/native';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import {
+  selectAccountType,
+  selectRefreshToken,
+  selectUser,
+} from "@/features/auth/authSelectors";
+import {
+  setTradeCategory,
+  updateUserProfile
+} from "@/features/auth/authSlice";
+import { useLocationPicker } from "@/hooks/useLocationPicker";
+import {
+  useGetTenantProfileQuery,
+  useLogoutMutation,
+} from "@/services/authApi";
+import {
+  useGetServiceProviderProfileQuery,
+  useUpdateServiceProviderProfileMutation,
+} from "@/services/serviceProviderApi";
+import {
+  useGetUserProfileQuery,
+  useUpdateGeneralKycMutation,
+} from "@/services/userApi";
+import { UpdateServiceProviderProfilePayload } from "@/types/service-provider";
+import {
+  clearAppSessionAndCache,
+  updateStoredAuthUser
+} from "@/utils/authStorage";
+import { pickAndUploadImage } from "@/utils/cloudinary";
+import { useToast } from "@omnitoast/native";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 export function useProfile() {
   const router = useRouter();
@@ -25,8 +44,10 @@ export function useProfile() {
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
-  const [updateGeneralKyc, { isLoading: isSavingGeneralKyc }] = useUpdateGeneralKycMutation();
-  const [updateServiceProviderProfile, { isLoading: isSavingServiceProvider }] = useUpdateServiceProviderProfileMutation();
+  const [updateGeneralKyc, { isLoading: isSavingGeneralKyc }] =
+    useUpdateGeneralKycMutation();
+  const [updateServiceProviderProfile, { isLoading: isSavingServiceProvider }] =
+    useUpdateServiceProviderProfileMutation();
   const isSavingProfile = isSavingGeneralKyc || isSavingServiceProvider;
 
   const normalizedRole = (
@@ -34,13 +55,12 @@ export function useProfile() {
     user?.activeRole ||
     user?.accountType ||
     accountType ||
-    ''
+    ""
   ).toLowerCase();
 
-  const isTenant = normalizedRole === 'tenant';
+  const isTenant = normalizedRole === "tenant";
   const isServiceProvider =
-    normalizedRole === 'service_provider' ||
-    normalizedRole.includes('service');
+    normalizedRole === "service_provider" || normalizedRole.includes("service");
 
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
     skip: !isTenant,
@@ -57,15 +77,15 @@ export function useProfile() {
 
   // Edit Mode State
   const [isEditing, setIsEditing] = useState(false);
-  const [editName, setEditName] = useState('');
-  const [editPhone, setEditPhone] = useState('');
-  const [editAvatar, setEditAvatar] = useState('');
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editAvatar, setEditAvatar] = useState("");
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   // Service Provider Edit Fields
-  const [editBusinessName, setEditBusinessName] = useState('');
-  const [editYearsExperience, setEditYearsExperience] = useState('');
-  const [editCategory, setEditCategory] = useState('');
+  const [editBusinessName, setEditBusinessName] = useState("");
+  const [editYearsExperience, setEditYearsExperience] = useState("");
+  const [editCategory, setEditCategory] = useState("");
 
   const {
     stateName: editState,
@@ -77,32 +97,32 @@ export function useProfile() {
     isLoadingStates,
     isLoadingLgas,
     handleStateSelect,
-  } = useLocationPicker(generalData?.kyc?.state || '');
+  } = useLocationPicker(generalData?.kyc?.state || "");
 
   useEffect(() => {
     if (generalData) {
-      setEditName(generalData.full_name || '');
-      setEditPhone(generalData.phone_number || '');
+      setEditName(generalData.full_name || "");
+      setEditPhone(generalData.phone_number || "");
       if (generalData.kyc?.state) {
         setEditState(generalData.kyc.state);
       }
       if (generalData.kyc?.lga) {
         setEditLga(generalData.kyc.lga);
       }
-      setEditAvatar(generalData.kyc?.avatar_url || '');
+      setEditAvatar(generalData.kyc?.avatar_url || "");
 
       dispatch(
         updateUserProfile({
           name: generalData.full_name,
           email: generalData.email,
           phone: generalData.phone_number,
-          activeRole: generalData.active_role,
+          activeRole: user?.activeRole || generalData.active_role,
           avatar: generalData.kyc?.avatar_url,
           kycStatus: generalData.kyc?.verification_status,
           country: generalData.kyc?.country,
           state: generalData.kyc?.state,
           lga: generalData.kyc?.lga,
-        })
+        }),
       );
       updateStoredAuthUser({
         full_name: generalData.full_name,
@@ -117,9 +137,9 @@ export function useProfile() {
         lga: generalData.kyc?.lga,
       });
     } else if (user) {
-      setEditName(user.name || '');
-      setEditPhone(user.phone || '');
-      setEditAvatar(user.avatar || '');
+      setEditName(user.name || "");
+      setEditPhone(user.phone || "");
+      setEditAvatar(user.avatar || "");
     }
   }, [generalData, user, dispatch]);
 
@@ -139,20 +159,31 @@ export function useProfile() {
     }
   }, [serviceProviderData, user?.tradeCategory]);
 
-  const userName = generalData?.full_name || tenantData?.full_name || user?.name || '';
-  const userEmail = generalData?.email || tenantData?.email || user?.email || '';
-  const userPhone = generalData?.phone_number || tenantData?.phone_number || user?.phone || '';
-  const userAvatar = editAvatar || generalData?.kyc?.avatar_url || tenantData?.avatar_url || tenantData?.profile_image_url || user?.avatar || '';
-  const userLocation = (generalData?.kyc?.lga && generalData?.kyc?.state)
-    ? `${generalData.kyc.lga}, ${generalData.kyc.state}${generalData.kyc.country ? `, ${generalData.kyc.country}` : ''}`
-    : (tenantData?.lga && tenantData?.state)
-      ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ''}`
-      : '';
+  const userName =
+    generalData?.full_name || tenantData?.full_name || user?.name || "";
+  const userEmail =
+    generalData?.email || tenantData?.email || user?.email || "";
+  const userPhone =
+    generalData?.phone_number || tenantData?.phone_number || user?.phone || "";
+  const userAvatar =
+    editAvatar ||
+    generalData?.kyc?.avatar_url ||
+    tenantData?.avatar_url ||
+    tenantData?.profile_image_url ||
+    user?.avatar ||
+    "";
+  const userLocation =
+    generalData?.kyc?.lga && generalData?.kyc?.state
+      ? `${generalData.kyc.lga}, ${generalData.kyc.state}${generalData.kyc.country ? `, ${generalData.kyc.country}` : ""}`
+      : tenantData?.lga && tenantData?.state
+        ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ""}`
+        : "";
 
-  const rawKycStatus = generalData?.kyc?.verification_status || tenantData?.verification_status;
+  const rawKycStatus =
+    generalData?.kyc?.verification_status || tenantData?.verification_status;
   const verificationStatus = rawKycStatus
     ? `KYC Identity ${rawKycStatus.charAt(0).toUpperCase() + rawKycStatus.slice(1)}`
-    : 'KYC Identity Status';
+    : "KYC Identity Status";
 
   const handlePickAvatar = async () => {
     try {
@@ -160,12 +191,12 @@ export function useProfile() {
       const url = await pickAndUploadImage();
       if (url) {
         setEditAvatar(url);
-        toast.success('New profile photo uploaded!');
+        toast.success("New profile photo uploaded!");
       }
     } catch (err: any) {
       modal.error({
         title: "Error",
-        message: err?.message || 'Failed to upload profile photo',
+        message: err?.message || "Failed to upload profile photo",
       });
     } finally {
       setIsUploadingAvatar(false);
@@ -174,13 +205,31 @@ export function useProfile() {
 
   const handleSaveProfile = async () => {
     try {
+      // 0. Enforce 90-day name change restriction
+      const isNameChanged = editName.trim() && editName.trim() !== userName.trim();
+      if (isNameChanged) {
+        const lastChangeStr = (user as any)?.lastNameChangeDate;
+        if (lastChangeStr) {
+          const lastChangeMs = new Date(lastChangeStr).getTime();
+          const diffDays = Math.floor((Date.now() - lastChangeMs) / (1000 * 60 * 60 * 24));
+          if (diffDays < 90) {
+            const remaining = 90 - diffDays;
+            modal.error({
+              title: "Name Change Restricted",
+              message: `Account name can only be changed once every 90 days to prevent identity fraud. You have ${remaining} day(s) remaining before you can update your name.`,
+            });
+            return;
+          }
+        }
+      }
+
       // 1. General Profile / KYC Update
       const kycPayload = {
-        country: 'Nigeria',
-        state: editState || generalData?.kyc?.state || 'State',
-        lga: editLga || generalData?.kyc?.lga || 'LGA',
-        id_type: (generalData?.kyc?.id_type as any) || 'nin',
-        id_number: generalData?.kyc?.id_number || '12345678901',
+        country: "Nigeria",
+        state: editState || generalData?.kyc?.state || "State",
+        lga: editLga || generalData?.kyc?.lga || "LGA",
+        id_type: (generalData?.kyc?.id_type as any) || "nin",
+        id_number: generalData?.kyc?.id_number || "12345678901",
         avatar_url: editAvatar || userAvatar,
       };
 
@@ -188,9 +237,18 @@ export function useProfile() {
 
       // 2. Service Provider Profile Update (if Service Provider)
       if (isServiceProvider) {
-        const businessName = editBusinessName.trim() || serviceProviderData?.business_name || editName.trim() || 'Artisan Services';
-        const category = editCategory.trim().toLowerCase() || serviceProviderData?.category || 'general_repairs';
-        const parsedYears = editYearsExperience ? parseInt(editYearsExperience, 10) : (serviceProviderData?.years_of_experience ?? 1);
+        const businessName =
+          editBusinessName.trim() ||
+          serviceProviderData?.business_name ||
+          editName.trim() ||
+          "Artisan Services";
+        const category =
+          editCategory.trim().toLowerCase() ||
+          serviceProviderData?.category ||
+          "general_repairs";
+        const parsedYears = editYearsExperience
+          ? parseInt(editYearsExperience, 10)
+          : (serviceProviderData?.years_of_experience ?? 1);
 
         const spPayload: UpdateServiceProviderProfilePayload = {
           business_name: businessName,
@@ -204,6 +262,10 @@ export function useProfile() {
         await updateServiceProviderProfile(spPayload).unwrap();
       }
 
+      const updatedLastNameChangeDate = isNameChanged
+        ? new Date().toISOString()
+        : (user as any)?.lastNameChangeDate;
+
       dispatch(
         updateUserProfile({
           name: editName,
@@ -211,7 +273,8 @@ export function useProfile() {
           avatar: editAvatar || userAvatar,
           state: editState,
           lga: editLga,
-        })
+          lastNameChangeDate: updatedLastNameChangeDate,
+        } as any),
       );
       if (editCategory) {
         dispatch(setTradeCategory(editCategory));
@@ -225,37 +288,44 @@ export function useProfile() {
         state: editState,
         lga: editLga,
         tradeCategory: editCategory || undefined,
-      });
+        lastNameChangeDate: updatedLastNameChangeDate,
+      } as any);
 
       modal.success({
         title: "Success",
-        message: 'Profile updated successfully!',
+        message: "Profile updated successfully!",
       });
       setIsEditing(false);
     } catch (err: any) {
-      console.error('[Update Profile Error]:', err);
+      console.error("[Update Profile Error]:", err);
       modal.error({
         title: "Error",
-        message: err?.data?.message || err?.data?.error || err?.message || 'Failed to update profile details',
+        message:
+          err?.data?.message ||
+          err?.data?.error ||
+          err?.message ||
+          "Failed to update profile details",
       });
     }
   };
 
   const handleLogoutPress = () => {
     modal.info({
-      title: 'Logout',
-      message: 'Are you sure you want to log out of your account?',
-      confirmLabel: 'Logout',
-      cancelLabel: 'Cancel',
+      title: "Logout",
+      message: "Are you sure you want to log out of your account?",
+      confirmLabel: "Logout",
+      cancelLabel: "Cancel",
       onConfirm: async () => {
         try {
-          await logoutApi({ refresh_token: refreshToken || undefined }).unwrap();
+          await logoutApi({
+            refresh_token: refreshToken || undefined,
+          }).unwrap();
         } catch (error) {
-          console.warn('Logout API error:', error);
+          console.warn("Logout API error:", error);
         } finally {
           await clearAppSessionAndCache(dispatch);
-          toast.info('Logged out successfully');
-          router.replace('/(auth)/welcome');
+          toast.info("Logged out successfully");
+          router.replace("/(auth)/welcome");
         }
       },
     });

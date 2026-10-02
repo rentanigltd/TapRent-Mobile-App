@@ -91,6 +91,8 @@ export default function JobDetailsScreen() {
               clientAvatar={job.clientAvatar}
               clientRating={job.clientRating}
               clientReviewsCount={job.clientReviewsCount}
+              onChat={handleChatWithClient}
+              isRedacted={job.isRedacted}
             />
 
             {/* Job Overview Card */}

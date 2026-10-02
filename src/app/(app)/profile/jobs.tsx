@@ -58,6 +58,7 @@ export default function MyJobsScreen() {
 
   const [activeTab, setActiveTab] = useState<string>('all');
   const [postModalVisible, setPostModalVisible] = useState(false);
+  const [editingJob, setEditingJob] = useState<JobListing | null>(null);
   const [selectedJobForApps, setSelectedJobForApps] = useState<JobListing | null>(null);
   const [selectedJobForAudit, setSelectedJobForAudit] = useState<JobListing | null>(null);
 
@@ -531,6 +532,17 @@ export default function MyJobsScreen() {
                           <Text style={styles.deleteBtnText}>Delete</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
+                          style={styles.outlineActionBtn}
+                          activeOpacity={0.8}
+                          onPress={() => {
+                            setEditingJob(job);
+                            setPostModalVisible(true);
+                          }}
+                        >
+                          <Ionicons name="create-outline" size={14} color={Palette.primary.darkGreen} />
+                          <Text style={[styles.outlineActionBtnText, { color: Palette.primary.darkGreen }]}>Edit Draft</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
                           style={styles.primaryActionBtn}
                           activeOpacity={0.85}
                           onPress={() => handlePublish(job)}
@@ -602,11 +614,18 @@ export default function MyJobsScreen() {
         )}
       </ScrollView>
 
-      {/* Post Job Modal */}
+      {/* Post / Edit Job Modal */}
       <JobPostModal
         visible={postModalVisible}
-        onClose={() => setPostModalVisible(false)}
-        onSuccess={() => refetchClientJobs()}
+        initialJob={editingJob}
+        onClose={() => {
+          setPostModalVisible(false);
+          setEditingJob(null);
+        }}
+        onSuccess={() => {
+          setEditingJob(null);
+          refetchClientJobs();
+        }}
       />
 
       {/* Review Proposals Modal */}

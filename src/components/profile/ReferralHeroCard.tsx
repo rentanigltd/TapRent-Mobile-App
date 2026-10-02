@@ -21,7 +21,7 @@ export const ReferralHeroCard: React.FC<ReferralHeroCardProps> = ({
       </View>
       <Text style={styles.heroTitle}>Earn ₦2,000 Per Friend Invited!</Text>
       <Text style={styles.heroSub}>
-        Share your unique referral code with friends, tenants, and landlords. Both of you get rewarded!
+        Share your unique referral code. When your friend signs up and completes free identity verification, both of you get paid!
       </Text>
 
       {/* Code Box */}

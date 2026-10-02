@@ -105,15 +105,40 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
           <View style={styles.infoRow}>
             <Ionicons name="construct-outline" size={18} color={Palette.primary.darkGreen} />
             <View style={styles.textStack}>
-              <Text style={styles.labelTitle}>Primary Trade Category</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={styles.labelTitle}>Primary Trade Category</Text>
+                {Boolean(category) && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: '#E5E7EB', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 }}>
+                    <Ionicons name="lock-closed" size={10} color="#4B5563" />
+                    <Text style={{ fontSize: 10, fontFamily: 'P600', color: '#4B5563' }}>Locked</Text>
+                  </View>
+                )}
+              </View>
+
               {isEditing ? (
-                <TextInput
-                  style={styles.input}
-                  value={editCategory}
-                  onChangeText={onEditCategoryChange}
-                  placeholder="e.g. Plumbing, Electrical"
-                  placeholderTextColor={Palette.neutrals.ash}
-                />
+                category ? (
+                  <View style={{ marginTop: 4 }}>
+                    <Text style={[styles.infoText, { fontFamily: 'P600' }]}>
+                      {category.charAt(0).toUpperCase() + category.slice(1)}
+                    </Text>
+                    <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#92400E', marginTop: 2 }}>
+                      🔒 Cannot be modified after initial account setup.
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={{ marginTop: 4 }}>
+                    <TextInput
+                      style={styles.input}
+                      value={editCategory}
+                      onChangeText={onEditCategoryChange}
+                      placeholder="Select / Enter Trade (e.g. Plumbing, Electrical)"
+                      placeholderTextColor={Palette.neutrals.ash}
+                    />
+                    <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#B45309', marginTop: 2 }}>
+                      ⚠️ Notice: Once saved, your profession cannot be changed later.
+                    </Text>
+                  </View>
+                )
               ) : (
                 <Text style={styles.infoText}>
                   {category

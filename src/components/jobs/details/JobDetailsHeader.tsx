@@ -5,29 +5,18 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface JobDetailsHeaderProps {
   onBack: () => void;
-  onChat: () => void;
-  isRedacted: boolean;
+  onChat?: () => void;
+  isRedacted?: boolean;
 }
 
-export function JobDetailsHeader({ onBack, onChat, isRedacted }: JobDetailsHeaderProps) {
+export function JobDetailsHeader({ onBack }: JobDetailsHeaderProps) {
   return (
     <View style={styles.headerBar}>
       <TouchableOpacity onPress={onBack} style={styles.iconBtn} activeOpacity={0.7}>
         <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
       </TouchableOpacity>
       <Text style={styles.headerTitle}>Job Details</Text>
-      <TouchableOpacity
-        onPress={onChat}
-        style={styles.iconBtn}
-        activeOpacity={0.7}
-        disabled={isRedacted}
-      >
-        <Ionicons
-          name="chatbubble-ellipses-outline"
-          size={22}
-          color={isRedacted ? Palette.neutrals.ash : Palette.neutrals.white}
-        />
-      </TouchableOpacity>
+      <View style={{ width: 34 }} />
     </View>
   );
 }

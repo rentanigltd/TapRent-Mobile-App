@@ -15,8 +15,13 @@ const STEPS = [
   },
   {
     num: '3',
-    title: 'Get Paid Instantly',
-    sub: 'Receive ₦2,000 credit directly into your Renta Wallet on their first activity.',
+    title: 'Friend Completes Free Verification',
+    sub: 'Your friend completes the free account verification process to verify their identity.',
+  },
+  {
+    num: '4',
+    title: 'Both of You Get Paid',
+    sub: 'Reward points and credits are shared directly into both accounts once verification is confirmed.',
   },
 ];
 

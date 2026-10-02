@@ -15,6 +15,8 @@ interface HomeHeaderProps {
   greeting?: string;
   avatarUrl?: string;
   isServiceProvider?: boolean;
+  isLandlordOrAgent?: boolean;
+  onCreateListingPress?: () => void;
   onSearchChange?: (text: string) => void;
   onFilterPress?: () => void;
   onNotificationPress?: () => void;
@@ -26,6 +28,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   greeting = 'Good Evening',
   avatarUrl = '',
   isServiceProvider = false,
+  isLandlordOrAgent = false,
+  onCreateListingPress,
   onSearchChange,
   onFilterPress,
   onNotificationPress,
@@ -78,7 +82,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Top Row: Profile Avatar + Greeting + Notification Bell */}
+      {/* Top Row: Profile Avatar + Greeting + Action Buttons (+ and Notification Bell) */}
       <View style={styles.topRow}>
         <View style={styles.profileSection}>
           <UserAvatar name={userName} avatarUrl={avatarUrl} size={40} containerStyle={{ marginRight: SpacingScale.sm }} />
@@ -90,15 +94,28 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           </View>
         </View>
 
-        {/* Notification Bell Button */}
-        <TouchableOpacity
-          style={styles.notificationButton}
-          activeOpacity={0.75}
-          onPress={onNotificationPress}
-        >
-          <Ionicons name="notifications-outline" size={22} color={Palette.primary.darkGreen} />
-          {hasUnreadNotifications && <View style={styles.notificationBadge} />}
-        </TouchableOpacity>
+        {/* Action Buttons: Quick Add Listing (+ for Landlords & Agents) + Notification Bell */}
+        <View style={styles.topActionsRow}>
+          {isLandlordOrAgent && (
+            <TouchableOpacity
+              style={styles.addListingButton}
+              activeOpacity={0.75}
+              onPress={onCreateListingPress}
+            >
+              <Ionicons name="add" size={24} color={Palette.primary.darkGreen} />
+            </TouchableOpacity>
+          )}
+
+          {/* Notification Bell Button */}
+          <TouchableOpacity
+            style={styles.notificationButton}
+            activeOpacity={0.75}
+            onPress={onNotificationPress}
+          >
+            <Ionicons name="notifications-outline" size={22} color={Palette.primary.darkGreen} />
+            {hasUnreadNotifications && <View style={styles.notificationBadge} />}
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Second Row: Full Width Search Bar */}
@@ -170,6 +187,21 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: Palette.primary.darkGreen,
     lineHeight: 22,
+  },
+  topActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  addListingButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
   },
   notificationButton: {
     width: 40,

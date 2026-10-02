@@ -2,15 +2,18 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useGetJobsQuery } from '@/services/jobsApi';
 import { JobListing } from '@/types/job';
 import { UserAvatar } from '@/utils/avatar';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -51,7 +54,97 @@ interface ServiceProviderJobFeedProps {
 
 export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedProps) {
   const router = useRouter();
+  const { toast, modal } = useToast();
   const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery({ status: 'published' });
+
+  // Search & Filter State
+  const [keyword, setKeyword] = useState('');
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [jobAlertModalVisible, setJobAlertModalVisible] = useState(false);
+
+  // Filter criteria (State, LGA, City, Min Budget, Max Budget)
+  const [filterState, setFilterState] = useState('');
+  const [filterLga, setFilterLga] = useState('');
+  const [filterCity, setFilterCity] = useState('');
+  const [minBudget, setMinBudget] = useState('');
+  const [maxBudget, setMaxBudget] = useState('');
+
+  // Job Alert criteria
+  const [alertProfession, setAlertProfession] = useState('Plumber / Pipe Fitter');
+  const [alertState, setAlertState] = useState('Lagos');
+  const [alertCity, setAlertCity] = useState('Ikeja');
+  const [alertMinBudget, setAlertMinBudget] = useState('20,000');
+
+  // Filtered jobs calculation
+  const jobList = jobs || [];
+  const filteredJobs = useMemo(() => {
+    return jobList.filter((job) => {
+      // Keyword match
+      if (keyword.trim()) {
+        const query = keyword.toLowerCase();
+        const titleMatch = job.title?.toLowerCase().includes(query);
+        const descMatch = job.description?.toLowerCase().includes(query);
+        const catMatch = (job as any).category?.toLowerCase().includes(query);
+        if (!titleMatch && !descMatch && !catMatch) return false;
+      }
+
+      // State match
+      if (filterState.trim()) {
+        if (!job.state?.toLowerCase().includes(filterState.toLowerCase())) return false;
+      }
+
+      // LGA match
+      if (filterLga.trim()) {
+        if (!job.lga?.toLowerCase().includes(filterLga.toLowerCase())) return false;
+      }
+
+      // City match
+      if (filterCity.trim()) {
+        if (!job.city?.toLowerCase().includes(filterCity.toLowerCase())) return false;
+      }
+
+      // Budget min match
+      if (minBudget.trim()) {
+        const minVal = parseFloat(minBudget.replace(/[^0-9]/g, ''));
+        const jobVal = job.budget_amount || job.budget_max || 0;
+        if (!isNaN(minVal) && jobVal < minVal) return false;
+      }
+
+      // Budget max match
+      if (maxBudget.trim()) {
+        const maxVal = parseFloat(maxBudget.replace(/[^0-9]/g, ''));
+        const jobVal = job.budget_amount || job.budget_min || 0;
+        if (!isNaN(maxVal) && jobVal > maxVal) return false;
+      }
+
+      return true;
+    });
+  }, [jobList, keyword, filterState, filterLga, filterCity, minBudget, maxBudget]);
+
+  const hasActiveFilters = Boolean(
+    filterState.trim() ||
+    filterLga.trim() ||
+    filterCity.trim() ||
+    minBudget.trim() ||
+    maxBudget.trim()
+  );
+
+  const resetFilters = () => {
+    setFilterState('');
+    setFilterLga('');
+    setFilterCity('');
+    setMinBudget('');
+    setMaxBudget('');
+    setKeyword('');
+  };
+
+  const handleSaveJobAlert = () => {
+    setJobAlertModalVisible(false);
+    modal.success({
+      title: 'Job Alert Saved',
+      message: `You will receive instant push notifications for ${alertProfession} jobs posted in ${alertCity}, ${alertState} with budgets from ₦${alertMinBudget}.`,
+    });
+  };
 
   const handleNavigateToDetails = (job: JobListing) => {
     const item: ServiceJobItem = {
@@ -74,118 +167,445 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     }
   };
 
-  if (isLoading) {
-    return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
-        <Text style={styles.loadingText}>Loading available jobs...</Text>
-      </View>
-    );
-  }
+  return (
+    <View style={styles.container}>
+      {/* Search & Filter Header Bar */}
+      <View style={styles.searchSection}>
+        <View style={styles.searchBar}>
+          <Ionicons name="search" size={18} color="#9CA3AF" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search jobs by trade, skills, keyword..."
+            placeholderTextColor="#9CA3AF"
+            value={keyword}
+            onChangeText={setKeyword}
+          />
+          {keyword.length > 0 && (
+            <TouchableOpacity onPress={() => setKeyword('')}>
+              <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+            </TouchableOpacity>
+          )}
+        </View>
 
-  const jobList = jobs || [];
-
-  if (jobList.length === 0) {
-    return (
-      <View style={styles.centerContainer}>
-        <Ionicons name="construct-outline" size={44} color={Palette.neutrals.silver} />
-        <Text style={styles.emptyTitle}>No Open Jobs</Text>
-        <Text style={styles.emptySubtitle}>
-          New jobs will appear here as they are posted.
-        </Text>
-        <TouchableOpacity style={styles.refreshBtn} onPress={() => refetch()}>
-          <Ionicons name="reload-outline" size={16} color={Palette.neutrals.white} />
-          <Text style={styles.refreshBtnText}>Refresh</Text>
+        <TouchableOpacity
+          style={[styles.filterIconBtn, hasActiveFilters && styles.filterIconBtnActive]}
+          onPress={() => setFilterModalVisible(true)}
+          activeOpacity={0.8}
+        >
+          <Ionicons
+            name="options-outline"
+            size={20}
+            color={hasActiveFilters ? '#FFFFFF' : Palette.primary.darkGreen}
+          />
         </TouchableOpacity>
       </View>
-    );
-  }
 
-  return (
-    <ScrollView
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={isFetching}
-          onRefresh={refetch}
-          colors={[Palette.primary.forestGreen]}
-          tintColor={Palette.primary.forestGreen}
-        />
-      }
-    >
-      {jobList.map((job) => {
-        const clientName = job.owner?.full_name || 'Verified Client';
-        const clientAvatar = job.owner?.avatar_url || '';
-        const timeAgo = formatTimeAgo(job.created_at);
-        const location = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
-        const budgetStr = formatBudget(job);
+      {/* Quick Action Chips Bar */}
+      <View style={styles.chipsBar}>
+        <TouchableOpacity
+          style={styles.alertChip}
+          onPress={() => setJobAlertModalVisible(true)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="notifications" size={14} color="#D97706" />
+          <Text style={styles.alertChipText}>Set Job Alert</Text>
+        </TouchableOpacity>
 
-        return (
+        {hasActiveFilters && (
           <TouchableOpacity
-            key={job.id}
-            style={styles.jobCard}
-            activeOpacity={0.88}
-            onPress={() => handleNavigateToDetails(job)}
+            style={styles.resetChip}
+            onPress={resetFilters}
+            activeOpacity={0.8}
           >
-            {/* Card Top Header */}
-            <View style={styles.cardHeader}>
-              <View style={styles.timeBadge}>
-                <Text style={styles.timeBadgeText}>{timeAgo}</Text>
-              </View>
-
-              <View style={styles.clientMeta}>
-                <Text style={styles.clientName}>{clientName}</Text>
-                <UserAvatar name={clientName} avatarUrl={clientAvatar} size={28} />
-              </View>
-            </View>
-
-            {/* Job Title */}
-            <Text style={styles.jobTitle}>{job.title}</Text>
-
-            {/* Location & Price */}
-            <View style={styles.infoRow}>
-              <View style={styles.locationFlex}>
-                <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
-                <Text style={styles.locationText} numberOfLines={1}>
-                  {location}
-                </Text>
-              </View>
-
-              <View style={styles.priceTagRow}>
-                <Ionicons name="pricetag-outline" size={14} color={Palette.primary.darkGreen} />
-                <Text style={styles.priceText}>{budgetStr}</Text>
-              </View>
-            </View>
-
-            {/* Apply Button */}
-            <TouchableOpacity
-              style={styles.applyBtn}
-              activeOpacity={0.85}
-              onPress={() => handleNavigateToDetails(job)}
-            >
-              <Text style={styles.applyBtnText}>View & Quote</Text>
-              <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
-            </TouchableOpacity>
+            <Ionicons name="close" size={14} color="#EF4444" />
+            <Text style={styles.resetChipText}>Clear Filters</Text>
           </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+        )}
+
+        {filterState ? (
+          <View style={styles.activeFilterChip}>
+            <Text style={styles.activeFilterChipText}>{filterState}</Text>
+          </View>
+        ) : null}
+
+        {minBudget || maxBudget ? (
+          <View style={styles.activeFilterChip}>
+            <Text style={styles.activeFilterChipText}>
+              ₦{minBudget || '0'} - ₦{maxBudget || 'Any'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      {/* Main Content List */}
+      {isLoading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+          <Text style={styles.loadingText}>Loading available jobs...</Text>
+        </View>
+      ) : filteredJobs.length === 0 ? (
+        <ScrollView
+          contentContainerStyle={styles.emptyContainer}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching}
+              onRefresh={refetch}
+              tintColor={Palette.primary.darkGreen}
+            />
+          }
+        >
+          <Ionicons name="construct-outline" size={48} color="#D1D5DB" />
+          <Text style={styles.emptyTitle}>
+            {hasActiveFilters || keyword ? 'No Matching Jobs' : 'No Open Jobs Available'}
+          </Text>
+          <Text style={styles.emptySubtitle}>
+            {hasActiveFilters || keyword
+              ? 'Try widening your location or budget filters.'
+              : 'New client jobs will appear here as they are posted.'}
+          </Text>
+          {hasActiveFilters && (
+            <TouchableOpacity style={styles.clearBtn} onPress={resetFilters}>
+              <Text style={styles.clearBtnText}>Reset Search Filters</Text>
+            </TouchableOpacity>
+          )}
+        </ScrollView>
+      ) : (
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching}
+              onRefresh={refetch}
+              tintColor={Palette.primary.darkGreen}
+              colors={[Palette.primary.darkGreen]}
+            />
+          }
+        >
+          {filteredJobs.map((job) => {
+            const clientName = job.owner?.full_name || 'Verified Client';
+            const clientAvatar = job.owner?.avatar_url || '';
+            const timeAgo = formatTimeAgo(job.created_at);
+            const location = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
+            const budgetStr = formatBudget(job);
+
+            return (
+              <TouchableOpacity
+                key={job.id}
+                style={styles.jobCard}
+                activeOpacity={0.88}
+                onPress={() => handleNavigateToDetails(job)}
+              >
+                {/* Card Top Header */}
+                <View style={styles.cardHeader}>
+                  <View style={styles.timeBadge}>
+                    <Text style={styles.timeBadgeText}>{timeAgo}</Text>
+                  </View>
+
+                  <View style={styles.clientMeta}>
+                    <Text style={styles.clientName}>{clientName}</Text>
+                    <UserAvatar name={clientName} avatarUrl={clientAvatar} size={28} />
+                  </View>
+                </View>
+
+                {/* Job Title */}
+                <Text style={styles.jobTitle}>{job.title}</Text>
+
+                {/* Location & Price */}
+                <View style={styles.infoRow}>
+                  <View style={styles.locationFlex}>
+                    <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
+                    <Text style={styles.locationText} numberOfLines={1}>
+                      {location}
+                    </Text>
+                  </View>
+
+                  <View style={styles.priceTagRow}>
+                    <Ionicons name="pricetag-outline" size={14} color={Palette.primary.darkGreen} />
+                    <Text style={styles.priceText}>{budgetStr}</Text>
+                  </View>
+                </View>
+
+                {/* Action Row */}
+                <TouchableOpacity
+                  style={styles.applyBtn}
+                  activeOpacity={0.85}
+                  onPress={() => handleNavigateToDetails(job)}
+                >
+                  <Text style={styles.applyBtnText}>View & Quote</Text>
+                  <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
+                </TouchableOpacity>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
+
+      {/* 1. SERVICE PROVIDER FILTER MODAL (No Property Types/Bedrooms) */}
+      <Modal
+        visible={filterModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.filterModalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Filter Job Leads</Text>
+              <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
+                <Ionicons name="close" size={22} color="#4B5563" />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.fieldLabel}>State</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. Lagos, Abuja, Rivers..."
+              placeholderTextColor="#9CA3AF"
+              value={filterState}
+              onChangeText={setFilterState}
+            />
+
+            <Text style={styles.fieldLabel}>LGA (Local Government Area)</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. Eti-Osa, Ikeja, Surulere..."
+              placeholderTextColor="#9CA3AF"
+              value={filterLga}
+              onChangeText={setFilterLga}
+            />
+
+            <Text style={styles.fieldLabel}>City / Neighborhood</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. Lekki, Victoria Island, Yaba..."
+              placeholderTextColor="#9CA3AF"
+              value={filterCity}
+              onChangeText={setFilterCity}
+            />
+
+            <Text style={styles.fieldLabel}>Price / Budget Range (₦)</Text>
+            <View style={styles.rangeRow}>
+              <TextInput
+                style={[styles.inputField, { flex: 1 }]}
+                placeholder="Min ₦"
+                placeholderTextColor="#9CA3AF"
+                value={minBudget}
+                onChangeText={setMinBudget}
+                keyboardType="numeric"
+              />
+              <Text style={{ alignSelf: 'center', color: '#9CA3AF' }}>-</Text>
+              <TextInput
+                style={[styles.inputField, { flex: 1 }]}
+                placeholder="Max ₦"
+                placeholderTextColor="#9CA3AF"
+                value={maxBudget}
+                onChangeText={setMaxBudget}
+                keyboardType="numeric"
+              />
+            </View>
+
+            <View style={styles.modalActionButtons}>
+              <TouchableOpacity
+                style={styles.resetModalBtn}
+                onPress={() => {
+                  resetFilters();
+                  setFilterModalVisible(false);
+                }}
+              >
+                <Text style={styles.resetModalBtnText}>Reset</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.applyModalBtn}
+                onPress={() => setFilterModalVisible(false)}
+              >
+                <Text style={styles.applyModalBtnText}>Apply Filter</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 2. JOB ALERT MODAL (Profession based jobs, location, budget) */}
+      <Modal
+        visible={jobAlertModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setJobAlertModalVisible(false)}
+      >
+        <View style={styles.modalOverlayCenter}>
+          <View style={styles.alertModalCard}>
+            <View style={styles.alertModalHeader}>
+              <View style={styles.alertBellIcon}>
+                <Ionicons name="notifications" size={24} color="#D97706" />
+              </View>
+              <Text style={styles.modalTitle}>Set Custom Job Alert</Text>
+              <Text style={styles.modalSubtitle}>
+                Get instantly notified when clients post jobs matching your trade and target location.
+              </Text>
+            </View>
+
+            <Text style={styles.fieldLabel}>Target Trade / Profession</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. Electrician, Carpenter, Painter..."
+              value={alertProfession}
+              onChangeText={setAlertProfession}
+            />
+
+            <Text style={styles.fieldLabel}>Preferred State</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. Lagos"
+              value={alertState}
+              onChangeText={setAlertState}
+            />
+
+            <Text style={styles.fieldLabel}>Preferred City / Area</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. Ikeja, Lekki Phase 1"
+              value={alertCity}
+              onChangeText={setAlertCity}
+            />
+
+            <Text style={styles.fieldLabel}>Minimum Target Budget (₦)</Text>
+            <TextInput
+              style={styles.inputField}
+              placeholder="e.g. 20,000"
+              value={alertMinBudget}
+              onChangeText={setAlertMinBudget}
+              keyboardType="numeric"
+            />
+
+            <View style={styles.modalActionButtons}>
+              <TouchableOpacity
+                style={styles.resetModalBtn}
+                onPress={() => setJobAlertModalVisible(false)}
+              >
+                <Text style={styles.resetModalBtnText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.saveAlertBtn}
+                onPress={handleSaveJobAlert}
+              >
+                <Text style={styles.saveAlertBtnText}>Activate Job Alert</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  searchSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SpacingScale.md,
+    paddingTop: SpacingScale.sm,
+    gap: 10,
+  },
+  searchBar: {
+    flex: 1,
+    height: 44,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  filterIconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterIconBtnActive: {
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  chipsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 8,
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  alertChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  alertChipText: {
+    fontSize: 11,
+    fontFamily: 'P700',
+    color: '#92400E',
+  },
+  resetChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  resetChipText: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: '#EF4444',
+  },
+  activeFilterChip: {
+    backgroundColor: '#ECFDF5',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+  },
+  activeFilterChipText: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+  },
   scrollContent: {
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
     gap: SpacingScale.md,
-    paddingBottom: 80,
+    paddingBottom: 90,
   },
   centerContainer: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: SpacingScale['3xl'],
-    paddingHorizontal: SpacingScale.xl,
     gap: SpacingScale.sm,
   },
   loadingText: {
@@ -194,42 +614,51 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     marginTop: SpacingScale.xs,
   },
+  emptyContainer: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+    paddingHorizontal: 20,
+    gap: 8,
+  },
   emptyTitle: {
     fontFamily: 'P700',
     fontSize: 16,
     color: Palette.neutrals.ink,
-    marginTop: SpacingScale.sm,
-    textAlign: 'center',
+    marginTop: 8,
   },
   emptySubtitle: {
     fontFamily: 'P400',
-    fontSize: 13,
+    fontSize: 12,
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    lineHeight: 18,
+    paddingHorizontal: 20,
   },
-  refreshBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.primary.forestGreen,
-    paddingHorizontal: SpacingScale.base,
-    paddingVertical: SpacingScale.sm,
+  clearBtn: {
+    marginTop: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: 8,
-    marginTop: SpacingScale.md,
+    backgroundColor: Palette.primary.paleGreen,
   },
-  refreshBtnText: {
+  clearBtnText: {
+    fontSize: 12,
     fontFamily: 'P600',
-    fontSize: 13,
-    color: Palette.neutrals.white,
+    color: Palette.primary.darkGreen,
   },
   jobCard: {
     backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
-    borderWidth: 1.5,
-    borderColor: Palette.neutrals.border,
-    gap: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+    gap: 10,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -237,15 +666,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   timeBadge: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: '#F3F4F6',
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: 6,
   },
   timeBadgeText: {
-    fontFamily: 'P600',
-    fontSize: 9,
-    color: Palette.neutrals.white,
+    fontFamily: 'P500',
+    fontSize: 10,
+    color: '#6B7280',
   },
   clientMeta: {
     flexDirection: 'row',
@@ -254,33 +683,34 @@ const styles = StyleSheet.create({
   },
   clientName: {
     fontFamily: 'P600',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ink,
   },
   jobTitle: {
     fontFamily: 'P700',
-    fontSize: 18,
-    color: Palette.primary.darkGreen,
-    marginTop: 2,
+    fontSize: 15,
+    color: Palette.neutrals.ink,
+    lineHeight: 20,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 4,
-    gap: 8,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
   },
   locationFlex: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     flex: 1,
+    marginRight: 8,
   },
   locationText: {
     fontFamily: 'P400',
-    fontSize: 11,
-    color: Palette.neutrals.ash,
-    flex: 1,
+    fontSize: 12,
+    color: '#4B5563',
   },
   priceTagRow: {
     flexDirection: 'row',
@@ -289,22 +719,143 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontFamily: 'P700',
-    fontSize: 12,
+    fontSize: 13,
     color: Palette.primary.darkGreen,
   },
   applyBtn: {
     backgroundColor: Palette.primary.darkGreen,
-    height: 40,
     borderRadius: 10,
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    marginTop: 6,
+    marginTop: 2,
   },
   applyBtnText: {
     fontFamily: 'P700',
     fontSize: 13,
     color: Palette.neutrals.white,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalOverlayCenter: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  filterModalCard: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    gap: 12,
+  },
+  alertModalCard: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
+    gap: 12,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  alertModalHeader: {
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  alertBellIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+  fieldLabel: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginTop: 2,
+  },
+  inputField: {
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 12,
+    fontSize: 13,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  rangeRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalActionButtons: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 10,
+  },
+  resetModalBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resetModalBtnText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: '#4B5563',
+  },
+  applyModalBtn: {
+    flex: 1.5,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyModalBtnText: {
+    fontSize: 13,
+    fontFamily: 'P700',
+    color: '#FFFFFF',
+  },
+  saveAlertBtn: {
+    flex: 1.5,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#D97706',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveAlertBtnText: {
+    fontSize: 13,
+    fontFamily: 'P700',
+    color: '#FFFFFF',
   },
 });

@@ -112,9 +112,9 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               onPress={() => router.push('/(app)/profile/tenant-invitations')}
             >
               <View style={styles.actionIconBox}>
-                <Ionicons name="mail-unread-outline" size={20} color={Palette.primary.darkGreen} />
+                <Ionicons name="person-add-outline" size={20} color={Palette.primary.darkGreen} />
               </View>
-              <Text style={styles.actionText}>Applications</Text>
+              <Text style={styles.actionText}>Invite Tenant</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

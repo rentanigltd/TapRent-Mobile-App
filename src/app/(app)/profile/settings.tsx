@@ -1,3 +1,4 @@
+import { ChangePhoneNumberModal } from "@/components/security/ChangePhoneNumberModal";
 import {
   SettingsDangerZone,
   SettingsDataSection,
@@ -34,6 +35,7 @@ export default function SettingsScreen() {
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailUpdatesEnabled, setEmailUpdatesEnabled] = useState(true);
   const [listingAlertsEnabled, setListingAlertsEnabled] = useState(true);
+  const [changePhoneVisible, setChangePhoneVisible] = useState(false);
 
   const handleChangePassword = () => {
     const userEmail = user?.email?.trim().toLowerCase();
@@ -153,6 +155,7 @@ export default function SettingsScreen() {
           <SettingsSecuritySection
             onChangePassword={handleChangePassword}
             isSendingPasswordReset={isSendingPasswordReset}
+            onChangePhoneNumber={() => setChangePhoneVisible(true)}
           />
 
           {/* Section 2: Notifications & Communication */}
@@ -177,6 +180,15 @@ export default function SettingsScreen() {
           <View style={{ height: SpacingScale["2xl"] }} />
         </ScrollView>
       </View>
+
+      <ChangePhoneNumberModal
+        visible={changePhoneVisible}
+        currentPhoneNumber={user?.phone || ''}
+        onClose={() => setChangePhoneVisible(false)}
+        onSuccess={(newPhone) => {
+          setChangePhoneVisible(false);
+        }}
+      />
     </SafeAreaView>
   );
 }

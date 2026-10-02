@@ -31,7 +31,7 @@ export function SettingsPreferencesSection({
           </View>
           <View style={styles.menuRowTextContainer}>
             <Text style={styles.menuRowTitle}>Push Notifications</Text>
-            <Text style={styles.menuRowSubtitle}>New messages, inspections, & bookings</Text>
+            <Text style={styles.menuRowSubtitle}>New messages, requests, bookings & updates</Text>
           </View>
           <Switch
             value={pushEnabled}
@@ -52,8 +52,8 @@ export function SettingsPreferencesSection({
             <Ionicons name="mail-outline" size={20} color={Palette.primary.forestGreen} />
           </View>
           <View style={styles.menuRowTextContainer}>
-            <Text style={styles.menuRowTitle}>Email Updates</Text>
-            <Text style={styles.menuRowSubtitle}>Receipts, billing invoices, & digests</Text>
+            <Text style={styles.menuRowTitle}>Email Notifications</Text>
+            <Text style={styles.menuRowSubtitle}>Receipts, activity updates, & billing invoices</Text>
           </View>
           <Switch
             value={emailUpdatesEnabled}
@@ -68,14 +68,14 @@ export function SettingsPreferencesSection({
 
         <View style={styles.rowDivider} />
 
-        {/* Listing Match Alerts */}
+        {/* Real-Time Activity Alerts */}
         <View style={styles.menuRow}>
           <View style={styles.iconBox}>
             <Ionicons name="pricetags-outline" size={20} color={Palette.primary.forestGreen} />
           </View>
           <View style={styles.menuRowTextContainer}>
-            <Text style={styles.menuRowTitle}>Listing Match Alerts</Text>
-            <Text style={styles.menuRowSubtitle}>Real-time updates on matching properties</Text>
+            <Text style={styles.menuRowTitle}>Activity & Match Alerts</Text>
+            <Text style={styles.menuRowSubtitle}>Real-time matches, lead alerts, & reminders</Text>
           </View>
           <Switch
             value={listingAlertsEnabled}

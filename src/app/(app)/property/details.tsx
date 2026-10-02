@@ -4,10 +4,13 @@ import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skelet
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import {
     ActivityIndicator,
+    Dimensions,
+    FlatList,
     Image,
+    Modal,
     ScrollView,
     StyleSheet,
     Text,
@@ -22,6 +25,7 @@ const PropertyDetails = () => {
         propertyImages,
         activeImageIndex,
         setActiveImageIndex,
+        similarProperties,
         isApplying,
         handleFavToggle,
         handleShare,
@@ -34,6 +38,8 @@ const PropertyDetails = () => {
         router,
     } = usePropertyDetails();
 
+    const [isViewerVisible, setIsViewerVisible] = useState(false);
+
     if (!property) return <PropertyDetailsSkeleton />;
 
     return (
@@ -44,11 +50,17 @@ const PropertyDetails = () => {
             >
                 {/* Image Banner Header */}
                 <View style={styles.imageContainer}>
-                    <Image
-                        source={{ uri: propertyImages[activeImageIndex] }}
-                        style={styles.heroImage}
-                        resizeMode="cover"
-                    />
+                    <TouchableOpacity
+                        activeOpacity={0.95}
+                        onPress={() => setIsViewerVisible(true)}
+                        style={styles.heroImageTouchable}
+                    >
+                        <Image
+                            source={{ uri: propertyImages[activeImageIndex] }}
+                            style={styles.heroImage}
+                            resizeMode="cover"
+                        />
+                    </TouchableOpacity>
 
                     {/* Top Translucent Floating Actions Bar */}
                     <View style={styles.floatingActionBar}>
@@ -248,6 +260,46 @@ const PropertyDetails = () => {
                     </View>
                 </View>
 
+                {/* PROPERTY YOU MAY ALSO LIKE (Boosted / Similar Listings Carousel) */}
+                {similarProperties && similarProperties.length > 0 && (
+                    <View style={styles.similarSection}>
+                        <View style={styles.similarHeaderRow}>
+                            <Ionicons name="sparkles" size={16} color={Palette.primary.forestGreen} />
+                            <Text style={styles.similarSectionTitle}>PROPERTY YOU MAY ALSO LIKE</Text>
+                        </View>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.similarList}
+                        >
+                            {similarProperties.map((item) => (
+                                <TouchableOpacity
+                                    key={item.id}
+                                    style={styles.similarCard}
+                                    activeOpacity={0.85}
+                                    onPress={() => router.push({
+                                        pathname: '/(app)/property/details',
+                                        params: { id: item.id },
+                                    })}
+                                >
+                                    <Image
+                                        source={{ uri: item.imageUrl || item.images?.[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600' }}
+                                        style={styles.similarImage}
+                                    />
+                                    <View style={styles.boostedPill}>
+                                        <Text style={styles.boostedPillText}>Featured</Text>
+                                    </View>
+                                    <View style={styles.similarCardContent}>
+                                        <Text style={styles.similarPrice}>{item.price}</Text>
+                                        <Text style={styles.similarTitle} numberOfLines={1}>{item.title}</Text>
+                                        <Text style={styles.similarLocation} numberOfLines={1}>{item.location}</Text>
+                                    </View>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </View>
+                )}
+
                 {/* Discreet Report Listing Link */}
                 <TouchableOpacity
                     style={styles.reportContainer}
@@ -282,6 +334,62 @@ const PropertyDetails = () => {
                     <Text style={styles.bookButtonText}>Book Inspection</Text>
                 </TouchableOpacity>
             </View>
+
+            {/* Full-Screen Unobstructed Image Viewer Modal */}
+            <Modal
+                visible={isViewerVisible}
+                transparent={false}
+                animationType="fade"
+                onRequestClose={() => setIsViewerVisible(false)}
+            >
+                <SafeAreaView style={styles.fullscreenViewerContainer} edges={['top', 'bottom']}>
+                    {/* Top Bar with Counter and Close Button */}
+                    <View style={styles.fullscreenTopBar}>
+                        <Text style={styles.fullscreenCounter}>
+                            {activeImageIndex + 1} / {propertyImages.length}
+                        </Text>
+                        <TouchableOpacity
+                            style={styles.fullscreenCloseBtn}
+                            onPress={() => setIsViewerVisible(false)}
+                            activeOpacity={0.8}
+                        >
+                            <Ionicons name="close" size={26} color="#FFFFFF" />
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* Horizontal Swiping Fullscreen Images */}
+                    <FlatList
+                        data={propertyImages}
+                        keyExtractor={(_, index) => index.toString()}
+                        horizontal
+                        pagingEnabled
+                        initialScrollIndex={activeImageIndex}
+                        getItemLayout={(_, index) => ({
+                            length: Dimensions.get('window').width,
+                            offset: Dimensions.get('window').width * index,
+                            index,
+                        })}
+                        showsHorizontalScrollIndicator={false}
+                        onMomentumScrollEnd={(e) => {
+                            const newIndex = Math.round(
+                                e.nativeEvent.contentOffset.x / Dimensions.get('window').width
+                            );
+                            if (newIndex >= 0 && newIndex < propertyImages.length) {
+                                setActiveImageIndex(newIndex);
+                            }
+                        }}
+                        renderItem={({ item }) => (
+                            <View style={styles.fullscreenImageSlide}>
+                                <Image
+                                    source={{ uri: item }}
+                                    style={styles.fullscreenImage}
+                                    resizeMode="contain"
+                                />
+                            </View>
+                        )}
+                    />
+                </SafeAreaView>
+            </Modal>
         </SafeAreaView>
     );
 };
@@ -683,5 +791,113 @@ const styles = StyleSheet.create({
         ...Typography.bodyM,
         fontFamily: 'P700',
         color: Palette.neutrals.white,
+    },
+    heroImageTouchable: {
+        width: '100%',
+        height: '100%',
+    },
+    similarSection: {
+        marginTop: SpacingScale.lg,
+        paddingHorizontal: SpacingScale.md,
+        marginBottom: SpacingScale.md,
+    },
+    similarHeaderRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginBottom: SpacingScale.sm,
+    },
+    similarSectionTitle: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+        fontSize: 14,
+        letterSpacing: 0.5,
+    },
+    similarList: {
+        gap: 12,
+        paddingRight: SpacingScale.md,
+    },
+    similarCard: {
+        width: 170,
+        backgroundColor: Palette.neutrals.white,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        overflow: 'hidden',
+        position: 'relative',
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    similarImage: {
+        width: '100%',
+        height: 105,
+    },
+    boostedPill: {
+        position: 'absolute',
+        top: 6,
+        left: 6,
+        backgroundColor: 'rgba(16, 185, 129, 0.9)',
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: 6,
+    },
+    boostedPillText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        fontSize: 9,
+        color: '#FFFFFF',
+    },
+    similarCardContent: {
+        padding: 8,
+    },
+    similarPrice: {
+        fontFamily: 'P700',
+        fontSize: 13,
+        color: Palette.primary.darkGreen,
+    },
+    similarTitle: {
+        fontFamily: 'P600',
+        fontSize: 11.5,
+        color: Palette.neutrals.ink,
+        marginTop: 2,
+    },
+    similarLocation: {
+        fontFamily: 'P400',
+        fontSize: 10.5,
+        color: Palette.neutrals.ash,
+        marginTop: 2,
+    },
+    fullscreenViewerContainer: {
+        flex: 1,
+        backgroundColor: '#000000',
+    },
+    fullscreenTopBar: {
+        height: 54,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: SpacingScale.lg,
+    },
+    fullscreenCounter: {
+        fontFamily: 'P600',
+        fontSize: 15,
+        color: '#FFFFFF',
+    },
+    fullscreenCloseBtn: {
+        padding: 6,
+    },
+    fullscreenImageSlide: {
+        width: Dimensions.get('window').width,
+        height: '100%',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    fullscreenImage: {
+        width: '100%',
+        height: '80%',
     },
 });

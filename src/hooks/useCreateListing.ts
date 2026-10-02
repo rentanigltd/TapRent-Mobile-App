@@ -43,7 +43,13 @@ export function useCreateListing() {
 
   const [hasModernFacilities, setHasModernFacilities] = useState(true);
   const [isStoreyBuilding, setIsStoreyBuilding] = useState(false);
+  const [bedrooms, setBedrooms] = useState("2");
   const [bathrooms, setBathrooms] = useState("1");
+  const [isFurnished, setIsFurnished] = useState(false);
+  const [hasParking, setHasParking] = useState(true);
+  const [isFenced, setIsFenced] = useState(true);
+  const [hasSecurityGuard, setHasSecurityGuard] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const [compound, setCompound] = useState("");
   const [waterSystem, setWaterSystem] = useState("");
@@ -181,9 +187,13 @@ export function useCreateListing() {
           apartment_type: category.toLowerCase().includes("self")
             ? "self_contain"
             : "flat",
-          bedrooms: category.includes("Self") ? 1 : 2,
-          bathrooms: 1,
+          bedrooms: parseInt(bedrooms, 10) || (category.includes("Self") ? 1 : 2),
+          bathrooms: parseInt(bathrooms, 10) || 1,
           is_serviced: hasModernFacilities,
+          is_furnished: isFurnished,
+          has_parking: hasParking,
+          is_fenced: isFenced,
+          has_security: hasSecurityGuard,
           service_charge: numericServiceCharge,
           caution_fee: numericCautionFee,
           power_backup: hoursOfLight,
@@ -217,11 +227,19 @@ export function useCreateListing() {
         imageCount: uploadedImages.length,
         imageUrl: uploadedImages[0],
         images: uploadedImages,
-        isFavorite: false,
-        bedrooms: category.includes("Self") ? 1 : 2,
-        bathrooms: 1,
+        bedrooms: parseInt(bedrooms, 10) || (category.includes("Self") ? 1 : 2),
+        bathrooms: parseInt(bathrooms, 10) || 1,
         powerSupply: hoursOfLight,
-        amenities: [waterSystem, compound, "Prepaid Meter", "Tiled Floor"],
+        amenities: [
+          isFurnished ? "Furnished" : "Unfurnished",
+          hasParking ? "Parking Space" : "No Parking",
+          isFenced ? "Fenced Compound" : "",
+          hasSecurityGuard ? "Security Guard" : "",
+          hasModernFacilities ? "Modern Facilities" : "",
+          waterSystem,
+          compound,
+          "Prepaid Meter",
+        ].filter(Boolean),
       };
 
       dispatch(addProperty(newProperty));
@@ -267,8 +285,20 @@ export function useCreateListing() {
     setHasModernFacilities,
     isStoreyBuilding,
     setIsStoreyBuilding,
+    bedrooms,
+    setBedrooms,
     bathrooms,
     setBathrooms,
+    isFurnished,
+    setIsFurnished,
+    hasParking,
+    setHasParking,
+    isFenced,
+    setIsFenced,
+    hasSecurityGuard,
+    setHasSecurityGuard,
+    isPreviewOpen,
+    setIsPreviewOpen,
     compound,
     setCompound,
     waterSystem,

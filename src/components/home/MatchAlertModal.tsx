@@ -4,10 +4,13 @@ import { useLocationPicker } from "@/hooks/useLocationPicker";
 import { useCreateMatchAlertMutation } from "@/services/matchAlertApi";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -50,6 +53,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   visible,
   onClose,
 }) => {
+  const router = useRouter();
   const { toast, modal } = useToast();
   const [createMatchAlert, { isLoading: isSaving }] =
     useCreateMatchAlertMutation();
@@ -65,6 +69,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     setLga: setPreferredLga,
   } = useLocationPicker("");
 
+  const [city, setCity] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("House");
   const [maxBudget, setMaxBudget] = useState("");
 
@@ -75,18 +80,30 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     }
 
     const listingType = mapCategoryToListingType(selectedCategory);
-    const title = `${selectedCategory}s in ${preferredLga}, ${preferredState}`;
+    const locationSuffix = city.trim()
+      ? `${city.trim()}, ${preferredLga}, ${preferredState}`
+      : `${preferredLga}, ${preferredState}`;
+    const title = `${selectedCategory} in ${locationSuffix}`;
     const cleanBudget = maxBudget.replace(/[^0-9]/g, "");
     const maxPriceNum = cleanBudget ? Number(cleanBudget) : undefined;
 
+    // Free tier payload only includes basic fields to avoid 403 Forbidden advanced filter errors
+    const payload: any = {
+      title,
+      state: preferredState,
+      lga: preferredLga,
+      listing_type: listingType,
+    };
+
+    if (city.trim()) {
+      payload.neighborhood = city.trim();
+    }
+    if (maxPriceNum) {
+      payload.max_price = maxPriceNum;
+    }
+
     try {
-      await createMatchAlert({
-        title,
-        state: preferredState,
-        lga: preferredLga,
-        listing_type: listingType,
-        max_price: maxPriceNum,
-      }).unwrap();
+      await createMatchAlert(payload).unwrap();
 
       modal.success({
         title: "Success",
@@ -104,12 +121,19 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
       if (
         status === 403 ||
         errorMsg.includes("free accounts") ||
-        errorMsg.includes("Premium")
+        errorMsg.includes("Premium") ||
+        errorMsg.includes("limit")
       ) {
         modal.info({
           title: "Match Alert Limit Reached",
           message:
-            "Free accounts can have 1 active match alert. Upgrade to Premium for up to 10 alerts.",
+            "Free accounts can have 1 active match alert. Upgrade to Premium for up to 10 alerts with custom budgets & city filters.",
+          confirmLabel: "Upgrade Now",
+          cancelLabel: "Dismiss",
+          onConfirm: () => {
+            onClose();
+            router.push("/(app)/profile/premium" as any);
+          },
         });
       } else {
         modal.error({
@@ -132,114 +156,130 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         activeOpacity={1}
         onPress={onClose}
       >
-        <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <Ionicons
-                name="notifications-outline"
-                size={22}
-                color={Palette.primary.darkGreen}
-              />
-              <Text style={styles.title}>Create Match Alert</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Info Banner Tooltip */}
-          <View style={styles.infoBox}>
-            <Text style={styles.infoText}>
-              <Text style={{ fontFamily: "P700" }}>How it works: </Text>
-              Save your location and budget preferences. Renta will
-              automatically send instant push and SMS alerts the moment a
-              matching property is listed!
-            </Text>
-          </View>
-
-          <ScrollView
-            style={styles.formScroll}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Preferred State & LGA */}
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <LocationPicker
-                  label="State"
-                  placeholder="Select State"
-                  value={preferredState}
-                  options={statesList}
-                  isLoading={isLoadingStates}
-                  onSelect={handleStateSelect}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={{ width: "100%", justifyContent: "flex-end" }}
+        >
+          <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.titleRow}>
+                <Ionicons
+                  name="notifications-outline"
+                  size={22}
+                  color={Palette.primary.darkGreen}
                 />
+                <Text style={styles.title}>Create Match Alert</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <LocationPicker
-                  label="LGA"
-                  placeholder="Select LGA"
-                  value={preferredLga}
-                  options={lgasList}
-                  isLoading={isLoadingLgas}
-                  onSelect={setPreferredLga}
-                />
-              </View>
+              <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
             </View>
 
-            {/* Target Category */}
-            <Text style={styles.fieldLabel}>Property Category</Text>
+            {/* Info Banner Tooltip */}
+            <View style={styles.infoBox}>
+              <Text style={styles.infoText}>
+                <Text style={{ fontFamily: "P700" }}>How it works: </Text>
+                Save your location and preferences. Renta will automatically send
+                instant push and SMS alerts the moment a matching property is
+                listed!
+              </Text>
+            </View>
+
             <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoryWrap}
+              style={styles.formScroll}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
             >
-              {CATEGORY_OPTIONS.map((cat) => {
-                const isSelected = selectedCategory === cat;
-                return (
-                  <TouchableOpacity
-                    key={cat}
-                    style={[styles.catChip, isSelected && styles.catChipActive]}
-                    onPress={() => setSelectedCategory(cat)}
-                  >
-                    <Text
-                      style={[
-                        styles.catChipText,
-                        isSelected && styles.catChipTextActive,
-                      ]}
+              {/* Preferred State & LGA */}
+              <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <LocationPicker
+                    label="State"
+                    placeholder="Select State"
+                    value={preferredState}
+                    options={statesList}
+                    isLoading={isLoadingStates}
+                    onSelect={handleStateSelect}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <LocationPicker
+                    label="LGA"
+                    placeholder="Select LGA"
+                    value={preferredLga}
+                    options={lgasList}
+                    isLoading={isLoadingLgas}
+                    onSelect={setPreferredLga}
+                  />
+                </View>
+              </View>
+
+              {/* City / Neighborhood for advanced accuracy */}
+              <Text style={styles.fieldLabel}>City / Neighborhood</Text>
+              <TextInput
+                style={styles.input}
+                value={city}
+                onChangeText={setCity}
+                placeholder="e.g. Ikeja, Lekki Phase 1, Victoria Island"
+                placeholderTextColor="#9CA3AF"
+              />
+
+              {/* Target Category */}
+              <Text style={styles.fieldLabel}>Property Category</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoryWrap}
+              >
+                {CATEGORY_OPTIONS.map((cat) => {
+                  const isSelected = selectedCategory === cat;
+                  return (
+                    <TouchableOpacity
+                      key={cat}
+                      style={[styles.catChip, isSelected && styles.catChipActive]}
+                      onPress={() => setSelectedCategory(cat)}
                     >
-                      {cat}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+                      <Text
+                        style={[
+                          styles.catChipText,
+                          isSelected && styles.catChipTextActive,
+                        ]}
+                      >
+                        {cat}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
+              {/* Maximum Budget */}
+              <Text style={styles.fieldLabel}>Maximum Annual Budget (Optional)</Text>
+              <TextInput
+                style={styles.input}
+                value={maxBudget}
+                onChangeText={setMaxBudget}
+                placeholder="e.g. ₦300,000"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+
+              {/* Save Button */}
+              <TouchableOpacity
+                style={styles.saveBtn}
+                activeOpacity={0.85}
+                onPress={handleSaveAlert}
+                disabled={isSaving}
+              >
+                {isSaving ? (
+                  <ActivityIndicator color="#FFF" />
+                ) : (
+                  <Text style={styles.saveBtnText}>Save Match Preference</Text>
+                )}
+              </TouchableOpacity>
             </ScrollView>
-
-            {/* Maximum Budget */}
-            <Text style={styles.fieldLabel}>Maximum Annual Budget</Text>
-            <TextInput
-              style={styles.input}
-              value={maxBudget}
-              onChangeText={setMaxBudget}
-              placeholder="e.g. ₦300,000"
-              placeholderTextColor="#9CA3AF"
-              keyboardType="numeric"
-            />
-
-            {/* Save Button */}
-            <TouchableOpacity
-              style={styles.saveBtn}
-              activeOpacity={0.85}
-              onPress={handleSaveAlert}
-              disabled={isSaving}
-            >
-              {isSaving ? (
-                <ActivityIndicator color="#FFF" />
-              ) : (
-                <Text style={styles.saveBtnText}>Save Match Preference</Text>
-              )}
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardAvoidingView>
       </TouchableOpacity>
     </Modal>
   );

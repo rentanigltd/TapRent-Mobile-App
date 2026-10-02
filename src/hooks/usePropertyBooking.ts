@@ -1,56 +1,24 @@
 import { useBookInspectionMutation, useGetInspectionAvailabilityQuery } from '@/services/inspectionApi';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export const DAYS_HEADER = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
-export const CALENDAR_DAYS = [
-  { date: 30, isOtherMonth: true },
-  { date: 31, isOtherMonth: true },
-  { date: 1, isOtherMonth: false },
-  { date: 2, isOtherMonth: false },
-  { date: 3, isOtherMonth: false },
-  { date: 4, isOtherMonth: false },
-  { date: 5, isOtherMonth: false },
-  { date: 6, isOtherMonth: false, hasInspection: true },
-  { date: 7, isOtherMonth: false, hasInspection: true },
-  { date: 8, isOtherMonth: false },
-  { date: 9, isOtherMonth: false },
-  { date: 10, isOtherMonth: false, hasInspection: true },
-  { date: 11, isOtherMonth: false },
-  { date: 12, isOtherMonth: false },
-  { date: 13, isOtherMonth: false },
-  { date: 14, isOtherMonth: false },
-  { date: 15, isOtherMonth: false, hasInspection: true },
-  { date: 16, isOtherMonth: false },
-  { date: 17, isOtherMonth: false },
-  { date: 18, isOtherMonth: false },
-  { date: 19, isOtherMonth: false, hasInspection: true },
-  { date: 20, isOtherMonth: false },
-  { date: 21, isOtherMonth: false },
-  { date: 22, isOtherMonth: false, isSelected: true },
-  { date: 23, isOtherMonth: false },
-  { date: 24, isOtherMonth: false, hasInspection: true },
-  { date: 25, isOtherMonth: false },
-  { date: 26, isOtherMonth: false },
-  { date: 27, isOtherMonth: false, hasInspection: true },
-  { date: 28, isOtherMonth: false },
-  { date: 29, isOtherMonth: false },
-  { date: 30, isOtherMonth: false },
-  { date: 1, isOtherMonth: true },
-  { date: 2, isOtherMonth: true },
-  { date: 3, isOtherMonth: true },
+export const TIME_SLOTS = [
+  '09:00', '10:00', '11:00', '12:00',
+  '13:00', '14:00', '15:00', '16:00', '17:00',
 ];
 
-export const TIME_SLOTS = [
-  '01:00', '02:00', '03:00', '04:00',
-  '05:00', '06:00', '07:00', '08:00',
-  '09:00', '10:00', '11:00', '12:00',
-  '13:00', '14:00', '15:00', '16:00',
-  '17:00', '18:00', '19:00', '20:00',
-  '21:00', '22:00', '23:00', '00:00',
-];
+export interface CalendarDayItem {
+  date: number;
+  month: number; // 0-11
+  year: number;
+  isOtherMonth: boolean;
+  isPast: boolean;
+  isToday: boolean;
+  hasInspection?: boolean;
+}
 
 export function usePropertyBooking() {
   const router = useRouter();
@@ -61,23 +29,136 @@ export function usePropertyBooking() {
   const { data: availabilityRes } = useGetInspectionAvailabilityQuery({ property_id: targetPropertyId });
   const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
-  const [selectedDay, setSelectedDay] = useState(22);
-  const [selectedTime, setSelectedTime] = useState('15:00');
+  const today = useMemo(() => new Date(), []);
+  const [viewDate, setViewDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selectedDay, setSelectedDay] = useState(today.getDate());
+  const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
+  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
+  const [selectedTime, setSelectedTime] = useState('11:00');
+
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  const monthTitle = `${monthNames[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
+
+  const isPrevDisabled =
+    viewDate.getFullYear() === today.getFullYear() &&
+    viewDate.getMonth() <= today.getMonth();
+
+  const handlePrevMonth = () => {
+    if (isPrevDisabled) {
+      toast.info('Cannot view past months for inspection scheduling');
+      return;
+    }
+    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1));
+  };
+
+  // Generate calendar days for viewDate
+  const calendarDays = useMemo(() => {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+    const lastDayOfPrevMonth = new Date(year, month, 0).getDate();
+
+    const days: CalendarDayItem[] = [];
+
+    // Previous month padding
+    for (let i = firstDayIndex - 1; i >= 0; i--) {
+      const d = lastDayOfPrevMonth - i;
+      days.push({
+        date: d,
+        month: month === 0 ? 11 : month - 1,
+        year: month === 0 ? year - 1 : year,
+        isOtherMonth: true,
+        isPast: true,
+        isToday: false,
+      });
+    }
+
+    // Current month days
+    for (let d = 1; d <= lastDayOfMonth; d++) {
+      const isPast =
+        year < today.getFullYear() ||
+        (year === today.getFullYear() && month < today.getMonth()) ||
+        (year === today.getFullYear() && month === today.getMonth() && d < today.getDate());
+
+      const isToday =
+        year === today.getFullYear() &&
+        month === today.getMonth() &&
+        d === today.getDate();
+
+      // Sample inspection indicator on selected days
+      const hasInspection = d % 5 === 0 && !isPast;
+
+      days.push({
+        date: d,
+        month,
+        year,
+        isOtherMonth: false,
+        isPast,
+        isToday,
+        hasInspection,
+      });
+    }
+
+    // Next month padding to fill out 35 or 42 grid cells
+    const remaining = 35 - days.length > 0 ? 35 - days.length : 42 - days.length;
+    for (let i = 1; i <= remaining; i++) {
+      days.push({
+        date: i,
+        month: month === 11 ? 0 : month + 1,
+        year: month === 11 ? year + 1 : year,
+        isOtherMonth: true,
+        isPast: false,
+        isToday: false,
+      });
+    }
+
+    return days;
+  }, [viewDate, today]);
+
+  const handleSelectDay = (item: CalendarDayItem) => {
+    if (item.isPast) {
+      toast.error('Only current and future dates can be scheduled');
+      return;
+    }
+    if (item.isOtherMonth) {
+      return;
+    }
+    setSelectedDay(item.date);
+    setSelectedMonth(item.month);
+    setSelectedYear(item.year);
+  };
 
   const availableSlots = availabilityRes?.data?.slots || [];
 
   const handleConfirmSchedule = async () => {
+    const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
     const matchedSlot = availableSlots.find((s) => s.start_time.includes(selectedTime)) || availableSlots[0];
     const slotId = matchedSlot?.id || 'slot_default_01';
 
     try {
       const res = await bookInspection({
         property_id: targetPropertyId,
-        body: { slot_id: slotId, notes: `Inspection requested for Sept ${selectedDay} at ${selectedTime}` },
+        body: {
+          slot_id: slotId,
+          notes: `Inspection requested for ${formattedDate} at ${selectedTime}`,
+        },
       }).unwrap();
+
       modal.success({
-        title: "Success",
-        message: res.message || 'Inspection schedule request submitted!',
+        title: 'Inspection Scheduled',
+        message:
+          res.message ||
+          `Inspection booked for ${monthNames[selectedMonth]} ${selectedDay}, ${selectedYear} at ${selectedTime}.`,
       });
       router.back();
     } catch (err: any) {
@@ -87,7 +168,7 @@ export function usePropertyBooking() {
         err?.message ||
         'Failed to schedule inspection. Please try again.';
       modal.error({
-        title: "Error",
+        title: 'Booking Failed',
         message: errorMessage,
       });
     }
@@ -95,11 +176,18 @@ export function usePropertyBooking() {
 
   return {
     router,
+    monthTitle,
+    calendarDays,
+    isPrevDisabled,
+    handlePrevMonth,
+    handleNextMonth,
     selectedDay,
-    setSelectedDay,
+    selectedMonth,
+    selectedYear,
+    handleSelectDay,
     selectedTime,
     setSelectedTime,
-    isBooking,
     handleConfirmSchedule,
+    isBooking,
   };
 }

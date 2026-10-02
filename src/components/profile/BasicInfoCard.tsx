@@ -66,13 +66,21 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
       <View style={styles.infoRow}>
         <Ionicons name="person-outline" size={18} color={Palette.primary.darkGreen} />
         {isEditing ? (
-          <TextInput
-            style={styles.inlineInput}
-            value={editName}
-            onChangeText={onNameChange}
-            placeholder="Full Name"
-            placeholderTextColor="#9CA3AF"
-          />
+          <View style={{ flex: 1 }}>
+            <TextInput
+              style={styles.inlineInput}
+              value={editName}
+              onChangeText={onNameChange}
+              placeholder="Full Name"
+              placeholderTextColor="#9CA3AF"
+            />
+            <View style={styles.cooldownNoticeRow}>
+              <Ionicons name="information-circle-outline" size={12} color="#D97706" />
+              <Text style={styles.cooldownNoticeText}>
+                Name changes are restricted to once every 90 days.
+              </Text>
+            </View>
+          </View>
         ) : (
           <Text style={styles.infoText}>{userName || 'Not set'}</Text>
         )}
@@ -264,5 +272,16 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: '#FFFFFF',
     fontSize: 11,
+  },
+  cooldownNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
+  cooldownNoticeText: {
+    fontSize: 10,
+    fontFamily: 'P500',
+    color: '#D97706',
   },
 });

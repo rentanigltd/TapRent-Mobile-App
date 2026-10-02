@@ -1,13 +1,15 @@
 import { Palette, SpacingScale } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface JobClientCardProps {
   clientName: string;
   clientAvatar?: string;
   clientRating: string;
   clientReviewsCount: number;
+  onChat?: () => void;
+  isRedacted?: boolean;
 }
 
 export function JobClientCard({
@@ -15,6 +17,8 @@ export function JobClientCard({
   clientAvatar,
   clientRating,
   clientReviewsCount,
+  onChat,
+  isRedacted = false,
 }: JobClientCardProps) {
   return (
     <View style={styles.clientCard}>
@@ -27,15 +31,47 @@ export function JobClientCard({
       )}
       <View style={styles.clientMetaFlex}>
         <View style={styles.clientNameRow}>
-          <Text style={styles.clientName}>{clientName}</Text>
-          <View style={styles.ratingBadge}>
-            <Ionicons name="star" size={12} color={Palette.accent.gold} />
-            <Text style={styles.ratingText}>{clientRating}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.clientName}>{clientName}</Text>
+            <Text style={styles.clientSub}>
+              Client • {clientReviewsCount} reviews • Verified
+            </Text>
+          </View>
+
+          {/* Right Action Column: Rating Badge with Message button right underneath */}
+          <View style={styles.ratingAndMessageColumn}>
+            <View style={styles.ratingBadge}>
+              <Ionicons name="star" size={12} color={Palette.accent.gold} />
+              <Text style={styles.ratingText}>{clientRating}</Text>
+            </View>
+
+            {onChat && (
+              <TouchableOpacity
+                style={[
+                  styles.messageActionBtn,
+                  isRedacted && styles.messageActionBtnDisabled,
+                ]}
+                onPress={onChat}
+                disabled={isRedacted}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name="chatbubble-ellipses"
+                  size={12}
+                  color={isRedacted ? '#9CA3AF' : Palette.primary.darkGreen}
+                />
+                <Text
+                  style={[
+                    styles.messageActionText,
+                    isRedacted && { color: '#9CA3AF' },
+                  ]}
+                >
+                  Message
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
-        <Text style={styles.clientSub}>
-          Client • {clientReviewsCount} reviews • Verified
-        </Text>
       </View>
     </View>
   );
@@ -64,7 +100,6 @@ const styles = StyleSheet.create({
   },
   clientMetaFlex: {
     flex: 1,
-    gap: 2,
   },
   clientNameRow: {
     flexDirection: 'row',
@@ -75,6 +110,16 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 16,
     color: Palette.neutrals.ink,
+  },
+  clientSub: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  ratingAndMessageColumn: {
+    alignItems: 'flex-end',
+    gap: 6,
   },
   ratingBadge: {
     flexDirection: 'row',
@@ -90,9 +135,21 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Palette.accent.darkGold,
   },
-  clientSub: {
-    fontFamily: 'P400',
-    fontSize: 12,
-    color: Palette.neutrals.ash,
+  messageActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  messageActionBtnDisabled: {
+    backgroundColor: '#F3F4F6',
+  },
+  messageActionText: {
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.primary.darkGreen,
   },
 });

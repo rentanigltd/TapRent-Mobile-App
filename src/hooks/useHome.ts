@@ -18,7 +18,9 @@ const parseNumericPrice = (priceStr: string): number => {
 export const DEFAULT_FILTERS: FilterState = {
   price: 'all',
   type: 'all',
+  category: 'all',
   bedrooms: 'all',
+  bathrooms: 'all',
 };
 
 export function useHome() {
@@ -68,6 +70,11 @@ export function useHome() {
   const activeRole = profileData?.active_role || user?.activeRole || accountType;
   const lowerRole = (activeRole || '').toLowerCase();
   const isServiceProvider = lowerRole.includes('service') || accountType === 'Service Provider';
+  const isLandlordOrAgent =
+    lowerRole.includes('landlord') ||
+    lowerRole.includes('agent') ||
+    accountType === 'Landlord' ||
+    accountType === 'Agent';
 
   const rawName = profileData?.full_name || user?.name || '';
   const userName = rawName.trim().split(' ')[0] || 'User';
@@ -99,6 +106,53 @@ export function useHome() {
       if (!matchTitle && !matchLocation && !matchDescription) return false;
     }
 
+    // Listing Type filter (For Rent vs For Sale)
+    if (filters.type !== 'all') {
+      const titleLower = (property.title || '').toLowerCase();
+      const descLower = (property.description || '').toLowerCase();
+      const listingTypeLower = ((property as any).listing_type || '').toLowerCase();
+      const isForSaleRequested = filters.type === 'For Sale';
+      const isPropertyForSale =
+        titleLower.includes('sale') ||
+        descLower.includes('sale') ||
+        listingTypeLower.includes('sale');
+
+      if (isForSaleRequested && !isPropertyForSale) return false;
+      if (!isForSaleRequested && isPropertyForSale) return false;
+    }
+
+    // Property Category filter (House, Land, Apartment, Duplex, etc.)
+    if (filters.category !== 'all') {
+      const targetCategory = filters.category.toLowerCase();
+      const titleLower = (property.title || '').toLowerCase();
+      const descLower = (property.description || '').toLowerCase();
+      const catLower = (((property as any).category || (property as any).listing_type || (property as any).property_type || '') as string).toLowerCase();
+
+      let isCategoryMatch =
+        titleLower.includes(targetCategory) ||
+        descLower.includes(targetCategory) ||
+        catLower.includes(targetCategory);
+
+      // Handle category aliases
+      if (targetCategory === 'apartment') {
+        isCategoryMatch =
+          isCategoryMatch ||
+          titleLower.includes('flat') ||
+          descLower.includes('flat') ||
+          titleLower.includes('self-con') ||
+          descLower.includes('self-con');
+      } else if (targetCategory === 'house') {
+        isCategoryMatch =
+          isCategoryMatch ||
+          titleLower.includes('bungalow') ||
+          descLower.includes('bungalow') ||
+          titleLower.includes('villa') ||
+          descLower.includes('villa');
+      }
+
+      if (!isCategoryMatch) return false;
+    }
+
     // Price range filter
     if (filters.price !== 'all') {
       const price = parseNumericPrice(property.price);
@@ -107,30 +161,21 @@ export function useHome() {
       if (filters.price === 'above200k' && price <= 200000) return false;
     }
 
-    // Property type filter
-    if (filters.type !== 'all') {
-      const targetType = filters.type.toLowerCase();
-      const titleLower = (property.title || '').toLowerCase();
-      const descLower = (property.description || '').toLowerCase();
-      
-      let isTypeMatch = titleLower.includes(targetType) || descLower.includes(targetType);
-      
-      // Alias handling (e.g., self-con <-> self_contain)
-      if (targetType.includes('self')) {
-        isTypeMatch = isTypeMatch || titleLower.includes('self') || descLower.includes('self');
-      } else if (targetType.includes('flat') || targetType.includes('apartment')) {
-        isTypeMatch = isTypeMatch || titleLower.includes('flat') || descLower.includes('flat') || titleLower.includes('apartment') || descLower.includes('apartment');
-      }
-
-      if (!isTypeMatch) return false;
-    }
-
     // Bedrooms filter
     if (filters.bedrooms !== 'all') {
       const beds = property.bedrooms ?? 1;
       if (filters.bedrooms === '1' && beds !== 1) return false;
       if (filters.bedrooms === '2' && beds !== 2) return false;
       if (filters.bedrooms === '3+' && beds < 3) return false;
+      if (filters.bedrooms === '4+' && beds < 4) return false;
+    }
+
+    // Bathrooms filter
+    if (filters.bathrooms !== 'all') {
+      const baths = property.bathrooms ?? 1;
+      if (filters.bathrooms === '1' && baths !== 1) return false;
+      if (filters.bathrooms === '2' && baths !== 2) return false;
+      if (filters.bathrooms === '3+' && baths < 3) return false;
     }
 
     return true;
@@ -144,12 +189,23 @@ export function useHome() {
     setFilterModalVisible(true);
   };
 
-  const handleOpenCategoryFilter = (category?: 'price' | 'type' | 'bedrooms' | 'all') => {
-    if (category === 'price') {
-      setMatchAlertModalVisible(true);
-    } else {
-      setFilterModalVisible(true);
-    }
+  const handleOpenTypeFilter = () => {
+    // Cycle Type: all -> For Rent -> For Sale -> all
+    setFilters((prev) => {
+      let nextType: FilterState['type'] = 'all';
+      if (prev.type === 'all') nextType = 'For Rent';
+      else if (prev.type === 'For Rent') nextType = 'For Sale';
+      else nextType = 'all';
+      return { ...prev, type: nextType };
+    });
+  };
+
+  const handleOpenCategoryFilter = () => {
+    setFilterModalVisible(true);
+  };
+
+  const handleOpenMatchAlert = () => {
+    setMatchAlertModalVisible(true);
   };
 
   const handleResetFilters = () => {
@@ -160,6 +216,10 @@ export function useHome() {
   const handleApplyFilters = (newFilters: FilterState) => {
     setFilters(newFilters);
     toast.success('Filters applied');
+  };
+
+  const handleCreateListingPress = () => {
+    router.push('/(app)/property/create-listing' as any);
   };
 
   const handleNotificationPress = () => {
@@ -212,10 +272,14 @@ export function useHome() {
     filterModalVisible,
     setFilterModalVisible,
     matchAlertModalVisible,
+    isLandlordOrAgent,
+    handleCreateListingPress,
     setMatchAlertModalVisible,
     handleSearchChange,
     handleFilterPress,
+    handleOpenTypeFilter,
     handleOpenCategoryFilter,
+    handleOpenMatchAlert,
     handleResetFilters,
     handleApplyFilters,
     handleNotificationPress,

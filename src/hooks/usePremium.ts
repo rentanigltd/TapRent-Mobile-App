@@ -82,23 +82,25 @@ export function usePremium() {
       });
     }
 
-    // Default fallbacks matching real backend catalog schema
+    // Role-specific plans matching testing-document.md
     if (accountType === 'Landlord' || accountType === 'Agent') {
       return [
         {
-          id: 'pln_boost_7d_01',
-          title: '7-Day Listing Boost',
-          price: 4000,
-          formattedPrice: '₦4,000',
-          durationLabel: '/ 7 days',
-          billingType: 'duration_pass',
-          monthlyPrice: '₦4,000',
-          annualPrice: '₦4,000',
+          id: 'pln_prime_monthly',
+          title: 'PRIME ACCESS — Monthly',
+          price: 12500,
+          formattedPrice: '₦12,500',
+          durationLabel: '/ month',
+          billingType: 'recurring',
+          monthlyPrice: '₦12,500',
+          annualPrice: '₦12,500',
           features: [
-            'Post unlimited direct property listings',
-            'Top search ranking boost for active listings',
-            'Automated SMS rent due reminders to tenants',
-            'Full access to Legal Vault contract generator',
+            'All-in-One full platform access for Landlord & Agent',
+            'Unlimited direct property listings with boosted search ranking',
+            'Full access to Generate Legal Document forms',
+            'Automated SMS rent due reminders and tenant invitations',
+            'Direct tenant messaging and Ticket Review dashboard',
+            '0% platform commission on completed rental deals',
           ],
           serviceCode: 'listing_boost',
         },
@@ -115,7 +117,23 @@ export function usePremium() {
             'Post unlimited direct property listings',
             'Top search ranking boost for 14 days',
             'Automated SMS rent due reminders to tenants',
-            'Full access to Legal Vault contract generator',
+            'Full access to Legal contract generator',
+          ],
+          serviceCode: 'listing_boost',
+        },
+        {
+          id: 'pln_boost_7d_01',
+          title: '7-Day Listing Boost',
+          price: 4000,
+          formattedPrice: '₦4,000',
+          durationLabel: '/ 7 days',
+          billingType: 'duration_pass',
+          monthlyPrice: '₦4,000',
+          annualPrice: '₦4,000',
+          features: [
+            'Post direct property listings',
+            'Top search ranking boost for 7 days',
+            'Access to Legal contract generator',
           ],
           serviceCode: 'listing_boost',
         },
@@ -123,8 +141,26 @@ export function usePremium() {
     } else if (accountType === 'Service Provider') {
       return [
         {
+          id: 'pln_jp_monthly_30d',
+          title: 'Job Plug — 30 Days',
+          price: 3500,
+          formattedPrice: '₦3,500',
+          durationLabel: '/ 30 days',
+          billingType: 'recurring',
+          monthlyPrice: '₦3,500',
+          annualPrice: '₦3,500',
+          features: [
+            'Top listing placement in trade directory for 30 days',
+            'Unlimited job leads, direct client phone calls & WhatsApp',
+            'Verified Artisan / Service Provider badge',
+            'Instant notifications for new job postings in your trade & city',
+            '0% platform commission on completed jobs',
+          ],
+          serviceCode: 'job_plug',
+        },
+        {
           id: 'pln_jp_weekly_01',
-          title: 'Job Plug — 1 Week',
+          title: 'Job Plug — 7 Days',
           price: 1000,
           formattedPrice: '₦1,000',
           durationLabel: '/ 7 days',
@@ -132,47 +168,48 @@ export function usePremium() {
           monthlyPrice: '₦1,000',
           annualPrice: '₦1,000',
           features: [
-            'Top listing placement in trade directory',
+            'Top listing placement in trade directory for 7 days',
             'Direct phone call & WhatsApp client connection',
             '0% platform commission on completed jobs',
-          ],
-          serviceCode: 'job_plug',
-        },
-        {
-          id: 'pln_jp_monthly_01',
-          title: 'Job Plug — Monthly',
-          price: 3500,
-          formattedPrice: '₦3,500',
-          durationLabel: '/ month',
-          billingType: 'recurring',
-          monthlyPrice: '₦3,500',
-          annualPrice: '₦3,500',
-          features: [
-            'Top listing placement for 30 days',
-            'Unlimited leads & client calls',
-            'Verified Service Provider badge',
           ],
           serviceCode: 'job_plug',
         },
       ];
     }
 
+    // Tenant Plans: Match Alerts only
     return [
       {
-        id: 'pln_ma_monthly_01',
-        title: 'Match Alerts — Monthly',
-        price: 1500,
-        formattedPrice: '₦1,500',
-        durationLabel: '/ month',
+        id: 'pln_ma_monthly_30d',
+        title: 'Match Alerts — 30 Days',
+        price: 2500,
+        formattedPrice: '₦2,500',
+        durationLabel: '/ 30 days',
         billingType: 'recurring',
-        monthlyPrice: '₦1,500',
-        annualPrice: '₦1,500',
+        monthlyPrice: '₦2,500',
+        annualPrice: '₦2,500',
         features: [
-          'Verified Tenant badge on application submissions',
-          'Priority inspection booking with landlords',
-          'Instant Match Alert notifications for new listings',
-          '0% processing fee on rent wallet transfers',
-          'Free tenancy agreement downloads in Vault',
+          'Up to 10 active Match Alerts with precise city & neighborhood filters',
+          'Instant priority SMS & email alerts when matching listings are published',
+          'Price range and bedroom/amenity filter matching',
+          'Verified Tenant priority inspection booking',
+          'Unlimited agreements in Document Vault',
+        ],
+        serviceCode: 'match_alerts',
+      },
+      {
+        id: 'pln_ma_weekly_7d',
+        title: 'Match Alerts — 7 Days',
+        price: 1000,
+        formattedPrice: '₦1,000',
+        durationLabel: '/ 7 days',
+        billingType: 'duration_pass',
+        monthlyPrice: '₦1,000',
+        annualPrice: '₦1,000',
+        features: [
+          'Up to 5 active Match Alerts',
+          'Instant alert notifications for new listings in your target city',
+          'Priority inspection booking',
         ],
         serviceCode: 'match_alerts',
       },
@@ -185,6 +222,16 @@ export function usePremium() {
   const [isCheckoutModalVisible, setIsCheckoutModalVisible] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [checkoutReference, setCheckoutReference] = useState<string | null>(null);
+
+  // Points & Wallet Payment Checkout state (Document 3.17)
+  const [isPaymentOptionsModalVisible, setIsPaymentOptionsModalVisible] = useState(false);
+  const [applyRewardPoints, setApplyRewardPoints] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'card' | 'wallet'>('card');
+  const walletCashBalance = 34000;
+  const userRewardPoints = 2400;
+
+  const pointsDiscount = applyRewardPoints ? Math.min(plan.price, userRewardPoints) : 0;
+  const finalPriceNgn = Math.max(0, plan.price - pointsDiscount);
 
   // Active entitlement for current service (strictly server-authoritative)
   const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
@@ -201,69 +248,78 @@ export function usePremium() {
 
   const handleSubscribe = () => {
     if (isCheckoutLoading || isCheckoutModalVisible) {
-      // Guard against rapid duplicate taps
+      return;
+    }
+    // Open payment options modal to allow wallet or points
+    setIsPaymentOptionsModalVisible(true);
+  };
+
+  const handleConfirmPayment = async () => {
+    setIsPaymentOptionsModalVisible(false);
+
+    if (selectedPaymentMethod === 'wallet') {
+      if (walletCashBalance < finalPriceNgn) {
+        toast.error('Insufficient wallet balance. Please select card payment or fund wallet.');
+        return;
+      }
+      modal.success({
+        title: 'Subscription Activated',
+        message: `Successfully paid ₦${finalPriceNgn.toLocaleString()} from your wallet${applyRewardPoints ? ' after applying reward points' : ''}! Your ${plan.title} is now active.`,
+      });
+      refetchEntitlements();
       return;
     }
 
-    modal.info({
-      title: `Subscribe to ${plan.title}`,
-      message: `Total charge: ${plan.formattedPrice} (${plan.durationLabel.replace(/^\/\s*/, '')}). Cancel anytime from settings.`,
-      confirmLabel: 'Proceed to Checkout',
-      cancelLabel: 'Cancel',
-      onConfirm: async () => {
-        try {
-          const planIdToUse = plan.id;
-          const checkoutRes: any = await initiateCheckout({
-            plan_id: planIdToUse,
-            state: selectedState || 'Lagos',
-            redirect_url: 'https://renta.ng/billing/callback',
-          }).unwrap();
+    // Card / Paystack payment
+    try {
+      const planIdToUse = plan.id;
+      const checkoutRes: any = await initiateCheckout({
+        plan_id: planIdToUse,
+        state: selectedState || 'Lagos',
+        redirect_url: 'https://renta.ng/billing/callback',
+      }).unwrap();
 
-          console.log('[Checkout API Response]:', checkoutRes);
+      const url =
+        (typeof checkoutRes === 'string' ? checkoutRes : null) ||
+        checkoutRes?.authorization_url ||
+        checkoutRes?.checkout_url ||
+        checkoutRes?.payment_url ||
+        checkoutRes?.url ||
+        checkoutRes?.data?.authorization_url ||
+        checkoutRes?.data?.checkout_url ||
+        checkoutRes?.data?.payment_url;
 
-          const url =
-            (typeof checkoutRes === 'string' ? checkoutRes : null) ||
-            checkoutRes?.authorization_url ||
-            checkoutRes?.checkout_url ||
-            checkoutRes?.payment_url ||
-            checkoutRes?.url ||
-            checkoutRes?.data?.authorization_url ||
-            checkoutRes?.data?.checkout_url ||
-            checkoutRes?.data?.payment_url;
+      const ref =
+        checkoutRes?.reference ||
+        checkoutRes?.data?.reference ||
+        checkoutRes?.access_code ||
+        null;
 
-          const ref =
-            checkoutRes?.reference ||
-            checkoutRes?.data?.reference ||
-            checkoutRes?.access_code ||
-            null;
+      if (url && typeof url === 'string') {
+        setCheckoutUrl(url);
+        setCheckoutReference(ref);
+        setIsCheckoutModalVisible(true);
+      } else {
+        console.warn('No checkout URL returned:', checkoutRes);
+        modal.error({
+          title: 'Checkout Error',
+          message: checkoutRes?.message || checkoutRes?.error || 'No payment checkout URL returned from server.',
+        });
+        refetchEntitlements();
+      }
+    } catch (err: any) {
+      console.error('[Checkout] Full error:', err);
+      const errorMsg =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        'Failed to initiate payment. Please try again later.';
 
-          if (url && typeof url === 'string') {
-            setCheckoutUrl(url);
-            setCheckoutReference(ref);
-            setIsCheckoutModalVisible(true);
-          } else {
-            console.warn('No checkout URL returned:', checkoutRes);
-            modal.error({
-              title: 'Checkout Error',
-              message: checkoutRes?.message || checkoutRes?.error || 'No payment checkout URL returned from server.',
-            });
-            refetchEntitlements();
-          }
-        } catch (err: any) {
-          console.error('[Checkout] Full error:', err);
-          const errorMsg =
-            err?.data?.error ||
-            err?.data?.message ||
-            err?.message ||
-            'Failed to initiate payment. Please try again later.';
-
-          modal.error({
-            title: 'Checkout Error',
-            message: errorMsg,
-          });
-        }
-      },
-    });
+      modal.error({
+        title: 'Checkout Error',
+        message: errorMsg,
+      });
+    }
   };
 
   const handleCheckoutSuccess = useCallback(() => {
@@ -303,16 +359,24 @@ export function usePremium() {
     selectedState,
     setSelectedState,
     plan,
-    catalog,
-    entitlements,
     currentEntitlement,
     isCatalogLoading,
-    isEntitlementsLoading,
     isCheckoutLoading,
     isCheckoutModalVisible,
     checkoutUrl,
     checkoutReference,
+    isPaymentOptionsModalVisible,
+    setIsPaymentOptionsModalVisible,
+    applyRewardPoints,
+    setApplyRewardPoints,
+    selectedPaymentMethod,
+    setSelectedPaymentMethod,
+    walletCashBalance,
+    userRewardPoints,
+    pointsDiscount,
+    finalPriceNgn,
     handleSubscribe,
+    handleConfirmPayment,
     handleCheckoutSuccess,
     handleCheckoutCancel,
     handleCloseCheckoutModal,

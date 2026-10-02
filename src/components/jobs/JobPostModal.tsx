@@ -1,9 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useCreateJobMutation } from '@/services/jobsApi';
-import { JobCategory } from '@/types/job';
+import { useCreateJobMutation, useUpdateJobMutation } from '@/services/jobsApi';
+import { JobCategory, JobListing } from '@/types/job';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -19,6 +19,7 @@ interface JobPostModalProps {
   visible: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  initialJob?: JobListing | null;
 }
 
 const CATEGORIES: { label: string; value: JobCategory; icon: string }[] = [
@@ -34,7 +35,7 @@ const CATEGORIES: { label: string; value: JobCategory; icon: string }[] = [
   { label: 'Appliance Repair', value: 'appliance_repair', icon: 'build-outline' },
 ];
 
-export function JobPostModal({ visible, onClose, onSuccess }: JobPostModalProps) {
+export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPostModalProps) {
   const { toast } = useToast();
 
   const [title, setTitle] = useState('');
@@ -46,7 +47,31 @@ export function JobPostModal({ visible, onClose, onSuccess }: JobPostModalProps)
   const [lga, setLga] = useState('Eti-Osa');
   const [address, setAddress] = useState('');
 
-  const [createJob, { isLoading }] = useCreateJobMutation();
+  const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
+  const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
+  const isLoading = isCreating || isUpdating;
+
+  useEffect(() => {
+    if (initialJob) {
+      setTitle(initialJob.title || '');
+      setDescription(initialJob.description || '');
+      setCategory((initialJob.category as JobCategory) || 'plumbing');
+      setBudgetAmount(initialJob.budget_amount ? String(initialJob.budget_amount) : '');
+      setState(initialJob.state || 'Lagos');
+      setCity(initialJob.city || 'Lekki');
+      setLga(initialJob.lga || 'Eti-Osa');
+      setAddress(initialJob.address || '');
+    } else {
+      setTitle('');
+      setDescription('');
+      setCategory('plumbing');
+      setBudgetAmount('');
+      setState('Lagos');
+      setCity('Lekki');
+      setLga('Eti-Osa');
+      setAddress('');
+    }
+  }, [initialJob, visible]);
 
   const handleSubmit = async (publishImmediately: boolean) => {
     if (!title.trim()) {
@@ -64,35 +89,53 @@ export function JobPostModal({ visible, onClose, onSuccess }: JobPostModalProps)
     }
 
     try {
-      await createJob({
-        title: title.trim(),
-        description: description.trim(),
-        category,
-        budget_amount: parsedBudget,
-        budget_type: 'negotiable',
-        currency: 'NGN',
-        state: state.trim() || undefined,
-        city: city.trim() || undefined,
-        lga: lga.trim() || undefined,
-        address: address.trim() || undefined,
-        status: publishImmediately ? 'published' : 'draft',
-      }).unwrap();
+      if (initialJob) {
+        await updateJob({
+          id: initialJob.id,
+          body: {
+            title: title.trim(),
+            description: description.trim(),
+            category,
+            budget_amount: parsedBudget,
+            state: state.trim() || undefined,
+            city: city.trim() || undefined,
+            lga: lga.trim() || undefined,
+            address: address.trim() || undefined,
+            status: publishImmediately ? 'published' : 'draft',
+          },
+        }).unwrap();
 
-      toast.success(
-        publishImmediately
-          ? 'Job published successfully! Local artisans can now view and bid.'
-          : 'Job saved as draft.'
-      );
+        toast.success(
+          publishImmediately
+            ? 'Job updated and published successfully!'
+            : 'Job draft updated successfully.'
+        );
+      } else {
+        await createJob({
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          budget_amount: parsedBudget,
+          budget_type: 'negotiable',
+          currency: 'NGN',
+          state: state.trim() || undefined,
+          city: city.trim() || undefined,
+          lga: lga.trim() || undefined,
+          address: address.trim() || undefined,
+          status: publishImmediately ? 'published' : 'draft',
+        }).unwrap();
 
-      // Reset form
-      setTitle('');
-      setDescription('');
-      setBudgetAmount('');
-      setAddress('');
+        toast.success(
+          publishImmediately
+            ? 'Job published successfully! Local artisans can now view and bid.'
+            : 'Job saved as draft.'
+        );
+      }
+
       onClose();
       if (onSuccess) onSuccess();
     } catch (err: any) {
-      const msg = err?.data?.error || err?.data?.message || 'Failed to post job listing.';
+      const msg = err?.data?.error || err?.data?.message || 'Failed to save job listing.';
       toast.error(msg);
     }
   };
@@ -104,8 +147,10 @@ export function JobPostModal({ visible, onClose, onSuccess }: JobPostModalProps)
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Post a Job Lead</Text>
-              <Text style={styles.subtitle}>Connect directly with local certified artisans</Text>
+              <Text style={styles.title}>{initialJob ? 'Edit Job' : 'Post a Job Lead'}</Text>
+              <Text style={styles.subtitle}>
+                {initialJob ? 'Update specifications and budget for this job' : 'Connect directly with local certified artisans'}
+              </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={Palette.neutrals.charcoal} />

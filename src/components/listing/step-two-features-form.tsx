@@ -15,8 +15,18 @@ interface StepTwoFeaturesFormProps {
   setHasModernFacilities: (val: boolean) => void;
   isStoreyBuilding: boolean;
   setIsStoreyBuilding: (val: boolean) => void;
+  bedrooms?: string;
+  setBedrooms?: (val: string) => void;
   bathrooms?: string;
   setBathrooms?: (val: string) => void;
+  isFurnished?: boolean;
+  setIsFurnished?: (val: boolean) => void;
+  hasParking?: boolean;
+  setHasParking?: (val: boolean) => void;
+  isFenced?: boolean;
+  setIsFenced?: (val: boolean) => void;
+  hasSecurityGuard?: boolean;
+  setHasSecurityGuard?: (val: boolean) => void;
   compound: string;
   setCompound: (val: string) => void;
   waterSystem: string;
@@ -38,6 +48,7 @@ interface StepTwoFeaturesFormProps {
   slotConfigured: boolean;
   onConfigureSlots: () => void;
   onBackStep: () => void;
+  onPreviewPress?: () => void;
   onPostListing: () => void;
   isPostingApi: boolean;
 }
@@ -48,8 +59,18 @@ export function StepTwoFeaturesForm({
   setHasModernFacilities,
   isStoreyBuilding,
   setIsStoreyBuilding,
+  bedrooms = "2",
+  setBedrooms,
   bathrooms,
   setBathrooms,
+  isFurnished = false,
+  setIsFurnished,
+  hasParking = true,
+  setHasParking,
+  isFenced = true,
+  setIsFenced,
+  hasSecurityGuard = false,
+  setHasSecurityGuard,
   compound,
   setCompound,
   waterSystem,
@@ -71,6 +92,7 @@ export function StepTwoFeaturesForm({
   slotConfigured,
   onConfigureSlots,
   onBackStep,
+  onPreviewPress,
   onPostListing,
   isPostingApi,
 }: StepTwoFeaturesFormProps) {
@@ -214,6 +236,107 @@ export function StepTwoFeaturesForm({
         </View>
       </View>
 
+      {/* Property Specifications & Amenities (Document Item 5.5) */}
+      <View style={{ gap: SpacingScale.sm, marginTop: 4 }}>
+        <Text style={styles.formSectionHeading}>Amenities & Tenant Specifications</Text>
+
+        {/* Number of Bedrooms */}
+        <View style={styles.fullWidthField}>
+          <Text style={styles.label}>Number of Bedrooms</Text>
+          <View style={styles.chipRow}>
+            {["1", "2", "3", "4", "5+"].map((num) => (
+              <TouchableOpacity
+                key={num}
+                style={[styles.bedroomChip, bedrooms === num && styles.bedroomChipActive]}
+                onPress={() => setBedrooms?.(num)}
+              >
+                <Text style={[styles.bedroomChipText, bedrooms === num && styles.bedroomChipTextActive]}>
+                  {num} {num === "1" ? "Bed" : "Beds"}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Furnished + Parking */}
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Furnishing</Text>
+            <View style={styles.radioRow}>
+              <TouchableOpacity
+                style={[styles.radioBtn, isFurnished && styles.radioBtnActive]}
+                onPress={() => setIsFurnished?.(true)}
+              >
+                <Text style={[styles.radioText, isFurnished && styles.radioTextActive]}>Furnished</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.radioBtn, !isFurnished && styles.radioBtnActive]}
+                onPress={() => setIsFurnished?.(false)}
+              >
+                <Text style={[styles.radioText, !isFurnished && styles.radioTextActive]}>Unfurnished</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Parking Space</Text>
+            <View style={styles.radioRow}>
+              <TouchableOpacity
+                style={[styles.radioBtn, hasParking && styles.radioBtnActive]}
+                onPress={() => setHasParking?.(true)}
+              >
+                <Text style={[styles.radioText, hasParking && styles.radioTextActive]}>Available</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.radioBtn, !hasParking && styles.radioBtnActive]}
+                onPress={() => setHasParking?.(false)}
+              >
+                <Text style={[styles.radioText, !hasParking && styles.radioTextActive]}>None</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        {/* Fenced Compound + Security Guard */}
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Fenced Compound</Text>
+            <View style={styles.radioRow}>
+              <TouchableOpacity
+                style={[styles.radioBtn, isFenced && styles.radioBtnActive]}
+                onPress={() => setIsFenced?.(true)}
+              >
+                <Text style={[styles.radioText, isFenced && styles.radioTextActive]}>Fenced</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.radioBtn, !isFenced && styles.radioBtnActive]}
+                onPress={() => setIsFenced?.(false)}
+              >
+                <Text style={[styles.radioText, !isFenced && styles.radioTextActive]}>Unfenced</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Security Guard</Text>
+            <View style={styles.radioRow}>
+              <TouchableOpacity
+                style={[styles.radioBtn, hasSecurityGuard && styles.radioBtnActive]}
+                onPress={() => setHasSecurityGuard?.(true)}
+              >
+                <Text style={[styles.radioText, hasSecurityGuard && styles.radioTextActive]}>Guarded</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.radioBtn, !hasSecurityGuard && styles.radioBtnActive]}
+                onPress={() => setHasSecurityGuard?.(false)}
+              >
+                <Text style={[styles.radioText, !hasSecurityGuard && styles.radioTextActive]}>No Guard</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </View>
+
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>Rent Price</Text>
@@ -328,6 +451,17 @@ export function StepTwoFeaturesForm({
           />
           <Text style={styles.backStepBtnText}>Back</Text>
         </TouchableOpacity>
+
+        {Boolean(onPreviewPress) && (
+          <TouchableOpacity
+            style={styles.previewBtn}
+            onPress={onPreviewPress}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="eye-outline" size={16} color={Palette.primary.darkGreen} />
+            <Text style={styles.previewBtnText}>Preview</Text>
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           style={[styles.postBtnFlex, isPostingApi && { opacity: 0.7 }]}
@@ -485,6 +619,52 @@ const styles = StyleSheet.create({
     ...Typography.bodyM,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
+  },
+  previewBtn: {
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: SpacingScale.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  previewBtnText: {
+    ...Typography.bodyM,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+    fontSize: 13,
+  },
+  chipRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 4,
+  },
+  bedroomChip: {
+    flex: 1,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  bedroomChipActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  bedroomChipText: {
+    fontSize: 12,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+  },
+  bedroomChipTextActive: {
+    color: "#FFFFFF",
+    fontFamily: "P700",
   },
   postBtnFlex: {
     flex: 1,

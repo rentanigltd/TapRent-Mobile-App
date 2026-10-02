@@ -174,6 +174,32 @@ export const propertiesApi = api.injectEndpoints({
       },
     }),
 
+    updateProperty: builder.mutation<ApiResponse<Property>, { id: string; data: any }>({
+      query: ({ id, data }) => ({
+        url: `/properties/${id}`,
+        method: 'PUT',
+        body: data,
+      }),
+      invalidatesTags: ['Properties'],
+    }),
+
+    deleteProperty: builder.mutation<ApiResponse<void>, string>({
+      query: (id) => ({
+        url: `/properties/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Properties'],
+    }),
+
+    togglePropertyPublish: builder.mutation<ApiResponse<Property>, { id: string; is_published: boolean }>({
+      query: ({ id, is_published }) => ({
+        url: `/properties/${id}/publish`,
+        method: 'PATCH',
+        body: { is_published },
+      }),
+      invalidatesTags: ['Properties'],
+    }),
+
     toggleFavorite: builder.mutation<{ success: boolean; propertyId: string }, string>({
       query: (propertyId) => ({
         url: `/properties/${propertyId}/favorite`,
@@ -195,4 +221,7 @@ export const {
   useToggleFavoriteMutation,
   useCreatePropertyMutation,
   useGetMyPropertiesQuery,
+  useUpdatePropertyMutation,
+  useDeletePropertyMutation,
+  useTogglePropertyPublishMutation,
 } = propertiesApi;

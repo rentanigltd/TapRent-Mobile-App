@@ -50,7 +50,7 @@ export default function PorterScreen() {
         >
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Porter</Text>
+        <Text style={styles.headerTitle}>My Portal</Text>
         <TouchableOpacity
           onPress={() => toast.info('Manage leases, requests, and documents in one place.')}
           style={styles.iconBtn}
@@ -100,7 +100,11 @@ export default function PorterScreen() {
             activeOpacity={0.8}
           >
             <Text style={[styles.tabBtnText, activeTab === 'tickets' && styles.tabBtnTextActive]}>
-              {accountType === 'Service Provider' ? 'Jobs' : 'Tickets'}
+              {(accountType === 'Landlord' || accountType === 'Agent')
+                ? 'Ticket Review'
+                : accountType === 'Service Provider'
+                  ? 'Jobs'
+                  : 'Tickets'}
               {tickets.length > 0 ? ` (${tickets.length})` : ''}
             </Text>
           </TouchableOpacity>
@@ -134,7 +138,7 @@ export default function PorterScreen() {
               />
             )}
 
-            {accountType === 'Landlord' && (
+            {(accountType === 'Landlord' || accountType === 'Agent') && (
               <LandlordMetricsCard metrics={landlordMetrics} />
             )}
 

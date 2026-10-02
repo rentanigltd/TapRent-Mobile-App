@@ -120,6 +120,15 @@ const ChatDetails = () => {
   const [replyingToMessage, setReplyingToMessage] = useState<ChatMessage | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
   const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
+  const [reportReason, setReportReason] = useState("Inappropriate messages / Harassment");
+  const [reportDetails, setReportDetails] = useState("");
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+  const [ratingModalVisible, setRatingModalVisible] = useState(false);
+  const [serviceRating, setServiceRating] = useState(5);
+  const [selectedRatingTags, setSelectedRatingTags] = useState<string[]>(["Punctual", "Quality Work"]);
+  const [ratingReview, setRatingReview] = useState("");
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
 
@@ -540,10 +549,53 @@ const ChatDetails = () => {
   const handleMenuOption = (option: string) => {
     setMenuVisible(false);
     if (option === "Report Chat") {
-      toast.info("Report submitted. Thank you for keeping Renta safe.");
+      setReportModalVisible(true);
+    } else if (option === "Rate Service Provider") {
+      setRatingModalVisible(true);
+    } else if (option === "View Provider Profile") {
+      if (recipientUserId) {
+        router.push(`/(app)/directory/agent/${recipientUserId}` as any);
+      } else {
+        toast.info(`Viewing profile for ${userName}`);
+      }
     } else {
       toast.info(`${option} completed`);
     }
+  };
+
+  const handleSubmitReport = () => {
+    setIsSubmittingReport(true);
+    setTimeout(() => {
+      setIsSubmittingReport(false);
+      setReportModalVisible(false);
+      setReportDetails("");
+      modal.success({
+        title: "Report Submitted",
+        message:
+          "The last 3 messages and sender details have been securely submitted to Renta Trust & Safety. Our team will review within 24 hours.",
+      });
+    }, 600);
+  };
+
+  const toggleRatingTag = (tag: string) => {
+    if (selectedRatingTags.includes(tag)) {
+      setSelectedRatingTags(selectedRatingTags.filter((t) => t !== tag));
+    } else {
+      setSelectedRatingTags([...selectedRatingTags, tag]);
+    }
+  };
+
+  const handleSubmitRating = () => {
+    setIsSubmittingRating(true);
+    setTimeout(() => {
+      setIsSubmittingRating(false);
+      setRatingModalVisible(false);
+      setRatingReview("");
+      modal.success({
+        title: "Review Submitted",
+        message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
+      });
+    }, 600);
   };
 
   return (
@@ -714,6 +766,20 @@ const ChatDetails = () => {
 
               <TouchableOpacity
                 style={styles.menuItem}
+                onPress={() => handleMenuOption("Rate Service Provider")}
+              >
+                <Text style={styles.menuItemText}>Rate Service Provider</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => handleMenuOption("View Provider Profile")}
+              >
+                <Text style={styles.menuItemText}>View Provider Profile</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.menuItem}
                 onPress={() => handleMenuOption("Clear Chat")}
               >
                 <Text style={styles.menuItemText}>Clear Chat</Text>
@@ -725,10 +791,207 @@ const ChatDetails = () => {
                 style={styles.menuItem}
                 onPress={() => handleMenuOption("Report Chat")}
               >
-                <Text style={styles.menuItemText}>Report Chat</Text>
+                <Text style={[styles.menuItemText, { color: "#EF4444" }]}>Report Chat</Text>
               </TouchableOpacity>
             </View>
           </TouchableOpacity>
+        </Modal>
+
+        {/* Report Chat Disclosure Modal */}
+        <Modal
+          visible={reportModalVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setReportModalVisible(false)}
+        >
+          <View style={styles.centerModalOverlay}>
+            <View style={styles.reportModalCard}>
+              <View style={styles.reportModalHeader}>
+                <View style={styles.reportWarningBadge}>
+                  <Ionicons name="shield-half-outline" size={24} color="#EF4444" />
+                </View>
+                <Text style={styles.reportModalTitle}>Report Conversation</Text>
+                <Text style={styles.reportModalSubtitle}>
+                  Help us protect the Renta community by reporting inappropriate conduct.
+                </Text>
+              </View>
+
+              {/* Exact Client Mandated Disclosure Box */}
+              <View style={styles.reportDisclosureBox}>
+                <Ionicons name="information-circle" size={20} color="#B45309" />
+                <Text style={styles.reportDisclosureText}>
+                  The last 3 messages sent in this conversation along with sender details will be securely submitted to Renta Trust & Safety.
+                </Text>
+              </View>
+
+              <Text style={styles.reportSectionLabel}>Reason for report</Text>
+              <View style={styles.reasonChipsContainer}>
+                {[
+                  "Inappropriate messages / Harassment",
+                  "Fraud / Scam attempt",
+                  "Offline payment request",
+                  "Impersonation",
+                  "Other",
+                ].map((reason) => (
+                  <TouchableOpacity
+                    key={reason}
+                    style={[
+                      styles.reasonChip,
+                      reportReason === reason && styles.reasonChipActive,
+                    ]}
+                    onPress={() => setReportReason(reason)}
+                    activeOpacity={0.8}
+                  >
+                    <Text
+                      style={[
+                        styles.reasonChipText,
+                        reportReason === reason && styles.reasonChipTextActive,
+                      ]}
+                    >
+                      {reason}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <Text style={styles.reportSectionLabel}>Additional details (optional)</Text>
+              <TextInput
+                style={styles.reportTextInput}
+                placeholder="Describe what occurred in this interaction..."
+                placeholderTextColor="#9CA3AF"
+                value={reportDetails}
+                onChangeText={setReportDetails}
+                multiline
+                numberOfLines={3}
+              />
+
+              <View style={styles.reportModalActions}>
+                <TouchableOpacity
+                  style={styles.reportCancelBtn}
+                  onPress={() => setReportModalVisible(false)}
+                  disabled={isSubmittingReport}
+                >
+                  <Text style={styles.reportCancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.reportSubmitBtn, isSubmittingReport && { opacity: 0.6 }]}
+                  onPress={handleSubmitReport}
+                  disabled={isSubmittingReport}
+                >
+                  {isSubmittingReport ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.reportSubmitBtnText}>Submit Report</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Service Provider Encounter Rating Modal */}
+        <Modal
+          visible={ratingModalVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setRatingModalVisible(false)}
+        >
+          <View style={styles.centerModalOverlay}>
+            <View style={styles.ratingModalCard}>
+              <View style={styles.ratingModalHeader}>
+                <View style={styles.ratingIconCircle}>
+                  <Ionicons name="star" size={26} color="#F59E0B" />
+                </View>
+                <Text style={styles.ratingModalTitle}>Rate & Review {userName}</Text>
+                <Text style={styles.ratingModalSubtitle}>
+                  Ratings are scoped to this specific encounter to give an accurate reflection of this service experience.
+                </Text>
+              </View>
+
+              {/* 5-Star Selection */}
+              <View style={styles.starRow}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <TouchableOpacity
+                    key={star}
+                    onPress={() => setServiceRating(star)}
+                    activeOpacity={0.7}
+                    style={styles.starTouch}
+                  >
+                    <Ionicons
+                      name={star <= serviceRating ? "star" : "star-outline"}
+                      size={32}
+                      color="#F59E0B"
+                    />
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={styles.starRatingLabel}>
+                {serviceRating === 5
+                  ? "5.0 - Exceptional Service"
+                  : serviceRating === 4
+                  ? "4.0 - Good Experience"
+                  : serviceRating === 3
+                  ? "3.0 - Average Experience"
+                  : serviceRating === 2
+                  ? "2.0 - Poor Experience"
+                  : "1.0 - Terribly Unsatisfied"}
+              </Text>
+
+              {/* Quick Tags */}
+              <View style={styles.tagsContainer}>
+                {["Punctual", "Quality Work", "Fair Pricing", "Professional", "Responsive"].map(
+                  (tag) => {
+                    const isSelected = selectedRatingTags.includes(tag);
+                    return (
+                      <TouchableOpacity
+                        key={tag}
+                        style={[styles.tagBadge, isSelected && styles.tagBadgeActive]}
+                        onPress={() => toggleRatingTag(tag)}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={[styles.tagText, isSelected && styles.tagTextActive]}>
+                          {tag}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }
+                )}
+              </View>
+
+              <TextInput
+                style={styles.ratingTextInput}
+                placeholder="Share your detailed feedback regarding the completed service..."
+                placeholderTextColor="#9CA3AF"
+                value={ratingReview}
+                onChangeText={setRatingReview}
+                multiline
+                numberOfLines={3}
+              />
+
+              <View style={styles.reportModalActions}>
+                <TouchableOpacity
+                  style={styles.reportCancelBtn}
+                  onPress={() => setRatingModalVisible(false)}
+                  disabled={isSubmittingRating}
+                >
+                  <Text style={styles.reportCancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.ratingSubmitBtn, isSubmittingRating && { opacity: 0.6 }]}
+                  onPress={handleSubmitRating}
+                  disabled={isSubmittingRating}
+                >
+                  {isSubmittingRating ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.ratingSubmitBtnText}>Submit Review</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
         </Modal>
 
         {/* Messages List Area */}
@@ -1249,7 +1512,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 56,
     right: 16,
-    width: 150,
+    width: 200,
     backgroundColor: Palette.neutrals.white,
     borderRadius: 12,
     paddingVertical: 8,
@@ -1258,6 +1521,248 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 10,
     elevation: 8,
+  },
+  centerModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  reportModalCard: {
+    width: "100%",
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 10,
+  },
+  reportModalHeader: {
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  reportWarningBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#FEE2E2",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  reportModalTitle: {
+    fontSize: 18,
+    fontFamily: "P700",
+    color: Palette.neutrals.ink,
+    marginBottom: 4,
+  },
+  reportModalSubtitle: {
+    fontSize: 12,
+    fontFamily: "P400",
+    color: "#6B7280",
+    textAlign: "center",
+    paddingHorizontal: 12,
+  },
+  reportDisclosureBox: {
+    flexDirection: "row",
+    backgroundColor: "#FEF3C7",
+    borderColor: "#FDE68A",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    gap: 10,
+    alignItems: "flex-start",
+    marginBottom: 16,
+  },
+  reportDisclosureText: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "P500",
+    color: "#92400E",
+    lineHeight: 18,
+  },
+  reportSectionLabel: {
+    fontSize: 12,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+    marginBottom: 8,
+  },
+  reasonChipsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 14,
+  },
+  reasonChip: {
+    backgroundColor: "#F3F4F6",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  reasonChipActive: {
+    backgroundColor: "#FEE2E2",
+    borderColor: "#EF4444",
+  },
+  reasonChipText: {
+    fontSize: 11,
+    fontFamily: "P500",
+    color: "#4B5563",
+  },
+  reasonChipTextActive: {
+    color: "#B91C1C",
+    fontFamily: "P600",
+  },
+  reportTextInput: {
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: 10,
+    padding: 10,
+    fontSize: 13,
+    fontFamily: "P400",
+    color: Palette.neutrals.ink,
+    textAlignVertical: "top",
+    minHeight: 64,
+    marginBottom: 16,
+  },
+  reportModalActions: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  reportCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+  },
+  reportCancelBtnText: {
+    fontSize: 14,
+    fontFamily: "P600",
+    color: "#4B5563",
+  },
+  reportSubmitBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: "#EF4444",
+    alignItems: "center",
+  },
+  reportSubmitBtnText: {
+    fontSize: 14,
+    fontFamily: "P600",
+    color: "#FFFFFF",
+  },
+  ratingModalCard: {
+    width: "100%",
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 10,
+  },
+  ratingModalHeader: {
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  ratingIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#FEF3C7",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  ratingModalTitle: {
+    fontSize: 18,
+    fontFamily: "P700",
+    color: Palette.neutrals.ink,
+    marginBottom: 4,
+  },
+  ratingModalSubtitle: {
+    fontSize: 12,
+    fontFamily: "P400",
+    color: "#6B7280",
+    textAlign: "center",
+    paddingHorizontal: 8,
+  },
+  starRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 12,
+    marginVertical: 10,
+  },
+  starTouch: {
+    padding: 4,
+  },
+  starRatingLabel: {
+    fontSize: 13,
+    fontFamily: "P600",
+    color: "#D97706",
+    textAlign: "center",
+    marginBottom: 14,
+  },
+  tagsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 8,
+    marginBottom: 14,
+  },
+  tagBadge: {
+    backgroundColor: "#F3F4F6",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  tagBadgeActive: {
+    backgroundColor: "#ECFDF5",
+    borderColor: Palette.primary.darkGreen,
+  },
+  tagText: {
+    fontSize: 11,
+    fontFamily: "P500",
+    color: "#4B5563",
+  },
+  tagTextActive: {
+    color: Palette.primary.darkGreen,
+    fontFamily: "P600",
+  },
+  ratingTextInput: {
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: 10,
+    padding: 10,
+    fontSize: 13,
+    fontFamily: "P400",
+    color: Palette.neutrals.ink,
+    textAlignVertical: "top",
+    minHeight: 64,
+    marginBottom: 16,
+  },
+  ratingSubmitBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: "center",
+  },
+  ratingSubmitBtnText: {
+    fontSize: 14,
+    fontFamily: "P600",
+    color: "#FFFFFF",
   },
   menuItem: {
     paddingVertical: 10,

@@ -2,22 +2,36 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 export type PriceOption = 'all' | 'under50k' | '50k-200k' | 'above200k';
-export type TypeOption = 'all' | 'Self-con' | 'Apartment' | 'Bungalow' | 'Villa' | 'Multi-Family';
-export type BedroomOption = 'all' | '1' | '2' | '3+';
+export type TypeOption = 'all' | 'For Rent' | 'For Sale';
+export type CategoryOption =
+  | 'all'
+  | 'House'
+  | 'Land'
+  | 'Apartment'
+  | 'Duplex'
+  | 'Commercial'
+  | 'Office'
+  | 'Warehouse'
+  | 'Estate'
+  | 'Others';
+export type BedroomOption = 'all' | '1' | '2' | '3+' | '4+';
+export type BathroomOption = 'all' | '1' | '2' | '3+';
 
 export interface FilterState {
   price: PriceOption;
   type: TypeOption;
+  category: CategoryOption;
   bedrooms: BedroomOption;
+  bathrooms: BathroomOption;
 }
 
 interface FilterModalProps {
@@ -26,6 +40,7 @@ interface FilterModalProps {
   filters: FilterState;
   onApplyFilters: (newFilters: FilterState) => void;
   onResetFilters: () => void;
+  initialTab?: 'all' | 'type' | 'category';
   matchingCount?: number;
 }
 
@@ -43,6 +58,25 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     setLocalFilters(filters);
   }, [filters, visible]);
 
+  const typeOptions: { label: string; value: TypeOption }[] = [
+    { label: 'All (Rent & Sale)', value: 'all' },
+    { label: 'For Rent', value: 'For Rent' },
+    { label: 'For Sale', value: 'For Sale' },
+  ];
+
+  const categoryOptions: { label: string; value: CategoryOption }[] = [
+    { label: 'All Categories', value: 'all' },
+    { label: 'House', value: 'House' },
+    { label: 'Land', value: 'Land' },
+    { label: 'Apartment', value: 'Apartment' },
+    { label: 'Duplex', value: 'Duplex' },
+    { label: 'Commercial', value: 'Commercial' },
+    { label: 'Office', value: 'Office' },
+    { label: 'Warehouse', value: 'Warehouse' },
+    { label: 'Estate', value: 'Estate' },
+    { label: 'Others', value: 'Others' },
+  ];
+
   const priceOptions: { label: string; value: PriceOption }[] = [
     { label: 'All Prices', value: 'all' },
     { label: 'Under ₦50k', value: 'under50k' },
@@ -50,20 +84,19 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     { label: 'Above ₦200k', value: 'above200k' },
   ];
 
-  const typeOptions: { label: string; value: TypeOption }[] = [
-    { label: 'All Types', value: 'all' },
-    { label: 'Self-con', value: 'Self-con' },
-    { label: 'Apartment', value: 'Apartment' },
-    { label: 'Bungalow', value: 'Bungalow' },
-    { label: 'Villa', value: 'Villa' },
-    { label: 'Multi-Family', value: 'Multi-Family' },
-  ];
-
   const bedroomOptions: { label: string; value: BedroomOption }[] = [
-    { label: 'Any', value: 'all' },
+    { label: 'Any Beds', value: 'all' },
     { label: '1 Bed', value: '1' },
     { label: '2 Beds', value: '2' },
     { label: '3+ Beds', value: '3+' },
+    { label: '4+ Beds', value: '4+' },
+  ];
+
+  const bathroomOptions: { label: string; value: BathroomOption }[] = [
+    { label: 'Any Baths', value: 'all' },
+    { label: '1 Bath', value: '1' },
+    { label: '2 Baths', value: '2' },
+    { label: '3+ Baths', value: '3+' },
   ];
 
   const handleApply = () => {
@@ -72,7 +105,13 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   };
 
   const handleReset = () => {
-    const resetState: FilterState = { price: 'all', type: 'all', bedrooms: 'all' };
+    const resetState: FilterState = {
+      price: 'all',
+      type: 'all',
+      category: 'all',
+      bedrooms: 'all',
+      bathrooms: 'all',
+    };
     setLocalFilters(resetState);
     onResetFilters();
   };
@@ -96,7 +135,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
         >
           {/* Header handle & Title */}
           <View style={styles.handleBar} />
-          
+
           <View style={styles.headerRow}>
             <Text style={styles.headerTitle}>Filter Properties</Text>
             <TouchableOpacity onPress={handleReset} activeOpacity={0.7}>
@@ -104,11 +143,93 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            {/* Listing Type Section (For Rent vs For Sale) */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons
+                  name="swap-horizontal-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.sectionTitle}>Listing Type</Text>
+              </View>
+              <View style={styles.chipsWrap}>
+                {typeOptions.map((opt) => {
+                  const isSelected = localFilters.type === opt.value;
+                  return (
+                    <TouchableOpacity
+                      key={opt.value}
+                      style={[styles.chip, isSelected && styles.chipActive]}
+                      onPress={() =>
+                        setLocalFilters((prev) => ({ ...prev, type: opt.value }))
+                      }
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Property Category Section */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons
+                  name="grid-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.sectionTitle}>Property Category</Text>
+              </View>
+              <View style={styles.chipsWrap}>
+                {categoryOptions.map((opt) => {
+                  const isSelected = localFilters.category === opt.value;
+                  return (
+                    <TouchableOpacity
+                      key={opt.value}
+                      style={[styles.chip, isSelected && styles.chipActive]}
+                      onPress={() =>
+                        setLocalFilters((prev) => ({
+                          ...prev,
+                          category: opt.value,
+                        }))
+                      }
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
             {/* Price Range Section */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
-                <Ionicons name="pricetag-outline" size={18} color={Palette.primary.darkGreen} />
+                <Ionicons
+                  name="pricetag-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
                 <Text style={styles.sectionTitle}>Price Range</Text>
               </View>
               <View style={styles.chipsWrap}>
@@ -118,35 +239,17 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     <TouchableOpacity
                       key={opt.value}
                       style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, price: opt.value }))}
+                      onPress={() =>
+                        setLocalFilters((prev) => ({ ...prev, price: opt.value }))
+                      }
                       activeOpacity={0.8}
                     >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Property Type Section */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeaderRow}>
-                <Ionicons name="home-outline" size={18} color={Palette.primary.darkGreen} />
-                <Text style={styles.sectionTitle}>Property Type</Text>
-              </View>
-              <View style={styles.chipsWrap}>
-                {typeOptions.map((opt) => {
-                  const isSelected = localFilters.type === opt.value;
-                  return (
-                    <TouchableOpacity
-                      key={opt.value}
-                      style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, type: opt.value }))}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
                         {opt.label}
                       </Text>
                     </TouchableOpacity>
@@ -158,7 +261,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             {/* Bedrooms Section */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
-                <Ionicons name="bed-outline" size={18} color={Palette.primary.darkGreen} />
+                <Ionicons
+                  name="bed-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
                 <Text style={styles.sectionTitle}>Bedrooms</Text>
               </View>
               <View style={styles.chipsWrap}>
@@ -168,10 +275,59 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     <TouchableOpacity
                       key={opt.value}
                       style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() => setLocalFilters((prev) => ({ ...prev, bedrooms: opt.value }))}
+                      onPress={() =>
+                        setLocalFilters((prev) => ({
+                          ...prev,
+                          bedrooms: opt.value,
+                        }))
+                      }
                       activeOpacity={0.8}
                     >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Bathrooms Section */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons
+                  name="water-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.sectionTitle}>Bathrooms</Text>
+              </View>
+              <View style={styles.chipsWrap}>
+                {bathroomOptions.map((opt) => {
+                  const isSelected = localFilters.bathrooms === opt.value;
+                  return (
+                    <TouchableOpacity
+                      key={opt.value}
+                      style={[styles.chip, isSelected && styles.chipActive]}
+                      onPress={() =>
+                        setLocalFilters((prev) => ({
+                          ...prev,
+                          bathrooms: opt.value,
+                        }))
+                      }
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
                         {opt.label}
                       </Text>
                     </TouchableOpacity>
@@ -209,7 +365,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: '82%',
+    maxHeight: '86%',
     paddingBottom: 24,
   },
   handleBar: {

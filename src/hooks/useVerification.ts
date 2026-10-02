@@ -14,6 +14,25 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+export interface DocumentOption {
+  key: string;
+  label: string;
+}
+
+export const PERSONAL_ID_OPTIONS: DocumentOption[] = [
+  { key: 'nin', label: 'NIN Card/Slip' },
+  { key: 'international_passport', label: 'International Passport' },
+  { key: 'driver_license', label: "Driver's License" },
+  { key: 'voter_card', label: "Voter's Card" },
+];
+
+export const CORPORATE_ID_OPTIONS: DocumentOption[] = [
+  { key: 'cac_certificate', label: 'CAC Certificate' },
+  { key: 'status_report', label: 'Status Report' },
+  { key: 'tin', label: 'Tax Identification Number (TIN)' },
+  { key: 'business_address_proof', label: 'Proof of Business Address' },
+];
+
 export function useVerification() {
   const router = useRouter();
   const searchParams = useLocalSearchParams<{ activeTab?: string; mode?: 'email' | 'phone' }>();
@@ -22,6 +41,23 @@ export function useVerification() {
   const user = useSelector(selectUser);
   const { data: generalProfileRes } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
+
+  // Verification Status Locking State
+  const verificationStatus = (
+    generalData?.kyc?.verification_status ||
+    (user as any)?.verification_status ||
+    'unverified'
+  ).toLowerCase();
+
+  const rejectionReason =
+    (generalData?.kyc as any)?.rejection_reason ||
+    (generalData?.kyc as any)?.notes ||
+    'Document was unclear or details could not be validated. Please upload a clear valid document.';
+
+  const [isLockedStatusOverridden, setIsLockedStatusOverridden] = useState(false);
+
+  // Account Category: 'personal' vs 'corporate'
+  const [accountCategory, setAccountCategory] = useState<'personal' | 'corporate'>('personal');
 
   // Tabs: 'contact' | 'kyc'
   const [activeTab, setActiveTab] = useState<'contact' | 'kyc'>(
@@ -46,12 +82,11 @@ export function useVerification() {
 
   // KYC Verification State
   const [step, setStep] = useState<1 | 2>(1);
-  const [idTypeKey, setIdTypeKey] = useState<'nin' | 'bvn' | 'international_passport' | 'driver_license'>('nin');
-  const [docTypeLabel, setDocTypeLabel] = useState('National Identity Number (NIN)');
+  const [selectedDocOption, setSelectedDocOption] = useState<DocumentOption>(PERSONAL_ID_OPTIONS[0]);
   const [idNumber, setIdNumber] = useState('');
   const [stateName, setStateName] = useState('');
   const [lga, setLga] = useState('');
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState('Nigeria');
   const [idImageUrl, setIdImageUrl] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [isUploadingDocument, setIsUploadingDocument] = useState(false);
@@ -275,7 +310,7 @@ export function useVerification() {
         country,
         state: stateName,
         lga,
-        id_type: idTypeKey,
+        id_type: selectedDocOption.key,
         id_number: idNumber,
         id_image_url: idImageUrl,
         avatar_url: avatarUrl,
@@ -311,6 +346,14 @@ export function useVerification() {
     router,
     activeTab,
     setActiveTab,
+    verificationStatus,
+    rejectionReason,
+    isLockedStatusOverridden,
+    setIsLockedStatusOverridden,
+    accountCategory,
+    setAccountCategory,
+    selectedDocOption,
+    setSelectedDocOption,
     // Email OTP
     userEmail,
     isEmailVerified,
@@ -336,10 +379,6 @@ export function useVerification() {
     // KYC
     step,
     setStep,
-    idTypeKey,
-    setIdTypeKey,
-    docTypeLabel,
-    setDocTypeLabel,
     idNumber,
     setIdNumber,
     stateName,

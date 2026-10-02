@@ -49,12 +49,18 @@ export function usePropertyDetails() {
   const resolvedAvatar =
     landlordData?.avatar_url ||
     agentData?.avatar_url ||
+    (fetchedProperty as any)?.landlord_avatar ||
+    (fetchedProperty as any)?.agent_avatar ||
+    (fetchedProperty as any)?.avatar_url ||
+    (fetchedProperty as any)?.owner_avatar ||
     baseProperty?.agentAvatar ||
     '';
 
   const resolvedPhone =
     landlordData?.phone_number ||
     agentData?.phone_number ||
+    (fetchedProperty as any)?.landlord_phone ||
+    (fetchedProperty as any)?.phone ||
     baseProperty?.agentPhone;
 
   const resolvedRole = landlordData
@@ -93,8 +99,19 @@ export function usePropertyDetails() {
     }
   };
 
-  const handleShare = () => {
-    toast.info('Property link copied to clipboard!');
+  const handleShare = async () => {
+    if (!property) return;
+    try {
+      const shareUrl = `https://renta.ng/properties/${property.id}`;
+      const message = `Check out this property on Renta: ${property.title} in ${property.location} - ${property.price}\n${shareUrl}`;
+      await Share.share({
+        title: property.title,
+        message,
+        url: shareUrl,
+      });
+    } catch {
+      toast.info('Unable to share property listing');
+    }
   };
 
   const handleCallAgent = () => {
@@ -196,11 +213,16 @@ export function usePropertyDetails() {
     }
   };
 
+  const similarProperties = allProperties
+    .filter((p) => p.id !== (baseProperty?.id || id))
+    .slice(0, 6);
+
   return {
     property,
     propertyImages,
     activeImageIndex,
     setActiveImageIndex,
+    similarProperties,
     isLoadingProperty: isFetchingProperty,
     isApplying,
     handleFavToggle,

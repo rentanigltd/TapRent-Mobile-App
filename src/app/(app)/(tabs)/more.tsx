@@ -116,25 +116,25 @@ const More = () => {
       },
       {
         id: "porter",
-        title: "My Porter",
+        title: "My Portal",
         icon: "shield-checkmark-outline",
         onPress: () => router.push("/(app)/profile/porter"),
       },
       {
         id: "portal",
-        title: "My Documents",
+        title: "Generate Legal Document",
         icon: "document-text-outline",
         onPress: () => router.push("/(app)/profile/portal"),
       },
       {
-        id: "serviceRequests",
-        title: "Service Requests",
-        icon: "construct-outline",
-        onPress: () => router.push("/(app)/profile/service-request"),
+        id: "ticketReview",
+        title: "Ticket Review",
+        icon: "ticket-outline",
+        onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "tickets" } } as any),
       },
       {
         id: "myJobs",
-        title: "Job Leads & Bids",
+        title: "Job Leads & Quotes",
         icon: "briefcase-outline",
         onPress: () => router.push("/(app)/profile/jobs" as any),
       },
@@ -143,6 +143,12 @@ const More = () => {
         title: "Hire an Agent",
         icon: "people-outline",
         onPress: handleHireAgentRequest,
+      },
+      {
+        id: "tenantInvites",
+        title: "Tenant Invitations",
+        icon: "mail-unread-outline",
+        onPress: () => router.push("/(app)/profile/tenant-invitations"),
       },
     );
   } else if (accountType === "Agent") {
@@ -165,12 +171,6 @@ const More = () => {
         onPress: () => router.push("/(app)/property/listings"),
       },
       {
-        id: "myJobs",
-        title: "Job Leads & Quotes",
-        icon: "hammer-outline",
-        onPress: () => router.push("/(app)/profile/jobs" as any),
-      },
-      {
         id: "boostListing",
         title: "Boost a Listing",
         icon: "rocket-outline",
@@ -178,15 +178,27 @@ const More = () => {
       },
       {
         id: "porter",
-        title: "My Porter",
+        title: "My Portal",
         icon: "shield-checkmark-outline",
         onPress: () => router.push("/(app)/profile/porter"),
       },
       {
         id: "portal",
-        title: "My Documents",
+        title: "Generate Legal Document",
         icon: "document-text-outline",
         onPress: () => router.push("/(app)/profile/portal"),
+      },
+      {
+        id: "ticketReview",
+        title: "Ticket Review",
+        icon: "ticket-outline",
+        onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "tickets" } } as any),
+      },
+      {
+        id: "myJobs",
+        title: "Job Leads & Quotes",
+        icon: "hammer-outline",
+        onPress: () => router.push("/(app)/profile/jobs" as any),
       },
       {
         id: "tenantInvites",
@@ -199,7 +211,7 @@ const More = () => {
     roleItems.push(
       {
         id: "porter",
-        title: "My Porter",
+        title: "My Portal",
         icon: "shield-checkmark-outline",
         onPress: () => router.push("/(app)/profile/porter"),
       },
@@ -211,7 +223,7 @@ const More = () => {
       },
       {
         id: "portal",
-        title: "My Documents",
+        title: "Document Vault",
         icon: "document-text-outline",
         onPress: () => router.push("/(app)/profile/portal"),
       },
@@ -243,39 +255,63 @@ const More = () => {
         icon: "document-text-outline",
         onPress: () => router.push("/(app)/profile/jobs" as any),
       },
+      {
+        id: "portal",
+        title: "Document Vault",
+        icon: "document-text-outline",
+        onPress: () => router.push("/(app)/profile/portal"),
+      },
     );
+  }
+
+  const accountSectionItems: MenuItem[] = [
+    {
+      id: "profile",
+      title: "My Profile",
+      icon: "person-outline",
+      onPress: () => router.push("/(app)/profile"),
+    },
+    {
+      id: "switch",
+      title: "Switch Account",
+      icon: "swap-horizontal-outline",
+      onPress: () => router.push("/(app)/profile/switch-type"),
+    },
+    {
+      id: "referrals",
+      title: "Refer & Earn",
+      icon: "gift-outline",
+      onPress: () => router.push("/(app)/profile/referrals"),
+    },
+    {
+      id: "wallet",
+      title: "My Wallet",
+      icon: "wallet-outline",
+      onPress: () => router.push("/(app)/wallet"),
+    },
+  ];
+
+  if (accountType === "Tenant") {
+    accountSectionItems.push({
+      id: "matchAlerts",
+      title: "Match Alerts",
+      icon: "notifications-outline",
+      onPress: () => router.push("/(app)/tenant/match-alerts"),
+    });
+  } else if (accountType === "Service Provider") {
+    accountSectionItems.push({
+      id: "jobAlerts",
+      title: "Job Alerts",
+      icon: "notifications-outline",
+      onPress: () => router.push("/(app)/tenant/match-alerts"),
+    });
   }
 
   const menuSections: MenuSection[] = [
     {
       id: "account",
       title: "Account & Identity",
-      items: [
-        {
-          id: "profile",
-          title: "My Profile",
-          icon: "person-outline",
-          onPress: () => router.push("/(app)/profile"),
-        },
-        {
-          id: "switch",
-          title: "Switch Account",
-          icon: "swap-horizontal-outline",
-          onPress: () => router.push("/(app)/profile/switch-type"),
-        },
-        {
-          id: "referrals",
-          title: "Refer & Earn",
-          icon: "gift-outline",
-          onPress: () => router.push("/(app)/profile/referrals"),
-        },
-        {
-          id: "matchAlerts",
-          title: "Match Alerts",
-          icon: "notifications-outline",
-          onPress: () => router.push("/(app)/tenant/match-alerts"),
-        },
-      ],
+      items: accountSectionItems,
     },
     {
       id: "roleSpecific",
@@ -343,7 +379,15 @@ const More = () => {
         <TouchableOpacity
           style={styles.supportBtn}
           activeOpacity={0.7}
-          onPress={() => toast.info("Contact Support")}
+          onPress={() =>
+            router.push({
+              pathname: '/(app)/message/details',
+              params: {
+                id: 'cnv_support',
+                userName: 'Renta Customer Support',
+              },
+            })
+          }
         >
           <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>

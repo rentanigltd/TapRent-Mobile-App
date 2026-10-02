@@ -8,6 +8,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -63,6 +64,7 @@ interface DocumentVaultListProps {
 export function DocumentVaultList({ leaseSummary }: DocumentVaultListProps) {
   const { toast } = useToast();
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleOpenDoc = (doc: DocumentItem) => {
     setSelectedDoc(doc);
@@ -79,15 +81,38 @@ export function DocumentVaultList({ leaseSummary }: DocumentVaultListProps) {
     day: 'numeric',
   });
 
+  const filteredDocs = VAULT_DOCS.filter(
+    (doc) =>
+      doc.title.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
+      doc.description.toLowerCase().includes(searchQuery.toLowerCase().trim())
+  );
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>My Documents</Text>
-        <Text style={styles.subtitle}>Verified digital agreements and payment records</Text>
+        <Text style={styles.title}>Document Vault</Text>
+        <Text style={styles.subtitle}>Verified digital agreements, files, and payment records</Text>
+      </View>
+
+      {/* Search Bar for Vault Documents */}
+      <View style={styles.searchBar}>
+        <Ionicons name="search-outline" size={18} color={Palette.neutrals.ash} />
+        <TextInput
+          placeholder="Search files & documents in vault..."
+          placeholderTextColor="#9CA3AF"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          style={styles.searchInput}
+        />
+        {searchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.7}>
+            <Ionicons name="close-circle" size={16} color={Palette.neutrals.ash} />
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.list}>
-        {VAULT_DOCS.map((doc) => (
+        {filteredDocs.map((doc) => (
           <TouchableOpacity
             key={doc.id}
             style={styles.card}
@@ -279,6 +304,24 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     color: Palette.neutrals.ash,
     fontSize: 11,
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 42,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: 'P400',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+    paddingVertical: 0,
   },
   list: {
     gap: SpacingScale.sm,
