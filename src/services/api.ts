@@ -22,9 +22,18 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
   api,
   extraOptions
 ) => {
+  const url = typeof args === 'string' ? args : args.url;
+  const isAuthRoute =
+    url.startsWith('/auth/') ||
+    url.includes('/auth/login') ||
+    url.includes('/auth/register') ||
+    url.includes('/auth/refresh') ||
+    url.includes('/auth/forgot-password') ||
+    url.includes('/auth/reset-password');
+
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
+  if (!isAuthRoute && result.error && result.error.status === 401) {
     const state = api.getState() as any;
     const refreshToken = state.auth?.refreshToken;
 
