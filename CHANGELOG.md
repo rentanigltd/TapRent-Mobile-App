@@ -5,6 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Client Feedback Fixes & Enhancements (APK 1 & APK 2 Milestone)
+
+- **Phase 1: Critical Crash Fixes, Location Pickers & Data Persistence**:
+  - Replaced free-text State input with `<LocationPicker />` in `ServiceProviderJobFeed.tsx` eliminating unhandled LGA selection crashes.
+  - Removed duplicate search bar in `HomeHeader.tsx` when logged in as a Service Provider.
+  - Normalized profile role resolution in `useProfile.ts` ensuring active session role (`activeRole`) takes precedence over stale backend `generalData.role`.
+  - Persisted Service Provider profile modifications (`business_name`, `category`, `sub_categories`, `years_of_experience`, `certifications`, `service_radius_km`) via `PUT /service-provider/profile`.
+  - Enforced 90-day name change restriction tracking (`lastNameChangeDate`) in `authStorage.ts` and `useProfile.ts`.
+  - Routed "Upgrade Now" in `MatchAlertModal.tsx` directly to the Match Alerts plan (`serviceCode: 'match_alerts'`) and ensured `usePremium.ts` does not hardcode landlords/agents to listing boosts only.
+
+- **Phase 2: Navigation Clean-up, Role Isolation & UI Polish**:
+  - Hidden "New Issue" ticket creation button in `PorterTicketsList.tsx` for Landlord and Agent roles (restricted to Tenants).
+  - Isolated "Document Vault" in `more.tsx` to read-only vault (`/profile/porter?tab=documents`) for Tenants and Service Providers, reserving the Document Generator for Landlords and Agents.
+  - Removed "Service Requests" from the Tenant profile menu in `more.tsx` (accessible via My Portal).
+  - Corrected Service Provider "Job Alerts" menu action in `more.tsx` to trigger a specialized informational alert modal.
+  - Restyled More tab profile card with faded green background (`#F0FDF4`).
+  - Added dedicated Category dropdown modal on the homepage (`FilterChips.tsx`) showing only active, listed categories.
+
+- **Phase 3: Form Ergonomics, Keyboard Avoidance & Verification**:
+  - Implemented `<KeyboardAvoidingView>` and `keyboardShouldPersistTaps="handled"` in `MatchAlertModal.tsx`, `service-request.tsx`, and `portal.tsx`.
+  - Standardized the 4 accepted Nigerian personal identification documents across `useVerification.ts` and `government-id-step.tsx`: NIN Card/Slip, International Passport, Driver's License, and Voter's Card.
+  - Made the booking screen caution triangle button interactive in `booking.tsx`, opening an Inspection Safety Terms modal.
+
+- **Phase 4: Inspection Lifecycle & Tailored Legal Document Templates**:
+  - Provided demo inspections fallback in `useCalendar.ts` ensuring calendar schedule actions (Reschedule, Cancel, Inventory Log) remain testable even when API returns empty.
+  - Connected 1–10 Rating Authority and notes modal for inventory logs on the Inspection Calendar (`calendar.tsx`).
+  - Implemented dedicated form input fields tailored for all 7 legal document types in `portal.tsx`: Tenancy Agreement, Rent Payment Receipt, Notice to Quit, Guarantor Form, Rental Bill & Late Fee Reminder, and Notice of Intention to Vacate.
+
+- **Phase 5: Listing Features, Financial Breakdown & Filter Parity**:
+  - Split Agency Fee and Legal Fee into distinct fields and added Utility / Levy Cost in `step-two-features-form.tsx`, `useCreateListing.ts`, and `create-listing.tsx`.
+  - Updated Property Details financial breakdown (`details.tsx`) to display Rent, Caution Deposit, Service Charge, Legal Fee, Agency Fee, and Utility / Levy Cost.
+  - Added State/LGA selectors and 7 standard Amenities (`Parking Space`, `Swimming Pool`, `Gym`, `24/7 Security`, `Backup Generator`, `Borehole Water`, `Fitted Kitchen`) to `FilterModal.tsx` and connected them to client-side filtering in `useHome.ts`.
+
+- **Phase 6: My Portal Tenancy Overhaul (Occupied Properties & Tenant Roster)**:
+  - Added "Occupied" vs "Vacant" property status toggle pills in `porter.tsx`.
+  - Implemented Landlord Tenant Roster in `porter.tsx` showing tenant names, phone numbers, Renta IDs, unit numbers, rent amounts, lease periods, and payment badges (`Paid`, `Due in X days`).
+  - Built interactive "Add Tenant" modal allowing Landlords to attach tenants to units via phone number or Renta ID.
+  - Implemented Tenant lease invitation card in `TenantLeaseCard.tsx` with Accept and Decline actions.
+
+- **Phase 7: Directory Gating**:
+  - Gated direct artisan service requests in `directory/index.tsx` behind an active Job-Plug Pass or Proposals entitlement, prompting an activation modal linking to `/profile/premium`.
+
 ### feat: Service Provider Profile & Verification End-to-End API Integration
 
 - **Postman API Contract Alignment (`src/types/service-provider.ts`)**:

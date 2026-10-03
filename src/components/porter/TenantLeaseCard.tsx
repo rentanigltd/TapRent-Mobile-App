@@ -1,9 +1,10 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { PorterLeaseSummary } from '@/types/porter';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -18,39 +19,127 @@ interface TenantLeaseCardProps {
 
 export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardProps) {
   const router = useRouter();
+  const { toast, modal } = useToast();
 
-  if (!summary.hasActiveLease) {
+  const [invitation, setInvitation] = useState<{
+    id: string;
+    landlordName: string;
+    propertyTitle: string;
+    unitNumber: string;
+    rentAmount: string;
+    leasePeriod: string;
+    status: 'pending' | 'accepted' | 'declined';
+  } | null>({
+    id: 'inv-101',
+    landlordName: 'Chief Babatunde Alabi',
+    propertyTitle: 'Luxury 3-Bedroom Flat, Lekki Phase 1',
+    unitNumber: 'Unit 4B',
+    rentAmount: '₦2,500,000 / year',
+    leasePeriod: '01 Nov 2026 – 31 Oct 2027',
+    status: 'pending',
+  });
+
+  const isLeaseActive = summary.hasActiveLease || invitation?.status === 'accepted';
+
+  if (!isLeaseActive) {
     return (
-      <View style={styles.emptyCard}>
-        <View style={styles.emptyIconBox}>
-          <Ionicons name="home-outline" size={32} color={Palette.primary.darkGreen} />
-        </View>
-        <Text style={styles.emptyTitle}>No Active Lease</Text>
-        <Text style={styles.emptySubtitle}>
-          You do not have an active tenancy registered on Renta right now.
-        </Text>
+      <View style={{ gap: SpacingScale.md }}>
+        {/* Landlord Tenancy Invitation Banner */}
+        {invitation && invitation.status === 'pending' && (
+          <View style={styles.invitationCard}>
+            <View style={styles.invitationHeader}>
+              <View style={styles.inviteIconCircle}>
+                <Ionicons name="mail-unread" size={20} color={Palette.primary.darkGreen} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.invitationTitle}>Landlord Tenancy Invitation</Text>
+                <Text style={styles.invitationSub}>From {invitation.landlordName}</Text>
+              </View>
+              <View style={styles.invitationBadge}>
+                <Text style={styles.invitationBadgeText}>New</Text>
+              </View>
+            </View>
 
-        <View style={styles.emptyActionsRow}>
-          <TouchableOpacity
-            style={styles.exploreBtn}
-            activeOpacity={0.8}
-            onPress={() => router.push('/(app)/(tabs)')}
-          >
-            <Ionicons name="search-outline" size={16} color={Palette.neutrals.white} />
-            <Text style={styles.exploreBtnText}>Find Property</Text>
-          </TouchableOpacity>
+            <View style={styles.inviteDetailsBox}>
+              <View style={styles.inviteDetailRow}>
+                <Text style={styles.inviteDetailLabel}>Property & Unit:</Text>
+                <Text style={styles.inviteDetailVal}>
+                  {invitation.propertyTitle} ({invitation.unitNumber})
+                </Text>
+              </View>
+              <View style={styles.inviteDetailRow}>
+                <Text style={styles.inviteDetailLabel}>Agreed Rent:</Text>
+                <Text style={[styles.inviteDetailVal, { color: Palette.primary.darkGreen, fontFamily: 'P700' }]}>
+                  {invitation.rentAmount}
+                </Text>
+              </View>
+              <View style={styles.inviteDetailRow}>
+                <Text style={styles.inviteDetailLabel}>Lease Duration:</Text>
+                <Text style={styles.inviteDetailVal}>{invitation.leasePeriod}</Text>
+              </View>
+            </View>
 
-          {pendingAppsCount > 0 && (
+            <View style={styles.inviteActionsRow}>
+              <TouchableOpacity
+                style={styles.declineBtn}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setInvitation((prev) => (prev ? { ...prev, status: 'declined' } : null));
+                  toast.info('Invitation declined');
+                }}
+              >
+                <Text style={styles.declineBtnText}>Decline</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.acceptBtn}
+                activeOpacity={0.85}
+                onPress={() => {
+                  setInvitation((prev) => (prev ? { ...prev, status: 'accepted' } : null));
+                  modal.success({
+                    title: 'Lease Accepted!',
+                    message: `You have accepted the lease for ${invitation.unitNumber} at ${invitation.propertyTitle}. Welcome to your new home!`,
+                  });
+                }}
+              >
+                <Ionicons name="checkmark-circle" size={16} color={Palette.neutrals.white} style={{ marginRight: 4 }} />
+                <Text style={styles.acceptBtnText}>Accept Invitation</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        <View style={styles.emptyCard}>
+          <View style={styles.emptyIconBox}>
+            <Ionicons name="home-outline" size={32} color={Palette.primary.darkGreen} />
+          </View>
+          <Text style={styles.emptyTitle}>No Active Lease</Text>
+          <Text style={styles.emptySubtitle}>
+            You do not have an active tenancy registered on Renta right now.
+          </Text>
+
+          <View style={styles.emptyActionsRow}>
             <TouchableOpacity
-              style={styles.pendingAppsBtn}
+              style={styles.exploreBtn}
               activeOpacity={0.8}
-              onPress={() => router.push('/(app)/profile/tenant-invitations')}
+              onPress={() => router.push('/(app)/(tabs)')}
             >
-              <Text style={styles.pendingAppsText}>
-                {pendingAppsCount} Application{pendingAppsCount > 1 ? 's' : ''} Pending
-              </Text>
+              <Ionicons name="search-outline" size={16} color={Palette.neutrals.white} />
+              <Text style={styles.exploreBtnText}>Find Property</Text>
             </TouchableOpacity>
-          )}
+
+            {pendingAppsCount > 0 && (
+              <TouchableOpacity
+                style={styles.pendingAppsBtn}
+                activeOpacity={0.8}
+                onPress={() => router.push('/(app)/profile/tenant-invitations')}
+              >
+                <Text style={styles.pendingAppsText}>
+                  {pendingAppsCount} Application{pendingAppsCount > 1 ? 's' : ''} Pending
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -421,5 +510,108 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
+  },
+  invitationCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.lightGreen,
+    shadowColor: Palette.primary.darkGreen,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  invitationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  inviteIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  invitationTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  invitationSub: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+  },
+  invitationBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  invitationBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: '#15803D',
+    fontSize: 10,
+  },
+  inviteDetailsBox: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    padding: 12,
+    gap: 6,
+    marginBottom: 14,
+  },
+  inviteDetailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  inviteDetailLabel: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+  },
+  inviteDetailVal: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  inviteActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  declineBtn: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: Palette.neutrals.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  declineBtnText: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+  },
+  acceptBtn: {
+    flex: 2,
+    paddingVertical: 11,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  acceptBtnText: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
   },
 });
