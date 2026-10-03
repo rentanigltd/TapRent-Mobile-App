@@ -23,6 +23,28 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+const formatCurrencyPerYear = (priceVal: any, defaultText: string = 'Available'): string => {
+  if (priceVal === undefined || priceVal === null || priceVal === '') {
+    return defaultText;
+  }
+  if (typeof priceVal === 'number') {
+    return isNaN(priceVal) ? defaultText : `₦${priceVal.toLocaleString()} / yr`;
+  }
+  const str = String(priceVal).trim();
+  if (!str || str.toLowerCase() === 'nan' || str.includes('NaN')) {
+    return defaultText;
+  }
+  if (str.startsWith('₦')) {
+    const cleanStr = str.replace(/\s*\/\s*(yr|year|annum|month|mo).*$/i, '').trim();
+    return `${cleanStr} / yr`;
+  }
+  const num = Number(str.replace(/[^0-9.]/g, ''));
+  if (!isNaN(num) && num > 0) {
+    return `₦${num.toLocaleString()} / yr`;
+  }
+  return str.includes('/ yr') ? str : `${str} / yr`;
+};
+
 export default function PorterScreen() {
   const {
     router,
@@ -60,7 +82,7 @@ export default function PorterScreen() {
       rentaId: t.tenant_id ? `RENTA-${String(t.tenant_id).slice(0, 6)}` : '',
       property: t.property_title || t.property_address || 'Property',
       unitNumber: t.unit_number || 'Unit',
-      rentAmount: t.rent_amount ? `₦${Number(t.rent_amount).toLocaleString()} / yr` : 'Active Lease',
+      rentAmount: formatCurrencyPerYear(t.rent_amount, 'Active Lease'),
       leasePeriod: t.start_date && t.end_date ? `${t.start_date} – ${t.end_date}` : 'Active',
       paymentStatus: (t.days_remaining !== undefined && t.days_remaining < 30 ? `Due in ${t.days_remaining} days` : 'Paid') as string,
     }));
@@ -78,7 +100,7 @@ export default function PorterScreen() {
         id: p.id,
         title: p.title || p.property_description || 'Property',
         unitNumber: p.apartment_specifications?.unit_number || p.address?.area || 'Vacant Unit',
-        price: p.price ? `₦${Number(p.price).toLocaleString()} / yr` : 'Available',
+        price: formatCurrencyPerYear(p.price, 'Available'),
         status: 'Vacant & Ready',
       }));
   }, [myProperties, occupiedPropertyIds]);

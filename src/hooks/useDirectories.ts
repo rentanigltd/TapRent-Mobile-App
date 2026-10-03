@@ -19,52 +19,7 @@ export interface PublicServiceProviderProfile {
   bio?: string;
 }
 
-const DEFAULT_SERVICE_PROVIDERS: PublicServiceProviderProfile[] = [
-  {
-    id: 'sp-1',
-    full_name: 'Engr. Tunde Bakare',
-    trade: 'Electrical & Inverter Specialist',
-    rating: 4.9,
-    completed_jobs_count: 42,
-    location: 'Ikeja, Lagos',
-    is_verified: true,
-    phone_number: '+234 802 345 6789',
-    bio: 'Certified electrical engineer specializing in fault isolation, smart installations, and solar/inverter systems.',
-  },
-  {
-    id: 'sp-2',
-    full_name: 'Babatunde Adeyemi',
-    trade: 'Master Plumber & Pipe Fitter',
-    rating: 4.8,
-    completed_jobs_count: 56,
-    location: 'Lekki Phase 1, Lagos',
-    is_verified: true,
-    phone_number: '+234 803 987 6543',
-    bio: 'Over 8 years experience in water pressure pumps, hidden pipe leaks detection, and modern bathroom fixtures.',
-  },
-  {
-    id: 'sp-3',
-    full_name: 'Emeka Obi',
-    trade: 'Modern Carpentry & Cabinetry',
-    rating: 5.0,
-    completed_jobs_count: 38,
-    location: 'Victoria Island, Lagos',
-    is_verified: true,
-    phone_number: '+234 814 555 7788',
-    bio: 'Custom wardrobes, kitchen cabinets, door repairs, and solid wood furnishings.',
-  },
-  {
-    id: 'sp-4',
-    full_name: 'Chinedu Okafor',
-    trade: 'Interior & Exterior Painter',
-    rating: 4.9,
-    completed_jobs_count: 29,
-    location: 'Surulere, Lagos',
-    is_verified: true,
-    phone_number: '+234 805 112 3344',
-    bio: 'Screeding, stucco, satin, and weatherproof external painting with sharp finish.',
-  },
-];
+const DEFAULT_SERVICE_PROVIDERS: PublicServiceProviderProfile[] = [];
 
 export function useDirectories() {
   const { toast, modal } = useToast();
@@ -76,7 +31,7 @@ export function useDirectories() {
   const [refreshing, setRefreshing] = useState(false);
 
   // Saved / Added Directory IDs
-  const [savedDirectoryIds, setSavedDirectoryIds] = useState<string[]>(['sp-1']);
+  const [savedDirectoryIds, setSavedDirectoryIds] = useState<string[]>([]);
 
   // Landlords Query
   const {
