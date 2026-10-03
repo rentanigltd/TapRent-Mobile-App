@@ -113,7 +113,7 @@ export function PorterHeroCard({
 
             <View style={styles.metricItem}>
               <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>
-                {agentMetrics?.estimatedCommission || '₦1.2M'}
+                {agentMetrics?.estimatedCommission || '₦0'}
               </Text>
               <Text style={styles.metricLabel}>Est. Comm.</Text>
             </View>
@@ -130,14 +130,14 @@ export function PorterHeroCard({
             <View style={styles.metricDivider} />
 
             <View style={styles.metricItem}>
-              <Text style={styles.metricVal}>18</Text>
+              <Text style={styles.metricVal}>0</Text>
               <Text style={styles.metricLabel}>Completed</Text>
             </View>
 
             <View style={styles.metricDivider} />
 
             <View style={styles.metricItem}>
-              <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>4.9★</Text>
+              <Text style={[styles.metricVal, { color: Palette.semantic.successGreen }]}>—</Text>
               <Text style={styles.metricLabel}>Rating</Text>
             </View>
           </>

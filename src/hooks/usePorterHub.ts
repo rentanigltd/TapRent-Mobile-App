@@ -243,8 +243,8 @@ export function usePorterHub() {
     return {
       listingsCount,
       applicationsCount,
-      pendingInspections: 4,
-      estimatedCommission: '₦1.25M',
+      pendingInspections: 0,
+      estimatedCommission: '₦0',
     };
   }, [myProperties, landlordAppsRes]);
 

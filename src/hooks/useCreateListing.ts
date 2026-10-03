@@ -240,6 +240,14 @@ export function useCreateListing() {
       const res = await createProperty(payload).unwrap();
       console.log("[Backend API Property Creation Response]:", res);
 
+      if ((res as any)?.error || (res as any)?.success === false) {
+        modal.error({
+          title: "Error",
+          message: (res as any)?.message || (res as any)?.error || "Failed to create listing. Please try again.",
+        });
+        return;
+      }
+
       const createdItem = res?.data;
 
       const newProperty: Property = {

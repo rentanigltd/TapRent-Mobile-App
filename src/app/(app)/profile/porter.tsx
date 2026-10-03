@@ -23,7 +23,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const formatCurrencyPerYear = (priceVal: any, defaultText: string = 'Available'): string => {
+const formatCurrencyPerYear = (priceVal: unknown, defaultText: string = 'Available'): string => {
   if (priceVal === undefined || priceVal === null || priceVal === '') {
     return defaultText;
   }
@@ -44,6 +44,31 @@ const formatCurrencyPerYear = (priceVal: any, defaultText: string = 'Available')
   }
   return str.includes('/ yr') ? str : `${str} / yr`;
 };
+
+interface TenancyRecordItem {
+  tenancy_id?: string;
+  id?: string;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_id?: string;
+  property_title?: string;
+  property_address?: string;
+  unit_number?: string;
+  rent_amount?: number | string;
+  start_date?: string;
+  end_date?: string;
+  days_remaining?: number;
+  property_id?: string;
+}
+
+interface PropertyRecordItem {
+  id: string;
+  title?: string;
+  property_description?: string;
+  apartment_specifications?: { unit_number?: string };
+  address?: { area?: string };
+  price?: number | string;
+}
 
 export default function PorterScreen() {
   const {
@@ -75,8 +100,8 @@ export default function PorterScreen() {
 
   // Map real backend tenants from GET /landlord/tenants
   const tenantRoster = React.useMemo(() => {
-    return (landlordTenants || []).map((t: any) => ({
-      id: t.tenancy_id || t.id,
+    return ((landlordTenants as TenancyRecordItem[]) || []).map((t) => ({
+      id: t.tenancy_id || t.id || `ten_${Math.random()}`,
       name: t.tenant_name || 'Tenant',
       phone: t.tenant_phone || '',
       rentaId: t.tenant_id ? `RENTA-${String(t.tenant_id).slice(0, 6)}` : '',
@@ -90,13 +115,13 @@ export default function PorterScreen() {
 
   // Map vacant properties from real myProperties (properties with no active tenant)
   const occupiedPropertyIds = React.useMemo(() => {
-    return new Set((landlordTenants || []).map((t: any) => t.property_id));
+    return new Set(((landlordTenants as TenancyRecordItem[]) || []).map((t) => t.property_id));
   }, [landlordTenants]);
 
   const vacantProperties = React.useMemo(() => {
-    return (myProperties || [])
-      .filter((p: any) => !occupiedPropertyIds.has(p.id))
-      .map((p: any) => ({
+    return ((myProperties as PropertyRecordItem[]) || [])
+      .filter((p) => !occupiedPropertyIds.has(p.id))
+      .map((p) => ({
         id: p.id,
         title: p.title || p.property_description || 'Property',
         unitNumber: p.apartment_specifications?.unit_number || p.address?.area || 'Vacant Unit',

@@ -143,16 +143,28 @@ export function usePropertyBooking() {
   const handleConfirmSchedule = async () => {
     const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
     const matchedSlot = availableSlots.find((s) => s.start_time.includes(selectedTime)) || availableSlots[0];
-    const slotId = matchedSlot?.id || 'slot_default_01';
+    
+    if (!matchedSlot?.id) {
+      toast.error('No inspection slots available for this time. Please pick another date or time.');
+      return;
+    }
 
     try {
       const res = await bookInspection({
         property_id: targetPropertyId,
         body: {
-          slot_id: slotId,
+          slot_id: matchedSlot.id,
           notes: `Inspection requested for ${formattedDate} at ${selectedTime}`,
         },
       }).unwrap();
+
+      if ((res as any)?.error || (res as any)?.success === false) {
+        modal.error({
+          title: 'Booking Failed',
+          message: (res as any)?.message || (res as any)?.error || 'Failed to schedule inspection.',
+        });
+        return;
+      }
 
       modal.success({
         title: 'Inspection Scheduled',

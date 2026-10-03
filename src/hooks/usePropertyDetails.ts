@@ -127,8 +127,13 @@ export function usePropertyDetails() {
 
   const handleMessageAgent = async () => {
     if (!property) return;
+    const recipientId = property.owner_id;
+    if (!recipientId) {
+      toast.info("Host details unavailable for messaging.");
+      return;
+    }
+
     try {
-      const recipientId = property.owner_id || 'recipient_id';
       const response = await createConversation({
         recipient_id: recipientId,
         context_type: 'property',
@@ -136,24 +141,24 @@ export function usePropertyDetails() {
         initial_message: `Hello, I'm inquiring about ${property.title}`,
       }).unwrap();
 
-      const convId = response?.data?.id || property.id;
-      router.push({
-        pathname: '/(app)/message/details',
-        params: {
-          id: convId,
-          userName: property.agentName || 'Verified Landlord',
-          userAvatar: property.agentAvatar || '',
-        },
-      });
-    } catch {
-      router.push({
-        pathname: '/(app)/message/details',
-        params: {
-          id: property.id,
-          userName: property.agentName || 'Verified Landlord',
-          userAvatar: property.agentAvatar || '',
-        },
-      });
+      if ((response as any)?.error || (response as any)?.success === false) {
+        toast.error((response as any)?.message || "Unable to start conversation.");
+        return;
+      }
+
+      const convId = response?.data?.id || (response as any)?.id;
+      if (convId) {
+        router.push({
+          pathname: '/(app)/message/details',
+          params: {
+            id: convId,
+            userName: property.agentName || 'Verified Landlord',
+            userAvatar: property.agentAvatar || '',
+          },
+        });
+      }
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.message || "Failed to open conversation.");
     }
   };
 
@@ -169,6 +174,13 @@ export function usePropertyDetails() {
     if (!property) return;
     try {
       const res = await applyForRent({ property_id: property.id }).unwrap();
+      if ((res as any)?.error || (res as any)?.success === false) {
+        modal.error({
+          title: "Application Failed",
+          message: (res as any)?.message || (res as any)?.error || 'Unable to submit rent application.',
+        });
+        return;
+      }
       modal.success({
         title: "Success",
         message: res.message || 'Rent application submitted successfully!',

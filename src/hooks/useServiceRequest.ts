@@ -127,6 +127,14 @@ export function useServiceRequest() {
         media_urls: photos,
       }).unwrap();
 
+      if ((res as any)?.error || (res as any)?.success === false) {
+        modal.error({
+          title: "Submission Failed",
+          message: (res as any)?.message || (res as any)?.error || "Failed to submit service request.",
+        });
+        return;
+      }
+
       modal.success({
         title: "Request Submitted",
         message: "Your service request has been sent successfully.",

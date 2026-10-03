@@ -105,6 +105,14 @@ export default function DirectoryScreen() {
         initial_message: messageBody,
       }).unwrap();
 
+      if ((res as any)?.error || (res as any)?.success === false) {
+        modal.error({
+          title: "Request Failed",
+          message: (res as any)?.message || (res as any)?.error || "Failed to submit service request.",
+        });
+        return;
+      }
+
       setRequestModalVisible(false);
       autoAddToDirectoryOnEngagement(
         selectedRecipient.id,

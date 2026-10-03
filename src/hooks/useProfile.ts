@@ -243,7 +243,14 @@ export function useProfile() {
         full_name: editName.trim() || undefined,
       };
 
-      await updateGeneralKyc(kycPayload).unwrap();
+      const kycRes = await updateGeneralKyc(kycPayload).unwrap();
+      if ((kycRes as any)?.error || (kycRes as any)?.success === false) {
+        modal.error({
+          title: "Update Failed",
+          message: (kycRes as any)?.message || (kycRes as any)?.error || "Failed to update profile details",
+        });
+        return;
+      }
 
       // 2. Service Provider Profile Update (if Service Provider)
       if (isServiceProvider) {
@@ -269,7 +276,14 @@ export function useProfile() {
           service_radius_km: serviceProviderData?.service_radius_km ?? 25,
         };
 
-        await updateServiceProviderProfile(spPayload).unwrap();
+        const spRes = await updateServiceProviderProfile(spPayload).unwrap();
+        if ((spRes as any)?.error || (spRes as any)?.success === false) {
+          modal.error({
+            title: "Update Failed",
+            message: (spRes as any)?.message || (spRes as any)?.error || "Failed to update artisan profile",
+          });
+          return;
+        }
       }
 
       const updatedLastNameChangeDate = isNameChanged
