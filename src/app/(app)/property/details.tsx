@@ -158,16 +158,24 @@ const PropertyDetails = () => {
                         <Text style={styles.packageValue}>{property.price}</Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Caution Fee / Deposit:</Text>
-                        <Text style={styles.packageValue}>₦50,000</Text>
+                        <Text style={styles.packageLabel}>Caution Deposit:</Text>
+                        <Text style={styles.packageValue}>{(property as any).caution_fee || '₦50,000'}</Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Legal & Agreement Fee:</Text>
-                        <Text style={styles.packageValue}>₦30,000</Text>
+                        <Text style={styles.packageLabel}>Legal Fee:</Text>
+                        <Text style={styles.packageValue}>{(property as any).legal_fee || (property as any).agreement_fee || '₦30,000'}</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Agency Fee:</Text>
+                        <Text style={styles.packageValue}>{(property as any).agency_fee || (property as any).agent_fee || '₦30,000'}</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Utility / Levy Cost:</Text>
+                        <Text style={styles.packageValue}>{(property as any).utility_cost || (property as any).levy_cost || '₦15,000'}</Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Service Charge:</Text>
-                        <Text style={styles.packageValue}>₦20,000</Text>
+                        <Text style={styles.packageValue}>{(property as any).service_charge || '₦20,000'}</Text>
                     </View>
                 </View>
 

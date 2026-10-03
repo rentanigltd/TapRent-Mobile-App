@@ -87,6 +87,89 @@ const INITIAL_SERVICE_SCHEDULE: ScheduleEventItem[] = [
   },
 ];
 
+const INITIAL_DEMO_INSPECTIONS: ApiInspectionItem[] = [
+  {
+    id: 'insp-demo-1',
+    booking: {
+      id: 'insp-demo-1',
+      slot_id: 'slot-demo-1',
+      property_id: 'prop-lekki-1',
+      tenant_id: 'user-demo-tenant-1',
+      status: 'pending',
+      created_at: formatISO(new Date()),
+    },
+    property: {
+      id: 'prop-lekki-1',
+      title: 'Luxury 3-Bedroom Apartment in Lekki Phase 1',
+      address: {
+        street: '15 Admiralty Way, Lekki Phase 1',
+        city: 'Lagos',
+        state: 'Lagos',
+      },
+    },
+    tenant: {
+      id: 'tenant-demo-1',
+      full_name: 'David Adeleke',
+      phone_number: '+234 803 555 0192',
+    },
+    host: {
+      id: 'host-demo-1',
+      full_name: 'Chief Babatunde Alabi',
+      phone_number: '+234 802 111 4455',
+    },
+    slot: {
+      id: 'slot-demo-1',
+      property_id: 'prop-lekki-1',
+      slot_date: formatISO(new Date()),
+      start_time: '11:00 AM',
+      end_time: '12:00 PM',
+    },
+    date: formatISO(new Date()),
+    start_time: '11:00 AM',
+    status: 'pending',
+  },
+  {
+    id: 'insp-demo-2',
+    booking: {
+      id: 'insp-demo-2',
+      slot_id: 'slot-demo-2',
+      property_id: 'prop-ikoyi-2',
+      tenant_id: 'user-demo-tenant-2',
+      status: 'pending',
+      created_at: formatISO(new Date(Date.now() + 86400000)),
+    },
+    property: {
+      id: 'prop-ikoyi-2',
+      title: 'Modern 4-Bedroom Duplex with BQ',
+      address: {
+        street: '8 Bourdillon Road, Ikoyi',
+        city: 'Lagos',
+        state: 'Lagos',
+      },
+    },
+    tenant: {
+      id: 'tenant-demo-2',
+      full_name: 'Grace Nwosu',
+      phone_number: '+234 814 777 8899',
+    },
+    host: {
+      id: 'host-demo-2',
+      full_name: 'Engr. Segun Ogundipe',
+      phone_number: '+234 809 333 2211',
+    },
+    slot: {
+      id: 'slot-demo-2',
+      property_id: 'prop-ikoyi-2',
+      slot_date: formatISO(new Date(Date.now() + 86400000)),
+      start_time: '02:30 PM',
+      end_time: '03:30 PM',
+    },
+    date: formatISO(new Date(Date.now() + 86400000)),
+    start_time: '02:30 PM',
+    status: 'pending',
+  },
+];
+
 export function useCalendar() {
   const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
@@ -157,7 +240,12 @@ export function useCalendar() {
 
   // Merged & augmented inspections
   const processedInspections = useMemo(() => {
-    return rawInspections
+    const sourceInspections =
+      rawInspections && rawInspections.length > 0
+        ? rawInspections
+        : INITIAL_DEMO_INSPECTIONS;
+
+    return sourceInspections
       .filter((item) => {
         const id = item.booking?.id || item.id || '';
         return !deletedInspectionIds.includes(id);

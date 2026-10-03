@@ -115,6 +115,43 @@ export default function GenerateLegalDocumentScreen() {
   const [notes, setNotes] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
 
+  // Tailored Form Fields for Document Types
+  // 1. Tenancy Agreement
+  const [rentAmount, setRentAmount] = useState('₦2,500,000');
+  const [cautionDeposit, setCautionDeposit] = useState('₦250,000');
+  const [leaseStart, setLeaseStart] = useState('2026-11-01');
+  const [leaseEnd, setLeaseEnd] = useState('2027-10-31');
+  const [landlordSignature, setLandlordSignature] = useState('Digitally Verified');
+  const [tenantSignature, setTenantSignature] = useState('Pending Countersign');
+
+  // 2. Rent Payment Receipt
+  const [amountPaid, setAmountPaid] = useState('₦2,500,000');
+  const [paymentType, setPaymentType] = useState<'Full Payment' | 'Part Payment'>('Full Payment');
+  const [paymentMethod, setPaymentMethod] = useState<'Bank Transfer' | 'Card' | 'Cheque' | 'Cash'>('Bank Transfer');
+  const [receiptDate, setReceiptDate] = useState(() => new Date().toISOString().split('T')[0]);
+
+  // 3. Notice to Quit
+  const [noticeDuration, setNoticeDuration] = useState<'7 Days' | '30 Days' | '6 Months'>('30 Days');
+  const [quitReason, setQuitReason] = useState('Expiry of term / Owner redevelopment');
+
+  // 4. Guarantor Form
+  const [guarantorName, setGuarantorName] = useState('');
+  const [guarantorPhone, setGuarantorPhone] = useState('');
+  const [guarantorEmployer, setGuarantorEmployer] = useState('');
+  const [guarantorRelationship, setGuarantorRelationship] = useState('Employer / Family');
+
+  // 5. Rental Bill Reminder & Late Fee
+  const [overdueAmount, setOverdueAmount] = useState('₦1,800,000');
+  const [lateFee, setLateFee] = useState('₦50,000');
+  const [overdueDays, setOverdueDays] = useState('14 Days');
+  const [billType, setBillType] = useState('Annual Rent / Service Charge');
+
+  // 6. Notice of Intention to Vacate Premises
+  const [vacateDate, setVacateDate] = useState('2026-11-30');
+  const [vacateReason, setVacateReason] = useState('Relocation / Expiration of tenancy');
+  const [keyReturnMethod, setKeyReturnMethod] = useState('Direct Handover to Landlord');
+  const [forwardingAddress, setForwardingAddress] = useState('');
+
   const handleOpenDocForm = (doc: LegalDocDef) => {
     setSelectedDoc(doc);
     setFormModalVisible(true);
@@ -323,6 +360,254 @@ export default function GenerateLegalDocumentScreen() {
                 keyboardType="phone-pad"
               />
 
+              {/* Dynamic Tailored Section per Document Type */}
+              {selectedDoc?.id === '1' && (
+                <View>
+                  <Text style={styles.formSectionHeader}>Tenancy Agreement Parameters</Text>
+                  <View style={styles.row}>
+                    <View style={{ flex: 1 }}>
+                      <AppInput
+                        label="Annual Rent"
+                        value={rentAmount}
+                        onChangeText={setRentAmount}
+                        placeholder="e.g. ₦2,500,000"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <AppInput
+                        label="Caution Deposit"
+                        value={cautionDeposit}
+                        onChangeText={setCautionDeposit}
+                        placeholder="e.g. ₦250,000"
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.row}>
+                    <View style={{ flex: 1 }}>
+                      <AppInput
+                        label="Lease Start Date"
+                        value={leaseStart}
+                        onChangeText={setLeaseStart}
+                        placeholder="YYYY-MM-DD"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <AppInput
+                        label="Lease End Date"
+                        value={leaseEnd}
+                        onChangeText={setLeaseEnd}
+                        placeholder="YYYY-MM-DD"
+                      />
+                    </View>
+                  </View>
+                  <AppInput
+                    label="Landlord Signature Execution"
+                    value={landlordSignature}
+                    onChangeText={setLandlordSignature}
+                    placeholder="e.g. Digitally Verified"
+                  />
+                  <AppInput
+                    label="Tenant Signature Status"
+                    value={tenantSignature}
+                    onChangeText={setTenantSignature}
+                    placeholder="e.g. Pending Countersign"
+                  />
+                </View>
+              )}
+
+              {selectedDoc?.id === '2' && (
+                <View>
+                  <Text style={styles.formSectionHeader}>Rent Payment Receipt Details</Text>
+                  <AppInput
+                    label="Amount Paid"
+                    value={amountPaid}
+                    onChangeText={setAmountPaid}
+                    placeholder="e.g. ₦2,500,000"
+                  />
+                  <Text style={styles.subFieldLabel}>Payment Coverage</Text>
+                  <View style={styles.toggleRow}>
+                    {(['Full Payment', 'Part Payment'] as const).map((type) => (
+                      <TouchableOpacity
+                        key={type}
+                        style={[
+                          styles.toggleChip,
+                          paymentType === type && styles.toggleChipActive,
+                        ]}
+                        onPress={() => setPaymentType(type)}
+                      >
+                        <Text
+                          style={[
+                            styles.toggleChipText,
+                            paymentType === type && styles.toggleChipTextActive,
+                          ]}
+                        >
+                          {type}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <Text style={styles.subFieldLabel}>Payment Method</Text>
+                  <View style={styles.toggleRow}>
+                    {(['Bank Transfer', 'Card', 'Cheque', 'Cash'] as const).map((method) => (
+                      <TouchableOpacity
+                        key={method}
+                        style={[
+                          styles.toggleChip,
+                          paymentMethod === method && styles.toggleChipActive,
+                        ]}
+                        onPress={() => setPaymentMethod(method)}
+                      >
+                        <Text
+                          style={[
+                            styles.toggleChipText,
+                            paymentMethod === method && styles.toggleChipTextActive,
+                          ]}
+                        >
+                          {method}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <AppInput
+                    label="Payment / Receipt Date"
+                    value={receiptDate}
+                    onChangeText={setReceiptDate}
+                    placeholder="YYYY-MM-DD"
+                  />
+                </View>
+              )}
+
+              {(selectedDoc?.id === '3' || selectedDoc?.id === '4') && (
+                <View>
+                  <Text style={styles.formSectionHeader}>Notice to Quit Statutory Terms</Text>
+                  <Text style={styles.subFieldLabel}>Notice Duration</Text>
+                  <View style={styles.toggleRow}>
+                    {(['7 Days', '30 Days', '6 Months'] as const).map((dur) => (
+                      <TouchableOpacity
+                        key={dur}
+                        style={[
+                          styles.toggleChip,
+                          noticeDuration === dur && styles.toggleChipActive,
+                        ]}
+                        onPress={() => setNoticeDuration(dur)}
+                      >
+                        <Text
+                          style={[
+                            styles.toggleChipText,
+                            noticeDuration === dur && styles.toggleChipTextActive,
+                          ]}
+                        >
+                          {dur}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <AppInput
+                    label="Statutory Reason to Quit"
+                    value={quitReason}
+                    onChangeText={setQuitReason}
+                    placeholder="e.g. Expiry of tenancy / Landlord personal use"
+                  />
+                </View>
+              )}
+
+              {selectedDoc?.id === '6' && (
+                <View>
+                  <Text style={styles.formSectionHeader}>Guarantor Information & Undertaking</Text>
+                  <AppInput
+                    label="Guarantor Full Name"
+                    value={guarantorName}
+                    onChangeText={setGuarantorName}
+                    placeholder="e.g. Dr. Michael Alonge"
+                  />
+                  <AppInput
+                    label="Guarantor Phone"
+                    value={guarantorPhone}
+                    onChangeText={setGuarantorPhone}
+                    placeholder="e.g. +234 802 345 6789"
+                    keyboardType="phone-pad"
+                  />
+                  <AppInput
+                    label="Guarantor Employer / Business"
+                    value={guarantorEmployer}
+                    onChangeText={setGuarantorEmployer}
+                    placeholder="e.g. Apex Health Ltd / Director"
+                  />
+                  <AppInput
+                    label="Relationship to Tenant"
+                    value={guarantorRelationship}
+                    onChangeText={setGuarantorRelationship}
+                    placeholder="e.g. Brother / Employer / Mentor"
+                  />
+                </View>
+              )}
+
+              {selectedDoc?.id === '7' && (
+                <View>
+                  <Text style={styles.formSectionHeader}>Rental Bill & Late Fee Reminder</Text>
+                  <AppInput
+                    label="Bill Type / Description"
+                    value={billType}
+                    onChangeText={setBillType}
+                    placeholder="e.g. Annual Rent Arrears"
+                  />
+                  <View style={styles.row}>
+                    <View style={{ flex: 1 }}>
+                      <AppInput
+                        label="Overdue Rent Amount"
+                        value={overdueAmount}
+                        onChangeText={setOverdueAmount}
+                        placeholder="e.g. ₦1,800,000"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <AppInput
+                        label="Late Fee Surcharge"
+                        value={lateFee}
+                        onChangeText={setLateFee}
+                        placeholder="e.g. ₦50,000"
+                      />
+                    </View>
+                  </View>
+                  <AppInput
+                    label="Overdue Period"
+                    value={overdueDays}
+                    onChangeText={setOverdueDays}
+                    placeholder="e.g. 14 Days overdue"
+                  />
+                </View>
+              )}
+
+              {selectedDoc?.id === '8' && (
+                <View>
+                  <Text style={styles.formSectionHeader}>Notice of Intention to Vacate Premises</Text>
+                  <AppInput
+                    label="Intended Vacate / Move-Out Date"
+                    value={vacateDate}
+                    onChangeText={setVacateDate}
+                    placeholder="YYYY-MM-DD"
+                  />
+                  <AppInput
+                    label="Reason for Vacating"
+                    value={vacateReason}
+                    onChangeText={setVacateReason}
+                    placeholder="e.g. Relocation to new office / lease end"
+                  />
+                  <AppInput
+                    label="Key Return / Handover Method"
+                    value={keyReturnMethod}
+                    onChangeText={setKeyReturnMethod}
+                    placeholder="e.g. In-person key handover to landlord"
+                  />
+                  <AppInput
+                    label="Tenant Forwarding Address"
+                    value={forwardingAddress}
+                    onChangeText={setForwardingAddress}
+                    placeholder="e.g. 10 Marina Boulevard, Lagos"
+                  />
+                </View>
+              )}
+
               {/* Date & Additional Notes */}
               <Text style={styles.formSectionHeader}>Execution Details</Text>
               <AppInput
@@ -530,5 +815,39 @@ const styles = StyleSheet.create({
   },
   modalActions: {
     marginTop: SpacingScale.lg,
+  },
+  subFieldLabel: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    color: Palette.neutrals.charcoal,
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 10,
+  },
+  toggleChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  toggleChipActive: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  toggleChipText: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+  },
+  toggleChipTextActive: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
   },
 });

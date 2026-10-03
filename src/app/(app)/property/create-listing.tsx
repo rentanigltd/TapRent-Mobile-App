@@ -66,12 +66,18 @@ export default function CreateListingScreen() {
     setHoursOfLight,
     rent,
     setRent,
+    agencyFee,
+    setAgencyFee,
     agentFee,
     setAgentFee,
     cautionFee,
     setCautionFee,
+    legalFee,
+    setLegalFee,
     agreementFee,
     setAgreementFee,
+    utilityCost,
+    setUtilityCost,
     serviceCharge,
     setServiceCharge,
     inspectionFee,
@@ -204,12 +210,18 @@ export default function CreateListingScreen() {
               setHoursOfLight={setHoursOfLight}
               rent={rent}
               setRent={setRent}
+              agencyFee={agencyFee}
+              setAgencyFee={setAgencyFee}
               agentFee={agentFee}
               setAgentFee={setAgentFee}
               cautionFee={cautionFee}
               setCautionFee={setCautionFee}
+              legalFee={legalFee}
+              setLegalFee={setLegalFee}
               agreementFee={agreementFee}
               setAgreementFee={setAgreementFee}
+              utilityCost={utilityCost}
+              setUtilityCost={setUtilityCost}
               serviceCharge={serviceCharge}
               setServiceCharge={setServiceCharge}
               inspectionFee={inspectionFee}

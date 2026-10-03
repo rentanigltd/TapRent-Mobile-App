@@ -35,12 +35,18 @@ interface StepTwoFeaturesFormProps {
   setHoursOfLight: (val: string) => void;
   rent: string;
   setRent: (val: string) => void;
-  agentFee: string;
-  setAgentFee: (val: string) => void;
+  agencyFee?: string;
+  setAgencyFee?: (val: string) => void;
+  agentFee?: string;
+  setAgentFee?: (val: string) => void;
   cautionFee: string;
   setCautionFee: (val: string) => void;
-  agreementFee: string;
-  setAgreementFee: (val: string) => void;
+  legalFee?: string;
+  setLegalFee?: (val: string) => void;
+  agreementFee?: string;
+  setAgreementFee?: (val: string) => void;
+  utilityCost?: string;
+  setUtilityCost?: (val: string) => void;
   serviceCharge: string;
   setServiceCharge: (val: string) => void;
   inspectionFee: string;
@@ -79,12 +85,18 @@ export function StepTwoFeaturesForm({
   setHoursOfLight,
   rent,
   setRent,
+  agencyFee,
+  setAgencyFee,
   agentFee,
   setAgentFee,
   cautionFee,
   setCautionFee,
+  legalFee,
+  setLegalFee,
   agreementFee,
   setAgreementFee,
+  utilityCost,
+  setUtilityCost,
   serviceCharge,
   setServiceCharge,
   inspectionFee,
@@ -96,6 +108,12 @@ export function StepTwoFeaturesForm({
   onPostListing,
   isPostingApi,
 }: StepTwoFeaturesFormProps) {
+  const effectiveAgencyFee = agencyFee !== undefined ? agencyFee : (agentFee ?? '');
+  const effectiveSetAgencyFee = setAgencyFee || setAgentFee || (() => {});
+  const effectiveLegalFee = legalFee !== undefined ? legalFee : (agreementFee ?? '');
+  const effectiveSetLegalFee = setLegalFee || setAgreementFee || (() => {});
+  const effectiveUtilityCost = utilityCost ?? '';
+  const effectiveSetUtilityCost = setUtilityCost || (() => {});
   return (
     <View style={styles.formContainer}>
       <Text style={styles.formSectionHeading}>
@@ -351,7 +369,7 @@ export function StepTwoFeaturesForm({
       </View>
 
       <Text style={[styles.formSectionHeading, { marginTop: 12 }]}>
-        Pricing & Fees
+        Pricing & Fees Breakdown
       </Text>
 
       <View style={styles.row}>
@@ -367,12 +385,12 @@ export function StepTwoFeaturesForm({
         </View>
         <View style={styles.fieldHalf}>
           <Text style={styles.label}>
-            Agent Fee {isLandlord ? "(Direct Listing)" : ""}
+            Agency Fee {isLandlord ? "(Direct Listing)" : ""}
           </Text>
           <TextInput
             style={[styles.input, isLandlord && styles.disabledInput]}
-            value={isLandlord ? "₦0" : agentFee}
-            onChangeText={setAgentFee}
+            value={isLandlord ? "₦0" : effectiveAgencyFee}
+            onChangeText={effectiveSetAgencyFee}
             placeholder={isLandlord ? "" : "e.g. ₦20,000"}
             placeholderTextColor="#9CA3AF"
             editable={!isLandlord}
@@ -382,11 +400,11 @@ export function StepTwoFeaturesForm({
 
       <View style={styles.row}>
         <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Agreement Fee</Text>
+          <Text style={styles.label}>Legal Fee</Text>
           <TextInput
             style={styles.input}
-            value={agreementFee}
-            onChangeText={setAgreementFee}
+            value={effectiveLegalFee}
+            onChangeText={effectiveSetLegalFee}
             placeholder="e.g. ₦20,000"
             placeholderTextColor="#9CA3AF"
           />
@@ -403,15 +421,27 @@ export function StepTwoFeaturesForm({
         </View>
       </View>
 
-      <View style={styles.fullWidthField}>
-        <Text style={styles.label}>Inspection Fee</Text>
-        <TextInput
-          style={styles.input}
-          value={inspectionFee}
-          onChangeText={setInspectionFee}
-          placeholder="e.g. ₦2,000"
-          placeholderTextColor="#9CA3AF"
-        />
+      <View style={styles.row}>
+        <View style={styles.fieldHalf}>
+          <Text style={styles.label}>Utility / Levy Cost</Text>
+          <TextInput
+            style={styles.input}
+            value={effectiveUtilityCost}
+            onChangeText={effectiveSetUtilityCost}
+            placeholder="e.g. ₦15,000"
+            placeholderTextColor="#9CA3AF"
+          />
+        </View>
+        <View style={styles.fieldHalf}>
+          <Text style={styles.label}>Inspection Fee</Text>
+          <TextInput
+            style={styles.input}
+            value={inspectionFee}
+            onChangeText={setInspectionFee}
+            placeholder="e.g. ₦2,000"
+            placeholderTextColor="#9CA3AF"
+          />
+        </View>
       </View>
 
       {/* Inspection Slot Schedule Setup for Landlords/Agents */}

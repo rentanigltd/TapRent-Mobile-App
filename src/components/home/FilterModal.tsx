@@ -32,7 +32,20 @@ export interface FilterState {
   category: CategoryOption;
   bedrooms: BedroomOption;
   bathrooms: BathroomOption;
+  state?: string;
+  lga?: string;
+  amenities?: string[];
 }
+
+export const AMENITIES_OPTIONS = [
+  'Parking Space',
+  'Swimming Pool',
+  'Gym',
+  '24/7 Security',
+  'Backup Generator',
+  'Borehole Water',
+  'Fitted Kitchen',
+];
 
 interface FilterModalProps {
   visible: boolean;
@@ -329,6 +342,49 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         ]}
                       >
                         {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Amenities Section */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.sectionTitle}>Amenities & Features</Text>
+              </View>
+              <View style={styles.chipsWrap}>
+                {AMENITIES_OPTIONS.map((item) => {
+                  const isSelected = (localFilters.amenities || []).includes(item);
+                  return (
+                    <TouchableOpacity
+                      key={item}
+                      style={[styles.chip, isSelected && styles.chipActive]}
+                      onPress={() => {
+                        const current = localFilters.amenities || [];
+                        const next = current.includes(item)
+                          ? current.filter((x) => x !== item)
+                          : [...current, item];
+                        setLocalFilters((prev) => ({
+                          ...prev,
+                          amenities: next,
+                        }));
+                      }}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
+                        {item}
                       </Text>
                     </TouchableOpacity>
                   );

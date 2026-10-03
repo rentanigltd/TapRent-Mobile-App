@@ -21,6 +21,9 @@ export const DEFAULT_FILTERS: FilterState = {
   category: 'all',
   bedrooms: 'all',
   bathrooms: 'all',
+  state: 'all',
+  lga: 'all',
+  amenities: [],
 };
 
 export function useHome() {
@@ -176,6 +179,40 @@ export function useHome() {
       if (filters.bathrooms === '1' && baths !== 1) return false;
       if (filters.bathrooms === '2' && baths !== 2) return false;
       if (filters.bathrooms === '3+' && baths < 3) return false;
+    }
+
+    // Location / State filter
+    if (filters.state && filters.state !== 'all') {
+      const stateTarget = filters.state.toLowerCase();
+      const propLocation = (property.location || '').toLowerCase();
+      const addrState = (((property as any).address?.state || '') as string).toLowerCase();
+      const addrCity = (((property as any).address?.city || '') as string).toLowerCase();
+      if (
+        !propLocation.includes(stateTarget) &&
+        !addrState.includes(stateTarget) &&
+        !addrCity.includes(stateTarget)
+      ) {
+        return false;
+      }
+    }
+
+    // Amenities filter
+    if (filters.amenities && filters.amenities.length > 0) {
+      const descLower = (property.description || '').toLowerCase();
+      const titleLower = (property.title || '').toLowerCase();
+      const allText = `${titleLower} ${descLower}`;
+      const matchesAll = filters.amenities.every((amenity) => {
+        const aLower = amenity.toLowerCase();
+        if (aLower.includes('parking')) return allText.includes('parking');
+        if (aLower.includes('pool')) return allText.includes('pool');
+        if (aLower.includes('gym')) return allText.includes('gym');
+        if (aLower.includes('security')) return allText.includes('security') || allText.includes('fenced');
+        if (aLower.includes('generator')) return allText.includes('light') || allText.includes('generator') || allText.includes('power');
+        if (aLower.includes('water') || aLower.includes('borehole')) return allText.includes('water') || allText.includes('borehole');
+        if (aLower.includes('kitchen')) return allText.includes('kitchen');
+        return allText.includes(aLower);
+      });
+      if (!matchesAll) return false;
     }
 
     return true;

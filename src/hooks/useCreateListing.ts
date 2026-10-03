@@ -55,11 +55,18 @@ export function useCreateListing() {
   const [waterSystem, setWaterSystem] = useState("");
   const [hoursOfLight, setHoursOfLight] = useState("");
   const [rent, setRent] = useState("");
-  const [agentFee, setAgentFee] = useState(isLandlord ? "₦0" : "");
+  const [agencyFee, setAgencyFee] = useState(isLandlord ? "₦0" : "");
   const [cautionFee, setCautionFee] = useState("");
-  const [agreementFee, setAgreementFee] = useState("");
+  const [legalFee, setLegalFee] = useState("");
+  const [utilityCost, setUtilityCost] = useState("");
   const [serviceCharge, setServiceCharge] = useState("");
   const [inspectionFee, setInspectionFee] = useState("");
+
+  // Backward compatibility aliases
+  const agentFee = agencyFee;
+  const setAgentFee = setAgencyFee;
+  const agreementFee = legalFee;
+  const setAgreementFee = setLegalFee;
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{
@@ -307,12 +314,18 @@ export function useCreateListing() {
     setHoursOfLight,
     rent,
     setRent,
+    agencyFee,
+    setAgencyFee,
     agentFee,
     setAgentFee,
     cautionFee,
     setCautionFee,
+    legalFee,
+    setLegalFee,
     agreementFee,
     setAgreementFee,
+    utilityCost,
+    setUtilityCost,
     serviceCharge,
     setServiceCharge,
     inspectionFee,
