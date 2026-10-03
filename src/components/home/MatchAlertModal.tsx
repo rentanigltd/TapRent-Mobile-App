@@ -132,7 +132,10 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           cancelLabel: "Dismiss",
           onConfirm: () => {
             onClose();
-            router.push("/(app)/profile/premium" as any);
+            router.push({
+              pathname: "/(app)/profile/premium",
+              params: { serviceCode: "match_alerts" },
+            } as any);
           },
         });
       } else {

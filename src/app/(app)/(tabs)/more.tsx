@@ -225,19 +225,13 @@ const More = () => {
         id: "portal",
         title: "Document Vault",
         icon: "document-text-outline",
-        onPress: () => router.push("/(app)/profile/portal"),
+        onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "documents" } } as any),
       },
       {
         id: "hireAgent",
         title: "Hire an Agent",
         icon: "people-outline",
         onPress: () => router.push("/(app)/directory" as any),
-      },
-      {
-        id: "serviceRequests",
-        title: "Service Requests",
-        icon: "build-outline",
-        onPress: () => router.push("/(app)/profile/service-request"),
       },
     );
   } else if (accountType === "Service Provider") {
@@ -259,7 +253,7 @@ const More = () => {
         id: "portal",
         title: "Document Vault",
         icon: "document-text-outline",
-        onPress: () => router.push("/(app)/profile/portal"),
+        onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "documents" } } as any),
       },
     );
   }
@@ -303,7 +297,14 @@ const More = () => {
       id: "jobAlerts",
       title: "Job Alerts",
       icon: "notifications-outline",
-      onPress: () => router.push("/(app)/tenant/match-alerts"),
+      onPress: () =>
+        modal.info({
+          title: "Custom Job Alerts",
+          message:
+            "Set your target trade, state, LGA, and minimum budget from the Job Feed on your homepage to receive instant push alerts when matching leads are posted.",
+          confirmLabel: "Open Job Feed",
+          onConfirm: () => router.push("/(app)/(tabs)" as any),
+        }),
     });
   }
 
@@ -557,7 +558,7 @@ const styles = StyleSheet.create({
     gap: SpacingScale.lg,
   },
   profileCard: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: '#F0FDF4', // Faded green background box
     borderRadius: 20,
     paddingVertical: SpacingScale.lg,
     paddingHorizontal: SpacingScale.md,
@@ -568,7 +569,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: '#D1FAE5',
     gap: 6,
   },
   avatarHeaderRow: {

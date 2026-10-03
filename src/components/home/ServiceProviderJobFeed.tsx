@@ -5,6 +5,8 @@ import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
+import { LocationPicker } from '@/components/ui/location-picker';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -62,16 +64,22 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [jobAlertModalVisible, setJobAlertModalVisible] = useState(false);
 
-  // Filter criteria (State, LGA, City, Min Budget, Max Budget)
-  const [filterState, setFilterState] = useState('');
-  const [filterLga, setFilterLga] = useState('');
+  // Standard Location Pickers (Filter and Alert)
+  const filterLocation = useLocationPicker('');
+  const alertLocation = useLocationPicker('Lagos');
+
+  const filterState = filterLocation.stateName;
+  const filterLga = filterLocation.lga;
+  const alertState = alertLocation.stateName;
+  const alertLga = alertLocation.lga;
+
+  // Filter criteria (City, Min Budget, Max Budget)
   const [filterCity, setFilterCity] = useState('');
   const [minBudget, setMinBudget] = useState('');
   const [maxBudget, setMaxBudget] = useState('');
 
   // Job Alert criteria
   const [alertProfession, setAlertProfession] = useState('Plumber / Pipe Fitter');
-  const [alertState, setAlertState] = useState('Lagos');
   const [alertCity, setAlertCity] = useState('Ikeja');
   const [alertMinBudget, setAlertMinBudget] = useState('20,000');
 
@@ -82,25 +90,28 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
       // Keyword match
       if (keyword.trim()) {
         const query = keyword.toLowerCase();
-        const titleMatch = job.title?.toLowerCase().includes(query);
-        const descMatch = job.description?.toLowerCase().includes(query);
-        const catMatch = (job as any).category?.toLowerCase().includes(query);
+        const titleMatch = typeof job.title === 'string' && job.title.toLowerCase().includes(query);
+        const descMatch = typeof job.description === 'string' && job.description.toLowerCase().includes(query);
+        const catMatch = typeof (job as any).category === 'string' && (job as any).category.toLowerCase().includes(query);
         if (!titleMatch && !descMatch && !catMatch) return false;
       }
 
-      // State match
-      if (filterState.trim()) {
-        if (!job.state?.toLowerCase().includes(filterState.toLowerCase())) return false;
+      // State match (safe string check prevents crash)
+      if (filterState && filterState.trim()) {
+        const jState = typeof job.state === 'string' ? job.state.toLowerCase() : '';
+        if (!jState.includes(filterState.trim().toLowerCase())) return false;
       }
 
-      // LGA match
-      if (filterLga.trim()) {
-        if (!job.lga?.toLowerCase().includes(filterLga.toLowerCase())) return false;
+      // LGA match (safe string check prevents crash)
+      if (filterLga && filterLga.trim()) {
+        const jLga = typeof job.lga === 'string' ? job.lga.toLowerCase() : '';
+        if (!jLga.includes(filterLga.trim().toLowerCase())) return false;
       }
 
       // City match
       if (filterCity.trim()) {
-        if (!job.city?.toLowerCase().includes(filterCity.toLowerCase())) return false;
+        const jCity = typeof job.city === 'string' ? job.city.toLowerCase() : '';
+        if (!jCity.includes(filterCity.trim().toLowerCase())) return false;
       }
 
       // Budget min match
@@ -130,8 +141,8 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
   );
 
   const resetFilters = () => {
-    setFilterState('');
-    setFilterLga('');
+    filterLocation.setStateName('');
+    filterLocation.setLga('');
     setFilterCity('');
     setMinBudget('');
     setMaxBudget('');
@@ -357,23 +368,27 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.fieldLabel}>State</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. Lagos, Abuja, Rivers..."
-              placeholderTextColor="#9CA3AF"
-              value={filterState}
-              onChangeText={setFilterState}
-            />
+            <View style={{ marginBottom: 12 }}>
+              <LocationPicker
+                label="State"
+                placeholder="All States"
+                value={filterLocation.stateName}
+                options={filterLocation.statesList}
+                isLoading={filterLocation.isLoadingStates}
+                onSelect={filterLocation.handleStateSelect}
+              />
+            </View>
 
-            <Text style={styles.fieldLabel}>LGA (Local Government Area)</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. Eti-Osa, Ikeja, Surulere..."
-              placeholderTextColor="#9CA3AF"
-              value={filterLga}
-              onChangeText={setFilterLga}
-            />
+            <View style={{ marginBottom: 12 }}>
+              <LocationPicker
+                label="LGA (Local Government Area)"
+                placeholder="All LGAs"
+                value={filterLocation.lga}
+                options={filterLocation.lgasList}
+                isLoading={filterLocation.isLoadingLgas}
+                onSelect={filterLocation.setLga}
+              />
+            </View>
 
             <Text style={styles.fieldLabel}>City / Neighborhood</Text>
             <TextInput
@@ -454,21 +469,27 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
               onChangeText={setAlertProfession}
             />
 
-            <Text style={styles.fieldLabel}>Preferred State</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. Lagos"
-              value={alertState}
-              onChangeText={setAlertState}
-            />
+            <View style={{ marginBottom: 12 }}>
+              <LocationPicker
+                label="Preferred State"
+                placeholder="Select State"
+                value={alertLocation.stateName}
+                options={alertLocation.statesList}
+                isLoading={alertLocation.isLoadingStates}
+                onSelect={alertLocation.handleStateSelect}
+              />
+            </View>
 
-            <Text style={styles.fieldLabel}>Preferred City / Area</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. Ikeja, Lekki Phase 1"
-              value={alertCity}
-              onChangeText={setAlertCity}
-            />
+            <View style={{ marginBottom: 12 }}>
+              <LocationPicker
+                label="Preferred LGA / Area"
+                placeholder="Select LGA"
+                value={alertLocation.lga}
+                options={alertLocation.lgasList}
+                isLoading={alertLocation.isLoadingLgas}
+                onSelect={alertLocation.setLga}
+              />
+            </View>
 
             <Text style={styles.fieldLabel}>Minimum Target Budget (₦)</Text>
             <TextInput

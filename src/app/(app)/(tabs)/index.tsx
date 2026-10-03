@@ -34,6 +34,7 @@ const Home = () => {
         handleFilterPress,
         handleOpenTypeFilter,
         handleOpenCategoryFilter,
+        handleSelectCategory,
         handleOpenMatchAlert,
         handleResetFilters,
         handleApplyFilters,
@@ -68,6 +69,7 @@ const Home = () => {
                         onOpenMatchAlert={handleOpenMatchAlert}
                         onOpenTypeFilter={handleOpenTypeFilter}
                         onOpenCategoryFilter={handleOpenCategoryFilter}
+                        onSelectCategory={handleSelectCategory}
                         onOpenAllFilters={() => setFilterModalVisible(true)}
                         onResetFilters={handleResetFilters}
                     />

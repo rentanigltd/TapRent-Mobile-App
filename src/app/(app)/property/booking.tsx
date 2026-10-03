@@ -1,9 +1,10 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { DAYS_HEADER, TIME_SLOTS, usePropertyBooking } from '@/hooks/usePropertyBooking';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import {
     ActivityIndicator,
+    Modal,
     ScrollView,
     StyleSheet,
     Text,
@@ -13,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function InspectionBookingScreen() {
+  const [safetyModalVisible, setSafetyModalVisible] = useState(false);
   const {
     router,
     monthTitle,
@@ -38,7 +40,11 @@ export default function InspectionBookingScreen() {
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Inspection Booking</Text>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          onPress={() => setSafetyModalVisible(true)}
+        >
           <Ionicons name="warning" size={20} color="#EF4444" />
         </TouchableOpacity>
       </View>
@@ -181,6 +187,82 @@ export default function InspectionBookingScreen() {
           No Cash Refund Policy: If an inspection falls through, funds are not refunded to cash. Instead, you receive 1–10 Rating Authority based on your inventory inspection log.
         </Text>
       </ScrollView>
+
+      {/* Safety Terms & Inspection Guidelines Modal */}
+      <Modal
+        visible={safetyModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSafetyModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setSafetyModalVisible(false)}
+        >
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <View style={styles.modalTitleRow}>
+                <Ionicons name="shield-checkmark" size={22} color={Palette.primary.darkGreen} />
+                <Text style={styles.modalTitle}>Inspection Safety Terms</Text>
+              </View>
+              <TouchableOpacity onPress={() => setSafetyModalVisible(false)}>
+                <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 380 }}>
+              <View style={styles.safetyItem}>
+                <Ionicons name="sunny-outline" size={20} color="#D97706" style={styles.safetyIcon} />
+                <View style={styles.safetyTextWrap}>
+                  <Text style={styles.safetyItemTitle}>Daylight Inspections Only</Text>
+                  <Text style={styles.safetyItemDesc}>
+                    Always schedule and attend inspections during daytime hours (between 8:00 AM and 5:00 PM). Never inspect properties after dark.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.safetyItem}>
+                <Ionicons name="lock-closed-outline" size={20} color={Palette.primary.darkGreen} style={styles.safetyIcon} />
+                <View style={styles.safetyTextWrap}>
+                  <Text style={styles.safetyItemTitle}>Never Pay Cash Directly</Text>
+                  <Text style={styles.safetyItemDesc}>
+                    All inspection fees and rent commitments must be transacted through Renta Escrow. Never send funds to an agent or landlord's private bank account directly.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.safetyItem}>
+                <Ionicons name="people-outline" size={20} color="#2563EB" style={styles.safetyIcon} />
+                <View style={styles.safetyTextWrap}>
+                  <Text style={styles.safetyItemTitle}>Go With A Companion</Text>
+                  <Text style={styles.safetyItemDesc}>
+                    Whenever possible, bring a friend, family member, or trusted partner along with you to the property inspection.
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.safetyItem}>
+                <Ionicons name="alert-circle-outline" size={20} color="#EF4444" style={styles.safetyIcon} />
+                <View style={styles.safetyTextWrap}>
+                  <Text style={styles.safetyItemTitle}>Report Suspicious Listings</Text>
+                  <Text style={styles.safetyItemDesc}>
+                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through Renta.
+                  </Text>
+                </View>
+              </View>
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setSafetyModalVisible(false)}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.modalCloseBtnText}>I Understand & Agree</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -412,5 +494,79 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     fontSize: 11,
     lineHeight: 15,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  modalContent: {
+    width: '100%',
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  modalTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  modalTitle: {
+    ...Typography.h4,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  safetyItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 16,
+  },
+  safetyIcon: {
+    marginTop: 2,
+  },
+  safetyTextWrap: {
+    flex: 1,
+  },
+  safetyItemTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    marginBottom: 2,
+  },
+  safetyItemDesc: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.charcoal,
+    lineHeight: 18,
+  },
+  modalCloseBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+  },
+  modalCloseBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
   },
 });

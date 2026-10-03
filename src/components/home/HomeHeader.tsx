@@ -38,24 +38,13 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   if (isServiceProvider) {
     return (
       <View style={styles.spHeaderContainer}>
-        {/* Avatar Icon */}
-        <UserAvatar name={userName} avatarUrl={avatarUrl} size={32} />
-
-        {/* Compact Search Box with Filter Icon */}
-        <View style={styles.spSearchBar}>
-          <TextInput
-            placeholder="Search"
-            placeholderTextColor={Palette.neutrals.ash}
-            style={styles.spSearchInput}
-            onChangeText={onSearchChange}
-          />
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onFilterPress}
-            style={styles.spFilterBtn}
-          >
-            <Ionicons name="options-outline" size={16} color={Palette.neutrals.ink} />
-          </TouchableOpacity>
+        {/* Avatar + Welcome Text */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+          <UserAvatar name={userName} avatarUrl={avatarUrl} size={36} />
+          <View>
+            <Text style={{ fontSize: 11, fontFamily: 'P500', color: Palette.neutrals.ash }}>{greeting}</Text>
+            <Text style={{ fontSize: 15, fontFamily: 'P700', color: Palette.neutrals.ink }}>{userName}</Text>
+          </View>
         </View>
 
         {/* Bell Button */}
@@ -64,17 +53,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           activeOpacity={0.75}
           onPress={onNotificationPress}
         >
-          <Ionicons name="notifications-outline" size={20} color={Palette.neutrals.ink} />
+          <Ionicons name="notifications-outline" size={22} color={Palette.neutrals.ink} />
           {hasUnreadNotifications && <View style={styles.spNotificationBadge} />}
-        </TouchableOpacity>
-
-        {/* Warning / Equalizer Icon */}
-        <TouchableOpacity
-          style={styles.spHeaderIconBtn}
-          activeOpacity={0.75}
-          onPress={onFilterPress}
-        >
-          <Ionicons name="options-outline" size={20} color={Palette.neutrals.ink} />
         </TouchableOpacity>
       </View>
     );
@@ -266,27 +246,6 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-  },
-  spSearchBar: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    height: 36,
-  },
-  spSearchInput: {
-    flex: 1,
-    fontFamily: 'P400',
-    fontSize: 12,
-    color: Palette.neutrals.ink,
-    paddingVertical: 0,
-  },
-  spFilterBtn: {
-    padding: 4,
   },
   spNotificationBtn: {
     padding: 6,

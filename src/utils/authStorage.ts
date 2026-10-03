@@ -44,6 +44,7 @@ export interface StoredAuthSession {
     country?: string;
     state?: string;
     lga?: string;
+    lastNameChangeDate?: string;
   };
 }
 

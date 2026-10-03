@@ -1,4 +1,4 @@
-import { FilterState } from '@/components/home/FilterModal';
+import { CategoryOption, FilterState } from '@/components/home/FilterModal';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
@@ -204,6 +204,10 @@ export function useHome() {
     setFilterModalVisible(true);
   };
 
+  const handleSelectCategory = (category: CategoryOption) => {
+    setFilters((prev) => ({ ...prev, category }));
+  };
+
   const handleOpenMatchAlert = () => {
     setMatchAlertModalVisible(true);
   };
@@ -279,6 +283,7 @@ export function useHome() {
     handleFilterPress,
     handleOpenTypeFilter,
     handleOpenCategoryFilter,
+    handleSelectCategory,
     handleOpenMatchAlert,
     handleResetFilters,
     handleApplyFilters,

@@ -156,6 +156,7 @@ export default function PorterScreen() {
               tickets={tickets}
               landlordId={leaseSummary.landlordId}
               propertyAddress={leaseSummary.propertyAddress}
+              accountType={accountType}
             />
           </View>
         )}

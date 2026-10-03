@@ -1,20 +1,35 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { FilterState } from './FilterModal';
+import { CategoryOption, FilterState } from './FilterModal';
+
+export const CATEGORY_OPTIONS: { label: string; value: CategoryOption; icon: string }[] = [
+  { label: 'All Categories', value: 'all', icon: 'grid-outline' },
+  { label: 'House', value: 'House', icon: 'home-outline' },
+  { label: 'Land', value: 'Land', icon: 'map-outline' },
+  { label: 'Apartment', value: 'Apartment', icon: 'business-outline' },
+  { label: 'Duplex', value: 'Duplex', icon: 'layers-outline' },
+  { label: 'Commercial', value: 'Commercial', icon: 'storefront-outline' },
+  { label: 'Office', value: 'Office', icon: 'briefcase-outline' },
+  { label: 'Warehouse', value: 'Warehouse', icon: 'cube-outline' },
+  { label: 'Estate', value: 'Estate', icon: 'shield-outline' },
+  { label: 'Others', value: 'Others', icon: 'ellipsis-horizontal-outline' },
+];
 
 interface FilterChipsProps {
   filters: FilterState;
   onOpenMatchAlert: () => void;
   onOpenTypeFilter: () => void;
   onOpenCategoryFilter: () => void;
+  onSelectCategory?: (category: CategoryOption) => void;
   onOpenAllFilters: () => void;
   onResetFilters: () => void;
 }
@@ -24,9 +39,11 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   onOpenMatchAlert,
   onOpenTypeFilter,
   onOpenCategoryFilter,
+  onSelectCategory,
   onOpenAllFilters,
   onResetFilters,
 }) => {
+  const [categoryModalVisible, setCategoryModalVisible] = useState(false);
   const activeCount =
     (filters.type !== 'all' ? 1 : 0) +
     (filters.category !== 'all' ? 1 : 0) +
@@ -127,7 +144,13 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             styles.chip,
             filters.category !== 'all' ? styles.chipActive : styles.chipInactive,
           ]}
-          onPress={onOpenCategoryFilter}
+          onPress={() => {
+            if (onSelectCategory) {
+              setCategoryModalVisible(true);
+            } else {
+              onOpenCategoryFilter();
+            }
+          }}
         >
           <Ionicons
             name="home-outline"
@@ -178,6 +201,72 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
           )}
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Category Dropdown Modal */}
+      <Modal
+        visible={categoryModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCategoryModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setCategoryModalVisible(false)}
+        >
+          <View style={styles.dropdownModalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Property Category</Text>
+              <TouchableOpacity
+                onPress={() => setCategoryModalVisible(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false}>
+              {CATEGORY_OPTIONS.map((opt) => {
+                const isSelected = filters.category === opt.value;
+                return (
+                  <TouchableOpacity
+                    key={opt.value}
+                    style={[
+                      styles.categoryOptionItem,
+                      isSelected && styles.categoryOptionItemSelected,
+                    ]}
+                    onPress={() => {
+                      onSelectCategory?.(opt.value);
+                      setCategoryModalVisible(false);
+                    }}
+                  >
+                    <Ionicons
+                      name={opt.icon as any}
+                      size={18}
+                      color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                    />
+                    <Text
+                      style={[
+                        styles.categoryOptionText,
+                        isSelected && styles.categoryOptionTextSelected,
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                    {isSelected && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={18}
+                        color={Palette.primary.darkGreen}
+                        style={{ marginLeft: 'auto' }}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
@@ -275,5 +364,58 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 10,
     color: Palette.neutrals.white,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  dropdownModalContent: {
+    width: '100%',
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  modalTitle: {
+    ...Typography.h4,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  categoryOptionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    gap: 12,
+    marginBottom: 4,
+  },
+  categoryOptionItemSelected: {
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  categoryOptionText: {
+    ...Typography.bodyM,
+    fontFamily: 'P500',
+    color: Palette.neutrals.charcoal,
+  },
+  categoryOptionTextSelected: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
   },
 });

@@ -110,6 +110,7 @@ export interface UpdateGeneralKycPayload {
     id_number?: string;
     id_image_url?: string;
     avatar_url?: string;
+    full_name?: string;
 }
 
 export interface EmergencyContact {

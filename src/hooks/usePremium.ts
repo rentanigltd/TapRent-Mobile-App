@@ -5,7 +5,7 @@ import {
   useInitiateCheckoutMutation,
 } from '@/services/billingApi';
 import { useToast } from '@omnitoast/native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -27,6 +27,9 @@ export type BillingCycle = 'monthly' | 'annual' | string;
 
 export function usePremium() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ serviceCode?: string }>();
+  const requestedServiceCode = params?.serviceCode;
+
   const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
 
@@ -38,11 +41,13 @@ export function usePremium() {
   const { data: entitlements, isLoading: isEntitlementsLoading, refetch: refetchEntitlements } = useGetEntitlementsQuery();
   const [initiateCheckout, { isLoading: isCheckoutLoading }] = useInitiateCheckoutMutation();
 
-  // Map account role to target service code
-  let targetServiceCode = 'match_alerts';
-  if (accountType === 'Landlord') targetServiceCode = 'listing_boost';
-  else if (accountType === 'Agent') targetServiceCode = 'listing_boost';
-  else if (accountType === 'Service Provider') targetServiceCode = 'job_plug';
+  // Map account role to target service code, respecting requestedServiceCode if passed
+  let targetServiceCode = requestedServiceCode || 'match_alerts';
+  if (!requestedServiceCode) {
+    if (accountType === 'Landlord' || accountType === 'Agent') targetServiceCode = 'listing_boost';
+    else if (accountType === 'Service Provider') targetServiceCode = 'job_plug';
+    else targetServiceCode = 'match_alerts';
+  }
 
   const catalogItem = catalog?.find((item) => item.service.code === targetServiceCode);
 
@@ -80,6 +85,46 @@ export function usePremium() {
           serviceCode: targetServiceCode,
         };
       });
+    }
+
+    // If user explicitly requested Match Alerts (e.g. from match alert upgrade pop-up)
+    if (targetServiceCode === 'match_alerts') {
+      return [
+        {
+          id: 'pln_ma_monthly_30d',
+          title: 'Match Alerts — 30 Days',
+          price: 2500,
+          formattedPrice: '₦2,500',
+          durationLabel: '/ 30 days',
+          billingType: 'recurring',
+          monthlyPrice: '₦2,500',
+          annualPrice: '₦2,500',
+          features: [
+            'Up to 10 active Match Alerts with precise city & neighborhood filters',
+            'Instant priority SMS & email alerts when matching listings are published',
+            'Price range and bedroom/amenity filter matching',
+            'Verified priority inspection booking',
+            'Unlimited agreements in Document Vault',
+          ],
+          serviceCode: 'match_alerts',
+        },
+        {
+          id: 'pln_ma_weekly_01',
+          title: 'Match Alerts — 7 Days',
+          price: 800,
+          formattedPrice: '₦800',
+          durationLabel: '/ 7 days',
+          billingType: 'duration_pass',
+          monthlyPrice: '₦800',
+          annualPrice: '₦800',
+          features: [
+            'Up to 3 active Match Alerts',
+            'Instant priority push notifications for matching properties',
+            'Unlimited agreements in Document Vault',
+          ],
+          serviceCode: 'match_alerts',
+        },
+      ];
     }
 
     // Role-specific plans matching testing-document.md

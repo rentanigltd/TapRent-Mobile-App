@@ -7,7 +7,7 @@ import { UrgencySelectorCard } from '@/components/profile/service-request/Urgenc
 import { Palette, SpacingScale } from '@/constants/theme';
 import { useServiceRequest } from '@/hooks/useServiceRequest';
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ServiceRequestScreen() {
@@ -41,7 +41,16 @@ export default function ServiceRequestScreen() {
         onInfoPress={() => toast.info('Verified artisans in your LGA will be notified.')}
       />
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 16 : 0}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
         {/* Trade Selector */}
         <TradeSelectorCard
           categories={tradeCategories}
@@ -76,7 +85,8 @@ export default function ServiceRequestScreen() {
           isDisabled={isSubmitting || isUploading}
           onSubmit={handleSubmit}
         />
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

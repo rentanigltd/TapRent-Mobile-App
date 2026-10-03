@@ -51,10 +51,10 @@ export function useProfile() {
   const isSavingProfile = isSavingGeneralKyc || isSavingServiceProvider;
 
   const normalizedRole = (
-    generalData?.active_role ||
     user?.activeRole ||
     user?.accountType ||
     accountType ||
+    generalData?.active_role ||
     ""
   ).toLowerCase();
 
@@ -101,23 +101,28 @@ export function useProfile() {
 
   useEffect(() => {
     if (generalData) {
-      setEditName(generalData.full_name || "");
-      setEditPhone(generalData.phone_number || "");
+      const effectiveName = user?.name || generalData.full_name || "";
+      const effectivePhone = user?.phone || generalData.phone_number || "";
+      const effectiveRole = user?.activeRole || user?.accountType || accountType || generalData.active_role;
+      const effectiveAvatar = user?.avatar || generalData.kyc?.avatar_url || "";
+
+      setEditName(effectiveName);
+      setEditPhone(effectivePhone);
       if (generalData.kyc?.state) {
         setEditState(generalData.kyc.state);
       }
       if (generalData.kyc?.lga) {
         setEditLga(generalData.kyc.lga);
       }
-      setEditAvatar(generalData.kyc?.avatar_url || "");
+      setEditAvatar(effectiveAvatar);
 
       dispatch(
         updateUserProfile({
-          name: generalData.full_name,
+          name: effectiveName,
           email: generalData.email,
-          phone: generalData.phone_number,
-          activeRole: user?.activeRole || generalData.active_role,
-          avatar: generalData.kyc?.avatar_url,
+          phone: effectivePhone,
+          activeRole: effectiveRole,
+          avatar: effectiveAvatar,
           kycStatus: generalData.kyc?.verification_status,
           country: generalData.kyc?.country,
           state: generalData.kyc?.state,
@@ -125,12 +130,15 @@ export function useProfile() {
         }),
       );
       updateStoredAuthUser({
-        full_name: generalData.full_name,
-        name: generalData.full_name,
+        full_name: effectiveName,
+        name: effectiveName,
         email: generalData.email,
-        phone_number: generalData.phone_number,
-        phone: generalData.phone_number,
-        avatar: generalData.kyc?.avatar_url,
+        phone_number: effectivePhone,
+        phone: effectivePhone,
+        active_role: effectiveRole,
+        role: effectiveRole,
+        accountType: effectiveRole,
+        avatar: effectiveAvatar,
         kycStatus: generalData.kyc?.verification_status,
         country: generalData.kyc?.country,
         state: generalData.kyc?.state,
@@ -141,7 +149,7 @@ export function useProfile() {
       setEditPhone(user.phone || "");
       setEditAvatar(user.avatar || "");
     }
-  }, [generalData, user, dispatch]);
+  }, [generalData, user, dispatch, accountType]);
 
   useEffect(() => {
     if (serviceProviderData) {
@@ -160,7 +168,7 @@ export function useProfile() {
   }, [serviceProviderData, user?.tradeCategory]);
 
   const userName =
-    generalData?.full_name || tenantData?.full_name || user?.name || "";
+    user?.name || generalData?.full_name || tenantData?.full_name || "";
   const userEmail =
     generalData?.email || tenantData?.email || user?.email || "";
   const userPhone =
@@ -231,6 +239,7 @@ export function useProfile() {
         id_type: (generalData?.kyc?.id_type as any) || "nin",
         id_number: generalData?.kyc?.id_number || "12345678901",
         avatar_url: editAvatar || userAvatar,
+        full_name: editName.trim() || undefined,
       };
 
       await updateGeneralKyc(kycPayload).unwrap();
