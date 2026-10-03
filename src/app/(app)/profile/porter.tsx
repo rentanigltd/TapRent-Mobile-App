@@ -39,80 +39,53 @@ export default function PorterScreen() {
     isLoading,
     isRefreshing,
     onRefresh,
+    landlordTenants,
+    myProperties,
   } = usePorterHub();
 
   const [propertyViewFilter, setPropertyViewFilter] = useState<'Occupied' | 'Vacant'>('Occupied');
   const [addTenantModalVisible, setAddTenantModalVisible] = useState(false);
   const [tenantInput, setTenantInput] = useState('');
-  const [tenantProperty, setTenantProperty] = useState('Luxury 3-Bed Lekki (Unit 3A)');
-  const [tenantRent, setTenantRent] = useState('₦2,500,000');
-  const [tenantLeaseStart, setTenantLeaseStart] = useState('2026-11-01');
-  const [tenantLeaseEnd, setTenantLeaseEnd] = useState('2027-10-31');
+  const [tenantProperty, setTenantProperty] = useState('');
+  const [tenantRent, setTenantRent] = useState('');
+  const [tenantLeaseStart, setTenantLeaseStart] = useState('');
+  const [tenantLeaseEnd, setTenantLeaseEnd] = useState('');
 
-  const [tenantRoster, setTenantRoster] = useState([
-    {
-      id: 'ros-1',
-      name: 'Michael Obi',
-      phone: '+234 803 111 2233',
-      rentaId: 'RENTA-8821',
-      property: 'Luxury 3-Bedroom Flat, Lekki Phase 1',
-      unitNumber: 'Unit 2A',
-      rentAmount: '₦2,500,000 / yr',
-      leasePeriod: '01 Jan 2026 – 31 Dec 2026',
-      paymentStatus: 'Paid' as const,
-    },
-    {
-      id: 'ros-2',
-      name: 'Amina Yusuf',
-      phone: '+234 812 444 9900',
-      rentaId: 'RENTA-5542',
-      property: 'Victoria Island Serviced Apartments',
-      unitNumber: 'Unit 1B',
-      rentAmount: '₦3,200,000 / yr',
-      leasePeriod: '15 Mar 2026 – 14 Mar 2027',
-      paymentStatus: 'Due in 18 days' as const,
-    },
-  ]);
+  // Map real backend tenants from GET /landlord/tenants
+  const tenantRoster = React.useMemo(() => {
+    return (landlordTenants || []).map((t: any) => ({
+      id: t.tenancy_id || t.id,
+      name: t.tenant_name || 'Tenant',
+      phone: t.tenant_phone || '',
+      rentaId: t.tenant_id ? `RENTA-${String(t.tenant_id).slice(0, 6)}` : '',
+      property: t.property_title || t.property_address || 'Property',
+      unitNumber: t.unit_number || 'Unit',
+      rentAmount: t.rent_amount ? `₦${Number(t.rent_amount).toLocaleString()} / yr` : 'Active Lease',
+      leasePeriod: t.start_date && t.end_date ? `${t.start_date} – ${t.end_date}` : 'Active',
+      paymentStatus: (t.days_remaining !== undefined && t.days_remaining < 30 ? `Due in ${t.days_remaining} days` : 'Paid') as string,
+    }));
+  }, [landlordTenants]);
 
-  const vacantProperties = [
-    {
-      id: 'vac-1',
-      title: 'Penthouse Suite, Bourdillon Ikoyi',
-      unitNumber: 'Unit 3C',
-      price: '₦8,000,000 / yr',
-      status: 'Vacant & Ready',
-    },
-    {
-      id: 'vac-2',
-      title: 'Modern 2-Bedroom Studio, Ikeja GRA',
-      unitNumber: 'Unit 5A',
-      price: '₦2,000,000 / yr',
-      status: 'Vacant & Ready',
-    },
-  ];
+  // Map vacant properties from real myProperties (properties with no active tenant)
+  const occupiedPropertyIds = React.useMemo(() => {
+    return new Set((landlordTenants || []).map((t: any) => t.property_id));
+  }, [landlordTenants]);
+
+  const vacantProperties = React.useMemo(() => {
+    return (myProperties || [])
+      .filter((p: any) => !occupiedPropertyIds.has(p.id))
+      .map((p: any) => ({
+        id: p.id,
+        title: p.title || p.property_description || 'Property',
+        unitNumber: p.apartment_specifications?.unit_number || p.address?.area || 'Vacant Unit',
+        price: p.price ? `₦${Number(p.price).toLocaleString()} / yr` : 'Available',
+        status: 'Vacant & Ready',
+      }));
+  }, [myProperties, occupiedPropertyIds]);
 
   const handleAddTenantSubmit = () => {
-    if (!tenantInput.trim()) {
-      toast.error('Please enter a phone number or Renta user ID');
-      return;
-    }
-    const newEntry = {
-      id: `ros-${Date.now()}`,
-      name: `Tenant (${tenantInput.trim()})`,
-      phone: tenantInput.trim(),
-      rentaId: tenantInput.startsWith('RENTA-')
-        ? tenantInput.trim()
-        : `RENTA-${Math.floor(1000 + Math.random() * 9000)}`,
-      property: tenantProperty,
-      unitNumber: 'Unit 3A',
-      rentAmount: tenantRent,
-      leasePeriod: `${tenantLeaseStart} – ${tenantLeaseEnd}`,
-      paymentStatus: 'Paid' as const,
-    };
-    setTenantRoster((prev) => [newEntry, ...prev]);
     setAddTenantModalVisible(false);
-    setTenantInput('');
-    toast.success(`Lease invitation sent to ${tenantInput.trim()}!`);
+    toast.info('Tenant invitation via phone number is currently pending backend contract support.');
   };
 
   return (
@@ -276,89 +249,109 @@ export default function PorterScreen() {
 
                   {/* Occupied List: Tenant Roster */}
                   {propertyViewFilter === 'Occupied' && (
-                    <View style={styles.rosterList}>
-                      {tenantRoster.map((tenant) => (
-                        <View key={tenant.id} style={styles.tenantItemCard}>
-                          <View style={styles.tenantItemHeader}>
-                            <View style={styles.tenantAvatarCircle}>
-                              <Ionicons name="person" size={16} color={Palette.primary.darkGreen} />
-                            </View>
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.tenantName}>{tenant.name}</Text>
-                              <Text style={styles.tenantPhone}>
-                                {tenant.phone} • {tenant.rentaId}
-                              </Text>
-                            </View>
-                            <View
-                              style={[
-                                styles.paymentBadge,
-                                tenant.paymentStatus === 'Paid'
-                                  ? styles.paymentBadgePaid
-                                  : styles.paymentBadgeDue,
-                              ]}
-                            >
-                              <Text
+                    tenantRoster.length > 0 ? (
+                      <View style={styles.rosterList}>
+                        {tenantRoster.map((tenant) => (
+                          <View key={tenant.id} style={styles.tenantItemCard}>
+                            <View style={styles.tenantItemHeader}>
+                              <View style={styles.tenantAvatarCircle}>
+                                <Ionicons name="person" size={16} color={Palette.primary.darkGreen} />
+                              </View>
+                              <View style={{ flex: 1 }}>
+                                <Text style={styles.tenantName}>{tenant.name}</Text>
+                                <Text style={styles.tenantPhone}>
+                                  {tenant.phone}{tenant.rentaId ? ` • ${tenant.rentaId}` : ''}
+                                </Text>
+                              </View>
+                              <View
                                 style={[
-                                  styles.paymentBadgeText,
+                                  styles.paymentBadge,
                                   tenant.paymentStatus === 'Paid'
-                                    ? styles.paymentBadgeTextPaid
-                                    : styles.paymentBadgeTextDue,
+                                    ? styles.paymentBadgePaid
+                                    : styles.paymentBadgeDue,
                                 ]}
                               >
-                                {tenant.paymentStatus}
+                                <Text
+                                  style={[
+                                    styles.paymentBadgeText,
+                                    tenant.paymentStatus === 'Paid'
+                                      ? styles.paymentBadgeTextPaid
+                                      : styles.paymentBadgeTextDue,
+                                  ]}
+                                >
+                                  {tenant.paymentStatus}
+                                </Text>
+                              </View>
+                            </View>
+
+                            <View style={styles.unitMetaRow}>
+                              <Ionicons name="business-outline" size={14} color={Palette.neutrals.ash} />
+                              <Text style={styles.unitMetaText}>
+                                {tenant.property} ({tenant.unitNumber})
                               </Text>
                             </View>
-                          </View>
 
-                          <View style={styles.unitMetaRow}>
-                            <Ionicons name="business-outline" size={14} color={Palette.neutrals.ash} />
-                            <Text style={styles.unitMetaText}>
-                              {tenant.property} ({tenant.unitNumber})
-                            </Text>
+                            <View style={styles.tenantFooterRow}>
+                              <Text style={styles.tenantRentText}>{tenant.rentAmount}</Text>
+                              <Text style={styles.tenantLeasePeriod}>{tenant.leasePeriod}</Text>
+                            </View>
                           </View>
-
-                          <View style={styles.tenantFooterRow}>
-                            <Text style={styles.tenantRentText}>{tenant.rentAmount}</Text>
-                            <Text style={styles.tenantLeasePeriod}>{tenant.leasePeriod}</Text>
-                          </View>
-                        </View>
-                      ))}
-                    </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <View style={styles.emptyRosterBox}>
+                        <Ionicons name="people-outline" size={38} color={Palette.neutrals.ash} />
+                        <Text style={styles.emptyRosterTitle}>No occupied properties yet</Text>
+                        <Text style={styles.emptyRosterSubtitle}>
+                          Tenants linked to your properties will appear here once tenancy agreements are established.
+                        </Text>
+                      </View>
+                    )
                   )}
 
                   {/* Vacant Properties List */}
                   {propertyViewFilter === 'Vacant' && (
-                    <View style={styles.rosterList}>
-                      {vacantProperties.map((prop) => (
-                        <View key={prop.id} style={styles.vacantItemCard}>
-                          <View style={styles.vacantHeaderRow}>
-                            <View style={styles.vacantIconCircle}>
-                              <Ionicons name="key-outline" size={16} color="#2563EB" />
+                    vacantProperties.length > 0 ? (
+                      <View style={styles.rosterList}>
+                        {vacantProperties.map((prop) => (
+                          <View key={prop.id} style={styles.vacantItemCard}>
+                            <View style={styles.vacantHeaderRow}>
+                              <View style={styles.vacantIconCircle}>
+                                <Ionicons name="key-outline" size={16} color="#2563EB" />
+                              </View>
+                              <View style={{ flex: 1 }}>
+                                <Text style={styles.vacantTitle}>{prop.title}</Text>
+                                <Text style={styles.vacantUnit}>{prop.unitNumber}</Text>
+                              </View>
+                              <View style={styles.vacantBadge}>
+                                <Text style={styles.vacantBadgeText}>{prop.status}</Text>
+                              </View>
                             </View>
-                            <View style={{ flex: 1 }}>
-                              <Text style={styles.vacantTitle}>{prop.title}</Text>
-                              <Text style={styles.vacantUnit}>{prop.unitNumber}</Text>
-                            </View>
-                            <View style={styles.vacantBadge}>
-                              <Text style={styles.vacantBadgeText}>{prop.status}</Text>
-                            </View>
-                          </View>
 
-                          <View style={styles.vacantFooterRow}>
-                            <Text style={styles.vacantPriceText}>{prop.price}</Text>
-                            <TouchableOpacity
-                              style={styles.assignTenantBtn}
-                              onPress={() => {
-                                setTenantProperty(`${prop.title} (${prop.unitNumber})`);
-                                setAddTenantModalVisible(true);
-                              }}
-                            >
-                              <Text style={styles.assignTenantBtnText}>Assign Tenant</Text>
-                            </TouchableOpacity>
+                            <View style={styles.vacantFooterRow}>
+                              <Text style={styles.vacantPriceText}>{prop.price}</Text>
+                              <TouchableOpacity
+                                style={styles.assignTenantBtn}
+                                onPress={() => {
+                                  setTenantProperty(`${prop.title} (${prop.unitNumber})`);
+                                  setAddTenantModalVisible(true);
+                                }}
+                              >
+                                <Text style={styles.assignTenantBtnText}>Assign Tenant</Text>
+                              </TouchableOpacity>
+                            </View>
                           </View>
-                        </View>
-                      ))}
-                    </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <View style={styles.emptyRosterBox}>
+                        <Ionicons name="home-outline" size={38} color={Palette.neutrals.ash} />
+                        <Text style={styles.emptyRosterTitle}>No vacant properties available</Text>
+                        <Text style={styles.emptyRosterSubtitle}>
+                          Unassigned units from your property listings will appear here.
+                        </Text>
+                      </View>
+                    )
                   )}
                 </View>
               </>
@@ -829,5 +822,29 @@ const styles = StyleSheet.create({
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+  },
+  emptyRosterBox: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingVertical: 36,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  emptyRosterTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    marginTop: 4,
+  },
+  emptyRosterSubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    maxWidth: 280,
   },
 });

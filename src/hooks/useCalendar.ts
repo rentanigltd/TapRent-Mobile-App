@@ -87,88 +87,7 @@ const INITIAL_SERVICE_SCHEDULE: ScheduleEventItem[] = [
   },
 ];
 
-const INITIAL_DEMO_INSPECTIONS: ApiInspectionItem[] = [
-  {
-    id: 'insp-demo-1',
-    booking: {
-      id: 'insp-demo-1',
-      slot_id: 'slot-demo-1',
-      property_id: 'prop-lekki-1',
-      tenant_id: 'user-demo-tenant-1',
-      status: 'pending',
-      created_at: formatISO(new Date()),
-    },
-    property: {
-      id: 'prop-lekki-1',
-      title: 'Luxury 3-Bedroom Apartment in Lekki Phase 1',
-      address: {
-        street: '15 Admiralty Way, Lekki Phase 1',
-        city: 'Lagos',
-        state: 'Lagos',
-      },
-    },
-    tenant: {
-      id: 'tenant-demo-1',
-      full_name: 'David Adeleke',
-      phone_number: '+234 803 555 0192',
-    },
-    host: {
-      id: 'host-demo-1',
-      full_name: 'Chief Babatunde Alabi',
-      phone_number: '+234 802 111 4455',
-    },
-    slot: {
-      id: 'slot-demo-1',
-      property_id: 'prop-lekki-1',
-      slot_date: formatISO(new Date()),
-      start_time: '11:00 AM',
-      end_time: '12:00 PM',
-    },
-    date: formatISO(new Date()),
-    start_time: '11:00 AM',
-    status: 'pending',
-  },
-  {
-    id: 'insp-demo-2',
-    booking: {
-      id: 'insp-demo-2',
-      slot_id: 'slot-demo-2',
-      property_id: 'prop-ikoyi-2',
-      tenant_id: 'user-demo-tenant-2',
-      status: 'pending',
-      created_at: formatISO(new Date(Date.now() + 86400000)),
-    },
-    property: {
-      id: 'prop-ikoyi-2',
-      title: 'Modern 4-Bedroom Duplex with BQ',
-      address: {
-        street: '8 Bourdillon Road, Ikoyi',
-        city: 'Lagos',
-        state: 'Lagos',
-      },
-    },
-    tenant: {
-      id: 'tenant-demo-2',
-      full_name: 'Grace Nwosu',
-      phone_number: '+234 814 777 8899',
-    },
-    host: {
-      id: 'host-demo-2',
-      full_name: 'Engr. Segun Ogundipe',
-      phone_number: '+234 809 333 2211',
-    },
-    slot: {
-      id: 'slot-demo-2',
-      property_id: 'prop-ikoyi-2',
-      slot_date: formatISO(new Date(Date.now() + 86400000)),
-      start_time: '02:30 PM',
-      end_time: '03:30 PM',
-    },
-    date: formatISO(new Date(Date.now() + 86400000)),
-    start_time: '02:30 PM',
-    status: 'pending',
-  },
-];
+
 
 export function useCalendar() {
   const { toast, modal } = useToast();
@@ -186,10 +105,8 @@ export function useCalendar() {
   // Local state for service provider custom schedule events
   const [scheduleEvents, setScheduleEvents] = useState<ScheduleEventItem[]>(INITIAL_SERVICE_SCHEDULE);
 
-  // Local overrides map for inspections (reschedule date/time, cancellations, completed inventory logs, deleted IDs)
-  const [rescheduledMap, setRescheduledMap] = useState<Record<string, { date: string; time: string }>>({});
+  // Local overrides map for cancellations and deleted IDs
   const [cancelledMap, setCancelledMap] = useState<Record<string, { reason: string }>>({});
-  const [completedMap, setCompletedMap] = useState<Record<string, InventoryChecklistData>>({});
   const [deletedInspectionIds, setDeletedInspectionIds] = useState<string[]>([]);
 
   // RTK Query API calls
@@ -238,12 +155,9 @@ export function useCalendar() {
     setSelectedDateIso(formatISO(today));
   }, []);
 
-  // Merged & augmented inspections
+  // Merged inspections from real backend only (no fake demo injections)
   const processedInspections = useMemo(() => {
-    const sourceInspections =
-      rawInspections && rawInspections.length > 0
-        ? rawInspections
-        : INITIAL_DEMO_INSPECTIONS;
+    const sourceInspections = Array.isArray(rawInspections) ? rawInspections : [];
 
     return sourceInspections
       .filter((item) => {
@@ -252,19 +166,9 @@ export function useCalendar() {
       })
       .map((item) => {
         const id = item.booking?.id || item.id || '';
-        let date =
-          rescheduledMap[id]?.date ||
-          item.slot?.slot_date ||
-          item.booking?.created_at?.slice(0, 10) ||
-          item.date;
-        let time = rescheduledMap[id]?.time || item.slot?.start_time || item.start_time;
-        let status = item.booking?.status || item.status || 'pending';
-
-        if (cancelledMap[id]) {
-          status = 'cancelled';
-        } else if (completedMap[id]) {
-          status = 'completed';
-        }
+        const date = item.slot?.slot_date || item.booking?.created_at?.slice(0, 10) || item.date;
+        const time = item.slot?.start_time || item.start_time;
+        const status = cancelledMap[id] ? 'cancelled' : (item.booking?.status || item.status || 'pending');
 
         return {
           ...item,
@@ -272,11 +176,11 @@ export function useCalendar() {
           computedDate: date,
           computedTime: time,
           computedStatus: status,
-          inventoryLog: completedMap[id] || null,
+          inventoryLog: null,
           cancellationReason: cancelledMap[id]?.reason,
         };
       });
-  }, [rawInspections, deletedInspectionIds, rescheduledMap, cancelledMap, completedMap]);
+  }, [rawInspections, deletedInspectionIds, cancelledMap]);
 
   // Set of dates that have inspections or schedule events
   const eventDatesSet = useMemo(() => {
@@ -340,67 +244,66 @@ export function useCalendar() {
     return scheduleEvents.filter((item) => item.date === selectedDateIso);
   }, [scheduleEvents, selectedDateIso]);
 
-  // Action: Reschedule Inspection
+  // Action: Reschedule Inspection (Backend contract blocked: No reschedule API available)
   const handleRescheduleInspection = useCallback(
-    async (inspectionId: string, newDate: string, newTime: string) => {
-      setRescheduledMap((prev) => ({
-        ...prev,
-        [inspectionId]: { date: newDate, time: newTime },
-      }));
-      modal.success({
-        title: 'Inspection Rescheduled',
-        message: `Your inspection has been rescheduled to ${newDate} at ${newTime}. An alert has been dispatched to all parties.`,
+    (_inspectionId: string, _newDate: string, _newTime: string) => {
+      modal.info({
+        title: 'Reschedule Unavailable',
+        message:
+          'Automated inspection rescheduling is currently pending backend contract support. Please message the host or tenant directly via chat to arrange a new inspection time.',
       });
     },
     [modal]
   );
 
-  // Action: Cancel Inspection
+  // Action: Cancel Inspection (Backed by real POST /inspections/:id/cancel)
   const handleCancelInspection = useCallback(
     async (inspectionId: string, reason: string) => {
       try {
-        if (!inspectionId.startsWith('insp-demo')) {
-          await cancelInspectionApi({
-            inspection_id: inspectionId,
-            reason,
-          }).unwrap();
-        }
-      } catch (err) {
-        // Fallback to local state
+        await cancelInspectionApi({
+          inspection_id: inspectionId,
+          reason,
+        }).unwrap();
+        setCancelledMap((prev) => ({
+          ...prev,
+          [inspectionId]: { reason },
+        }));
+        modal.success({
+          title: 'Inspection Cancelled',
+          message:
+            'Inspection has been cancelled on the server. The host and tenant have been notified.',
+        });
+      } catch (err: any) {
+        modal.error({
+          title: 'Cancellation Failed',
+          message:
+            err?.data?.message || err?.message || 'Failed to cancel inspection on the server.',
+        });
       }
-      setCancelledMap((prev) => ({
-        ...prev,
-        [inspectionId]: { reason },
-      }));
-      modal.success({
-        title: 'Inspection Cancelled',
-        message: 'Inspection has been cancelled. In accordance with policy, the host and tenant have been notified.',
-      });
     },
     [cancelInspectionApi, modal]
   );
 
-  // Action: Complete Inspection with Inventory Log
+  // Action: Complete Inspection (Status update to backend; inventory sync pending backend contract)
   const handleCompleteInventoryLog = useCallback(
-    async (inspectionId: string, checklist: InventoryChecklistData) => {
+    async (inspectionId: string, _checklist: InventoryChecklistData) => {
       try {
-        if (!inspectionId.startsWith('insp-demo')) {
-          await updateInspectionStatus({
-            inspection_id: inspectionId,
-            body: { status: 'completed' },
-          }).unwrap();
-        }
-      } catch (err) {
-        // Fallback to local state
+        await updateInspectionStatus({
+          inspection_id: inspectionId,
+          body: { status: 'completed' },
+        }).unwrap();
+        modal.success({
+          title: 'Inspection Completed',
+          message:
+            'Inspection marked as completed on the platform. Note: Server-side inventory checklist and rating authority persistence is pending backend contract availability.',
+        });
+      } catch (err: any) {
+        modal.error({
+          title: 'Status Update Failed',
+          message:
+            err?.data?.message || err?.message || 'Failed to update inspection status on the server.',
+        });
       }
-      setCompletedMap((prev) => ({
-        ...prev,
-        [inspectionId]: checklist,
-      }));
-      modal.success({
-        title: 'Inspection Completed & Logged',
-        message: `Inventory log recorded with Rating Authority ${checklist.conditionRating}/10. Inspection marked completed on both ends!`,
-      });
     },
     [updateInspectionStatus, modal]
   );

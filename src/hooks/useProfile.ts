@@ -214,6 +214,7 @@ export function useProfile() {
   const handleSaveProfile = async () => {
     try {
       // 0. Enforce 90-day name change restriction
+      // BACKEND BLOCKED — server-side enforcement required.
       const isNameChanged = editName.trim() && editName.trim() !== userName.trim();
       if (isNameChanged) {
         const lastChangeStr = (user as any)?.lastNameChangeDate;

@@ -101,6 +101,13 @@ export interface Property {
   bathrooms?: number;
   powerSupply?: string;
   amenities?: string[];
+  caution_fee?: number | string;
+  service_charge?: number | string;
+  agency_fee_percent?: number;
+  legal_fee_percent?: number;
+  agency_fee?: number | string;
+  legal_fee?: number | string;
+  utility_cost?: number | string;
 }
 
 /**

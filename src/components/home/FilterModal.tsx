@@ -1,4 +1,6 @@
+import { LocationPicker } from '@/components/ui/location-picker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -38,6 +40,9 @@ export interface FilterState {
 }
 
 export const AMENITIES_OPTIONS = [
+  'Furnished',
+  'Fenced Compound',
+  'Parking',
   'Parking Space',
   'Swimming Pool',
   'Gym',
@@ -66,9 +71,12 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   matchingCount = 0,
 }) => {
   const [localFilters, setLocalFilters] = React.useState<FilterState>(filters);
+  const locationPicker = useLocationPicker(filters.state || '');
 
   React.useEffect(() => {
     setLocalFilters(filters);
+    locationPicker.setStateName(filters.state || '');
+    locationPicker.setLga(filters.lga || '');
   }, [filters, visible]);
 
   const typeOptions: { label: string; value: TypeOption }[] = [
@@ -113,7 +121,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   ];
 
   const handleApply = () => {
-    onApplyFilters(localFilters);
+    onApplyFilters({
+      ...localFilters,
+      state: localFilters.state || '',
+      lga: localFilters.lga || '',
+    });
     onClose();
   };
 
@@ -124,7 +136,12 @@ export const FilterModal: React.FC<FilterModalProps> = ({
       category: 'all',
       bedrooms: 'all',
       bathrooms: 'all',
+      state: '',
+      lga: '',
+      amenities: [],
     };
+    locationPicker.setStateName('');
+    locationPicker.setLga('');
     setLocalFilters(resetState);
     onResetFilters();
   };
@@ -160,6 +177,95 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
+            {/* Location (State & LGA) Section */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons
+                  name="location-outline"
+                  size={18}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.sectionTitle}>Location (State & LGA)</Text>
+                {(localFilters.state || localFilters.lga) ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      locationPicker.setStateName('');
+                      locationPicker.setLga('');
+                      setLocalFilters((prev) => ({ ...prev, state: '', lga: '' }));
+                    }}
+                    style={{ marginLeft: 'auto' }}
+                  >
+                    <Text style={styles.resetText}>Clear</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+
+              <View style={{ gap: 10, marginTop: 4 }}>
+                <View>
+                  <LocationPicker
+                    label="State"
+                    placeholder="All States (Nigeria)"
+                    value={localFilters.state || ''}
+                    options={locationPicker.statesList}
+                    isLoading={locationPicker.isLoadingStates}
+                    onSelect={(selected) => {
+                      locationPicker.handleStateSelect(selected);
+                      setLocalFilters((prev) => ({
+                        ...prev,
+                        state: selected,
+                        lga: '',
+                      }));
+                    }}
+                  />
+                  {localFilters.state ? (
+                    <TouchableOpacity
+                      onPress={() => {
+                        locationPicker.setStateName('');
+                        locationPicker.setLga('');
+                        setLocalFilters((prev) => ({ ...prev, state: '', lga: '' }));
+                      }}
+                      style={styles.inlineClearBtn}
+                    >
+                      <Ionicons name="close-circle-outline" size={14} color="#6B7280" />
+                      <Text style={styles.inlineClearText}>Clear State</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+
+                <View>
+                  <LocationPicker
+                    label="Local Government Area (LGA)"
+                    placeholder={
+                      localFilters.state
+                        ? 'Select LGA'
+                        : 'Select a state first'
+                    }
+                    value={localFilters.lga || ''}
+                    options={locationPicker.lgasList}
+                    isLoading={locationPicker.isLoadingLgas}
+                    onSelect={(selected) => {
+                      locationPicker.setLga(selected);
+                      setLocalFilters((prev) => ({
+                        ...prev,
+                        lga: selected,
+                      }));
+                    }}
+                  />
+                  {localFilters.lga ? (
+                    <TouchableOpacity
+                      onPress={() => {
+                        locationPicker.setLga('');
+                        setLocalFilters((prev) => ({ ...prev, lga: '' }));
+                      }}
+                      style={styles.inlineClearBtn}
+                    >
+                      <Ionicons name="close-circle-outline" size={14} color="#6B7280" />
+                      <Text style={styles.inlineClearText}>Clear LGA</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+            </View>
             {/* Listing Type Section (For Rent vs For Sale) */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
@@ -512,5 +618,17 @@ const styles = StyleSheet.create({
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+  },
+  inlineClearBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+    alignSelf: 'flex-end',
+  },
+  inlineClearText: {
+    ...Typography.bodyS,
+    color: '#6B7280',
+    fontSize: 12,
   },
 });

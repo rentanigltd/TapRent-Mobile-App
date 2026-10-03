@@ -271,5 +271,7 @@ export function usePorterHub() {
     isRefreshing,
     onRefresh,
     reloadTickets: refetchConversations,
+    landlordTenants: Array.isArray(landlordTenantsRes?.data) ? landlordTenantsRes.data : [],
+    myProperties: Array.isArray(myProperties) ? myProperties : [],
   };
 }

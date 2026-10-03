@@ -37,11 +37,9 @@ assert(
   'porter.tsx allows adding tenant using phone number or Renta user ID'
 );
 
-// 2. Tenant Invitation Acceptance under Active Lease
-console.log('\n--- 2. Tenant Invitation Acceptance under Active Lease ---');
 assert(
-  tenantLeaseCode.includes('Accept') && tenantLeaseCode.includes('Decline'),
-  'TenantLeaseCard displays Landlord invitation with Accept/Reject options'
+  !tenantLeaseCode.includes('inv-101'),
+  'TenantLeaseCard purges fake synthetic invitation (inv-101) pending backend contract'
 );
 
 // 3. Directory Gating behind Job-Plug Pass / Proposals

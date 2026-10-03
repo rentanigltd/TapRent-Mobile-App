@@ -81,6 +81,14 @@ export function useServiceRequest() {
   };
 
   const handleSubmit = async () => {
+    if (accountType === 'Landlord' || accountType === 'Agent') {
+      modal.error({
+        title: "Action Restricted",
+        message: "Landlords and Agents cannot submit service requests. Maintenance is requested by Tenants.",
+      });
+      return;
+    }
+
     if (!description.trim()) {
       toast.error('Please enter a short description of the issue.');
       return;
@@ -167,5 +175,6 @@ export function useServiceRequest() {
     handlePickImages,
     handleRemovePhoto,
     handleSubmit,
+    accountType,
   };
 }

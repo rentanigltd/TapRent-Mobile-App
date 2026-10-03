@@ -1,13 +1,15 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import {
-  useDirectories,
   PublicServiceProviderProfile,
-} from '@/hooks/useDirectories';
-import { PublicAgentProfile, PublicLandlordProfile } from '@/types/directory';
-import { useToast } from '@omnitoast/native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+  useDirectories,
+} from "@/hooks/useDirectories";
+import { useGetEntitlementsQuery } from "@/services/billingApi";
+import { useCreateConversationMutation } from "@/services/chatApi";
+import { PublicAgentProfile, PublicLandlordProfile } from "@/types/directory";
+import { useToast } from "@omnitoast/native";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -19,8 +21,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function DirectoryScreen() {
   const router = useRouter();
@@ -41,6 +43,19 @@ export default function DirectoryScreen() {
     autoAddToDirectoryOnEngagement,
   } = useDirectories();
 
+  const { data: entitlements } = useGetEntitlementsQuery();
+  const [createConversation] = useCreateConversationMutation();
+
+  const hasJobPlugAccess = React.useMemo(() => {
+    return Boolean(
+      entitlements?.some(
+        (e) =>
+          e.service_code === "job_plug" &&
+          (e.has_access || e.status === "active"),
+      ),
+    );
+  }, [entitlements]);
+
   // Service Request Modal State
   const [requestModalVisible, setRequestModalVisible] = useState(false);
   const [selectedRecipient, setSelectedRecipient] = useState<{
@@ -48,52 +63,82 @@ export default function DirectoryScreen() {
     name: string;
     role: string;
   } | null>(null);
-  const [requestTitle, setRequestTitle] = useState('');
-  const [requestDescription, setRequestDescription] = useState('');
-  const [requestUrgency, setRequestUrgency] = useState<'Normal' | 'Urgent' | 'Emergency'>('Normal');
-  const [requestDate, setRequestDate] = useState('Today');
+  const [requestTitle, setRequestTitle] = useState("");
+  const [requestDescription, setRequestDescription] = useState("");
+  const [requestUrgency, setRequestUrgency] = useState<
+    "Normal" | "Urgent" | "Emergency"
+  >("Normal");
+  const [requestDate, setRequestDate] = useState("Today");
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
-  const [jobPlugPassActive, setJobPlugPassActive] = useState(false);
   const [passModalVisible, setPassModalVisible] = useState(false);
 
   const openServiceRequest = (id: string, name: string, role: string) => {
     setSelectedRecipient({ id, name, role });
-    if (!jobPlugPassActive) {
+    if (!hasJobPlugAccess) {
       setPassModalVisible(true);
       return;
     }
-    setRequestTitle('');
-    setRequestDescription('');
-    setRequestUrgency('Normal');
-    setRequestDate('Today');
+    setRequestTitle("");
+    setRequestDescription("");
+    setRequestUrgency("Normal");
+    setRequestDate("Today");
     setRequestModalVisible(true);
   };
 
-  const handleSendServiceRequest = () => {
+  const handleSendServiceRequest = async () => {
     if (!requestTitle.trim() || !requestDescription.trim()) {
-      toast.error('Please enter a request title and description.');
+      toast.error("Please enter a request title and description.");
+      return;
+    }
+    if (!selectedRecipient?.id) {
+      toast.error("Recipient not found.");
       return;
     }
 
-    setIsSubmittingRequest(true);
-    setTimeout(() => {
-      setIsSubmittingRequest(false);
-      setRequestModalVisible(false);
+    try {
+      setIsSubmittingRequest(true);
+      const messageBody = `[${requestTitle.trim()}]\n${requestDescription.trim()}\nUrgency: ${requestUrgency}\nTarget Date: ${requestDate}`;
+      const res = await createConversation({
+        recipient_id: selectedRecipient.id,
+        context_type: "service_request",
+        context_id: `srv_dir_${Date.now()}`,
+        initial_message: messageBody,
+      }).unwrap();
 
-      if (selectedRecipient) {
-        autoAddToDirectoryOnEngagement(selectedRecipient.id, selectedRecipient.name);
-      }
+      setRequestModalVisible(false);
+      autoAddToDirectoryOnEngagement(
+        selectedRecipient.id,
+        selectedRecipient.name,
+      );
 
       modal.success({
-        title: 'Service Request Sent',
-        message: `Your request has been delivered to ${selectedRecipient?.name}. They have been automatically added to your directory for progress tracking and ratings!`,
+        title: "Service Request Sent",
+        message: `Your request has been delivered to ${selectedRecipient.name}. They have been added to your directory for progress tracking!`,
       });
-    }, 600);
+
+      const conversationId = res?.data?.id || (res as any)?.id;
+      if (conversationId) {
+        router.push({
+          pathname: "/(app)/message/details",
+          params: { id: conversationId, userName: selectedRecipient.name },
+        });
+      }
+    } catch (err: any) {
+      modal.error({
+        title: "Request Failed",
+        message:
+          err?.data?.message ||
+          err?.message ||
+          "Failed to submit service request.",
+      });
+    } finally {
+      setIsSubmittingRequest(false);
+    }
   };
 
   const renderAgentCard = ({ item }: { item: PublicAgentProfile }) => {
     const isVerified =
-      item.verification_status === 'verified' ||
+      item.verification_status === "verified" ||
       item.is_email_verified ||
       item.is_phone_verified;
     const rating = item.rating || 5.0;
@@ -103,24 +148,34 @@ export default function DirectoryScreen() {
       <View style={styles.card}>
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={() => router.push(`/(app)/directory/agent/${item.id}` as any)}
+          onPress={() =>
+            router.push(`/(app)/directory/agent/${item.id}` as any)
+          }
         >
           <View style={styles.cardHeader}>
             <View style={styles.avatarPlaceholder}>
-              <Ionicons name="briefcase" size={24} color={Palette.primary.darkGreen} />
+              <Ionicons
+                name="briefcase"
+                size={24}
+                color={Palette.primary.darkGreen}
+              />
             </View>
             <View style={styles.cardMainInfo}>
               <View style={styles.nameRow}>
                 <Text style={styles.cardName}>{item.full_name}</Text>
                 {isVerified && (
                   <View style={styles.verifiedBadge}>
-                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={14}
+                      color="#059669"
+                    />
                     <Text style={styles.verifiedText}>Verified Agent</Text>
                   </View>
                 )}
               </View>
               <Text style={styles.cardSubtitle}>
-                {item.agency_name || 'Independent Real Estate Agent'}
+                {item.agency_name || "Independent Real Estate Agent"}
               </Text>
             </View>
 
@@ -129,9 +184,9 @@ export default function DirectoryScreen() {
               style={styles.bookmarkBtn}
             >
               <Ionicons
-                name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                name={isSaved ? "bookmark" : "bookmark-outline"}
                 size={20}
-                color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+                color={isSaved ? Palette.primary.darkGreen : "#9CA3AF"}
               />
             </TouchableOpacity>
           </View>
@@ -143,7 +198,11 @@ export default function DirectoryScreen() {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Ionicons name="home" size={14} color={Palette.primary.darkGreen} />
+              <Ionicons
+                name="home"
+                size={14}
+                color={Palette.primary.darkGreen}
+              />
               <Text style={styles.statText}>
                 {item.active_listings_count || 0} Active Listings
               </Text>
@@ -158,19 +217,23 @@ export default function DirectoryScreen() {
             activeOpacity={0.8}
             onPress={() =>
               router.push({
-                pathname: '/(app)/message/details',
+                pathname: "/(app)/message/details",
                 params: { id: item.id, userName: item.full_name },
               })
             }
           >
-            <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
+            <Ionicons
+              name="chatbubble-outline"
+              size={14}
+              color={Palette.primary.darkGreen}
+            />
             <Text style={styles.cardSecondaryBtnText}>Chat</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.cardPrimaryBtn}
             activeOpacity={0.85}
-            onPress={() => openServiceRequest(item.id, item.full_name, 'Agent')}
+            onPress={() => openServiceRequest(item.id, item.full_name, "Agent")}
           >
             <Ionicons name="send-outline" size={14} color="#FFFFFF" />
             <Text style={styles.cardPrimaryBtnText}>Request Service</Text>
@@ -182,7 +245,7 @@ export default function DirectoryScreen() {
 
   const renderLandlordCard = ({ item }: { item: PublicLandlordProfile }) => {
     const isVerified =
-      item.verification_status === 'verified' ||
+      item.verification_status === "verified" ||
       item.is_email_verified ||
       item.is_phone_verified;
     const isSaved = isItemSaved(item.id);
@@ -191,24 +254,39 @@ export default function DirectoryScreen() {
       <View style={styles.card}>
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={() => router.push(`/(app)/directory/landlord/${item.id}` as any)}
+          onPress={() =>
+            router.push(`/(app)/directory/landlord/${item.id}` as any)
+          }
         >
           <View style={styles.cardHeader}>
-            <View style={[styles.avatarPlaceholder, { backgroundColor: '#ECFDF5' }]}>
-              <Ionicons name="business" size={24} color={Palette.primary.darkGreen} />
+            <View
+              style={[styles.avatarPlaceholder, { backgroundColor: "#ECFDF5" }]}
+            >
+              <Ionicons
+                name="business"
+                size={24}
+                color={Palette.primary.darkGreen}
+              />
             </View>
             <View style={styles.cardMainInfo}>
               <View style={styles.nameRow}>
                 <Text style={styles.cardName}>{item.full_name}</Text>
                 {isVerified && (
                   <View style={styles.verifiedBadge}>
-                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={14}
+                      color="#059669"
+                    />
                     <Text style={styles.verifiedText}>Verified</Text>
                   </View>
                 )}
               </View>
               <Text style={styles.cardSubtitle}>
-                {item.company_name || (item.is_corporate ? 'Corporate Landlord' : 'Individual Landlord')}
+                {item.company_name ||
+                  (item.is_corporate
+                    ? "Corporate Landlord"
+                    : "Individual Landlord")}
               </Text>
             </View>
 
@@ -217,23 +295,31 @@ export default function DirectoryScreen() {
               style={styles.bookmarkBtn}
             >
               <Ionicons
-                name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                name={isSaved ? "bookmark" : "bookmark-outline"}
                 size={20}
-                color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+                color={isSaved ? Palette.primary.darkGreen : "#9CA3AF"}
               />
             </TouchableOpacity>
           </View>
 
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
-              <Ionicons name="shield-checkmark" size={14} color={Palette.primary.darkGreen} />
+              <Ionicons
+                name="shield-checkmark"
+                size={14}
+                color={Palette.primary.darkGreen}
+              />
               <Text style={styles.statText}>
-                {item.is_corporate ? 'Corporate Entity' : 'Individual Owner'}
+                {item.is_corporate ? "Corporate Entity" : "Individual Owner"}
               </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Ionicons name="home" size={14} color={Palette.primary.darkGreen} />
+              <Ionicons
+                name="home"
+                size={14}
+                color={Palette.primary.darkGreen}
+              />
               <Text style={styles.statText}>
                 {item.active_listings_count || 0} Active Listings
               </Text>
@@ -248,19 +334,25 @@ export default function DirectoryScreen() {
             activeOpacity={0.8}
             onPress={() =>
               router.push({
-                pathname: '/(app)/message/details',
+                pathname: "/(app)/message/details",
                 params: { id: item.id, userName: item.full_name },
               })
             }
           >
-            <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
+            <Ionicons
+              name="chatbubble-outline"
+              size={14}
+              color={Palette.primary.darkGreen}
+            />
             <Text style={styles.cardSecondaryBtnText}>Chat</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.cardPrimaryBtn}
             activeOpacity={0.85}
-            onPress={() => openServiceRequest(item.id, item.full_name, 'Landlord')}
+            onPress={() =>
+              openServiceRequest(item.id, item.full_name, "Landlord")
+            }
           >
             <Ionicons name="send-outline" size={14} color="#FFFFFF" />
             <Text style={styles.cardPrimaryBtnText}>Contact Landlord</Text>
@@ -270,13 +362,19 @@ export default function DirectoryScreen() {
     );
   };
 
-  const renderServiceProviderCard = ({ item }: { item: PublicServiceProviderProfile }) => {
+  const renderServiceProviderCard = ({
+    item,
+  }: {
+    item: PublicServiceProviderProfile;
+  }) => {
     const isSaved = isItemSaved(item.id);
 
     return (
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <View style={[styles.avatarPlaceholder, { backgroundColor: '#EFF6FF' }]}>
+          <View
+            style={[styles.avatarPlaceholder, { backgroundColor: "#EFF6FF" }]}
+          >
             <Ionicons name="construct" size={24} color="#2563EB" />
           </View>
           <View style={styles.cardMainInfo}>
@@ -289,7 +387,12 @@ export default function DirectoryScreen() {
                 </View>
               )}
             </View>
-            <Text style={[styles.cardSubtitle, { color: '#2563EB', fontFamily: 'P600' }]}>
+            <Text
+              style={[
+                styles.cardSubtitle,
+                { color: "#2563EB", fontFamily: "P600" },
+              ]}
+            >
               {item.trade}
             </Text>
           </View>
@@ -299,9 +402,9 @@ export default function DirectoryScreen() {
             style={styles.bookmarkBtn}
           >
             <Ionicons
-              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+              name={isSaved ? "bookmark" : "bookmark-outline"}
               size={20}
-              color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+              color={isSaved ? Palette.primary.darkGreen : "#9CA3AF"}
             />
           </TouchableOpacity>
         </View>
@@ -314,7 +417,9 @@ export default function DirectoryScreen() {
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Ionicons name="checkmark-done-circle" size={14} color="#059669" />
-            <Text style={styles.statText}>{item.completed_jobs_count} Jobs Done</Text>
+            <Text style={styles.statText}>
+              {item.completed_jobs_count} Jobs Done
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
@@ -336,19 +441,25 @@ export default function DirectoryScreen() {
             activeOpacity={0.8}
             onPress={() =>
               router.push({
-                pathname: '/(app)/message/details',
+                pathname: "/(app)/message/details",
                 params: { id: item.id, userName: item.full_name },
               })
             }
           >
-            <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
+            <Ionicons
+              name="chatbubble-outline"
+              size={14}
+              color={Palette.primary.darkGreen}
+            />
             <Text style={styles.cardSecondaryBtnText}>Chat</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.cardPrimaryBtn}
             activeOpacity={0.85}
-            onPress={() => openServiceRequest(item.id, item.full_name, 'Service Provider')}
+            onPress={() =>
+              openServiceRequest(item.id, item.full_name, "Service Provider")
+            }
           >
             <Ionicons name="construct-outline" size={14} color="#FFFFFF" />
             <Text style={styles.cardPrimaryBtnText}>Request Service</Text>
@@ -359,11 +470,19 @@ export default function DirectoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name="arrow-back"
+            size={22}
+            color={Palette.neutrals.white}
+          />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Professional Directory</Text>
         <View style={{ width: 34 }} />
@@ -376,19 +495,23 @@ export default function DirectoryScreen() {
           <TextInput
             style={styles.searchInput}
             placeholder={
-              activeTab === 'agents'
-                ? 'Search agents by name or agency...'
-                : activeTab === 'landlords'
-                ? 'Search landlords by name or company...'
-                : 'Search certified artisans by trade or name...'
+              activeTab === "agents"
+                ? "Search agents by name or agency..."
+                : activeTab === "landlords"
+                  ? "Search landlords by name or company..."
+                  : "Search certified artisans by trade or name..."
             }
             placeholderTextColor={Palette.neutrals.ash}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
+            <TouchableOpacity onPress={() => setSearchQuery("")}>
+              <Ionicons
+                name="close-circle"
+                size={18}
+                color={Palette.neutrals.ash}
+              />
             </TouchableOpacity>
           )}
         </View>
@@ -396,46 +519,82 @@ export default function DirectoryScreen() {
         {/* Tab Selection */}
         <View style={styles.tabContainer}>
           <TouchableOpacity
-            style={[styles.tabBtn, activeTab === 'agents' && styles.activeTabBtn]}
+            style={[
+              styles.tabBtn,
+              activeTab === "agents" && styles.activeTabBtn,
+            ]}
             activeOpacity={0.8}
-            onPress={() => setActiveTab('agents')}
+            onPress={() => setActiveTab("agents")}
           >
             <Ionicons
               name="people"
               size={16}
-              color={activeTab === 'agents' ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              color={
+                activeTab === "agents"
+                  ? Palette.primary.darkGreen
+                  : Palette.neutrals.ash
+              }
             />
-            <Text style={[styles.tabText, activeTab === 'agents' && styles.activeTabText]}>
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === "agents" && styles.activeTabText,
+              ]}
+            >
               Agents
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tabBtn, activeTab === 'landlords' && styles.activeTabBtn]}
+            style={[
+              styles.tabBtn,
+              activeTab === "landlords" && styles.activeTabBtn,
+            ]}
             activeOpacity={0.8}
-            onPress={() => setActiveTab('landlords')}
+            onPress={() => setActiveTab("landlords")}
           >
             <Ionicons
               name="home"
               size={16}
-              color={activeTab === 'landlords' ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              color={
+                activeTab === "landlords"
+                  ? Palette.primary.darkGreen
+                  : Palette.neutrals.ash
+              }
             />
-            <Text style={[styles.tabText, activeTab === 'landlords' && styles.activeTabText]}>
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === "landlords" && styles.activeTabText,
+              ]}
+            >
               Landlords
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tabBtn, activeTab === 'service_providers' && styles.activeTabBtn]}
+            style={[
+              styles.tabBtn,
+              activeTab === "service_providers" && styles.activeTabBtn,
+            ]}
             activeOpacity={0.8}
-            onPress={() => setActiveTab('service_providers')}
+            onPress={() => setActiveTab("service_providers")}
           >
             <Ionicons
               name="construct"
               size={16}
-              color={activeTab === 'service_providers' ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              color={
+                activeTab === "service_providers"
+                  ? Palette.primary.darkGreen
+                  : Palette.neutrals.ash
+              }
             />
-            <Text style={[styles.tabText, activeTab === 'service_providers' && styles.activeTabText]}>
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === "service_providers" && styles.activeTabText,
+              ]}
+            >
               Artisans
             </Text>
           </TouchableOpacity>
@@ -446,10 +605,10 @@ export default function DirectoryScreen() {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
             <Text style={styles.loadingText}>
-              Loading {activeTab.replace('_', ' ')}...
+              Loading {activeTab.replace("_", " ")}...
             </Text>
           </View>
-        ) : activeTab === 'agents' ? (
+        ) : activeTab === "agents" ? (
           <FlatList
             data={agentsList}
             keyExtractor={(item, index) => item.id || `agent-${index}`}
@@ -465,15 +624,21 @@ export default function DirectoryScreen() {
             }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Ionicons name="people-outline" size={48} color={Palette.primary.darkGreen} />
+                <Ionicons
+                  name="people-outline"
+                  size={48}
+                  color={Palette.primary.darkGreen}
+                />
                 <Text style={styles.emptyTitle}>No agents found</Text>
                 <Text style={styles.emptySubtitle}>
-                  {searchQuery ? `No results matching "${searchQuery}"` : 'No agents available.'}
+                  {searchQuery
+                    ? `No results matching "${searchQuery}"`
+                    : "No agents available."}
                 </Text>
               </View>
             }
           />
-        ) : activeTab === 'landlords' ? (
+        ) : activeTab === "landlords" ? (
           <FlatList
             data={landlordsList}
             keyExtractor={(item, index) => item.id || `landlord-${index}`}
@@ -489,10 +654,16 @@ export default function DirectoryScreen() {
             }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Ionicons name="business-outline" size={48} color={Palette.primary.darkGreen} />
+                <Ionicons
+                  name="business-outline"
+                  size={48}
+                  color={Palette.primary.darkGreen}
+                />
                 <Text style={styles.emptyTitle}>No landlords found</Text>
                 <Text style={styles.emptySubtitle}>
-                  {searchQuery ? `No results matching "${searchQuery}"` : 'No landlords available.'}
+                  {searchQuery
+                    ? `No results matching "${searchQuery}"`
+                    : "No landlords available."}
                 </Text>
               </View>
             }
@@ -513,10 +684,18 @@ export default function DirectoryScreen() {
             }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Ionicons name="construct-outline" size={48} color={Palette.primary.darkGreen} />
-                <Text style={styles.emptyTitle}>No service providers found</Text>
+                <Ionicons
+                  name="construct-outline"
+                  size={48}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.emptyTitle}>
+                  No service providers found
+                </Text>
                 <Text style={styles.emptySubtitle}>
-                  {searchQuery ? `No results matching "${searchQuery}"` : 'No artisans registered yet.'}
+                  {searchQuery
+                    ? `No results matching "${searchQuery}"`
+                    : "No artisans registered yet."}
                 </Text>
               </View>
             }
@@ -532,15 +711,23 @@ export default function DirectoryScreen() {
         onRequestClose={() => setRequestModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <ScrollView contentContainerStyle={styles.modalScrollContent} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={styles.modalScrollContent}
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.modalCard}>
               <View style={styles.modalHeader}>
                 <View style={styles.requestIconBadge}>
-                  <Ionicons name="paper-plane" size={22} color={Palette.primary.darkGreen} />
+                  <Ionicons
+                    name="paper-plane"
+                    size={22}
+                    color={Palette.primary.darkGreen}
+                  />
                 </View>
                 <Text style={styles.modalTitle}>Submit Service Request</Text>
                 <Text style={styles.modalSubtitle}>
-                  Direct dispatch to {selectedRecipient?.name} ({selectedRecipient?.role})
+                  Direct dispatch to {selectedRecipient?.name} (
+                  {selectedRecipient?.role})
                 </Text>
               </View>
 
@@ -566,7 +753,7 @@ export default function DirectoryScreen() {
 
               <Text style={styles.fieldLabel}>Urgency</Text>
               <View style={styles.urgencyRow}>
-                {(['Normal', 'Urgent', 'Emergency'] as const).map((lvl) => (
+                {(["Normal", "Urgent", "Emergency"] as const).map((lvl) => (
                   <TouchableOpacity
                     key={lvl}
                     style={[
@@ -600,7 +787,9 @@ export default function DirectoryScreen() {
               <View style={styles.autoAddNotice}>
                 <Ionicons name="bookmark" size={14} color="#059669" />
                 <Text style={styles.autoAddNoticeText}>
-                  Engaging with {selectedRecipient?.name} will automatically save them into your directory for future service needs and ratings.
+                  Engaging with {selectedRecipient?.name} will automatically
+                  save them into your directory for future service needs and
+                  ratings.
                 </Text>
               </View>
 
@@ -614,14 +803,19 @@ export default function DirectoryScreen() {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.modalSubmitBtn, isSubmittingRequest && { opacity: 0.6 }]}
+                  style={[
+                    styles.modalSubmitBtn,
+                    isSubmittingRequest && { opacity: 0.6 },
+                  ]}
                   onPress={handleSendServiceRequest}
                   disabled={isSubmittingRequest}
                 >
                   {isSubmittingRequest ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.modalSubmitBtnText}>Submit Request</Text>
+                    <Text style={styles.modalSubmitBtnText}>
+                      Submit Request
+                    </Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -643,64 +837,97 @@ export default function DirectoryScreen() {
           onPress={() => setPassModalVisible(false)}
         >
           <View style={[styles.modalCard, { padding: 20 }]}>
-            <View style={{ alignItems: 'center', marginBottom: 12 }}>
+            <View style={{ alignItems: "center", marginBottom: 12 }}>
               <View
                 style={{
                   width: 52,
                   height: 52,
                   borderRadius: 26,
-                  backgroundColor: '#FFFBEB',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  backgroundColor: "#FFFBEB",
+                  alignItems: "center",
+                  justifyContent: "center",
                   marginBottom: 10,
                 }}
               >
                 <Ionicons name="hammer" size={26} color="#D97706" />
               </View>
-              <Text style={[styles.modalTitle, { textAlign: 'center' }]}>
+              <Text style={[styles.modalTitle, { textAlign: "center" }]}>
                 Job-Plug Pass Required
               </Text>
               <Text
                 style={{
                   ...Typography.bodyS,
-                  fontFamily: 'P400',
+                  fontFamily: "P400",
                   color: Palette.neutrals.charcoal,
-                  textAlign: 'center',
+                  textAlign: "center",
                   marginTop: 6,
                   lineHeight: 20,
                 }}
               >
-                Direct service engagements with verified artisans and service providers require an active{' '}
-                <Text style={{ fontFamily: 'P700', color: Palette.primary.darkGreen }}>Job-Plug Pass</Text> or proposals entitlement.
+                Direct service engagements with verified artisans and service
+                providers require an active{" "}
+                <Text
+                  style={{
+                    fontFamily: "P700",
+                    color: Palette.primary.darkGreen,
+                  }}
+                >
+                  Job-Plug Pass
+                </Text>{" "}
+                or proposals entitlement.
               </Text>
             </View>
 
             <View
               style={{
-                backgroundColor: '#F9FAFB',
+                backgroundColor: "#F9FAFB",
                 borderRadius: 12,
                 padding: 12,
                 gap: 8,
                 marginBottom: 16,
                 borderWidth: 1,
-                borderColor: '#E5E7EB',
+                borderColor: "#E5E7EB",
               }}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+              >
                 <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text style={{ ...Typography.caption, fontFamily: 'P600', color: Palette.neutrals.ink }}>
+                <Text
+                  style={{
+                    ...Typography.caption,
+                    fontFamily: "P600",
+                    color: Palette.neutrals.ink,
+                  }}
+                >
                   Direct artisan hotline & proposal requests
                 </Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+              >
                 <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text style={{ ...Typography.caption, fontFamily: 'P600', color: Palette.neutrals.ink }}>
+                <Text
+                  style={{
+                    ...Typography.caption,
+                    fontFamily: "P600",
+                    color: Palette.neutrals.ink,
+                  }}
+                >
                   Priority quotation and escrow safety guarantee
                 </Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+              >
                 <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text style={{ ...Typography.caption, fontFamily: 'P600', color: Palette.neutrals.ink }}>
+                <Text
+                  style={{
+                    ...Typography.caption,
+                    fontFamily: "P600",
+                    color: Palette.neutrals.ink,
+                  }}
+                >
                   Auto-sync with Document Vault & Progress Tracking
                 </Text>
               </View>
@@ -714,12 +941,15 @@ export default function DirectoryScreen() {
                 <Text style={styles.modalCancelBtnText}>Maybe Later</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalSubmitBtn, { backgroundColor: Palette.primary.darkGreen }]}
+                style={[
+                  styles.modalSubmitBtn,
+                  { backgroundColor: Palette.primary.darkGreen },
+                ]}
                 onPress={() => {
                   setPassModalVisible(false);
                   router.push({
-                    pathname: '/(app)/profile/premium',
-                    params: { serviceCode: 'job_plug' },
+                    pathname: "/(app)/profile/premium",
+                    params: { serviceCode: "job_plug" },
                   });
                 }}
               >
@@ -741,9 +971,9 @@ const styles = StyleSheet.create({
   headerBar: {
     height: 56,
     backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
@@ -751,7 +981,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.white,
   },
   content: {
@@ -759,8 +989,8 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.neutrals.offWhite,
   },
   searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: Palette.neutrals.white,
     marginHorizontal: SpacingScale.md,
     marginTop: SpacingScale.md,
@@ -774,12 +1004,12 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ink,
   },
   tabContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     backgroundColor: Palette.neutrals.white,
     marginHorizontal: SpacingScale.md,
     borderRadius: 12,
@@ -790,9 +1020,9 @@ const styles = StyleSheet.create({
   },
   tabBtn: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 8,
     borderRadius: 8,
     gap: 4,
@@ -802,7 +1032,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     ...Typography.caption,
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.neutrals.ash,
     fontSize: 12,
   },
@@ -824,8 +1054,8 @@ const styles = StyleSheet.create({
     gap: SpacingScale.sm,
   },
   cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: SpacingScale.md,
   },
   avatarPlaceholder: {
@@ -833,42 +1063,42 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   cardMainInfo: {
     flex: 1,
     gap: 2,
   },
   nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
   },
   cardName: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.ink,
   },
   verifiedBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 2,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: "#ECFDF5",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
   },
   verifiedText: {
     ...Typography.caption,
-    fontFamily: 'P600',
-    color: '#059669',
+    fontFamily: "P600",
+    color: "#059669",
     fontSize: 10,
   },
   cardSubtitle: {
     ...Typography.caption,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     color: Palette.neutrals.ash,
     fontSize: 12,
   },
@@ -876,9 +1106,9 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -886,40 +1116,40 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   statDivider: {
     width: 1,
     height: 12,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: "#E5E7EB",
   },
   statText: {
     ...Typography.caption,
-    fontFamily: 'P500',
+    fontFamily: "P500",
     color: Palette.neutrals.charcoal,
     fontSize: 11,
   },
   spBioText: {
     fontSize: 11,
-    fontFamily: 'P400',
-    color: '#6B7280',
+    fontFamily: "P400",
+    color: "#6B7280",
     marginTop: 2,
     lineHeight: 16,
   },
   cardActionButtonsRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     marginTop: 6,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: "#F3F4F6",
   },
   cardSecondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 4,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -929,14 +1159,14 @@ const styles = StyleSheet.create({
   },
   cardSecondaryBtnText: {
     fontSize: 12,
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.primary.darkGreen,
   },
   cardPrimaryBtn: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -945,58 +1175,58 @@ const styles = StyleSheet.create({
   },
   cardPrimaryBtnText: {
     fontSize: 12,
-    fontFamily: 'P700',
-    color: '#FFFFFF',
+    fontFamily: "P700",
+    color: "#FFFFFF",
   },
   loadingContainer: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: SpacingScale.sm,
   },
   loadingText: {
     ...Typography.caption,
-    fontFamily: 'P500',
+    fontFamily: "P500",
     color: Palette.neutrals.ash,
   },
   emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SpacingScale['3xl'],
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SpacingScale["3xl"],
     gap: SpacingScale.sm,
   },
   emptyTitle: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.ink,
   },
   emptySubtitle: {
     ...Typography.caption,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     color: Palette.neutrals.ash,
-    textAlign: 'center',
+    textAlign: "center",
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 16,
   },
   modalScrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingVertical: 24,
   },
   modalCard: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
+    width: "100%",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 20,
     gap: 12,
   },
   modalHeader: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: 6,
     marginBottom: 6,
   },
@@ -1005,61 +1235,61 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   modalTitle: {
     fontSize: 17,
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.neutrals.ink,
   },
   modalSubtitle: {
     fontSize: 12,
-    fontFamily: 'P400',
-    color: '#6B7280',
-    textAlign: 'center',
+    fontFamily: "P400",
+    color: "#6B7280",
+    textAlign: "center",
   },
   fieldLabel: {
     fontSize: 12,
-    fontFamily: 'P600',
+    fontFamily: "P600",
     color: Palette.neutrals.ink,
     marginTop: 2,
   },
   modalInput: {
     height: 42,
     borderRadius: 10,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: "#F9FAFB",
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
     paddingHorizontal: 12,
     fontSize: 13,
-    fontFamily: 'P500',
+    fontFamily: "P500",
     color: Palette.neutrals.ink,
   },
   modalTextArea: {
     height: 72,
     borderRadius: 10,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: "#F9FAFB",
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
     padding: 10,
     fontSize: 13,
-    fontFamily: 'P400',
+    fontFamily: "P400",
     color: Palette.neutrals.ink,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
   },
   urgencyRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
   },
   urgencyPill: {
     flex: 1,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
+    borderColor: "#E5E7EB",
+    alignItems: "center",
   },
   urgencyPillActive: {
     backgroundColor: Palette.primary.paleGreen,
@@ -1067,31 +1297,31 @@ const styles = StyleSheet.create({
   },
   urgencyText: {
     fontSize: 12,
-    fontFamily: 'P500',
-    color: '#4B5563',
+    fontFamily: "P500",
+    color: "#4B5563",
   },
   urgencyTextActive: {
-    fontFamily: 'P700',
+    fontFamily: "P700",
     color: Palette.primary.darkGreen,
   },
   autoAddNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: "#ECFDF5",
     padding: 10,
     borderRadius: 10,
     marginTop: 4,
   },
   autoAddNoticeText: {
     fontSize: 11,
-    fontFamily: 'P500',
-    color: '#065F46',
+    fontFamily: "P500",
+    color: "#065F46",
     flex: 1,
     lineHeight: 16,
   },
   modalActionsRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     marginTop: 8,
   },
@@ -1099,26 +1329,26 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 42,
     borderRadius: 10,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
   },
   modalCancelBtnText: {
     fontSize: 13,
-    fontFamily: 'P600',
-    color: '#4B5563',
+    fontFamily: "P600",
+    color: "#4B5563",
   },
   modalSubmitBtn: {
     flex: 1.5,
     height: 42,
     borderRadius: 10,
     backgroundColor: Palette.primary.darkGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   modalSubmitBtnText: {
     fontSize: 13,
-    fontFamily: 'P700',
-    color: '#FFFFFF',
+    fontFamily: "P700",
+    color: "#FFFFFF",
   },
 });

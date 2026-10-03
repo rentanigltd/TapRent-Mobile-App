@@ -81,6 +81,13 @@ export const normalizeProperty = (item: any): Property => {
     bathrooms: item.bathrooms || item.details?.bathrooms || 1,
     powerSupply: item.powerSupply || item.details?.power_backup || '24 Hours',
     amenities: item.amenities || ['Prepaid Meter', 'Water Supply'],
+    caution_fee: item.details?.caution_fee ?? item.caution_fee,
+    service_charge: item.details?.service_charge ?? item.service_charge,
+    agency_fee_percent: item.details?.agency_fee_percent ?? item.agency_fee_percent,
+    legal_fee_percent: item.details?.legal_fee_percent ?? item.legal_fee_percent,
+    agency_fee: item.details?.agency_fee ?? item.agency_fee,
+    legal_fee: item.details?.legal_fee ?? item.legal_fee,
+    utility_cost: item.details?.utility_cost ?? item.utility_cost,
   };
 };
 

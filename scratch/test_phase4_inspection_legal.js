@@ -23,8 +23,8 @@ const portalScreenCode = fs.readFileSync(path.join(rootDir, 'src/app/(app)/profi
 // 1. Calendar Inspection Lifecycle (Reschedule, Cancel, Inventory Log)
 console.log('--- 1. Calendar Inspection Lifecycle ---');
 assert(
-  calendarHookCode.includes('INITIAL_DEMO_INSPECTIONS') || calendarHookCode.includes('demoInspections') || calendarHookCode.includes('defaultInspections'),
-  'useCalendar provides demo inspections fallback when API returns empty'
+  !calendarHookCode.includes('INITIAL_DEMO_INSPECTIONS') && !calendarHookCode.includes('demoInspections'),
+  'useCalendar purges fake demo inspections and respects real server state'
 );
 
 assert(

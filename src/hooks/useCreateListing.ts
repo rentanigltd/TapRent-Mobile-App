@@ -163,9 +163,30 @@ export function useCreateListing() {
 
     const numericRent = parseInt(rent.replace(/[^0-9]/g, ""), 10) || 200000;
     const numericServiceCharge =
-      parseInt(serviceCharge.replace(/[^0-9]/g, ""), 10) || 10000;
+      parseInt(serviceCharge.replace(/[^0-9]/g, ""), 10) || 0;
     const numericCautionFee =
-      parseInt(cautionFee.replace(/[^0-9]/g, ""), 10) || 20000;
+      parseInt(cautionFee.replace(/[^0-9]/g, ""), 10) || 0;
+    const numericAgencyFee =
+      parseInt(agencyFee.replace(/[^0-9]/g, ""), 10) || 0;
+    const numericLegalFee =
+      parseInt(legalFee.replace(/[^0-9]/g, ""), 10) || 0;
+
+    // Calculate percentage for backend apartment_specifications schema
+    let agencyFeePercent = 0;
+    if (numericAgencyFee > 0) {
+      agencyFeePercent =
+        numericAgencyFee <= 100
+          ? numericAgencyFee
+          : Math.round((numericAgencyFee / (numericRent || 1)) * 100);
+    }
+
+    let legalFeePercent = 0;
+    if (numericLegalFee > 0) {
+      legalFeePercent =
+        numericLegalFee <= 100
+          ? numericLegalFee
+          : Math.round((numericLegalFee / (numericRent || 1)) * 100);
+    }
 
     const payload = {
       apartment_listing: {
@@ -203,6 +224,8 @@ export function useCreateListing() {
           has_security: hasSecurityGuard,
           service_charge: numericServiceCharge,
           caution_fee: numericCautionFee,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
           power_backup: hoursOfLight,
           water_source: waterSystem,
         },

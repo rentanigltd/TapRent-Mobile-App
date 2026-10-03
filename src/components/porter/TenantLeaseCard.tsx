@@ -19,96 +19,12 @@ interface TenantLeaseCardProps {
 
 export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardProps) {
   const router = useRouter();
-  const { toast, modal } = useToast();
 
-  const [invitation, setInvitation] = useState<{
-    id: string;
-    landlordName: string;
-    propertyTitle: string;
-    unitNumber: string;
-    rentAmount: string;
-    leasePeriod: string;
-    status: 'pending' | 'accepted' | 'declined';
-  } | null>({
-    id: 'inv-101',
-    landlordName: 'Chief Babatunde Alabi',
-    propertyTitle: 'Luxury 3-Bedroom Flat, Lekki Phase 1',
-    unitNumber: 'Unit 4B',
-    rentAmount: '₦2,500,000 / year',
-    leasePeriod: '01 Nov 2026 – 31 Oct 2027',
-    status: 'pending',
-  });
-
-  const isLeaseActive = summary.hasActiveLease || invitation?.status === 'accepted';
+  const isLeaseActive = summary.hasActiveLease;
 
   if (!isLeaseActive) {
     return (
       <View style={{ gap: SpacingScale.md }}>
-        {/* Landlord Tenancy Invitation Banner */}
-        {invitation && invitation.status === 'pending' && (
-          <View style={styles.invitationCard}>
-            <View style={styles.invitationHeader}>
-              <View style={styles.inviteIconCircle}>
-                <Ionicons name="mail-unread" size={20} color={Palette.primary.darkGreen} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.invitationTitle}>Landlord Tenancy Invitation</Text>
-                <Text style={styles.invitationSub}>From {invitation.landlordName}</Text>
-              </View>
-              <View style={styles.invitationBadge}>
-                <Text style={styles.invitationBadgeText}>New</Text>
-              </View>
-            </View>
-
-            <View style={styles.inviteDetailsBox}>
-              <View style={styles.inviteDetailRow}>
-                <Text style={styles.inviteDetailLabel}>Property & Unit:</Text>
-                <Text style={styles.inviteDetailVal}>
-                  {invitation.propertyTitle} ({invitation.unitNumber})
-                </Text>
-              </View>
-              <View style={styles.inviteDetailRow}>
-                <Text style={styles.inviteDetailLabel}>Agreed Rent:</Text>
-                <Text style={[styles.inviteDetailVal, { color: Palette.primary.darkGreen, fontFamily: 'P700' }]}>
-                  {invitation.rentAmount}
-                </Text>
-              </View>
-              <View style={styles.inviteDetailRow}>
-                <Text style={styles.inviteDetailLabel}>Lease Duration:</Text>
-                <Text style={styles.inviteDetailVal}>{invitation.leasePeriod}</Text>
-              </View>
-            </View>
-
-            <View style={styles.inviteActionsRow}>
-              <TouchableOpacity
-                style={styles.declineBtn}
-                activeOpacity={0.8}
-                onPress={() => {
-                  setInvitation((prev) => (prev ? { ...prev, status: 'declined' } : null));
-                  toast.info('Invitation declined');
-                }}
-              >
-                <Text style={styles.declineBtnText}>Decline</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.acceptBtn}
-                activeOpacity={0.85}
-                onPress={() => {
-                  setInvitation((prev) => (prev ? { ...prev, status: 'accepted' } : null));
-                  modal.success({
-                    title: 'Lease Accepted!',
-                    message: `You have accepted the lease for ${invitation.unitNumber} at ${invitation.propertyTitle}. Welcome to your new home!`,
-                  });
-                }}
-              >
-                <Ionicons name="checkmark-circle" size={16} color={Palette.neutrals.white} style={{ marginRight: 4 }} />
-                <Text style={styles.acceptBtnText}>Accept Invitation</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
         <View style={styles.emptyCard}>
           <View style={styles.emptyIconBox}>
             <Ionicons name="home-outline" size={32} color={Palette.primary.darkGreen} />

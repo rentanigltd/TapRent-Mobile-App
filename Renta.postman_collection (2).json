@@ -1580,7 +1580,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"target_role\": \"agent\", // tenant, agent, landlord, service_provider\n    \"password\": \"{{password}}\" // optional, can be ommited\n}",
+              "raw": "{\n    \"target_role\": \"service_provider\", // tenant, agent, landlord, service_provider\n    \"password\": \"{{password}}\" // optional, can be ommited\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -18729,6 +18729,10 @@
     },
     {
       "key": "reset_token",
+      "value": ""
+    },
+    {
+      "key": "inspection_id",
       "value": ""
     }
   ]

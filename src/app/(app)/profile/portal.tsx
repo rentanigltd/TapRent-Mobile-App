@@ -167,19 +167,11 @@ export default function GenerateLegalDocumentScreen() {
       return;
     }
 
-    setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
-      setFormModalVisible(false);
-      modal.success({
-        title: 'Document Generated',
-        message: `${selectedDoc?.title} has been compiled and saved. You can now download or share this document.`,
-      });
-      // Reset form
-      setRecipientName('');
-      setRecipientAddress('');
-      setRecipientPhone('');
-    }, 900);
+    setFormModalVisible(false);
+    modal.info({
+      title: 'Document Generation Pending',
+      message: `${selectedDoc?.title || 'Document'} inputs verified. Automated server-side PDF compilation and Document Vault syncing is currently pending backend legal documents contract integration.`,
+    });
   };
 
   return (

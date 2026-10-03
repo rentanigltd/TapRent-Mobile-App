@@ -19,6 +19,22 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+const formatFeeValue = (feeVal: any, percentVal?: any): string => {
+    if (feeVal !== undefined && feeVal !== null && feeVal !== '') {
+        if (typeof feeVal === 'number') {
+            return `₦${feeVal.toLocaleString()}`;
+        }
+        const str = String(feeVal).trim();
+        if (str && str !== '₦0') {
+            return str.startsWith('₦') ? str : `₦${str}`;
+        }
+    }
+    if (percentVal !== undefined && percentVal !== null && percentVal !== '') {
+        return `${percentVal}%`;
+    }
+    return 'Not specified';
+};
+
 const PropertyDetails = () => {
     const {
         property,
@@ -159,23 +175,35 @@ const PropertyDetails = () => {
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Caution Deposit:</Text>
-                        <Text style={styles.packageValue}>{(property as any).caution_fee || '₦50,000'}</Text>
+                        <Text style={styles.packageValue}>{formatFeeValue((property as any).caution_fee)}</Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Legal Fee:</Text>
-                        <Text style={styles.packageValue}>{(property as any).legal_fee || (property as any).agreement_fee || '₦30,000'}</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue(
+                                (property as any).legal_fee || (property as any).agreement_fee,
+                                (property as any).legal_fee_percent
+                            )}
+                        </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Agency Fee:</Text>
-                        <Text style={styles.packageValue}>{(property as any).agency_fee || (property as any).agent_fee || '₦30,000'}</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue(
+                                (property as any).agency_fee || (property as any).agent_fee,
+                                (property as any).agency_fee_percent
+                            )}
+                        </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Utility / Levy Cost:</Text>
-                        <Text style={styles.packageValue}>{(property as any).utility_cost || (property as any).levy_cost || '₦15,000'}</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue((property as any).utility_cost || (property as any).levy_cost)}
+                        </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Service Charge:</Text>
-                        <Text style={styles.packageValue}>{(property as any).service_charge || '₦20,000'}</Text>
+                        <Text style={styles.packageValue}>{formatFeeValue((property as any).service_charge)}</Text>
                     </View>
                 </View>
 

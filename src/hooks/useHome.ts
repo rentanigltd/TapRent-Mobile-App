@@ -196,14 +196,45 @@ export function useHome() {
       }
     }
 
+    // Location / LGA filter
+    if (filters.lga && filters.lga !== 'all') {
+      const lgaTarget = filters.lga.toLowerCase();
+      const propLocation = (property.location || '').toLowerCase();
+      const addrLga = (((property as any).address?.lga || '') as string).toLowerCase();
+      const addrArea = (((property as any).address?.area || '') as string).toLowerCase();
+      if (
+        !propLocation.includes(lgaTarget) &&
+        !addrLga.includes(lgaTarget) &&
+        !addrArea.includes(lgaTarget)
+      ) {
+        return false;
+      }
+    }
+
     // Amenities filter
     if (filters.amenities && filters.amenities.length > 0) {
       const descLower = (property.description || '').toLowerCase();
       const titleLower = (property.title || '').toLowerCase();
-      const allText = `${titleLower} ${descLower}`;
+      const amenitiesList = Array.isArray(property.amenities)
+        ? property.amenities.map((a: string) => a.toLowerCase())
+        : [];
+      const allText = `${titleLower} ${descLower} ${amenitiesList.join(' ')}`;
       const matchesAll = filters.amenities.every((amenity) => {
         const aLower = amenity.toLowerCase();
-        if (aLower.includes('parking')) return allText.includes('parking');
+        if (aLower.includes('furnish')) {
+          return allText.includes('furnish') || (property as any).is_furnished || (property as any).details?.is_furnished;
+        }
+        if (aLower.includes('fence')) {
+          return allText.includes('fence') || (property as any).is_fenced || (property as any).details?.is_fenced;
+        }
+        if (aLower.includes('parking')) {
+          return (
+            allText.includes('parking') ||
+            (property as any).has_parking ||
+            (property as any).details?.has_parking ||
+            (property as any).details?.parking_spaces > 0
+          );
+        }
         if (aLower.includes('pool')) return allText.includes('pool');
         if (aLower.includes('gym')) return allText.includes('gym');
         if (aLower.includes('security')) return allText.includes('security') || allText.includes('fenced');

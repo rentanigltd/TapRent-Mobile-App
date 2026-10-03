@@ -151,9 +151,9 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
 
   const handleSaveJobAlert = () => {
     setJobAlertModalVisible(false);
-    modal.success({
-      title: 'Job Alert Saved',
-      message: `You will receive instant push notifications for ${alertProfession} jobs posted in ${alertCity}, ${alertState} with budgets from ₦${alertMinBudget}.`,
+    modal.info({
+      title: 'Job Alert Pending Backend',
+      message: `Automated push alerts for ${alertProfession} in ${alertCity || alertState} are currently pending server-side notification engine deployment. Your preference has been noted.`,
     });
   };
 
