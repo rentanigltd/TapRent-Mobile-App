@@ -52,6 +52,12 @@
         }
       ],
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow RENTA to use Face ID."
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "This app requires access to your photo library to upload property photos and identity KYC documents.",

@@ -5,20 +5,22 @@ import { AppButton } from "@/components/ui/app-button";
 import { AppInput } from "@/components/ui/app-input";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { setAuthSuccess } from "@/features/auth/authSlice";
+import { useBiometric } from "@/hooks/useBiometric";
 import { useLoginMutation } from "@/services/authApi";
 import { saveAuthSession } from "@/utils/authStorage";
 import { setOnboardingCompleted } from "@/utils/onboardingStorage";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch } from "react-redux";
@@ -27,6 +29,16 @@ const Welcome = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const { toast, modal } = useToast();
+
+  const {
+    supported: biometricSupported,
+    enabled: biometricEnabled,
+    credentialsExist: biometricCredentialsExist,
+    toggleEnabled: toggleBiometricEnabled,
+    saveCredentials,
+    biometricLogin,
+    biometricAttemptedRef,
+  } = useBiometric();
 
   const [loginUser, { isLoading: isLoggingIn }] = useLoginMutation();
 
@@ -51,6 +63,111 @@ const Welcome = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const finalizeLogin = useCallback(
+    async (response: any, identifier: string, plainPassword: string) => {
+      const data = response.data;
+      const token = data.access_token || data.token;
+      const refreshToken = data.refresh_token || data.refreshToken;
+      const userObj = data.user || data;
+
+      const userPayload = {
+        id: userObj.id || userObj.user_id,
+        full_name: userObj.full_name || userObj.name,
+        email: userObj.email,
+        phone_number: userObj.phone_number || userObj.phone,
+        role: userObj.role,
+        active_role: userObj.role,
+        referral_code: userObj.referral_code,
+        avatar:
+          userObj.avatar || userObj.avatar_url || userObj.profile?.avatar_url,
+        kycStatus: userObj.profile?.verification_status,
+        country: userObj.profile?.country,
+        state: userObj.profile?.state,
+        lga: userObj.profile?.lga,
+        profile: userObj.profile,
+      };
+
+      // Save credentials for biometric login (only if user enabled it)
+      if (biometricEnabled) {
+        await saveCredentials(identifier, plainPassword);
+      }
+
+      await saveAuthSession({ token, refreshToken, user: userPayload });
+      await setOnboardingCompleted();
+
+      dispatch(
+        setAuthSuccess({
+          token,
+          refresh_token: refreshToken,
+          user: userPayload,
+        })
+      );
+      router.replace("/(app)/(tabs)");
+    },
+    [biometricEnabled, saveCredentials, dispatch, router]
+  );
+
+  const handleFailedLogin = useCallback(
+    (err: any, fallback: string) => {
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.error ||
+        (err?.message && err.message !== "Aborted" ? err.message : null) ||
+        fallback;
+      modal.error({ title: "Error", message: errorMessage });
+    },
+    [modal]
+  );
+
+  const handleBiometricLogin = useCallback(async () => {
+    try {
+      const creds = await biometricLogin(); // triggers FaceID/fingerprint prompt
+
+      const response = await loginUser({
+        email: creds.email,
+        password: creds.password,
+      }).unwrap();
+
+      if (response.success && response.data) {
+        await finalizeLogin(response, creds.email, creds.password);
+      } else {
+        modal.error({
+          title: "Error",
+          message:
+            response.error || response.message || "Biometric login failed.",
+        });
+      }
+    } catch (err: any) {
+      // User cancelled the biometric prompt — stay silent
+      if (
+        err?.message?.includes("cancel") ||
+        err?.message?.includes("BiometricAuthentication")
+      ) {
+        return;
+      }
+      handleFailedLogin(err, "Biometric login failed. Please log in manually.");
+    }
+  }, [biometricLogin, loginUser, finalizeLogin, modal, handleFailedLogin]);
+
+  useEffect(() => {
+    const autoLogin = async () => {
+      if (biometricAttemptedRef.current) return;
+      biometricAttemptedRef.current = true;
+
+      if (biometricSupported && biometricEnabled && biometricCredentialsExist) {
+        await handleBiometricLogin();
+      }
+    };
+    autoLogin();
+  }, [
+    biometricSupported,
+    biometricEnabled,
+    biometricCredentialsExist,
+    handleBiometricLogin,
+    biometricAttemptedRef,
+  ]);
+
   const handleLogin = async () => {
     if (!validateForm()) return;
 
@@ -60,52 +177,9 @@ const Welcome = () => {
         password: password.trim(),
       }).unwrap();
 
-      console.log("login response", response);
-
       if (response.success && response.data) {
-        const data = response.data;
-        const token = data.access_token || (data as any).token;
-        const refreshToken = data.refresh_token || (data as any).refreshToken;
-        const userObj = data.user || (data as any);
-
-        const userPayload = {
-          id: userObj.id || userObj.user_id,
-          full_name: userObj.full_name || userObj.name,
-          email: userObj.email,
-          phone_number: userObj.phone_number || userObj.phone,
-          role: userObj.role,
-          active_role: userObj.role,
-          referral_code: userObj.referral_code,
-          avatar:
-            userObj.avatar || userObj.avatar_url || userObj.profile?.avatar_url,
-          kycStatus: userObj.profile?.verification_status,
-          country: userObj.profile?.country,
-          state: userObj.profile?.state,
-          lga: userObj.profile?.lga,
-          profile: userObj.profile,
-        };
-
-        // Persist session to local storage so user remains logged in
-        await saveAuthSession({
-          token,
-          refreshToken,
-          user: userPayload,
-        });
-
-        // Mark onboarding completed
-        await setOnboardingCompleted();
-
-        dispatch(
-          setAuthSuccess({
-            token,
-            refresh_token: refreshToken,
-            user: userPayload,
-          }),
-        );
-
-        router.replace("/(app)/(tabs)");
+        await finalizeLogin(response, emailOrPhone.trim(), password.trim());
       } else {
-        console.log("login error", response.error);
         const errorMessage =
           response.error ||
           (response as any).message ||
@@ -116,17 +190,10 @@ const Welcome = () => {
         });
       }
     } catch (err: any) {
-      console.log("login error", err);
-      const errorMessage =
-        err?.data?.error ||
-        err?.data?.message ||
-        err?.error ||
-        (err?.message && err.message !== "Aborted" ? err.message : null) ||
-        "Invalid email or password. Please check your credentials and try again.";
-      modal.error({
-        title: "Error",
-        message: errorMessage,
-      });
+      handleFailedLogin(
+        err,
+        "Invalid email or password. Please check your credentials and try again."
+      );
     }
   };
 
@@ -211,8 +278,52 @@ const Welcome = () => {
             style={styles.continueButton}
           />
 
+          {/* Quick Biometric Login Button */}
+          {biometricSupported && biometricEnabled && biometricCredentialsExist && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={styles.biometricButton}
+              onPress={handleBiometricLogin}
+            >
+              <Ionicons
+                name="finger-print"
+                size={20}
+                color={Palette.primary.forestGreen}
+              />
+              <Text style={styles.biometricButtonText}>
+                Login with Biometrics
+              </Text>
+            </TouchableOpacity>
+          )}
+
           {/* Reusable Auth Footer with Sign up toggle */}
           <AuthFooter mode="login" />
+
+          {/* Biometric Toggle Section */}
+          {biometricSupported && (
+            <View style={styles.biometricToggleContainer}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={styles.biometricToggleBtn}
+                onPress={() => toggleBiometricEnabled(!biometricEnabled)}
+              >
+                <MaterialIcons
+                  name="fingerprint"
+                  size={56}
+                  color={
+                    biometricEnabled
+                      ? Palette.primary.forestGreen
+                      : Palette.neutrals.ash
+                  }
+                />
+              </TouchableOpacity>
+              <Text style={styles.biometricToggleCaption}>
+                {biometricEnabled
+                  ? "Biometric login is ON — tap to disable"
+                  : "Tap to enable biometric login"}
+              </Text>
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -267,4 +378,41 @@ const styles = StyleSheet.create({
     marginTop: SpacingScale.md,
     marginBottom: SpacingScale.lg,
   },
+  biometricButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: "transparent",
+    gap: SpacingScale.sm,
+    marginBottom: SpacingScale.lg,
+  },
+  biometricButtonText: {
+    ...Typography.bodyM,
+    fontFamily: "P600",
+    color: Palette.primary.forestGreen,
+  },
+  biometricToggleContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: SpacingScale.xl,
+    paddingBottom: SpacingScale.sm,
+  },
+  biometricToggleBtn: {
+    padding: SpacingScale.xs,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  biometricToggleCaption: {
+    ...Typography.caption,
+    fontFamily: "P500",
+    color: Palette.neutrals.charcoal,
+    marginTop: SpacingScale.xs,
+    textAlign: "center",
+  },
 });
+
