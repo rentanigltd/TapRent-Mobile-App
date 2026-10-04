@@ -5,9 +5,10 @@ import { useCreateMatchAlertMutation } from "@/services/matchAlertApi";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -17,6 +18,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 
 interface MatchAlertModalProps {
@@ -72,6 +74,44 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   const [city, setCity] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("House");
   const [maxBudget, setMaxBudget] = useState("");
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visible) {
+      setKeyboardHeight(0);
+    }
+  }, [visible]);
+
+  const maxSheetHeight =
+    keyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            keyboardHeight -
+            (Platform.OS === "android" ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
 
   const handleSaveAlert = async () => {
     if (!preferredState || !preferredLga) {
@@ -152,137 +192,168 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={() => {
+        Keyboard.dismiss();
+        onClose();
+      }}
     >
       <TouchableOpacity
-        style={styles.modalOverlay}
+        style={[
+          styles.modalOverlay,
+          Platform.OS === "android" &&
+            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+        ]}
         activeOpacity={1}
-        onPress={onClose}
+        onPress={() => {
+          Keyboard.dismiss();
+          onClose();
+        }}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={{ width: "100%", justifyContent: "flex-end" }}
+          style={styles.keyboardContainer}
         >
-          <View style={styles.modalSheet} onStartShouldSetResponder={() => true}>
-            {/* Header */}
-            <View style={styles.header}>
-              <View style={styles.titleRow}>
-                <Ionicons
-                  name="notifications-outline"
-                  size={22}
-                  color={Palette.primary.darkGreen}
-                />
-                <Text style={styles.title}>Create Match Alert</Text>
-              </View>
-              <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
+          <View
+            style={[styles.modalSheet, { maxHeight: maxSheetHeight }]}
+            onStartShouldSetResponder={() => true}
+          >
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.titleRow}>
+              <Ionicons
+                name="notifications-outline"
+                size={22}
+                color={Palette.primary.darkGreen}
+              />
+              <Text style={styles.title}>Create Match Alert</Text>
             </View>
-
-            {/* Info Banner Tooltip */}
-            <View style={styles.infoBox}>
-              <Text style={styles.infoText}>
-                <Text style={{ fontFamily: "P700" }}>How it works: </Text>
-                Save your location and preferences. Renta will automatically send
-                instant push and SMS alerts the moment a matching property is
-                listed!
-              </Text>
-            </View>
-
-            <ScrollView
-              style={styles.formScroll}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
+            <TouchableOpacity
+              onPress={() => {
+                Keyboard.dismiss();
+                onClose();
+              }}
+              style={styles.closeBtn}
             >
-              {/* Preferred State & LGA */}
-              <View style={styles.row}>
-                <View style={{ flex: 1 }}>
-                  <LocationPicker
-                    label="State"
-                    placeholder="Select State"
-                    value={preferredState}
-                    options={statesList}
-                    isLoading={isLoadingStates}
-                    onSelect={handleStateSelect}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <LocationPicker
-                    label="LGA"
-                    placeholder="Select LGA"
-                    value={preferredLga}
-                    options={lgasList}
-                    isLoading={isLoadingLgas}
-                    onSelect={setPreferredLga}
-                  />
-                </View>
-              </View>
-
-              {/* City / Neighborhood for advanced accuracy */}
-              <Text style={styles.fieldLabel}>City / Neighborhood</Text>
-              <TextInput
-                style={styles.input}
-                value={city}
-                onChangeText={setCity}
-                placeholder="e.g. Ikeja, Lekki Phase 1, Victoria Island"
-                placeholderTextColor="#9CA3AF"
-              />
-
-              {/* Target Category */}
-              <Text style={styles.fieldLabel}>Property Category</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.categoryWrap}
-              >
-                {CATEGORY_OPTIONS.map((cat) => {
-                  const isSelected = selectedCategory === cat;
-                  return (
-                    <TouchableOpacity
-                      key={cat}
-                      style={[styles.catChip, isSelected && styles.catChipActive]}
-                      onPress={() => setSelectedCategory(cat)}
-                    >
-                      <Text
-                        style={[
-                          styles.catChipText,
-                          isSelected && styles.catChipTextActive,
-                        ]}
-                      >
-                        {cat}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-
-              {/* Maximum Budget */}
-              <Text style={styles.fieldLabel}>Maximum Annual Budget (Optional)</Text>
-              <TextInput
-                style={styles.input}
-                value={maxBudget}
-                onChangeText={setMaxBudget}
-                placeholder="e.g. ₦300,000"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="numeric"
-              />
-
-              {/* Save Button */}
-              <TouchableOpacity
-                style={styles.saveBtn}
-                activeOpacity={0.85}
-                onPress={handleSaveAlert}
-                disabled={isSaving}
-              >
-                {isSaving ? (
-                  <ActivityIndicator color="#FFF" />
-                ) : (
-                  <Text style={styles.saveBtnText}>Save Match Preference</Text>
-                )}
-              </TouchableOpacity>
-            </ScrollView>
+              <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+            </TouchableOpacity>
           </View>
-        </KeyboardAvoidingView>
+
+          {/* Info Banner Tooltip */}
+          <View style={styles.infoBox}>
+            <Text style={styles.infoText}>
+              <Text style={{ fontFamily: "P700" }}>How it works: </Text>
+              Save your location and preferences. Renta will automatically send
+              instant push and SMS alerts the moment a matching property is
+              listed!
+            </Text>
+          </View>
+
+          <ScrollView
+            ref={scrollViewRef}
+            style={styles.formScroll}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {/* Preferred State & LGA */}
+            <View style={styles.row}>
+              <View style={{ flex: 1 }}>
+                <LocationPicker
+                  label="State"
+                  placeholder="Select State"
+                  value={preferredState}
+                  options={statesList}
+                  isLoading={isLoadingStates}
+                  onSelect={handleStateSelect}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <LocationPicker
+                  label="LGA"
+                  placeholder="Select LGA"
+                  value={preferredLga}
+                  options={lgasList}
+                  isLoading={isLoadingLgas}
+                  onSelect={setPreferredLga}
+                />
+              </View>
+            </View>
+
+            {/* City / Neighborhood for advanced accuracy */}
+            <Text style={styles.fieldLabel}>City / Neighborhood</Text>
+            <TextInput
+              style={styles.input}
+              value={city}
+              onChangeText={setCity}
+              placeholder="e.g. Ikeja, Lekki Phase 1, Victoria Island"
+              placeholderTextColor="#9CA3AF"
+              onFocus={() => {
+                setTimeout(() => {
+                  scrollViewRef.current?.scrollTo({ y: 70, animated: true });
+                }, 150);
+              }}
+            />
+
+            {/* Target Category */}
+            <Text style={styles.fieldLabel}>Property Category</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryWrap}
+            >
+              {CATEGORY_OPTIONS.map((cat) => {
+                const isSelected = selectedCategory === cat;
+                return (
+                  <TouchableOpacity
+                    key={cat}
+                    style={[styles.catChip, isSelected && styles.catChipActive]}
+                    onPress={() => setSelectedCategory(cat)}
+                  >
+                    <Text
+                      style={[
+                        styles.catChipText,
+                        isSelected && styles.catChipTextActive,
+                      ]}
+                    >
+                      {cat}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {/* Maximum Budget */}
+            <Text style={styles.fieldLabel}>Maximum Annual Budget (Optional)</Text>
+            <TextInput
+              style={styles.input}
+              value={maxBudget}
+              onChangeText={setMaxBudget}
+              placeholder="e.g. ₦300,000"
+              placeholderTextColor="#9CA3AF"
+              keyboardType="numeric"
+              onFocus={() => {
+                setTimeout(() => {
+                  scrollViewRef.current?.scrollToEnd({ animated: true });
+                }, 150);
+              }}
+            />
+
+            {/* Save Button */}
+            <TouchableOpacity
+              style={styles.saveBtn}
+              activeOpacity={0.85}
+              onPress={handleSaveAlert}
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.saveBtnText}>Save Match Preference</Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
       </TouchableOpacity>
     </Modal>
   );
@@ -294,12 +365,16 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "flex-end",
   },
+  keyboardContainer: {
+    width: "100%",
+    justifyContent: "flex-end",
+  },
   modalSheet: {
+    width: "100%",
     backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: SpacingScale.lg,
-    maxHeight: "85%",
   },
   header: {
     flexDirection: "row",
@@ -339,7 +414,11 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   formScroll: {
-    marginBottom: SpacingScale.md,
+    flexShrink: 1,
+    marginBottom: SpacingScale.xs,
+  },
+  scrollContent: {
+    paddingBottom: SpacingScale.xl,
   },
   fieldLabel: {
     ...Typography.caption,
