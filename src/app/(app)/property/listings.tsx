@@ -258,6 +258,10 @@ export default function ListingsScreen() {
               const isUnpublished = unpublishedIds.includes(item.id);
               const isBoosted = item.id.includes('boost') || parseInt(item.id.slice(-1) || '0', 10) % 2 === 0;
 
+              const displayTitle = (/^APT[-_]\d+[-_][a-zA-Z0-9]+/i.test(item.title))
+                ? (item.location ? `Apartment • ${item.location.split(',')[0].trim()}` : 'Residential Apartment')
+                : item.title;
+
               return (
                 <View style={[styles.listingCard, isSelected && styles.listingCardSelected]}>
                   {/* Select Checkbox + Image + Details */}
@@ -294,10 +298,17 @@ export default function ListingsScreen() {
                             {isUnpublished ? 'Unpublished' : 'Available / Published'}
                           </Text>
                         </View>
+
+                        {isBoosted && !isUnpublished && (
+                          <View style={styles.boostPill}>
+                            <Ionicons name="flash" size={10} color="#B45309" />
+                            <Text style={styles.boostPillText}>Boosted</Text>
+                          </View>
+                        )}
                       </View>
 
                       <Text style={styles.propertyTitle} numberOfLines={1}>
-                        {item.title}
+                        {displayTitle}
                       </Text>
                       <Text style={styles.propertyLocation} numberOfLines={1}>
                         <Ionicons name="location-outline" size={12} color={Palette.neutrals.ash} />{' '}
@@ -307,66 +318,58 @@ export default function ListingsScreen() {
                     </View>
                   </View>
 
-                  {/* Boost Analytics Badge (Document Item 5.8) */}
-                  {isBoosted && !isUnpublished && (
-                    <View style={styles.boostAnalyticsBox}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <Ionicons name="rocket" size={14} color="#B45309" />
-                        <Text style={styles.boostAnalyticsHeading}>Active Listing Boost</Text>
-                      </View>
-                      <Text style={styles.boostAnalyticsStats}>
-                        👁️ 342 Views • 👆 28 Inquiries • ⚡ 98% Visibility Score
-                      </Text>
-                    </View>
-                  )}
-
-                  {/* Action Suite (Document Item 4.2) */}
+                  {/* Clean Action Suite */}
                   <View style={styles.actionsRow}>
-                    <TouchableOpacity
-                      style={styles.actionIconBtn}
-                      onPress={() => handleEditProperty(item)}
-                    >
-                      <Ionicons name="pencil-outline" size={16} color={Palette.primary.darkGreen} />
-                      <Text style={styles.actionBtnLabel}>Edit</Text>
-                    </TouchableOpacity>
+                    <View style={styles.actionsLeftGroup}>
+                      <TouchableOpacity
+                        style={styles.actionPillBtn}
+                        onPress={() => handleEditProperty(item)}
+                        activeOpacity={0.75}
+                      >
+                        <Ionicons name="create-outline" size={14} color={Palette.primary.darkGreen} />
+                        <Text style={styles.actionPillText}>Edit</Text>
+                      </TouchableOpacity>
 
-                    <TouchableOpacity
-                      style={styles.actionIconBtn}
-                      onPress={() => handleToggleUnpublish(item)}
-                    >
-                      <Ionicons
-                        name={isUnpublished ? 'eye-outline' : 'eye-off-outline'}
-                        size={16}
-                        color="#4B5563"
-                      />
-                      <Text style={styles.actionBtnLabel}>
-                        {isUnpublished ? 'Publish' : 'Unpublish'}
-                      </Text>
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.actionPillBtn}
+                        onPress={() => handleOpenSlotModal(item)}
+                        activeOpacity={0.75}
+                      >
+                        <Ionicons name="calendar-outline" size={14} color={Palette.primary.darkGreen} />
+                        <Text style={styles.actionPillText}>Slots</Text>
+                      </TouchableOpacity>
 
-                    <TouchableOpacity
-                      style={styles.actionIconBtn}
-                      onPress={() => handleBoostListing(item)}
-                    >
-                      <Ionicons name="sparkles-outline" size={16} color="#D97706" />
-                      <Text style={[styles.actionBtnLabel, { color: '#D97706' }]}>Boost</Text>
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.actionPillBtn, styles.actionPillBoost]}
+                        onPress={() => handleBoostListing(item)}
+                        activeOpacity={0.75}
+                      >
+                        <Ionicons name="flash-outline" size={14} color="#D97706" />
+                        <Text style={[styles.actionPillText, { color: '#B45309' }]}>Boost</Text>
+                      </TouchableOpacity>
+                    </View>
 
-                    <TouchableOpacity
-                      style={styles.actionIconBtn}
-                      onPress={() => handleOpenSlotModal(item)}
-                    >
-                      <Ionicons name="calendar-outline" size={16} color={Palette.primary.darkGreen} />
-                      <Text style={styles.actionBtnLabel}>Slots</Text>
-                    </TouchableOpacity>
+                    <View style={styles.actionsRightGroup}>
+                      <TouchableOpacity
+                        style={styles.actionIconOnlyBtn}
+                        onPress={() => handleToggleUnpublish(item)}
+                        activeOpacity={0.75}
+                      >
+                        <Ionicons
+                          name={isUnpublished ? 'eye-outline' : 'eye-off-outline'}
+                          size={16}
+                          color="#4B5563"
+                        />
+                      </TouchableOpacity>
 
-                    <TouchableOpacity
-                      style={styles.actionIconBtn}
-                      onPress={() => handleDeleteProperty(item)}
-                    >
-                      <Ionicons name="trash-outline" size={16} color="#DC2626" />
-                      <Text style={[styles.actionBtnLabel, { color: '#DC2626' }]}>Delete</Text>
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.actionIconOnlyBtn, styles.actionIconDelete]}
+                        onPress={() => handleDeleteProperty(item)}
+                        activeOpacity={0.75}
+                      >
+                        <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </View>
               );
@@ -554,43 +557,66 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
-  boostAnalyticsBox: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-    borderRadius: 10,
-    padding: 8,
+  boostPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    marginLeft: 6,
   },
-  boostAnalyticsHeading: {
-    fontSize: 11,
-    fontFamily: 'P700',
+  boostPillText: {
+    fontSize: 10,
+    fontFamily: 'P600',
     color: '#92400E',
-  },
-  boostAnalyticsStats: {
-    fontSize: 11,
-    fontFamily: 'P500',
-    color: '#78350F',
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#F3F4F6',
     paddingTop: 10,
     marginTop: 2,
   },
-  actionIconBtn: {
+  actionsLeftGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    gap: 8,
   },
-  actionBtnLabel: {
+  actionsRightGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  actionPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+  },
+  actionPillBoost: {
+    backgroundColor: '#FEF3C7',
+  },
+  actionPillText: {
     fontSize: 12,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
+  },
+  actionIconOnlyBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: '#F9FAFB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionIconDelete: {
+    backgroundColor: '#FEE2E2',
   },
   emptyState: {
     flex: 1,

@@ -55,7 +55,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     backgroundColor: Palette.primary.darkGreen,
-    width: 180,
+    width: '100%',
     height: 44,
     borderRadius: BorderRadius.md,
     alignItems: 'center',

@@ -151,21 +151,16 @@ export default function PremiumScreen() {
         {/* Feature List */}
         <PremiumFeatureListCard title={plan.title} features={plan.features} />
 
-        {/* Guarantee Note */}
-        <View style={styles.guaranteeCard}>
+        {/* Security & Trust Note */}
+        <View style={styles.trustBadgeRow}>
           <Ionicons
-            name="shield-checkmark-outline"
-            size={24}
+            name="shield-checkmark"
+            size={16}
             color={Palette.primary.darkGreen}
           />
-          <View style={styles.guaranteeTextFlex}>
-            <Text style={styles.guaranteeTitle}>
-              30-Day Satisfaction Guarantee
-            </Text>
-            <Text style={styles.guaranteeSub}>
-              Cancel anytime without lock-in contracts or hidden fees.
-            </Text>
-          </View>
+          <Text style={styles.trustBadgeText}>
+            Guaranteed secure checkout via Paystack • Cancel anytime
+          </Text>
         </View>
 
         {/* Subscribe CTA */}
@@ -189,18 +184,11 @@ export default function PremiumScreen() {
               </Text>
             </View>
           ) : (
-            <>
-              {/* <Ionicons
-                name="flash-outline"
-                size={20}
-                color={Palette.neutrals.white}
-              /> */}
-              <Text style={styles.subscribeBtnText}>
-                {isAccessActive
-                  ? "Renew / Extend Subscription"
-                  : `Upgrade Now - ${plan.title}`}
-              </Text>
-            </>
+            <Text style={styles.subscribeBtnText}>
+              {isAccessActive
+                ? `Renew Subscription • ${plan.formattedPrice}`
+                : `Subscribe Now • ${plan.formattedPrice}`}
+            </Text>
           )}
         </TouchableOpacity>
       </ScrollView>
@@ -404,29 +392,17 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     marginTop: SpacingScale.sm,
   },
-  guaranteeCard: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+  trustBadgeRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: SpacingScale.md,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 2,
   },
-  guaranteeTextFlex: {
-    flex: 1,
-  },
-  guaranteeTitle: {
-    fontFamily: "P700",
-    fontSize: 13,
-    color: Palette.primary.darkGreen,
-  },
-  guaranteeSub: {
-    fontFamily: "P400",
-    fontSize: 11,
-    color: Palette.neutrals.ink,
-    marginTop: 2,
+  trustBadgeText: {
+    fontFamily: "P500",
+    fontSize: 12,
+    color: Palette.neutrals.ash,
   },
   subscribeBtn: {
     backgroundColor: Palette.primary.darkGreen,

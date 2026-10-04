@@ -23,7 +23,6 @@ export const PremiumHeroCard: React.FC<PremiumHeroCardProps> = ({
   const activeId = selectedPlanId || plan.id;
 
   const getPlanShortLabel = (p: PlanDetails) => {
-    // Extract bracket text if present (e.g. "Listing Boost (7 Days)" -> "7 Days")
     const match = p.title.match(/\((.*?)\)/);
     if (match && match[1]) {
       return match[1];
@@ -35,141 +34,199 @@ export const PremiumHeroCard: React.FC<PremiumHeroCardProps> = ({
   };
 
   return (
-    <View style={styles.heroCard}>
-      <View style={styles.diamondIconBox}>
-        <Ionicons name="diamond" size={36} color={Palette.primary.darkGreen} />
+    <View style={styles.container}>
+      {/* Header section */}
+      <View style={styles.headerSection}>
+        <View style={styles.diamondBadge}>
+          <Ionicons name="sparkles" size={14} color={Palette.primary.darkGreen} />
+          <Text style={styles.diamondBadgeText}>RENTAL PRO</Text>
+        </View>
+        <Text style={styles.headerTitle}>Choose Your Plan</Text>
+        <Text style={styles.headerSubtitle}>
+          Select a package designed specifically for your {accountType || 'user'} workspace.
+        </Text>
       </View>
 
-      <Text style={styles.heroTitle}>{plan.title}</Text>
-      <Text style={styles.heroSub}>
-        Designed specifically to supercharge your {accountType || 'user'} workspace.
-      </Text>
+      {/* Selectable Pricing Cards */}
+      <View style={styles.plansContainer}>
+        {plans.map((p, idx) => {
+          const isSelected = p.id === activeId;
+          const isPopular =
+            plans.length > 1 &&
+            (idx === 1 ||
+              p.title.toLowerCase().includes('14') ||
+              p.title.toLowerCase().includes('month'));
 
-      {/* Synchronized Catalog Plan Selector */}
-      {plans.length > 1 ? (
-        <View style={styles.toggleRow}>
-          {plans.map((p) => {
-            const isSelected = p.id === activeId;
-            return (
-              <TouchableOpacity
-                key={p.id}
-                style={[styles.toggleBtn, isSelected && styles.toggleBtnActive]}
-                onPress={() => onSelectPlan?.(p.id)}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.toggleText, isSelected && styles.toggleTextActive]}>
-                  {getPlanShortLabel(p)}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      ) : (
-        <View style={styles.singlePlanBadge}>
-          <Ionicons name="checkmark-circle" size={14} color={Palette.primary.darkGreen} />
-          <Text style={styles.singlePlanBadgeText}>
-            Official Plan • {plan.durationLabel.replace(/^\/\s*/, '')}
-          </Text>
-        </View>
-      )}
+          return (
+            <TouchableOpacity
+              key={p.id}
+              style={[
+                styles.planCard,
+                isSelected ? styles.planCardActive : styles.planCardInactive,
+              ]}
+              onPress={() => onSelectPlan?.(p.id)}
+              activeOpacity={0.85}
+            >
+              {isPopular && (
+                <View style={styles.popularBadge}>
+                  <Text style={styles.popularBadgeText}>POPULAR</Text>
+                </View>
+              )}
 
-      {/* Pricing Box */}
-      <View style={styles.priceBox}>
-        <Text style={styles.priceAmount}>{plan.formattedPrice}</Text>
-        <Text style={styles.priceSub}>{plan.durationLabel}</Text>
+              <View style={styles.planCardContent}>
+                {/* Radio indicator */}
+                <View style={styles.radioWrapper}>
+                  <Ionicons
+                    name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                    size={22}
+                    color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                  />
+                </View>
+
+                {/* Plan Info */}
+                <View style={styles.planInfo}>
+                  <Text style={[styles.planTitle, isSelected && styles.planTitleActive]}>
+                    {p.title}
+                  </Text>
+                  <Text style={styles.planDuration}>
+                    {getPlanShortLabel(p)} • full platform priority
+                  </Text>
+                </View>
+
+                {/* Price */}
+                <View style={styles.planPriceCol}>
+                  <Text style={[styles.planPrice, isSelected && styles.planPriceActive]}>
+                    {p.formattedPrice}
+                  </Text>
+                  <Text style={styles.planPerUnit}>{p.durationLabel}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  heroCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+  container: {
     gap: SpacingScale.sm,
   },
-  diamondIconBox: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Palette.primary.paleGreen,
+  headerSection: {
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
+    paddingVertical: SpacingScale.xs,
+    gap: 4,
   },
-  heroTitle: {
+  diamondBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 20,
+    marginBottom: 2,
+  },
+  diamondBadgeText: {
     fontFamily: 'P700',
-    fontSize: 20,
+    fontSize: 11,
+    letterSpacing: 0.8,
+    color: Palette.primary.darkGreen,
+  },
+  headerTitle: {
+    fontFamily: 'P700',
+    fontSize: 22,
     color: Palette.neutrals.ink,
     textAlign: 'center',
   },
-  heroSub: {
+  headerSubtitle: {
     fontFamily: 'P400',
     fontSize: 13,
     color: Palette.neutrals.ash,
     textAlign: 'center',
+    paddingHorizontal: SpacingScale.md,
     lineHeight: 18,
   },
-  toggleRow: {
-    flexDirection: 'row',
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 12,
-    padding: 4,
-    marginTop: 8,
-    width: '100%',
-    gap: 4,
+  plansContainer: {
+    gap: 10,
+    marginTop: 6,
   },
-  toggleBtn: {
+  planCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderWidth: 1.5,
+    position: 'relative',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  planCardActive: {
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: '#F0FDF4',
+  },
+  planCardInactive: {
+    borderColor: '#E5E7EB',
+  },
+  popularBadge: {
+    position: 'absolute',
+    top: -9,
+    right: 14,
+    backgroundColor: '#D97706',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  popularBadgeText: {
+    fontFamily: 'P700',
+    fontSize: 9,
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  planCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  radioWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  planInfo: {
     flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 10,
+    gap: 2,
   },
-  toggleBtnActive: {
-    backgroundColor: Palette.primary.darkGreen,
+  planTitle: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.ink,
   },
-  toggleText: {
-    fontFamily: 'P600',
+  planTitleActive: {
+    color: Palette.primary.darkGreen,
+  },
+  planDuration: {
+    fontFamily: 'P400',
     fontSize: 12,
     color: Palette.neutrals.ash,
   },
-  toggleTextActive: {
-    color: Palette.neutrals.white,
+  planPriceCol: {
+    alignItems: 'flex-end',
+  },
+  planPrice: {
     fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.neutrals.ink,
   },
-  singlePlanBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginTop: 6,
-  },
-  singlePlanBadgeText: {
-    fontFamily: 'P600',
-    fontSize: 12,
+  planPriceActive: {
     color: Palette.primary.darkGreen,
   },
-  priceBox: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginTop: 6,
-  },
-  priceAmount: {
-    fontFamily: 'P700',
-    fontSize: 28,
-    color: Palette.primary.darkGreen,
-  },
-  priceSub: {
-    fontFamily: 'P500',
-    fontSize: 14,
+  planPerUnit: {
+    fontFamily: 'P400',
+    fontSize: 11,
     color: Palette.neutrals.ash,
-    marginLeft: 4,
   },
 });
