@@ -1,8 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { Property } from '@/types/property';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import {
+    Animated,
     Image,
     StyleSheet,
     Text,
@@ -21,10 +22,27 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     onPress,
     onToggleFavorite,
 }) => {
-    const [isFav, setIsFav] = useState(property.isFavorite ?? false);
+    const isFav = Boolean(property.isFavorite);
+    const scaleAnim = useRef(new Animated.Value(1)).current;
 
-    const handleFavPress = () => {
-        setIsFav((prev) => !prev);
+    const handleFavPress = (e?: any) => {
+        if (e && e.stopPropagation) {
+            e.stopPropagation();
+        }
+        Animated.sequence([
+            Animated.timing(scaleAnim, {
+                toValue: 1.35,
+                duration: 120,
+                useNativeDriver: true,
+            }),
+            Animated.spring(scaleAnim, {
+                toValue: 1,
+                friction: 3,
+                tension: 40,
+                useNativeDriver: true,
+            }),
+        ]).start();
+
         if (onToggleFavorite) {
             onToggleFavorite(property.id);
         }
@@ -85,11 +103,13 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                     style={styles.favoriteButton}
                     onPress={handleFavPress}
                 >
-                    <Ionicons
-                        name={isFav ? 'heart' : 'heart-outline'}
-                        size={16}
-                        color={isFav ? Palette.semantic.error : Palette.neutrals.ink}
-                    />
+                    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+                        <Ionicons
+                            name={isFav ? 'heart' : 'heart-outline'}
+                            size={16}
+                            color={isFav ? Palette.semantic.error : Palette.neutrals.ink}
+                        />
+                    </Animated.View>
                 </TouchableOpacity>
 
                 {/* Bottom Right: Image Count */}

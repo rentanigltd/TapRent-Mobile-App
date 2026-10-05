@@ -4,9 +4,10 @@ import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skelet
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
     ActivityIndicator,
+    Animated,
     Dimensions,
     FlatList,
     Image,
@@ -55,6 +56,24 @@ const PropertyDetails = () => {
     } = usePropertyDetails();
 
     const [isViewerVisible, setIsViewerVisible] = useState(false);
+    const favScaleAnim = useRef(new Animated.Value(1)).current;
+
+    const onFavPress = () => {
+        Animated.sequence([
+            Animated.timing(favScaleAnim, {
+                toValue: 1.35,
+                duration: 120,
+                useNativeDriver: true,
+            }),
+            Animated.spring(favScaleAnim, {
+                toValue: 1,
+                friction: 3,
+                tension: 40,
+                useNativeDriver: true,
+            }),
+        ]).start();
+        handleFavToggle();
+    };
 
     if (!property) return <PropertyDetailsSkeleton />;
 
@@ -99,14 +118,16 @@ const PropertyDetails = () => {
 
                             <TouchableOpacity
                                 style={styles.iconCircleButton}
-                                onPress={handleFavToggle}
+                                onPress={onFavPress}
                                 activeOpacity={0.8}
                             >
-                                <Ionicons
-                                    name={property.isFavorite ? 'heart' : 'heart-outline'}
-                                    size={20}
-                                    color={property.isFavorite ? Palette.semantic.error : Palette.primary.darkGreen}
-                                />
+                                <Animated.View style={{ transform: [{ scale: favScaleAnim }] }}>
+                                    <Ionicons
+                                        name={property.isFavorite ? 'heart' : 'heart-outline'}
+                                        size={20}
+                                        color={property.isFavorite ? Palette.semantic.error : Palette.primary.darkGreen}
+                                    />
+                                </Animated.View>
                             </TouchableOpacity>
                         </View>
                     </View>
