@@ -395,6 +395,7 @@ export function useProfile() {
     setEditYearsExperience,
     editCategory,
     setEditCategory,
+    isPrimeUser: Boolean(user?.is_prime_user || user?.isPrimeUser || generalData?.is_prime_user),
     handlePickAvatar,
     handleSaveProfile,
     handleLogoutPress,
