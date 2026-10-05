@@ -155,9 +155,7 @@ export function useCreateListing() {
       isUploadingImage ||
       uploadedImages.some((url) => !url.startsWith("http"))
     ) {
-      toast.info(
-        "Please wait for photos to finish uploading.",
-      );
+      toast.info("Please wait for photos to finish uploading.");
       return;
     }
 
@@ -168,8 +166,7 @@ export function useCreateListing() {
       parseInt(cautionFee.replace(/[^0-9]/g, ""), 10) || 0;
     const numericAgencyFee =
       parseInt(agencyFee.replace(/[^0-9]/g, ""), 10) || 0;
-    const numericLegalFee =
-      parseInt(legalFee.replace(/[^0-9]/g, ""), 10) || 0;
+    const numericLegalFee = parseInt(legalFee.replace(/[^0-9]/g, ""), 10) || 0;
 
     // Calculate percentage for backend apartment_specifications schema
     let agencyFeePercent = 0;
@@ -215,7 +212,8 @@ export function useCreateListing() {
           apartment_type: category.toLowerCase().includes("self")
             ? "self_contain"
             : "flat",
-          bedrooms: parseInt(bedrooms, 10) || (category.includes("Self") ? 1 : 2),
+          bedrooms:
+            parseInt(bedrooms, 10) || (category.includes("Self") ? 1 : 2),
           bathrooms: parseInt(bathrooms, 10) || 1,
           is_serviced: hasModernFacilities,
           is_furnished: isFurnished,
@@ -243,7 +241,10 @@ export function useCreateListing() {
       if ((res as any)?.error || (res as any)?.success === false) {
         modal.error({
           title: "Error",
-          message: (res as any)?.message || (res as any)?.error || "Failed to create listing. Please try again.",
+          message:
+            (res as any)?.message ||
+            (res as any)?.error ||
+            "Failed to create listing. Please try again.",
         });
         return;
       }
@@ -283,18 +284,12 @@ export function useCreateListing() {
       dispatch(addProperty(newProperty));
       modal.success({
         title: "Success",
-        message: res?.message || "New property listing posted successfully!",
+        message: res?.message || "",
       });
       router.back();
     } catch (err: any) {
       console.error("[API Create Property Error]:", err);
-      const errorMessage =
-        typeof err?.data?.message === "string"
-          ? err.data.message
-          : Array.isArray(err?.data?.message)
-            ? err.data.message.join(", ")
-            : err?.message ||
-              "Failed to create listing. Please try again.";
+      const errorMessage = err.message;
       modal.error({
         title: "Error",
         message: errorMessage,
