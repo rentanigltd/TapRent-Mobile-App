@@ -21,6 +21,7 @@ interface ProfileAvatarHeroProps {
   onPickAvatar: () => void;
   joinedDate?: string;
   ratingStars?: number;
+  isPrimeUser?: boolean;
 }
 
 export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
@@ -33,6 +34,7 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
   onPickAvatar,
   joinedDate = 'Joined since July 2026',
   ratingStars = 5,
+  isPrimeUser = false,
 }) => {
   return (
     <View style={styles.avatarSection}>
@@ -68,6 +70,14 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
         />
       ) : (
         <Text style={styles.userName}>{userName}</Text>
+      )}
+
+      {/* Prime Member Badge */}
+      {isPrimeUser && (
+        <View style={styles.primeBadge}>
+          <Ionicons name="sparkles" size={11} color="#B45309" />
+          <Text style={styles.primeBadgeText}>PRIME MEMBER</Text>
+        </View>
       )}
 
       {/* Joined Date */}
@@ -153,5 +163,23 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     minWidth: 160,
     paddingVertical: 2,
+  },
+  primeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    marginBottom: 4,
+  },
+  primeBadgeText: {
+    fontFamily: 'P700',
+    fontSize: 10,
+    color: '#B45309',
+    letterSpacing: 0.5,
   },
 });

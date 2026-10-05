@@ -45,6 +45,7 @@ export default function ProfileScreen() {
     setEditYearsExperience,
     editCategory,
     setEditCategory,
+    isPrimeUser,
     handlePickAvatar,
     handleSaveProfile,
     handleLogoutPress,
@@ -76,6 +77,7 @@ export default function ProfileScreen() {
           editName={editName}
           onNameChange={setEditName}
           onPickAvatar={handlePickAvatar}
+          isPrimeUser={isPrimeUser}
         />
 
         {/* Basic Information Section */}
