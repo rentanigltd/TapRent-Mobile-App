@@ -1,6 +1,6 @@
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
-import { useGetPropertiesQuery } from '@/services/propertiesApi';
+import { useGetMyPropertiesQuery } from '@/services/propertiesApi';
 import { Property } from '@/types/property';
 import { useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
@@ -11,12 +11,16 @@ export function useListings() {
   const accountType = useSelector(selectAccountType);
   const reduxProperties = useSelector(selectAllProperties);
 
-  const { data: apiProperties, isLoading, refetch } = useGetPropertiesQuery();
+  const { data: apiProperties, isLoading, refetch } = useGetMyPropertiesQuery();
 
   const currentUserName = user?.name || (accountType === 'Landlord' ? 'Property Owner' : 'Verified Agent');
   const currentUserAvatar = user?.avatar || '';
+  const userId = user?.id;
 
-  const rawListings = (apiProperties && apiProperties.length > 0) ? apiProperties : reduxProperties;
+  // Prioritize own properties from /properties/me API. In offline mode, filter redux by owner_id
+  const rawListings = apiProperties !== undefined
+    ? apiProperties
+    : (userId ? reduxProperties.filter((p) => p.owner_id === userId) : []);
 
   const displayProperties: Property[] = rawListings.map((prop) => ({
     ...prop,
