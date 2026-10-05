@@ -3,6 +3,7 @@ import { FilterModal } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MatchAlertModal } from '@/components/home/MatchAlertModal';
 import { ServiceProviderJobFeed } from '@/components/home/ServiceProviderJobFeed';
+import { SponsoredSection } from '@/components/home/SponsoredSection';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -41,6 +42,7 @@ const Home = () => {
         handleNotificationPress,
         handlePropertyPress,
         handleToggleFavorite,
+        sponsoredProperties,
     } = useHome();
 
     return (
@@ -85,6 +87,15 @@ const Home = () => {
                                 onToggleFavorite={handleToggleFavorite}
                                 refreshing={isRefreshing}
                                 onRefresh={handleRefresh}
+                                ListHeaderComponent={
+                                    sponsoredProperties.length > 0 ? (
+                                        <SponsoredSection
+                                            properties={sponsoredProperties}
+                                            onPropertyPress={handlePropertyPress}
+                                            onToggleFavorite={handleToggleFavorite}
+                                        />
+                                    ) : null
+                                }
                             />
                         ) : (
                             <ScrollView

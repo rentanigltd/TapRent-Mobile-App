@@ -127,6 +127,8 @@ export function useProfile() {
           country: generalData.kyc?.country,
           state: generalData.kyc?.state,
           lga: generalData.kyc?.lga,
+          is_prime_user: generalData.is_prime_user,
+          isPrimeUser: generalData.is_prime_user,
         }),
       );
       updateStoredAuthUser({
@@ -143,6 +145,8 @@ export function useProfile() {
         country: generalData.kyc?.country,
         state: generalData.kyc?.state,
         lga: generalData.kyc?.lga,
+        is_prime_user: generalData.is_prime_user,
+        isPrimeUser: generalData.is_prime_user,
       });
     } else if (user) {
       setEditName(user.name || "");

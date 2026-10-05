@@ -88,6 +88,8 @@ export const normalizeProperty = (item: any): Property => {
     agency_fee: item.details?.agency_fee ?? item.agency_fee,
     legal_fee: item.details?.legal_fee ?? item.legal_fee,
     utility_cost: item.details?.utility_cost ?? item.utility_cost,
+    is_sponsored: Boolean(item.is_sponsored || item.isSponsored),
+    is_boosted: Boolean(item.is_boosted || item.isBoosted),
   };
 };
 
@@ -214,6 +216,22 @@ export const propertiesApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Properties', 'Favorites'],
     }),
+
+    getSponsoredProperties: builder.query<Property[], void>({
+      query: () => '/properties/sponsored',
+      providesTags: ['Properties'],
+      transformResponse: (response: any) => {
+        let rawList: any[] = [];
+        if (Array.isArray(response)) {
+          rawList = response;
+        } else if (response?.data && Array.isArray(response.data.properties)) {
+          rawList = response.data.properties;
+        } else if (response?.data && Array.isArray(response.data)) {
+          rawList = response.data;
+        }
+        return rawList.map(normalizeProperty);
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -231,4 +249,5 @@ export const {
   useUpdatePropertyMutation,
   useDeletePropertyMutation,
   useTogglePropertyPublishMutation,
+  useGetSponsoredPropertiesQuery,
 } = propertiesApi;

@@ -1,14 +1,17 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectAccountType } from '@/features/auth/authSelectors';
 import {
   useCalendar,
   ScheduleEventItem,
   InventoryChecklistData,
 } from '@/hooks/useCalendar';
+import { useGetInspectionAvailabilityQuery } from '@/services/inspectionApi';
 import { ApiInspectionItem } from '@/types/inspection';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import {
   ActivityIndicator,
   Modal,
@@ -26,6 +29,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function CalendarScreen() {
   const router = useRouter();
   const { toast } = useToast();
+  const accountType = useSelector(selectAccountType);
+
   const {
     isServiceProvider,
     selectedDateIso,
@@ -41,6 +46,7 @@ export default function CalendarScreen() {
     handleNextWeek,
     handleGoToToday,
     handleRescheduleInspection,
+    handleConfirmAttendance,
     handleCancelInspection,
     handleCompleteInventoryLog,
     handleDeleteInspection,
@@ -59,8 +65,19 @@ export default function CalendarScreen() {
   // 1. Reschedule Modal
   const [rescheduleModalVisible, setRescheduleModalVisible] = useState(false);
   const [targetInspectionId, setTargetInspectionId] = useState<string>('');
-  const [rescheduleDate, setRescheduleDate] = useState<string>('');
-  const [rescheduleTime, setRescheduleTime] = useState<string>('10:00 AM');
+  const [targetPropertyId, setTargetPropertyId] = useState<string>('');
+  const [rescheduleDate, setRescheduleDate] = useState<string>(selectedDateIso);
+  const [selectedSlotId, setSelectedSlotId] = useState<string>('');
+  const [rescheduleReason, setRescheduleReason] = useState<string>('');
+
+  // Fetch real available slots for property when reschedule date is chosen
+  const { data: slotAvailabilityRes, isLoading: isLoadingSlots } =
+    useGetInspectionAvailabilityQuery(
+      { property_id: targetPropertyId, date: rescheduleDate },
+      { skip: !targetPropertyId || !rescheduleDate }
+    );
+
+  const availableSlots = slotAvailabilityRes?.data?.slots || [];
 
   // 2. Cancel Modal
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
@@ -69,14 +86,13 @@ export default function CalendarScreen() {
   // 3. Inventory Log & Complete Modal
   const [inventoryModalVisible, setInventoryModalVisible] = useState(false);
   const [inventoryLog, setInventoryLog] = useState<InventoryChecklistData>({
-    doorsAndLocks: true,
-    windowsAndGlass: true,
-    electricalAndFittings: true,
-    plumbingAndTaps: true,
-    wallsAndPaint: true,
-    keysVerified: true,
-    conditionRating: 9,
-    notes: '',
+    running_water: true,
+    dedicated_prepaid_meter: true,
+    tiled_floors: true,
+    security_guard: true,
+    dedicated_parking: false,
+    accuracy_score: 8,
+    review: '',
   });
 
   // 4. Service Provider Add/Edit Schedule Modal
@@ -93,9 +109,12 @@ export default function CalendarScreen() {
   const title = isServiceProvider ? 'My Schedule' : 'My Calendar';
 
   // Open Reschedule Modal
-  const openRescheduleModal = (inspectionId: string) => {
+  const openRescheduleModal = (inspectionId: string, propertyId?: string) => {
     setTargetInspectionId(inspectionId);
+    setTargetPropertyId(propertyId || '');
     setRescheduleDate(selectedDateIso);
+    setSelectedSlotId('');
+    setRescheduleReason('');
     setRescheduleModalVisible(true);
   };
 
@@ -197,6 +216,17 @@ export default function CalendarScreen() {
     const isCompleted = String(rawStatus).toLowerCase() === 'completed';
     const isCancelled = String(rawStatus).toLowerCase() === 'cancelled';
 
+    const propertyId =
+      item.property?.id || item.property_id || item.booking?.property_id || '';
+    const isTenant = accountType === 'Tenant';
+    const isHost = accountType === 'Landlord' || accountType === 'Agent';
+    const hasTenantConfirmed = Boolean(
+      item.tenantConfirmed || item.booking?.tenant_confirmed
+    );
+    const hasHostConfirmed = Boolean(
+      item.hostConfirmed || item.booking?.host_confirmed
+    );
+
     return (
       <View key={bookingId} style={styles.inspectionCard}>
         <View style={styles.timeHeaderRow}>
@@ -232,6 +262,61 @@ export default function CalendarScreen() {
 
         <Text style={styles.inspectionTitle}>{cardTitle}</Text>
 
+        {/* Dual Attendance Verification Status */}
+        {!isCancelled && (
+          <View style={styles.attendanceStatusRow}>
+            <View
+              style={[
+                styles.attendeePill,
+                hasTenantConfirmed
+                  ? styles.attendeePillDone
+                  : styles.attendeePillPending,
+              ]}
+            >
+              <Ionicons
+                name={
+                  hasTenantConfirmed ? 'checkmark-circle' : 'time-outline'
+                }
+                size={12}
+                color={hasTenantConfirmed ? '#059669' : '#D97706'}
+              />
+              <Text
+                style={[
+                  styles.attendeePillText,
+                  hasTenantConfirmed && styles.attendeePillTextDone,
+                ]}
+              >
+                Tenant: {hasTenantConfirmed ? 'Confirmed' : 'Pending'}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.attendeePill,
+                hasHostConfirmed
+                  ? styles.attendeePillDone
+                  : styles.attendeePillPending,
+              ]}
+            >
+              <Ionicons
+                name={
+                  hasHostConfirmed ? 'checkmark-circle' : 'time-outline'
+                }
+                size={12}
+                color={hasHostConfirmed ? '#059669' : '#D97706'}
+              />
+              <Text
+                style={[
+                  styles.attendeePillText,
+                  hasHostConfirmed && styles.attendeePillTextDone,
+                ]}
+              >
+                Host: {hasHostConfirmed ? 'Confirmed' : 'Pending'}
+              </Text>
+            </View>
+          </View>
+        )}
+
         {isCancelled && item.cancellationReason && (
           <View style={styles.cancellationNoticeBox}>
             <Ionicons name="information-circle" size={14} color="#EF4444" />
@@ -241,33 +326,72 @@ export default function CalendarScreen() {
           </View>
         )}
 
-        {isCompleted && item.inventoryLog && (
-          <View style={styles.inventoryLoggedBadge}>
-            <Ionicons name="checkmark-done-circle" size={15} color="#059669" />
-            <Text style={styles.inventoryLoggedText}>
-              Inventory Log Verified ({item.inventoryLog.conditionRating}/10 Rating)
-            </Text>
-          </View>
-        )}
-
         {!isCompleted && !isCancelled ? (
           <View style={styles.cardActionsContainer}>
             <View style={styles.cardActionsRow}>
-              <TouchableOpacity
-                style={styles.completeBtn}
-                activeOpacity={0.85}
-                onPress={() => openInventoryModal(bookingId)}
-              >
-                <Ionicons name="clipboard-outline" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
-                <Text style={styles.completeBtnText}>Complete & Log</Text>
-              </TouchableOpacity>
+              {isTenant && !hasTenantConfirmed && (
+                <TouchableOpacity
+                  style={styles.confirmAttendanceBtn}
+                  activeOpacity={0.85}
+                  onPress={() => handleConfirmAttendance(bookingId)}
+                >
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={14}
+                    color="#FFFFFF"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.confirmAttendanceBtnText}>
+                    Confirm Attendance
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {isHost && !hasHostConfirmed && (
+                <TouchableOpacity
+                  style={styles.confirmAttendanceBtn}
+                  activeOpacity={0.85}
+                  onPress={() => handleConfirmAttendance(bookingId)}
+                >
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={14}
+                    color="#FFFFFF"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.confirmAttendanceBtnText}>
+                    Confirm Host Attendance
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {isTenant && (hasTenantConfirmed || isCompleted) && (
+                <TouchableOpacity
+                  style={styles.completeBtn}
+                  activeOpacity={0.85}
+                  onPress={() => openInventoryModal(bookingId)}
+                >
+                  <Ionicons
+                    name="clipboard-outline"
+                    size={14}
+                    color="#FFFFFF"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.completeBtnText}>Log Accuracy</Text>
+                </TouchableOpacity>
+              )}
 
               <TouchableOpacity
                 style={styles.rescheduleBtn}
                 activeOpacity={0.85}
-                onPress={() => openRescheduleModal(bookingId)}
+                onPress={() => openRescheduleModal(bookingId, propertyId)}
               >
-                <Ionicons name="calendar-outline" size={14} color={Palette.primary.darkGreen} style={{ marginRight: 4 }} />
+                <Ionicons
+                  name="calendar-outline"
+                  size={14}
+                  color={Palette.primary.darkGreen}
+                  style={{ marginRight: 4 }}
+                />
                 <Text style={styles.rescheduleBtnText}>Reschedule</Text>
               </TouchableOpacity>
             </View>
@@ -293,6 +417,24 @@ export default function CalendarScreen() {
           </View>
         ) : (
           <View style={styles.finishedActionsRow}>
+            {isTenant && isCompleted && (
+              <TouchableOpacity
+                style={styles.completeBtn}
+                activeOpacity={0.85}
+                onPress={() => openInventoryModal(bookingId)}
+              >
+                <Ionicons
+                  name="clipboard-outline"
+                  size={14}
+                  color="#FFFFFF"
+                  style={{ marginRight: 4 }}
+                />
+                <Text style={styles.completeBtnText}>
+                  Log Property Accuracy
+                </Text>
+              </TouchableOpacity>
+            )}
+
             <TouchableOpacity
               style={styles.deleteLinkBtn}
               onPress={() => handleDeleteInspection(bookingId)}
@@ -646,29 +788,52 @@ export default function CalendarScreen() {
               placeholder="e.g. 2026-10-05"
             />
 
-            <Text style={styles.fieldLabel}>Select Preferred Time</Text>
-            <View style={styles.timeSlotRow}>
-              {['09:00 AM', '11:00 AM', '02:00 PM', '04:00 PM'].map((slot) => (
-                <TouchableOpacity
-                  key={slot}
-                  style={[
-                    styles.timeSlotPill,
-                    rescheduleTime === slot && styles.timeSlotPillActive,
-                  ]}
-                  onPress={() => setRescheduleTime(slot)}
-                  activeOpacity={0.8}
-                >
-                  <Text
-                    style={[
-                      styles.timeSlotText,
-                      rescheduleTime === slot && styles.timeSlotTextActive,
-                    ]}
-                  >
-                    {slot}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <Text style={styles.fieldLabel}>Select Available Inspection Slot</Text>
+            {isLoadingSlots ? (
+              <View style={{ paddingVertical: 12, alignItems: 'center' }}>
+                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
+                  Loading available inspection slots...
+                </Text>
+              </View>
+            ) : availableSlots.filter((s) => s.status === 'available').length > 0 ? (
+              <View style={styles.timeSlotRow}>
+                {availableSlots
+                  .filter((s) => s.status === 'available')
+                  .map((slot) => (
+                    <TouchableOpacity
+                      key={slot.id}
+                      style={[
+                        styles.timeSlotPill,
+                        selectedSlotId === slot.id && styles.timeSlotPillActive,
+                      ]}
+                      onPress={() => setSelectedSlotId(slot.id)}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.timeSlotText,
+                          selectedSlotId === slot.id && styles.timeSlotTextActive,
+                        ]}
+                      >
+                        {slot.start_time} - {slot.end_time}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+              </View>
+            ) : (
+              <Text style={{ fontSize: 12, color: '#DC2626', marginVertical: 8 }}>
+                No available inspection slots found for this property on {rescheduleDate}. Please choose another date.
+              </Text>
+            )}
+
+            <Text style={styles.fieldLabel}>Reason for Rescheduling (Optional)</Text>
+            <TextInput
+              style={styles.inputField}
+              value={rescheduleReason}
+              onChangeText={setRescheduleReason}
+              placeholder="e.g. Schedule conflict or delay"
+            />
 
             <View style={styles.modalActionsRow}>
               <TouchableOpacity
@@ -678,12 +843,16 @@ export default function CalendarScreen() {
                 <Text style={styles.modalCancelBtnText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.modalConfirmBtn}
+                style={[
+                  styles.modalConfirmBtn,
+                  !selectedSlotId && { opacity: 0.5 },
+                ]}
+                disabled={!selectedSlotId}
                 onPress={() => {
                   handleRescheduleInspection(
                     targetInspectionId,
-                    rescheduleDate,
-                    rescheduleTime
+                    selectedSlotId,
+                    rescheduleReason
                   );
                   setRescheduleModalVisible(false);
                 }}
@@ -800,20 +969,19 @@ export default function CalendarScreen() {
                 </Text>
               </View>
 
-              {/* Checklist Switches */}
+              {/* Verified Amenity Checklist Switches */}
               <View style={styles.checklistGroup}>
                 {[
-                  { key: 'doorsAndLocks', label: 'Doors, Deadbolts & Keys verified' },
-                  { key: 'windowsAndGlass', label: 'Windows & Glass Panels Intact' },
-                  { key: 'electricalAndFittings', label: 'Electrical Sockets & Lighting Functional' },
-                  { key: 'plumbingAndTaps', label: 'Plumbing, Taps & Water Pressure Active' },
-                  { key: 'wallsAndPaint', label: 'Walls, Ceiling & Floor Condition Acceptable' },
-                  { key: 'keysVerified', label: 'Key Set Handover or Verification Completed' },
+                  { key: 'running_water', label: 'Running Water Active & Functional' },
+                  { key: 'dedicated_prepaid_meter', label: 'Dedicated Prepaid Meter Present' },
+                  { key: 'tiled_floors', label: 'Tiled Floors Intact & Undamaged' },
+                  { key: 'security_guard', label: 'Security Guard On Duty' },
+                  { key: 'dedicated_parking', label: 'Dedicated Parking Space Available' },
                 ].map((item) => (
                   <View key={item.key} style={styles.checkRow}>
                     <Text style={styles.checkLabel}>{item.label}</Text>
                     <Switch
-                      value={(inventoryLog as any)[item.key]}
+                      value={Boolean((inventoryLog as any)[item.key])}
                       onValueChange={(val) =>
                         setInventoryLog((prev) => ({ ...prev, [item.key]: val }))
                       }
@@ -824,9 +992,9 @@ export default function CalendarScreen() {
                 ))}
               </View>
 
-              {/* Rating Authority 1-10 */}
+              {/* Accuracy Score 1-10 */}
               <Text style={styles.fieldLabel}>
-                Rating Authority Score: {inventoryLog.conditionRating}/10
+                Listing Accuracy Score: {inventoryLog.accuracy_score}/10
               </Text>
               <View style={styles.ratingRow}>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
@@ -834,16 +1002,16 @@ export default function CalendarScreen() {
                     key={num}
                     style={[
                       styles.ratingNumberBox,
-                      inventoryLog.conditionRating === num && styles.ratingNumberBoxActive,
+                      inventoryLog.accuracy_score === num && styles.ratingNumberBoxActive,
                     ]}
                     onPress={() =>
-                      setInventoryLog((prev) => ({ ...prev, conditionRating: num }))
+                      setInventoryLog((prev) => ({ ...prev, accuracy_score: num }))
                     }
                   >
                     <Text
                       style={[
                         styles.ratingNumberText,
-                        inventoryLog.conditionRating === num && styles.ratingNumberTextActive,
+                        inventoryLog.accuracy_score === num && styles.ratingNumberTextActive,
                       ]}
                     >
                       {num}
@@ -852,14 +1020,14 @@ export default function CalendarScreen() {
                 ))}
               </View>
 
-              <Text style={styles.fieldLabel}>Inventory Notes & Remarks</Text>
+              <Text style={styles.fieldLabel}>Review Observations & Remarks</Text>
               <TextInput
                 style={styles.inventoryTextArea}
-                value={inventoryLog.notes}
+                value={inventoryLog.review}
                 onChangeText={(text) =>
-                  setInventoryLog((prev) => ({ ...prev, notes: text }))
+                  setInventoryLog((prev) => ({ ...prev, review: text }))
                 }
-                placeholder="Log any noticeable defects, damages or key meter readings..."
+                placeholder="Log physical observations, condition of fittings, or discrepancy remarks..."
                 placeholderTextColor="#9CA3AF"
                 multiline
                 numberOfLines={3}
@@ -1687,6 +1855,53 @@ const styles = StyleSheet.create({
   modalConfirmBtnText: {
     fontSize: 13,
     fontFamily: 'P700',
+    color: '#FFFFFF',
+  },
+  attendanceStatusRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginVertical: 8,
+  },
+  attendeePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  attendeePillDone: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+  },
+  attendeePillPending: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+  },
+  attendeePillText: {
+    fontSize: 11,
+    fontFamily: 'P500',
+    color: '#6B7280',
+  },
+  attendeePillTextDone: {
+    color: '#059669',
+    fontFamily: 'P600',
+  },
+  confirmAttendanceBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#059669',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  confirmAttendanceBtnText: {
+    fontSize: 12,
+    fontFamily: 'P600',
     color: '#FFFFFF',
   },
 });

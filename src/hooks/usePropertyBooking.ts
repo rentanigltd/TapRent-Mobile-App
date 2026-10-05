@@ -174,6 +174,20 @@ export function usePropertyBooking() {
       });
       router.back();
     } catch (err: any) {
+      if (
+        err?.status === 409 ||
+        err?.data?.error?.includes('already been booked') ||
+        err?.data?.error?.includes('conflict') ||
+        err?.data?.error?.includes('no longer available')
+      ) {
+        modal.error({
+          title: 'Slot Unavailable',
+          message:
+            'This inspection slot is no longer available or was just booked by another tenant. Please pick another time slot.',
+        });
+        return;
+      }
+
       const errorMessage =
         err?.data?.message ||
         err?.data?.error ||

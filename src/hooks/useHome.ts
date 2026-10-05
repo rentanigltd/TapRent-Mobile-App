@@ -2,7 +2,12 @@ import { CategoryOption, FilterState } from '@/components/home/FilterModal';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
-import { useAddFavoriteMutation, useGetPropertiesQuery, useRemoveFavoriteMutation } from '@/services/propertiesApi';
+import {
+  useAddFavoriteMutation,
+  useGetPropertiesQuery,
+  useGetSponsoredPropertiesQuery,
+  useRemoveFavoriteMutation,
+} from '@/services/propertiesApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
@@ -42,12 +47,18 @@ export function useHome() {
     refetch: refetchProfile,
   } = useGetUserProfileQuery();
 
+  const {
+    data: sponsoredProperties = [],
+    isLoading: isFetchingSponsored,
+    refetch: refetchSponsored,
+  } = useGetSponsoredPropertiesQuery();
+
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([refetchProperties(), refetchProfile()]);
+      await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored()]);
     } catch {
       // Ignore refresh error
     } finally {
@@ -358,5 +369,7 @@ export function useHome() {
     handleNotificationPress,
     handlePropertyPress,
     handleToggleFavorite,
+    sponsoredProperties,
+    isFetchingSponsored,
   };
 }

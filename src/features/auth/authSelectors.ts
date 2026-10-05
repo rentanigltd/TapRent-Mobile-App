@@ -22,3 +22,6 @@ export const selectAccountType = (state: RootState): string => {
   return rawRole || 'Tenant';
 };
 
+export const selectIsPrimeUser = (state: RootState): boolean =>
+  Boolean(state.auth?.user?.is_prime_user ?? state.auth?.user?.isPrimeUser ?? false);
+

@@ -67,10 +67,17 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                     resizeMode="cover"
                 />
 
-                {/* Top Left Badge: Time Posted */}
-                <View style={styles.timeBadge}>
-                    <Text style={styles.timeBadgeText}>{typeof property.timePosted === 'string' ? property.timePosted : 'Recently'}</Text>
-                </View>
+                {/* Top Left Badge: Sponsored / Time Posted */}
+                {property.is_sponsored || property.is_boosted ? (
+                    <View style={styles.sponsoredBadge}>
+                        <Ionicons name="sparkles" size={10} color="#FFD700" />
+                        <Text style={styles.sponsoredBadgeText}>SPONSORED</Text>
+                    </View>
+                ) : (
+                    <View style={styles.timeBadge}>
+                        <Text style={styles.timeBadgeText}>{typeof property.timePosted === 'string' ? property.timePosted : 'Recently'}</Text>
+                    </View>
+                )}
 
                 {/* Top Right: Favorite Button */}
                 <TouchableOpacity
@@ -248,5 +255,26 @@ const styles = StyleSheet.create({
         width: 12,
         height: 12,
         borderRadius: 6,
+    },
+    sponsoredBadge: {
+        position: 'absolute',
+        top: 8,
+        left: 8,
+        backgroundColor: '#78350F',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: 7,
+        paddingVertical: 3,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#FDE68A',
+    },
+    sponsoredBadgeText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        fontSize: 9,
+        color: '#FEF3C7',
+        letterSpacing: 0.5,
     },
 });

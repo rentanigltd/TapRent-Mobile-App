@@ -6,8 +6,16 @@ import {
   useGetInspectionsQuery,
   useUpdateInspectionStatusMutation,
   useCancelInspectionMutation,
+  useRescheduleInspectionMutation,
+  useConfirmTenantInspectionMutation,
+  useConfirmHostInspectionMutation,
+  useCreateInspectionInventoryLogMutation,
 } from '@/services/inspectionApi';
-import { ApiInspectionItem } from '@/types/inspection';
+import {
+  ApiInspectionItem,
+  InspectionInventoryChecklist,
+  InspectionInventoryLogPayload,
+} from '@/types/inspection';
 
 export interface CalendarDayItem {
   dateObj: Date;
@@ -33,14 +41,13 @@ export interface ScheduleEventItem {
 }
 
 export interface InventoryChecklistData {
-  doorsAndLocks: boolean;
-  windowsAndGlass: boolean;
-  electricalAndFittings: boolean;
-  plumbingAndTaps: boolean;
-  wallsAndPaint: boolean;
-  keysVerified: boolean;
-  conditionRating: number; // 1 to 10
-  notes: string;
+  running_water: boolean;
+  dedicated_prepaid_meter: boolean;
+  tiled_floors: boolean;
+  security_guard: boolean;
+  dedicated_parking: boolean;
+  accuracy_score: number; // 1 to 10
+  review: string;
 }
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -123,6 +130,14 @@ export function useCalendar() {
     useUpdateInspectionStatusMutation();
   const [cancelInspectionApi, { isLoading: isCancelling }] =
     useCancelInspectionMutation();
+  const [rescheduleInspectionApi, { isLoading: isRescheduling }] =
+    useRescheduleInspectionMutation();
+  const [confirmTenantApi, { isLoading: isConfirmingTenant }] =
+    useConfirmTenantInspectionMutation();
+  const [confirmHostApi, { isLoading: isConfirmingHost }] =
+    useConfirmHostInspectionMutation();
+  const [createInventoryLogApi, { isLoading: isSubmittingInventory }] =
+    useCreateInspectionInventoryLogMutation();
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -176,7 +191,8 @@ export function useCalendar() {
           computedDate: date,
           computedTime: time,
           computedStatus: status,
-          inventoryLog: null,
+          tenantConfirmed: item.booking?.tenant_confirmed ?? item.tenant_confirmed,
+          hostConfirmed: item.booking?.host_confirmed ?? item.host_confirmed,
           cancellationReason: cancelledMap[id]?.reason,
         };
       });
@@ -244,16 +260,70 @@ export function useCalendar() {
     return scheduleEvents.filter((item) => item.date === selectedDateIso);
   }, [scheduleEvents, selectedDateIso]);
 
-  // Action: Reschedule Inspection (Backend contract blocked: No reschedule API available)
+  // Action: Reschedule Inspection (POST /inspections/:id/reschedule)
   const handleRescheduleInspection = useCallback(
-    (_inspectionId: string, _newDate: string, _newTime: string) => {
-      modal.info({
-        title: 'Reschedule Unavailable',
-        message:
-          'Automated inspection rescheduling is currently pending backend contract support. Please message the host or tenant directly via chat to arrange a new inspection time.',
-      });
+    async (inspectionId: string, newSlotId: string, reason?: string) => {
+      if (!newSlotId) {
+        modal.error({
+          title: 'Slot Required',
+          message: 'Please choose an available inspection time slot.',
+        });
+        return;
+      }
+
+      try {
+        const res = await rescheduleInspectionApi({
+          inspection_id: inspectionId,
+          body: {
+            new_slot_id: newSlotId,
+            reason: reason?.trim() || undefined,
+          },
+        }).unwrap();
+
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Reschedule Failed',
+            message:
+              (res as any)?.message ||
+              (res as any)?.error ||
+              'Unable to reschedule inspection.',
+          });
+          return;
+        }
+
+        modal.success({
+          title: 'Inspection Rescheduled',
+          message:
+            res?.message ||
+            'Inspection appointment has been successfully rescheduled to the new slot.',
+        });
+        refetch();
+      } catch (err: any) {
+        if (
+          err?.status === 409 ||
+          err?.data?.error?.includes('conflict') ||
+          err?.data?.error?.includes('already been booked')
+        ) {
+          modal.error({
+            title: 'Slot Unavailable',
+            message:
+              'This inspection slot is no longer available or was just booked by another tenant. Please select another slot.',
+          });
+          return;
+        }
+
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to reschedule inspection on the server.';
+        modal.error({
+          title: 'Reschedule Failed',
+          message: errorMessage,
+        });
+      }
     },
-    [modal]
+    [rescheduleInspectionApi, modal, refetch]
   );
 
   // Action: Cancel Inspection (Backed by real POST /inspections/:id/cancel)
@@ -273,6 +343,7 @@ export function useCalendar() {
           message:
             'Inspection has been cancelled on the server. The host and tenant have been notified.',
         });
+        refetch();
       } catch (err: any) {
         modal.error({
           title: 'Cancellation Failed',
@@ -281,31 +352,111 @@ export function useCalendar() {
         });
       }
     },
-    [cancelInspectionApi, modal]
+    [cancelInspectionApi, modal, refetch]
   );
 
-  // Action: Complete Inspection (Status update to backend; inventory sync pending backend contract)
-  const handleCompleteInventoryLog = useCallback(
-    async (inspectionId: string, _checklist: InventoryChecklistData) => {
+  // Action: Dual Attendance Confirmation (POST /confirm-tenant or POST /confirm-host)
+  const handleConfirmAttendance = useCallback(
+    async (inspectionId: string) => {
       try {
-        await updateInspectionStatus({
-          inspection_id: inspectionId,
-          body: { status: 'completed' },
-        }).unwrap();
+        let res: any;
+        if (accountType === 'Tenant') {
+          res = await confirmTenantApi(inspectionId).unwrap();
+        } else {
+          res = await confirmHostApi(inspectionId).unwrap();
+        }
+
+        if (res?.error || res?.success === false) {
+          modal.error({
+            title: 'Confirmation Failed',
+            message:
+              res?.message || res?.error || 'Unable to confirm inspection attendance.',
+          });
+          return;
+        }
+
         modal.success({
-          title: 'Inspection Completed',
+          title: 'Attendance Confirmed',
           message:
-            'Inspection marked as completed on the platform. Note: Server-side inventory checklist and rating authority persistence is pending backend contract availability.',
+            res?.message ||
+            (accountType === 'Tenant'
+              ? 'Your attendance has been confirmed.'
+              : 'Host attendance confirmed. Inspection marks completed once both parties confirm.'),
         });
+        refetch();
       } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to confirm attendance on the server.';
         modal.error({
-          title: 'Status Update Failed',
-          message:
-            err?.data?.message || err?.message || 'Failed to update inspection status on the server.',
+          title: 'Confirmation Failed',
+          message: errorMessage,
         });
       }
     },
-    [updateInspectionStatus, modal]
+    [accountType, confirmTenantApi, confirmHostApi, modal, refetch]
+  );
+
+  // Action: Complete & Submit Inventory Log (POST /inspections/:id/inventory-log)
+  const handleCompleteInventoryLog = useCallback(
+    async (inspectionId: string, checklistData: InventoryChecklistData) => {
+      // Ensure score is strictly clamped between 1 and 10
+      const clampedScore = Math.max(
+        1,
+        Math.min(10, Math.round(checklistData.accuracy_score || 8))
+      );
+
+      const payload: InspectionInventoryLogPayload = {
+        accuracy_score: clampedScore,
+        checklist: {
+          running_water: Boolean(checklistData.running_water),
+          dedicated_prepaid_meter: Boolean(checklistData.dedicated_prepaid_meter),
+          tiled_floors: Boolean(checklistData.tiled_floors),
+          security_guard: Boolean(checklistData.security_guard),
+          dedicated_parking: Boolean(checklistData.dedicated_parking),
+        },
+        review: checklistData.review?.trim() || undefined,
+      };
+
+      try {
+        const res = await createInventoryLogApi({
+          inspection_id: inspectionId,
+          body: payload,
+        }).unwrap();
+
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Submission Failed',
+            message:
+              (res as any)?.message ||
+              (res as any)?.error ||
+              'Unable to record inspection inventory log.',
+          });
+          return;
+        }
+
+        modal.success({
+          title: 'Inventory Log Recorded',
+          message:
+            res?.message ||
+            'Property accuracy score and amenity checklist have been recorded.',
+        });
+        refetch();
+      } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to record inspection inventory log on the server.';
+        modal.error({
+          title: 'Submission Failed',
+          message: errorMessage,
+        });
+      }
+    },
+    [createInventoryLogApi, modal, refetch]
   );
 
   // Action: Delete inspection
@@ -378,13 +529,20 @@ export function useCalendar() {
     allInspections: processedInspections,
     allScheduleEvents: scheduleEvents,
     isLoading: isLoading || isFetching,
-    isActionLoading: isUpdatingStatus || isCancelling,
+    isActionLoading:
+      isUpdatingStatus ||
+      isCancelling ||
+      isRescheduling ||
+      isConfirmingTenant ||
+      isConfirmingHost ||
+      isSubmittingInventory,
     refreshing,
     handleRefresh,
     handlePrevWeek,
     handleNextWeek,
     handleGoToToday,
     handleRescheduleInspection,
+    handleConfirmAttendance,
     handleCancelInspection,
     handleCompleteInventoryLog,
     handleDeleteInspection,

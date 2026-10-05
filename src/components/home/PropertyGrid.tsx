@@ -10,6 +10,7 @@ interface PropertyGridProps {
     onToggleFavorite?: (propertyId: string) => void;
     refreshing?: boolean;
     onRefresh?: () => void;
+    ListHeaderComponent?: React.ReactElement | null;
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
@@ -18,6 +19,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
     onToggleFavorite,
     refreshing = false,
     onRefresh,
+    ListHeaderComponent,
 }) => {
     const renderItem: ListRenderItem<Property> = ({ item }) => (
         <PropertyCard
@@ -33,6 +35,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             renderItem={renderItem}
             keyExtractor={(item) => item.id}
             numColumns={2}
+            ListHeaderComponent={ListHeaderComponent}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             refreshControl={

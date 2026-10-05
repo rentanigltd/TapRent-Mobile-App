@@ -17,7 +17,12 @@ export interface InspectionBooking {
     property_id: string;
     tenant_id: string;
     host_id?: string;
+    agent_id?: string;
     status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+    tenant_confirmed?: boolean;
+    host_confirmed?: boolean;
+    rescheduled_count?: number;
+    reschedule_reason?: string;
     notes?: string;
     created_at: string;
     updated_at?: string;
@@ -30,8 +35,14 @@ export interface ApiInspectionItem {
     id?: string;
     property_id?: string;
     tenant_id?: string;
+    host_id?: string;
+    agent_id?: string;
     slot_id?: string;
     status?: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'Upcoming' | 'Incomplete';
+    tenant_confirmed?: boolean;
+    host_confirmed?: boolean;
+    rescheduled_count?: number;
+    reschedule_reason?: string;
     date?: string;
     start_time?: string;
     end_time?: string;
@@ -83,5 +94,36 @@ export interface BookInspectionPayload {
 export interface UpdateInspectionStatusPayload {
     status: 'confirmed' | 'completed' | 'cancelled';
     notes?: string;
+}
+
+export interface RescheduleInspectionPayload {
+    new_slot_id: string;
+    reason?: string;
+}
+
+export interface InspectionInventoryChecklist {
+    running_water: boolean;
+    dedicated_prepaid_meter: boolean;
+    tiled_floors: boolean;
+    security_guard: boolean;
+    dedicated_parking: boolean;
+    [key: string]: boolean;
+}
+
+export interface InspectionInventoryLogPayload {
+    accuracy_score: number; // 1 to 10
+    checklist: InspectionInventoryChecklist;
+    review?: string;
+}
+
+export interface InspectionInventoryLogData {
+    id: string;
+    booking_id: string;
+    property_id: string;
+    tenant_id: string;
+    accuracy_score: number;
+    checklist: InspectionInventoryChecklist;
+    review?: string;
+    created_at: string;
 }
 

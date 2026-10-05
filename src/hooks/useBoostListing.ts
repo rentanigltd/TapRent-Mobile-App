@@ -1,12 +1,17 @@
-import { selectAccountType } from "@/features/auth/authSelectors";
+import {
+  selectAccountType,
+  selectIsPrimeUser,
+} from "@/features/auth/authSelectors";
 import { selectAllProperties } from "@/features/properties/propertiesSelectors";
 import {
   billingApi,
+  useBoostPrimeListingMutation,
   useGetCatalogQuery,
   useGetPropertyBoostStatusQuery,
   useInitiatePropertyBoostCheckoutMutation,
 } from "@/services/billingApi";
 import { useGetPropertiesQuery } from "@/services/propertiesApi";
+import { useGetUserProfileQuery } from "@/services/userApi";
 import { Property } from "@/types/property";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -24,38 +29,6 @@ export interface BoostPackage {
   features: string[];
 }
 
-export const FALLBACK_BOOST_PACKAGES: BoostPackage[] = [
-  {
-    id: "pln_boost_7d_01",
-    title: "7-Day Listing Boost",
-    price: "₦4,000",
-    priceAmount: 4000,
-    duration: "7 Days",
-    badge: "POPULAR",
-    icon: "star-outline",
-    features: [
-      "Top ranking boost in search results",
-      "Priority badge on listing card",
-      "3x more tenant views on average",
-    ],
-  },
-  {
-    id: "pln_boost_14d_01",
-    title: "14-Day Super Boost",
-    price: "₦7,500",
-    priceAmount: 7500,
-    duration: "14 Days",
-    badge: "BEST VALUE",
-    icon: "rocket-outline",
-    features: [
-      "Top ranking boost in search & category filters",
-      "Featured placement on app homepage carousel",
-      "Up to 10x higher inspection booking requests",
-      "Dedicated verified badge highlight",
-    ],
-  },
-];
-
 export function useBoostListing() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -72,7 +45,7 @@ export function useBoostListing() {
 
   // Combine properties to allow selecting a property if none passed in route
   const myProperties: Property[] = useMemo(() => {
-    return (apiProperties && apiProperties.length > 0)
+    return apiProperties && apiProperties.length > 0
       ? apiProperties
       : reduxProperties;
   }, [apiProperties, reduxProperties]);
@@ -84,7 +57,8 @@ export function useBoostListing() {
     myProperties[0]?.id ||
     "";
 
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>(initialPropertyId);
+  const [selectedPropertyId, setSelectedPropertyId] =
+    useState<string>(initialPropertyId);
 
   // If initialPropertyId was empty but properties loaded later, set it
   useEffect(() => {
@@ -98,11 +72,18 @@ export function useBoostListing() {
   }, [myProperties, selectedPropertyId]);
 
   // Fetch catalog for listing_boost plans
-  const { data: catalog = [] } = useGetCatalogQuery();
-  const boostCatalogItem = catalog.find((c) => c.service.code === "listing_boost");
+  const { data: catalog = [], isLoading: isCatalogLoading } =
+    useGetCatalogQuery();
+  const boostCatalogItem = catalog.find(
+    (c) => c.service.code === "listing_boost",
+  );
 
   const boostPackages: BoostPackage[] = useMemo(() => {
-    if (boostCatalogItem && boostCatalogItem.plans && boostCatalogItem.plans.length > 0) {
+    if (
+      boostCatalogItem &&
+      boostCatalogItem.plans &&
+      boostCatalogItem.plans.length > 0
+    ) {
       return boostCatalogItem.plans.map((p, idx) => {
         const priceNum = p.price_ngn ?? p.price ?? 0;
         const durationDays = p.duration_days ?? 7;
@@ -115,22 +96,40 @@ export function useBoostListing() {
           duration: `${durationDays} Days`,
           badge: isBestValue ? "BEST VALUE" : "POPULAR",
           icon: isBestValue ? "rocket-outline" : "star-outline",
-          features: Array.isArray(p.features) && p.features.length > 0
-            ? p.features
-            : [
-                "Top position ranking in search results",
-                "Featured listing badge for active tenants",
-                "Higher inspection inquiry rate",
-              ],
+          features:
+            Array.isArray(p.features) && p.features.length > 0
+              ? p.features
+              : [
+                  "Top position ranking in search results",
+                  "Featured listing badge for active tenants",
+                  "Higher inspection inquiry rate",
+                ],
         };
       });
     }
-    return FALLBACK_BOOST_PACKAGES;
+    return [];
   }, [boostCatalogItem]);
 
-  const [selectedPackage, setSelectedPackage] = useState<string>(
-    boostPackages[0]?.id || "pln_boost_7d_01"
+  const [selectedPackage, setSelectedPackage] = useState<string>("");
+
+  useEffect(() => {
+    if (
+      boostPackages.length > 0 &&
+      (!selectedPackage || !boostPackages.some((p) => p.id === selectedPackage))
+    ) {
+      setSelectedPackage(boostPackages[0].id);
+    }
+  }, [boostPackages, selectedPackage]);
+
+  // Prime status from Redux auth state or user profile query
+  const isPrimeUserFromAuth = useSelector(selectIsPrimeUser);
+  const { data: userProfileRes } = useGetUserProfileQuery();
+  const isPrimeUser = Boolean(
+    isPrimeUserFromAuth || userProfileRes?.data?.is_prime_user,
   );
+
+  const [boostPrimeListing, { isLoading: isApplyingPrimeBoost }] =
+    useBoostPrimeListingMutation();
 
   // Boost status query for current property
   const {
@@ -147,11 +146,69 @@ export function useBoostListing() {
   // Paystack checkout modal state
   const [isCheckoutModalVisible, setIsCheckoutModalVisible] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
-  const [checkoutReference, setCheckoutReference] = useState<string | null>(null);
+  const [checkoutReference, setCheckoutReference] = useState<string | null>(
+    null,
+  );
 
   const activePkg = useMemo(() => {
-    return boostPackages.find((p) => p.id === selectedPackage) || boostPackages[0];
+    return (
+      boostPackages.find((p) => p.id === selectedPackage) ||
+      boostPackages[0] ||
+      null
+    );
   }, [boostPackages, selectedPackage]);
+
+  // Prime 1-click boost action
+  const handleApplyPrimeBoost = () => {
+    if (!selectedPropertyId) {
+      modal.error({
+        title: "No Property Selected",
+        message: "Please choose a property listing to boost.",
+      });
+      return;
+    }
+
+    if (isApplyingPrimeBoost) {
+      return;
+    }
+
+    modal.info({
+      title: "Apply Prime Boost",
+      message: `Boost "${selectedProperty?.title || "your property"}" for 7 days using your Prime membership? (1 Prime Boost credit will be applied at ₦0).`,
+      confirmLabel: "Confirm Boost (₦0)",
+      cancelLabel: "Cancel",
+      onConfirm: async () => {
+        try {
+          const res: any = await boostPrimeListing(selectedPropertyId).unwrap();
+          if (res && (res.success === false || res.error)) {
+            modal.error({
+              title: "Prime Boost Failed",
+              message:
+                res.error || res.message || "Failed to apply Prime boost.",
+            });
+            return;
+          }
+          modal.success({
+            title: "Prime Boost Activated!",
+            message: `Your listing "${selectedProperty?.title || "Property"}" is now boosted for 7 days with Prime.`,
+          });
+          refetchBoostStatus();
+          dispatch(billingApi.util.invalidateTags(["Billing", "Properties"]));
+          setTimeout(() => {
+            router.back();
+          }, 1200);
+        } catch (err: any) {
+          console.error("[PrimeBoost] Error:", err);
+          const errorMsg =
+            err?.data?.error || err?.data?.message || err?.message;
+          modal.error({
+            title: "Prime Boost Error",
+            message: errorMsg,
+          });
+        }
+      },
+    });
+  };
 
   // Verify entitlement / boost status polling callback for PaystackCheckoutModal
   const verifyEntitlement = useCallback(async (): Promise<boolean> => {
@@ -176,13 +233,21 @@ export function useBoostListing() {
       return;
     }
 
+    if (!activePkg) {
+      modal.error({
+        title: "No Plan Selected",
+        message: "Please choose a boost package.",
+      });
+      return;
+    }
+
     if (isInitiatingCheckout || isCheckoutModalVisible) {
       return;
     }
 
     modal.info({
-      title: `Confirm ${activePkg?.title}`,
-      message: `Activate ${activePkg?.title} for ${selectedProperty?.title || 'your property'} at ${activePkg?.price} via secure Paystack checkout.`,
+      title: `Confirm ${activePkg.title}`,
+      message: `Activate ${activePkg.title} for ${selectedProperty?.title || "your property"} at ${activePkg.price} via secure Paystack checkout.`,
       confirmLabel: "Proceed to Payment",
       cancelLabel: "Cancel",
       onConfirm: async () => {
@@ -204,10 +269,7 @@ export function useBoostListing() {
             res?.data?.payment_url;
 
           const ref =
-            res?.reference ||
-            res?.data?.reference ||
-            res?.access_code ||
-            null;
+            res?.reference || res?.data?.reference || res?.access_code || null;
 
           if (url && typeof url === "string") {
             setCheckoutUrl(url);
@@ -226,11 +288,7 @@ export function useBoostListing() {
           console.error("[PropertyBoostCheckout] Error:", err);
           modal.error({
             title: "Checkout Error",
-            message:
-              err?.data?.message ||
-              err?.data?.error ||
-              err?.message ||
-              "Unable to initialize property boost checkout.",
+            message: err?.data?.message || err?.data?.error || err?.message,
           });
         }
       },
@@ -269,6 +327,7 @@ export function useBoostListing() {
     toast,
     modal,
     boostPackages,
+    isCatalogLoading,
     selectedPackage,
     setSelectedPackage,
     activePkg,
@@ -279,6 +338,9 @@ export function useBoostListing() {
     boostStatus,
     isBoostStatusLoading,
     isInitiatingCheckout,
+    isPrimeUser,
+    isApplyingPrimeBoost,
+    handleApplyPrimeBoost,
     // Paystack checkout modal props
     isCheckoutModalVisible,
     checkoutUrl,

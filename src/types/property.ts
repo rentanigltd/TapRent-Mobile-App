@@ -108,6 +108,8 @@ export interface Property {
   agency_fee?: number | string;
   legal_fee?: number | string;
   utility_cost?: number | string;
+  is_sponsored?: boolean;
+  is_boosted?: boolean;
 }
 
 /**

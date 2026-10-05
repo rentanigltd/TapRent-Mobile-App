@@ -45,6 +45,8 @@ export interface StoredAuthSession {
     state?: string;
     lga?: string;
     lastNameChangeDate?: string;
+    is_prime_user?: boolean;
+    isPrimeUser?: boolean;
   };
 }
 

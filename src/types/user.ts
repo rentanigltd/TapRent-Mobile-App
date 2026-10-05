@@ -16,6 +16,8 @@ export interface User {
     country?: string;
     state?: string;
     lga?: string;
+    is_prime_user?: boolean;
+    isPrimeUser?: boolean;
 }
 
 export interface AuthState {
@@ -80,6 +82,7 @@ export interface GeneralUserProfileData {
     kyc?: UserKycInfo;
     active_profile?: ActiveProfileInfo;
     personas?: PersonasInfo;
+    is_prime_user?: boolean;
     created_at?: string;
     updated_at?: string;
 }

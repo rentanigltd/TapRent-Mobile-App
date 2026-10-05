@@ -64,6 +64,8 @@ export const authSlice = createSlice({
           state?: string;
           lga?: string;
           profile?: any;
+          is_prime_user?: boolean;
+          isPrimeUser?: boolean;
         };
       }>,
     ) => {
@@ -100,6 +102,8 @@ export const authSlice = createSlice({
         country: user.country || user.profile?.country,
         state: user.state || user.profile?.state,
         lga: user.lga || user.profile?.lga,
+        is_prime_user: user.is_prime_user ?? user.isPrimeUser ?? Boolean(user.profile?.is_prime_user),
+        isPrimeUser: user.isPrimeUser ?? user.is_prime_user ?? Boolean(user.profile?.is_prime_user),
       };
     },
     updateUserProfile: (
@@ -114,6 +118,9 @@ export const authSlice = createSlice({
         country?: string;
         state?: string;
         lga?: string;
+        is_prime_user?: boolean;
+        isPrimeUser?: boolean;
+        lastNameChangeDate?: string;
       }>,
     ) => {
       if (state.user) {
@@ -135,6 +142,19 @@ export const authSlice = createSlice({
         if (p.country) state.user.country = p.country;
         if (p.state) state.user.state = p.state;
         if (p.lga) state.user.lga = p.lga;
+        if (p.is_prime_user !== undefined) {
+          state.user.is_prime_user = p.is_prime_user;
+          state.user.isPrimeUser = p.is_prime_user;
+        } else if (p.isPrimeUser !== undefined) {
+          state.user.is_prime_user = p.isPrimeUser;
+          state.user.isPrimeUser = p.isPrimeUser;
+        }
+      }
+    },
+    setPrimeStatus: (state, action: PayloadAction<boolean>) => {
+      if (state.user) {
+        state.user.is_prime_user = action.payload;
+        state.user.isPrimeUser = action.payload;
       }
     },
     loginSuccess: (
@@ -172,6 +192,7 @@ export const {
   setTradeCategory,
   setAuthSuccess,
   updateUserProfile,
+  setPrimeStatus,
   loginSuccess,
   logout,
 } = authSlice.actions;

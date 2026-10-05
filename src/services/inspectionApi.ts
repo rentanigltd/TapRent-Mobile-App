@@ -1,7 +1,15 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { BookInspectionPayload, InspectionBookingItem, InspectionSlot, UpdateInspectionStatusPayload } from '@/types/inspection';
-
+import {
+  BookInspectionPayload,
+  InspectionBooking,
+  InspectionBookingItem,
+  InspectionInventoryLogData,
+  InspectionInventoryLogPayload,
+  InspectionSlot,
+  RescheduleInspectionPayload,
+  UpdateInspectionStatusPayload,
+} from '@/types/inspection';
 
 export const inspectionApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -67,6 +75,45 @@ export const inspectionApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Inspections'],
     }),
+
+    rescheduleInspection: builder.mutation<ApiResponse<InspectionBookingItem>, { inspection_id: string; body: RescheduleInspectionPayload }>({
+      query: ({ inspection_id, body }) => ({
+        url: `/inspections/${inspection_id}/reschedule`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
+
+    confirmTenantInspection: builder.mutation<ApiResponse<{ booking: InspectionBooking }>, string>({
+      query: (inspection_id) => ({
+        url: `/inspections/${inspection_id}/confirm-tenant`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
+
+    confirmHostInspection: builder.mutation<ApiResponse<{ booking: InspectionBooking }>, string>({
+      query: (inspection_id) => ({
+        url: `/inspections/${inspection_id}/confirm-host`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
+
+    getInspectionInventoryLog: builder.query<ApiResponse<InspectionInventoryLogData>, string>({
+      query: (inspection_id) => `/inspections/${inspection_id}/inventory-log`,
+      providesTags: ['Inspections'],
+    }),
+
+    createInspectionInventoryLog: builder.mutation<ApiResponse<InspectionInventoryLogData>, { inspection_id: string; body: InspectionInventoryLogPayload }>({
+      query: ({ inspection_id, body }) => ({
+        url: `/inspections/${inspection_id}/inventory-log`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -79,4 +126,9 @@ export const {
   useDeleteInspectionSlotMutation,
   useGetInspectionAvailabilityQuery,
   useBookInspectionMutation,
+  useRescheduleInspectionMutation,
+  useConfirmTenantInspectionMutation,
+  useConfirmHostInspectionMutation,
+  useGetInspectionInventoryLogQuery,
+  useCreateInspectionInventoryLogMutation,
 } = inspectionApi;

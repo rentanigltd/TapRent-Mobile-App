@@ -68,6 +68,15 @@ export const billingApi = api.injectEndpoints({
       transformResponse: (response: ApiResponse<CheckoutResponse>) => response.data,
       invalidatesTags: ['Billing', 'Properties'],
     }),
+
+    // Apply Prime Listing Boost (POST /properties/:property_id/boost/prime)
+    boostPrimeListing: builder.mutation<ApiResponse<any>, string>({
+      query: (propertyId) => ({
+        url: `/properties/${propertyId}/boost/prime`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Billing', 'Properties'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -79,4 +88,5 @@ export const {
   useInitiateCheckoutMutation,
   useGetPropertyBoostStatusQuery,
   useInitiatePropertyBoostCheckoutMutation,
+  useBoostPrimeListingMutation,
 } = billingApi;

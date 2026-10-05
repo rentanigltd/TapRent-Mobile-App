@@ -5,6 +5,7 @@ import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useBoostListing } from "@/hooks/useBoostListing";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import {
+  ActivityIndicator,
   Modal,
   ScrollView,
   StyleSheet,
@@ -20,6 +21,7 @@ export default function BoostListingScreen() {
     router,
     modal,
     boostPackages,
+    isCatalogLoading,
     selectedPackage,
     setSelectedPackage,
     activePkg,
@@ -29,6 +31,9 @@ export default function BoostListingScreen() {
     myProperties,
     boostStatus,
     isInitiatingCheckout,
+    isPrimeUser,
+    isApplyingPrimeBoost,
+    handleApplyPrimeBoost,
     isCheckoutModalVisible,
     checkoutUrl,
     checkoutReference,
@@ -131,26 +136,79 @@ export default function BoostListingScreen() {
           )}
         </View>
 
-        {/* Package Selector */}
-        <Text style={styles.sectionHeader}>Choose a Boost Package</Text>
+        {/* Prime Member 1-Click Boost Option (Verified Prime Contract) */}
+        {isPrimeUser && (
+          <View style={styles.primeCard}>
+            <View style={styles.primeHeaderRow}>
+              <View style={styles.primeBadge}>
+                <Ionicons name="sparkles" size={13} color="#B45309" />
+                <Text style={styles.primeBadgeText}>PRIME BENEFIT</Text>
+              </View>
+              <Text style={styles.primeFreeTag}>₦0 / 1 Credit</Text>
+            </View>
+            <Text style={styles.primeTitle}>Prime Listing Boost</Text>
+            <Text style={styles.primeDescription}>
+              As a verified Prime member, boost your property to the top of search and sponsored feeds for 7 days at ₦0.
+            </Text>
+            <TouchableOpacity
+              style={[
+                styles.primeBoostBtn,
+                isApplyingPrimeBoost && styles.primeBoostBtnDisabled,
+              ]}
+              activeOpacity={0.85}
+              onPress={handleApplyPrimeBoost}
+              disabled={isApplyingPrimeBoost}
+            >
+              {isApplyingPrimeBoost ? (
+                <ActivityIndicator size="small" color={Palette.neutrals.white} />
+              ) : (
+                <Ionicons name="flash" size={16} color={Palette.neutrals.white} />
+              )}
+              <Text style={styles.primeBoostBtnText}>
+                {isApplyingPrimeBoost ? "Applying Boost..." : "Apply Prime Boost (7 Days)"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
-        {boostPackages.map((pkg) => (
-          <BoostPackageCard
-            key={pkg.id}
-            pkg={pkg}
-            isSelected={selectedPackage === pkg.id}
-            onSelect={setSelectedPackage}
-          />
-        ))}
+        {/* Dynamic Catalog Packages Section */}
+        <Text style={styles.sectionHeader}>
+          {isPrimeUser ? "Additional Boost Packages" : "Choose a Boost Package"}
+        </Text>
 
-        {/* Action Button */}
-        <View style={styles.actionBtnContainer}>
-          <AppButton
-            title={`Activate Boost (${activePkg?.price})`}
-            onPress={handleApplyBoost}
-            loading={isInitiatingCheckout}
-          />
-        </View>
+        {isCatalogLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+            <Text style={styles.loadingText}>Fetching current boost packages...</Text>
+          </View>
+        ) : boostPackages.length > 0 ? (
+          boostPackages.map((pkg) => (
+            <BoostPackageCard
+              key={pkg.id}
+              pkg={pkg}
+              isSelected={selectedPackage === pkg.id}
+              onSelect={setSelectedPackage}
+            />
+          ))
+        ) : (
+          <View style={styles.emptyPackagesContainer}>
+            <Ionicons name="information-circle-outline" size={24} color={Palette.neutrals.ash} />
+            <Text style={styles.emptyPackagesText}>
+              No additional boost packages available at this time.
+            </Text>
+          </View>
+        )}
+
+        {/* Action Button for Paystack checkout */}
+        {boostPackages.length > 0 && activePkg && (
+          <View style={styles.actionBtnContainer}>
+            <AppButton
+              title={`Activate Boost (${activePkg.price})`}
+              onPress={handleApplyBoost}
+              loading={isInitiatingCheckout}
+            />
+          </View>
+        )}
       </ScrollView>
 
       {/* Property Picker Modal (if user owns multiple properties) */}
@@ -390,4 +448,91 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     marginTop: 2,
   },
+  primeCard: {
+    backgroundColor: "#FFFBEB",
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1.5,
+    borderColor: "#FDE68A",
+    gap: 8,
+  },
+  primeHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  primeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#FEF3C7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  primeBadgeText: {
+    fontFamily: "P700",
+    fontSize: 10,
+    color: "#B45309",
+    letterSpacing: 0.5,
+  },
+  primeFreeTag: {
+    fontFamily: "P700",
+    fontSize: 12,
+    color: "#B45309",
+  },
+  primeTitle: {
+    fontFamily: "P700",
+    fontSize: 16,
+    color: "#78350F",
+  },
+  primeDescription: {
+    fontFamily: "P400",
+    fontSize: 12,
+    lineHeight: 17,
+    color: "#92400E",
+  },
+  primeBoostBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#D97706",
+    borderRadius: 12,
+    paddingVertical: 12,
+    marginTop: 4,
+  },
+  primeBoostBtnDisabled: {
+    opacity: 0.6,
+  },
+  primeBoostBtnText: {
+    fontFamily: "P700",
+    fontSize: 14,
+    color: Palette.neutrals.white,
+  },
+  loadingContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SpacingScale.lg,
+    gap: 8,
+  },
+  loadingText: {
+    fontFamily: "P500",
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+  },
+  emptyPackagesContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SpacingScale.xl,
+    paddingHorizontal: SpacingScale.md,
+    gap: 8,
+  },
+  emptyPackagesText: {
+    fontFamily: "P400",
+    fontSize: 13,
+    color: Palette.neutrals.ash,
+    textAlign: "center",
+  },
 });
+
