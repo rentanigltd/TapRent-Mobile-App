@@ -3,7 +3,11 @@ import { toggleFavorite } from '@/features/properties/propertiesSlice';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
 import { useCreateConversationMutation } from '@/services/chatApi';
 import { useGetLandlordPublicProfileQuery } from '@/services/landlordApi';
-import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
+import {
+  useAddFavoriteMutation,
+  useGetPropertyByIdQuery,
+  useRemoveFavoriteMutation,
+} from '@/services/propertiesApi';
 import { useApplyForRentMutation } from '@/services/tenantApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
@@ -18,6 +22,8 @@ export function usePropertyDetails() {
   const { toast, modal } = useToast();
   const dispatch = useDispatch();
 
+  const [addFavorite] = useAddFavoriteMutation();
+  const [removeFavorite] = useRemoveFavoriteMutation();
   const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
   const [createConversation] = useCreateConversationMutation();
 
@@ -69,9 +75,14 @@ export function usePropertyDetails() {
     ? 'Verified Property Agent'
     : baseProperty?.agentRole || 'Verified Property Landlord';
 
+  const isFavorite = reduxProperty?.isFavorite !== undefined
+    ? reduxProperty.isFavorite
+    : Boolean(baseProperty?.isFavorite);
+
   const property: Property | null = baseProperty
     ? {
         ...baseProperty,
+        isFavorite,
         agentName: resolvedName || 'Verified Landlord',
         agentAvatar: resolvedAvatar,
         agentPhone: resolvedPhone,
@@ -89,13 +100,27 @@ export function usePropertyDetails() {
             'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
         ];
 
-  const handleFavToggle = () => {
+  const handleFavToggle = async () => {
     if (!property) return;
+    const currentlyFav = isFavorite;
     dispatch(toggleFavorite(property.id));
-    if (!property.isFavorite) {
+
+    if (!currentlyFav) {
       toast.success(`Saved ${property.title} to favorites`);
+      try {
+        await addFavorite(property.id).unwrap();
+      } catch {
+        dispatch(toggleFavorite(property.id));
+        toast.error('Failed to save to favorites');
+      }
     } else {
       toast.info(`Removed ${property.title} from favorites`);
+      try {
+        await removeFavorite(property.id).unwrap();
+      } catch {
+        dispatch(toggleFavorite(property.id));
+        toast.error('Failed to remove from favorites');
+      }
     }
   };
 
