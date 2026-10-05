@@ -21,14 +21,17 @@ import {
     ActivityIndicator,
     FlatList,
     Image,
+    Keyboard,
     KeyboardAvoidingView,
     Modal,
     Platform,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
     View,
+    useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
@@ -131,6 +134,44 @@ const ChatDetails = () => {
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
+
+  const [modalKeyboardHeight, setModalKeyboardHeight] = useState(0);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setModalKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setModalKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!reportModalVisible && !ratingModalVisible) {
+      setModalKeyboardHeight(0);
+    }
+  }, [reportModalVisible, ratingModalVisible]);
+
+  const maxModalCardHeight =
+    modalKeyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            modalKeyboardHeight -
+            (Platform.OS === 'android' ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
 
   // Read receipts & presence computation
   const participants = (conversationDetailsData?.data as any)?.participants || [];
@@ -802,92 +843,125 @@ const ChatDetails = () => {
           visible={reportModalVisible}
           transparent
           animationType="fade"
-          onRequestClose={() => setReportModalVisible(false)}
+          onRequestClose={() => {
+            Keyboard.dismiss();
+            setReportModalVisible(false);
+          }}
         >
-          <View style={styles.centerModalOverlay}>
-            <View style={styles.reportModalCard}>
-              <View style={styles.reportModalHeader}>
-                <View style={styles.reportWarningBadge}>
-                  <Ionicons name="shield-half-outline" size={24} color="#EF4444" />
-                </View>
-                <Text style={styles.reportModalTitle}>Report Conversation</Text>
-                <Text style={styles.reportModalSubtitle}>
-                  Help us protect the Renta community by reporting inappropriate conduct.
-                </Text>
-              </View>
-
-              {/* Exact Client Mandated Disclosure Box */}
-              <View style={styles.reportDisclosureBox}>
-                <Ionicons name="information-circle" size={20} color="#B45309" />
-                <Text style={styles.reportDisclosureText}>
-                  The last 3 messages sent in this conversation along with sender details will be securely submitted to Renta Trust & Safety.
-                </Text>
-              </View>
-
-              <Text style={styles.reportSectionLabel}>Reason for report</Text>
-              <View style={styles.reasonChipsContainer}>
-                {[
-                  "Inappropriate messages / Harassment",
-                  "Fraud / Scam attempt",
-                  "Offline payment request",
-                  "Impersonation",
-                  "Other",
-                ].map((reason) => (
-                  <TouchableOpacity
-                    key={reason}
-                    style={[
-                      styles.reasonChip,
-                      reportReason === reason && styles.reasonChipActive,
-                    ]}
-                    onPress={() => setReportReason(reason)}
-                    activeOpacity={0.8}
-                  >
-                    <Text
-                      style={[
-                        styles.reasonChipText,
-                        reportReason === reason && styles.reasonChipTextActive,
-                      ]}
-                    >
-                      {reason}
+          <TouchableOpacity
+            style={[
+              styles.centerModalOverlay,
+              Platform.OS === "android" &&
+                modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+            ]}
+            activeOpacity={1}
+            onPress={() => {
+              Keyboard.dismiss();
+              setReportModalVisible(false);
+            }}
+          >
+            <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : undefined}
+              style={styles.modalCenterKeyboardContainer}
+            >
+              <View
+                style={[styles.reportModalCard, { maxHeight: maxModalCardHeight }]}
+                onStartShouldSetResponder={() => true}
+              >
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                >
+                  <View style={styles.reportModalHeader}>
+                    <View style={styles.reportWarningBadge}>
+                      <Ionicons name="shield-half-outline" size={24} color="#EF4444" />
+                    </View>
+                    <Text style={styles.reportModalTitle}>Report Conversation</Text>
+                    <Text style={styles.reportModalSubtitle}>
+                      Help us protect the Renta community by reporting inappropriate conduct.
                     </Text>
-                  </TouchableOpacity>
-                ))}
+                  </View>
+
+                  {/* Exact Client Mandated Disclosure Box */}
+                  <View style={styles.reportDisclosureBox}>
+                    <Ionicons name="information-circle" size={20} color="#B45309" />
+                    <Text style={styles.reportDisclosureText}>
+                      The last 3 messages sent in this conversation along with sender details will be securely submitted to Renta Trust & Safety.
+                    </Text>
+                  </View>
+
+                  <Text style={styles.reportSectionLabel}>Reason for report</Text>
+                  <View style={styles.reasonChipsContainer}>
+                    {[
+                      "Inappropriate messages / Harassment",
+                      "Fraud / Scam attempt",
+                      "Offline payment request",
+                      "Impersonation",
+                      "Other",
+                    ].map((reason) => (
+                      <TouchableOpacity
+                        key={reason}
+                        style={[
+                          styles.reasonChip,
+                          reportReason === reason && styles.reasonChipActive,
+                        ]}
+                        onPress={() => setReportReason(reason)}
+                        activeOpacity={0.8}
+                      >
+                        <Text
+                          style={[
+                            styles.reasonChipText,
+                            reportReason === reason && styles.reasonChipTextActive,
+                          ]}
+                        >
+                          {reason}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  <Text style={styles.reportSectionLabel}>Additional details (optional)</Text>
+                  <TextInput
+                    style={styles.reportTextInput}
+                    placeholder="Describe what occurred in this interaction..."
+                    placeholderTextColor="#9CA3AF"
+                    value={reportDetails}
+                    onChangeText={setReportDetails}
+                    multiline
+                    numberOfLines={3}
+                  />
+
+                  <View style={styles.reportModalActions}>
+                    <TouchableOpacity
+                      style={styles.reportCancelBtn}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        setReportModalVisible(false);
+                      }}
+                      disabled={isSubmittingReport}
+                    >
+                      <Text style={styles.reportCancelBtnText}>Cancel</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[styles.reportSubmitBtn, isSubmittingReport && { opacity: 0.6 }]}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        handleSubmitReport();
+                      }}
+                      disabled={isSubmittingReport}
+                    >
+                      {isSubmittingReport ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.reportSubmitBtnText}>Submit Report</Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                </ScrollView>
               </View>
-
-              <Text style={styles.reportSectionLabel}>Additional details (optional)</Text>
-              <TextInput
-                style={styles.reportTextInput}
-                placeholder="Describe what occurred in this interaction..."
-                placeholderTextColor="#9CA3AF"
-                value={reportDetails}
-                onChangeText={setReportDetails}
-                multiline
-                numberOfLines={3}
-              />
-
-              <View style={styles.reportModalActions}>
-                <TouchableOpacity
-                  style={styles.reportCancelBtn}
-                  onPress={() => setReportModalVisible(false)}
-                  disabled={isSubmittingReport}
-                >
-                  <Text style={styles.reportCancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.reportSubmitBtn, isSubmittingReport && { opacity: 0.6 }]}
-                  onPress={handleSubmitReport}
-                  disabled={isSubmittingReport}
-                >
-                  {isSubmittingReport ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
-                  ) : (
-                    <Text style={styles.reportSubmitBtnText}>Submit Report</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+            </KeyboardAvoidingView>
+          </TouchableOpacity>
         </Modal>
 
         {/* Service Provider Encounter Rating Modal */}
@@ -895,103 +969,136 @@ const ChatDetails = () => {
           visible={ratingModalVisible}
           transparent
           animationType="fade"
-          onRequestClose={() => setRatingModalVisible(false)}
+          onRequestClose={() => {
+            Keyboard.dismiss();
+            setRatingModalVisible(false);
+          }}
         >
-          <View style={styles.centerModalOverlay}>
-            <View style={styles.ratingModalCard}>
-              <View style={styles.ratingModalHeader}>
-                <View style={styles.ratingIconCircle}>
-                  <Ionicons name="star" size={26} color="#F59E0B" />
-                </View>
-                <Text style={styles.ratingModalTitle}>Rate & Review {userName}</Text>
-                <Text style={styles.ratingModalSubtitle}>
-                  Ratings are scoped to this specific encounter to give an accurate reflection of this service experience.
-                </Text>
-              </View>
+          <TouchableOpacity
+            style={[
+              styles.centerModalOverlay,
+              Platform.OS === "android" &&
+                modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+            ]}
+            activeOpacity={1}
+            onPress={() => {
+              Keyboard.dismiss();
+              setRatingModalVisible(false);
+            }}
+          >
+            <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : undefined}
+              style={styles.modalCenterKeyboardContainer}
+            >
+              <View
+                style={[styles.ratingModalCard, { maxHeight: maxModalCardHeight }]}
+                onStartShouldSetResponder={() => true}
+              >
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                >
+                  <View style={styles.ratingModalHeader}>
+                    <View style={styles.ratingIconCircle}>
+                      <Ionicons name="star" size={26} color="#F59E0B" />
+                    </View>
+                    <Text style={styles.ratingModalTitle}>Rate & Review {userName}</Text>
+                    <Text style={styles.ratingModalSubtitle}>
+                      Ratings are scoped to this specific encounter to give an accurate reflection of this service experience.
+                    </Text>
+                  </View>
 
-              {/* 5-Star Selection */}
-              <View style={styles.starRow}>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <TouchableOpacity
-                    key={star}
-                    onPress={() => setServiceRating(star)}
-                    activeOpacity={0.7}
-                    style={styles.starTouch}
-                  >
-                    <Ionicons
-                      name={star <= serviceRating ? "star" : "star-outline"}
-                      size={32}
-                      color="#F59E0B"
-                    />
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <Text style={styles.starRatingLabel}>
-                {serviceRating === 5
-                  ? "5.0 - Exceptional Service"
-                  : serviceRating === 4
-                  ? "4.0 - Good Experience"
-                  : serviceRating === 3
-                  ? "3.0 - Average Experience"
-                  : serviceRating === 2
-                  ? "2.0 - Poor Experience"
-                  : "1.0 - Terribly Unsatisfied"}
-              </Text>
-
-              {/* Quick Tags */}
-              <View style={styles.tagsContainer}>
-                {["Punctual", "Quality Work", "Fair Pricing", "Professional", "Responsive"].map(
-                  (tag) => {
-                    const isSelected = selectedRatingTags.includes(tag);
-                    return (
+                  {/* 5-Star Selection */}
+                  <View style={styles.starRow}>
+                    {[1, 2, 3, 4, 5].map((star) => (
                       <TouchableOpacity
-                        key={tag}
-                        style={[styles.tagBadge, isSelected && styles.tagBadgeActive]}
-                        onPress={() => toggleRatingTag(tag)}
-                        activeOpacity={0.8}
+                        key={star}
+                        onPress={() => setServiceRating(star)}
+                        activeOpacity={0.7}
+                        style={styles.starTouch}
                       >
-                        <Text style={[styles.tagText, isSelected && styles.tagTextActive]}>
-                          {tag}
-                        </Text>
+                        <Ionicons
+                          name={star <= serviceRating ? "star" : "star-outline"}
+                          size={32}
+                          color="#F59E0B"
+                        />
                       </TouchableOpacity>
-                    );
-                  }
-                )}
+                    ))}
+                  </View>
+                  <Text style={styles.starRatingLabel}>
+                    {serviceRating === 5
+                      ? "5.0 - Exceptional Service"
+                      : serviceRating === 4
+                      ? "4.0 - Good Experience"
+                      : serviceRating === 3
+                      ? "3.0 - Average Experience"
+                      : serviceRating === 2
+                      ? "2.0 - Poor Experience"
+                      : "1.0 - Terribly Unsatisfied"}
+                  </Text>
+
+                  {/* Quick Tags */}
+                  <View style={styles.tagsContainer}>
+                    {["Punctual", "Quality Work", "Fair Pricing", "Professional", "Responsive"].map(
+                      (tag) => {
+                        const isSelected = selectedRatingTags.includes(tag);
+                        return (
+                          <TouchableOpacity
+                            key={tag}
+                            style={[styles.tagBadge, isSelected && styles.tagBadgeActive]}
+                            onPress={() => toggleRatingTag(tag)}
+                            activeOpacity={0.8}
+                          >
+                            <Text style={[styles.tagText, isSelected && styles.tagTextActive]}>
+                              {tag}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      }
+                    )}
+                  </View>
+
+                  <TextInput
+                    style={styles.ratingTextInput}
+                    placeholder="Share your detailed feedback regarding the completed service..."
+                    placeholderTextColor="#9CA3AF"
+                    value={ratingReview}
+                    onChangeText={setRatingReview}
+                    multiline
+                    numberOfLines={3}
+                  />
+
+                  <View style={styles.reportModalActions}>
+                    <TouchableOpacity
+                      style={styles.reportCancelBtn}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        setRatingModalVisible(false);
+                      }}
+                      disabled={isSubmittingRating}
+                    >
+                      <Text style={styles.reportCancelBtnText}>Cancel</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[styles.ratingSubmitBtn, isSubmittingRating && { opacity: 0.6 }]}
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        handleSubmitRating();
+                      }}
+                      disabled={isSubmittingRating}
+                    >
+                      {isSubmittingRating ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.ratingSubmitBtnText}>Submit Review</Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                </ScrollView>
               </View>
-
-              <TextInput
-                style={styles.ratingTextInput}
-                placeholder="Share your detailed feedback regarding the completed service..."
-                placeholderTextColor="#9CA3AF"
-                value={ratingReview}
-                onChangeText={setRatingReview}
-                multiline
-                numberOfLines={3}
-              />
-
-              <View style={styles.reportModalActions}>
-                <TouchableOpacity
-                  style={styles.reportCancelBtn}
-                  onPress={() => setRatingModalVisible(false)}
-                  disabled={isSubmittingRating}
-                >
-                  <Text style={styles.reportCancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.ratingSubmitBtn, isSubmittingRating && { opacity: 0.6 }]}
-                  onPress={handleSubmitRating}
-                  disabled={isSubmittingRating}
-                >
-                  {isSubmittingRating ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
-                  ) : (
-                    <Text style={styles.ratingSubmitBtnText}>Submit Review</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+            </KeyboardAvoidingView>
+          </TouchableOpacity>
         </Modal>
 
         {/* Messages List Area */}
@@ -1528,6 +1635,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 20,
+  },
+  modalCenterKeyboardContainer: {
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
   },
   reportModalCard: {
     width: "100%",

@@ -3,15 +3,20 @@ import { useFlagReviewMutation, useRespondToReviewMutation } from '@/services/re
 import { Review } from '@/types/review';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { StarRating } from './StarRating';
 
@@ -44,6 +49,44 @@ export function ReviewItem({ review, canRespond }: ReviewItemProps) {
   const [flagReason, setFlagReason] = useState('Inappropriate or inaccurate content');
   const [respondModalVisible, setRespondModalVisible] = useState(false);
   const [responseText, setResponseText] = useState('');
+
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!flagModalVisible && !respondModalVisible) {
+      setKeyboardHeight(0);
+    }
+  }, [flagModalVisible, respondModalVisible]);
+
+  const maxSheetHeight =
+    keyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            keyboardHeight -
+            (Platform.OS === 'android' ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
 
   const [flagReviewMutation, { isLoading: isFlagging }] = useFlagReviewMutation();
   const [respondToReviewMutation, { isLoading: isResponding }] = useRespondToReviewMutation();
@@ -179,85 +222,163 @@ export function ReviewItem({ review, canRespond }: ReviewItemProps) {
       ) : null}
 
       {/* Flag Review Modal */}
-      <Modal visible={flagModalVisible} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.dialogCard}>
-            <Text style={styles.dialogTitle}>Report / Flag Review</Text>
-            <Text style={styles.dialogSub}>
-              Please describe why this review violates platform terms:
-            </Text>
-            <TextInput
-              style={styles.dialogInput}
-              value={flagReason}
-              onChangeText={setFlagReason}
-              multiline
-              numberOfLines={3}
-              placeholder="e.g. Inappropriate language, spam, or false statement..."
-              placeholderTextColor={Palette.neutrals.ash}
-            />
-            <View style={styles.dialogBtnRow}>
-              <TouchableOpacity
-                style={styles.dialogCancelBtn}
-                onPress={() => setFlagModalVisible(false)}
-                disabled={isFlagging}
+      <Modal
+        visible={flagModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setFlagModalVisible(false);
+        }}
+      >
+        <TouchableOpacity
+          style={[
+            styles.modalBackdrop,
+            Platform.OS === 'android' &&
+              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setFlagModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.keyboardContainerCenter}
+          >
+            <View
+              style={[styles.dialogCard, { maxHeight: maxSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.dialogScrollContent}
               >
-                <Text style={styles.dialogCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.dialogConfirmBtn}
-                onPress={handleFlagSubmit}
-                disabled={isFlagging}
-              >
-                {isFlagging ? (
-                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
-                ) : (
-                  <Text style={styles.dialogConfirmText}>Submit Flag</Text>
-                )}
-              </TouchableOpacity>
+                <Text style={styles.dialogTitle}>Report / Flag Review</Text>
+                <Text style={styles.dialogSub}>
+                  Please describe why this review violates platform terms:
+                </Text>
+                <TextInput
+                  style={styles.dialogInput}
+                  value={flagReason}
+                  onChangeText={setFlagReason}
+                  multiline
+                  numberOfLines={3}
+                  placeholder="e.g. Inappropriate language, spam, or false statement..."
+                  placeholderTextColor={Palette.neutrals.ash}
+                />
+                <View style={styles.dialogBtnRow}>
+                  <TouchableOpacity
+                    style={styles.dialogCancelBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setFlagModalVisible(false);
+                    }}
+                    disabled={isFlagging}
+                  >
+                    <Text style={styles.dialogCancelText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.dialogConfirmBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      handleFlagSubmit();
+                    }}
+                    disabled={isFlagging}
+                  >
+                    {isFlagging ? (
+                      <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                    ) : (
+                      <Text style={styles.dialogConfirmText}>Submit Flag</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </View>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
 
       {/* Respond to Review Modal */}
-      <Modal visible={respondModalVisible} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.dialogCard}>
-            <Text style={styles.dialogTitle}>Respond to Review</Text>
-            <Text style={styles.dialogSub}>
-              Your response will be visible publicly beneath this review.
-            </Text>
-            <TextInput
-              style={styles.dialogInput}
-              value={responseText}
-              onChangeText={setResponseText}
-              multiline
-              numberOfLines={4}
-              placeholder="Thank you for your feedback! We are glad to hear..."
-              placeholderTextColor={Palette.neutrals.ash}
-            />
-            <View style={styles.dialogBtnRow}>
-              <TouchableOpacity
-                style={styles.dialogCancelBtn}
-                onPress={() => setRespondModalVisible(false)}
-                disabled={isResponding}
+      <Modal
+        visible={respondModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setRespondModalVisible(false);
+        }}
+      >
+        <TouchableOpacity
+          style={[
+            styles.modalBackdrop,
+            Platform.OS === 'android' &&
+              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setRespondModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.keyboardContainerCenter}
+          >
+            <View
+              style={[styles.dialogCard, { maxHeight: maxSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.dialogScrollContent}
               >
-                <Text style={styles.dialogCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.dialogConfirmBtn, { backgroundColor: Palette.primary.darkGreen }]}
-                onPress={handleRespondSubmit}
-                disabled={isResponding}
-              >
-                {isResponding ? (
-                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
-                ) : (
-                  <Text style={styles.dialogConfirmText}>Post Response</Text>
-                )}
-              </TouchableOpacity>
+                <Text style={styles.dialogTitle}>Respond to Review</Text>
+                <Text style={styles.dialogSub}>
+                  Your response will be visible publicly beneath this review.
+                </Text>
+                <TextInput
+                  style={styles.dialogInput}
+                  value={responseText}
+                  onChangeText={setResponseText}
+                  multiline
+                  numberOfLines={4}
+                  placeholder="Thank you for your feedback! We are glad to hear..."
+                  placeholderTextColor={Palette.neutrals.ash}
+                />
+                <View style={styles.dialogBtnRow}>
+                  <TouchableOpacity
+                    style={styles.dialogCancelBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setRespondModalVisible(false);
+                    }}
+                    disabled={isResponding}
+                  >
+                    <Text style={styles.dialogCancelText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.dialogConfirmBtn, { backgroundColor: Palette.primary.darkGreen }]}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      handleRespondSubmit();
+                    }}
+                    disabled={isResponding}
+                  >
+                    {isResponding ? (
+                      <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                    ) : (
+                      <Text style={styles.dialogConfirmText}>Post Response</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </View>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
     </View>
   );
@@ -391,11 +512,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SpacingScale.lg,
   },
+  keyboardContainerCenter: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   dialogCard: {
     width: '100%',
     backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.lg,
+  },
+  dialogScrollContent: {
     gap: 12,
   },
   dialogTitle: {

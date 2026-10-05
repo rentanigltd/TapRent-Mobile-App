@@ -4,8 +4,9 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -14,6 +15,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -92,6 +94,44 @@ export default function GenerateLegalDocumentScreen() {
 
   const [selectedDoc, setSelectedDoc] = useState<LegalDocDef | null>(null);
   const [formModalVisible, setFormModalVisible] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!formModalVisible) {
+      setKeyboardHeight(0);
+    }
+  }, [formModalVisible]);
+
+  const maxSheetHeight =
+    keyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            keyboardHeight -
+            (Platform.OS === 'android' ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
 
   // Form Fields per Client Requirement
   const [stateName, setStateName] = useState('Lagos');
@@ -249,33 +289,55 @@ export default function GenerateLegalDocumentScreen() {
         visible={formModalVisible}
         transparent
         animationType="slide"
-        onRequestClose={() => setFormModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setFormModalVisible(false);
+        }}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
+        <TouchableOpacity
+          style={[
+            styles.modalOverlay,
+            Platform.OS === 'android' &&
+              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setFormModalVisible(false);
+          }}
         >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.modalTitle} numberOfLines={1}>
-                  {selectedDoc?.title}
-                </Text>
-                <Text style={styles.modalSubtitle}>Fill document parameters</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setFormModalVisible(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.formScroll}
-              keyboardShouldPersistTaps="handled"
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.keyboardContainer}
+          >
+            <View
+              style={[styles.modalCard, { maxHeight: maxSheetHeight }]}
+              onStartShouldSetResponder={() => true}
             >
+              <View style={styles.modalHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.modalTitle} numberOfLines={1}>
+                    {selectedDoc?.title}
+                  </Text>
+                  <Text style={styles.modalSubtitle}>Fill document parameters</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setFormModalVisible(false);
+                  }}
+                  style={styles.modalCloseBtn}
+                >
+                  <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                ref={scrollViewRef}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.formScroll}
+                keyboardShouldPersistTaps="handled"
+              >
               {/* Jurisdiction Row */}
               <Text style={styles.formSectionHeader}>Location & Jurisdiction</Text>
               <View style={styles.row}>
@@ -624,9 +686,10 @@ export default function GenerateLegalDocumentScreen() {
                   loading={isGenerating}
                 />
               </View>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
+              </ScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
     </SafeAreaView>
   );
@@ -757,11 +820,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
     justifyContent: 'flex-end',
   },
+  keyboardContainer: {
+    width: '100%',
+    justifyContent: 'flex-end',
+  },
   modalCard: {
+    width: '100%',
     backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: '90%',
     padding: SpacingScale.lg,
   },
   modalHeader: {

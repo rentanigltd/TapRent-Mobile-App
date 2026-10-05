@@ -3,16 +3,20 @@ import { useSubmitReportMutation } from '@/services/reportApi';
 import { ReportTargetType } from '@/types/report';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 interface ReportModalProps {
@@ -44,6 +48,45 @@ export function ReportModal({
   const [details, setDetails] = useState<string>('');
   const [submitReport, { isLoading }] = useSubmitReportMutation();
 
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!visible) {
+      setKeyboardHeight(0);
+    }
+  }, [visible]);
+
+  const maxSheetHeight =
+    keyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            keyboardHeight -
+            (Platform.OS === 'android' ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
+
   const handleSubmit = async () => {
     if (!selectedReason) {
       toast.error('Please select a reason for reporting.');
@@ -73,84 +116,134 @@ export function ReportModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modalCard}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>Submit Report</Text>
-              {targetTitle ? (
-                <Text style={styles.subtitle} numberOfLines={1}>
-                  Reporting: {targetTitle}
-                </Text>
-              ) : null}
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={Palette.neutrals.charcoal} />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-            <Text style={styles.label}>Select Reason:</Text>
-            {COMMON_REASONS.map((reason) => {
-              const isSelected = selectedReason === reason;
-              return (
-                <TouchableOpacity
-                  key={reason}
-                  style={[styles.reasonOption, isSelected && styles.reasonOptionSelected]}
-                  onPress={() => setSelectedReason(reason)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={20}
-                    color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                  />
-                  <Text style={[styles.reasonText, isSelected && styles.reasonTextSelected]}>
-                    {reason}
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={() => {
+        Keyboard.dismiss();
+        onClose();
+      }}
+    >
+      <TouchableOpacity
+        style={[
+          styles.overlay,
+          Platform.OS === 'android' &&
+            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+        ]}
+        activeOpacity={1}
+        onPress={() => {
+          Keyboard.dismiss();
+          onClose();
+        }}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.keyboardContainer}
+        >
+          <View
+            style={[styles.modalCard, { maxHeight: maxSheetHeight }]}
+            onStartShouldSetResponder={() => true}
+          >
+            {/* Header */}
+            <View style={styles.header}>
+              <View>
+                <Text style={styles.title}>Submit Report</Text>
+                {targetTitle ? (
+                  <Text style={styles.subtitle} numberOfLines={1}>
+                    Reporting: {targetTitle}
                   </Text>
-                </TouchableOpacity>
-              );
-            })}
+                ) : null}
+              </View>
+              <TouchableOpacity
+                onPress={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                }}
+                style={styles.closeBtn}
+              >
+                <Ionicons name="close" size={22} color={Palette.neutrals.charcoal} />
+              </TouchableOpacity>
+            </View>
 
-            <Text style={[styles.label, { marginTop: SpacingScale.md }]}>
-              Additional Information (Optional):
-            </Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="Provide additional context or evidence details..."
-              placeholderTextColor={Palette.neutrals.ash}
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-              value={details}
-              onChangeText={setDetails}
-            />
-          </ScrollView>
-
-          {/* Footer Actions */}
-          <View style={styles.footer}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose} disabled={isLoading}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.submitBtn, isLoading && styles.submitBtnDisabled]}
-              onPress={handleSubmit}
-              disabled={isLoading}
+            <ScrollView
+              ref={scrollViewRef}
+              style={styles.body}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
             >
-              {isLoading ? (
-                <ActivityIndicator color={Palette.neutrals.white} size="small" />
-              ) : (
-                <>
-                  <Ionicons name="flag" size={18} color={Palette.neutrals.white} />
-                  <Text style={styles.submitBtnText}>Submit Report</Text>
-                </>
-              )}
-            </TouchableOpacity>
+              <Text style={styles.label}>Select Reason:</Text>
+              {COMMON_REASONS.map((reason) => {
+                const isSelected = selectedReason === reason;
+                return (
+                  <TouchableOpacity
+                    key={reason}
+                    style={[styles.reasonOption, isSelected && styles.reasonOptionSelected]}
+                    onPress={() => setSelectedReason(reason)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={20}
+                      color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                    />
+                    <Text style={[styles.reasonText, isSelected && styles.reasonTextSelected]}>
+                      {reason}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+
+              <Text style={[styles.label, { marginTop: SpacingScale.md }]}>
+                Additional Information (Optional):
+              </Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder="Provide additional context or evidence details..."
+                placeholderTextColor={Palette.neutrals.ash}
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+                value={details}
+                onChangeText={setDetails}
+                onFocus={() => {
+                  setTimeout(() => {
+                    scrollViewRef.current?.scrollToEnd({ animated: true });
+                  }, 150);
+                }}
+              />
+            </ScrollView>
+
+            {/* Footer Actions */}
+            <View style={styles.footer}>
+              <TouchableOpacity
+                style={styles.cancelBtn}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                }}
+                disabled={isLoading}
+              >
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.submitBtn, isLoading && styles.submitBtnDisabled]}
+                onPress={handleSubmit}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <ActivityIndicator color={Palette.neutrals.white} size="small" />
+                ) : (
+                  <>
+                    <Ionicons name="flag" size={18} color={Palette.neutrals.white} />
+                    <Text style={styles.submitBtnText}>Submit Report</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      </View>
+        </KeyboardAvoidingView>
+      </TouchableOpacity>
     </Modal>
   );
 }
@@ -161,11 +254,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
+  keyboardContainer: {
+    width: '100%',
+    justifyContent: 'flex-end',
+  },
   modalCard: {
+    width: '100%',
     backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: '85%',
     paddingTop: SpacingScale.md,
   },
   header: {

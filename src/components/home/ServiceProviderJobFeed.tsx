@@ -7,10 +7,13 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { LocationPicker } from '@/components/ui/location-picker';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -18,6 +21,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 export interface ServiceJobItem {
@@ -82,6 +86,44 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
   const [alertProfession, setAlertProfession] = useState('Plumber / Pipe Fitter');
   const [alertCity, setAlertCity] = useState('Ikeja');
   const [alertMinBudget, setAlertMinBudget] = useState('20,000');
+
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!filterModalVisible && !jobAlertModalVisible) {
+      setKeyboardHeight(0);
+    }
+  }, [filterModalVisible, jobAlertModalVisible]);
+
+  const maxSheetHeight =
+    keyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            keyboardHeight -
+            (Platform.OS === 'android' ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
 
   // Filtered jobs calculation
   const jobList = jobs || [];
@@ -357,89 +399,126 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
         visible={filterModalVisible}
         transparent
         animationType="slide"
-        onRequestClose={() => setFilterModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setFilterModalVisible(false);
+        }}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.filterModalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Filter Job Leads</Text>
-              <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
-                <Ionicons name="close" size={22} color="#4B5563" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={{ marginBottom: 12 }}>
-              <LocationPicker
-                label="State"
-                placeholder="All States"
-                value={filterLocation.stateName}
-                options={filterLocation.statesList}
-                isLoading={filterLocation.isLoadingStates}
-                onSelect={filterLocation.handleStateSelect}
-              />
-            </View>
-
-            <View style={{ marginBottom: 12 }}>
-              <LocationPicker
-                label="LGA (Local Government Area)"
-                placeholder="All LGAs"
-                value={filterLocation.lga}
-                options={filterLocation.lgasList}
-                isLoading={filterLocation.isLoadingLgas}
-                onSelect={filterLocation.setLga}
-              />
-            </View>
-
-            <Text style={styles.fieldLabel}>City / Neighborhood</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. Lekki, Victoria Island, Yaba..."
-              placeholderTextColor="#9CA3AF"
-              value={filterCity}
-              onChangeText={setFilterCity}
-            />
-
-            <Text style={styles.fieldLabel}>Price / Budget Range (₦)</Text>
-            <View style={styles.rangeRow}>
-              <TextInput
-                style={[styles.inputField, { flex: 1 }]}
-                placeholder="Min ₦"
-                placeholderTextColor="#9CA3AF"
-                value={minBudget}
-                onChangeText={setMinBudget}
-                keyboardType="numeric"
-              />
-              <Text style={{ alignSelf: 'center', color: '#9CA3AF' }}>-</Text>
-              <TextInput
-                style={[styles.inputField, { flex: 1 }]}
-                placeholder="Max ₦"
-                placeholderTextColor="#9CA3AF"
-                value={maxBudget}
-                onChangeText={setMaxBudget}
-                keyboardType="numeric"
-              />
-            </View>
-
-            <View style={styles.modalActionButtons}>
-              <TouchableOpacity
-                style={styles.resetModalBtn}
-                onPress={() => {
-                  resetFilters();
-                  setFilterModalVisible(false);
-                }}
+        <TouchableOpacity
+          style={[
+            styles.modalOverlay,
+            Platform.OS === 'android' &&
+              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setFilterModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.keyboardContainer}
+          >
+            <View
+              style={[styles.filterModalCard, { maxHeight: maxSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.filterModalScrollContent}
               >
-                <Text style={styles.resetModalBtnText}>Reset</Text>
-              </TouchableOpacity>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>Filter Job Leads</Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setFilterModalVisible(false);
+                    }}
+                  >
+                    <Ionicons name="close" size={22} color="#4B5563" />
+                  </TouchableOpacity>
+                </View>
 
-              <TouchableOpacity
-                style={styles.applyModalBtn}
-                onPress={() => setFilterModalVisible(false)}
-              >
-                <Text style={styles.applyModalBtnText}>Apply Filter</Text>
-              </TouchableOpacity>
+                <View style={{ marginBottom: 12 }}>
+                  <LocationPicker
+                    label="State"
+                    placeholder="All States"
+                    value={filterLocation.stateName}
+                    options={filterLocation.statesList}
+                    isLoading={filterLocation.isLoadingStates}
+                    onSelect={filterLocation.handleStateSelect}
+                  />
+                </View>
+
+                <View style={{ marginBottom: 12 }}>
+                  <LocationPicker
+                    label="LGA (Local Government Area)"
+                    placeholder="All LGAs"
+                    value={filterLocation.lga}
+                    options={filterLocation.lgasList}
+                    isLoading={filterLocation.isLoadingLgas}
+                    onSelect={filterLocation.setLga}
+                  />
+                </View>
+
+                <Text style={styles.fieldLabel}>City / Neighborhood</Text>
+                <TextInput
+                  style={styles.inputField}
+                  placeholder="e.g. Lekki, Victoria Island, Yaba..."
+                  placeholderTextColor="#9CA3AF"
+                  value={filterCity}
+                  onChangeText={setFilterCity}
+                />
+
+                <Text style={styles.fieldLabel}>Price / Budget Range (₦)</Text>
+                <View style={styles.rangeRow}>
+                  <TextInput
+                    style={[styles.inputField, { flex: 1 }]}
+                    placeholder="Min ₦"
+                    placeholderTextColor="#9CA3AF"
+                    value={minBudget}
+                    onChangeText={setMinBudget}
+                    keyboardType="numeric"
+                  />
+                  <Text style={{ alignSelf: 'center', color: '#9CA3AF' }}>-</Text>
+                  <TextInput
+                    style={[styles.inputField, { flex: 1 }]}
+                    placeholder="Max ₦"
+                    placeholderTextColor="#9CA3AF"
+                    value={maxBudget}
+                    onChangeText={setMaxBudget}
+                    keyboardType="numeric"
+                  />
+                </View>
+
+                <View style={styles.modalActionButtons}>
+                  <TouchableOpacity
+                    style={styles.resetModalBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      resetFilters();
+                      setFilterModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.resetModalBtnText}>Reset</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.applyModalBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setFilterModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.applyModalBtnText}>Apply Filter</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </View>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
 
       {/* 2. JOB ALERT MODAL (Profession based jobs, location, budget) */}
@@ -447,76 +526,110 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
         visible={jobAlertModalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setJobAlertModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setJobAlertModalVisible(false);
+        }}
       >
-        <View style={styles.modalOverlayCenter}>
-          <View style={styles.alertModalCard}>
-            <View style={styles.alertModalHeader}>
-              <View style={styles.alertBellIcon}>
-                <Ionicons name="notifications" size={24} color="#D97706" />
-              </View>
-              <Text style={styles.modalTitle}>Set Custom Job Alert</Text>
-              <Text style={styles.modalSubtitle}>
-                Get instantly notified when clients post jobs matching your trade and target location.
-              </Text>
-            </View>
-
-            <Text style={styles.fieldLabel}>Target Trade / Profession</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. Electrician, Carpenter, Painter..."
-              value={alertProfession}
-              onChangeText={setAlertProfession}
-            />
-
-            <View style={{ marginBottom: 12 }}>
-              <LocationPicker
-                label="Preferred State"
-                placeholder="Select State"
-                value={alertLocation.stateName}
-                options={alertLocation.statesList}
-                isLoading={alertLocation.isLoadingStates}
-                onSelect={alertLocation.handleStateSelect}
-              />
-            </View>
-
-            <View style={{ marginBottom: 12 }}>
-              <LocationPicker
-                label="Preferred LGA / Area"
-                placeholder="Select LGA"
-                value={alertLocation.lga}
-                options={alertLocation.lgasList}
-                isLoading={alertLocation.isLoadingLgas}
-                onSelect={alertLocation.setLga}
-              />
-            </View>
-
-            <Text style={styles.fieldLabel}>Minimum Target Budget (₦)</Text>
-            <TextInput
-              style={styles.inputField}
-              placeholder="e.g. 20,000"
-              value={alertMinBudget}
-              onChangeText={setAlertMinBudget}
-              keyboardType="numeric"
-            />
-
-            <View style={styles.modalActionButtons}>
-              <TouchableOpacity
-                style={styles.resetModalBtn}
-                onPress={() => setJobAlertModalVisible(false)}
+        <TouchableOpacity
+          style={[
+            styles.modalOverlayCenter,
+            Platform.OS === 'android' &&
+              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setJobAlertModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.keyboardContainerCenter}
+          >
+            <View
+              style={[styles.alertModalCard, { maxHeight: maxSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.alertModalScrollContent}
               >
-                <Text style={styles.resetModalBtnText}>Cancel</Text>
-              </TouchableOpacity>
+                <View style={styles.alertModalHeader}>
+                  <View style={styles.alertBellIcon}>
+                    <Ionicons name="notifications" size={24} color="#D97706" />
+                  </View>
+                  <Text style={styles.modalTitle}>Set Custom Job Alert</Text>
+                  <Text style={styles.modalSubtitle}>
+                    Get instantly notified when clients post jobs matching your trade and target location.
+                  </Text>
+                </View>
 
-              <TouchableOpacity
-                style={styles.saveAlertBtn}
-                onPress={handleSaveJobAlert}
-              >
-                <Text style={styles.saveAlertBtnText}>Activate Job Alert</Text>
-              </TouchableOpacity>
+                <Text style={styles.fieldLabel}>Target Trade / Profession</Text>
+                <TextInput
+                  style={styles.inputField}
+                  placeholder="e.g. Electrician, Carpenter, Painter..."
+                  value={alertProfession}
+                  onChangeText={setAlertProfession}
+                />
+
+                <View style={{ marginBottom: 12 }}>
+                  <LocationPicker
+                    label="Preferred State"
+                    placeholder="Select State"
+                    value={alertLocation.stateName}
+                    options={alertLocation.statesList}
+                    isLoading={alertLocation.isLoadingStates}
+                    onSelect={alertLocation.handleStateSelect}
+                  />
+                </View>
+
+                <View style={{ marginBottom: 12 }}>
+                  <LocationPicker
+                    label="Preferred LGA / Area"
+                    placeholder="Select LGA"
+                    value={alertLocation.lga}
+                    options={alertLocation.lgasList}
+                    isLoading={alertLocation.isLoadingLgas}
+                    onSelect={alertLocation.setLga}
+                  />
+                </View>
+
+                <Text style={styles.fieldLabel}>Minimum Target Budget (₦)</Text>
+                <TextInput
+                  style={styles.inputField}
+                  placeholder="e.g. 20,000"
+                  value={alertMinBudget}
+                  onChangeText={setAlertMinBudget}
+                  keyboardType="numeric"
+                />
+
+                <View style={styles.modalActionButtons}>
+                  <TouchableOpacity
+                    style={styles.resetModalBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setJobAlertModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.resetModalBtnText}>Cancel</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.saveAlertBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      handleSaveJobAlert();
+                    }}
+                  >
+                    <Text style={styles.saveAlertBtnText}>Activate Job Alert</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </View>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
     </View>
   );
@@ -763,6 +876,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
+  keyboardContainer: {
+    width: '100%',
+    justifyContent: 'flex-end',
+  },
   modalOverlayCenter: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -770,11 +887,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
   },
+  keyboardContainerCenter: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   filterModalCard: {
+    width: '100%',
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
+  },
+  filterModalScrollContent: {
     gap: 12,
   },
   alertModalCard: {
@@ -782,6 +907,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 20,
+  },
+  alertModalScrollContent: {
     gap: 12,
   },
   modalHeader: {
