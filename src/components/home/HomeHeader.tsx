@@ -1,6 +1,7 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   StyleSheet,
@@ -35,17 +36,27 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   onNotificationPress,
   hasUnreadNotifications = true,
 }) => {
+  const router = useRouter();
+
+  const handleProfilePress = () => {
+    router.push('/(app)/profile');
+  };
+
   if (isServiceProvider) {
     return (
       <View style={styles.spHeaderContainer}>
         {/* Avatar + Welcome Text */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+        <TouchableOpacity
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
+          activeOpacity={0.75}
+          onPress={handleProfilePress}
+        >
           <UserAvatar name={userName} avatarUrl={avatarUrl} size={36} />
           <View>
             <Text style={{ fontSize: 11, fontFamily: 'P500', color: Palette.neutrals.ash }}>{greeting}</Text>
             <Text style={{ fontSize: 15, fontFamily: 'P700', color: Palette.neutrals.ink }}>{userName}</Text>
           </View>
-        </View>
+        </TouchableOpacity>
 
         {/* Bell Button */}
         <TouchableOpacity
@@ -64,7 +75,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     <View style={styles.container}>
       {/* Top Row: Profile Avatar + Greeting + Action Buttons (+ and Notification Bell) */}
       <View style={styles.topRow}>
-        <View style={styles.profileSection}>
+        <TouchableOpacity
+          style={styles.profileSection}
+          activeOpacity={0.75}
+          onPress={handleProfilePress}
+        >
           <UserAvatar name={userName} avatarUrl={avatarUrl} size={40} containerStyle={{ marginRight: SpacingScale.sm }} />
           <View style={styles.greetingTextContainer}>
             <Text style={styles.greetingSub}>{greeting},</Text>
@@ -72,7 +87,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               {userName}
             </Text>
           </View>
-        </View>
+        </TouchableOpacity>
 
         {/* Action Buttons: Quick Add Listing (+ for Landlords & Agents) + Notification Bell */}
         <View style={styles.topActionsRow}>
