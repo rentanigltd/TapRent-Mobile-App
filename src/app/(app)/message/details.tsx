@@ -173,7 +173,6 @@ const ChatDetails = () => {
         )
       : windowHeight * 0.85;
 
-  // Read receipts & presence computation
   const participants = (conversationDetailsData?.data as any)?.participants || [];
   const recipientParticipant = Array.isArray(participants)
     ? participants.find((p: any) => p.user_id !== currentUser?.id)
@@ -182,6 +181,13 @@ const ChatDetails = () => {
     recipientParticipant?.user_id ||
     (conversationDetailsData?.data as any)?.recipient?.user_id ||
     (conversationDetailsData?.data as any)?.recipient_id;
+
+  const counterpartRole =
+    recipientParticipant?.role ||
+    recipientParticipant?.profile?.role ||
+    (conversationDetailsData?.data as any)?.recipient?.role ||
+    (conversationDetailsData?.data as any)?.context_type ||
+    "";
 
   const initialRecipientLastRead = recipientParticipant?.last_read_at;
 
@@ -587,18 +593,34 @@ const ChatDetails = () => {
     setSelectedMessageIds([]);
   };
 
+  const handleViewProfile = () => {
+    const targetId = recipientUserId || conversationId;
+    const queryParams = `name=${encodeURIComponent(userName)}&avatar=${encodeURIComponent(userAvatar || "")}`;
+    const normalizedRole = (counterpartRole || "").toLowerCase();
+
+    if (normalizedRole === "landlord") {
+      router.push(`/(app)/directory/landlord/${targetId}?${queryParams}` as any);
+    } else if (normalizedRole === "agent") {
+      router.push(`/(app)/directory/agent/${targetId}?${queryParams}` as any);
+    } else {
+      // Service Provider / Artisan / Default Provider
+      router.push(`/(app)/directory/service-provider/${targetId}?${queryParams}` as any);
+    }
+  };
+
   const handleMenuOption = (option: string) => {
     setMenuVisible(false);
     if (option === "Report Chat") {
       setReportModalVisible(true);
-    } else if (option === "Rate Service Provider") {
+    } else if (option === "Rate Service Provider" || option === "Rate Experience") {
       setRatingModalVisible(true);
-    } else if (option === "View Provider Profile") {
-      if (recipientUserId) {
-        router.push(`/(app)/directory/agent/${recipientUserId}` as any);
-      } else {
-        toast.info(`Viewing profile for ${userName}`);
-      }
+    } else if (
+      option === "View Provider Profile" ||
+      option === "View Agent Profile" ||
+      option === "View Landlord Profile" ||
+      option === "View Profile"
+    ) {
+      handleViewProfile();
     } else {
       toast.info(`${option} completed`);
     }
@@ -733,7 +755,11 @@ const ChatDetails = () => {
               />
             </TouchableOpacity>
 
-            <View style={styles.headerUserInfo}>
+            <TouchableOpacity
+              style={styles.headerUserInfo}
+              activeOpacity={0.8}
+              onPress={handleViewProfile}
+            >
               <View style={styles.avatarWrapper}>
                 <UserAvatar name={userName} avatarUrl={userAvatar} size={38} />
                 {isOtherUserOnline && <View style={styles.onlineBadge} />}
@@ -748,7 +774,7 @@ const ChatDetails = () => {
                       : "Offline"}
                 </Text>
               </View>
-            </View>
+            </TouchableOpacity>
 
             <View style={styles.headerActions}>
               <TouchableOpacity
@@ -807,16 +833,28 @@ const ChatDetails = () => {
 
               <TouchableOpacity
                 style={styles.menuItem}
-                onPress={() => handleMenuOption("Rate Service Provider")}
+                onPress={() => handleMenuOption("Rate Experience")}
               >
-                <Text style={styles.menuItemText}>Rate Service Provider</Text>
+                <Text style={styles.menuItemText}>
+                  {counterpartRole?.toLowerCase() === "landlord"
+                    ? "Rate Landlord"
+                    : counterpartRole?.toLowerCase() === "agent"
+                    ? "Rate Agent"
+                    : "Rate Service Provider"}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.menuItem}
-                onPress={() => handleMenuOption("View Provider Profile")}
+                onPress={() => handleMenuOption("View Profile")}
               >
-                <Text style={styles.menuItemText}>View Provider Profile</Text>
+                <Text style={styles.menuItemText}>
+                  {counterpartRole?.toLowerCase() === "landlord"
+                    ? "View Landlord Profile"
+                    : counterpartRole?.toLowerCase() === "agent"
+                    ? "View Agent Profile"
+                    : "View Provider Profile"}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
