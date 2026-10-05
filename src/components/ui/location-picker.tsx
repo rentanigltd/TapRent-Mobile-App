@@ -44,12 +44,18 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
   }, [safeOptions, searchQuery]);
 
   const handleSelectOption = (item: string) => {
-    onSelect(item);
+    console.log(`[LocationPicker] Selected ${label}:`, item);
+    try {
+      onSelect(item);
+    } catch (err) {
+      console.error(`[LocationPicker] Error in onSelect for ${label}:`, err);
+    }
     setIsExpanded(false);
     setSearchQuery('');
   };
 
   const handleToggle = () => {
+    console.log(`[LocationPicker] Toggled ${label}. New state:`, !isExpanded);
     setIsExpanded((prev) => !prev);
     if (!isExpanded) {
       setSearchQuery('');

@@ -46,15 +46,29 @@ export function useLocationPicker(initialState: string = 'Oyo') {
   }, [stateName]);
 
   const handleStateSelect = (selectedState: string) => {
-    setStateName(selectedState);
-    setLga('');
+    console.log('[useLocationPicker] State selected:', selectedState);
+    try {
+      setStateName(selectedState);
+      setLga('');
+    } catch (err) {
+      console.error('[useLocationPicker] Error in handleStateSelect:', err);
+    }
+  };
+
+  const handleLgaSelect = (selectedLga: string) => {
+    console.log('[useLocationPicker] LGA selected:', selectedLga);
+    try {
+      setLga(selectedLga);
+    } catch (err) {
+      console.error('[useLocationPicker] Error in handleLgaSelect:', err);
+    }
   };
 
   return {
     stateName,
     setStateName,
     lga,
-    setLga,
+    setLga: handleLgaSelect,
     statesList,
     lgasList,
     isLoadingStates,

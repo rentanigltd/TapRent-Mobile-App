@@ -128,6 +128,15 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
   // Filtered jobs calculation
   const jobList = Array.isArray(jobs) ? jobs : [];
   const filteredJobs = useMemo(() => {
+    console.log('[ServiceProviderJobFeed] Calculating filtered jobs with state:', {
+      filterState,
+      filterLga,
+      filterCity,
+      minBudget,
+      maxBudget,
+      totalJobs: jobList.length,
+    });
+
     return jobList.filter((job) => {
       if (!job) return false;
 
@@ -198,6 +207,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
   );
 
   const resetFilters = () => {
+    console.log('[ServiceProviderJobFeed] Resetting all filters');
     filterLocation.setStateName('');
     filterLocation.setLga('');
     setFilterCity('');
