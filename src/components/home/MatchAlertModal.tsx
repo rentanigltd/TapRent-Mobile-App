@@ -167,10 +167,14 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         modal.info({
           title: "Match Alert Limit Reached",
           message:
-            "Free accounts can have 1 active match alert. Upgrade to Premium for up to 10 alerts with custom budgets & city filters.",
-          confirmLabel: "Upgrade Now",
-          cancelLabel: "Dismiss",
+            "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to Premium for up to 10 alerts.",
+          confirmLabel: "View My Alerts",
+          cancelLabel: "Upgrade Now",
           onConfirm: () => {
+            onClose();
+            router.push("/(app)/tenant/match-alerts");
+          },
+          onCancel: () => {
             onClose();
             router.push({
               pathname: "/(app)/profile/premium",
@@ -227,15 +231,31 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
               />
               <Text style={styles.title}>Create Match Alert</Text>
             </View>
-            <TouchableOpacity
-              onPress={() => {
-                Keyboard.dismiss();
-                onClose();
-              }}
-              style={styles.closeBtn}
-            >
-              <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-            </TouchableOpacity>
+
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              <TouchableOpacity
+                onPress={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                  router.push("/(app)/tenant/match-alerts");
+                }}
+                style={styles.manageAlertsBtn}
+                activeOpacity={0.75}
+              >
+                <Ionicons name="list-outline" size={15} color={Palette.primary.darkGreen} />
+                <Text style={styles.manageAlertsBtnText}>My Alerts</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                }}
+                style={styles.closeBtn}
+              >
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Info Banner Tooltip */}
@@ -394,6 +414,20 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     padding: 4,
+  },
+  manageAlertsBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  manageAlertsBtnText: {
+    fontSize: 12,
+    fontFamily: "P600",
+    color: Palette.primary.darkGreen,
   },
   infoBox: {
     backgroundColor: "#FEF3C7",
