@@ -1,320 +1,185 @@
-import { PaystackCheckoutModal } from "@/components/billing";
-import { PremiumFeatureListCard } from "@/components/profile/PremiumFeatureListCard";
-import { PremiumHeroCard } from "@/components/profile/PremiumHeroCard";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
-import { usePremium } from "@/hooks/usePremium";
-import Ionicons from "@react-native-vector-icons/ionicons";
+import { PaystackCheckoutModal } from '@/components/billing';
+import {
+  CategoryFilterChips,
+  EntitlementCard,
+  PlanCard,
+  SubscriptionSummaryCard,
+} from '@/components/wallet';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useSubscriptions } from '@/hooks/useSubscriptions';
+import { UserAvatar } from '@/utils/avatar';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React from 'react';
 import {
   ActivityIndicator,
-  Modal,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-export default function PremiumScreen() {
+export default function SubscriptionsAndServicesScreen() {
   const {
+    router,
+    user,
     accountType,
-    availablePlans,
-    selectedPlanId,
-    setSelectedPlanId,
-    plan,
-    currentEntitlement,
+    activeTab,
+    setActiveTab,
+    selectedCategory,
+    setSelectedCategory,
+    checkingOutPlanId,
+    entitlements,
+    isEntitlementsLoading,
     isCatalogLoading,
-    isCheckoutLoading,
+    isRefreshing,
+    activeCount,
+    filteredPlans,
     isCheckoutModalVisible,
     checkoutUrl,
     checkoutReference,
-    isPaymentOptionsModalVisible,
-    setIsPaymentOptionsModalVisible,
-    applyRewardPoints,
-    setApplyRewardPoints,
-    selectedPaymentMethod,
-    setSelectedPaymentMethod,
-    walletCashBalance,
-    userRewardPoints,
-    pointsDiscount,
-    finalPriceNgn,
-    handleSubscribe,
-    handleConfirmPayment,
+    selectedPlanForCheckout,
+    handleRefresh,
+    handleCheckout,
     handleCheckoutSuccess,
     handleCheckoutCancel,
     handleCloseCheckoutModal,
     verifyEntitlement,
-    handleShowInfo,
-    handleGoBack,
-  } = usePremium();
+  } = useSubscriptions();
 
-  const isAccessActive = Boolean(
-    currentEntitlement &&
-    currentEntitlement.has_access &&
-    currentEntitlement.status !== "expired",
-  );
+  const handleSelectServiceForUpgrade = (serviceCode: string) => {
+    setSelectedCategory(serviceCode);
+    setActiveTab('catalog');
+  };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* Header Bar */}
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Minimal Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity
-          onPress={handleGoBack}
+          onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
-          <Ionicons
-            name="arrow-back"
-            size={22}
-            color={Palette.neutrals.white}
-          />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Renta Premium</Text>
-        <TouchableOpacity
-          onPress={handleShowInfo}
-          style={styles.iconBtn}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="diamond-outline"
-            size={22}
-            color={Palette.neutrals.white}
-          />
-        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Subscriptions</Text>
+        <UserAvatar
+          name={user?.name || 'User'}
+          avatarUrl={user?.avatar || ''}
+          size={32}
+        />
       </View>
 
       <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-      >
-        {/* Entitlement Active Status Badge */}
-        {currentEntitlement ? (
-          <View
-            style={[
-              styles.statusBanner,
-              isAccessActive
-                ? styles.statusBannerActive
-                : styles.statusBannerInactive,
-            ]}
-          >
-            <Ionicons
-              name={isAccessActive ? "checkmark-circle" : "time-outline"}
-              size={20}
-              color={
-                isAccessActive
-                  ? Palette.primary.darkGreen
-                  : Palette.semantic.error
-              }
-            />
-            <View style={styles.statusBannerTextFlex}>
-              <Text
-                style={[
-                  styles.statusBannerTitle,
-                  {
-                    color: isAccessActive
-                      ? Palette.primary.darkGreen
-                      : Palette.semantic.error,
-                  },
-                ]}
-              >
-                {isAccessActive
-                  ? "Active Subscription"
-                  : "Free Plan"}
-              </Text>
-              <Text style={styles.statusBannerSub}>
-                {isAccessActive
-                  ? `${currentEntitlement.days_remaining} days remaining on ${currentEntitlement.service_name}`
-                  : "Upgrade to unlock all features and priority access."}
-              </Text>
-            </View>
-          </View>
-        ) : null}
-
-        {/* Diamond Hero Card */}
-        {isCatalogLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-            <Text style={styles.loadingText}>
-              Loading plans...
-            </Text>
-          </View>
-        ) : (
-          <PremiumHeroCard
-            plan={plan}
-            availablePlans={availablePlans}
-            selectedPlanId={selectedPlanId}
-            onSelectPlan={setSelectedPlanId}
-            accountType={accountType}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={Palette.primary.darkGreen}
+            colors={[Palette.primary.darkGreen]}
           />
+        }
+      >
+        {/* Summary Card with Tab Switcher */}
+        <SubscriptionSummaryCard
+          activeCount={activeCount}
+          totalServicesCount={entitlements.length}
+          accountType={accountType}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
+
+        {/* TAB 1: MY SERVICES */}
+        {activeTab === 'entitlements' && (
+          <View style={styles.sectionContainer}>
+            {isEntitlementsLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                <Text style={styles.loadingText}>Loading services...</Text>
+              </View>
+            ) : entitlements.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Ionicons name="cube-outline" size={36} color="#9CA3AF" />
+                <Text style={styles.emptyTitle}>No Subscriptions</Text>
+                <Text style={styles.emptySubtitle}>
+                  You do not have any active service passes yet.
+                </Text>
+                <TouchableOpacity
+                  style={styles.emptyBtn}
+                  onPress={() => setActiveTab('catalog')}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.emptyBtnText}>View Available Plans</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              entitlements.map((item) => (
+                <EntitlementCard
+                  key={item.service_code}
+                  item={item}
+                  onSelectService={handleSelectServiceForUpgrade}
+                />
+              ))
+            )}
+          </View>
         )}
 
-        {/* Feature List */}
-        <PremiumFeatureListCard title={plan.title} features={plan.features} />
+        {/* TAB 2: PLANS & PRICING */}
+        {activeTab === 'catalog' && (
+          <View style={styles.sectionContainer}>
+            {/* Filter Chips Component */}
+            <CategoryFilterChips
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+            />
 
-        {/* Security & Trust Note */}
-        <View style={styles.trustBadgeRow}>
-          <Ionicons
-            name="shield-checkmark"
-            size={16}
-            color={Palette.primary.darkGreen}
-          />
-          <Text style={styles.trustBadgeText}>
-            Guaranteed secure checkout via Paystack • Cancel anytime
-          </Text>
-        </View>
-
-        {/* Subscribe CTA */}
-        <TouchableOpacity
-          style={[
-            styles.subscribeBtn,
-            (isCheckoutLoading || isCheckoutModalVisible) &&
-              styles.subscribeBtnDisabled,
-          ]}
-          activeOpacity={0.85}
-          onPress={handleSubscribe}
-          disabled={isCheckoutLoading || isCheckoutModalVisible}
-        >
-          {isCheckoutLoading ? (
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-            >
-              <ActivityIndicator color={Palette.neutrals.white} size="small" />
-              <Text style={styles.subscribeBtnText}>
-                Connecting to Paystack...
-              </Text>
-            </View>
-          ) : (
-            <Text style={styles.subscribeBtnText}>
-              {isAccessActive
-                ? `Renew Subscription • ${plan.formattedPrice}`
-                : `Subscribe Now • ${plan.formattedPrice}`}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </ScrollView>
-
-      {/* Payment Options Modal (Points & Wallet Balance - Document Item 3.17) */}
-      <Modal
-        visible={isPaymentOptionsModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsPaymentOptionsModalVisible(false)}
-      >
-        <View style={styles.paymentModalOverlay}>
-          <View style={styles.paymentModalCard}>
-            <View style={styles.paymentModalHeader}>
-              <Text style={styles.paymentModalTitle}>Select Payment Method</Text>
-              <TouchableOpacity onPress={() => setIsPaymentOptionsModalVisible(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.planSummaryBox}>
-              <Text style={styles.planSummaryTitle}>{plan.title}</Text>
-              <Text style={styles.planSummaryPrice}>
-                {plan.formattedPrice} {plan.durationLabel}
-              </Text>
-            </View>
-
-            {/* Points Application Toggle */}
-            <TouchableOpacity
-              style={styles.pointsToggleCard}
-              activeOpacity={0.8}
-              onPress={() => setApplyRewardPoints(!applyRewardPoints)}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-                <Ionicons
-                  name={applyRewardPoints ? "checkbox" : "square-outline"}
-                  size={22}
-                  color={applyRewardPoints ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.pointsToggleTitle}>Apply Reward Points</Text>
-                  <Text style={styles.pointsToggleSub}>
-                    {userRewardPoints.toLocaleString()} Points available (Save ₦{pointsDiscount.toLocaleString()})
-                  </Text>
-                </View>
+            {isCatalogLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                <Text style={styles.loadingText}>Loading plans...</Text>
               </View>
-            </TouchableOpacity>
-
-            {/* Payment Method Selector */}
-            <Text style={styles.paymentMethodHeading}>Pay Via:</Text>
-            <TouchableOpacity
-              style={[
-                styles.paymentMethodOption,
-                selectedPaymentMethod === "card" && styles.paymentMethodOptionSelected,
-              ]}
-              onPress={() => setSelectedPaymentMethod("card")}
-            >
-              <Ionicons
-                name="card-outline"
-                size={20}
-                color={selectedPaymentMethod === "card" ? Palette.primary.darkGreen : Palette.neutrals.ash}
-              />
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={styles.paymentMethodTitle}>Debit Card / Bank Transfer</Text>
-                <Text style={styles.paymentMethodSub}>Secure Paystack checkout</Text>
-              </View>
-              <Ionicons
-                name={selectedPaymentMethod === "card" ? "radio-button-on" : "radio-button-off"}
-                size={20}
-                color={selectedPaymentMethod === "card" ? Palette.primary.darkGreen : Palette.neutrals.ash}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.paymentMethodOption,
-                selectedPaymentMethod === "wallet" && styles.paymentMethodOptionSelected,
-              ]}
-              onPress={() => setSelectedPaymentMethod("wallet")}
-            >
-              <Ionicons
-                name="wallet-outline"
-                size={20}
-                color={selectedPaymentMethod === "wallet" ? Palette.primary.darkGreen : Palette.neutrals.ash}
-              />
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={styles.paymentMethodTitle}>Renta Wallet Balance</Text>
-                <Text style={styles.paymentMethodSub}>
-                  Available Cash: ₦{walletCashBalance.toLocaleString()}
+            ) : filteredPlans.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Ionicons name="pricetag-outline" size={36} color="#9CA3AF" />
+                <Text style={styles.emptyTitle}>No Plans Available</Text>
+                <Text style={styles.emptySubtitle}>
+                  No packages currently active in this category.
                 </Text>
               </View>
-              <Ionicons
-                name={selectedPaymentMethod === "wallet" ? "radio-button-on" : "radio-button-off"}
-                size={20}
-                color={selectedPaymentMethod === "wallet" ? Palette.primary.darkGreen : Palette.neutrals.ash}
-              />
-            </TouchableOpacity>
-
-            {/* Total Due */}
-            <View style={styles.totalDueRow}>
-              <Text style={styles.totalDueLabel}>Total to Pay:</Text>
-              <Text style={styles.totalDueAmount}>₦{finalPriceNgn.toLocaleString()}</Text>
-            </View>
-
-            <TouchableOpacity
-              style={styles.confirmPayBtn}
-              onPress={handleConfirmPayment}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.confirmPayBtnText}>
-                {selectedPaymentMethod === "wallet"
-                  ? "Pay from Wallet Balance"
-                  : "Proceed to Paystack"}
-              </Text>
-            </TouchableOpacity>
+            ) : (
+              filteredPlans.map(({ plan, serviceName }) => (
+                <PlanCard
+                  key={plan.id}
+                  plan={plan}
+                  serviceName={serviceName}
+                  isCheckingOut={checkingOutPlanId === plan.id}
+                  onCheckout={handleCheckout}
+                />
+              ))
+            )}
           </View>
-        </View>
-      </Modal>
+        )}
+      </ScrollView>
 
       {/* In-App Paystack Checkout Modal */}
       <PaystackCheckoutModal
         visible={isCheckoutModalVisible}
         checkoutUrl={checkoutUrl}
         initialReference={checkoutReference}
-        planName={plan.title}
-        amountFormatted={plan.formattedPrice}
+        planName={selectedPlanForCheckout?.name || 'Subscription Plan'}
+        amountFormatted={
+          selectedPlanForCheckout?.price_ngn
+            ? `₦${selectedPlanForCheckout.price_ngn.toLocaleString()}`
+            : selectedPlanForCheckout?.price
+            ? `₦${selectedPlanForCheckout.price.toLocaleString()}`
+            : undefined
+        }
         onClose={handleCloseCheckoutModal}
         onSuccess={handleCheckoutSuccess}
         onCancel={handleCheckoutCancel}
@@ -330,11 +195,11 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
   },
   headerBar: {
-    height: 56,
+    height: 54,
     backgroundColor: Palette.primary.darkGreen,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
@@ -342,210 +207,63 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: "P700",
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
+    fontSize: 17,
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#FAFAFA',
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: '#FAFAFA',
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.lg,
+    paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
-    flexGrow: 1,
+    paddingBottom: 40,
   },
-  statusBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    padding: SpacingScale.sm,
-    gap: 10,
-    borderWidth: 1,
-  },
-  statusBannerActive: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.lightGreen,
-  },
-  statusBannerInactive: {
-    backgroundColor: "#FFF0F0",
-    borderColor: "#FFCDCD",
-  },
-  statusBannerTextFlex: {
-    flex: 1,
-  },
-  statusBannerTitle: {
-    fontFamily: "P700",
-    fontSize: 13,
-  },
-  statusBannerSub: {
-    fontFamily: "P400",
-    fontSize: 11,
-    color: Palette.neutrals.ink,
-    marginTop: 2,
+  sectionContainer: {
+    gap: SpacingScale.sm,
   },
   loadingContainer: {
-    padding: SpacingScale.xl,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingVertical: 30,
+    alignItems: 'center',
+    gap: 8,
   },
   loadingText: {
-    fontFamily: "P400",
-    fontSize: 13,
+    ...Typography.caption,
+    fontFamily: 'P500',
     color: Palette.neutrals.ash,
-    marginTop: SpacingScale.sm,
-  },
-  trustBadgeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 2,
-  },
-  trustBadgeText: {
-    fontFamily: "P500",
     fontSize: 12,
-    color: Palette.neutrals.ash,
   },
-  subscribeBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    height: 52,
-    borderRadius: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginBottom: SpacingScale.lg,
+  emptyContainer: {
+    paddingVertical: 32,
+    alignItems: 'center',
+    gap: 6,
   },
-  subscribeBtnDisabled: {
-    opacity: 0.6,
-  },
-  subscribeBtnText: {
-    fontFamily: "P700",
+  emptyTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
     fontSize: 14,
+  },
+  emptySubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    fontSize: 12,
+  },
+  emptyBtn: {
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  emptyBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
-  },
-  paymentModalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.55)",
-    justifyContent: "flex-end",
-  },
-  paymentModalCard: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: SpacingScale.lg,
-    maxHeight: "85%",
-  },
-  paymentModalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: SpacingScale.md,
-  },
-  paymentModalTitle: {
-    ...Typography.h3,
-    fontFamily: "P700",
-    color: Palette.neutrals.ink,
-  },
-  planSummaryBox: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderWidth: 1,
-    borderColor: "#D1FAE5",
-    borderRadius: 14,
-    padding: SpacingScale.md,
-    marginBottom: SpacingScale.md,
-  },
-  planSummaryTitle: {
-    fontSize: 15,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-  },
-  planSummaryPrice: {
-    fontSize: 13,
-    fontFamily: "P500",
-    color: "#065F46",
-    marginTop: 2,
-  },
-  pointsToggleCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FEF3C7",
-    borderWidth: 1,
-    borderColor: "#FDE68A",
-    borderRadius: 14,
-    padding: SpacingScale.md,
-    marginBottom: SpacingScale.md,
-  },
-  pointsToggleTitle: {
-    fontSize: 13,
-    fontFamily: "P700",
-    color: "#92400E",
-  },
-  pointsToggleSub: {
-    fontSize: 11,
-    fontFamily: "P500",
-    color: "#B45309",
-    marginTop: 2,
-  },
-  paymentMethodHeading: {
-    fontSize: 13,
-    fontFamily: "P600",
-    color: Palette.neutrals.ink,
-    marginBottom: 8,
-  },
-  paymentMethodOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: SpacingScale.md,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    marginBottom: 10,
-    backgroundColor: "#F9FAFB",
-  },
-  paymentMethodOptionSelected: {
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
-  },
-  paymentMethodTitle: {
-    fontSize: 14,
-    fontFamily: "P600",
-    color: Palette.neutrals.ink,
-  },
-  paymentMethodSub: {
-    fontSize: 11,
-    fontFamily: "P400",
-    color: Palette.neutrals.ash,
-    marginTop: 2,
-  },
-  totalDueRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
-    paddingTop: SpacingScale.md,
-    marginTop: SpacingScale.sm,
-    marginBottom: SpacingScale.md,
-  },
-  totalDueLabel: {
-    fontSize: 14,
-    fontFamily: "P600",
-    color: Palette.neutrals.ink,
-  },
-  totalDueAmount: {
-    fontSize: 18,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-  },
-  confirmPayBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    marginBottom: SpacingScale.sm,
-  },
-  confirmPayBtnText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontFamily: "P700",
+    fontSize: 12,
   },
 });
