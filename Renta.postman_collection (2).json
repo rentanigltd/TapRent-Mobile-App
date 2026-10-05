@@ -1463,7 +1463,7 @@
           },
           "response": [
             {
-              "name": "SUCCESS",
+              "name": "200 - Success",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
@@ -1487,16 +1487,20 @@
                   "value": "application/json"
                 },
                 {
+                  "key": "x-request-id",
+                  "value": "f2db7cc2-dfa3-448d-8d1f-fd6b296959b2"
+                },
+                {
                   "key": "date",
-                  "value": "Wed, 09 Sep 2026 21:18:19 GMT"
+                  "value": "Mon, 05 Oct 2026 11:29:48 GMT"
                 },
                 {
                   "key": "content-length",
-                  "value": "1074"
+                  "value": "1042"
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"User profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"full_name\": \"Josh Hoppe\",\n    \"email\": \"Delbert_Volkman@hotmail.com\",\n    \"phone_number\": \"483-824-8808\",\n    \"active_role\": \"landlord\",\n    \"referral_code\": \"REF-A728A751\",\n    \"is_phone_verified\": false,\n    \"kyc\": {\n      \"id\": \"\",\n      \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"country\": \"\",\n      \"state\": \"\",\n      \"lga\": \"\",\n      \"id_type\": \"\",\n      \"id_number\": \"\",\n      \"verification_status\": \"unverified\",\n      \"created_at\": \"0001-01-01T00:00:00Z\",\n      \"updated_at\": \"0001-01-01T00:00:00Z\"\n    },\n    \"active_profile\": {\n      \"company_name\": \"Frami, Hettinger and Sporer\",\n      \"created_at\": \"2026-09-09T21:28:05.641513+01:00\",\n      \"id\": \"01a087db-3688-763b-8945-a24d564e434c\",\n      \"is_corporate\": false,\n      \"tax_id\": \"cff52a62-edb1-49a7-99d0-532623cfbd76\",\n      \"updated_at\": \"2026-09-09T21:57:52.475623+01:00\",\n      \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\"\n    },\n    \"personas\": {\n      \"has_tenant_profile\": true,\n      \"has_landlord_profile\": true,\n      \"has_agent_profile\": false,\n      \"has_service_provider_profile\": false\n    },\n    \"created_at\": \"2026-09-08T12:17:47.778942+01:00\",\n    \"updated_at\": \"2026-09-08T12:17:47.778942+01:00\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"User profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"usr_20260901233234\",\n    \"full_name\": \"douglas hammes\",\n    \"email\": \"jalyn_walsh59@gmail.com\",\n    \"phone_number\": \"494-402-8781\",\n    \"active_role\": \"tenant\",\n    \"referral_code\": \"\",\n    \"is_phone_verified\": false,\n    \"is_email_verified\": true,\n    \"kyc\": {\n      \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n      \"user_id\": \"usr_20260901233234\",\n      \"country\": \"Nigeria\",\n      \"state\": \"Edo\",\n      \"lga\": \"Ikpoba-okha\",\n      \"id_type\": \"nin\",\n      \"id_number\": \"12345678901\",\n      \"id_image_url\": \"http://placeimg.com/640/480\",\n      \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n      \"verification_status\": \"verified\",\n      \"verified_at\": \"2026-09-04T11:35:23.845652+01:00\",\n      \"verified_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n      \"updated_at\": \"2026-09-15T17:09:53.337982+01:00\"\n    },\n    \"personas\": {\n      \"has_tenant_profile\": false,\n      \"has_landlord_profile\": false,\n      \"has_agent_profile\": false,\n      \"has_service_provider_profile\": false\n    },\n    \"is_prime_user\": false,\n    \"created_at\": \"2026-09-01T23:32:34.764934+01:00\",\n    \"updated_at\": \"2026-09-29T10:44:44.93386+01:00\"\n  }\n}"
             }
           ]
         },
@@ -7031,6 +7035,70 @@
                   "body": "{\n  \"success\": true,\n  \"message\": \"Sponsored properties retrieved successfully\",\n  \"data\": []\n}"
                 }
               ]
+            },
+            {
+              "name": "Prime Listing",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/properties/{{property_id}}/boost/prime",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "{{property_id}}",
+                    "boost",
+                    "prime"
+                  ]
+                },
+                "description": "`POST /api/v1/properties/{id}/boost/prime` mounted in [cmd/main.go](https://null):\n\n1. Validates property ownership or assigned agent authority.\n    \n2. Atomically decrements 1 credit\n    \n3. Activates a 7-day featured boost on the property with zero checkout charge."
+              },
+              "response": [
+                {
+                  "name": "403 - Forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/boost/prime",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "boost",
+                        "prime"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "2f92e173-d5f0-4afd-a716-ec39b77c6caf"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 09:56:38 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "93"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Only the property owner or assigned agent can boost this listing\"\n}"
+                }
+              ]
             }
           ],
           "description": "# Property Listings Documentation\n\nThis documentation covers the Property Listings API for the Renta platform, detailing how to create listings (**Apartments**, **Houses**, and **Land**), all supported query parameters for search/filtering, validation rules, authentication guards, and ready-to-use cURL commands.\n\n---\n\n## 1\\. Authentication & Role Permissions\n\n### Crucial Role Requirement\n\nThe `POST /api/v1/properties` creation endpoint is protected by:\n\n1. **`verifiedAuthHandler`**: The user’s email address **must be verified**.\n    \n2. **`RequireRole(\"landlord\", \"agent\", \"admin\")`**: Only accounts with an active role of `landlord`, `agent`, or `admin` can create property listings.\n    \n\nWARNING\n\nIf you make a request using a JWT token with `\"role\": \"tenant\"` (such as in test tokens), the API will reject the request with:\n\n```\njson{  \"success\": false,  \"error\": \"Access forbidden: insufficient role permissions\"}\n\n ```\n\nTo create properties, you must either:\n\n- Log in with a `landlord` or `agent` account.\n    \n- Call `POST /api/v1/user/switch-role` with `{\"target_role\": \"agent\"}` or `{\"target_role\": \"landlord\"}` to obtain an updated JWT token.\n    \n\n---\n\n## 2\\. Polymorphic Request Payload Formats\n\nThe creation endpoint supports **two JSON request styles**:\n\n### Style A: Wrapped Payload Format (Recommended for Client Apps)\n\nWrap the entire listing under one of three root keys. The backend automatically infers the listing type without needing an explicit `listing_type` key:\n\n- `\"apartment_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `apartment`\n    \n- `\"house_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `house`\n    \n- `\"land_listing\": { ... }` $\\\\rightarrow$ automatically tagged as `land`\n    \n\n### Style B: Flattened Format\n\nSpecify `\"listing_type\": \"apartment\"` (or `\"house\"` / `\"land\"`) at the top level and place the specialized specifications under `\"apartment_specifications\"`, `\"house_specifications\"`, or `\"land_specifications\"`.\n\n---\n\n## 3\\. Creating an Apartment Listing\n\n### Endpoint\n\n```\nhttpPOST /api/v1/propertiesContent-Type: application/jsonAuthorization: Bearer <LANDLORD_OR_AGENT_TOKEN>\n\n ```\n\n### Required Fields & Validation Rules\n\n- **`price`** _(number, required)_: Must be strictly greater than `0`.\n    \n- **`property_description`** _(string, required)_: Cannot be blank.\n    \n- **`apartment_type`** _(string, optional)_: Default is `\"2_bedroom\"` (options: `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"`).\n    \n- **`currency`** _(string, optional)_: Defaults to `\"NGN\"` if omitted.\n    \n- **`status`** _(string, optional)_: Defaults to `\"for_sale\"` if omitted. Allowed: `\"for_sale\"`, `\"for_rent\"`, `\"short_let\"`, `\"lease\"`.\n    \n\n### Complete Apartment Schema Reference\n\n| Field | Type | Required | Description / Example |\n| --- | --- | --- | --- |\n| `status` | string | No | `\"for_rent\"`, `\"for_sale\"`, `\"short_let\"`, `\"lease\"` (default: `\"for_sale\"`) |\n| `price` | number | **Yes** | Listing price / annual rent e.g. `4500000` |\n| `currency` | string | No | Default: `\"NGN\"` |\n| `property_description` | string | **Yes** | Detailed marketing text for the property |\n| `available_from` | string | No | Availability date e.g. `\"2026-10-01\"` |\n| `showing_instructions` | string | No | Instructions for inspections e.g. `\"Call 2 hours ahead\"` |\n| `address` | object | No | Nigerian address breakdown (see address schema) |\n| `location` | object | No | GPS coordinates, landmark, estate name |\n| `agent_contact` | object | No | Contact person's details |\n| `images` | object | No | `{\"main\": \"url\", \"gallery\": [\"url1\", \"url2\"]}` |\n| `legal_disclosures` | object | No | Title type, C of O number, HOA documents |\n| `apartment_specifications` | object | No | Apartment subtype attributes (see below) |\n\n#### `apartment_specifications` Fields:\n\n| Sub-field | Type | Default | Description |\n| --- | --- | --- | --- |\n| `apartment_type` | string | `\"2_bedroom\"` | `\"self_contain\"`, `\"studio\"`, `\"1_bedroom\"`, `\"2_bedroom\"`, `\"3_bedroom\"`, `\"penthouse\"`, `\"maisonette\"` |\n| `bedrooms` | integer | `1` | Total bedrooms count |\n| `bathrooms` | integer | `1` | Total bathrooms count |\n| `toilets` | integer | `1` | Total guest/attached toilets |\n| `ensuite_bedrooms` | integer | `0` | Number of ensuite bedrooms |\n| `square_meters` | number | `0` | Floor size in $m^2$ (e.g. `115.5`) |\n| `floor_number` | integer | `0` | Floor level of the unit (e.g. `3`) |\n| `total_floors` | integer | `0` | Total floors in the building (e.g. `6`) |\n| `unit_number` | string | `\"\"` | e.g. `\"3B\"` or `\"Flat 4\"` |\n| `is_serviced` | boolean | `false` | `true` if building provides facility management |\n| `service_charge` | number | `0` | Annual service charge fee (e.g. `1500000`) |\n| `caution_fee` | number | `0` | Refundable caution/security deposit |\n| `agency_fee_percent` | number | `0` | Agency fee percentage (e.g. `10`) |\n| `legal_fee_percent` | number | `0` | Legal agreement fee percentage (e.g. `10`) |\n| `condition` | string | `\"\"` | `\"brand_new\"`, `\"fairly_used\"`, `\"renovated\"` |\n| `furnished` | string | `\"\"` | `\"unfurnished\"`, `\"semi_furnished\"`, `\"fully_furnished\"` |\n| `parking_spaces` | integer | `1` | Dedicated parking stalls |\n| `has_balcony` | boolean | `false` | `true` if private balcony exists |\n| `has_bq` | boolean | `false` | Boys' Quarters attached |\n| `bq_rooms` | integer | `0` | Number of rooms in BQ |\n| `power_backup` | string | `\"\"` | `\"generator_24_7\"`, `\"solar_inverter\"`, `\"none\"` |\n| `water_source` | string | `\"\"` | `\"treated_borehole\"`, `\"public_mains\"` |\n| `interior_features` | array | `[]` | `[\"pop_ceiling\", \"fitted_kitchen\", \"heat_extractor\", \"water_heater\"]` |\n\n---\n\n### Copy-Paste cURL: Create Apartment Listing (Wrapped Format)\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties' \\--header 'Content-Type: application/json' \\--header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\--data-raw '{    \"apartment_listing\": {        \"status\": \"for_sale\",        \"price\": 45000000,        \"currency\": \"NGN\",        \"address\": {            \"street\": \"123 Admiralty Way\",            \"area\": \"Lekki Phase 1\",            \"lga\": \"Eti-Osa\",            \"city\": \"Lagos\",            \"state\": \"Lagos State\",            \"country\": \"Nigeria\"        },        \"location\": {            \"latitude\": 6.4474,            \"longitude\": 3.4723,            \"neighborhood\": \"Lekki Phase 1\",            \"estate_name\": \"Richmond Gate Estate\"        },        \"agent_contact\": {            \"name\": \"John Doe\",            \"phone\": \"+234-801-234-5678\",            \"email\": \"john.doe@realtor.ng\",            \"company\": \"Premier Realty Nigeria\",            \"license_number\": \"NG-7890-RE\"        },        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",        \"images\": {            \"main\": \"https://example.com/images/apt001_main.jpg\",            \"gallery\": [                \"https://example.com/images/apt001_1.jpg\",                \"https://example.com/images/apt001_2.jpg\"            ]        },        \"legal_disclosures\": {            \"title_type\": \"c_of_o\",            \"c_of_o_number\": \"LO/2024/78912\",            \"title_status\": \"freehold\"        },        \"apartment_specifications\": {            \"apartment_type\": \"2_bedroom\",            \"bedrooms\": 2,            \"bathrooms\": 2,            \"toilets\": 3,            \"ensuite_bedrooms\": 2,            \"square_meters\": 115.5,            \"floor_number\": 3,            \"total_floors\": 6,            \"unit_number\": \"3B\",            \"is_serviced\": true,            \"service_charge\": 1500000,            \"caution_fee\": 300000,            \"agency_fee_percent\": 10,            \"legal_fee_percent\": 10,            \"condition\": \"brand_new\",            \"furnished\": \"semi_furnished\",            \"parking_spaces\": 2,            \"has_balcony\": true,            \"has_bq\": false,            \"power_backup\": \"generator_24_7\",            \"water_source\": \"treated_borehole\",            \"interior_features\": [                \"pop_ceiling\",                \"fitted_kitchen\",                \"heat_extractor\",                \"water_heater\"            ]        }    }}'\n\n ```\n\n---\n\n## 4\\. Creating a House Listing\n\n### Copy-Paste cURL: Create House Listing (Wrapped Format)\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties' \\--header 'Content-Type: application/json' \\--header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\--data-raw '{  \"house_listing\": {    \"status\": \"for_sale\",    \"price\": 120000000,    \"currency\": \"NGN\",    \"address\": {      \"street\": \"15 Isaac John Street\",      \"area\": \"Ikeja GRA\",      \"lga\": \"Ikeja\",      \"city\": \"Lagos\",      \"state\": \"Lagos State\",      \"country\": \"Nigeria\"    },    \"location\": {      \"latitude\": 6.5882,      \"longitude\": 3.3565,      \"neighborhood\": \"Ikeja GRA\"    },    \"agent_contact\": {      \"name\": \"Jane Smith\",      \"phone\": \"+234-802-987-6543\",      \"email\": \"jane.smith@homesales.ng\",      \"company\": \"Westside Real Estate\"    },    \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys Quarters (BQ) and swimming pool in Ikeja GRA.\",    \"images\": {      \"main\": \"https://example.com/images/hse002_main.jpg\",      \"gallery\": [        \"https://example.com/images/hse002_1.jpg\",        \"https://example.com/images/hse002_pool.jpg\"      ]    },    \"legal_disclosures\": {      \"title_type\": \"governors_consent\",      \"title_status\": \"clean\"    },    \"house_specifications\": {      \"house_type\": \"fully_detached_duplex\",      \"bedrooms\": 5,      \"bathrooms\": 5,      \"toilets\": 6,      \"ensuite_bedrooms\": 5,      \"plot_size_sqm\": 600,      \"stories\": 2,      \"is_serviced\": false,      \"condition\": \"brand_new\",      \"furnished\": \"unfurnished\",      \"parking_spaces\": 4,      \"has_swimming_pool\": true,      \"has_bq\": true,      \"bq_rooms\": 1,      \"compound_type\": \"stamped_concrete\",      \"fencing\": \"electric_fence\",      \"power_backup\": \"24_7_solar\",      \"water_source\": \"water_treatment_plant\",      \"interior_features\": [        \"pop_ceiling\",        \"fitted_kitchen\",        \"heat_extractor\",        \"jacuzzi\",        \"walk_in_closet\"      ],      \"exterior_features\": [        \"car_port\",        \"security_house\",        \"automated_gate\"      ]    }  }}'\n\n ```\n\n---\n\n## 5\\. Creating a Land Listing\n\n### Additional Land Validation Rules\n\n- **`land_size_sqm`** _(number, required)_: Must be $> 0$.\n    \n    - _Automatic conversion_: If `land_size_sqm` is omitted, the service will calculate it automatically if `plots_count` is provided (`plots_count \\\\* 600.0`) or if `acres_count` is provided (`acres_count \\\\* 4046.86`).\n        \n- **`title_type`** _(string, required)_: Must be specified (e.g., `\"c_of_o\"`, `\"governors_consent\"`, `\"gazette\"`, `\"excision\"`).\n    \n\n### Copy-Paste cURL: Create Land Listing (Wrapped Format)\n\n``` json\ncurl --location 'http://localhost:8080/api/v1/properties' \\\n  --header 'Content-Type: application/json' \\\n  --header 'Authorization: Bearer YOUR_AGENT_OR_LANDLORD_TOKEN' \\\n  --data-raw '{\n    \"land_listing\": {\n      \"status\": \"for_sale\",\n      \"price\": 35000000,\n      \"currency\": \"NGN\",\n      \"address\": {\n        \"street\": \"Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Ibeju-Lekki\",\n        \"city\": \"Lekki\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n      },\n      \"location\": {\n        \"latitude\": 6.5841,\n        \"longitude\": 3.9833,\n        \"estate_name\": \"Imperial Garden Estate\"\n      },\n      \"agent_contact\": {\n        \"name\": \"Chinedu Okafor\",\n        \"phone\": \"+234-809-876-5432\",\n        \"email\": \"chinedu.okafor@primeproperty.ng\",\n        \"company\": \"Prime Property Consultants Nigeria\"\n      },\n      \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n      \"images\": {\n        \"main\": \"https://example.com/images/lnd003_main.jpg\",\n        \"gallery\": [\n          \"https://example.com/images/lnd003_layout.jpg\"\n        ]\n      },\n      \"legal_disclosures\": {\n        \"title_type\": \"c_of_o\",\n        \"title_status\": \"verified\"\n      },\n      \"land_specifications\": {\n        \"land_size_sqm\": 900,\n        \"plots_count\": 1.5,\n        \"topography\": \"dry_land\",\n        \"land_condition\": \"cleared_and_ready_to_build\",\n        \"zoning\": \"mixed_use\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Green Valley Estate\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 750000,\n        \"documentation_fee\": 350000,\n        \"road_access\": \"tarred_road\",\n        \"electricity_availability\": \"available_nearby\",\n        \"drainage_system\": \"open_drainage\",\n        \"is_fenced\": false,\n        \"is_corner_piece\": true,\n        \"title_type\": \"c_of_o\",\n        \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n        \"potential_uses\": [\n          \"residential_duplex\",\n          \"commercial_building\",\n          \"rental_apartments\"\n        ]\n      }\n    }\n  }'\n\n ```\n\n## 6\\. Property Search, Filtering & Query Parameters\n\n### Endpoint\n\n```\nGET /api/v1/properties\n\n ```\n\n**Note**: This endpoint is public (no authentication token required). Anyone (prospective tenants, guests) can query listings.\n\n### Complete Query Parameter Reference\n\n| Parameter | Type | Default | Description & Examples |\n| --- | --- | --- | --- |\n| `page` | integer | `1` | Page number for pagination |\n| `limit` / `per_page` | integer | `10` | Number of items per page (max: `100`) |\n| `search` / `q` | string | `\"\"` | Case-insensitive text search matching description, street, area, estate |\n| `listing_type` | string | `\"\"` | Filter by subtype: `apartment`, `house`, or `land` |\n| `status` | string | `\"\"` | Filter by listing status: `for_sale`, `for_rent`, `short_let`, `lease` |\n| `state` | string | `\"\"` | Nigerian State (e.g. `Lagos State`, `Abuja FCT`, `Rivers`) |\n| `city` | string | `\"\"` | City (e.g. `Lagos`, `Abuja`, `Port Harcourt`) |\n| `lga` | string | `\"\"` | Local Government Area (e.g. `Eti-Osa`, `Ikeja`, `Ibeju-Lekki`) |\n| `area` | string | `\"\"` | Neighborhood/Area (e.g. `Lekki Phase 1`, `Ikoyi`, `Maitama`, `Ikeja GRA`) |\n| `min_price` | number | `0` | Lower bound price filter in NGN |\n| `max_price` | number | `0` | Upper bound price filter in NGN |\n| `bedrooms` | integer | `0` | Minimum bedrooms (for apartments and houses) |\n| `bathrooms` | integer | `0` | Minimum bathrooms |\n| `is_serviced` | boolean | `nil` | `true` for serviced properties, `false` for self-managed |\n| `has_bq` | boolean | `nil` | `true` if listing has Boys' Quarters |\n| `has_swimming_pool` | boolean | `nil` | `true` if listing has a swimming pool |\n| `title_type` | string | `\"\"` | Title type filter (e.g. `c_of_o`, `governors_consent`, `excision`, `gazette`) |\n| `min_land_size_sqm` | number | `0` | Minimum land size in $m^2$ (e.g. `600`) |\n| `max_land_size_sqm` | number | `0` | Maximum land size in $m^2$ |\n| `zoning` | string | `\"\"` | Land zoning (e.g. `residential`, `commercial`, `mixed_use`) |\n| `sort_by` | string | `created_at` | Field to sort by: `price`, `created_at`, `listing_date` |\n| `sort_order` | string | `desc` | Order: `asc` (lowest first) or `desc` (highest/newest first) |\n\n### Copy-Paste cURL: Filter 2-Bedroom Serviced Apartments in Lekki\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties?listing_type=apartment&state=Lagos+State&lga=Eti-Osa&bedrooms=2&is_serviced=true&min_price=20000000&max_price=60000000&sort_by=price&sort_order=asc&page=1&limit=10'\n\n ```\n\n### Sample Response:\n\n```\njson{  \"success\": true,  \"message\": \"Properties retrieved successfully\",  \"data\": {    \"properties\": [      {        \"id\": \"6d370e06-96ec-4c64-bf6a-f0fbfdfeb4a0\",        \"owner_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",        \"listing_id\": \"APT-2026-6d370e\",        \"listing_type\": \"apartment\",        \"status\": \"for_sale\",        \"price\": 45000000,        \"currency\": \"NGN\",        \"address\": {          \"street\": \"123 Admiralty Way\",          \"area\": \"Lekki Phase 1\",          \"lga\": \"Eti-Osa\",          \"city\": \"Lagos\",          \"state\": \"Lagos State\",          \"country\": \"Nigeria\"        },        \"location\": {          \"latitude\": 6.4474,          \"longitude\": 3.4723,          \"estate_name\": \"Richmond Gate Estate\",          \"neighborhood\": \"Lekki Phase 1\"        },        \"listing_date\": \"2026-09-15T09:30:00Z\",        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos...\",        \"details\": {          \"property_id\": \"6d370e06-96ec-4c64-bf6a-f0fbfdfeb4a0\",          \"apartment_type\": \"2_bedroom\",          \"bedrooms\": 2,          \"bathrooms\": 2,          \"toilets\": 3,          \"ensuite_bedrooms\": 2,          \"square_meters\": 115.5,          \"floor_number\": 3,          \"total_floors\": 6,          \"unit_number\": \"3B\",          \"is_serviced\": true,          \"service_charge\": 1500000,          \"caution_fee\": 300000,          \"agency_fee_percent\": 10,          \"legal_fee_percent\": 10,          \"condition\": \"brand_new\",          \"furnished\": \"semi_furnished\",          \"parking_spaces\": 2,          \"has_balcony\": true,          \"has_bq\": false,          \"power_backup\": \"generator_24_7\",          \"water_source\": \"treated_borehole\",          \"interior_features\": [            \"pop_ceiling\",            \"fitted_kitchen\",            \"heat_extractor\",            \"water_heater\"          ]        },        \"created_at\": \"2026-09-15T09:30:00Z\",        \"updated_at\": \"2026-09-15T09:30:00Z\"      }    ],    \"pagination\": {      \"current_page\": 1,      \"per_page\": 10,      \"total_records\": 1,      \"total_pages\": 1,      \"has_next\": false,      \"has_prev\": false    }  }}\n\n ```\n\n---\n\n## 7\\. Additional Property Endpoints\n\n### 7.1 Fetch Single Property Details\n\n```\nbashcurl --location 'http://localhost:8080/api/v1/properties/{id}'\n\n ```\n\n### 7.2 Fetch My Managed Listings (Landlord / Agent)\n\nReturns only listings created or managed by the caller. Requires `Authorization: Bearer` .\n\n- **Query parameters**: `page` (default: 1), `limit` (default: 20, max: 100)\n    \n\n```\nbashcurl --location 'http://localhost:8080/api/v1/user/properties?page=1&limit=20' \\--header 'Authorization: Bearer YOUR_TOKEN'\n\n ```\n\n### 7.3 Favorite / Wishlist Endpoints (All Authenticated Users)\n\n- `curl --location --request POST 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `curl --location --request DELETE 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `curl --location 'http://localhost:8080/api/v1/properties/{id}/favorite' \\--header 'Authorization: Bearer YOUR_TOKEN'`\n    \n- `` `curl --location 'http://localhost:8080/api/v1/user/favorites?page=1&limit=20' \\--header 'Authorization: Bearer YOUR_TOKEN'` ``\n    \n\n---\n\n## 8\\. Error Codes & Troubleshooting\n\n| HTTP Status | Reason / Error Message | Fix |\n| --- | --- | --- |\n| `400 Bad Request` | `\"price is required and must be greater than zero\"` | Add `\"price\": 45000000` to your payload. |\n| `400 Bad Request` | `\"property description is required\"` | Add a non-empty `\"property_description\"`. |\n| `400 Bad Request` | `\"invalid listing type\"` | Use `\"apartment\"`, `\"house\"`, or `\"land\"` (or wrap in `apartment_listing`, `house_listing`, or `land_listing`). |\n| `400 Bad Request` | `\"land title type is required\"` | When creating a land listing, provide `\"title_type\"` in `land_specifications` (e.g. `\"c_of_o\"`). |\n| `400 Bad Request` | `\"land size in square meters is required\"` | Provide `\"land_size_sqm\"` or provide `\"plots_count\"` / `\"acres_count\"`. |\n| `401 Unauthorized` | `\"Unauthorized: missing user session\"` | Provide a valid JWT token in `Authorization: Bearer` . |\n| `403 Forbidden` | `\"Access forbidden: insufficient role permissions\"` | **The token's active role is** **`tenant`****.** You must authenticate as a `landlord`, `agent`, or `admin`. |\n| `403 Forbidden` | `\"Email verification required\"` | The user account must verify their email before publishing listings. |\n| `404 Not Found` | `\"Property listing not found\"` | The requested property ID does not exist in the database. |"
@@ -7125,7 +7193,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"date\": \"2026-09-24\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"15:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
+                  "raw": "{\n    \"date\": \"2026-10-05\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"23:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -7486,7 +7554,7 @@
           ]
         },
         {
-          "name": "Inspections",
+          "name": "Inspections (Landlord | Agent)",
           "item": [
             {
               "name": "GET ALL INSPECTIONS",
@@ -7963,7 +8031,7 @@
           ]
         },
         {
-          "name": "Bookings",
+          "name": "Bookings / Inspection Booking (Tenants)",
           "item": [
             {
               "name": "Book Property Inspection By Property ID and Available Slot ID",
@@ -8183,7 +8251,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability?date=2026-09-24",
+                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -8196,7 +8264,8 @@
                     {
                       "key": "date",
                       "value": "2026-09-24",
-                      "description": "Optional filter, format YYYY-MM-DD"
+                      "description": "Optional filter, format YYYY-MM-DD",
+                      "disabled": true
                     }
                   ],
                   "variable": [
@@ -8259,6 +8328,445 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Inspection availability retrieved successfully\",\n  \"data\": {\n    \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n    \"date\": \"2026-09-08\",\n    \"total_slots\": 12,\n    \"available_slots\": 12,\n    \"slots\": [\n      {\n        \"id\": \"493a8ec2-f0dd-4ce0-aec7-c8daa029948f\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"a001d45c-180e-49b7-8c25-b485748ff8d3\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"1316894f-32fa-4faa-86d7-3b24f78f3b7c\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"8babf5a0-a6d8-41c7-8de7-d9ba965a9485\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"07e41c86-902f-4505-bb45-a7394bc39725\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"b4afae05-e337-43d7-8422-132cfe43ea6b\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"5fe97c05-4c5f-4a55-8cf0-f3f60882d064\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"9046d868-4ea1-4ff3-be52-458b0a1770a7\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"a35446a5-9b6a-435d-b2b2-42ec2732f193\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"68adc157-3097-4c39-9078-e7fa877e48ec\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      },\n      {\n        \"id\": \"e13fd341-db39-4f50-abfd-8854c9f42a92\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-08\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n        \"updated_at\": \"2026-09-08T13:04:26.991316+01:00\"\n      }\n    ]\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Cancel Inspection By ID",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{inspection_id}}/cancel",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{inspection_id}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancels booking with optional `reason`, records `cancelled_by`, and frees slot."
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/cancel",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "cancel"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 08 Sep 2026 14:37:31 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "145"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection cancelled successfully\",\n  \"data\": {\n    \"booking_id\": \"5a95c109-41f9-4b8a-9d3c-505808fd9627\",\n    \"status\": \"cancelled\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Booking Already Canceled",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/cancel",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "cancel"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 08 Sep 2026 14:37:45 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"booking is already cancelled\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Reshedule Booking",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"new_slot_id\": \"{{slot_id}}\",\n    \"reason\": \"{{$randomWords}}\" // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{inspection_id}}/reschedule",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{inspection_id}}",
+                    "reschedule"
+                  ]
+                },
+                "description": "Atomically swaps old slot to `available` and claims `new_slot_id` to `booked`, resets confirmation flags, and dispatches outbox alert."
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"new_slot_id\": \"{{slot_id}}\",\n    \"reason\": \"{{$randomWords}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/reschedule",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "reschedule"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "c6c3c391-63cc-472f-a380-9c84172273f1"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 10:55:43 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Confirm Inspection (Tenant)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{inspection_id}}/confirm-tenant",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{inspection_id}}",
+                    "confirm-tenant"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/confirm-tenant",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "confirm-tenant"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "cbfd32d0-2b95-4aba-9712-090c06ce4aa7"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 10:56:58 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Confirm Inspection (Landlord or Agents)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{inspection_id}}/confirm-host",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{inspection_id}}",
+                    "confirm-host"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/confirm-host",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "confirm-host"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "73a31159-aeed-4cca-a81b-747f8820a229"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 10:58:16 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Inspection Inventory Log (Tenant / Host / Agent)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{inspection_id}}",
+                    "inventory-log"
+                  ]
+                },
+                "description": "Retrieves the inventory log for that specific booking."
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "inventory-log"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "1e8315dd-8e39-4e1a-bad9-fd03f4c3c4eb"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 11:03:18 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Create Inspection Inventory log (Tenant)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"accuracy_score\": 8,\n    \"checklist\": {\n        \"running_water\": true,\n        \"dedicated_prepaid_meter\": true,\n        \"tiled_floors\": true,\n        \"security_guard\": true,\n        \"dedicated_parking\": false\n    },\n    \"review\": \"The apartment is clean and matches the pictures, but parking is on the street rather than dedicated within the gate.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{inspection_id}}",
+                    "inventory-log"
+                  ]
+                },
+                "description": "Submits 1–10 accuracy score + amenity checklist + discrepancy review.\n\nNote: the checklist is a map/object and you can create your own description of what you want to pick out and store as a check list for the listed property.\n\n**Body:**  \n\n``` json\n{\n  \"accuracy_score\": 95, // Overall accuracy score for the inventory review\n  \"checklist\": {\n    \"item_count_verified\": true, // Whether the item count was verified\n    \"item_condition_verified\": true, // Whether item conditions were verified\n    \"serial_numbers_verified\": false // Whether serial numbers were verified\n  },\n  \"review\": \"Inventory was mostly accurate, but some serial numbers could not be verified.\" // Optional reviewer comments\n}\n\n ```"
+              },
+              "response": [
+                {
+                  "name": "404 - Not Found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"accuracy_score\": 8,\n    \"checklist\": {\n        \"running_water\": true,\n        \"dedicated_prepaid_meter\": true,\n        \"tiled_floors\": true,\n        \"security_guard\": true,\n        \"dedicated_parking\": false\n    },\n    \"review\": \"The apartment is clean and matches the pictures, but parking is on the street rather than dedicated within the gate.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "inventory-log"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "737d8fa4-1efc-465d-8e64-c3fde878e595"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 11:15:13 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "57"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
                 }
               ]
             }
