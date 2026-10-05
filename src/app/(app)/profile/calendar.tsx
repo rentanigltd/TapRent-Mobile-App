@@ -10,11 +10,14 @@ import { ApiInspectionItem } from '@/types/inspection';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -22,6 +25,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -105,6 +109,55 @@ export default function CalendarScreen() {
   const [eventTime, setEventTime] = useState('09:00 AM');
   const [eventLocation, setEventLocation] = useState('');
   const [eventNotes, setEventNotes] = useState('');
+
+  // Keyboard height handling for modals
+  const [modalKeyboardHeight, setModalKeyboardHeight] = useState(0);
+  const { height: windowHeight } = useWindowDimensions();
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        setModalKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setModalKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      !eventModalVisible &&
+      !rescheduleModalVisible &&
+      !cancelModalVisible &&
+      !inventoryModalVisible
+    ) {
+      setModalKeyboardHeight(0);
+    }
+  }, [
+    eventModalVisible,
+    rescheduleModalVisible,
+    cancelModalVisible,
+    inventoryModalVisible,
+  ]);
+
+  const maxModalSheetHeight =
+    modalKeyboardHeight > 0
+      ? Math.max(
+          windowHeight -
+            modalKeyboardHeight -
+            (Platform.OS === 'android' ? 24 : 44),
+          260
+        )
+      : windowHeight * 0.85;
 
   const title = isServiceProvider ? 'My Schedule' : 'My Calendar';
 
@@ -766,102 +819,132 @@ export default function CalendarScreen() {
         visible={rescheduleModalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setRescheduleModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setRescheduleModalVisible(false);
+        }}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeaderRow}>
-              <View style={styles.modalIconCircle}>
-                <Ionicons name="calendar" size={24} color={Palette.primary.darkGreen} />
-              </View>
-              <Text style={styles.modalTitle}>Reschedule Inspection</Text>
-              <Text style={styles.modalSub}>
-                Select a new date and time for your property inspection.
-              </Text>
-            </View>
-
-            <Text style={styles.fieldLabel}>New Inspection Date (YYYY-MM-DD)</Text>
-            <TextInput
-              style={styles.inputField}
-              value={rescheduleDate}
-              onChangeText={setRescheduleDate}
-              placeholder="e.g. 2026-10-05"
-            />
-
-            <Text style={styles.fieldLabel}>Select Available Inspection Slot</Text>
-            {isLoadingSlots ? (
-              <View style={{ paddingVertical: 12, alignItems: 'center' }}>
-                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-                <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
-                  Loading available inspection slots...
-                </Text>
-              </View>
-            ) : availableSlots.filter((s) => s.status === 'available').length > 0 ? (
-              <View style={styles.timeSlotRow}>
-                {availableSlots
-                  .filter((s) => s.status === 'available')
-                  .map((slot) => (
-                    <TouchableOpacity
-                      key={slot.id}
-                      style={[
-                        styles.timeSlotPill,
-                        selectedSlotId === slot.id && styles.timeSlotPillActive,
-                      ]}
-                      onPress={() => setSelectedSlotId(slot.id)}
-                      activeOpacity={0.8}
-                    >
-                      <Text
-                        style={[
-                          styles.timeSlotText,
-                          selectedSlotId === slot.id && styles.timeSlotTextActive,
-                        ]}
-                      >
-                        {slot.start_time} - {slot.end_time}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-              </View>
-            ) : (
-              <Text style={{ fontSize: 12, color: '#DC2626', marginVertical: 8 }}>
-                No available inspection slots found for this property on {rescheduleDate}. Please choose another date.
-              </Text>
-            )}
-
-            <Text style={styles.fieldLabel}>Reason for Rescheduling (Optional)</Text>
-            <TextInput
-              style={styles.inputField}
-              value={rescheduleReason}
-              onChangeText={setRescheduleReason}
-              placeholder="e.g. Schedule conflict or delay"
-            />
-
-            <View style={styles.modalActionsRow}>
-              <TouchableOpacity
-                style={styles.modalCancelBtn}
-                onPress={() => setRescheduleModalVisible(false)}
+        <TouchableOpacity
+          style={[
+            styles.modalBackdrop,
+            Platform.OS === 'android' &&
+              modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setRescheduleModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.modalCenterKeyboardContainer}
+          >
+            <View
+              style={[styles.modalCard, { maxHeight: maxModalSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
               >
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.modalConfirmBtn,
-                  !selectedSlotId && { opacity: 0.5 },
-                ]}
-                disabled={!selectedSlotId}
-                onPress={() => {
-                  handleRescheduleInspection(
-                    targetInspectionId,
-                    selectedSlotId,
-                    rescheduleReason
-                  );
-                  setRescheduleModalVisible(false);
-                }}
-              >
-                <Text style={styles.modalConfirmBtnText}>Confirm Reschedule</Text>
-              </TouchableOpacity>
+                <View style={styles.modalHeaderRow}>
+                  <View style={styles.modalIconCircle}>
+                    <Ionicons name="calendar" size={24} color={Palette.primary.darkGreen} />
+                  </View>
+                  <Text style={styles.modalTitle}>Reschedule Inspection</Text>
+                  <Text style={styles.modalSub}>
+                    Select a new date and time for your property inspection.
+                  </Text>
+                </View>
+
+                <Text style={styles.fieldLabel}>New Inspection Date (YYYY-MM-DD)</Text>
+                <TextInput
+                  style={styles.inputField}
+                  value={rescheduleDate}
+                  onChangeText={setRescheduleDate}
+                  placeholder="e.g. 2026-10-05"
+                />
+
+                <Text style={styles.fieldLabel}>Select Available Inspection Slot</Text>
+                {isLoadingSlots ? (
+                  <View style={{ paddingVertical: 12, alignItems: 'center' }}>
+                    <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                    <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
+                      Loading available inspection slots...
+                    </Text>
+                  </View>
+                ) : availableSlots.filter((s) => s.status === 'available').length > 0 ? (
+                  <View style={styles.timeSlotRow}>
+                    {availableSlots
+                      .filter((s) => s.status === 'available')
+                      .map((slot) => (
+                        <TouchableOpacity
+                          key={slot.id}
+                          style={[
+                            styles.timeSlotPill,
+                            selectedSlotId === slot.id && styles.timeSlotPillActive,
+                          ]}
+                          onPress={() => setSelectedSlotId(slot.id)}
+                          activeOpacity={0.8}
+                        >
+                          <Text
+                            style={[
+                              styles.timeSlotText,
+                              selectedSlotId === slot.id && styles.timeSlotTextActive,
+                            ]}
+                          >
+                            {slot.start_time} - {slot.end_time}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                  </View>
+                ) : (
+                  <Text style={{ fontSize: 12, color: '#DC2626', marginVertical: 8 }}>
+                    No available inspection slots found for this property on {rescheduleDate}. Please choose another date.
+                  </Text>
+                )}
+
+                <Text style={styles.fieldLabel}>Reason for Rescheduling (Optional)</Text>
+                <TextInput
+                  style={styles.inputField}
+                  value={rescheduleReason}
+                  onChangeText={setRescheduleReason}
+                  placeholder="e.g. Schedule conflict or delay"
+                />
+
+                <View style={styles.modalActionsRow}>
+                  <TouchableOpacity
+                    style={styles.modalCancelBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setRescheduleModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.modalConfirmBtn,
+                      !selectedSlotId && { opacity: 0.5 },
+                    ]}
+                    disabled={!selectedSlotId}
+                    onPress={() => {
+                      handleRescheduleInspection(
+                        targetInspectionId,
+                        selectedSlotId,
+                        rescheduleReason
+                      );
+                      setRescheduleModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.modalConfirmBtnText}>Confirm Reschedule</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </View>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
 
       {/* 2. CANCEL MODAL */}
@@ -869,81 +952,102 @@ export default function CalendarScreen() {
         visible={cancelModalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setCancelModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setCancelModalVisible(false);
+        }}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeaderRow}>
-              <View style={[styles.modalIconCircle, { backgroundColor: '#FEE2E2' }]}>
-                <Ionicons name="close-circle" size={24} color="#EF4444" />
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setCancelModalVisible(false);
+          }}
+        >
+          <View
+            style={[styles.modalCard, { maxHeight: maxModalSheetHeight }]}
+            onStartShouldSetResponder={() => true}
+          >
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.modalHeaderRow}>
+                <View style={[styles.modalIconCircle, { backgroundColor: '#FEE2E2' }]}>
+                  <Ionicons name="close-circle" size={24} color="#EF4444" />
+                </View>
+                <Text style={styles.modalTitle}>Cancel Inspection</Text>
+                <Text style={styles.modalSub}>
+                  Please state the reason for canceling this inspection.
+                </Text>
               </View>
-              <Text style={styles.modalTitle}>Cancel Inspection</Text>
-              <Text style={styles.modalSub}>
-                Please state the reason for canceling this inspection.
-              </Text>
-            </View>
 
-            <View style={styles.reasonList}>
-              {[
-                'Schedule conflict',
-                'Found another property',
-                'Host / Agent unavailable',
-                'Transportation / Distance issue',
-                'Emergency / Other',
-              ].map((reason) => (
-                <TouchableOpacity
-                  key={reason}
-                  style={[
-                    styles.reasonOption,
-                    cancelReason === reason && styles.reasonOptionActive,
-                  ]}
-                  onPress={() => setCancelReason(reason)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name={
-                      cancelReason === reason
-                        ? 'radio-button-on'
-                        : 'radio-button-off'
-                    }
-                    size={18}
-                    color={
-                      cancelReason === reason
-                        ? '#EF4444'
-                        : '#9CA3AF'
-                    }
-                  />
-                  <Text
+              <View style={styles.reasonList}>
+                {[
+                  'Schedule conflict',
+                  'Found another property',
+                  'Host / Agent unavailable',
+                  'Transportation / Distance issue',
+                  'Emergency / Other',
+                ].map((reason) => (
+                  <TouchableOpacity
+                    key={reason}
                     style={[
-                      styles.reasonOptionText,
-                      cancelReason === reason && styles.reasonOptionTextActive,
+                      styles.reasonOption,
+                      cancelReason === reason && styles.reasonOptionActive,
                     ]}
+                    onPress={() => setCancelReason(reason)}
+                    activeOpacity={0.8}
                   >
-                    {reason}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+                    <Ionicons
+                      name={
+                        cancelReason === reason
+                          ? 'radio-button-on'
+                          : 'radio-button-off'
+                      }
+                      size={18}
+                      color={
+                        cancelReason === reason
+                          ? '#EF4444'
+                          : '#9CA3AF'
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.reasonOptionText,
+                        cancelReason === reason && styles.reasonOptionTextActive,
+                      ]}
+                    >
+                      {reason}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
-            <View style={styles.modalActionsRow}>
-              <TouchableOpacity
-                style={styles.modalCancelBtn}
-                onPress={() => setCancelModalVisible(false)}
-              >
-                <Text style={styles.modalCancelBtnText}>Dismiss</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalConfirmBtn, { backgroundColor: '#EF4444' }]}
-                onPress={() => {
-                  handleCancelInspection(targetInspectionId, cancelReason);
-                  setCancelModalVisible(false);
-                }}
-              >
-                <Text style={styles.modalConfirmBtnText}>Cancel Booking</Text>
-              </TouchableOpacity>
-            </View>
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.modalCancelBtn}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setCancelModalVisible(false);
+                  }}
+                >
+                  <Text style={styles.modalCancelBtnText}>Dismiss</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: '#EF4444' }]}
+                  onPress={() => {
+                    handleCancelInspection(targetInspectionId, cancelReason);
+                    setCancelModalVisible(false);
+                  }}
+                >
+                  <Text style={styles.modalConfirmBtnText}>Cancel Booking</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
           </View>
-        </View>
+        </TouchableOpacity>
       </Modal>
 
       {/* 3. INVENTORY LOG COMPLETION MODAL */}
@@ -951,108 +1055,133 @@ export default function CalendarScreen() {
         visible={inventoryModalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setInventoryModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setInventoryModalVisible(false);
+        }}
       >
-        <View style={styles.modalBackdrop}>
-          <ScrollView
-            contentContainerStyle={styles.inventoryScrollContent}
-            showsVerticalScrollIndicator={false}
+        <TouchableOpacity
+          style={[
+            styles.modalBackdrop,
+            Platform.OS === 'android' &&
+              modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setInventoryModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.modalCenterKeyboardContainer}
           >
-            <View style={styles.modalCard}>
-              <View style={styles.modalHeaderRow}>
-                <View style={[styles.modalIconCircle, { backgroundColor: '#ECFDF5' }]}>
-                  <Ionicons name="clipboard-outline" size={24} color="#059669" />
-                </View>
-                <Text style={styles.modalTitle}>Inspection Inventory Log</Text>
-                <Text style={styles.modalSub}>
-                  Complete this checklist to confirm inspection execution and log property condition.
-                </Text>
-              </View>
-
-              {/* Verified Amenity Checklist Switches */}
-              <View style={styles.checklistGroup}>
-                {[
-                  { key: 'running_water', label: 'Running Water Active & Functional' },
-                  { key: 'dedicated_prepaid_meter', label: 'Dedicated Prepaid Meter Present' },
-                  { key: 'tiled_floors', label: 'Tiled Floors Intact & Undamaged' },
-                  { key: 'security_guard', label: 'Security Guard On Duty' },
-                  { key: 'dedicated_parking', label: 'Dedicated Parking Space Available' },
-                ].map((item) => (
-                  <View key={item.key} style={styles.checkRow}>
-                    <Text style={styles.checkLabel}>{item.label}</Text>
-                    <Switch
-                      value={Boolean((inventoryLog as any)[item.key])}
-                      onValueChange={(val) =>
-                        setInventoryLog((prev) => ({ ...prev, [item.key]: val }))
-                      }
-                      trackColor={{ false: '#D1D5DB', true: Palette.primary.darkGreen }}
-                      thumbColor="#FFFFFF"
-                    />
+            <View
+              style={[styles.modalCard, { maxHeight: maxModalSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                <View style={styles.modalHeaderRow}>
+                  <View style={[styles.modalIconCircle, { backgroundColor: '#ECFDF5' }]}>
+                    <Ionicons name="clipboard-outline" size={24} color="#059669" />
                   </View>
-                ))}
-              </View>
+                  <Text style={styles.modalTitle}>Inspection Inventory Log</Text>
+                  <Text style={styles.modalSub}>
+                    Complete this checklist to confirm inspection execution and log property condition.
+                  </Text>
+                </View>
 
-              {/* Accuracy Score 1-10 */}
-              <Text style={styles.fieldLabel}>
-                Listing Accuracy Score: {inventoryLog.accuracy_score}/10
-              </Text>
-              <View style={styles.ratingRow}>
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                  <TouchableOpacity
-                    key={num}
-                    style={[
-                      styles.ratingNumberBox,
-                      inventoryLog.accuracy_score === num && styles.ratingNumberBoxActive,
-                    ]}
-                    onPress={() =>
-                      setInventoryLog((prev) => ({ ...prev, accuracy_score: num }))
-                    }
-                  >
-                    <Text
+                {/* Verified Amenity Checklist Switches */}
+                <View style={styles.checklistGroup}>
+                  {[
+                    { key: 'running_water', label: 'Running Water Active & Functional' },
+                    { key: 'dedicated_prepaid_meter', label: 'Dedicated Prepaid Meter Present' },
+                    { key: 'tiled_floors', label: 'Tiled Floors Intact & Undamaged' },
+                    { key: 'security_guard', label: 'Security Guard On Duty' },
+                    { key: 'dedicated_parking', label: 'Dedicated Parking Space Available' },
+                  ].map((item) => (
+                    <View key={item.key} style={styles.checkRow}>
+                      <Text style={styles.checkLabel}>{item.label}</Text>
+                      <Switch
+                        value={Boolean((inventoryLog as any)[item.key])}
+                        onValueChange={(val) =>
+                          setInventoryLog((prev) => ({ ...prev, [item.key]: val }))
+                        }
+                        trackColor={{ false: '#D1D5DB', true: Palette.primary.darkGreen }}
+                        thumbColor="#FFFFFF"
+                      />
+                    </View>
+                  ))}
+                </View>
+
+                {/* Accuracy Score 1-10 */}
+                <Text style={styles.fieldLabel}>
+                  Listing Accuracy Score: {inventoryLog.accuracy_score}/10
+                </Text>
+                <View style={styles.ratingRow}>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                    <TouchableOpacity
+                      key={num}
                       style={[
-                        styles.ratingNumberText,
-                        inventoryLog.accuracy_score === num && styles.ratingNumberTextActive,
+                        styles.ratingNumberBox,
+                        inventoryLog.accuracy_score === num && styles.ratingNumberBoxActive,
                       ]}
+                      onPress={() =>
+                        setInventoryLog((prev) => ({ ...prev, accuracy_score: num }))
+                      }
                     >
-                      {num}
-                    </Text>
+                      <Text
+                        style={[
+                          styles.ratingNumberText,
+                          inventoryLog.accuracy_score === num && styles.ratingNumberTextActive,
+                        ]}
+                      >
+                        {num}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.fieldLabel}>Review Observations & Remarks</Text>
+                <TextInput
+                  style={styles.inventoryTextArea}
+                  value={inventoryLog.review}
+                  onChangeText={(text) =>
+                    setInventoryLog((prev) => ({ ...prev, review: text }))
+                  }
+                  placeholder="Log physical observations, condition of fittings, or discrepancy remarks..."
+                  placeholderTextColor="#9CA3AF"
+                  multiline
+                  numberOfLines={3}
+                />
+
+                <View style={styles.modalActionsRow}>
+                  <TouchableOpacity
+                    style={styles.modalCancelBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setInventoryModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.modalCancelBtnText}>Cancel</Text>
                   </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={styles.fieldLabel}>Review Observations & Remarks</Text>
-              <TextInput
-                style={styles.inventoryTextArea}
-                value={inventoryLog.review}
-                onChangeText={(text) =>
-                  setInventoryLog((prev) => ({ ...prev, review: text }))
-                }
-                placeholder="Log physical observations, condition of fittings, or discrepancy remarks..."
-                placeholderTextColor="#9CA3AF"
-                multiline
-                numberOfLines={3}
-              />
-
-              <View style={styles.modalActionsRow}>
-                <TouchableOpacity
-                  style={styles.modalCancelBtn}
-                  onPress={() => setInventoryModalVisible(false)}
-                >
-                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.modalConfirmBtn}
-                  onPress={() => {
-                    handleCompleteInventoryLog(targetInspectionId, inventoryLog);
-                    setInventoryModalVisible(false);
-                  }}
-                >
-                  <Text style={styles.modalConfirmBtnText}>Log & Complete</Text>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    style={styles.modalConfirmBtn}
+                    onPress={() => {
+                      handleCompleteInventoryLog(targetInspectionId, inventoryLog);
+                      setInventoryModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.modalConfirmBtnText}>Log & Complete</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </ScrollView>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
 
       {/* 4. SERVICE PROVIDER SCHEDULE MODAL (ADD / EDIT) */}
@@ -1060,108 +1189,133 @@ export default function CalendarScreen() {
         visible={eventModalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setEventModalVisible(false)}
+        onRequestClose={() => {
+          Keyboard.dismiss();
+          setEventModalVisible(false);
+        }}
       >
-        <View style={styles.modalBackdrop}>
-          <ScrollView
-            contentContainerStyle={styles.inventoryScrollContent}
-            showsVerticalScrollIndicator={false}
+        <TouchableOpacity
+          style={[
+            styles.modalBackdrop,
+            Platform.OS === 'android' &&
+              modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+          ]}
+          activeOpacity={1}
+          onPress={() => {
+            Keyboard.dismiss();
+            setEventModalVisible(false);
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.modalCenterKeyboardContainer}
           >
-            <View style={styles.modalCard}>
-              <View style={styles.modalHeaderRow}>
-                <View style={[styles.modalIconCircle, { backgroundColor: '#EFF6FF' }]}>
-                  <Ionicons name="construct" size={24} color="#2563EB" />
+            <View
+              style={[styles.modalCard, { maxHeight: maxModalSheetHeight }]}
+              onStartShouldSetResponder={() => true}
+            >
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                <View style={styles.modalHeaderRow}>
+                  <View style={[styles.modalIconCircle, { backgroundColor: '#EFF6FF' }]}>
+                    <Ionicons name="construct" size={24} color="#2563EB" />
+                  </View>
+                  <Text style={styles.modalTitle}>
+                    {editingEventId ? 'Edit Job Schedule' : 'Add Job Schedule'}
+                  </Text>
+                  <Text style={styles.modalSub}>
+                    Record an appointment or repair task in your calendar.
+                  </Text>
                 </View>
-                <Text style={styles.modalTitle}>
-                  {editingEventId ? 'Edit Job Schedule' : 'Add Job Schedule'}
-                </Text>
-                <Text style={styles.modalSub}>
-                  Record an appointment or repair task in your calendar.
-                </Text>
-              </View>
 
-              <Text style={styles.fieldLabel}>Job Title / Service</Text>
-              <TextInput
-                style={styles.inputField}
-                value={eventTitle}
-                onChangeText={setEventTitle}
-                placeholder="e.g. Electrical Fault Repair"
-              />
+                <Text style={styles.fieldLabel}>Job Title / Service</Text>
+                <TextInput
+                  style={styles.inputField}
+                  value={eventTitle}
+                  onChangeText={setEventTitle}
+                  placeholder="e.g. Electrical Fault Repair"
+                />
 
-              <Text style={styles.fieldLabel}>Client Name</Text>
-              <TextInput
-                style={styles.inputField}
-                value={eventClient}
-                onChangeText={setEventClient}
-                placeholder="e.g. Chief Adeleke"
-              />
+                <Text style={styles.fieldLabel}>Client Name</Text>
+                <TextInput
+                  style={styles.inputField}
+                  value={eventClient}
+                  onChangeText={setEventClient}
+                  placeholder="e.g. Chief Adeleke"
+                />
 
-              <Text style={styles.fieldLabel}>Client Phone Number (Optional)</Text>
-              <TextInput
-                style={styles.inputField}
-                value={eventPhone}
-                onChangeText={setEventPhone}
-                placeholder="e.g. +234 801 234 5678"
-                keyboardType="phone-pad"
-              />
+                <Text style={styles.fieldLabel}>Client Phone Number (Optional)</Text>
+                <TextInput
+                  style={styles.inputField}
+                  value={eventPhone}
+                  onChangeText={setEventPhone}
+                  placeholder="e.g. +234 801 234 5678"
+                  keyboardType="phone-pad"
+                />
 
-              <View style={styles.twoColumnRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.fieldLabel}>Date (YYYY-MM-DD)</Text>
-                  <TextInput
-                    style={styles.inputField}
-                    value={eventDate}
-                    onChangeText={setEventDate}
-                    placeholder="2026-10-02"
-                  />
+                <View style={styles.twoColumnRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.fieldLabel}>Date (YYYY-MM-DD)</Text>
+                    <TextInput
+                      style={styles.inputField}
+                      value={eventDate}
+                      onChangeText={setEventDate}
+                      placeholder="2026-10-02"
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.fieldLabel}>Time</Text>
+                    <TextInput
+                      style={styles.inputField}
+                      value={eventTime}
+                      onChangeText={setEventTime}
+                      placeholder="10:00 AM"
+                    />
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.fieldLabel}>Time</Text>
-                  <TextInput
-                    style={styles.inputField}
-                    value={eventTime}
-                    onChangeText={setEventTime}
-                    placeholder="10:00 AM"
-                  />
+
+                <Text style={styles.fieldLabel}>Job Location / Address</Text>
+                <TextInput
+                  style={styles.inputField}
+                  value={eventLocation}
+                  onChangeText={setEventLocation}
+                  placeholder="e.g. Plot 15, Admiralty Way, Lekki"
+                />
+
+                <Text style={styles.fieldLabel}>Task Notes (Optional)</Text>
+                <TextInput
+                  style={styles.inventoryTextArea}
+                  value={eventNotes}
+                  onChangeText={setEventNotes}
+                  placeholder="Add instructions, tools required, or material estimates..."
+                  placeholderTextColor="#9CA3AF"
+                  multiline
+                  numberOfLines={3}
+                />
+
+                <View style={styles.modalActionsRow}>
+                  <TouchableOpacity
+                    style={styles.modalCancelBtn}
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setEventModalVisible(false);
+                    }}
+                  >
+                    <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.modalConfirmBtn}
+                    onPress={handleSaveEvent}
+                  >
+                    <Text style={styles.modalConfirmBtnText}>Save Schedule</Text>
+                  </TouchableOpacity>
                 </View>
-              </View>
-
-              <Text style={styles.fieldLabel}>Job Location / Address</Text>
-              <TextInput
-                style={styles.inputField}
-                value={eventLocation}
-                onChangeText={setEventLocation}
-                placeholder="e.g. Plot 15, Admiralty Way, Lekki"
-              />
-
-              <Text style={styles.fieldLabel}>Task Notes (Optional)</Text>
-              <TextInput
-                style={styles.inventoryTextArea}
-                value={eventNotes}
-                onChangeText={setEventNotes}
-                placeholder="Add instructions, tools required, or material estimates..."
-                placeholderTextColor="#9CA3AF"
-                multiline
-                numberOfLines={3}
-              />
-
-              <View style={styles.modalActionsRow}>
-                <TouchableOpacity
-                  style={styles.modalCancelBtn}
-                  onPress={() => setEventModalVisible(false)}
-                >
-                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.modalConfirmBtn}
-                  onPress={handleSaveEvent}
-                >
-                  <Text style={styles.modalConfirmBtnText}>Save Schedule</Text>
-                </TouchableOpacity>
-              </View>
+              </ScrollView>
             </View>
-          </ScrollView>
-        </View>
+          </KeyboardAvoidingView>
+        </TouchableOpacity>
       </Modal>
     </SafeAreaView>
   );
@@ -1662,6 +1816,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,
+  },
+  modalCenterKeyboardContainer: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   inventoryScrollContent: {
     flexGrow: 1,
