@@ -46,7 +46,7 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
             <TouchableOpacity
               style={styles.actionCard}
               activeOpacity={0.8}
-              onPress={() => router.push('/(app)/wallet')}
+              onPress={onOpenVaultTab}
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="receipt-outline" size={20} color={Palette.primary.darkGreen} />

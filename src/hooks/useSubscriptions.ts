@@ -7,7 +7,7 @@ import {
 import { BillingPlan } from "@/types/billing";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 
 export interface EnrichedPlanItem {
@@ -15,6 +15,50 @@ export interface EnrichedPlanItem {
   serviceName: string;
   serviceCode: string;
 }
+
+const FALLBACK_PRIME_PLAN: EnrichedPlanItem = {
+  plan: {
+    id: "plan_prime_monthly",
+    service_code: "prime_access",
+    name: "Prime Access All-Inclusive",
+    description:
+      "Full monthly access to all Renta features: legal docs, listing boosts, advanced alerts, and quoting passes.",
+    price: 15000,
+    price_ngn: 15000,
+    duration_days: 30,
+    billing_type: "duration_pass",
+    features: [
+      "Unlimited Legal Document Generation",
+      "Listing Boost Quotas & Sponsorship",
+      "Real-time Match Alert Notifications",
+      "Unlimited Job Leads & Direct Proposals",
+      "Prime Verification Badge & VIP Support",
+    ],
+  },
+  serviceName: "Prime Access Pass",
+  serviceCode: "prime_access",
+};
+
+const FALLBACK_PROFILE_BOOST_PLAN: EnrichedPlanItem = {
+  plan: {
+    id: "plan_boost_profile_30d",
+    service_code: "boost_profile",
+    name: "Directory Profile Boost",
+    description:
+      "Featured top placement in directory searches for clients and landlords looking for professionals.",
+    price: 5000,
+    price_ngn: 5000,
+    duration_days: 30,
+    billing_type: "duration_pass",
+    features: [
+      "Top placement in Directory searches",
+      "Direct hire & inquiry priority",
+      "Highlighted verified provider badge",
+    ],
+  },
+  serviceName: "Profile Boost",
+  serviceCode: "boost_profile",
+};
 
 export function useSubscriptions() {
   const router = useRouter();
@@ -65,7 +109,7 @@ export function useSubscriptions() {
       const targetServiceCode = selectedPlanForCheckout?.service_code;
       if (!targetServiceCode) return false;
       const ent = (updated.data || []).find((e) => e.service_code === targetServiceCode);
-      return Boolean(ent && ent.has_access && ent.status !== 'expired');
+      return Boolean(ent && ent.has_access && ent.status !== "expired");
     } catch {
       return false;
     }
@@ -83,11 +127,11 @@ export function useSubscriptions() {
 
       const res: any = await initiateCheckout({
         plan_id: plan.id,
-        redirect_url: 'https://renta.ng/billing/callback',
+        redirect_url: "https://renta.ng/billing/callback",
       }).unwrap();
 
       const url =
-        (typeof res === 'string' ? res : null) ||
+        (typeof res === "string" ? res : null) ||
         res?.authorization_url ||
         res?.checkout_url ||
         res?.payment_url ||
@@ -102,7 +146,7 @@ export function useSubscriptions() {
         res?.access_code ||
         null;
 
-      if (url && typeof url === 'string') {
+      if (url && typeof url === "string") {
         setCheckoutUrl(url);
         setCheckoutReference(ref);
         setIsCheckoutModalVisible(true);
@@ -128,7 +172,7 @@ export function useSubscriptions() {
     setIsCheckoutModalVisible(false);
     modal.success({
       title: "Subscription Active",
-      message: `Your plan ${selectedPlanForCheckout?.name || 'Package'} has been activated!`,
+      message: `Your plan ${selectedPlanForCheckout?.name || "Package"} has been activated!`,
     });
     refetchEntitlements();
   }, [modal, refetchEntitlements, selectedPlanForCheckout?.name]);
@@ -144,27 +188,66 @@ export function useSubscriptions() {
     refetchEntitlements();
   }, [refetchEntitlements]);
 
+  // Allowed service categories per role based on client specification matrix
+  const roleAllowedServices = useMemo(() => {
+    switch (accountType) {
+      case "Tenant":
+        return ["match_alerts", "prime_access"];
+      case "Landlord":
+        return ["match_alerts", "legal_docs", "listing_boost", "prime_access"];
+      case "Agent":
+        return ["match_alerts", "legal_docs", "listing_boost", "boost_profile", "prime_access"];
+      case "Service Provider":
+        return ["job_plug", "boost_profile", "prime_access"];
+      default:
+        return ["match_alerts", "legal_docs", "listing_boost", "job_plug", "boost_profile", "prime_access"];
+    }
+  }, [accountType]);
+
   const activeCount = entitlements.filter(
     (e) => e.has_access && e.status !== "expired" && e.status !== "inactive",
   ).length;
 
-  const allPlans: EnrichedPlanItem[] = [];
-  catalog.forEach((item) => {
-    if (item.plans && Array.isArray(item.plans)) {
-      item.plans.forEach((p) => {
-        allPlans.push({
-          plan: p,
-          serviceName: item.service.name,
-          serviceCode: item.service.code,
-        });
-      });
-    }
-  });
+  const allPlans = useMemo(() => {
+    const plansList: EnrichedPlanItem[] = [];
+    const seenServiceCodes = new Set<string>();
 
-  const filteredPlans =
-    selectedCategory === "all"
-      ? allPlans
-      : allPlans.filter((item) => item.serviceCode === selectedCategory);
+    catalog.forEach((item) => {
+      if (item.plans && Array.isArray(item.plans)) {
+        item.plans.forEach((p) => {
+          seenServiceCodes.add(item.service.code);
+          plansList.push({
+            plan: p,
+            serviceName: item.service.name,
+            serviceCode: item.service.code,
+          });
+        });
+      }
+    });
+
+    // Provide Prime Access universal monthly pass if backend catalog doesn't include it yet
+    if (!seenServiceCodes.has("prime_access")) {
+      plansList.unshift(FALLBACK_PRIME_PLAN);
+    }
+
+    // Provide Profile Boost pass if user is Agent or Service Provider and not in catalog yet
+    if (
+      (accountType === "Agent" || accountType === "Service Provider") &&
+      !seenServiceCodes.has("boost_profile")
+    ) {
+      plansList.push(FALLBACK_PROFILE_BOOST_PLAN);
+    }
+
+    // Role-filter the plans
+    return plansList.filter((item) => roleAllowedServices.includes(item.serviceCode));
+  }, [catalog, accountType, roleAllowedServices]);
+
+  const filteredPlans = useMemo(() => {
+    if (selectedCategory === "all") {
+      return allPlans;
+    }
+    return allPlans.filter((item) => item.serviceCode === selectedCategory);
+  }, [allPlans, selectedCategory]);
 
   return {
     router,

@@ -90,9 +90,9 @@ export function useHome() {
     accountType === 'Landlord' ||
     accountType === 'Agent';
 
-  const rawName = profileData?.full_name || user?.name || '';
+  const rawName = user?.name || profileData?.full_name || '';
   const userName = rawName.trim().split(' ')[0] || 'User';
-  const userAvatar = profileData?.kyc?.avatar_url || user?.avatar;
+  const userAvatar = user?.avatar || profileData?.kyc?.avatar_url;
 
   const getGreeting = () => {
     const hour = new Date().getHours();

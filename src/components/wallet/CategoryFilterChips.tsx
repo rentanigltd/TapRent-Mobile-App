@@ -1,6 +1,6 @@
 import { Palette } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -8,27 +8,40 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 interface CategoryFilterChipsProps {
   selectedCategory: string;
   onSelectCategory: (category: string) => void;
+  accountType?: string;
 }
 
-const CATEGORIES: Array<{ code: string; label: string; icon: IconName }> = [
+const ALL_CATEGORIES: Array<{ code: string; label: string; icon: IconName; roles?: string[] }> = [
   { code: 'all', label: 'All', icon: 'grid-outline' },
-  { code: 'job_plug', label: 'Job Plug', icon: 'hammer-outline' },
-  { code: 'listing_boost', label: 'Listing Boost', icon: 'rocket-outline' },
-  { code: 'match_alerts', label: 'Match Alerts', icon: 'flash-outline' },
-  { code: 'legal_docs', label: 'Legal Docs', icon: 'document-text-outline' },
+  { code: 'prime_access', label: 'Prime Access', icon: 'diamond-outline', roles: ['Tenant', 'Landlord', 'Agent', 'Service Provider'] },
+  { code: 'match_alerts', label: 'Match Alerts', icon: 'flash-outline', roles: ['Tenant', 'Landlord', 'Agent'] },
+  { code: 'job_plug', label: 'Job Plug', icon: 'hammer-outline', roles: ['Service Provider'] },
+  { code: 'legal_docs', label: 'Legal Docs', icon: 'document-text-outline', roles: ['Landlord', 'Agent'] },
+  { code: 'listing_boost', label: 'Listing Boost', icon: 'rocket-outline', roles: ['Landlord', 'Agent'] },
+  { code: 'boost_profile', label: 'Boost Profile', icon: 'star-outline', roles: ['Agent', 'Service Provider'] },
 ];
 
 export function CategoryFilterChips({
   selectedCategory,
   onSelectCategory,
+  accountType,
 }: CategoryFilterChipsProps) {
+  const visibleCategories = useMemo(() => {
+    if (!accountType) return ALL_CATEGORIES;
+    return ALL_CATEGORIES.filter((c) => {
+      if (c.code === 'all') return true;
+      if (!c.roles) return true;
+      return c.roles.includes(accountType);
+    });
+  }, [accountType]);
+
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.filterRow}
     >
-      {CATEGORIES.map((chip) => {
+      {visibleCategories.map((chip) => {
         const isActive = selectedCategory === chip.code;
         return (
           <TouchableOpacity

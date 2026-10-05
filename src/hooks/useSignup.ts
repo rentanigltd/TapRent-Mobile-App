@@ -79,11 +79,6 @@ export function useSignup() {
         } else if (!formattedPhone.startsWith("+")) {
           formattedPhone = "+234" + formattedPhone;
         }
-        modal.success({
-          title: "Registration Successful",
-          message:
-            "Registration details saved. Please select your account type.",
-        });
 
         router.push({
           pathname: "/(auth)/account-type",

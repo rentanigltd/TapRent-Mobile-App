@@ -10,12 +10,19 @@ const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] =
 const TRADE_CATEGORIES = [
     'Plumbing & Water Systems',
     'Electrical & Power',
-    'Cleaning & Housekeeping',
-    'Moving & Haulage',
     'Carpentry & Woodwork',
     'Painting & Decoration',
+    'Cleaning & Housekeeping',
+    'Moving & Haulage',
+    'HVAC & AC Repair',
+    'Roofing & Ceiling',
+    'Masonry & Bricklaying',
+    'Appliance Repair',
+    'Pest Control',
+    'Generator Maintenance',
+    'Tiling & Flooring',
+    'Aluminium & Glass Work',
 ];
-
 
 export {
     ACCOUNT_TYPES,

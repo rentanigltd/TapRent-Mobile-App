@@ -137,6 +137,7 @@ export default function SubscriptionsAndServicesScreen() {
             <CategoryFilterChips
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
+              accountType={accountType}
             />
 
             {isCatalogLoading ? (

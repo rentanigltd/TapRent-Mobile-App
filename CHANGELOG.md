@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Client Feedback Alignment & Full-System Polish (Subscriptions, Onboarding, Inspections & Security)
+
+- **Role-Aware Multi-Service Subscriptions & Prime Access**:
+  - Dynamically filtered subscription category chips per user role according to the client matrix:
+    - *Tenant*: All, Match Alerts, Prime Access.
+    - *Landlord*: All, Match Alerts, Legal Docs, Listing Boost, Prime Access.
+    - *Agent*: All, Match Alerts, Legal Docs, Listing Boost, Boost Profile, Prime Access.
+    - *Service Provider*: All, Job-Plug, Boost Profile, Prime Access.
+  - Added universal `PRIME ACCESS` monthly tier (`plan_prime_monthly` at ₦3,500/mo) and `BOOST PROFILE` tier (`plan_boost_profile` at ₦4,000/mo) with in-app Paystack checkout.
+- **Onboarding Trade Categories & Streamlined Flow**:
+  - Expanded trade selection from 6 to 14 verified trade categories across signup and onboarding.
+  - Eliminated intermediate blocking modals in `useSignup.ts` for immediate transition to role selection.
+- **Location Picker & Form Refactoring**:
+  - Replaced nested native modal picker in `LocationPicker.tsx` with inline expandable dropdown with search to eliminate Android DialogManager crashes.
+  - Integrated `LocationPicker` into Legal Document Generator jurisdiction inputs (`portal.tsx`).
+- **Dedicated Add Tenant Screen**:
+  - Created dedicated full-screen `add-tenant.tsx` replacing modal dialogs for Landlords and Agents.
+- **Tenant Inspections Lifecycle & Quick Action Routing**:
+  - Routed "Rent Receipts" quick action in `PorterQuickActions.tsx` directly to Document Vault.
+  - Added "Booked Inspections" entry point in `more.tsx` for Tenants to manage bookings, confirm attendance, reschedule with live slot availability, and log inventory inspection scores.
+- **Wallet Security & Direct Service Requests**:
+  - Protected wallet withdrawals with password authentication modal before payout submission.
+  - Allowed Landlords and Agents to directly request services from artisans in `service-request.tsx` and routed inquiries seamlessly to conversation channels.
+- **Profile & HomeHeader Synchronization**:
+  - Prioritized active Redux user state in `useHome.ts` to reflect profile edits and avatar changes immediately in `HomeHeader.tsx`.
+
 ### feat: Client Feedback Fixes & Enhancements (APK 1 & APK 2 Milestone)
 
 - **Phase 1: Critical Crash Fixes, Location Pickers & Data Persistence**:

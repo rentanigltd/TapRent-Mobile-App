@@ -43,31 +43,6 @@ export default function ServiceRequestScreen() {
     accountType,
   } = useServiceRequest();
 
-  if (accountType === 'Landlord' || accountType === 'Agent') {
-    return (
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <ServiceRequestHeader
-          onBack={() => router.back()}
-          onInfoPress={() => router.back()}
-        />
-        <View style={styles.restrictedContainer}>
-          <Ionicons name="shield-outline" size={56} color="#DC2626" />
-          <Text style={styles.restrictedTitle}>Access Restricted</Text>
-          <Text style={styles.restrictedMessage}>
-            Only Tenants can create maintenance service requests. Landlords and Agents manage property maintenance issues from their Property Hub.
-          </Text>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.backButtonText}>Return to Profile</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header Bar */}

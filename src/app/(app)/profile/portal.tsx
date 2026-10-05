@@ -1,5 +1,7 @@
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
+import { LocationPicker } from '@/components/ui/location-picker';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -133,9 +135,17 @@ export default function GenerateLegalDocumentScreen() {
         )
       : windowHeight * 0.85;
 
-  // Form Fields per Client Requirement
-  const [stateName, setStateName] = useState('Lagos');
-  const [lga, setLga] = useState('Ikeja');
+  // Location Picker for Jurisdiction
+  const {
+    stateName,
+    lga,
+    statesList,
+    lgasList,
+    isLoadingStates,
+    isLoadingLgas,
+    handleStateSelect,
+    setLga,
+  } = useLocationPicker('Lagos');
   const [city, setCity] = useState('GRA Ikeja');
 
   // Recipient info
@@ -342,19 +352,23 @@ export default function GenerateLegalDocumentScreen() {
               <Text style={styles.formSectionHeader}>Location & Jurisdiction</Text>
               <View style={styles.row}>
                 <View style={{ flex: 1 }}>
-                  <AppInput
+                  <LocationPicker
                     label="State"
                     value={stateName}
-                    onChangeText={setStateName}
-                    placeholder="e.g. Lagos"
+                    placeholder="Select State"
+                    options={statesList}
+                    isLoading={isLoadingStates}
+                    onSelect={handleStateSelect}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <AppInput
+                  <LocationPicker
                     label="LGA"
                     value={lga}
-                    onChangeText={setLga}
-                    placeholder="e.g. Ikeja"
+                    placeholder="Select LGA"
+                    options={lgasList}
+                    isLoading={isLoadingLgas}
+                    onSelect={setLga}
                   />
                 </View>
               </View>

@@ -27,7 +27,14 @@ export const TRADE_CATEGORIES: TradeCategory[] = [
 export function useServiceRequest() {
   const router = useRouter();
   const { toast, modal } = useToast();
-  const params = useLocalSearchParams<{ recipientId?: string; propertyAddress?: string; landlordId?: string }>();
+  const params = useLocalSearchParams<{
+    recipientId?: string;
+    providerId?: string;
+    providerName?: string;
+    trade?: string;
+    propertyAddress?: string;
+    landlordId?: string;
+  }>();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
@@ -36,7 +43,17 @@ export function useServiceRequest() {
     skip: accountType !== 'Tenant',
   });
 
-  const [selectedTrade, setSelectedTrade] = useState('plumbing');
+  const [selectedTrade, setSelectedTrade] = useState(() => {
+    if (params.trade) {
+      const match = TRADE_CATEGORIES.find(
+        (c) =>
+          c.id.toLowerCase() === params.trade?.toLowerCase() ||
+          c.label.toLowerCase().includes(params.trade?.toLowerCase() || '')
+      );
+      if (match) return match.id;
+    }
+    return 'plumbing';
+  });
   const [urgency, setUrgency] = useState<'normal' | 'urgent' | 'emergency'>('normal');
   const [description, setDescription] = useState('');
   const [address, setAddress] = useState(params.propertyAddress || '');
@@ -81,14 +98,6 @@ export function useServiceRequest() {
   };
 
   const handleSubmit = async () => {
-    if (accountType === 'Landlord' || accountType === 'Agent') {
-      modal.error({
-        title: "Action Restricted",
-        message: "Landlords and Agents cannot submit service requests. Maintenance is requested by Tenants.",
-      });
-      return;
-    }
-
     if (!description.trim()) {
       toast.error('Please enter a short description of the issue.');
       return;
@@ -101,6 +110,7 @@ export function useServiceRequest() {
 
       // Determine recipient: from search params or active tenancy record
       const targetRecipientId =
+        params.providerId ||
         params.recipientId ||
         params.landlordId ||
         activeTenancyRes?.data?.landlord_id ||
