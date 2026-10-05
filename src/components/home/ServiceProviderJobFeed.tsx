@@ -126,12 +126,14 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
       : windowHeight * 0.85;
 
   // Filtered jobs calculation
-  const jobList = jobs || [];
+  const jobList = Array.isArray(jobs) ? jobs : [];
   const filteredJobs = useMemo(() => {
     return jobList.filter((job) => {
+      if (!job) return false;
+
       // Keyword match
-      if (keyword.trim()) {
-        const query = keyword.toLowerCase();
+      if (keyword && keyword.trim()) {
+        const query = keyword.toLowerCase().trim();
         const titleMatch = typeof job.title === 'string' && job.title.toLowerCase().includes(query);
         const descMatch = typeof job.description === 'string' && job.description.toLowerCase().includes(query);
         const catMatch = typeof (job as any).category === 'string' && (job as any).category.toLowerCase().includes(query);
@@ -140,34 +142,47 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
 
       // State match (safe string check prevents crash)
       if (filterState && filterState.trim()) {
+        const targetState = filterState.trim().toLowerCase();
         const jState = typeof job.state === 'string' ? job.state.toLowerCase() : '';
-        if (!jState.includes(filterState.trim().toLowerCase())) return false;
+        const jAddress = typeof job.address === 'string' ? job.address.toLowerCase() : '';
+        const jCity = typeof job.city === 'string' ? job.city.toLowerCase() : '';
+        if (!jState.includes(targetState) && !jAddress.includes(targetState) && !jCity.includes(targetState)) {
+          return false;
+        }
       }
 
       // LGA match (safe string check prevents crash)
       if (filterLga && filterLga.trim()) {
+        const targetLga = filterLga.trim().toLowerCase();
         const jLga = typeof job.lga === 'string' ? job.lga.toLowerCase() : '';
-        if (!jLga.includes(filterLga.trim().toLowerCase())) return false;
+        const jAddress = typeof job.address === 'string' ? job.address.toLowerCase() : '';
+        if (!jLga.includes(targetLga) && !jAddress.includes(targetLga)) {
+          return false;
+        }
       }
 
       // City match
-      if (filterCity.trim()) {
+      if (filterCity && filterCity.trim()) {
+        const targetCity = filterCity.trim().toLowerCase();
         const jCity = typeof job.city === 'string' ? job.city.toLowerCase() : '';
-        if (!jCity.includes(filterCity.trim().toLowerCase())) return false;
+        const jAddress = typeof job.address === 'string' ? job.address.toLowerCase() : '';
+        if (!jCity.includes(targetCity) && !jAddress.includes(targetCity)) {
+          return false;
+        }
       }
 
       // Budget min match
-      if (minBudget.trim()) {
+      if (minBudget && minBudget.trim()) {
         const minVal = parseFloat(minBudget.replace(/[^0-9]/g, ''));
         const jobVal = job.budget_amount || job.budget_max || 0;
-        if (!isNaN(minVal) && jobVal < minVal) return false;
+        if (!isNaN(minVal) && minVal > 0 && jobVal < minVal) return false;
       }
 
       // Budget max match
-      if (maxBudget.trim()) {
+      if (maxBudget && maxBudget.trim()) {
         const maxVal = parseFloat(maxBudget.replace(/[^0-9]/g, ''));
         const jobVal = job.budget_amount || job.budget_min || 0;
-        if (!isNaN(maxVal) && jobVal > maxVal) return false;
+        if (!isNaN(maxVal) && maxVal > 0 && jobVal > maxVal) return false;
       }
 
       return true;
