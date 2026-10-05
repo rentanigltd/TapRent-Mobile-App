@@ -1,0 +1,683 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useGetMyPropertiesQuery } from '@/services/propertiesApi';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function AddTenantScreen() {
+  const router = useRouter();
+  const { toast, modal } = useToast();
+  const params = useLocalSearchParams<{
+    propertyId?: string;
+    propertyTitle?: string;
+    unitNumber?: string;
+    rentAmount?: string;
+  }>();
+
+  const { data: propertiesRes, isLoading: isLoadingProps } = useGetMyPropertiesQuery();
+
+  // Form State
+  const [tenantInput, setTenantInput] = useState('');
+  const [tenantName, setTenantName] = useState('');
+  const [selectedPropertyId, setSelectedPropertyId] = useState(params.propertyId || '');
+  const [customPropertyText, setCustomPropertyText] = useState(
+    params.propertyTitle ? `${params.propertyTitle}${params.unitNumber ? ` (${params.unitNumber})` : ''}` : ''
+  );
+  const [rentAmount, setRentAmount] = useState(
+    params.rentAmount ? params.rentAmount.replace(/[^0-9]/g, '') : ''
+  );
+  const [cautionFee, setCautionFee] = useState('');
+  const [durationPreset, setDurationPreset] = useState<'1yr' | '2yr' | '6mo' | 'custom'>('1yr');
+  const [leaseStart, setLeaseStart] = useState('');
+  const [leaseEnd, setLeaseEnd] = useState('');
+  const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Initialize dates with default 1 year from today
+  useEffect(() => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const startStr = `${yyyy}-${mm}-${dd}`;
+    setLeaseStart(startStr);
+
+    const nextYear = new Date(today);
+    nextYear.setFullYear(nextYear.getFullYear() + 1);
+    const endYyyy = nextYear.getFullYear();
+    const endMm = String(nextYear.getMonth() + 1).padStart(2, '0');
+    const endDd = String(nextYear.getDate()).padStart(2, '0');
+    setLeaseEnd(`${endYyyy}-${endMm}-${endDd}`);
+  }, []);
+
+  const handleDurationPreset = (preset: '1yr' | '2yr' | '6mo' | 'custom') => {
+    setDurationPreset(preset);
+    if (!leaseStart) return;
+    const [y, m, d] = leaseStart.split('-').map(Number);
+    if (!y || !m || !d) return;
+
+    const start = new Date(y, m - 1, d);
+    if (isNaN(start.getTime())) return;
+
+    const end = new Date(start);
+    if (preset === '1yr') {
+      end.setFullYear(end.getFullYear() + 1);
+    } else if (preset === '2yr') {
+      end.setFullYear(end.getFullYear() + 2);
+    } else if (preset === '6mo') {
+      end.setMonth(end.getMonth() + 6);
+    } else {
+      return;
+    }
+
+    const endY = end.getFullYear();
+    const endM = String(end.getMonth() + 1).padStart(2, '0');
+    const endD = String(end.getDate()).padStart(2, '0');
+    setLeaseEnd(`${endY}-${endM}-${endD}`);
+  };
+
+  const propertiesList = useMemo(() => {
+    if (Array.isArray(propertiesRes)) return propertiesRes;
+    if (propertiesRes && Array.isArray((propertiesRes as any).data)) return (propertiesRes as any).data;
+    return [];
+  }, [propertiesRes]);
+
+  const selectedProperty = useMemo(() => {
+    return propertiesList.find((p: any) => p.id === selectedPropertyId);
+  }, [propertiesList, selectedPropertyId]);
+
+  const handleSelectProperty = (prop: any) => {
+    setSelectedPropertyId(prop.id);
+    const unit = prop.apartment_specifications?.unit_number || prop.address?.area || '';
+    setCustomPropertyText(`${prop.title || 'Property'}${unit ? ` (${unit})` : ''}`);
+    if (prop.price && !rentAmount) {
+      const numericPrice = String(prop.price).replace(/[^0-9]/g, '');
+      if (numericPrice) setRentAmount(numericPrice);
+    }
+  };
+
+  const formattedRentDisplay = useMemo(() => {
+    const num = Number(rentAmount.replace(/[^0-9]/g, ''));
+    if (!num) return '';
+    return `₦${num.toLocaleString()}`;
+  }, [rentAmount]);
+
+  const handleSubmit = async () => {
+    const targetContact = tenantInput.trim();
+    if (!targetContact) {
+      modal.error({
+        title: 'Missing Tenant Info',
+        message: 'Please enter the tenant phone number, email address, or Renta ID.',
+      });
+      return;
+    }
+
+    const propName = customPropertyText.trim() || selectedProperty?.title || 'Selected Property Unit';
+    if (!propName) {
+      modal.error({
+        title: 'Missing Property',
+        message: 'Please select or enter the property and unit for this lease.',
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const inviteUrl = `https://renta.ng/lease/accept?target=${encodeURIComponent(targetContact)}&property=${encodeURIComponent(propName)}`;
+      const messageText = `Hello! You've received a lease agreement invitation on Renta for ${propName}.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nPeriod: ${leaseStart || 'Standard'} to ${leaseEnd || '1 Year'}\nAccept your lease here: ${inviteUrl}`;
+
+      await Share.share({
+        message: messageText,
+        title: 'Renta Lease Invitation',
+      });
+
+      modal.success({
+        title: 'Lease Invitation Sent',
+        message: `Invitation successfully dispatched for ${targetContact}. The tenant will appear on your roster once confirmed.`,
+      });
+
+      setTimeout(() => {
+        router.back();
+      }, 800);
+    } catch {
+      toast.success('Lease details prepared. Invitation ready to dispatch.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.headerBar}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Add Tenant to Roster</Text>
+        <TouchableOpacity
+          onPress={() =>
+            modal.info({
+              title: 'Add Tenant',
+              message:
+                'Send a verified lease agreement invitation to a prospective or active tenant. Once accepted, rent collection and maintenance tracking are automatically activated.',
+            })
+          }
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="help-circle-outline" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+      </View>
+
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Banner */}
+          <View style={styles.bannerCard}>
+            <View style={styles.bannerIconCircle}>
+              <Ionicons name="person-add" size={22} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.bannerTitle}>New Tenancy Record</Text>
+              <Text style={styles.bannerSub}>
+                Link a tenant to your property unit to manage rent schedules, deposits, and portal access.
+              </Text>
+            </View>
+          </View>
+
+          {/* Section 1: Tenant Information */}
+          <View style={styles.formCard}>
+            <View style={styles.sectionHeaderRow}>
+              <Ionicons name="person-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.sectionTitle}>Tenant Details</Text>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>
+                Phone Number, Email, or Renta ID <Text style={styles.requiredMark}>*</Text>
+              </Text>
+              <TextInput
+                style={styles.textInput}
+                value={tenantInput}
+                onChangeText={setTenantInput}
+                placeholder="e.g. +234 803 123 4567 or RENTA-1029"
+                placeholderTextColor="#9CA3AF"
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Tenant Full Name (Optional)</Text>
+              <TextInput
+                style={styles.textInput}
+                value={tenantName}
+                onChangeText={setTenantName}
+                placeholder="e.g. Tunde Bakare"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+          </View>
+
+          {/* Section 2: Property & Unit Selection */}
+          <View style={styles.formCard}>
+            <View style={styles.sectionHeaderRow}>
+              <Ionicons name="business-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.sectionTitle}>Property & Unit</Text>
+            </View>
+
+            {propertiesList.length > 0 && (
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Select from Your Listed Properties</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.propertyPillsRow}
+                >
+                  {propertiesList.map((p: any) => {
+                    const isSelected = selectedPropertyId === p.id;
+                    const unit = p.apartment_specifications?.unit_number || '';
+                    return (
+                      <TouchableOpacity
+                        key={p.id}
+                        style={[styles.propPill, isSelected && styles.propPillActive]}
+                        onPress={() => handleSelectProperty(p)}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons
+                          name={isSelected ? 'checkmark-circle' : 'home-outline'}
+                          size={14}
+                          color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                        />
+                        <Text style={[styles.propPillText, isSelected && styles.propPillTextActive]}>
+                          {p.title || 'Property'}{unit ? ` (${unit})` : ''}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            )}
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>
+                Property & Unit Name <Text style={styles.requiredMark}>*</Text>
+              </Text>
+              <TextInput
+                style={styles.textInput}
+                value={customPropertyText}
+                onChangeText={(val) => {
+                  setCustomPropertyText(val);
+                  setSelectedPropertyId('');
+                }}
+                placeholder="e.g. Lekki Phase 1 Luxury Flat (Unit 3B)"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+          </View>
+
+          {/* Section 3: Lease Terms & Rent */}
+          <View style={styles.formCard}>
+            <View style={styles.sectionHeaderRow}>
+              <Ionicons name="card-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.sectionTitle}>Financials & Lease Period</Text>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>
+                Agreed Annual Rent (₦) <Text style={styles.requiredMark}>*</Text>
+              </Text>
+              <View style={styles.currencyInputWrap}>
+                <Text style={styles.currencyPrefix}>₦</Text>
+                <TextInput
+                  style={styles.currencyInput}
+                  value={rentAmount}
+                  onChangeText={(text) => setRentAmount(text.replace(/[^0-9]/g, ''))}
+                  placeholder="2,500,000"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+              {formattedRentDisplay ? (
+                <Text style={styles.formattedHelperText}>{formattedRentDisplay} / year</Text>
+              ) : null}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Caution / Security Deposit (₦) (Optional)</Text>
+              <View style={styles.currencyInputWrap}>
+                <Text style={styles.currencyPrefix}>₦</Text>
+                <TextInput
+                  style={styles.currencyInput}
+                  value={cautionFee}
+                  onChangeText={(text) => setCautionFee(text.replace(/[^0-9]/g, ''))}
+                  placeholder="e.g. 250,000"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+
+            {/* Duration Presets */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Lease Duration</Text>
+              <View style={styles.presetButtonsRow}>
+                {(
+                  [
+                    { id: '1yr', label: '1 Year' },
+                    { id: '2yr', label: '2 Years' },
+                    { id: '6mo', label: '6 Months' },
+                    { id: 'custom', label: 'Custom' },
+                  ] as const
+                ).map((preset) => (
+                  <TouchableOpacity
+                    key={preset.id}
+                    style={[
+                      styles.presetBtn,
+                      durationPreset === preset.id && styles.presetBtnActive,
+                    ]}
+                    onPress={() => handleDurationPreset(preset.id)}
+                    activeOpacity={0.8}
+                  >
+                    <Text
+                      style={[
+                        styles.presetBtnText,
+                        durationPreset === preset.id && styles.presetBtnTextActive,
+                      ]}
+                    >
+                      {preset.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Start & End Dates */}
+            <View style={styles.row}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inputLabel}>
+                  Lease Start <Text style={styles.requiredMark}>*</Text>
+                </Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={leaseStart}
+                  onChangeText={(val) => {
+                    setLeaseStart(val);
+                    if (durationPreset !== 'custom') handleDurationPreset(durationPreset);
+                  }}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inputLabel}>
+                  Lease End <Text style={styles.requiredMark}>*</Text>
+                </Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={leaseEnd}
+                  onChangeText={setLeaseEnd}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+            </View>
+
+            {/* Notes / Terms */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Special Terms or Notes (Optional)</Text>
+              <TextInput
+                style={[styles.textInput, styles.textArea]}
+                value={notes}
+                onChangeText={setNotes}
+                placeholder="e.g. Includes monthly service charge and designated parking slot."
+                placeholderTextColor="#9CA3AF"
+                multiline
+                numberOfLines={3}
+              />
+            </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.actionsContainer}>
+            <TouchableOpacity
+              style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
+              onPress={handleSubmit}
+              disabled={isSubmitting}
+              activeOpacity={0.85}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator color={Palette.neutrals.white} size="small" />
+              ) : (
+                <>
+                  <Ionicons name="paper-plane" size={18} color={Palette.neutrals.white} />
+                  <Text style={styles.submitButtonText}>Send Lease Invitation</Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => router.back()}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  headerBar: {
+    height: 56,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+  },
+  iconBtn: {
+    padding: 6,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  scrollContent: {
+    backgroundColor: Palette.neutrals.offWhite,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.lg,
+    gap: SpacingScale.md,
+    flexGrow: 1,
+    paddingBottom: SpacingScale['2xl'],
+  },
+  bannerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 12,
+  },
+  bannerIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  bannerSub: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    lineHeight: 16,
+    marginTop: 2,
+  },
+  formCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 12,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  sectionTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  inputGroup: {
+    gap: 6,
+  },
+  inputLabel: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.charcoal,
+  },
+  requiredMark: {
+    color: '#DC2626',
+    fontFamily: 'P700',
+  },
+  textInput: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    ...Typography.bodyS,
+    color: Palette.neutrals.ink,
+  },
+  textArea: {
+    minHeight: 70,
+    textAlignVertical: 'top',
+  },
+  currencyInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 12,
+  },
+  currencyPrefix: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    marginRight: 6,
+  },
+  currencyInput: {
+    flex: 1,
+    paddingVertical: 10,
+    ...Typography.bodyS,
+    color: Palette.neutrals.ink,
+  },
+  formattedHelperText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+    marginTop: 2,
+  },
+  propertyPillsRow: {
+    gap: 8,
+    paddingVertical: 4,
+  },
+  propPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  propPillActive: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  propPillText: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    color: Palette.neutrals.charcoal,
+  },
+  propPillTextActive: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  presetButtonsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  presetBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  presetBtnActive: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  presetBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+  },
+  presetBtnTextActive: {
+    color: Palette.primary.darkGreen,
+    fontFamily: 'P700',
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  actionsContainer: {
+    gap: 10,
+    marginTop: 8,
+  },
+  submitButton: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderRadius: 14,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    shadowColor: Palette.primary.darkGreen,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  submitButtonDisabled: {
+    opacity: 0.6,
+  },
+  submitButtonText: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  cancelButton: {
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButtonText: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+  },
+});

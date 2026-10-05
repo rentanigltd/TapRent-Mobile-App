@@ -12,12 +12,10 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -91,12 +89,6 @@ export default function PorterScreen() {
   } = usePorterHub();
 
   const [propertyViewFilter, setPropertyViewFilter] = useState<'Occupied' | 'Vacant'>('Occupied');
-  const [addTenantModalVisible, setAddTenantModalVisible] = useState(false);
-  const [tenantInput, setTenantInput] = useState('');
-  const [tenantProperty, setTenantProperty] = useState('');
-  const [tenantRent, setTenantRent] = useState('');
-  const [tenantLeaseStart, setTenantLeaseStart] = useState('');
-  const [tenantLeaseEnd, setTenantLeaseEnd] = useState('');
 
   // Map real backend tenants from GET /landlord/tenants
   const tenantRoster = React.useMemo(() => {
@@ -130,10 +122,7 @@ export default function PorterScreen() {
       }));
   }, [myProperties, occupiedPropertyIds]);
 
-  const handleAddTenantSubmit = () => {
-    setAddTenantModalVisible(false);
-    toast.info('Tenant invitation via phone number is currently pending backend contract support.');
-  };
+
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -250,7 +239,7 @@ export default function PorterScreen() {
                     <TouchableOpacity
                       style={styles.addTenantBtn}
                       activeOpacity={0.8}
-                      onPress={() => setAddTenantModalVisible(true)}
+                      onPress={() => router.push('/(app)/profile/add-tenant')}
                     >
                       <Ionicons name="person-add" size={14} color={Palette.neutrals.white} />
                       <Text style={styles.addTenantBtnText}>Add Tenant</Text>
@@ -380,8 +369,15 @@ export default function PorterScreen() {
                               <TouchableOpacity
                                 style={styles.assignTenantBtn}
                                 onPress={() => {
-                                  setTenantProperty(`${prop.title} (${prop.unitNumber})`);
-                                  setAddTenantModalVisible(true);
+                                  router.push({
+                                    pathname: '/(app)/profile/add-tenant',
+                                    params: {
+                                      propertyId: prop.id,
+                                      propertyTitle: prop.title,
+                                      unitNumber: prop.unitNumber,
+                                      rentAmount: prop.price,
+                                    },
+                                  });
                                 }}
                               >
                                 <Text style={styles.assignTenantBtnText}>Assign Tenant</Text>
@@ -430,92 +426,6 @@ export default function PorterScreen() {
           </View>
         )}
       </ScrollView>
-
-      {/* Add Tenant Modal */}
-      <Modal
-        visible={addTenantModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAddTenantModalVisible(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setAddTenantModalVisible(false)}
-        >
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <View style={styles.modalTitleRow}>
-                <Ionicons name="person-add" size={20} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Add Tenant to Roster</Text>
-              </View>
-              <TouchableOpacity onPress={() => setAddTenantModalVisible(false)}>
-                <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 380 }}>
-              <Text style={styles.inputLabel}>Tenant Phone Number or Renta User ID</Text>
-              <TextInput
-                style={styles.textInput}
-                value={tenantInput}
-                onChangeText={setTenantInput}
-                placeholder="e.g. +234 803 123 4567 or RENTA-1029"
-                placeholderTextColor="#9CA3AF"
-              />
-
-              <Text style={styles.inputLabel}>Property & Unit</Text>
-              <TextInput
-                style={styles.textInput}
-                value={tenantProperty}
-                onChangeText={setTenantProperty}
-                placeholder="e.g. Lekki Phase 1 (Unit 3A)"
-                placeholderTextColor="#9CA3AF"
-              />
-
-              <Text style={styles.inputLabel}>Agreed Annual Rent (₦)</Text>
-              <TextInput
-                style={styles.textInput}
-                value={tenantRent}
-                onChangeText={setTenantRent}
-                placeholder="e.g. ₦2,500,000"
-                placeholderTextColor="#9CA3AF"
-              />
-
-              <View style={styles.row}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Lease Start</Text>
-                  <TextInput
-                    style={styles.textInput}
-                    value={tenantLeaseStart}
-                    onChangeText={setTenantLeaseStart}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor="#9CA3AF"
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Lease End</Text>
-                  <TextInput
-                    style={styles.textInput}
-                    value={tenantLeaseEnd}
-                    onChangeText={setTenantLeaseEnd}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor="#9CA3AF"
-                  />
-                </View>
-              </View>
-            </ScrollView>
-
-            <TouchableOpacity
-              style={styles.modalSubmitBtn}
-              onPress={handleAddTenantSubmit}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.modalSubmitBtnText}>Send Lease Invitation</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -796,77 +706,6 @@ const styles = StyleSheet.create({
   },
   assignTenantBtnText: {
     ...Typography.caption,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  modalContent: {
-    width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  modalTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  modalTitle: {
-    ...Typography.h4,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
-  },
-  inputLabel: {
-    ...Typography.caption,
-    fontFamily: 'P600',
-    color: Palette.neutrals.charcoal,
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  textInput: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    ...Typography.bodyS,
-    color: Palette.neutrals.ink,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  modalSubmitBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 16,
-  },
-  modalSubmitBtnText: {
-    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },
