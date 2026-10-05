@@ -114,22 +114,17 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
                 <View style={styles.footerRow}>
                     <View style={styles.locationContainer}>
-                        <Ionicons name="location-outline" size={10} color={Palette.neutrals.mist} />
+                        <Ionicons name="location-outline" size={11} color={Palette.neutrals.mist} />
                         <Text style={styles.locationText} numberOfLines={1}>
                             {locationDisplay}
                         </Text>
                     </View>
 
                     <View style={styles.agentContainer}>
+                        <Ionicons name="person-outline" size={10} color={Palette.neutrals.fog} />
                         <Text style={styles.agentName} numberOfLines={1}>
                             {agentNameDisplay}
                         </Text>
-                        {typeof property.agentAvatar === 'string' && property.agentAvatar ? (
-                            <Image
-                                source={{ uri: property.agentAvatar }}
-                                style={styles.agentAvatar}
-                            />
-                        ) : null}
                     </View>
                 </View>
             </View>
@@ -228,33 +223,37 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: 6,
+        marginTop: 2,
     },
     locationContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         flex: 1,
-        marginRight: 4,
+        minWidth: 0,
+        gap: 2,
     },
     locationText: {
         ...Typography.caption,
-        fontSize: 8,
+        fontSize: 9,
+        fontFamily: 'P400',
         color: Palette.neutrals.fog,
-        marginLeft: 2,
+        flex: 1,
     },
     agentContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 3,
+        maxWidth: '45%',
+        minWidth: 0,
+        gap: 2,
+        justifyContent: 'flex-end',
     },
     agentName: {
         ...Typography.caption,
-        fontSize: 8,
+        fontSize: 9,
+        fontFamily: 'P400',
         color: Palette.neutrals.fog,
-    },
-    agentAvatar: {
-        width: 12,
-        height: 12,
-        borderRadius: 6,
+        flexShrink: 1,
     },
     sponsoredBadge: {
         position: 'absolute',

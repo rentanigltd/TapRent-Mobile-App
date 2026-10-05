@@ -257,6 +257,14 @@ export function useHome() {
       if (!matchesAll) return false;
     }
 
+    // Exclude properties already shown in top sponsored section to prevent repetition
+    if (sponsoredProperties && sponsoredProperties.length > 0) {
+      const isAlreadyInSponsored = sponsoredProperties.some(
+        (sp) => String(sp.id) === String(property.id)
+      );
+      if (isAlreadyInSponsored) return false;
+    }
+
     return true;
   });
 
