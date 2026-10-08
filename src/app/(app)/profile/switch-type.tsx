@@ -1,21 +1,21 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import { setAccountType, setTradeCategory } from '@/features/auth/authSlice';
+import { setAccountType, setAuthSuccess, setTradeCategory } from '@/features/auth/authSlice';
 import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
 import { useSwitchRoleMutation } from '@/services/userApi';
 import { AccountRole } from '@/types/user';
-import { updateStoredAuthUser } from '@/utils/authStorage';
+import { saveAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Modal,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -81,34 +81,82 @@ export default function SwitchTypeScreen() {
   const [selectedTrade, setSelectedTrade] = useState<string>('');
 
   const executeRoleSwitch = async (roleItem: (typeof ROLES)[number], trade?: string) => {
+    let apiSuccess = false;
+    let switchedToken: string | undefined;
+    let switchedRefreshToken: string | undefined;
+    let returnedUserData: any;
+
     try {
-      await switchRoleApi({ target_role: roleItem.roleKey }).unwrap();
+      const res = await switchRoleApi({ target_role: roleItem.roleKey }).unwrap();
+      console.log("this is the res", res)
+      apiSuccess = true;
+      switchedToken = res?.data?.access_token || res?.data?.token;
+      switchedRefreshToken = res?.data?.refresh_token;
+      returnedUserData = res?.data?.user;
     } catch (err: any) {
-      console.warn('Switch role API notice:', err);
+      console.error('[Role Switch API Error]:', err);
+      const errorMsg =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        'Failed to switch role. Please complete persona onboarding first.';
+
+      modal.error({
+        title: 'Switch Role Failed',
+        message: errorMsg,
+      });
+      return;
     }
 
     if (trade) {
       dispatch(setTradeCategory(trade));
       try {
-        await updateServiceProviderProfile({
+        const res = await updateServiceProviderProfile({
           category: trade,
           business_name: user?.name ? `${user.name} Services` : 'Artisan Services',
         }).unwrap();
+        console.log("this is the res from update sp", res)
       } catch (e) {
         console.warn('Update SP profile trade error:', e);
       }
     }
 
-    dispatch(setAccountType(roleItem.id));
-    updateStoredAuthUser({
-      role: roleItem.roleKey,
-      active_role: roleItem.roleKey,
-      accountType: roleItem.id,
-      tradeCategory: trade || user?.tradeCategory,
-    });
+    if (switchedToken) {
+      const updatedUserPayload = {
+        ...user,
+        ...returnedUserData,
+        role: roleItem.roleKey,
+        active_role: roleItem.roleKey,
+        accountType: roleItem.id,
+        tradeCategory: trade || user?.tradeCategory,
+      };
+
+      dispatch(
+        setAuthSuccess({
+          token: switchedToken,
+          refreshToken: switchedRefreshToken,
+          user: updatedUserPayload,
+        })
+      );
+      await saveAuthSession({
+        token: switchedToken,
+        refreshToken: switchedRefreshToken,
+        user: updatedUserPayload,
+      });
+    } else {
+      dispatch(setAccountType(roleItem.id));
+      await updateStoredAuthUser({
+        role: roleItem.roleKey,
+        active_role: roleItem.roleKey,
+        accountType: roleItem.id,
+        tradeCategory: trade || user?.tradeCategory,
+      });
+    }
+
     toast.success(`Switched active account role to ${roleItem.title}`);
     router.back();
   };
+
 
   const handleSelectRole = (roleItem: (typeof ROLES)[number]) => {
     if (roleItem.id === 'Service Provider' && !user?.tradeCategory) {
@@ -160,7 +208,12 @@ export default function SwitchTypeScreen() {
               <TouchableOpacity
                 key={roleItem.id}
                 activeOpacity={0.8}
-                style={[styles.roleCard, isActive && styles.roleCardActive]}
+                disabled={isSwitching}
+                style={[
+                  styles.roleCard,
+                  isActive && styles.roleCardActive,
+                  isSwitching && { opacity: 0.7 },
+                ]}
                 onPress={() => handleSelectRole(roleItem)}
               >
                 <View style={[styles.iconCircle, isActive && styles.iconCircleActive]}>

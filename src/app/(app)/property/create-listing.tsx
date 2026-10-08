@@ -1,6 +1,7 @@
 import { PropertyImagesPicker } from "@/components/listing/property-images-picker";
 import { StepHeader } from "@/components/listing/step-header";
 import { StepOneLocationForm } from "@/components/listing/step-one-location-form";
+import { StepThreePreviewForm } from "@/components/listing/step-three-preview";
 import { StepTwoFeaturesForm } from "@/components/listing/step-two-features-form";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useCreateListing } from "@/hooks/useCreateListing";
@@ -9,7 +10,6 @@ import { useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -27,6 +27,9 @@ export default function CreateListingScreen() {
     step,
     setStep,
     isLandlord,
+    currentUserName,
+    currentUserPhone,
+    currentUserAvatar,
     uploadedImages,
     category,
     setCategory,
@@ -56,8 +59,6 @@ export default function CreateListingScreen() {
     setIsFenced,
     hasSecurityGuard,
     setHasSecurityGuard,
-    isPreviewOpen,
-    setIsPreviewOpen,
     compound,
     setCompound,
     waterSystem,
@@ -109,7 +110,9 @@ export default function CreateListingScreen() {
       {/* Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
-          onPress={() => (step === 2 ? setStep(1) : router.back())}
+          onPress={() =>
+            step === 3 ? setStep(2) : step === 2 ? setStep(1) : router.back()
+          }
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
@@ -119,21 +122,23 @@ export default function CreateListingScreen() {
             color={Palette.neutrals.white}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>New Listing</Text>
+        <Text style={styles.headerTitle}>
+          {step === 3 ? "Preview Listing" : "New Listing"}
+        </Text>
         <TouchableOpacity
-          onPress={step === 1 ? handleNextStep : handlePostListing}
+          onPress={step < 3 ? handleNextStep : handlePostListing}
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
           <Ionicons
-            name={step === 1 ? "arrow-forward" : "checkmark-sharp"}
+            name={step < 3 ? "arrow-forward" : "checkmark-sharp"}
             size={22}
             color={Palette.neutrals.white}
           />
         </TouchableOpacity>
       </View>
 
-      {/* 2-Step Progress Indicator Component */}
+      {/* 3-Step Progress Indicator Component */}
       <StepHeader step={step} setStep={setStep} onNextStep={handleNextStep} />
 
       <KeyboardAvoidingView
@@ -182,7 +187,7 @@ export default function CreateListingScreen() {
                 onNextStep={handleNextStep}
               />
             </>
-          ) : (
+          ) : step === 2 ? (
             /* Step 2 Component: Features, Pricing & Fee Breakdown Form */
             <StepTwoFeaturesForm
               isLandlord={isLandlord}
@@ -229,7 +234,47 @@ export default function CreateListingScreen() {
               slotConfigured={slotConfigured}
               onConfigureSlots={() => setSlotModalVisible(true)}
               onBackStep={() => setStep(1)}
-              onPreviewPress={() => setIsPreviewOpen(true)}
+              onPreviewPress={() => setStep(3)}
+              onPostListing={handleNextStep}
+              isPostingApi={isPostingApi}
+            />
+          ) : (
+            /* Step 3 Component: Full Page Pre-Publish Preview */
+            <StepThreePreviewForm
+              isLandlord={isLandlord}
+              currentUserName={currentUserName}
+              currentUserPhone={currentUserPhone}
+              currentUserAvatar={currentUserAvatar}
+              uploadedImages={uploadedImages}
+              category={category}
+              stateName={stateName}
+              lga={lga}
+              city={city}
+              area={area}
+              street={street}
+              houseNumber={houseNumber}
+              nearestBusStop={nearestBusStop}
+              hasModernFacilities={hasModernFacilities}
+              isStoreyBuilding={isStoreyBuilding}
+              bedrooms={bedrooms}
+              bathrooms={bathrooms}
+              isFurnished={isFurnished}
+              hasParking={hasParking}
+              isFenced={isFenced}
+              hasSecurityGuard={hasSecurityGuard}
+              compound={compound}
+              waterSystem={waterSystem}
+              hoursOfLight={hoursOfLight}
+              rent={rent}
+              agencyFee={agencyFee}
+              agentFee={agentFee}
+              cautionFee={cautionFee}
+              legalFee={legalFee}
+              agreementFee={agreementFee}
+              utilityCost={utilityCost}
+              serviceCharge={serviceCharge}
+              inspectionFee={inspectionFee}
+              onEditStep={(targetStep) => setStep(targetStep)}
               onPostListing={handlePostListing}
               isPostingApi={isPostingApi}
             />
@@ -237,99 +282,6 @@ export default function CreateListingScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Pre-Publish Preview Modal (Document Item 5.6) */}
-      <Modal
-        visible={isPreviewOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsPreviewOpen(false)}
-      >
-        <View style={styles.previewOverlay}>
-          <View style={styles.previewCard}>
-            <View style={styles.previewHeader}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Ionicons name="eye" size={20} color={Palette.primary.darkGreen} />
-                <Text style={styles.previewTitle}>Pre-Publish Preview</Text>
-              </View>
-              <TouchableOpacity onPress={() => setIsPreviewOpen(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {uploadedImages.length > 0 ? (
-                <View style={styles.previewImageContainer}>
-                  <Image source={{ uri: uploadedImages[0] }} style={styles.previewImage} />
-                  <View style={styles.previewImageBadge}>
-                    <Text style={styles.previewImageBadgeText}>
-                      1 of {uploadedImages.length} Photos
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-
-              <Text style={styles.previewPropertyTitle}>
-                {category || "Property"} at {area || "Location"}, {city || location.stateName}
-              </Text>
-              <Text style={styles.previewPropertyPrice}>{rent || "₦0"}</Text>
-
-              <View style={styles.specsGrid}>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Bedrooms:</Text>
-                  <Text style={styles.specVal}>{bedrooms} Beds</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Bathrooms:</Text>
-                  <Text style={styles.specVal}>{bathrooms} Baths</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Furnishing:</Text>
-                  <Text style={styles.specVal}>{isFurnished ? "Furnished" : "Unfurnished"}</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Parking:</Text>
-                  <Text style={styles.specVal}>{hasParking ? "Dedicated Parking" : "No Parking"}</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Compound:</Text>
-                  <Text style={styles.specVal}>{isFenced ? "Fenced & Gated" : "Unfenced"}</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Security:</Text>
-                  <Text style={styles.specVal}>{hasSecurityGuard ? "Guard On-Site" : "No Guard"}</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Power Backup:</Text>
-                  <Text style={styles.specVal}>{hoursOfLight || "20+ Hours"}</Text>
-                </View>
-                <View style={styles.specItem}>
-                  <Text style={styles.specLabel}>Water Source:</Text>
-                  <Text style={styles.specVal}>{waterSystem || "Running Water"}</Text>
-                </View>
-              </View>
-
-              <View style={styles.previewActionsRow}>
-                <TouchableOpacity
-                  style={styles.previewBackBtn}
-                  onPress={() => setIsPreviewOpen(false)}
-                >
-                  <Text style={styles.previewBackBtnText}>Edit Details</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.previewConfirmBtn}
-                  onPress={() => {
-                    setIsPreviewOpen(false);
-                    handlePostListing();
-                  }}
-                >
-                  <Text style={styles.previewConfirmBtnText}>Confirm & Post Listing</Text>
-                </TouchableOpacity>
-              </View>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
 
       {/* Batch Inspection Slot Modal */}
       {/* <BatchInspectionSlotModal
@@ -371,120 +323,5 @@ const styles = StyleSheet.create({
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
   },
-  previewOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "flex-end",
-  },
-  previewCard: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: SpacingScale.lg,
-    maxHeight: "90%",
-  },
-  previewHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: SpacingScale.md,
-  },
-  previewTitle: {
-    ...Typography.h3,
-    fontFamily: "P700",
-    color: Palette.neutrals.ink,
-  },
-  previewImageContainer: {
-    position: "relative",
-    borderRadius: 14,
-    overflow: "hidden",
-    marginBottom: 12,
-  },
-  previewImage: {
-    width: "100%",
-    height: 180,
-    backgroundColor: "#E5E7EB",
-  },
-  previewImageBadge: {
-    position: "absolute",
-    bottom: 8,
-    right: 8,
-    backgroundColor: "rgba(0,0,0,0.65)",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  previewImageBadgeText: {
-    fontSize: 11,
-    fontFamily: "P600",
-    color: "#FFFFFF",
-  },
-  previewPropertyTitle: {
-    fontSize: 16,
-    fontFamily: "P700",
-    color: Palette.neutrals.ink,
-    marginBottom: 4,
-  },
-  previewPropertyPrice: {
-    fontSize: 18,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-    marginBottom: 14,
-  },
-  specsGrid: {
-    backgroundColor: "#F9FAFB",
-    borderRadius: 14,
-    padding: SpacingScale.md,
-    gap: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    marginBottom: SpacingScale.md,
-  },
-  specItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  specLabel: {
-    fontSize: 13,
-    fontFamily: "P400",
-    color: Palette.neutrals.ash,
-  },
-  specVal: {
-    fontSize: 13,
-    fontFamily: "P600",
-    color: Palette.neutrals.ink,
-  },
-  previewActionsRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 16,
-  },
-  previewBackBtn: {
-    flex: 1,
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.darkGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  previewBackBtnText: {
-    fontSize: 14,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-  },
-  previewConfirmBtn: {
-    flex: 2,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.darkGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  previewConfirmBtnText: {
-    fontSize: 14,
-    fontFamily: "P700",
-    color: "#FFFFFF",
-  },
 });
+

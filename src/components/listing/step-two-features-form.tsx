@@ -59,6 +59,39 @@ interface StepTwoFeaturesFormProps {
   isPostingApi: boolean;
 }
 
+interface SegmentedControlProps {
+  options: { label: string; value: boolean }[];
+  value: boolean;
+  onChange: (val: boolean) => void;
+}
+
+function SegmentedControl({ options, value, onChange }: SegmentedControlProps) {
+  return (
+    <View style={styles.segmentedContainer}>
+      {options.map((opt) => {
+        const isActive = value === opt.value;
+        return (
+          <TouchableOpacity
+            key={opt.label}
+            style={[styles.segmentedBtn, isActive && styles.segmentedBtnActive]}
+            onPress={() => onChange(opt.value)}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.segmentedText,
+                isActive && styles.segmentedTextActive,
+              ]}
+            >
+              {opt.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
 export function StepTwoFeaturesForm({
   isLandlord,
   hasModernFacilities,
@@ -67,7 +100,7 @@ export function StepTwoFeaturesForm({
   setIsStoreyBuilding,
   bedrooms = "2",
   setBedrooms,
-  bathrooms,
+  bathrooms = "",
   setBathrooms,
   isFurnished = false,
   setIsFurnished,
@@ -109,365 +142,312 @@ export function StepTwoFeaturesForm({
   isPostingApi,
 }: StepTwoFeaturesFormProps) {
   const effectiveAgencyFee = agencyFee !== undefined ? agencyFee : (agentFee ?? '');
-  const effectiveSetAgencyFee = setAgencyFee || setAgentFee || (() => {});
+  const effectiveSetAgencyFee = setAgencyFee || setAgentFee || (() => { });
   const effectiveLegalFee = legalFee !== undefined ? legalFee : (agreementFee ?? '');
-  const effectiveSetLegalFee = setLegalFee || setAgreementFee || (() => {});
+  const effectiveSetLegalFee = setLegalFee || setAgreementFee || (() => { });
   const effectiveUtilityCost = utilityCost ?? '';
-  const effectiveSetUtilityCost = setUtilityCost || (() => {});
+  const effectiveSetUtilityCost = setUtilityCost || (() => { });
+
   return (
-    <View style={styles.formContainer}>
-      <Text style={styles.formSectionHeading}>
-        Building & Power
-      </Text>
-
-      {/* Toggle Switches */}
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <View style={styles.labelContainer}>
-            <Text style={styles.label} numberOfLines={2}>
-              Modern Facilities
-            </Text>
+    <View style={styles.mainWrapper}>
+      {/* CARD 1: Building & Specs */}
+      <View style={styles.sectionCard}>
+        <View style={styles.cardHeader}>
+          <View style={styles.headerIconBg}>
+            <Ionicons name="home" size={18} color={Palette.primary.darkGreen} />
           </View>
-          <View style={styles.radioRow}>
-            <TouchableOpacity
-              style={[
-                styles.radioBtn,
-                hasModernFacilities && styles.radioBtnActive,
-              ]}
-              onPress={() => setHasModernFacilities(true)}
-            >
-              <Text
-                style={[
-                  styles.radioText,
-                  hasModernFacilities && styles.radioTextActive,
-                ]}
-              >
-                Yes
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.radioBtn,
-                !hasModernFacilities && styles.radioBtnActive,
-              ]}
-              onPress={() => setHasModernFacilities(false)}
-            >
-              <Text
-                style={[
-                  styles.radioText,
-                  !hasModernFacilities && styles.radioTextActive,
-                ]}
-              >
-                No
-              </Text>
-            </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>Property Specifications</Text>
+            <Text style={styles.cardSubtitle}>Bedrooms, bathrooms & utilities</Text>
           </View>
         </View>
 
-        <View style={styles.fieldHalf}>
-          <View style={styles.labelContainer}>
-            <Text style={styles.label} numberOfLines={2}>
-              Storey Building
-            </Text>
-          </View>
-          <View style={styles.radioRow}>
-            <TouchableOpacity
-              style={[
-                styles.radioBtn,
-                isStoreyBuilding && styles.radioBtnActive,
-              ]}
-              onPress={() => setIsStoreyBuilding(true)}
-            >
-              <Text
-                style={[
-                  styles.radioText,
-                  isStoreyBuilding && styles.radioTextActive,
-                ]}
-              >
-                Yes
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.radioBtn,
-                !isStoreyBuilding && styles.radioBtnActive,
-              ]}
-              onPress={() => setIsStoreyBuilding(false)}
-            >
-              <Text
-                style={[
-                  styles.radioText,
-                  !isStoreyBuilding && styles.radioTextActive,
-                ]}
-              >
-                No
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Compound</Text>
-          <TextInput
-            style={styles.input}
-            value={compound}
-            onChangeText={setCompound}
-            placeholder="e.g. Fenced & Gated"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Water System</Text>
-          <TextInput
-            style={styles.input}
-            value={waterSystem}
-            onChangeText={setWaterSystem}
-            placeholder="e.g. Borehole Water"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-      </View>
-
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Bathrooms</Text>
-          <TextInput
-            style={styles.input}
-            value={bathrooms}
-            onChangeText={setBathrooms}
-            placeholder="e.g. 1, 2"
-            placeholderTextColor="#9CA3AF"
-            keyboardType="numeric"
-          />
-        </View>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Hours of Light/Day</Text>
-          <TextInput
-            style={styles.input}
-            value={hoursOfLight}
-            onChangeText={setHoursOfLight}
-            placeholder="e.g. 22 Hours"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-      </View>
-
-      {/* Property Specifications & Amenities (Document Item 5.5) */}
-      <View style={{ gap: SpacingScale.sm, marginTop: 4 }}>
-        <Text style={styles.formSectionHeading}>Amenities & Tenant Specifications</Text>
-
-        {/* Number of Bedrooms */}
-        <View style={styles.fullWidthField}>
+        {/* Bedrooms Chips */}
+        <View style={styles.fieldBlock}>
           <Text style={styles.label}>Number of Bedrooms</Text>
           <View style={styles.chipRow}>
-            {["1", "2", "3", "4", "5+"].map((num) => (
-              <TouchableOpacity
-                key={num}
-                style={[styles.bedroomChip, bedrooms === num && styles.bedroomChipActive]}
-                onPress={() => setBedrooms?.(num)}
-              >
-                <Text style={[styles.bedroomChipText, bedrooms === num && styles.bedroomChipTextActive]}>
-                  {num} {num === "1" ? "Bed" : "Beds"}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            {["1", "2", "3", "4", "5+"].map((num) => {
+              const isActive = bedrooms === num;
+              return (
+                <TouchableOpacity
+                  key={num}
+                  style={[styles.bedroomChip, isActive && styles.bedroomChipActive]}
+                  onPress={() => setBedrooms?.(num)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.bedroomChipText, isActive && styles.bedroomChipTextActive]}>
+                    {num} {num === "1" ? "Bed" : "Beds"}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
-        {/* Furnished + Parking */}
+        {/* Bathrooms & Storey Building */}
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Bathrooms</Text>
+            <View style={styles.inputIconWrapper}>
+              <Ionicons name="water-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+              <TextInput
+                style={styles.inputWithIcon}
+                value={bathrooms}
+                onChangeText={setBathrooms}
+                placeholder="e.g. 2"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+            </View>
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Storey Building?</Text>
+            <SegmentedControl
+              options={[
+                { label: "No", value: false },
+                { label: "Yes", value: true },
+              ]}
+              value={isStoreyBuilding}
+              onChange={setIsStoreyBuilding}
+            />
+          </View>
+        </View>
+
+        {/* Water & Power */}
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Hours of Light / Day</Text>
+            <View style={styles.inputIconWrapper}>
+              <Ionicons name="flash-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+              <TextInput
+                style={styles.inputWithIcon}
+                value={hoursOfLight}
+                onChangeText={setHoursOfLight}
+                placeholder="e.g. 20 Hours"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Water Supply</Text>
+            <TextInput
+              style={styles.input}
+              value={waterSystem}
+              onChangeText={setWaterSystem}
+              placeholder="e.g. Borehole Water"
+              placeholderTextColor="#9CA3AF"
+            />
+          </View>
+        </View>
+      </View>
+
+      {/* CARD 2: Amenities & Features */}
+      <View style={styles.sectionCard}>
+        <View style={styles.cardHeader}>
+          <View style={styles.headerIconBg}>
+            <Ionicons name="sparkles" size={18} color={Palette.primary.darkGreen} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>Amenities & Features</Text>
+            <Text style={styles.cardSubtitle}>Key property details & security</Text>
+          </View>
+        </View>
+
         <View style={styles.row}>
           <View style={styles.fieldHalf}>
             <Text style={styles.label}>Furnishing</Text>
-            <View style={styles.radioRow}>
-              <TouchableOpacity
-                style={[styles.radioBtn, isFurnished && styles.radioBtnActive]}
-                onPress={() => setIsFurnished?.(true)}
-              >
-                <Text style={[styles.radioText, isFurnished && styles.radioTextActive]}>Furnished</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.radioBtn, !isFurnished && styles.radioBtnActive]}
-                onPress={() => setIsFurnished?.(false)}
-              >
-                <Text style={[styles.radioText, !isFurnished && styles.radioTextActive]}>Unfurnished</Text>
-              </TouchableOpacity>
-            </View>
+            <SegmentedControl
+              options={[
+                { label: "Unfurnished", value: false },
+                { label: "Furnished", value: true },
+              ]}
+              value={!!isFurnished}
+              onChange={(val) => setIsFurnished?.(val)}
+            />
           </View>
 
           <View style={styles.fieldHalf}>
             <Text style={styles.label}>Parking Space</Text>
-            <View style={styles.radioRow}>
-              <TouchableOpacity
-                style={[styles.radioBtn, hasParking && styles.radioBtnActive]}
-                onPress={() => setHasParking?.(true)}
-              >
-                <Text style={[styles.radioText, hasParking && styles.radioTextActive]}>Available</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.radioBtn, !hasParking && styles.radioBtnActive]}
-                onPress={() => setHasParking?.(false)}
-              >
-                <Text style={[styles.radioText, !hasParking && styles.radioTextActive]}>None</Text>
-              </TouchableOpacity>
-            </View>
+            <SegmentedControl
+              options={[
+                { label: "None", value: false },
+                { label: "Available", value: true },
+              ]}
+              value={!!hasParking}
+              onChange={(val) => setHasParking?.(val)}
+            />
           </View>
         </View>
 
-        {/* Fenced Compound + Security Guard */}
         <View style={styles.row}>
           <View style={styles.fieldHalf}>
             <Text style={styles.label}>Fenced Compound</Text>
-            <View style={styles.radioRow}>
-              <TouchableOpacity
-                style={[styles.radioBtn, isFenced && styles.radioBtnActive]}
-                onPress={() => setIsFenced?.(true)}
-              >
-                <Text style={[styles.radioText, isFenced && styles.radioTextActive]}>Fenced</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.radioBtn, !isFenced && styles.radioBtnActive]}
-                onPress={() => setIsFenced?.(false)}
-              >
-                <Text style={[styles.radioText, !isFenced && styles.radioTextActive]}>Unfenced</Text>
-              </TouchableOpacity>
-            </View>
+            <SegmentedControl
+              options={[
+                { label: "Unfenced", value: false },
+                { label: "Fenced", value: true },
+              ]}
+              value={!!isFenced}
+              onChange={(val) => setIsFenced?.(val)}
+            />
           </View>
 
           <View style={styles.fieldHalf}>
             <Text style={styles.label}>Security Guard</Text>
-            <View style={styles.radioRow}>
-              <TouchableOpacity
-                style={[styles.radioBtn, hasSecurityGuard && styles.radioBtnActive]}
-                onPress={() => setHasSecurityGuard?.(true)}
-              >
-                <Text style={[styles.radioText, hasSecurityGuard && styles.radioTextActive]}>Guarded</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.radioBtn, !hasSecurityGuard && styles.radioBtnActive]}
-                onPress={() => setHasSecurityGuard?.(false)}
-              >
-                <Text style={[styles.radioText, !hasSecurityGuard && styles.radioTextActive]}>No Guard</Text>
-              </TouchableOpacity>
-            </View>
+            <SegmentedControl
+              options={[
+                { label: "No Guard", value: false },
+                { label: "Guarded", value: true },
+              ]}
+              value={!!hasSecurityGuard}
+              onChange={(val) => setHasSecurityGuard?.(val)}
+            />
+          </View>
+        </View>
+
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Modern Facilities</Text>
+            <SegmentedControl
+              options={[
+                { label: "Standard", value: false },
+                { label: "Modern", value: true },
+              ]}
+              value={hasModernFacilities}
+              onChange={setHasModernFacilities}
+            />
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Compound Info</Text>
+            <TextInput
+              style={styles.input}
+              value={compound}
+              onChangeText={setCompound}
+              placeholder="e.g. Gated & Paved"
+              placeholderTextColor="#9CA3AF"
+            />
           </View>
         </View>
       </View>
 
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Rent Price</Text>
-          <TextInput
-            style={styles.input}
-            value={rent}
-            onChangeText={setRent}
-            placeholder="e.g. ₦200,000"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-      </View>
-
-      <Text style={[styles.formSectionHeading, { marginTop: 12 }]}>
-        Pricing & Fees Breakdown
-      </Text>
-
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Caution Fee</Text>
-          <TextInput
-            style={styles.input}
-            value={cautionFee}
-            onChangeText={setCautionFee}
-            placeholder="e.g. ₦20,000"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>
-            Agency Fee {isLandlord ? "(Direct Listing)" : ""}
-          </Text>
-          <TextInput
-            style={[styles.input, isLandlord && styles.disabledInput]}
-            value={isLandlord ? "₦0" : effectiveAgencyFee}
-            onChangeText={effectiveSetAgencyFee}
-            placeholder={isLandlord ? "" : "e.g. ₦20,000"}
-            placeholderTextColor="#9CA3AF"
-            editable={!isLandlord}
-          />
-        </View>
-      </View>
-
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Legal Fee</Text>
-          <TextInput
-            style={styles.input}
-            value={effectiveLegalFee}
-            onChangeText={effectiveSetLegalFee}
-            placeholder="e.g. ₦20,000"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Service Charge</Text>
-          <TextInput
-            style={styles.input}
-            value={serviceCharge}
-            onChangeText={setServiceCharge}
-            placeholder="e.g. ₦10,000"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-      </View>
-
-      <View style={styles.row}>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Utility / Levy Cost</Text>
-          <TextInput
-            style={styles.input}
-            value={effectiveUtilityCost}
-            onChangeText={effectiveSetUtilityCost}
-            placeholder="e.g. ₦15,000"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-        <View style={styles.fieldHalf}>
-          <Text style={styles.label}>Inspection Fee</Text>
-          <TextInput
-            style={styles.input}
-            value={inspectionFee}
-            onChangeText={setInspectionFee}
-            placeholder="e.g. ₦2,000"
-            placeholderTextColor="#9CA3AF"
-          />
-        </View>
-      </View>
-
-      {/* Inspection Slot Schedule Setup for Landlords/Agents */}
-      {/* <View style={styles.slotScheduleCard}>
-        <View style={styles.slotScheduleHeader}>
-          <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
+      {/* CARD 3: Pricing & Fee Breakdown */}
+      <View style={styles.sectionCard}>
+        <View style={styles.cardHeader}>
+          <View style={styles.headerIconBg}>
+            <Ionicons name="wallet" size={18} color={Palette.primary.darkGreen} />
+          </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.slotScheduleTitle}>Inspection Slot Batch Schedule</Text>
-            <Text style={styles.slotScheduleDesc}>
-              Set up available inspection dates and time slots for prospective tenants.
-            </Text>
+            <Text style={styles.cardTitle}>Pricing & Fee Breakdown</Text>
+            <Text style={styles.cardSubtitle}>Specify rent and applicable fees</Text>
           </View>
         </View>
 
-        <TouchableOpacity
-          style={styles.configureSlotsBtn}
-          activeOpacity={0.8}
-          onPress={onConfigureSlots}
-        >
-          <Ionicons name="add-circle-outline" size={18} color={Palette.primary.darkGreen} />
-          <Text style={styles.configureSlotsBtnText}>
-            {slotConfigured ? 'Inspection Slots Configured ✓' : 'Configure Inspection Slots Batch'}
-          </Text>
-        </TouchableOpacity>
-      </View> */}
+        {/* Hero Rent Input */}
+        <View style={styles.heroRentCard}>
+          <Text style={styles.heroRentLabel}>Annual Rent Price</Text>
+          <View style={styles.heroRentInputRow}>
+            <View style={styles.currencyBadge}>
+              <Text style={styles.currencyBadgeText}>₦</Text>
+            </View>
+            <TextInput
+              style={styles.heroRentInput}
+              value={rent}
+              onChangeText={setRent}
+              placeholder="e.g. 500,000"
+              placeholderTextColor="#9CA3AF"
+              keyboardType="numeric"
+            />
+          </View>
+        </View>
 
+        <Text style={styles.subHeading}>Additional Fees & Levies</Text>
+
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Caution Fee</Text>
+            <TextInput
+              style={styles.input}
+              value={cautionFee}
+              onChangeText={setCautionFee}
+              placeholder="e.g. ₦20,000"
+              placeholderTextColor="#9CA3AF"
+            />
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>
+              Agency Fee {isLandlord ? "(Direct)" : ""}
+            </Text>
+            {isLandlord ? (
+              <View style={[styles.input, styles.disabledInputView]}>
+                <Ionicons name="checkmark-circle" size={14} color={Palette.primary.darkGreen} />
+                <Text style={styles.disabledInputText}>₦0 (Direct Listing)</Text>
+              </View>
+            ) : (
+              <TextInput
+                style={styles.input}
+                value={effectiveAgencyFee}
+                onChangeText={effectiveSetAgencyFee}
+                placeholder="e.g. ₦20,000"
+                placeholderTextColor="#9CA3AF"
+              />
+            )}
+          </View>
+        </View>
+
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Legal / Agreement Fee</Text>
+            <TextInput
+              style={styles.input}
+              value={effectiveLegalFee}
+              onChangeText={effectiveSetLegalFee}
+              placeholder="e.g. ₦20,000"
+              placeholderTextColor="#9CA3AF"
+            />
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Service Charge</Text>
+            <TextInput
+              style={styles.input}
+              value={serviceCharge}
+              onChangeText={setServiceCharge}
+              placeholder="e.g. ₦10,000"
+              placeholderTextColor="#9CA3AF"
+            />
+          </View>
+        </View>
+
+        <View style={styles.row}>
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Utility / Levy Cost</Text>
+            <TextInput
+              style={styles.input}
+              value={effectiveUtilityCost}
+              onChangeText={effectiveSetUtilityCost}
+              placeholder="e.g. ₦15,000"
+              placeholderTextColor="#9CA3AF"
+            />
+          </View>
+
+          <View style={styles.fieldHalf}>
+            <Text style={styles.label}>Inspection Fee</Text>
+            <TextInput
+              style={styles.input}
+              value={inspectionFee}
+              onChangeText={setInspectionFee}
+              placeholder="e.g. ₦2,000"
+              placeholderTextColor="#9CA3AF"
+            />
+          </View>
+        </View>
+      </View>
+
+      {/* Action Buttons Row */}
       <View style={styles.actionBtnRow}>
         <TouchableOpacity
           style={styles.backStepBtn}
@@ -476,7 +456,7 @@ export function StepTwoFeaturesForm({
         >
           <Ionicons
             name="arrow-back"
-            size={16}
+            size={18}
             color={Palette.primary.darkGreen}
           />
           <Text style={styles.backStepBtnText}>Back</Text>
@@ -488,13 +468,13 @@ export function StepTwoFeaturesForm({
             onPress={onPreviewPress}
             activeOpacity={0.85}
           >
-            <Ionicons name="eye-outline" size={16} color={Palette.primary.darkGreen} />
+            <Ionicons name="eye-outline" size={18} color={Palette.primary.darkGreen} />
             <Text style={styles.previewBtnText}>Preview</Text>
           </TouchableOpacity>
         )}
 
         <TouchableOpacity
-          style={[styles.postBtnFlex, isPostingApi && { opacity: 0.7 }]}
+          style={[styles.postBtnFlex, isPostingApi && { opacity: 0.75 }]}
           onPress={onPostListing}
           disabled={isPostingApi}
           activeOpacity={0.85}
@@ -502,7 +482,10 @@ export function StepTwoFeaturesForm({
           {isPostingApi ? (
             <ActivityIndicator color={Palette.neutrals.white} />
           ) : (
-            <Text style={styles.postBtnText}>Post Listing</Text>
+            <>
+              <Text style={styles.postBtnText}>Post Listing</Text>
+              <Ionicons name="checkmark-circle" size={18} color={Palette.neutrals.white} />
+            </>
           )}
         </TouchableOpacity>
       </View>
@@ -511,19 +494,53 @@ export function StepTwoFeaturesForm({
 }
 
 const styles = StyleSheet.create({
-  formContainer: {
+  mainWrapper: {
+    gap: SpacingScale.md,
+    paddingBottom: SpacingScale.lg,
+  },
+  sectionCard: {
     backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     gap: SpacingScale.md,
     borderWidth: 1,
     borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  formSectionHeading: {
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+    paddingBottom: SpacingScale.xs + 2,
+    marginBottom: 2,
+  },
+  headerIconBg: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.lightGreen,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardTitle: {
     ...Typography.bodyM,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
-    marginBottom: SpacingScale.xs,
+  },
+  cardSubtitle: {
+    ...Typography.caption,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+  },
+  fieldBlock: {
+    gap: 6,
   },
   row: {
     flexDirection: "row",
@@ -531,151 +548,74 @@ const styles = StyleSheet.create({
   },
   fieldHalf: {
     flex: 1,
-  },
-  labelContainer: {
-    minHeight: 34,
-    justifyContent: "flex-end",
-    marginBottom: 4,
-  },
-  fullWidthField: {
-    width: "100%",
+    gap: 5,
   },
   label: {
     ...Typography.caption,
     fontFamily: "P600",
     color: Palette.neutrals.ink,
-    marginBottom: 0,
+    fontSize: 12,
+  },
+  subHeading: {
+    ...Typography.caption,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+    marginTop: 4,
+    fontSize: 12,
+    letterSpacing: 0.2,
   },
   input: {
-    height: 42,
+    height: 44,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: "#E5E7EB",
     backgroundColor: "#F9FAFB",
     paddingHorizontal: 12,
     fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ink,
   },
-  disabledInput: {
-    backgroundColor: "#E5E7EB",
-    color: Palette.neutrals.ash,
-  },
-  radioRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  radioBtn: {
-    flex: 1,
-    height: 38,
-    borderRadius: 8,
+  inputIconWrapper: {
+    height: 44,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: "#E5E7EB",
     backgroundColor: "#F9FAFB",
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: 10,
   },
-  radioBtnActive: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderColor: Palette.primary.darkGreen,
+  inputIcon: {
+    marginRight: 6,
   },
-  radioText: {
+  inputWithIcon: {
+    flex: 1,
+    fontFamily: "P400",
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+    paddingVertical: 0,
+  },
+  disabledInputView: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.lightGreen,
+  },
+  disabledInputText: {
     ...Typography.caption,
     fontFamily: "P600",
-    color: Palette.neutrals.ink,
-  },
-  radioTextActive: {
-    color: Palette.neutrals.white,
-  },
-  slotScheduleCard: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 14,
-    padding: SpacingScale.md,
-    gap: SpacingScale.sm,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
-    marginTop: 4,
-  },
-  slotScheduleHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  slotScheduleTitle: {
-    ...Typography.bodyS,
-    fontFamily: "P700",
     color: Palette.primary.darkGreen,
+    fontSize: 12,
   },
-  slotScheduleDesc: {
-    ...Typography.caption,
-    fontFamily: "P400",
-    color: Palette.neutrals.ink,
-    fontSize: 10,
-  },
-  configureSlotsBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 10,
-    height: 40,
-    gap: 6,
-    borderWidth: 1,
-    borderColor: Palette.primary.darkGreen,
-  },
-  configureSlotsBtnText: {
-    ...Typography.caption,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-    fontSize: 11,
-  },
-  actionBtnRow: {
-    flexDirection: "row",
-    gap: SpacingScale.md,
-    marginTop: SpacingScale.md,
-  },
-  backStepBtn: {
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.darkGreen,
-    paddingHorizontal: SpacingScale.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  backStepBtnText: {
-    ...Typography.bodyM,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-  },
-  previewBtn: {
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: SpacingScale.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  previewBtnText: {
-    ...Typography.bodyM,
-    fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-    fontSize: 13,
-  },
+  /* Bedroom Chips */
   chipRow: {
     flexDirection: "row",
-    gap: 8,
-    marginTop: 4,
+    gap: 6,
   },
   bedroomChip: {
     flex: 1,
-    height: 38,
+    height: 40,
     borderRadius: 10,
     backgroundColor: "#F3F4F6",
     alignItems: "center",
@@ -696,17 +636,145 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontFamily: "P700",
   },
+  /* Segmented Controls */
+  segmentedContainer: {
+    flexDirection: "row",
+    height: 44,
+    backgroundColor: "#F3F4F6",
+    borderRadius: 10,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  segmentedBtn: {
+    flex: 1,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  segmentedBtnActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  segmentedText: {
+    fontSize: 11,
+    fontFamily: "P600",
+    color: Palette.neutrals.ash,
+  },
+  segmentedTextActive: {
+    color: Palette.neutrals.white,
+    fontFamily: "P700",
+  },
+  /* Hero Rent Card */
+  heroRentCard: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: 12,
+    padding: SpacingScale.sm + 2,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    gap: 6,
+  },
+  heroRentLabel: {
+    ...Typography.caption,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
+  },
+  heroRentInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  currencyBadge: {
+    width: 38,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  currencyBadgeText: {
+    color: Palette.neutrals.white,
+    fontFamily: "P700",
+    fontSize: 18,
+  },
+  heroRentInput: {
+    flex: 1,
+    height: 44,
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    paddingHorizontal: 12,
+    fontFamily: "P700",
+    fontSize: 16,
+    color: Palette.primary.darkGreen,
+  },
+  /* Footer Action Buttons */
+  actionBtnRow: {
+    flexDirection: "row",
+    gap: SpacingScale.sm,
+    marginTop: SpacingScale.xs,
+  },
+  backStepBtn: {
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
+    paddingHorizontal: SpacingScale.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: Palette.neutrals.white,
+  },
+  backStepBtnText: {
+    ...Typography.bodyM,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+    fontSize: 13,
+  },
+  previewBtn: {
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: SpacingScale.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  previewBtnText: {
+    ...Typography.bodyM,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+    fontSize: 13,
+  },
   postBtnFlex: {
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
     height: 48,
-    borderRadius: 14,
+    borderRadius: 12,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 8,
+    shadowColor: Palette.primary.darkGreen,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 3,
   },
   postBtnText: {
     ...Typography.bodyM,
     fontFamily: "P700",
     color: Palette.neutrals.white,
+    fontSize: 14,
   },
 });

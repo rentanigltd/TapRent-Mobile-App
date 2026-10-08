@@ -27,7 +27,7 @@ export function useCreateListing() {
   const currentUserAvatar = user?.avatar || "";
 
   // Step state
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // Form State
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
@@ -133,11 +133,19 @@ export function useCreateListing() {
   };
 
   const handleNextStep = () => {
-    if (!category || !location.stateName || !area) {
-      toast.info("Please fill in required property details in Step 1");
-      return;
+    if (step === 1) {
+      if (!category || !location.stateName || !area) {
+        toast.info("Please fill in required property details in Step 1");
+        return;
+      }
+      setStep(2);
+    } else if (step === 2) {
+      if (!rent) {
+        toast.info("Please enter the rent price before proceeding to preview");
+        return;
+      }
+      setStep(3);
     }
-    setStep(2);
   };
 
   const handlePostListing = async () => {
@@ -301,6 +309,9 @@ export function useCreateListing() {
     step,
     setStep,
     isLandlord,
+    currentUserName,
+    currentUserPhone,
+    currentUserAvatar,
     uploadedImages,
     category,
     setCategory,
