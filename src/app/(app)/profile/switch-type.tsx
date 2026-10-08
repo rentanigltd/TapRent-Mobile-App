@@ -98,15 +98,27 @@ export default function SwitchTypeScreen() {
       const errorMsg =
         err?.data?.error ||
         err?.data?.message ||
-        err?.message ||
-        'Failed to switch role. Please complete persona onboarding first.';
+        err?.message;
 
       modal.error({
-        title: 'Switch Role Failed',
+        title: 'Persona Onboarding Required',
         message: errorMsg,
+        confirmLabel: 'Complete Profile',
+        cancelLabel: 'Cancel',
+        onConfirm: () => {
+          if (roleItem.roleKey === 'service_provider') {
+            router.push('/(app)/verification/service-provider');
+          } else {
+            router.push({
+              pathname: '/(app)/verification',
+              params: { role: roleItem.roleKey },
+            });
+          }
+        },
       });
       return;
     }
+
 
     if (trade) {
       dispatch(setTradeCategory(trade));
