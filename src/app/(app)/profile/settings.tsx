@@ -96,19 +96,24 @@ export default function SettingsScreen() {
       cancelLabel: "Cancel",
       onConfirm: async () => {
         try {
-          await deleteAccount().unwrap();
+          const res = await deleteAccount({
+            reason: "User requested account deletion via app settings",
+          }).unwrap();
           await clearAppSessionAndCache(dispatch);
+          dispatch(logout());
           modal.success({
             title: "Account Deleted",
-            message: "Your account has been successfully deleted.",
+            message:
+              res?.message ||
+              "Your account has been successfully deleted and all active sessions revoked.",
             onConfirm: () => {
               router.replace("/(auth)/welcome" as any);
             },
           });
         } catch (err: any) {
           const errMsg =
-            err?.data?.message ||
             err?.data?.error ||
+            err?.data?.message ||
             err?.message ||
             "Failed to delete account. Please try again later.";
           modal.error({
@@ -119,6 +124,7 @@ export default function SettingsScreen() {
       },
     });
   };
+
 
   const userRole = (
     user?.accountType ||
