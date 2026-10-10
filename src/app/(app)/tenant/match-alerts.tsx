@@ -13,6 +13,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Modal,
   RefreshControl,
   StyleSheet,
   Switch,
@@ -31,6 +32,9 @@ export default function TenantMatchAlertsScreen() {
   const [deleteAlertApi] = useDeleteMatchAlertMutation();
 
   const [createModalVisible, setCreateModalVisible] = useState(false);
+  const [editingAlert, setEditingAlert] = useState<MatchAlert | null>(null);
+  const [selectedAlertForAction, setSelectedAlertForAction] = useState<MatchAlert | null>(null);
+  const [actionSheetVisible, setActionSheetVisible] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const rawAlerts = responseData?.data;
@@ -98,13 +102,32 @@ export default function TenantMatchAlertsScreen() {
 
         <Text style={styles.headerTitle}>Match Alerts</Text>
 
-        <TouchableOpacity
-          style={styles.headerAddBtn}
-          onPress={() => setCreateModalVisible(true)}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add" size={22} color={Palette.neutrals.white} />
-        </TouchableOpacity>
+        <View style={styles.headerRightActions}>
+          <TouchableOpacity
+            style={styles.upgradeHeaderBtn}
+            onPress={() =>
+              router.push({
+                pathname: '/(app)/profile/premium',
+                params: { serviceCode: 'match_alerts' },
+              } as any)
+            }
+            activeOpacity={0.8}
+          >
+            <Ionicons name="sparkles" size={12} color={Palette.accent.gold} />
+            <Text style={styles.upgradeHeaderBtnText}>Upgrade</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.headerAddBtn}
+            onPress={() => {
+              setEditingAlert(null);
+              setCreateModalVisible(true);
+            }}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add" size={24} color={Palette.neutrals.white} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.body}>
@@ -115,6 +138,16 @@ export default function TenantMatchAlertsScreen() {
             Get notified the moment a property matching your preferences is listed.
           </Text>
         </View>
+
+        {/* Section Header */}
+        {alertsList.length > 0 && (
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionHeaderTitle}>Active Alerts</Text>
+            <Text style={styles.sectionHeaderSubtitle}>
+              {alertsList.filter((a) => a.is_active).length} of {alertsList.length} Active
+            </Text>
+          </View>
+        )}
 
         {isLoading ? (
           <View style={styles.loadingBox}>
@@ -142,7 +175,10 @@ export default function TenantMatchAlertsScreen() {
                 <TouchableOpacity
                   style={styles.createAlertBtn}
                   activeOpacity={0.85}
-                  onPress={() => setCreateModalVisible(true)}
+                  onPress={() => {
+                    setEditingAlert(null);
+                    setCreateModalVisible(true);
+                  }}
                 >
                   <Ionicons name="add-circle-outline" size={18} color={Palette.neutrals.white} />
                   <Text style={styles.createAlertBtnText}>Create New Match Alert</Text>
@@ -151,28 +187,37 @@ export default function TenantMatchAlertsScreen() {
             )}
             renderItem={({ item }) => {
               const isTogglingThis = togglingId === item.id;
+              const formattedType =
+                item.listing_type.charAt(0).toUpperCase() + item.listing_type.slice(1);
+              const summaryTitle = `${formattedType}, ${item.state}, ${item.neighborhood || item.lga}`;
 
               return (
                 <View style={[styles.alertCard, !item.is_active && styles.alertCardInactive]}>
                   {/* Card Top Row */}
                   <View style={styles.cardHeader}>
                     <View style={styles.titleGroup}>
+                      {/* Live Status Dot Indicator */}
+                      <View
+                        style={[
+                          styles.statusDot,
+                          item.is_active ? styles.statusDotActive : styles.statusDotPaused,
+                        ]}
+                      />
                       <Text style={styles.alertTitle} numberOfLines={1}>
-                        {item.title}
+                        {summaryTitle}
                       </Text>
-                      <View style={[styles.statusBadge, item.is_active ? styles.badgeActive : styles.badgePaused]}>
-                        <Text style={[styles.statusBadgeText, item.is_active ? styles.statusActiveText : styles.statusPausedText]}>
-                          {item.is_active ? 'Active' : 'Paused'}
-                        </Text>
-                      </View>
                     </View>
 
+                    {/* 3-Dots Options Menu Button ⋮ */}
                     <TouchableOpacity
-                      style={styles.deleteBtn}
-                      onPress={() => handleDeleteAlert(item)}
+                      style={styles.moreOptionsBtn}
+                      onPress={() => {
+                        setSelectedAlertForAction(item);
+                        setActionSheetVisible(true);
+                      }}
                       activeOpacity={0.7}
                     >
-                      <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                      <Ionicons name="ellipsis-vertical" size={18} color={Palette.neutrals.charcoal} />
                     </TouchableOpacity>
                   </View>
 
@@ -229,10 +274,96 @@ export default function TenantMatchAlertsScreen() {
         )}
       </View>
 
-      {/* Match Alert Creation Modal */}
+      {/* 3-Dots Management Menu Bottom Sheet */}
+      <Modal
+        visible={actionSheetVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setActionSheetVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.sheetOverlay}
+          activeOpacity={1}
+          onPress={() => setActionSheetVisible(false)}
+        >
+          <View style={styles.sheetCard} onStartShouldSetResponder={() => true}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle} numberOfLines={1}>
+                {selectedAlertForAction
+                  ? `${selectedAlertForAction.listing_type.toUpperCase()}, ${selectedAlertForAction.state}, ${selectedAlertForAction.neighborhood || selectedAlertForAction.lga}`
+                  : 'Manage Match Alert'}
+              </Text>
+              <TouchableOpacity onPress={() => setActionSheetVisible(false)}>
+                <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Option 1: Edit Alert */}
+            <TouchableOpacity
+              style={styles.sheetOptionRow}
+              activeOpacity={0.7}
+              onPress={() => {
+                const target = selectedAlertForAction;
+                setActionSheetVisible(false);
+                if (target) {
+                  setEditingAlert(target);
+                  setCreateModalVisible(true);
+                }
+              }}
+            >
+              <Ionicons name="create-outline" size={20} color={Palette.primary.darkGreen} />
+              <Text style={styles.sheetOptionText}>Edit alert</Text>
+            </TouchableOpacity>
+
+            {/* Option 2: Cancel / Pause / Activate Alert */}
+            <TouchableOpacity
+              style={styles.sheetOptionRow}
+              activeOpacity={0.7}
+              onPress={() => {
+                const target = selectedAlertForAction;
+                setActionSheetVisible(false);
+                if (target) {
+                  handleToggleActive(target);
+                }
+              }}
+            >
+              <Ionicons
+                name={selectedAlertForAction?.is_active ? "pause-circle-outline" : "play-circle-outline"}
+                size={20}
+                color={selectedAlertForAction?.is_active ? "#D97706" : Palette.primary.darkGreen}
+              />
+              <Text style={styles.sheetOptionText}>
+                {selectedAlertForAction?.is_active ? "Cancel Alert (Pause)" : "Activate Alert"}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Option 3: Delete Alert */}
+            <TouchableOpacity
+              style={[styles.sheetOptionRow, { borderBottomWidth: 0 }]}
+              activeOpacity={0.7}
+              onPress={() => {
+                const target = selectedAlertForAction;
+                setActionSheetVisible(false);
+                if (target) {
+                  handleDeleteAlert(target);
+                }
+              }}
+            >
+              <Ionicons name="trash-outline" size={20} color="#EF4444" />
+              <Text style={[styles.sheetOptionText, { color: "#EF4444" }]}>Delete alert</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Match Alert Creation / Edit Modal */}
       <MatchAlertModal
         visible={createModalVisible}
-        onClose={() => setCreateModalVisible(false)}
+        alertToEdit={editingAlert}
+        onClose={() => {
+          setCreateModalVisible(false);
+          setEditingAlert(null);
+        }}
       />
     </SafeAreaView>
   );
@@ -260,6 +391,28 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
     fontSize: 18,
   },
+  headerRightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  upgradeHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.accent.paleGold,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: Palette.accent.gold,
+  },
+  upgradeHeaderBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.accent.darkGold,
+    fontSize: 11,
+  },
   headerAddBtn: {
     padding: SpacingScale.xs,
   },
@@ -276,7 +429,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: SpacingScale.md,
+    marginBottom: SpacingScale.sm,
     borderWidth: 1,
     borderColor: '#FDE68A',
   },
@@ -287,6 +440,26 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     lineHeight: 16,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+    marginBottom: SpacingScale.xs + 2,
+    marginTop: 4,
+  },
+  sectionHeaderTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 15,
+  },
+  sectionHeaderSubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
   },
   loadingBox: {
     flex: 1,
@@ -333,37 +506,27 @@ const styles = StyleSheet.create({
     gap: 8,
     marginRight: 8,
   },
+  statusDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  statusDotActive: {
+    backgroundColor: '#10B981',
+  },
+  statusDotPaused: {
+    backgroundColor: '#9CA3AF',
+  },
   alertTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
-    fontSize: 15,
+    fontSize: 14,
     flexShrink: 1,
   },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
-  badgeActive: {
-    backgroundColor: '#EAF2EC',
-  },
-  badgePaused: {
-    backgroundColor: '#F3F4F6',
-  },
-  statusBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P600',
-    fontSize: 10,
-  },
-  statusActiveText: {
-    color: Palette.primary.darkGreen,
-  },
-  statusPausedText: {
-    color: '#6B7280',
-  },
-  deleteBtn: {
-    padding: 4,
+  moreOptionsBtn: {
+    padding: 6,
+    marginRight: -4,
   },
   chipsRow: {
     flexDirection: 'row',
@@ -446,4 +609,48 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },
+  /* 3-Dots Action Sheet Modal Styles */
+  sheetOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  sheetCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: SpacingScale.lg,
+    gap: SpacingScale.xs,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+    marginBottom: 4,
+  },
+  sheetTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    flex: 1,
+    marginRight: 10,
+  },
+  sheetOptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F9FAFB',
+  },
+  sheetOptionText: {
+    ...Typography.bodyM,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    fontSize: 14,
+  },
 });
+

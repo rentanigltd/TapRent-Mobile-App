@@ -1,7 +1,11 @@
 import { LocationPicker } from "@/components/ui/location-picker";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useLocationPicker } from "@/hooks/useLocationPicker";
-import { useCreateMatchAlertMutation } from "@/services/matchAlertApi";
+import {
+  useCreateMatchAlertMutation,
+  useDeleteMatchAlertMutation,
+} from "@/services/matchAlertApi";
+import { MatchAlert } from "@/types/matchAlert";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
@@ -24,6 +28,7 @@ import {
 interface MatchAlertModalProps {
   visible: boolean;
   onClose: () => void;
+  alertToEdit?: MatchAlert | null;
 }
 
 const CATEGORY_OPTIONS = [
@@ -54,11 +59,13 @@ const mapCategoryToListingType = (cat: string): string => {
 export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   visible,
   onClose,
+  alertToEdit,
 }) => {
   const router = useRouter();
   const { toast, modal } = useToast();
   const [createMatchAlert, { isLoading: isSaving }] =
     useCreateMatchAlertMutation();
+  const [deleteMatchAlert] = useDeleteMatchAlertMutation();
 
   const {
     stateName: preferredState,
@@ -100,8 +107,19 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   useEffect(() => {
     if (!visible) {
       setKeyboardHeight(0);
+    } else if (alertToEdit) {
+      if (alertToEdit.state) handleStateSelect(alertToEdit.state);
+      if (alertToEdit.lga) setPreferredLga(alertToEdit.lga);
+      if (alertToEdit.listing_type) {
+        const catFormatted =
+          alertToEdit.listing_type.charAt(0).toUpperCase() +
+          alertToEdit.listing_type.slice(1);
+        setSelectedCategory(catFormatted);
+      }
+      setCity(alertToEdit.neighborhood || "");
+      setMaxBudget(alertToEdit.max_price ? String(alertToEdit.max_price) : "");
     }
-  }, [visible]);
+  }, [visible, alertToEdit]);
 
   const maxSheetHeight =
     keyboardHeight > 0
@@ -143,12 +161,20 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     }
 
     try {
+      if (alertToEdit) {
+        try {
+          await deleteMatchAlert(alertToEdit.id).unwrap();
+        } catch (delErr) {
+          console.warn("Could not remove old alert during edit:", delErr);
+        }
+      }
       await createMatchAlert(payload).unwrap();
 
       modal.success({
         title: "Success",
-        message:
-          "Match Alert created! You will be notified when matching listings are posted.",
+        message: alertToEdit
+          ? "Match Alert updated successfully!"
+          : "Match Alert created! You will be notified when matching listings are posted.",
       });
       onClose();
     } catch (err: any) {
@@ -156,7 +182,8 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
       const errorMsg =
         err?.data?.message ||
         err?.data?.error ||
-        "Failed to create match alert";
+        "Failed to save match alert";
+
 
       if (
         status === 403 ||
@@ -217,9 +244,10 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.keyboardContainer}
         >
-          <View
+          <TouchableOpacity
+            activeOpacity={1}
             style={[styles.modalSheet, { maxHeight: maxSheetHeight }]}
-            onStartShouldSetResponder={() => true}
+            onPress={(e) => e.stopPropagation()}
           >
           {/* Header */}
           <View style={styles.header}>
@@ -229,7 +257,9 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                 size={22}
                 color={Palette.primary.darkGreen}
               />
-              <Text style={styles.title}>Create Match Alert</Text>
+              <Text style={styles.title}>
+                {alertToEdit ? "Edit Match Alert" : "Create Match Alert"}
+              </Text>
             </View>
 
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -372,7 +402,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
               )}
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </TouchableOpacity>
       </KeyboardAvoidingView>
       </TouchableOpacity>
     </Modal>
