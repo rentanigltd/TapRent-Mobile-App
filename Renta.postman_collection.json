@@ -949,13 +949,62 @@
               "body": "{\n  \"success\": false,\n  \"error\": \"invalid or unsupported user role\"\n}"
             },
             {
-              "name": "SUCCESS",
+              "name": "400 - Bad request",
               "originalRequest": {
                 "method": "POST",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\",\n    \"phone_number\": \"{{$randomPhoneNumber}}\",\n    \"email\": \"{{$randomEmail}}\",\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    \"role\": \"{{user_role}}\", // user, admin, tenant etc\n    \"referral_code\": \"{{referral_code}}\"\n}",
+                  "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\", // john doe\n    \"phone_number\": \"{{phone_number}}\", // format should be in +2348123456789\n    \"email\": \"{{$randomEmail}}\",\n    \"role\": \"{{user_role}}\" // tenant, landlord, service_provider, agent\n    // \"referral_code\": \"{{referral_code}}\" // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/auth/register",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "a9106023-914a-4ef1-84a9-bf168eca1813"
+                },
+                {
+                  "key": "date",
+                  "value": "Tue, 06 Oct 2026 11:24:40 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "94"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"failed to create user: user with this phone number already exists\"\n}"
+            },
+            {
+              "name": "200 - SUccess",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\", // john doe\n    \"phone_number\": \"{{phone_number}}\", // format should be in +2348123456789\n    \"email\": \"{{$randomEmail}}\",\n    \"role\": \"{{user_role}}\" // tenant, landlord, service_provider, agent\n    // \"referral_code\": \"{{referral_code}}\" // optional\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -982,16 +1031,20 @@
                   "value": "application/json"
                 },
                 {
+                  "key": "x-request-id",
+                  "value": "a10646cf-00c6-4f69-aaa4-19dd930ac5d7"
+                },
+                {
                   "key": "date",
-                  "value": "Wed, 02 Sep 2026 10:51:15 GMT"
+                  "value": "Tue, 06 Oct 2026 11:25:05 GMT"
                 },
                 {
                   "key": "content-length",
-                  "value": "393"
+                  "value": "895"
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"User registered successfully\",\n  \"data\": {\n    \"token\": \"dummy_jwt_token_here\",\n    \"user\": {\n      \"id\": \"01a061be-95be-79b5-a7ff-a8caf3dc858a\",\n      \"full_name\": \"Allen Wolff\",\n      \"email\": \"Oda_Oberbrunner90@gmail.com\",\n      \"phone_number\": \"208-393-8425\",\n      \"role\": \"tenant\",\n      \"referral_code\": \"REF-BD878ABB\",\n      \"created_at\": \"2026-09-02T11:51:15.262636701+01:00\",\n      \"updated_at\": \"2026-09-02T11:51:15.26263674+01:00\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"User registered successfully\",\n  \"data\": {\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMDFhMTEwZjUtYzkwMS03MGFkLWFhNDktNzc4NmQ2MmZiM2Q2IiwiZW1haWwiOiJvcGFsOTRAeWFob28uY29tIiwicm9sZSI6ImxhbmRsb3JkIiwic3ViIjoiMDFhMTEwZjUtYzkwMS03MGFkLWFhNDktNzc4NmQ2MmZiM2Q2IiwiZXhwIjoxNzkxMzM5OTA1LCJpYXQiOjE3OTEyODU5MDV9.mNAGrRNeC3H6k6WlEBPm899hbK8GbInrWV-TOug9V_8\",\n    \"refresh_token\": \"842114f0-b791-42b4-8f48-7c2cd3fd17e2-56679c2f-d433-4b38-902a-79facfdec7f8\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": 1791339905,\n    \"user\": {\n      \"id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n      \"full_name\": \"carol kirlin\",\n      \"email\": \"opal94@yahoo.com\",\n      \"phone_number\": \"2348115475531\",\n      \"role\": \"landlord\",\n      \"status\": \"active\",\n      \"referral_code\": \"REF-46BC773C\",\n      \"is_phone_verified\": false,\n      \"is_email_verified\": false,\n      \"created_at\": \"2026-10-06T12:25:05.665044987+01:00\",\n      \"updated_at\": \"2026-10-06T12:25:05.665045024+01:00\"\n    }\n  }\n}"
             }
           ]
         }
@@ -1036,7 +1089,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"email\": \"omoregbeeolawson@gmail.com\"\n}",
+                  "raw": "{\n    \"email\": \"opal94@yahoo.com\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4351,7 +4404,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "PUT",
                     "header": [],
@@ -5325,7 +5378,74 @@
                   ]
                 }
               },
-              "response": []
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/audit-logs",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "audit-logs"
+                      ],
+                      "query": [
+                        {
+                          "key": "admin_id",
+                          "value": "01a061bf-8068-7f39-8281-565e406961e3",
+                          "disabled": true
+                        },
+                        {
+                          "key": "target_entity",
+                          "value": "user",
+                          "disabled": true
+                        },
+                        {
+                          "key": "target_id",
+                          "value": "",
+                          "disabled": true
+                        },
+                        {
+                          "key": "action",
+                          "value": "",
+                          "disabled": true
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": ":status",
+                      "value": "200"
+                    },
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 08 Oct 2026 19:25:23 GMT"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "2eab3e96-5f5b-480d-bedf-f7ea3943b2fe"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "528"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Audit logs retrieved successfully\",\n  \"data\": {\n    \"logs\": [\n      {\n        \"id\": \"01a0aefe-d95d-78b0-a980-d16710048f30\",\n        \"admin_id\": \"01a0aefb-1bb9-74b2-b6dc-2966b42f5705\",\n        \"admin_name\": \"lawson omoregbee\",\n        \"action\": \"user.status_updated\",\n        \"target_entity\": \"user\",\n        \"target_id\": \"01a0ac5e-6e27-7438-97de-e32e7099fd5f\",\n        \"details\": {\n          \"new_status\": \"active\",\n          \"previous_status\": \"active\",\n          \"reason\": \"verified landlord\"\n        },\n        \"ip_address\": \"105.118.76.59\",\n        \"created_at\": \"2026-09-17T10:52:12.509571Z\"\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_items\": 1,\n    \"total_pages\": 1\n  }\n}"
+                }
+              ]
             }
           ]
         },
@@ -6269,7 +6389,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -6313,7 +6433,7 @@
                   "body": "{\n  \"success\": true,\n  \"message\": \"Property listing created successfully\",\n  \"data\": {\n    \"id\": \"25a5682b-1bef-4c7b-b17a-29f3e3679058\",\n    \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"listing_id\": \"APT-2026-25a568\",\n    \"listing_type\": \"apartment\",\n    \"status\": \"for_sale\",\n    \"price\": 45000000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"street\": \"123 Admiralty Way\",\n      \"area\": \"Lekki Phase 1\",\n      \"lga\": \"Eti-Osa\",\n      \"city\": \"Lagos\",\n      \"state\": \"Lagos State\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"latitude\": 6.4474,\n      \"longitude\": 3.4723,\n      \"neighborhood\": \"Lekki Phase 1\",\n      \"estate_name\": \"Richmond Gate Estate\"\n    },\n    \"listing_date\": \"2026-09-04T13:50:15.711090991+01:00\",\n    \"agent_contact\": {\n      \"name\": \"John Doe\",\n      \"phone\": \"+234-801-234-5678\",\n      \"email\": \"john.doe@realtor.ng\",\n      \"company\": \"Premier Realty Nigeria\",\n      \"license_number\": \"NG-7890-RE\"\n    },\n    \"images\": {\n      \"main\": \"https://example.com/images/apt001_main.jpg\",\n      \"gallery\": [\n        \"https://example.com/images/apt001_1.jpg\",\n        \"https://example.com/images/apt001_2.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"title_type\": \"c_of_o\",\n      \"c_of_o_number\": \"LO/2024/78912\",\n      \"title_status\": \"freehold\"\n    },\n    \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n    \"created_at\": \"2026-09-04T13:50:15.711090991+01:00\",\n    \"updated_at\": \"2026-09-04T13:50:15.711090991+01:00\",\n    \"details\": {\n      \"property_id\": \"25a5682b-1bef-4c7b-b17a-29f3e3679058\",\n      \"apartment_type\": \"2_bedroom\",\n      \"bedrooms\": 2,\n      \"bathrooms\": 2,\n      \"toilets\": 3,\n      \"ensuite_bedrooms\": 2,\n      \"square_meters\": 115.5,\n      \"floor_number\": 3,\n      \"total_floors\": 6,\n      \"unit_number\": \"3B\",\n      \"is_serviced\": true,\n      \"service_charge\": 1500000,\n      \"caution_fee\": 300000,\n      \"agency_fee_percent\": 10,\n      \"legal_fee_percent\": 10,\n      \"condition\": \"brand_new\",\n      \"furnished\": \"semi_furnished\",\n      \"parking_spaces\": 2,\n      \"has_balcony\": true,\n      \"has_bq\": false,\n      \"power_backup\": \"generator_24_7\",\n      \"water_source\": \"treated_borehole\",\n      \"interior_features\": [\n        \"pop_ceiling\",\n        \"fitted_kitchen\",\n        \"heat_extractor\",\n        \"water_heater\"\n      ]\n    }\n  }\n}"
                 },
                 {
-                  "name": "ERROR - Insufficient Permission",
+                  "name": "403 - Forbidden",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -6355,6 +6475,54 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                },
+                {
+                  "name": "403 - Forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"apartment_listing\": {\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"123 Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"neighborhood\": \"Lekki Phase 1\",\n            \"estate_name\": \"Richmond Gate Estate\"\n        },\n        \"agent_contact\": {\n            \"name\": \"John Doe\",\n            \"phone\": \"+234-801-234-5678\",\n            \"email\": \"john.doe@realtor.ng\",\n            \"company\": \"Premier Realty Nigeria\",\n            \"license_number\": \"NG-7890-RE\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n                \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n                \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"c_of_o\",\n            \"c_of_o_number\": \"LO/2024/78912\",\n            \"title_status\": \"freehold\"\n        },\n        \"apartment_specifications\": {\n            \"apartment_type\": \"2_bedroom\",\n            \"bedrooms\": 2,\n            \"bathrooms\": 2,\n            \"toilets\": 3,\n            \"ensuite_bedrooms\": 2,\n            \"square_meters\": 115.5,\n            \"floor_number\": 3,\n            \"total_floors\": 6,\n            \"unit_number\": \"3B\",\n            \"is_serviced\": true,\n            \"service_charge\": 1500000,\n            \"caution_fee\": 300000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"condition\": \"brand_new\",\n            \"furnished\": \"semi_furnished\",\n            \"parking_spaces\": 2,\n            \"has_balcony\": true,\n            \"has_bq\": false,\n            \"power_backup\": \"generator_24_7\",\n            \"water_source\": \"treated_borehole\",\n            \"interior_features\": [\n                \"pop_ceiling\",\n                \"fitted_kitchen\",\n                \"heat_extractor\",\n                \"water_heater\"\n            ]\n        }\n    }\n}\n// {\n//   \"house_listing\": {\n//     \"status\": \"for_sale\",\n//     \"price\": 120000000,\n//     \"currency\": \"NGN\",\n//     \"address\": {\n//       \"street\": \"15 Isaac John Street\",\n//       \"area\": \"Ikeja GRA\",\n//       \"lga\": \"Ikeja\",\n//       \"city\": \"Lagos\",\n//       \"state\": \"Edo State\",\n//       \"country\": \"Nigeria\"\n//     },\n//     \"location\": {\n//       \"latitude\": 6.5882,\n//       \"longitude\": 3.3565,\n//       \"neighborhood\": \"Ikeja GRA\"\n//     },\n//     \"agent_contact\": {\n//       \"name\": \"Jane Smith\",\n//       \"phone\": \"+234-802-987-6543\",\n//       \"email\": \"jane.smith@homesales.ng\",\n//       \"company\": \"Westside Real Estate\"\n//     },\n//     \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n//     \"images\": {\n//       \"main\": \"https://example.com/images/hse002_main.jpg\",\n//       \"gallery\": [\n//         \"https://example.com/images/hse002_1.jpg\",\n//         \"https://example.com/images/hse002_pool.jpg\"\n//       ]\n//     },\n//     \"legal_disclosures\": {\n//       \"title_type\": \"governors_consent\",\n//       \"title_status\": \"clean\"\n//     },\n//     \"house_specifications\": {\n//       \"house_type\": \"fully_detached_duplex\",\n//       \"bedrooms\": 5,\n//       \"bathrooms\": 5,\n//       \"toilets\": 6,\n//       \"ensuite_bedrooms\": 5,\n//       \"plot_size_sqm\": 600,\n//       \"stories\": 2,\n//       \"is_serviced\": false,\n//       \"condition\": \"brand_new\",\n//       \"furnished\": \"unfurnished\",\n//       \"parking_spaces\": 4,\n//       \"has_swimming_pool\": true,\n//       \"has_bq\": true,\n//       \"bq_rooms\": 1,\n//       \"compound_type\": \"stamped_concrete\",\n//       \"fencing\": \"electric_fence\",\n//       \"power_backup\": \"24_7_solar\",\n//       \"water_source\": \"water_treatment_plant\",\n//       \"interior_features\": [\n//         \"pop_ceiling\",\n//         \"fitted_kitchen\",\n//         \"heat_extractor\",\n//         \"jacuzzi\",\n//         \"walk_in_closet\"\n//       ],\n//       \"exterior_features\": [\n//         \"car_port\",\n//         \"security_house\",\n//         \"automated_gate\"\n//       ]\n//     }\n//   }\n// }\n\n// {\n//     \"land_listing\": {\n//         \"status\": \"for_sale\",\n//         \"price\": 172700,\n//         \"currency\": \"NGN\",\n//         \"address\": {\n//             \"street\": \"Epe Expressway\",\n//             \"area\": \"Alaro City Axis\",\n//             \"lga\": \"Ibeju-Lekki\",\n//             \"city\": \"Lekki\",\n//             \"state\": \"Ogun State\",\n//             \"country\": \"Nigeria\"\n//         },\n//         \"location\": {\n//             \"latitude\": 6.5841,\n//             \"longitude\": 3.9833,\n//             \"estate_name\": \"Imperial Garden Estate\"\n//         },\n//         \"agent_contact\": {\n//             \"name\": \"Chinedu Okafor\",\n//             \"phone\": \"+234-809-876-5432\",\n//             \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n//             \"company\": \"Prime Property Consultants Nigeria\"\n//         },\n//         \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n//         \"images\": {\n//             \"main\": \"https://example.com/images/lnd003_main.jpg\",\n//             \"gallery\": [\n//                 \"https://example.com/images/lnd003_layout.jpg\"\n//             ]\n//         },\n//         \"legal_disclosures\": {\n//             \"title_type\": \"c_of_o\",\n//             \"title_status\": \"verified\"\n//         },\n//         \"land_specifications\": {\n//             \"land_size_sqm\": 900,\n//             \"plots_count\": 1.5,\n//             \"topography\": \"dry_land\",\n//             \"land_condition\": \"cleared_and_ready_to_build\",\n//             \"zoning\": \"mixed_use\",\n//             \"is_in_estate\": true,\n//             \"estate_name\": \"Green Valley Estate\",\n//             \"development_fee\": 2000,\n//             \"survey_fee\": 7500,\n//             \"documentation_fee\": 3500,\n//             \"road_access\": \"tarred_road\",\n//             \"electricity_availability\": \"available_nearby\",\n//             \"drainage_system\": \"open_drainage\",\n//             \"is_fenced\": false,\n//             \"is_corner_piece\": true,\n//             \"title_type\": \"governors_consent\",\n//             \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n//             \"potential_uses\": [\n//                 \"residential_duplex\",\n//                 \"commercial_building\",\n//                 \"rental_apartments\"\n//             ]\n//         }\n//     }\n// }",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "01edb820-8ec9-44a3-b9a1-3f9d1278efdb"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 06 Oct 2026 11:26:39 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "131"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Account verification required: please verify your email address or phone number to access this feature\"\n}"
                 }
               ]
             },
@@ -6404,7 +6572,7 @@
               },
               "response": [
                 {
-                  "name": "SUCCESS",
+                  "name": "200 - SUCCESS",
                   "originalRequest": {
                     "method": "GET",
                     "header": [],
@@ -7053,7 +7221,7 @@
                     "prime"
                   ]
                 },
-                "description": "`POST /api/v1/properties/{id}/boost/prime` mounted in [cmd/main.go](https://null):\n\n1. Validates property ownership or assigned agent authority.\n    \n2. Atomically decrements 1 credit\n    \n3. Activates a 7-day featured boost on the property with zero checkout charge."
+                "description": "`POST /api/v1/properties/{id}/boost/prime`:\n\n1. Validates property ownership or assigned agent authority.\n    \n2. Atomically decrements 1 credit\n    \n3. Activates a 7-day featured boost on the property with zero checkout charge."
               },
               "response": [
                 {
@@ -7097,6 +7265,48 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"Only the property owner or assigned agent can boost this listing\"\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/4b0edda3-0989-4ef1-9233-390ce9692a96/boost/prime",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "4b0edda3-0989-4ef1-9233-390ce9692a96",
+                        "boost",
+                        "prime"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "5fe0c851-49e4-4c31-a21e-db217486f088"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Tue, 06 Oct 2026 11:31:58 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "91"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"active Prime Access subscription required to use boost credits\"\n}"
                 }
               ]
             }
@@ -8503,6 +8713,106 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"new_slot_id\": \"{{slot_id}}\",\n    \"reason\": \"{{$randomWords}}\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/reschedule",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "reschedule"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "69fca0c6-cea2-4d74-b921-2ba092e7e50a"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 12:44:40 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "74"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inspection is already scheduled for this slot\"\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"new_slot_id\": \"{{slot_id}}\",\n    \"reason\": \"{{$randomWords}}\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/reschedule",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "reschedule"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "5c419cbb-219b-4612-bc85-ceba00a5ab11"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 12:45:24 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection rescheduled successfully\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"ce92f5d5-e98b-4ce7-b73f-4b928cdc2b19\",\n      \"slot_id\": \"23536d91-c92f-4d9f-90f3-d04c3324d306\",\n      \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"tenant_id\": \"usr_20260901233234\",\n      \"host_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"status\": \"confirmed\",\n      \"notes\": \"I want it to be as seeamless as possible\",\n      \"tenant_confirmed\": false,\n      \"host_confirmed\": false,\n      \"rescheduled_count\": 1,\n      \"reschedule_reason\": \"States real-time\",\n      \"created_at\": \"2026-10-05T13:42:18.532922+01:00\",\n      \"updated_at\": \"2026-10-05T13:45:24.116716+01:00\"\n    },\n    \"slot\": {\n      \"id\": \"23536d91-c92f-4d9f-90f3-d04c3324d306\",\n      \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"slot_date\": \"2026-10-05\",\n      \"start_time\": \"10:30\",\n      \"end_time\": \"11:00\",\n      \"status\": \"booked\",\n      \"created_at\": \"2026-10-05T12:20:27.614825+01:00\",\n      \"updated_at\": \"2026-10-05T13:45:24.116716+01:00\"\n    },\n    \"property\": {\n      \"id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"listing_id\": \"APT-2026-ad7f7a\",\n      \"listing_type\": \"apartment\",\n      \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n      \"address\": {\n        \"lga\": \"Eti-Osa\",\n        \"area\": \"Lekki Phase 1\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"street\": \"123 Admiralty Way\",\n        \"country\": \"Nigeria\"\n      },\n      \"images\": {\n        \"main\": \"https://example.com/images/apt001_main.jpg\",\n        \"gallery\": [\n          \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n          \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n        ]\n      }\n    },\n    \"tenant\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"douglas hammes\",\n      \"email\": \"jalyn_walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\"\n    },\n    \"host\": {\n      \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"full_name\": \"josh hoppe\",\n      \"email\": \"delbert_volkman@hotmail.com\",\n      \"phone_number\": \"483-824-8808\"\n    }\n  }\n}"
                 }
               ]
             },
@@ -8564,6 +8874,47 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/confirm-tenant",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "confirm-tenant"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f5727e43-7b56-45a9-adaa-82549b954825"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 13:06:20 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection attendance confirmed by tenant\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"ce92f5d5-e98b-4ce7-b73f-4b928cdc2b19\",\n      \"slot_id\": \"23536d91-c92f-4d9f-90f3-d04c3324d306\",\n      \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"tenant_id\": \"usr_20260901233234\",\n      \"host_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"status\": \"confirmed\",\n      \"notes\": \"I want it to be as seeamless as possible\",\n      \"tenant_confirmed\": true,\n      \"host_confirmed\": false,\n      \"tenant_confirmed_at\": \"2026-10-05T14:06:20.329929+01:00\",\n      \"rescheduled_count\": 1,\n      \"reschedule_reason\": \"States real-time\",\n      \"created_at\": \"2026-10-05T13:42:18.532922+01:00\",\n      \"updated_at\": \"2026-10-05T14:06:20.329929+01:00\"\n    },\n    \"slot\": {\n      \"id\": \"23536d91-c92f-4d9f-90f3-d04c3324d306\",\n      \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"slot_date\": \"2026-10-05\",\n      \"start_time\": \"10:30\",\n      \"end_time\": \"11:00\",\n      \"status\": \"booked\",\n      \"created_at\": \"2026-10-05T12:20:27.614825+01:00\",\n      \"updated_at\": \"2026-10-05T13:45:24.116716+01:00\"\n    },\n    \"property\": {\n      \"id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n      \"listing_id\": \"APT-2026-ad7f7a\",\n      \"listing_type\": \"apartment\",\n      \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n      \"address\": {\n        \"lga\": \"Eti-Osa\",\n        \"area\": \"Lekki Phase 1\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"street\": \"123 Admiralty Way\",\n        \"country\": \"Nigeria\"\n      },\n      \"images\": {\n        \"main\": \"https://example.com/images/apt001_main.jpg\",\n        \"gallery\": [\n          \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n          \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n        ]\n      }\n    },\n    \"tenant\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"douglas hammes\",\n      \"email\": \"jalyn_walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\"\n    },\n    \"host\": {\n      \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"full_name\": \"josh hoppe\",\n      \"email\": \"delbert_volkman@hotmail.com\",\n      \"phone_number\": \"483-824-8808\"\n    }\n  }\n}"
                 }
               ]
             },
@@ -8625,6 +8976,47 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                },
+                {
+                  "name": "400 - owner or assigned agent can confirm host attendance",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/confirm-host",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "confirm-host"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "ddc1d21b-6e52-47e4-af45-2de4962070ed"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 13:21:43 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "98"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"only the property owner or assigned agent can confirm host attendance\"\n}"
                 }
               ]
             },
@@ -8647,6 +9039,47 @@
                 "description": "Retrieves the inventory log for that specific booking."
               },
               "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "inventory-log"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "690261e6-86b9-4b43-ab34-e81e945e8db5"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 13:21:19 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "672"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection inventory log retrieved successfully\",\n  \"data\": {\n    \"id\": \"7ad74ce1-e698-4374-8d79-377c9be65c24\",\n    \"booking_id\": \"ce92f5d5-e98b-4ce7-b73f-4b928cdc2b19\",\n    \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"tenant_id\": \"usr_20260901233234\",\n    \"tenant_name\": \"douglas h.\",\n    \"accuracy_score\": 8,\n    \"checklist\": {\n      \"dedicated_parking\": false,\n      \"dedicated_prepaid_meter\": true,\n      \"running_water\": true,\n      \"security_guard\": true,\n      \"tiled_floors\": true\n    },\n    \"review\": \"The apartment is clean and matches the pictures, but parking is on the street rather than dedicated within the gate.\",\n    \"created_at\": \"2026-10-05T14:09:46.008571+01:00\",\n    \"updated_at\": \"2026-10-05T14:09:46.008571+01:00\"\n  }\n}"
+                },
                 {
                   "name": "404 - Not found",
                   "originalRequest": {
@@ -8687,6 +9120,47 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "inventory-log"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "c2a3002e-2818-4977-9f5e-38b880577b03"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 12:43:19 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "72"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"inventory log not found for this inspection\"\n}"
                 }
               ]
             },
@@ -8718,6 +9192,56 @@
                 "description": "Submits 1–10 accuracy score + amenity checklist + discrepancy review.\n\nNote: the checklist is a map/object and you can create your own description of what you want to pick out and store as a check list for the listed property.\n\n**Body:**  \n\n``` json\n{\n  \"accuracy_score\": 95, // Overall accuracy score for the inventory review\n  \"checklist\": {\n    \"item_count_verified\": true, // Whether the item count was verified\n    \"item_condition_verified\": true, // Whether item conditions were verified\n    \"serial_numbers_verified\": false // Whether serial numbers were verified\n  },\n  \"review\": \"Inventory was mostly accurate, but some serial numbers could not be verified.\" // Optional reviewer comments\n}\n\n ```"
               },
               "response": [
+                {
+                  "name": "201 - Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"accuracy_score\": 8,\n    \"checklist\": {\n        \"running_water\": true,\n        \"dedicated_prepaid_meter\": true,\n        \"tiled_floors\": true,\n        \"security_guard\": true,\n        \"dedicated_parking\": false\n    },\n    \"review\": \"The apartment is clean and matches the pictures, but parking is on the street rather than dedicated within the gate.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{inspection_id}}/inventory-log",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{inspection_id}}",
+                        "inventory-log"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "8968d6a5-6a66-4baf-a40a-905001a6d2c2"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 05 Oct 2026 13:09:46 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "644"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection inventory log recorded successfully\",\n  \"data\": {\n    \"id\": \"7ad74ce1-e698-4374-8d79-377c9be65c24\",\n    \"booking_id\": \"ce92f5d5-e98b-4ce7-b73f-4b928cdc2b19\",\n    \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"tenant_id\": \"usr_20260901233234\",\n    \"accuracy_score\": 8,\n    \"checklist\": {\n      \"dedicated_parking\": false,\n      \"dedicated_prepaid_meter\": true,\n      \"running_water\": true,\n      \"security_guard\": true,\n      \"tiled_floors\": true\n    },\n    \"review\": \"The apartment is clean and matches the pictures, but parking is on the street rather than dedicated within the gate.\",\n    \"created_at\": \"2026-10-05T14:09:46.008571+01:00\",\n    \"updated_at\": \"2026-10-05T14:09:46.008571+01:00\"\n  }\n}"
+                },
                 {
                   "name": "404 - Not Found",
                   "originalRequest": {
@@ -9199,7 +9723,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n        \"pipe_fitting\",\n        \"water_heater\",\n        \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n        \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25\n}",
+                  "raw": "{\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n        \"pipe fitting\",\n        \"hsan\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n        \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9276,6 +9800,64 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile saved successfully\",\n  \"data\": {\n    \"id\": \"1e08afb1-a133-42fc-bca9-bab31a46751c\",\n    \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"trial_start_date\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"trial_end_date\": \"2026-10-25T14:45:40.99108+01:00\",\n    \"trial_days_remaining\": 29,\n    \"is_subscribed\": false,\n    \"rating\": 5,\n    \"completed_jobs_count\": 0,\n    \"created_at\": \"2026-09-25T14:45:40.99108+01:00\",\n    \"updated_at\": \"2026-09-25T14:45:40.99108+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Bad request",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{artisan_access_token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"fishing\",\n    \"sub_categories\": [\n        \"pipe fitting\",\n        \"sanitary Drainage\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n        \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/service-provider/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "service-provider",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "ac697a15-aacd-4879-af74-9a3c4eccf0bb"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 08 Oct 2026 09:56:44 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "66"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"invalid or unsupported trade category\"\n}"
                 }
               ]
             },
@@ -17682,6 +18264,137 @@
                   "body": "{\n  \"success\": false,\n  \"error\": \"Only the property owner or assigned agent can boost this listing\"\n}"
                 }
               ]
+            },
+            {
+              "name": "9. Get All Users Subscription",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/billing/subscriptions",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "subscriptions"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/subscriptions",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "subscriptions"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "3de31088-29dd-4b38-991a-0922d0db5d39"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 08 Oct 2026 09:39:38 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "81"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"User subscriptions retrieved successfully\",\n  \"data\": []\n}"
+                }
+              ]
+            },
+            {
+              "name": "10. Cancel User Subscription By Subscription ID",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reason\": \"{{$randomLoremLines}}\" // optional but we could still take it\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/billing/subscriptions/{{demo_subscription_id}}/cancel",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "billing",
+                    "subscriptions",
+                    "{{demo_subscription_id}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/billing/subscriptions/{{demo_subscription_id}}/cancel",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "billing",
+                        "subscriptions",
+                        "{{demo_subscription_id}}",
+                        "cancel"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "fa10f5dc-d595-4289-8dec-6dcf37566787"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 08 Oct 2026 09:36:12 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "51"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Subscription not found\"\n}"
+                }
+              ]
             }
           ]
         }
@@ -18891,6 +19604,208 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"error\": \"only the reviewed person or property owner can respond to this review\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "REFERRAL AND MANAGEMENT",
+      "item": [
+        {
+          "name": "ADMIN",
+          "item": [
+            {
+              "name": "Assign Customer Custom Referral Code",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"referral_code\": \"PROMOTER-VIP-2026\",\n    \"reason\": \"Promoter influencer partnership contract agreement\" // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/users/{{TARGET_USER_ID}}/referral-code",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "{{TARGET_USER_ID}}",
+                    "referral-code"
+                  ]
+                },
+                "description": "Enables administrators to assign personalized vanity or promoter referral codes to users/influencers.\n\n- **Route**: `PATCH /api/v1/admin/users/{id}/referral-code`\n    \n- **Method**: `PATCH`\n    \n- **Authentication**: Admin only\n    \n\n#### Request Body\n\n``` json\n{\n  \"referral_code\": \"PROMOTER-VIP-2026\",\n  \"reason\": \"Promoter influencer partnership contract agreement\"\n}\n\n ```\n\n#### Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"User referral code updated successfully\",\n  \"data\": {\n    \"referral_code\": \"PROMOTER-VIP-2026\"\n  }\n}\n\n ```"
+              },
+              "response": [
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"referral_code\": \"PROMOTER-VIP-2026\",\n    \"reason\": \"Promoter influencer partnership contract agreement\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/users/{{TARGET_USER_ID}}/referral-code",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "users",
+                        "{{TARGET_USER_ID}}",
+                        "referral-code"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f05f383c-0f85-4cae-b78c-a250a45f705d"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 08 Oct 2026 12:34:42 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"referral_code\": \"PROMOTER-VIP-2026\",\n    \"reason\": \"Promoter influencer partnership contract agreement\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/users/{{TARGET_USER_ID}}/referral-code",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "users",
+                        "{{TARGET_USER_ID}}",
+                        "referral-code"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "5084e986-6941-45d8-9d14-817be81c2563"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Thu, 08 Oct 2026 12:35:09 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "114"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"User referral code updated successfully\",\n  \"data\": {\n    \"referral_code\": \"PROMOTER-VIP-2026\"\n  }\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Get All User referrals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/user/referrals",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "referrals"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/user/referrals",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "referrals"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "35d250e7-a6c0-4e2e-baa0-60f6ec4782c8"
+                },
+                {
+                  "key": "date",
+                  "value": "Thu, 08 Oct 2026 12:17:26 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "298"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Referrals retrieved successfully\",\n  \"data\": {\n    \"referral_code\": \"REF-EA50C308\",\n    \"summary\": {\n      \"total_referrals\": 0,\n      \"pending_count\": 0,\n      \"qualified_count\": 0,\n      \"total_reward_disbursed\": 0,\n      \"currency\": \"NGN\"\n    },\n    \"referrals\": [],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total_items\": 0,\n      \"total_pages\": 1\n    }\n  }\n}"
             }
           ]
         }

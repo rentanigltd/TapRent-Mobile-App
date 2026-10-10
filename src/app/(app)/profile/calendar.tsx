@@ -43,6 +43,7 @@ export default function CalendarScreen() {
     monthYearTitle,
     filteredInspections,
     filteredScheduleEvents,
+    allInspections,
     isLoading,
     refreshing,
     handleRefresh,
@@ -64,6 +65,9 @@ export default function CalendarScreen() {
   const [activeTab, setActiveTab] = useState<'inspections' | 'schedule'>(
     isServiceProvider ? 'schedule' : 'inspections'
   );
+
+  // Sub-filter for inspections list (All vs Selected Date)
+  const [inspectionFilterMode, setInspectionFilterMode] = useState<'all' | 'selected'>('all');
 
   // Modal States
   // 1. Reschedule Modal
@@ -381,6 +385,73 @@ export default function CalendarScreen() {
 
         {!isCompleted && !isCancelled ? (
           <View style={styles.cardActionsContainer}>
+            {/* Primary Action Row: Post-Inspection Phase & Escrow Payment */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+              {isTenant && (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: Palette.primary.darkGreen,
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    borderRadius: 8,
+                    gap: 4,
+                  }}
+                  activeOpacity={0.85}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(app)/property/post-inspection',
+                      params: {
+                        inspectionId: bookingId,
+                        propertyTitle: encodeURIComponent(propertyTitle),
+                        date: item.computedDate || selectedDateIso,
+                        time: timeDisplay,
+                      },
+                    } as any)
+                  }
+                >
+                  <Ionicons name="clipboard-outline" size={14} color="#FFFFFF" />
+                  <Text style={{ fontSize: 12, fontFamily: 'P700', color: '#FFFFFF' }}>
+                    Post-Inspection Phase
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {isTenant && (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: Palette.primary.paleGreen,
+                    borderWidth: 1,
+                    borderColor: Palette.primary.darkGreen,
+                    paddingHorizontal: 10,
+                    paddingVertical: 8,
+                    borderRadius: 8,
+                    gap: 4,
+                  }}
+                  activeOpacity={0.85}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(app)/wallet/index',
+                      params: {
+                        type: 'escrow_deposit',
+                        booking_id: bookingId,
+                        amount: '5000',
+                        title: `Inspection Escrow Fee (${propertyTitle})`,
+                      },
+                    } as any)
+                  }
+                >
+                  <Ionicons name="card-outline" size={14} color={Palette.primary.darkGreen} />
+                  <Text style={{ fontSize: 12, fontFamily: 'P700', color: Palette.primary.darkGreen }}>
+                    Pay Escrow (₦5,000)
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
             <View style={styles.cardActionsRow}>
               {isTenant && !hasTenantConfirmed && (
                 <TouchableOpacity
@@ -415,22 +486,6 @@ export default function CalendarScreen() {
                   <Text style={styles.confirmAttendanceBtnText}>
                     Confirm Host Attendance
                   </Text>
-                </TouchableOpacity>
-              )}
-
-              {isTenant && (hasTenantConfirmed || isCompleted) && (
-                <TouchableOpacity
-                  style={styles.completeBtn}
-                  activeOpacity={0.85}
-                  onPress={() => openInventoryModal(bookingId)}
-                >
-                  <Ionicons
-                    name="clipboard-outline"
-                    size={14}
-                    color="#FFFFFF"
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text style={styles.completeBtnText}>Log Accuracy</Text>
                 </TouchableOpacity>
               )}
 
@@ -718,7 +773,7 @@ export default function CalendarScreen() {
                 activeTab === 'inspections' && styles.tabToggleTextActive,
               ]}
             >
-              Inspections ({filteredInspections.length})
+              Inspections ({allInspections.length})
             </Text>
           </TouchableOpacity>
 
@@ -746,6 +801,53 @@ export default function CalendarScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Sub-Filter for Inspections View Mode */}
+        {activeTab === 'inspections' && (
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12, paddingHorizontal: 4 }}>
+            <TouchableOpacity
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 6,
+                borderRadius: 16,
+                backgroundColor: inspectionFilterMode === 'all' ? Palette.primary.darkGreen : '#F3F4F6',
+              }}
+              onPress={() => setInspectionFilterMode('all')}
+              activeOpacity={0.8}
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontFamily: 'P600',
+                  color: inspectionFilterMode === 'all' ? '#FFFFFF' : '#4B5563',
+                }}
+              >
+                All Scheduled ({allInspections.length})
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 6,
+                borderRadius: 16,
+                backgroundColor: inspectionFilterMode === 'selected' ? Palette.primary.darkGreen : '#F3F4F6',
+              }}
+              onPress={() => setInspectionFilterMode('selected')}
+              activeOpacity={0.8}
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontFamily: 'P600',
+                  color: inspectionFilterMode === 'selected' ? '#FFFFFF' : '#4B5563',
+                }}
+              >
+                Selected Date ({filteredInspections.length})
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* List Content */}
         {isLoading ? (
           <View style={styles.loadingContainer}>
@@ -753,9 +855,9 @@ export default function CalendarScreen() {
             <Text style={styles.loadingText}>Fetching calendar events...</Text>
           </View>
         ) : activeTab === 'inspections' ? (
-          filteredInspections.length > 0 ? (
+          (inspectionFilterMode === 'all' ? allInspections : filteredInspections).length > 0 ? (
             <View style={styles.inspectionsList}>
-              {filteredInspections.map(renderInspectionCard)}
+              {(inspectionFilterMode === 'all' ? allInspections : filteredInspections).map(renderInspectionCard)}
             </View>
           ) : (
             <View style={styles.emptyStateContainer}>

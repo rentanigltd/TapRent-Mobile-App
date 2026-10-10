@@ -30,6 +30,9 @@ export default function InspectionBookingScreen() {
     setSelectedTime,
     isBooking,
     handleConfirmSchedule,
+    escrowModalVisible,
+    setEscrowModalVisible,
+    createdBookingDetails,
   } = usePropertyBooking();
 
   return (
@@ -260,6 +263,81 @@ export default function InspectionBookingScreen() {
             >
               <Text style={styles.modalCloseBtnText}>I Understand & Agree</Text>
             </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* Premium Escrow Deposit Confirmation Modal */}
+      <Modal
+        visible={escrowModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEscrowModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setEscrowModalVisible(false)}
+        >
+          <View style={styles.escrowCardContainer} onStartShouldSetResponder={() => true}>
+            <View style={styles.escrowCardHeader}>
+              <View style={styles.escrowIconBadge}>
+                <Ionicons name="lock-closed" size={24} color={Palette.primary.darkGreen} />
+              </View>
+              <TouchableOpacity onPress={() => setEscrowModalVisible(false)}>
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.escrowCardTitle}>Deposit Inspection Fee in Escrow</Text>
+
+            <Text style={styles.escrowCardBody}>
+              Your inspection for{' '}
+              <Text style={{ fontFamily: 'P700', color: Palette.neutrals.ink }}>
+                {createdBookingDetails?.formattedDateStr}
+              </Text>{' '}
+              is scheduled. Proceed to Escrow payment (₦5,000) to lock your inspection appointment.
+            </Text>
+
+            <View style={styles.escrowProtectionPill}>
+              <Ionicons name="shield-checkmark" size={16} color="#059669" />
+              <Text style={styles.escrowProtectionPillText}>
+                ₦5,000 Escrow Fee • 100% Protected
+              </Text>
+            </View>
+
+            {/* Two Equal-Width Well-Formatted Action Buttons */}
+            <View style={styles.escrowActionRow}>
+              <TouchableOpacity
+                style={styles.escrowOutlineBtn}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setEscrowModalVisible(false);
+                  router.push('/(app)/profile/calendar');
+                }}
+              >
+                <Text style={styles.escrowOutlineBtnText}>View Calendar</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.escrowPrimaryBtn}
+                activeOpacity={0.85}
+                onPress={() => {
+                  setEscrowModalVisible(false);
+                  router.push({
+                    pathname: '/(app)/wallet/index',
+                    params: {
+                      type: 'escrow_deposit',
+                      booking_id: createdBookingDetails?.id,
+                      amount: '5000',
+                      title: `Inspection Escrow Fee (${createdBookingDetails?.formattedDateStr})`,
+                    },
+                  } as any);
+                }}
+              >
+                <Text style={styles.escrowPrimaryBtnText}>Pay Escrow (₦5,000)</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
@@ -566,6 +644,96 @@ const styles = StyleSheet.create({
   },
   modalCloseBtnText: {
     ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  escrowCardContainer: {
+    width: '100%',
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: 22,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  escrowCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  escrowIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  escrowCardTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    marginBottom: 8,
+  },
+  escrowCardBody: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.charcoal,
+    lineHeight: 20,
+    marginBottom: 14,
+  },
+  escrowProtectionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  escrowProtectionPillText: {
+    fontSize: 12.5,
+    fontFamily: 'P600',
+    color: '#059669',
+  },
+  escrowActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  escrowOutlineBtn: {
+    flex: 1,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  escrowOutlineBtnText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: '#374151',
+  },
+  escrowPrimaryBtn: {
+    flex: 1.3,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  escrowPrimaryBtnText: {
+    fontSize: 13,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },

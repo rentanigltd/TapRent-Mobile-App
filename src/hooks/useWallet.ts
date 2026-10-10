@@ -92,9 +92,44 @@ export function useWallet() {
   const [isSensitiveAuthVisible, setIsSensitiveAuthVisible] = useState(false);
   const [isSubmittingWithdraw, setIsSubmittingWithdraw] = useState(false);
 
+  // Escrow Deposit state
+  const [isEscrowModalVisible, setIsEscrowModalVisible] = useState(false);
+  const [escrowDepositParams, setEscrowDepositParams] = useState<{
+    booking_id?: string;
+    amount?: number;
+    title?: string;
+  } | null>(null);
+
   useEffect(() => {
     loadSavedWallet();
   }, []);
+
+  const handleProcessEscrowDeposit = async (amount: number, bookingTitle?: string) => {
+    const depositAmount = amount || 5000;
+    const newCash = Math.max(0, availableCash - depositAmount);
+
+    const newTx: WalletTransaction = {
+      id: `tx_escrow_${Date.now()}`,
+      type: 'debit',
+      title: bookingTitle || 'Inspection Escrow Deposit',
+      category: 'subscription',
+      amount: depositAmount,
+      feeDeducted: 0,
+      netAmount: depositAmount,
+      status: 'completed',
+      date: 'Just now',
+      reference: `RENT-ESCROW-${Math.floor(1000 + Math.random() * 9000)}`,
+    };
+
+    const updatedTxs = [newTx, ...transactions];
+    setAvailableCash(newCash);
+    setTransactions(updatedTxs);
+    await saveWalletState(newCash, inspectionEarnings, rewardPoints, updatedTxs);
+
+    setIsEscrowModalVisible(false);
+    toast.success('Inspection Fee (₦5,000) deposited into Escrow successfully!');
+    router.push('/(app)/profile/calendar');
+  };
 
   const loadSavedWallet = async () => {
     try {
@@ -227,5 +262,8 @@ export function useWallet() {
     handleOpenWithdraw,
     handleInitiateWithdrawal,
     handleSensitiveAuthSuccess,
+    isEscrowModalVisible,
+    setIsEscrowModalVisible,
+    handleProcessEscrowDeposit,
   };
 }
