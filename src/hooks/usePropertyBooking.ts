@@ -26,8 +26,6 @@ export function usePropertyBooking() {
   const { toast, modal } = useToast();
 
   const targetPropertyId = propertyId || '81ccbb42-3789-4617-bdb1-d0be28ab6cf1';
-  const { data: availabilityRes } = useGetInspectionAvailabilityQuery({ property_id: targetPropertyId });
-  const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
   const today = useMemo(() => new Date(), []);
   const [viewDate, setViewDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
@@ -35,6 +33,13 @@ export function usePropertyBooking() {
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedTime, setSelectedTime] = useState('11:00');
+
+  const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`;
+  const { data: availabilityRes } = useGetInspectionAvailabilityQuery({
+    property_id: targetPropertyId,
+    date: formattedDate,
+  });
+  const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -147,12 +152,20 @@ export function usePropertyBooking() {
   } | null>(null);
 
   const handleConfirmSchedule = async () => {
-    const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`;
     const matchedSlot =
       availableSlots.find((s) => s.start_time.includes(selectedTime)) ||
       availableSlots[0];
 
-    const slotIdToUse = matchedSlot?.id;
+    const slotIdToUse = matchedSlot?.id || '';
+
+    if (!slotIdToUse) {
+      modal.error({
+        title: "No Available Slot",
+        message: "slot_id is required. Please pick an available inspection slot.",
+      });
+      return;
+    }
+
     try {
       const res = await bookInspection({
         property_id: targetPropertyId,
@@ -161,10 +174,9 @@ export function usePropertyBooking() {
           notes: `Inspection requested for ${formattedDate} at ${selectedTime}`,
         },
       }).unwrap();
-      console.log("booking response", res);
 
       const createdBookingId =
-        res?.data?.id || (res as any)?.booking?.id || `insp-${Date.now()}`;
+        res?.data?.id || (res as any)?.booking?.id || (res as any)?.data?.slot_id || '';
 
       setCreatedBookingDetails({
         id: createdBookingId,
@@ -172,11 +184,14 @@ export function usePropertyBooking() {
       });
       setEscrowModalVisible(true);
     } catch (err: any) {
-      console.log("booking error", err);
-      const errorMessage = err?.data?.message || err?.data?.error || err?.message;
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "An unexpected error occurred.";
 
       modal.error({
-        title: "Inspection Slot Error",
+        title: "Inspection Booking Error",
         message: errorMessage,
       });
     }
