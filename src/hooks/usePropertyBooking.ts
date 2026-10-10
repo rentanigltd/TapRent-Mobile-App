@@ -152,26 +152,19 @@ export function usePropertyBooking() {
       availableSlots.find((s) => s.start_time.includes(selectedTime)) ||
       availableSlots[0];
 
-    const slotIdToUse =
-      matchedSlot?.id || `slot-${formattedDate}-${selectedTime.replace(":", "")}`;
-
+    const slotIdToUse = matchedSlot?.id;
     try {
-      let createdBookingId = `insp-${Date.now()}`;
-      try {
-        const res = await bookInspection({
-          property_id: targetPropertyId,
-          body: {
-            slot_id: slotIdToUse,
-            notes: `Inspection requested for ${formattedDate} at ${selectedTime}`,
-          },
-        }).unwrap();
+      const res = await bookInspection({
+        property_id: targetPropertyId,
+        body: {
+          slot_id: slotIdToUse,
+          notes: `Inspection requested for ${formattedDate} at ${selectedTime}`,
+        },
+      }).unwrap();
+      console.log("booking response", res);
 
-        if (res?.data?.id || (res as any)?.booking?.id) {
-          createdBookingId = res?.data?.id || (res as any)?.booking?.id;
-        }
-      } catch (bookErr: any) {
-        console.warn("Backend slot booking fallback:", bookErr);
-      }
+      const createdBookingId =
+        res?.data?.id || (res as any)?.booking?.id || `insp-${Date.now()}`;
 
       setCreatedBookingDetails({
         id: createdBookingId,
@@ -179,13 +172,11 @@ export function usePropertyBooking() {
       });
       setEscrowModalVisible(true);
     } catch (err: any) {
-      const errorMessage =
-        err?.data?.message ||
-        err?.data?.error ||
-        err?.message ||
-        "Failed to schedule inspection. Please try again.";
+      console.log("booking error", err);
+      const errorMessage = err?.data?.message || err?.data?.error || err?.message;
+
       modal.error({
-        title: "Booking Failed",
+        title: "Inspection Slot Error",
         message: errorMessage,
       });
     }
