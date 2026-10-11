@@ -11,6 +11,14 @@ export interface InspectionSlot {
     current_attendees?: number;
 }
 
+export interface InspectionAvailabilityData {
+    property_id: string;
+    date: string;
+    total_slots?: number;
+    available_slots?: number;
+    slots: InspectionSlot[];
+}
+
 export interface InspectionBooking {
     id: string;
     slot_id: string;

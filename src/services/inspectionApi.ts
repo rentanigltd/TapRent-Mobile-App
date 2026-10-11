@@ -2,6 +2,7 @@ import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
 import {
   BookInspectionPayload,
+  InspectionAvailabilityData,
   InspectionBooking,
   InspectionBookingItem,
   InspectionInventoryLogData,
@@ -59,7 +60,7 @@ export const inspectionApi = api.injectEndpoints({
       invalidatesTags: ['Inspections'],
     }),
 
-    getInspectionAvailability: builder.query<ApiResponse<{ date: string; slots: InspectionSlot[] }>, { property_id: string; date?: string }>({
+    getInspectionAvailability: builder.query<ApiResponse<InspectionAvailabilityData>, { property_id: string; date?: string }>({
       query: ({ property_id, date }) => {
         const queryStr = date ? `?date=${date}` : '';
         return `/properties/${property_id}/inspection-availability${queryStr}`;

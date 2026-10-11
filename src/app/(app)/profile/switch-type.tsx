@@ -98,11 +98,13 @@ export default function SwitchTypeScreen() {
       const errorMsg =
         err?.data?.error ||
         err?.data?.message ||
-        err?.message;
+        err?.error ||
+        err?.message ||
+        'An error occurred';
 
       modal.error({
-        title: 'Persona Onboarding Required',
-        message: errorMsg,
+        title: 'Error',
+        message: String(errorMsg),
         confirmLabel: 'Complete Profile',
         cancelLabel: 'Cancel',
         onConfirm: () => {
@@ -181,8 +183,11 @@ export default function SwitchTypeScreen() {
       message: `Are you sure you want to switch to ${roleItem.title}?`,
       confirmLabel: 'Switch',
       cancelLabel: 'Cancel',
-      onConfirm: async () => {
-        await executeRoleSwitch(roleItem);
+      onConfirm: () => {
+        // Execute after modal dismiss completes to avoid modal collision/auto-close
+        setTimeout(() => {
+          executeRoleSwitch(roleItem);
+        }, 250);
       },
     });
   };
