@@ -1,4 +1,6 @@
+import { JobPlugPassModal } from '@/components/jobs/JobPlugPassModal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useGetEntitlementsQuery } from '@/services/billingApi';
 import { useSubmitProposalMutation } from '@/services/jobsApi';
 import { JobListing } from '@/types/job';
 import { useToast } from '@omnitoast/native';
@@ -32,11 +34,28 @@ export function SubmitProposalModal({
   const [proposedAmount, setProposedAmount] = useState('');
   const [durationDays, setDurationDays] = useState('1');
   const [message, setMessage] = useState('');
+  const [passModalVisible, setPassModalVisible] = useState(false);
 
+  const { data: entitlements } = useGetEntitlementsQuery();
   const [submitProposal, { isLoading }] = useSubmitProposalMutation();
+
+  const hasJobPlugAccess = React.useMemo(() => {
+    return Boolean(
+      entitlements?.some(
+        (e) =>
+          e.service_code === 'job_plug' &&
+          (e.has_access || e.status === 'active')
+      )
+    );
+  }, [entitlements]);
 
   const handleSubmit = async () => {
     if (!job) return;
+
+    if (!hasJobPlugAccess) {
+      setPassModalVisible(true);
+      return;
+    }
 
     const parsedAmount = parseFloat(proposedAmount);
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -164,6 +183,11 @@ export function SubmitProposalModal({
           </View>
         </View>
       </View>
+
+      <JobPlugPassModal
+        visible={passModalVisible}
+        onClose={() => setPassModalVisible(false)}
+      />
     </Modal>
   );
 }

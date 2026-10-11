@@ -1,3 +1,4 @@
+import { JobPlugPassModal } from '@/components/jobs/JobPlugPassModal';
 import {
   JobAppliedCard,
   JobClientCard,
@@ -40,6 +41,8 @@ export default function JobDetailsScreen() {
     handleClaimTrial,
     handleChatWithClient,
     handleGoBack,
+    passModalVisible,
+    setPassModalVisible,
   } = useJobDetails();
 
   const [quoteInput, setQuoteInput] = useState<string>('');
@@ -146,6 +149,12 @@ export default function JobDetailsScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       )}
+
+      {/* Job-Plug Pass / Entitlement Gating Modal on Proposal Page */}
+      <JobPlugPassModal
+        visible={passModalVisible}
+        onClose={() => setPassModalVisible(false)}
+      />
     </SafeAreaView>
   );
 }

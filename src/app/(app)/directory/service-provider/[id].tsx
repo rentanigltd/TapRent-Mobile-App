@@ -164,33 +164,15 @@ export default function PublicServiceProviderProfileScreen() {
           <ReviewList targetType="service_provider" targetId={params.id || 'sp_demo'} />
         </View>
 
-        {/* Action Buttons */}
+        {/* Action Buttons - Single Request Service button to enforce subscription flow */}
         <View style={styles.actionRow}>
           <TouchableOpacity
-            style={styles.secondaryActionBtn}
-            activeOpacity={0.85}
-            onPress={handleCall}
-          >
-            <Ionicons name="call-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.secondaryActionText}>Call</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.messageActionBtn}
-            activeOpacity={0.85}
-            onPress={handleMessage}
-          >
-            <Ionicons name="chatbubble-ellipses-outline" size={18} color={Palette.primary.darkGreen} />
-            <Text style={styles.messageActionText}>Chat</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.primaryActionBtn}
+            style={[styles.primaryActionBtn, { flex: 1 }]}
             activeOpacity={0.85}
             onPress={handleRequestService}
           >
             <Ionicons name="construct" size={18} color={Palette.neutrals.white} />
-            <Text style={styles.primaryActionText}>Request Job</Text>
+            <Text style={styles.primaryActionText}>Request Service</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

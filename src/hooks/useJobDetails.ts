@@ -1,3 +1,4 @@
+import { useGetEntitlementsQuery } from "@/services/billingApi";
 import { useCreateConversationMutation } from "@/services/chatApi";
 import {
   useGetJobByIdQuery,
@@ -9,7 +10,7 @@ import { useClaimFreeTrialMutation } from "@/services/serviceProviderApi";
 import { JobApplication, JobListing } from "@/types/job";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 export interface JobDetailsData {
   id: string;
@@ -175,11 +176,29 @@ export function useJobDetails() {
     };
   }, [jobData, jobId]);
 
+  const { data: entitlements } = useGetEntitlementsQuery();
+  const [passModalVisible, setPassModalVisible] = useState(false);
+
+  const hasJobPlugAccess = useMemo(() => {
+    return Boolean(
+      entitlements?.some(
+        (e) =>
+          e.service_code === "job_plug" &&
+          (e.has_access || e.status === "active")
+      )
+    );
+  }, [entitlements]);
+
   const handleApplySubmit = async (
     quote: string,
     note: string,
     durationDays: number = 1,
   ) => {
+    if (!hasJobPlugAccess) {
+      setPassModalVisible(true);
+      return;
+    }
+
     const cleanQuote = quote.replace(/,/g, "").trim();
     const parsedQuote = parseFloat(cleanQuote);
     if (isNaN(parsedQuote) || parsedQuote <= 0) {
@@ -337,5 +356,7 @@ export function useJobDetails() {
     handleClaimTrial,
     handleChatWithClient,
     handleGoBack,
+    passModalVisible,
+    setPassModalVisible,
   };
 }

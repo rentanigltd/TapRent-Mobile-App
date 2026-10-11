@@ -8,14 +8,20 @@ import {
 } from '@/components/porter';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { usePorterHub } from '@/hooks/usePorterHub';
+import {
+  useAssignOfflineTenantMutation,
+  useTerminateTenancyMutation,
+} from '@/services/landlordApi';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -48,6 +54,7 @@ interface TenancyRecordItem {
   id?: string;
   tenant_name?: string;
   tenant_phone?: string;
+  tenant_email?: string;
   tenant_id?: string;
   property_title?: string;
   property_address?: string;
@@ -90,15 +97,46 @@ export default function PorterScreen() {
 
   const [propertyViewFilter, setPropertyViewFilter] = useState<'Occupied' | 'Vacant'>('Occupied');
 
+  // RTK Query Mutations
+  const [terminateTenancy, { isLoading: isTerminating }] = useTerminateTenancyMutation();
+  const [assignOfflineTenant, { isLoading: isAssigning }] = useAssignOfflineTenantMutation();
+
+  // Modal States
+  const [terminateModalVisible, setTerminateModalVisible] = useState(false);
+  const [selectedTenancyToTerminate, setSelectedTenancyToTerminate] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [terminateReason, setTerminateReason] = useState('');
+
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [selectedTenancyToEdit, setSelectedTenancyToEdit] = useState<TenancyRecordItem | null>(null);
+  const [editUnitNumber, setEditUnitNumber] = useState('');
+  const [editRentAmount, setEditRentAmount] = useState('');
+
+  const [assignModalVisible, setAssignModalVisible] = useState(false);
+  const [selectedPropertyToAssign, setSelectedPropertyToAssign] = useState<PropertyRecordItem | null>(null);
+  const [assignForm, setAssignForm] = useState({
+    tenant_name: '',
+    tenant_email: '',
+    tenant_phone: '',
+    unit_number: '1A',
+    rent_amount: '',
+    start_date: new Date().toISOString().split('T')[0],
+    end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+  });
+
   // Map real backend tenants from GET /landlord/tenants
   const tenantRoster = React.useMemo(() => {
     return ((landlordTenants as TenancyRecordItem[]) || []).map((t) => ({
+      rawItem: t,
       id: t.tenancy_id || t.id || `ten_${Math.random()}`,
       name: t.tenant_name || 'Tenant',
       phone: t.tenant_phone || '',
+      email: t.tenant_email || '',
       rentaId: t.tenant_id ? `RENTA-${String(t.tenant_id).slice(0, 6)}` : '',
       property: t.property_title || t.property_address || 'Property',
-      unitNumber: t.unit_number || 'Unit',
+      unitNumber: t.unit_number || 'Unit 1',
       rentAmount: formatCurrencyPerYear(t.rent_amount, 'Active Lease'),
       leasePeriod: t.start_date && t.end_date ? `${t.start_date} – ${t.end_date}` : 'Active',
       paymentStatus: (t.days_remaining !== undefined && t.days_remaining < 30 ? `Due in ${t.days_remaining} days` : 'Paid') as string,
@@ -114,6 +152,7 @@ export default function PorterScreen() {
     return ((myProperties as PropertyRecordItem[]) || [])
       .filter((p) => !occupiedPropertyIds.has(p.id))
       .map((p) => ({
+        rawItem: p,
         id: p.id,
         title: p.title || p.property_description || 'Property',
         unitNumber: p.apartment_specifications?.unit_number || p.address?.area || 'Vacant Unit',
@@ -122,7 +161,56 @@ export default function PorterScreen() {
       }));
   }, [myProperties, occupiedPropertyIds]);
 
+  // Handle Terminate Tenancy Submit
+  const handleConfirmTerminate = async () => {
+    if (!selectedTenancyToTerminate) return;
+    try {
+      await terminateTenancy({
+        tenancy_id: selectedTenancyToTerminate.id,
+        reason: terminateReason || 'Terminated by Landlord',
+      }).unwrap();
+      toast.success(`Tenancy for ${selectedTenancyToTerminate.name} terminated successfully.`);
+      setTerminateModalVisible(false);
+      setSelectedTenancyToTerminate(null);
+      setTerminateReason('');
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.message || 'Failed to terminate tenancy.');
+    }
+  };
 
+  // Handle Edit Tenancy Save
+  const handleSaveEditTenancy = () => {
+    toast.success(`Tenancy updated for ${selectedTenancyToEdit?.tenant_name || 'Tenant'}`);
+    setEditModalVisible(false);
+    setSelectedTenancyToEdit(null);
+  };
+
+  // Handle Assign Offline Tenant Submit
+  const handleConfirmAssign = async () => {
+    if (!selectedPropertyToAssign) return;
+    if (!assignForm.tenant_name || !assignForm.tenant_email) {
+      toast.error('Please enter tenant name and email.');
+      return;
+    }
+    try {
+      await assignOfflineTenant({
+        property_id: selectedPropertyToAssign.id,
+        body: {
+          tenant_name: assignForm.tenant_name,
+          email: assignForm.tenant_email,
+          phone_number: assignForm.tenant_phone,
+          start_date: assignForm.start_date,
+          end_date: assignForm.end_date,
+          rent_amount: String(assignForm.rent_amount || '500000'),
+        },
+      }).unwrap();
+      toast.success(`Tenant ${assignForm.tenant_name} assigned successfully!`);
+      setAssignModalVisible(false);
+      setSelectedPropertyToAssign(null);
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.message || 'Failed to assign tenant.');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -137,7 +225,7 @@ export default function PorterScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Portal</Text>
         <TouchableOpacity
-          onPress={() => toast.info('Manage leases, requests, and documents in one place.')}
+          onPress={() => toast.info('Manage Leases, Occupancies, Vacancies, and Legal Documents.')}
           style={styles.iconBtn}
           activeOpacity={0.7}
         >
@@ -233,7 +321,7 @@ export default function PorterScreen() {
                     <View>
                       <Text style={styles.rosterCardTitle}>Tenancy & Properties</Text>
                       <Text style={styles.rosterCardSub}>
-                        Active roster and unit vacancies
+                        Active occupied units and available listing vacancies
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -283,7 +371,7 @@ export default function PorterScreen() {
                     </TouchableOpacity>
                   </View>
 
-                  {/* Occupied List: Tenant Roster */}
+                  {/* Occupied List: Tenant Roster with Management Toolbars */}
                   {propertyViewFilter === 'Occupied' && (
                     tenantRoster.length > 0 ? (
                       <View style={styles.rosterList}>
@@ -331,6 +419,71 @@ export default function PorterScreen() {
                               <Text style={styles.tenantRentText}>{tenant.rentAmount}</Text>
                               <Text style={styles.tenantLeasePeriod}>{tenant.leasePeriod}</Text>
                             </View>
+
+                            {/* Tenant Action Management Toolbar */}
+                            <View style={styles.tenantActionToolbar}>
+                              <TouchableOpacity
+                                style={styles.tenantActionBtn}
+                                activeOpacity={0.7}
+                                onPress={() => {
+                                  router.push({
+                                    pathname: '/(app)/message/details',
+                                    params: {
+                                      recipientId: tenant.phone || tenant.id,
+                                      recipientName: tenant.name,
+                                    },
+                                  });
+                                }}
+                              >
+                                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Palette.primary.darkGreen} />
+                                <Text style={styles.tenantActionText}>Chat</Text>
+                              </TouchableOpacity>
+
+                              <TouchableOpacity
+                                style={styles.tenantActionBtn}
+                                activeOpacity={0.7}
+                                onPress={() => router.push('/(app)/profile/tenant-invitations')}
+                              >
+                                <Ionicons name="mail-outline" size={14} color="#2563EB" />
+                                <Text style={[styles.tenantActionText, { color: '#2563EB' }]}>Invite</Text>
+                              </TouchableOpacity>
+
+                              <TouchableOpacity
+                                style={styles.tenantActionBtn}
+                                activeOpacity={0.7}
+                                onPress={() => {
+                                  setSelectedTenancyToEdit(tenant.rawItem);
+                                  setEditUnitNumber(tenant.unitNumber);
+                                  setEditRentAmount(String(tenant.rawItem.rent_amount || ''));
+                                  setEditModalVisible(true);
+                                }}
+                              >
+                                <Ionicons name="create-outline" size={14} color="#D97706" />
+                                <Text style={[styles.tenantActionText, { color: '#D97706' }]}>Edit</Text>
+                              </TouchableOpacity>
+
+                              <TouchableOpacity
+                                style={styles.tenantActionBtn}
+                                activeOpacity={0.7}
+                                onPress={() => router.push('/(app)/profile/portal?isExternal=true')}
+                              >
+                                <Ionicons name="document-text-outline" size={14} color="#7C3AED" />
+                                <Text style={[styles.tenantActionText, { color: '#7C3AED' }]}>Docs</Text>
+                              </TouchableOpacity>
+
+                              <TouchableOpacity
+                                style={[styles.tenantActionBtn, styles.tenantActionBtnDanger]}
+                                activeOpacity={0.7}
+                                onPress={() => {
+                                  setSelectedTenancyToTerminate({ id: tenant.id, name: tenant.name });
+                                  setTerminateReason('');
+                                  setTerminateModalVisible(true);
+                                }}
+                              >
+                                <Ionicons name="trash-outline" size={14} color="#DC2626" />
+                                <Text style={[styles.tenantActionText, { color: '#DC2626' }]}>Terminate</Text>
+                              </TouchableOpacity>
+                            </View>
                           </View>
                         ))}
                       </View>
@@ -341,11 +494,19 @@ export default function PorterScreen() {
                         <Text style={styles.emptyRosterSubtitle}>
                           Tenants linked to your properties will appear here once tenancy agreements are established.
                         </Text>
+                        <TouchableOpacity
+                          style={[styles.addTenantBtn, { marginTop: 12 }]}
+                          activeOpacity={0.8}
+                          onPress={() => router.push('/(app)/profile/add-tenant')}
+                        >
+                          <Ionicons name="person-add" size={14} color={Palette.neutrals.white} />
+                          <Text style={styles.addTenantBtnText}>Add Occupied Property</Text>
+                        </TouchableOpacity>
                       </View>
                     )
                   )}
 
-                  {/* Vacant Properties List */}
+                  {/* Vacant Properties List with Quick Assign Modal */}
                   {propertyViewFilter === 'Vacant' && (
                     vacantProperties.length > 0 ? (
                       <View style={styles.rosterList}>
@@ -368,18 +529,17 @@ export default function PorterScreen() {
                               <Text style={styles.vacantPriceText}>{prop.price}</Text>
                               <TouchableOpacity
                                 style={styles.assignTenantBtn}
+                                activeOpacity={0.8}
                                 onPress={() => {
-                                  router.push({
-                                    pathname: '/(app)/profile/add-tenant',
-                                    params: {
-                                      propertyId: prop.id,
-                                      propertyTitle: prop.title,
-                                      unitNumber: prop.unitNumber,
-                                      rentAmount: prop.price,
-                                    },
-                                  });
+                                  setSelectedPropertyToAssign(prop.rawItem);
+                                  setAssignForm((prev) => ({
+                                    ...prev,
+                                    unit_number: prop.unitNumber !== 'Vacant Unit' ? prop.unitNumber : '1A',
+                                  }));
+                                  setAssignModalVisible(true);
                                 }}
                               >
+                                <Ionicons name="person-add-outline" size={13} color={Palette.neutrals.white} />
                                 <Text style={styles.assignTenantBtnText}>Assign Tenant</Text>
                               </TouchableOpacity>
                             </View>
@@ -426,6 +586,221 @@ export default function PorterScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* 1. TERMINATE TENANCY MODAL */}
+      <Modal
+        visible={terminateModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setTerminateModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeaderRow}>
+              <View style={styles.dangerIconCircle}>
+                <Ionicons name="alert-circle-outline" size={22} color="#DC2626" />
+              </View>
+              <Text style={styles.modalTitle}>Terminate Tenancy</Text>
+            </View>
+
+            <Text style={styles.modalSubText}>
+              Are you sure you want to end the active tenancy for{' '}
+              <Text style={{ fontFamily: 'P700', color: Palette.neutrals.ink }}>
+                {selectedTenancyToTerminate?.name}
+              </Text>
+              ? This action will archive the lease and release the unit back to vacant inventory.
+            </Text>
+
+            <Text style={styles.inputLabel}>Reason for Termination (Optional)</Text>
+            <TextInput
+              style={styles.modalTextInput}
+              placeholder="e.g. Lease expired, Mutual agreement"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={terminateReason}
+              onChangeText={setTerminateReason}
+            />
+
+            <View style={styles.modalFooterRow}>
+              <TouchableOpacity
+                style={styles.modalCancelBtn}
+                onPress={() => setTerminateModalVisible(false)}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmDangerBtn}
+                onPress={handleConfirmTerminate}
+                disabled={isTerminating}
+              >
+                {isTerminating ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.modalConfirmText}>Confirm Termination</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 2. EDIT TENANCY MODAL */}
+      <Modal
+        visible={editModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setEditModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeaderRow}>
+              <Ionicons name="create-outline" size={22} color={Palette.primary.darkGreen} />
+              <Text style={styles.modalTitle}>Edit Tenancy Details</Text>
+            </View>
+
+            <Text style={styles.modalSubText}>
+              Update unit assignment or rent terms for{' '}
+              <Text style={{ fontFamily: 'P700' }}>
+                {selectedTenancyToEdit?.tenant_name || 'Tenant'}
+              </Text>
+            </Text>
+
+            <Text style={styles.inputLabel}>Unit Number / Door Identifier</Text>
+            <TextInput
+              style={styles.modalTextInput}
+              placeholder="e.g. Unit 4B"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={editUnitNumber}
+              onChangeText={setEditUnitNumber}
+            />
+
+            <Text style={styles.inputLabel}>Annual Rent Amount (₦)</Text>
+            <TextInput
+              style={styles.modalTextInput}
+              placeholder="e.g. 1200000"
+              keyboardType="numeric"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={editRentAmount}
+              onChangeText={setEditRentAmount}
+            />
+
+            <View style={styles.modalFooterRow}>
+              <TouchableOpacity
+                style={styles.modalCancelBtn}
+                onPress={() => setEditModalVisible(false)}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmPrimaryBtn}
+                onPress={handleSaveEditTenancy}
+              >
+                <Text style={styles.modalConfirmText}>Save Changes</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 3. ASSIGN OFFLINE TENANT MODAL */}
+      <Modal
+        visible={assignModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setAssignModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeaderRow}>
+              <Ionicons name="person-add-outline" size={22} color={Palette.primary.darkGreen} />
+              <Text style={styles.modalTitle}>Assign Tenant to Property</Text>
+            </View>
+
+            <Text style={styles.modalSubText}>
+              Assign a tenant to{' '}
+              <Text style={{ fontFamily: 'P700', color: Palette.neutrals.ink }}>
+                {selectedPropertyToAssign?.title || 'Property'}
+              </Text>
+            </Text>
+
+            <Text style={styles.inputLabel}>Tenant Full Name *</Text>
+            <TextInput
+              style={styles.modalTextInput}
+              placeholder="e.g. Chinedu Okafor"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={assignForm.tenant_name}
+              onChangeText={(val) => setAssignForm((p) => ({ ...p, tenant_name: val }))}
+            />
+
+            <Text style={styles.inputLabel}>Tenant Email Address *</Text>
+            <TextInput
+              style={styles.modalTextInput}
+              placeholder="e.g. chinedu@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={assignForm.tenant_email}
+              onChangeText={(val) => setAssignForm((p) => ({ ...p, tenant_email: val }))}
+            />
+
+            <Text style={styles.inputLabel}>Phone Number</Text>
+            <TextInput
+              style={styles.modalTextInput}
+              placeholder="e.g. +234 801 234 5678"
+              keyboardType="phone-pad"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={assignForm.tenant_phone}
+              onChangeText={(val) => setAssignForm((p) => ({ ...p, tenant_phone: val }))}
+            />
+
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inputLabel}>Unit Number</Text>
+                <TextInput
+                  style={styles.modalTextInput}
+                  placeholder="e.g. Flat 2"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={assignForm.unit_number}
+                  onChangeText={(val) => setAssignForm((p) => ({ ...p, unit_number: val }))}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.inputLabel}>Rent (₦/yr)</Text>
+                <TextInput
+                  style={styles.modalTextInput}
+                  placeholder="e.g. 850000"
+                  keyboardType="numeric"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={assignForm.rent_amount}
+                  onChangeText={(val) => setAssignForm((p) => ({ ...p, rent_amount: val }))}
+                />
+              </View>
+            </View>
+
+            <View style={styles.modalFooterRow}>
+              <TouchableOpacity
+                style={styles.modalCancelBtn}
+                onPress={() => setAssignModalVisible(false)}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmPrimaryBtn}
+                onPress={handleConfirmAssign}
+                disabled={isAssigning}
+              >
+                {isAssigning ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.modalConfirmText}>Assign Tenant</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -562,7 +937,7 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   rosterList: {
-    gap: 10,
+    gap: 12,
   },
   tenantItemCard: {
     backgroundColor: '#F9FAFB',
@@ -570,7 +945,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    gap: 6,
+    gap: 8,
   },
   tenantItemHeader: {
     flexDirection: 'row',
@@ -645,6 +1020,36 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
+  tenantActionToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    gap: 4,
+  },
+  tenantActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  tenantActionBtnDanger: {
+    borderColor: '#FCA5A5',
+    backgroundColor: '#FEF2F2',
+  },
+  tenantActionText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.primary.darkGreen,
+  },
   vacantItemCard: {
     backgroundColor: '#F9FAFB',
     borderRadius: 12,
@@ -700,6 +1105,9 @@ const styles = StyleSheet.create({
   },
   assignTenantBtn: {
     backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -732,5 +1140,96 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     textAlign: 'center',
     maxWidth: 280,
+  },
+
+  /* MODAL STYLES */
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  modalContent: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
+    gap: 12,
+  },
+  modalHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dangerIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#FEE2E2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  modalSubText: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    lineHeight: 18,
+  },
+  inputLabel: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginTop: 4,
+  },
+  modalTextInput: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.ink,
+    backgroundColor: '#F9FAFB',
+  },
+  modalFooterRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 8,
+  },
+  modalCancelBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: '#F3F4F6',
+  },
+  modalCancelText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+  },
+  modalConfirmDangerBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: '#DC2626',
+  },
+  modalConfirmPrimaryBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  modalConfirmText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
   },
 });

@@ -70,14 +70,8 @@ export default function DirectoryScreen() {
   >("Normal");
   const [requestDate, setRequestDate] = useState("Today");
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
-  const [passModalVisible, setPassModalVisible] = useState(false);
-
   const openServiceRequest = (id: string, name: string, role: string) => {
     setSelectedRecipient({ id, name, role });
-    if (!hasJobPlugAccess) {
-      setPassModalVisible(true);
-      return;
-    }
     setRequestTitle("");
     setRequestDescription("");
     setRequestUrgency("Normal");
@@ -241,10 +235,12 @@ export default function DirectoryScreen() {
           <TouchableOpacity
             style={styles.cardPrimaryBtn}
             activeOpacity={0.85}
-            onPress={() => openServiceRequest(item.id, item.full_name, "Agent")}
+            onPress={() =>
+              router.push(`/(app)/directory/agent/${item.id}` as any)
+            }
           >
-            <Ionicons name="send-outline" size={14} color="#FFFFFF" />
-            <Text style={styles.cardPrimaryBtnText}>Request Service</Text>
+            <Ionicons name="home-outline" size={14} color={Palette.neutrals.white} />
+            <Text style={styles.cardPrimaryBtnText}>See Listings</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -268,7 +264,7 @@ export default function DirectoryScreen() {
         >
           <View style={styles.cardHeader}>
             <View
-              style={[styles.avatarPlaceholder, { backgroundColor: "#ECFDF5" }]}
+              style={[styles.avatarPlaceholder, { backgroundColor: Palette.primary.lightGreen }]}
             >
               <Ionicons
                 name="business"
@@ -359,11 +355,11 @@ export default function DirectoryScreen() {
             style={styles.cardPrimaryBtn}
             activeOpacity={0.85}
             onPress={() =>
-              openServiceRequest(item.id, item.full_name, "Landlord")
+              router.push(`/(app)/directory/landlord/${item.id}` as any)
             }
           >
-            <Ionicons name="send-outline" size={14} color="#FFFFFF" />
-            <Text style={styles.cardPrimaryBtnText}>Contact Landlord</Text>
+            <Ionicons name="home-outline" size={14} color="#FFFFFF" />
+            <Text style={styles.cardPrimaryBtnText}>See Listings</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -442,28 +438,10 @@ export default function DirectoryScreen() {
           </Text>
         )}
 
-        {/* Action Row */}
+        {/* Action Row - Artisans ONLY have Request Service button to protect subscription requirement */}
         <View style={styles.cardActionButtonsRow}>
           <TouchableOpacity
-            style={styles.cardSecondaryBtn}
-            activeOpacity={0.8}
-            onPress={() =>
-              router.push({
-                pathname: "/(app)/message/details",
-                params: { id: item.id, userName: item.full_name },
-              })
-            }
-          >
-            <Ionicons
-              name="chatbubble-outline"
-              size={14}
-              color={Palette.primary.darkGreen}
-            />
-            <Text style={styles.cardSecondaryBtnText}>Chat</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.cardPrimaryBtn}
+            style={[styles.cardPrimaryBtn, { flex: 1 }]}
             activeOpacity={0.85}
             onPress={() =>
               openServiceRequest(item.id, item.full_name, "Service Provider")
@@ -832,141 +810,6 @@ export default function DirectoryScreen() {
         </View>
       </Modal>
 
-      {/* Job-Plug Pass / Proposals Entitlement Gating Modal */}
-      <Modal
-        visible={passModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPassModalVisible(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setPassModalVisible(false)}
-        >
-          <View style={[styles.modalCard, { padding: 20 }]}>
-            <View style={{ alignItems: "center", marginBottom: 12 }}>
-              <View
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 26,
-                  backgroundColor: "#FFFBEB",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: 10,
-                }}
-              >
-                <Ionicons name="hammer" size={26} color="#D97706" />
-              </View>
-              <Text style={[styles.modalTitle, { textAlign: "center" }]}>
-                Job-Plug Pass Required
-              </Text>
-              <Text
-                style={{
-                  ...Typography.bodyS,
-                  fontFamily: "P400",
-                  color: Palette.neutrals.charcoal,
-                  textAlign: "center",
-                  marginTop: 6,
-                  lineHeight: 20,
-                }}
-              >
-                Direct service engagements with verified artisans and service
-                providers require an active{" "}
-                <Text
-                  style={{
-                    fontFamily: "P700",
-                    color: Palette.primary.darkGreen,
-                  }}
-                >
-                  Job-Plug Pass
-                </Text>{" "}
-                or proposals entitlement.
-              </Text>
-            </View>
-
-            <View
-              style={{
-                backgroundColor: "#F9FAFB",
-                borderRadius: 12,
-                padding: 12,
-                gap: 8,
-                marginBottom: 16,
-                borderWidth: 1,
-                borderColor: "#E5E7EB",
-              }}
-            >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text
-                  style={{
-                    ...Typography.caption,
-                    fontFamily: "P600",
-                    color: Palette.neutrals.ink,
-                  }}
-                >
-                  Direct artisan hotline & proposal requests
-                </Text>
-              </View>
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text
-                  style={{
-                    ...Typography.caption,
-                    fontFamily: "P600",
-                    color: Palette.neutrals.ink,
-                  }}
-                >
-                  Priority quotation and escrow safety guarantee
-                </Text>
-              </View>
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text
-                  style={{
-                    ...Typography.caption,
-                    fontFamily: "P600",
-                    color: Palette.neutrals.ink,
-                  }}
-                >
-                  Auto-sync with Document Vault & Progress Tracking
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.modalActionsRow}>
-              <TouchableOpacity
-                style={styles.modalCancelBtn}
-                onPress={() => setPassModalVisible(false)}
-              >
-                <Text style={styles.modalCancelBtnText}>Maybe Later</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.modalSubmitBtn,
-                  { backgroundColor: Palette.primary.darkGreen },
-                ]}
-                onPress={() => {
-                  setPassModalVisible(false);
-                  router.push({
-                    pathname: "/(app)/profile/premium",
-                    params: { serviceCode: "job_plug" },
-                  });
-                }}
-              >
-                <Text style={styles.modalSubmitBtnText}>Get Job-Plug Pass</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </SafeAreaView>
   );
 }

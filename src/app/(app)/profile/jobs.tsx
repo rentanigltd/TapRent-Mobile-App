@@ -1,8 +1,14 @@
 import { JobApplicationsModal } from '@/components/jobs/JobApplicationsModal';
 import { JobAuditEventsModal } from '@/components/jobs/JobAuditEventsModal';
+import { JobPlugPassModal } from '@/components/jobs/JobPlugPassModal';
 import { JobPostModal } from '@/components/jobs/JobPostModal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType } from '@/features/auth/authSelectors';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { useGetEntitlementsQuery } from '@/services/billingApi';
+import {
+  useCreateConversationMutation,
+  useGetConversationsQuery,
+} from '@/services/chatApi';
 import {
   useCancelJobMutation,
   useCloseApplicationsMutation,
@@ -44,6 +50,7 @@ const CLIENT_STATUS_TABS: { label: string; value: string }[] = [
 
 const ARTISAN_STATUS_TABS: { label: string; value: string }[] = [
   { label: 'All', value: 'all' },
+  { label: 'Received', value: 'received' },
   { label: 'Pending', value: 'pending' },
   { label: 'Accepted', value: 'accepted' },
   { label: 'Rejected', value: 'rejected' },
@@ -52,7 +59,8 @@ const ARTISAN_STATUS_TABS: { label: string; value: string }[] = [
 
 export default function MyJobsScreen() {
   const router = useRouter();
-  const { modal } = useToast();
+  const { modal, toast } = useToast();
+  const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
   const isArtisan = accountType === 'Service Provider';
 
@@ -61,6 +69,51 @@ export default function MyJobsScreen() {
   const [editingJob, setEditingJob] = useState<JobListing | null>(null);
   const [selectedJobForApps, setSelectedJobForApps] = useState<JobListing | null>(null);
   const [selectedJobForAudit, setSelectedJobForAudit] = useState<JobListing | null>(null);
+  const [passModalVisible, setPassModalVisible] = useState(false);
+  const [requestStatuses, setRequestStatuses] = useState<Record<string, 'accepted' | 'rejected'>>({});
+
+  // Entitlements query
+  const { data: entitlements } = useGetEntitlementsQuery();
+  const hasJobPlugAccess = React.useMemo(() => {
+    return Boolean(
+      entitlements?.some(
+        (e) =>
+          e.service_code === 'job_plug' &&
+          (e.has_access || e.status === 'active')
+      )
+    );
+  }, [entitlements]);
+
+  // Conversations query for direct service requests
+  const { data: conversationsRes } = useGetConversationsQuery(undefined, {
+    skip: !isArtisan,
+  });
+
+  const [createConversation] = useCreateConversationMutation();
+
+  const receivedRequests = React.useMemo(() => {
+    const raw = conversationsRes?.data;
+    let list: any[] = [];
+    if (Array.isArray(raw)) list = raw;
+    else if (raw && Array.isArray(raw.conversations)) list = raw.conversations;
+    else if (raw && Array.isArray(raw.items)) list = raw.items;
+
+    const reqs = list.filter((c: any) => c.context_type === 'service_request');
+
+    return reqs.map((c: any) => {
+      const sender = c.participants?.find((p: any) => p.id !== user?.id) || c.other_participant || {};
+      const localStatus = requestStatuses[c.id];
+      return {
+        id: c.id,
+        recipientId: sender.id || c.sender_id || `usr_${c.id}`,
+        senderName: sender.name || sender.full_name || 'Directory Client',
+        senderAvatar: sender.avatar_url || '',
+        preview: c.last_message_preview || 'Direct service request from Directory',
+        dateStr: new Date(c.updated_at || c.created_at || Date.now()).toLocaleDateString(),
+        status: localStatus || c.status || 'received',
+      };
+    });
+  }, [conversationsRes, user?.id, requestStatuses]);
 
   // Complete / Cancel action modal states
   const [actionJob, setActionJob] = useState<JobListing | null>(null);
@@ -266,6 +319,51 @@ export default function MyJobsScreen() {
     });
   };
 
+  // Handlers for Received Direct Requests
+  const handleAcceptReceivedRequest = async (req: any) => {
+    try {
+      await createConversation({
+        recipient_id: req.recipientId,
+        context_type: 'service_request',
+        context_id: req.id,
+        initial_message: `✅ Service Request Accepted! ${user?.name || 'The Artisan'} has accepted your direct service request.`,
+      }).unwrap();
+
+      setRequestStatuses((prev) => ({ ...prev, [req.id]: 'accepted' }));
+      modal.success({
+        title: 'Request Accepted',
+        message: `${req.senderName} has been notified that you accepted their request!`,
+      });
+    } catch (err: any) {
+      modal.error({
+        title: 'Action Failed',
+        message: err?.data?.message || err?.message || 'Failed to accept request.',
+      });
+    }
+  };
+
+  const handleRejectReceivedRequest = async (req: any) => {
+    try {
+      await createConversation({
+        recipient_id: req.recipientId,
+        context_type: 'service_request',
+        context_id: req.id,
+        initial_message: `❌ Service Request Declined: ${user?.name || 'The Artisan'} is currently unavailable for this request.`,
+      }).unwrap();
+
+      setRequestStatuses((prev) => ({ ...prev, [req.id]: 'rejected' }));
+      modal.info({
+        title: 'Request Declined',
+        message: `${req.senderName} has been notified of your decision.`,
+      });
+    } catch (err: any) {
+      modal.error({
+        title: 'Action Failed',
+        message: err?.data?.message || err?.message || 'Failed to decline request.',
+      });
+    }
+  };
+
   const getStatusColor = (status: JobStatus | string) => {
     switch (status) {
       case 'published':
@@ -361,8 +459,120 @@ export default function MyJobsScreen() {
             <Text style={styles.loadingText}>Loading...</Text>
           </View>
         ) : isArtisan ? (
-          /* Artisan Proposals View */
-          filteredProposals.length === 0 ? (
+          /* Artisan Proposals & Received Requests View */
+          activeTab === 'received' ? (
+            !hasJobPlugAccess ? (
+              <View style={styles.paywallLockedCard}>
+                <View style={styles.paywallIconCircle}>
+                  <Ionicons name="hammer" size={28} color="#D97706" />
+                </View>
+                <Text style={styles.paywallTitle}>Job-Plug Pass Required</Text>
+                <Text style={styles.paywallSub}>
+                  To view, review, and accept direct service requests sent to you from the Directory, an active Job-Plug Pass or proposals entitlement is required.
+                </Text>
+                <TouchableOpacity
+                  style={styles.paywallCtaBtn}
+                  activeOpacity={0.85}
+                  onPress={() => setPassModalVisible(true)}
+                >
+                  <Ionicons name="sparkles" size={16} color={Palette.neutrals.white} />
+                  <Text style={styles.paywallCtaBtnText}>Get Job-Plug Pass</Text>
+                </TouchableOpacity>
+              </View>
+            ) : receivedRequests.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Ionicons name="mail-unread-outline" size={48} color={Palette.neutrals.ash} />
+                <Text style={styles.emptyTitle}>No Received Requests</Text>
+                <Text style={styles.emptySub}>
+                  Direct service requests sent to you from clients in the Directory will appear here for your review.
+                </Text>
+              </View>
+            ) : (
+              receivedRequests.map((req) => (
+                <View key={req.id} style={styles.jobCard}>
+                  <View style={styles.cardHeader}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <View style={styles.requesterAvatarCircle}>
+                        <Ionicons name="person" size={16} color={Palette.primary.darkGreen} />
+                      </View>
+                      <Text style={styles.jobTitle}>{req.senderName}</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.statusBadge,
+                        req.status === 'accepted'
+                          ? { backgroundColor: '#DCFCE7' }
+                          : req.status === 'rejected'
+                            ? { backgroundColor: '#FEE2E2' }
+                            : { backgroundColor: '#FEF3C7' },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.statusText,
+                          req.status === 'accepted'
+                            ? { color: '#15803D' }
+                            : req.status === 'rejected'
+                              ? { color: '#DC2626' }
+                              : { color: '#B45309' },
+                        ]}
+                      >
+                        {req.status === 'accepted'
+                          ? 'Accepted'
+                          : req.status === 'rejected'
+                            ? 'Declined'
+                            : 'Received Request'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.jobDesc} numberOfLines={4}>
+                    "{req.preview}"
+                  </Text>
+
+                  <Text style={styles.dateLabel}>Received: {req.dateStr}</Text>
+
+                  <View style={styles.actionsRow}>
+                    <TouchableOpacity
+                      style={styles.outlineActionBtn}
+                      activeOpacity={0.8}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/(app)/message/details',
+                          params: { id: req.id, userName: req.senderName },
+                        })
+                      }
+                    >
+                      <Ionicons name="chatbubble-ellipses-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={[styles.outlineActionBtnText, { color: Palette.primary.darkGreen }]}>Chat</Text>
+                    </TouchableOpacity>
+
+                    {req.status !== 'accepted' && req.status !== 'rejected' && (
+                      <>
+                        <TouchableOpacity
+                          style={styles.deleteBtn}
+                          activeOpacity={0.8}
+                          onPress={() => handleRejectReceivedRequest(req)}
+                        >
+                          <Ionicons name="close-circle-outline" size={14} color={Palette.semantic.error} />
+                          <Text style={styles.deleteBtnText}>Decline</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          style={styles.primaryActionBtn}
+                          activeOpacity={0.85}
+                          onPress={() => handleAcceptReceivedRequest(req)}
+                        >
+                          <Ionicons name="checkmark-circle-outline" size={14} color={Palette.neutrals.white} />
+                          <Text style={styles.primaryActionBtnText}>Accept</Text>
+                        </TouchableOpacity>
+                      </>
+                    )}
+                  </View>
+                </View>
+              ))
+            )
+          ) : filteredProposals.length === 0 ? (
             <View style={styles.emptyCard}>
               <Ionicons name="document-text-outline" size={48} color={Palette.neutrals.ash} />
               <Text style={styles.emptyTitle}>No Proposals Found</Text>
@@ -707,6 +917,12 @@ export default function MyJobsScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Job-Plug Pass Modal */}
+      <JobPlugPassModal
+        visible={passModalVisible}
+        onClose={() => setPassModalVisible(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -1096,5 +1312,58 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 13,
     color: Palette.neutrals.white,
+  },
+  paywallLockedCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: SpacingScale.lg,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 10,
+    marginTop: 10,
+  },
+  paywallIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FFFBEB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  paywallTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  paywallSub: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  paywallCtaBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 6,
+  },
+  paywallCtaBtnText: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  requesterAvatarCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
