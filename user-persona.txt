@@ -127,3 +127,6 @@ User stories
 ● As a service provider, I want to be rated after a completed job, so that I build a reputation that helps me win future work.
 ● As a service provider, I want to create other accounts (service provider, agent, landlord) and switch between accounts as needed. (protected by password)
 ● As a service provider, I want to get rewarded when I refer other people to use the app, and be able to spend my reward later
+
+
+[landlordApi.ts#L8-20](textBlock;file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/landlordApi.ts#L8-20) when migrating a user from tenant to landord. use this endpoint to create a landord profile 

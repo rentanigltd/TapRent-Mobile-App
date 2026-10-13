@@ -1,4 +1,5 @@
 import { ChangePhoneNumberModal } from "@/components/security/ChangePhoneNumberModal";
+import { DeleteAccountModal } from "@/components/security/DeleteAccountModal";
 import {
   SettingsDangerZone,
   SettingsDataSection,
@@ -36,6 +37,7 @@ export default function SettingsScreen() {
   const [emailUpdatesEnabled, setEmailUpdatesEnabled] = useState(true);
   const [listingAlertsEnabled, setListingAlertsEnabled] = useState(true);
   const [changePhoneVisible, setChangePhoneVisible] = useState(false);
+  const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
 
   const handleChangePassword = () => {
     const userEmail = user?.email?.trim().toLowerCase();
@@ -88,41 +90,37 @@ export default function SettingsScreen() {
   };
 
   const handleDeleteAccount = () => {
-    modal.error({
-      title: "Delete Account",
-      message:
-        "Are you sure you want to permanently delete your Renta account? All your profile information, listings, applications, and messages will be removed permanently. This action cannot be undone.",
-      confirmLabel: "Delete Account",
-      cancelLabel: "Cancel",
-      onConfirm: async () => {
-        try {
-          const res = await deleteAccount({
-            reason: "User requested account deletion via app settings",
-          }).unwrap();
-          await clearAppSessionAndCache(dispatch);
-          dispatch(logout());
-          modal.success({
-            title: "Account Deleted",
-            message:
-              res?.message ||
-              "Your account has been successfully deleted and all active sessions revoked.",
-            onConfirm: () => {
-              router.replace("/(auth)/welcome" as any);
-            },
-          });
-        } catch (err: any) {
-          const errMsg =
-            err?.data?.error ||
-            err?.data?.message ||
-            err?.message ||
-            "Failed to delete account. Please try again later.";
-          modal.error({
-            title: "Account Deletion Failed",
-            message: errMsg,
-          });
-        }
-      },
-    });
+    setDeleteAccountVisible(true);
+  };
+
+  const handleConfirmDeleteAccount = async (payload: { password?: string; reason?: string }) => {
+    try {
+      const res = await deleteAccount(payload).unwrap();
+      setDeleteAccountVisible(false);
+      await clearAppSessionAndCache(dispatch);
+      dispatch(logout());
+      modal.success({
+        title: "Account Deleted",
+        message:
+          res?.message ||
+          "Your account has been successfully deleted and all active sessions revoked.",
+        onConfirm: () => {
+          router.replace("/(auth)/welcome" as any);
+        },
+      });
+    } catch (err: any) {
+      console.error('[Delete Account Error]:', err);
+      const errMsg =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.error ||
+        err?.message ||
+        "Failed to delete account. Please try again later.";
+      modal.error({
+        title: "Account Deletion Failed",
+        message: String(errMsg),
+      });
+    }
   };
 
 
@@ -194,6 +192,13 @@ export default function SettingsScreen() {
         onSuccess={(newPhone) => {
           setChangePhoneVisible(false);
         }}
+      />
+
+      <DeleteAccountModal
+        visible={deleteAccountVisible}
+        isLoading={isDeleting}
+        onClose={() => setDeleteAccountVisible(false)}
+        onConfirm={handleConfirmDeleteAccount}
       />
     </SafeAreaView>
   );
