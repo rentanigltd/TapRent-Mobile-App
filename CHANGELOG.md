@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: Referrals Management & Truthful Backend Integration (Phase 3)
+
+- **Referrals API Contract Integration (`GET /user/referrals`)**:
+  - Implemented `getUserReferrals` query in `userApi.ts` matching the backend contract `GET /user/referrals`.
+  - Added TypeScript interfaces in `referral.ts` (`ReferralSummary`, `ReferralItem`, `ReferralPagination`, `UserReferralsData`).
+  - Added `'Referrals'` cache tag to RTK Query base API in `src/services/api.ts`.
+- **Authoritative Metrics & History Hook (`useReferrals.ts`)**:
+  - Replaced hardcoded client-generated referral code with authoritative `referral_code` returned by the backend (fallback to session `user.referralCode`).
+  - Replaced hardcoded default metrics (`3 invited`, `₦6,000`, `2,500 pts`) with live server-returned summary (`total_referrals`, `qualified_count`, `pending_count`, `total_reward_disbursed`, `currency`).
+  - Removed unbacked client redemption method (`handleRedeem`) which simulated wallet mutations.
+- **Referrals UI & Activity Display (`ReferralsScreen`, `ReferralStatsCard`, `ReferralHistoryCard`)**:
+  - Created `ReferralHistoryCard` with distinct pending and qualified states, reward disbursements, and an empty state when no referrals exist.
+  - Added `RefreshControl` pull-to-refresh to `ReferralsScreen`.
+  - Removed the fabricated "Redeem to Wallet" button.
+  - Updated `ReferralHeroCard` to disable sharing/copying with loading indicators until the referral code is retrieved.
+
 ### feat: Client Feedback Alignment & Full-System Polish (Subscriptions, Onboarding, Inspections & Security)
 
 - **Role-Aware Multi-Service Subscriptions & Prime Access**:

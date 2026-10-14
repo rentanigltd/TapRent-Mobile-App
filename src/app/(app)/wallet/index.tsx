@@ -1,35 +1,18 @@
-import { SensitiveActionModal } from '@/components/security/SensitiveActionModal';
+import { BankAccountsSection } from '@/components/wallet';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const NIGERIAN_BANKS = [
-  'Access Bank',
-  'First Bank of Nigeria',
-  'Guaranty Trust Bank (GTBank)',
-  'United Bank for Africa (UBA)',
-  'Zenith Bank',
-  'Kuda Bank',
-  'OPay',
-  'PalmPay',
-  'Stanbic IBTC Bank',
-  'Fidelity Bank',
-];
 
 export default function MyWalletScreen() {
   const {
@@ -43,20 +26,7 @@ export default function MyWalletScreen() {
     handleRefresh,
     isWithdrawModalVisible,
     setIsWithdrawModalVisible,
-    withdrawAmount,
-    setWithdrawAmount,
-    bankName,
-    setBankName,
-    accountNumber,
-    setAccountNumber,
-    accountHolderName,
-    setAccountHolderName,
-    isSensitiveAuthVisible,
-    setIsSensitiveAuthVisible,
-    isSubmittingWithdraw,
     handleOpenWithdraw,
-    handleInitiateWithdrawal,
-    handleSensitiveAuthSuccess,
   } = useWallet();
 
   const isLandlordOrAgent = accountType === 'Landlord' || accountType === 'Agent';
@@ -97,23 +67,38 @@ export default function MyWalletScreen() {
         {/* Main Cash Balance Card */}
         <View style={styles.balanceCard}>
           <Text style={styles.balanceLabel}>Available Cash Balance</Text>
-          <Text style={styles.balanceAmount}>
-            ₦{availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
-          </Text>
+          {availableCash !== null ? (
+            <Text style={styles.balanceAmount}>
+              ₦{availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+            </Text>
+          ) : (
+            <View style={styles.balanceUnavailableBox}>
+              <Text style={styles.balanceUnavailableAmount}>Balance Unavailable</Text>
+              <Text style={styles.balanceUnavailableSub}>
+                Wallet balance service integration in progress
+              </Text>
+            </View>
+          )}
 
           <View style={styles.balanceSubRow}>
             {isLandlordOrAgent && (
               <View style={styles.subStat}>
                 <Ionicons name="eye-outline" size={14} color="#D1FAE5" />
                 <Text style={styles.subStatText}>
-                  Inspection Earnings: ₦{inspectionEarnings.toLocaleString()}
+                  Inspection Earnings:{' '}
+                  {inspectionEarnings !== null
+                    ? `₦${inspectionEarnings.toLocaleString()}`
+                    : 'Unavailable'}
                 </Text>
               </View>
             )}
             <View style={styles.subStat}>
               <Ionicons name="gift-outline" size={14} color="#FEF08A" />
               <Text style={styles.subStatText}>
-                Reward Points: {rewardPoints.toLocaleString()} Pts
+                Reward Points:{' '}
+                {rewardPoints !== null
+                  ? `${rewardPoints.toLocaleString()} Pts`
+                  : 'Unavailable'}
               </Text>
             </View>
           </View>
@@ -154,173 +139,119 @@ export default function MyWalletScreen() {
           </View>
         </View>
 
+        {/* Linked Bank Accounts Management */}
+        <BankAccountsSection />
+
         {/* Transaction History Section */}
         <View style={styles.txSectionHeader}>
           <Text style={styles.sectionTitle}>Transaction History</Text>
-          <Text style={styles.sectionSubtitle}>{transactions.length} records</Text>
+          <Text style={styles.sectionSubtitle}>
+            {transactions === null
+              ? 'Unavailable'
+              : transactions.length === 0
+              ? 'No activity'
+              : `${transactions.length} records`}
+          </Text>
         </View>
 
-        <View style={styles.txList}>
-          {transactions.map((tx) => {
-            const isCredit = tx.type === 'credit';
-            return (
-              <View key={tx.id} style={styles.txCard}>
-                <View style={[styles.txIconBox, isCredit ? styles.txIconCredit : styles.txIconDebit]}>
-                  <Ionicons
-                    name={isCredit ? 'arrow-down' : 'arrow-up'}
-                    size={16}
-                    color={isCredit ? '#059669' : '#DC2626'}
-                  />
-                </View>
+        {transactions === null ? (
+          <View style={styles.emptyTxCard}>
+            <View style={styles.emptyTxIconBox}>
+              <Ionicons name="cloud-offline-outline" size={26} color={Palette.neutrals.ash} />
+            </View>
+            <Text style={styles.emptyTxTitle}>Transaction History Unavailable</Text>
+            <Text style={styles.emptyTxDescription}>
+              The transaction ledger service is currently undergoing backend integration. Your verified transaction history will appear here once connected.
+            </Text>
+          </View>
+        ) : transactions.length === 0 ? (
+          <View style={styles.emptyTxCard}>
+            <View style={styles.emptyTxIconBox}>
+              <Ionicons name="receipt-outline" size={26} color={Palette.neutrals.ash} />
+            </View>
+            <Text style={styles.emptyTxTitle}>No Transactions Yet</Text>
+            <Text style={styles.emptyTxDescription}>
+              You have no recorded transactions in your wallet.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.txList}>
+            {transactions.map((tx) => {
+              const isCredit = tx.type === 'credit';
+              return (
+                <View key={tx.id} style={styles.txCard}>
+                  <View style={[styles.txIconBox, isCredit ? styles.txIconCredit : styles.txIconDebit]}>
+                    <Ionicons
+                      name={isCredit ? 'arrow-down' : 'arrow-up'}
+                      size={16}
+                      color={isCredit ? '#059669' : '#DC2626'}
+                    />
+                  </View>
 
-                <View style={styles.txDetails}>
-                  <Text style={styles.txTitle} numberOfLines={1}>
-                    {tx.title}
-                  </Text>
-                  <Text style={styles.txMeta}>
-                    {tx.date} • Ref: {tx.reference}
-                  </Text>
-                  {Boolean(tx.feeDeducted && tx.feeDeducted > 0) && (
-                    <Text style={styles.txFeeDeduction}>
-                      Fee deducted: -₦{(tx.feeDeducted || 0).toLocaleString()}
+                  <View style={styles.txDetails}>
+                    <Text style={styles.txTitle} numberOfLines={1}>
+                      {tx.title}
                     </Text>
-                  )}
-                </View>
+                    <Text style={styles.txMeta}>
+                      {tx.date} • Ref: {tx.reference}
+                    </Text>
+                    {Boolean(tx.feeDeducted && tx.feeDeducted > 0) && (
+                      <Text style={styles.txFeeDeduction}>
+                        Fee deducted: -₦{(tx.feeDeducted || 0).toLocaleString()}
+                      </Text>
+                    )}
+                  </View>
 
-                <View style={styles.txAmountCol}>
-                  <Text
-                    style={[
-                      styles.txAmount,
-                      isCredit ? styles.txAmountCredit : styles.txAmountDebit,
-                    ]}
-                  >
-                    {isCredit ? '+' : '-'}₦{tx.amount.toLocaleString()}
-                  </Text>
-                  <View style={styles.statusBadge}>
-                    <Text style={styles.statusText}>{tx.status}</Text>
+                  <View style={styles.txAmountCol}>
+                    <Text
+                      style={[
+                        styles.txAmount,
+                        isCredit ? styles.txAmountCredit : styles.txAmountDebit,
+                      ]}
+                    >
+                      {isCredit ? '+' : '-'}₦{tx.amount.toLocaleString()}
+                    </Text>
+                    <View style={styles.statusBadge}>
+                      <Text style={styles.statusText}>{tx.status}</Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
 
-      {/* Withdraw Funds Modal */}
+      {/* Payouts Notice Modal */}
       <Modal
         visible={isWithdrawModalVisible}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setIsWithdrawModalVisible(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="cash-outline" size={22} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Withdraw Funds</Text>
-              </View>
-              <TouchableOpacity onPress={() => setIsWithdrawModalVisible(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
+        <View style={styles.modalOverlayCenter}>
+          <View style={styles.infoModalCard}>
+            <View style={styles.infoModalIconCircle}>
+              <Ionicons
+                name="information-circle"
+                size={36}
+                color={Palette.primary.darkGreen}
+              />
             </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.inputLabel}>Withdrawal Amount (₦)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 10000"
-                placeholderTextColor={Palette.neutrals.ash}
-                keyboardType="numeric"
-                value={withdrawAmount}
-                onChangeText={setWithdrawAmount}
-              />
-              <Text style={styles.fieldHint}>
-                Available: ₦{availableCash.toLocaleString()} • Minimum: ₦2,000
-              </Text>
-
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Select Destination Bank</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.bankChipScroll}
-              >
-                {NIGERIAN_BANKS.map((b) => (
-                  <TouchableOpacity
-                    key={b}
-                    style={[styles.bankChip, bankName === b && styles.bankChipSelected]}
-                    onPress={() => setBankName(b)}
-                  >
-                    <Text style={[styles.bankChipText, bankName === b && styles.bankChipTextSelected]}>
-                      {b}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>10-Digit Account Number</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 0123456789"
-                placeholderTextColor={Palette.neutrals.ash}
-                keyboardType="number-pad"
-                maxLength={10}
-                value={accountNumber}
-                onChangeText={setAccountNumber}
-              />
-
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Account Holder Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Full name as registered on account"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={accountHolderName}
-                onChangeText={setAccountHolderName}
-              />
-
-              {/* Fee Breakdown */}
-              <View style={styles.feeBreakdown}>
-                <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel}>Requested Amount:</Text>
-                  <Text style={styles.breakdownVal}>
-                    ₦{parseFloat(withdrawAmount || '0').toLocaleString()}
-                  </Text>
-                </View>
-                <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel}>Processing Fee:</Text>
-                  <Text style={styles.breakdownVal}>-₦150.00</Text>
-                </View>
-                <View style={[styles.breakdownRow, styles.breakdownTotal]}>
-                  <Text style={styles.breakdownTotalLabel}>Net Payout:</Text>
-                  <Text style={styles.breakdownTotalVal}>
-                    ₦{Math.max(0, parseFloat(withdrawAmount || '0') - 150).toLocaleString()}
-                  </Text>
-                </View>
-              </View>
-
-              <TouchableOpacity
-                style={styles.submitBtn}
-                onPress={handleInitiateWithdrawal}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.submitBtnText}>Authorize Withdrawal</Text>
-              </TouchableOpacity>
-            </ScrollView>
+            <Text style={styles.infoModalTitle}>Direct Withdrawals Unavailable</Text>
+            <Text style={styles.infoModalDesc}>
+              Direct wallet withdrawal requests are currently unavailable pending backend disbursement gateway rollout. You can add, verify, and manage your settlement bank accounts below.
+            </Text>
+            <TouchableOpacity
+              style={styles.infoModalBtn}
+              onPress={() => setIsWithdrawModalVisible(false)}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.infoModalBtnText}>Got it</Text>
+            </TouchableOpacity>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
-
-      {/* Sensitive Action 2FA / Password Modal */}
-      <SensitiveActionModal
-        visible={isSensitiveAuthVisible}
-        actionName="Withdraw Funds"
-        actionDescription={`Authorize withdrawal of ₦${parseFloat(withdrawAmount || '0').toLocaleString()} to ${bankName} account ending in ***${accountNumber.slice(-4)}.`}
-        onSuccess={handleSensitiveAuthSuccess}
-        onCancel={() => setIsSensitiveAuthVisible(false)}
-      />
     </SafeAreaView>
   );
 }
@@ -375,6 +306,20 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: '#FFFFFF',
     marginVertical: 8,
+  },
+  balanceUnavailableBox: {
+    marginVertical: 10,
+  },
+  balanceUnavailableAmount: {
+    fontSize: 22,
+    fontFamily: 'P700',
+    color: '#FFFFFF',
+  },
+  balanceUnavailableSub: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: '#D1FAE5',
+    marginTop: 2,
   },
   balanceSubRow: {
     flexDirection: 'row',
@@ -471,6 +416,37 @@ const styles = StyleSheet.create({
   txList: {
     gap: 10,
   },
+  emptyTxCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: SpacingScale.lg,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  emptyTxIconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  emptyTxTitle: {
+    fontSize: 14,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    marginBottom: 4,
+  },
+  emptyTxDescription: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    lineHeight: 16,
+    maxWidth: 280,
+  },
   txCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -540,127 +516,61 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     textTransform: 'capitalize',
   },
-  modalOverlay: {
+  modalOverlayCenter: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    justifyContent: 'flex-end',
-  },
-  modalCard: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: SpacingScale.lg,
-    maxHeight: '90%',
-  },
-  modalHeader: {
-    flexDirection: 'row',
+    backgroundColor: 'rgba(0,0,0,0.6)',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: SpacingScale.md,
+    justifyContent: 'center',
+    padding: SpacingScale.lg,
   },
-  modalTitle: {
+  infoModalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: SpacingScale.lg,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 340,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+  },
+  infoModalIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  infoModalTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+    textAlign: 'center',
+    marginBottom: 8,
   },
-  inputLabel: {
+  infoModalDesc: {
     fontSize: 13,
-    fontFamily: 'P600',
-    color: Palette.neutrals.ink,
-    marginBottom: 6,
-  },
-  input: {
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ink,
-  },
-  fieldHint: {
-    fontSize: 11,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    marginTop: 4,
-  },
-  bankChipScroll: {
-    marginBottom: 6,
-  },
-  bankChip: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  bankChipSelected: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.darkGreen,
-  },
-  bankChipText: {
-    fontSize: 12,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ink,
-  },
-  bankChipTextSelected: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
-  feeBreakdown: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    padding: SpacingScale.sm,
-    marginTop: 16,
-    gap: 6,
-  },
-  breakdownRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  breakdownLabel: {
-    fontSize: 12,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-  },
-  breakdownVal: {
-    fontSize: 12,
-    fontFamily: 'P600',
-    color: Palette.neutrals.ink,
-  },
-  breakdownTotal: {
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    paddingTop: 6,
-    marginTop: 2,
-  },
-  breakdownTotalLabel: {
-    fontSize: 13,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
-  },
-  breakdownTotalVal: {
-    fontSize: 14,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
-  submitBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: 'center',
-    marginTop: 18,
+    textAlign: 'center',
+    lineHeight: 18,
     marginBottom: 20,
   },
-  submitBtnText: {
+  infoModalBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+  },
+  infoModalBtnText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: 'P700',
   },
 });

@@ -1,4 +1,5 @@
 import { ReferralHeroCard } from '@/components/profile/ReferralHeroCard';
+import { ReferralHistoryCard } from '@/components/profile/ReferralHistoryCard';
 import { ReferralHowItWorksCard } from '@/components/profile/ReferralHowItWorksCard';
 import { ReferralStatsCard } from '@/components/profile/ReferralStatsCard';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -6,6 +7,7 @@ import { useReferrals } from '@/hooks/useReferrals';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,9 +19,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function ReferralsScreen() {
   const {
     referralCode,
+    summary,
+    referrals,
+    isLoading,
+    isFetching,
+    refetch,
     handleCopyCode,
     handleShareLink,
-    handleRedeem,
     handleShowInfo,
     handleGoBack,
   } = useReferrals();
@@ -37,25 +43,45 @@ export default function ReferralsScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching}
+            onRefresh={refetch}
+            colors={[Palette.primary.darkGreen]}
+            tintColor={Palette.primary.darkGreen}
+          />
+        }
+      >
         {/* Banner Hero */}
         <ReferralHeroCard
           referralCode={referralCode}
           onCopyCode={handleCopyCode}
           onShareLink={handleShareLink}
+          isLoading={isLoading}
         />
 
         {/* Reward Stats */}
-        <ReferralStatsCard />
+        <ReferralStatsCard
+          totalReferrals={summary?.total_referrals}
+          qualifiedCount={summary?.qualified_count}
+          pendingCount={summary?.pending_count}
+          totalRewardDisbursed={summary?.total_reward_disbursed}
+          currency={summary?.currency}
+          isLoading={isLoading}
+        />
+
+        {/* Referral Activity / List */}
+        <ReferralHistoryCard
+          referrals={referrals}
+          isLoading={isLoading}
+          currency={summary?.currency}
+        />
 
         {/* How It Works */}
         <ReferralHowItWorksCard />
-
-        {/* Redeem Button */}
-        <TouchableOpacity style={styles.redeemBtn} onPress={handleRedeem} activeOpacity={0.85}>
-          <Ionicons name="wallet-outline" size={20} color={Palette.primary.darkGreen} />
-          <Text style={styles.redeemBtnText}>Redeem to Wallet</Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -88,22 +114,8 @@ const styles = StyleSheet.create({
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
     flexGrow: 1,
-  },
-  redeemBtn: {
-    backgroundColor: Palette.primary.paleGreen,
-    height: 50,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.lightGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginBottom: SpacingScale.lg,
-  },
-  redeemBtnText: {
-    fontFamily: 'P700',
-    fontSize: 14,
-    color: Palette.primary.darkGreen,
+    paddingBottom: SpacingScale['2xl'],
   },
 });
+
+

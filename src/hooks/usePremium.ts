@@ -272,8 +272,8 @@ export function usePremium() {
   const [isPaymentOptionsModalVisible, setIsPaymentOptionsModalVisible] = useState(false);
   const [applyRewardPoints, setApplyRewardPoints] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'card' | 'wallet'>('card');
-  const walletCashBalance = 34000;
-  const userRewardPoints = 2400;
+  const walletCashBalance = 0;
+  const userRewardPoints = 0;
 
   const pointsDiscount = applyRewardPoints ? Math.min(plan.price, userRewardPoints) : 0;
   const finalPriceNgn = Math.max(0, plan.price - pointsDiscount);
@@ -303,15 +303,7 @@ export function usePremium() {
     setIsPaymentOptionsModalVisible(false);
 
     if (selectedPaymentMethod === 'wallet') {
-      if (walletCashBalance < finalPriceNgn) {
-        toast.error('Insufficient wallet balance. Please select card payment or fund wallet.');
-        return;
-      }
-      modal.success({
-        title: 'Subscription Activated',
-        message: `Successfully paid ₦${finalPriceNgn.toLocaleString()} from your wallet${applyRewardPoints ? ' after applying reward points' : ''}! Your ${plan.title} is now active.`,
-      });
-      refetchEntitlements();
+      toast.error('Wallet payments are temporarily unavailable. Please pay with card via Paystack.');
       return;
     }
 

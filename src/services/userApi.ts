@@ -1,12 +1,11 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
+import { UserReferralsData } from '@/types/referral';
 import {
   GeneralUserProfileData,
   SendUserEmailOtpPayload,
   SendUserPhoneOtpPayload,
-  TenantProfileResponseData,
   UpdateGeneralKycPayload,
-  UpdateTenantProfilePayload,
   UserKycInfo,
   VerifyUserEmailOtpPayload,
   VerifyUserPhoneOtpPayload,
@@ -29,14 +28,6 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User'],
     }),
 
-    updateTenantProfile: builder.mutation<ApiResponse<TenantProfileResponseData>, UpdateTenantProfilePayload>({
-      query: (payload) => ({
-        url: '/tenant/profile',
-        method: 'POST',
-        body: payload,
-      }),
-      invalidatesTags: ['User'],
-    }),
 
     updateActiveRole: builder.mutation<ApiResponse<GeneralUserProfileData>, { active_role: string }>({
       query: (payload) => ({
@@ -98,6 +89,14 @@ export const userApi = api.injectEndpoints({
       }),
       invalidatesTags: ['User'],
     }),
+
+    getUserReferrals: builder.query<ApiResponse<UserReferralsData>, { page?: number; limit?: number } | void>({
+      query: (params) => ({
+        url: '/user/referrals',
+        params: params || undefined,
+      }),
+      providesTags: ['Referrals', 'User'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -105,7 +104,6 @@ export const userApi = api.injectEndpoints({
 export const {
   useGetUserProfileQuery,
   useUpdateGeneralKycMutation,
-  useUpdateTenantProfileMutation,
   useUpdateActiveRoleMutation,
   useSwitchRoleMutation,
   useDeleteUserAccountMutation,
@@ -113,5 +111,6 @@ export const {
   useVerifyUserEmailOtpMutation,
   useSendUserPhoneOtpMutation,
   useVerifyUserPhoneOtpMutation,
+  useGetUserReferralsQuery,
 } = userApi;
 

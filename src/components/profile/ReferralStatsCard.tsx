@@ -3,35 +3,48 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 interface ReferralStatsCardProps {
-  invitedCount?: number;
-  totalEarned?: string;
-  rewardPoints?: string;
+  totalReferrals?: number;
+  qualifiedCount?: number;
+  pendingCount?: number;
+  totalRewardDisbursed?: number;
+  currency?: string;
+  isLoading?: boolean;
 }
 
 export const ReferralStatsCard: React.FC<ReferralStatsCardProps> = ({
-  invitedCount = 3,
-  totalEarned = '₦6,000',
-  rewardPoints = '2,500',
+  totalReferrals,
+  qualifiedCount,
+  pendingCount,
+  totalRewardDisbursed,
+  currency = 'NGN',
+  isLoading = false,
 }) => {
+  const currencySymbol = currency === 'NGN' ? '₦' : `${currency} `;
+  const formattedEarned = isLoading
+    ? '—'
+    : `${currencySymbol}${(totalRewardDisbursed ?? 0).toLocaleString()}`;
+
   return (
     <View style={styles.statsRow}>
       <View style={styles.statCard}>
-        <Text style={styles.statVal}>{invitedCount}</Text>
-        <Text style={styles.statLabel}>Invited Friends</Text>
+        <Text style={styles.statVal}>{isLoading ? '—' : (totalReferrals ?? 0)}</Text>
+        <Text style={styles.statLabel}>Total Invited</Text>
+      </View>
+
+      <View style={styles.statCard}>
+        <Text style={[styles.statVal, { color: Palette.primary.darkGreen }]}>
+          {isLoading ? '—' : (qualifiedCount ?? 0)}
+        </Text>
+        <Text style={styles.statLabel}>
+          Qualified{pendingCount && pendingCount > 0 ? ` (${pendingCount} pend.)` : ''}
+        </Text>
       </View>
 
       <View style={styles.statCard}>
         <Text style={[styles.statVal, { color: Palette.semantic.successGreen }]}>
-          {totalEarned}
+          {formattedEarned}
         </Text>
         <Text style={styles.statLabel}>Total Earned</Text>
-      </View>
-
-      <View style={styles.statCard}>
-        <Text style={[styles.statVal, { color: Palette.semantic.warning }]}>
-          {rewardPoints}
-        </Text>
-        <Text style={styles.statLabel}>Reward Points</Text>
       </View>
     </View>
   );
@@ -64,3 +77,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

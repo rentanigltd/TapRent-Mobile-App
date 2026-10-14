@@ -104,6 +104,9 @@ export const api = createApi({
     'Reports',
     'Reviews',
     'Jobs',
+    'Banks',
+    'BankAccounts',
+    'Referrals',
   ],
   endpoints: () => ({}),
 });
