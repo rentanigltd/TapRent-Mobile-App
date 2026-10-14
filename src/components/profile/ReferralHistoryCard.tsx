@@ -2,17 +2,21 @@ import { Palette, SpacingScale } from '@/constants/theme';
 import { ReferralItem } from '@/types/referral';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface ReferralHistoryCardProps {
   referrals: ReferralItem[];
   isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
   currency?: string;
 }
 
 export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
   referrals,
   isLoading = false,
+  isError = false,
+  onRetry,
   currency = 'NGN',
 }) => {
   const currencySymbol = currency === 'NGN' ? '₦' : `${currency} `;
@@ -33,7 +37,23 @@ export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
           <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
           <Text style={styles.loadingText}>Loading referral activity...</Text>
         </View>
+      ) : isError ? (
+        <View style={styles.emptyContainer}>
+          <View style={[styles.emptyIconBox, { backgroundColor: '#FEE2E2' }]}>
+            <Ionicons name="alert-circle-outline" size={28} color={Palette.semantic.error} />
+          </View>
+          <Text style={styles.emptyTitle}>Unable to Load Referrals</Text>
+          <Text style={styles.emptySub}>
+            There was a problem retrieving your referral activity. Please check your connection and try again.
+          </Text>
+          {onRetry && (
+            <TouchableOpacity style={styles.retryBtn} onPress={onRetry} activeOpacity={0.8}>
+              <Text style={styles.retryBtnText}>Retry</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       ) : referrals.length === 0 ? (
+
         <View style={styles.emptyContainer}>
           <View style={styles.emptyIconBox}>
             <Ionicons name="people-outline" size={28} color={Palette.neutrals.ash} />
@@ -228,4 +248,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Palette.semantic.successGreen,
   },
+  retryBtn: {
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 10,
+    marginTop: 6,
+  },
+  retryBtnText: {
+    fontFamily: 'P700',
+    fontSize: 13,
+    color: Palette.primary.darkGreen,
+  },
 });
+

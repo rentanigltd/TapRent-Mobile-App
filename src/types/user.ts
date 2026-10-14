@@ -41,9 +41,14 @@ export interface UserKycInfo {
     id_image_url?: string;
     avatar_url?: string;
     verification_status?: string;
+    rejection_reason?: string;
+    notes?: string;
+    verified_at?: string;
+    verified_by?: string;
     created_at?: string;
     updated_at?: string;
 }
+
 
 export interface ActiveProfileInfo {
     id?: string;
@@ -79,7 +84,7 @@ export interface GeneralUserProfileData {
     referral_code?: string;
     is_email_verified?: boolean;
     is_phone_verified?: boolean;
-    kyc?: UserKycInfo;
+    kyc?: UserKycInfo | null;
     active_profile?: ActiveProfileInfo;
     personas?: PersonasInfo;
     is_prime_user?: boolean;

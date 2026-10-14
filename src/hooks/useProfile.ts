@@ -21,6 +21,8 @@ import {
   useUpdateGeneralKycMutation,
 } from "@/services/userApi";
 import { UpdateServiceProviderProfilePayload } from "@/types/service-provider";
+import { UpdateGeneralKycPayload } from "@/types/user";
+
 import {
   clearAppSessionAndCache,
   updateStoredAuthUser
@@ -101,6 +103,8 @@ export function useProfile() {
 
   useEffect(() => {
     if (generalData) {
+
+
       const effectiveName = user?.name || generalData.full_name || "";
       const effectivePhone = user?.phone || generalData.phone_number || "";
       const effectiveRole = user?.activeRole || user?.accountType || accountType || generalData.active_role;
@@ -157,6 +161,8 @@ export function useProfile() {
 
   useEffect(() => {
     if (serviceProviderData) {
+
+
       if (serviceProviderData.business_name) {
         setEditBusinessName(serviceProviderData.business_name);
       }
@@ -191,11 +197,21 @@ export function useProfile() {
         ? `${tenantData.lga}, ${tenantData.state}${tenantData.country ? `, ${tenantData.country}` : ""}`
         : "";
 
-  const rawKycStatus =
-    generalData?.kyc?.verification_status || tenantData?.verification_status;
-  const verificationStatus = rawKycStatus
-    ? `KYC Identity ${rawKycStatus.charAt(0).toUpperCase() + rawKycStatus.slice(1)}`
-    : "KYC Identity Status";
+  const rawKycStatus = (
+    generalData?.kyc?.verification_status ||
+    tenantData?.verification_status ||
+    user?.kycStatus ||
+    "unverified"
+  ).toLowerCase();
+
+  const verificationStatus =
+    rawKycStatus === "verified"
+      ? "Verified"
+      : rawKycStatus === "pending"
+      ? "Pending Review"
+      : rawKycStatus === "declined" || rawKycStatus === "rejected"
+      ? "Declined"
+      : "Unverified";
 
   const handlePickAvatar = async () => {
     try {
@@ -237,15 +253,24 @@ export function useProfile() {
       }
 
       // 1. General Profile / KYC Update
-      const kycPayload = {
+      const kycPayload: UpdateGeneralKycPayload = {
         country: "Nigeria",
-        state: editState || generalData?.kyc?.state || "State",
-        lga: editLga || generalData?.kyc?.lga || "LGA",
-        id_type: (generalData?.kyc?.id_type as any) || "nin",
-        id_number: generalData?.kyc?.id_number || "12345678901",
-        avatar_url: editAvatar || userAvatar,
+        state: editState || generalData?.kyc?.state || undefined,
+        lga: editLga || generalData?.kyc?.lga || undefined,
+        avatar_url: editAvatar || userAvatar || undefined,
         full_name: editName.trim() || undefined,
       };
+
+      // Preserve existing verified/submitted KYC identity fields; do not fabricate numbers
+      if (generalData?.kyc?.id_type) {
+        kycPayload.id_type = generalData.kyc.id_type;
+      }
+      if (generalData?.kyc?.id_number) {
+        kycPayload.id_number = generalData.kyc.id_number;
+      }
+      if (generalData?.kyc?.id_image_url) {
+        kycPayload.id_image_url = generalData.kyc.id_image_url;
+      }
 
       const kycRes = await updateGeneralKyc(kycPayload).unwrap();
       if ((kycRes as any)?.error || (kycRes as any)?.success === false) {
@@ -255,6 +280,7 @@ export function useProfile() {
         });
         return;
       }
+
 
       // 2. Service Provider Profile Update (if Service Provider)
       if (isServiceProvider) {

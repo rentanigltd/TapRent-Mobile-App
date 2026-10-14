@@ -1,4 +1,5 @@
 import { selectUser } from '@/features/auth/authSelectors';
+import { updateUserProfile } from '@/features/auth/authSlice';
 import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
 import {
   useGetUserProfileQuery,
@@ -8,11 +9,13 @@ import {
   useVerifyUserEmailOtpMutation,
   useVerifyUserPhoneOtpMutation,
 } from '@/services/userApi';
+import { updateStoredAuthUser } from '@/utils/authStorage';
 import { pickAndUploadImage, takePhotoAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+
 
 export interface DocumentOption {
   key: string;
@@ -35,6 +38,7 @@ export const CORPORATE_ID_OPTIONS: DocumentOption[] = [
 
 export function useVerification() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const searchParams = useLocalSearchParams<{ activeTab?: string; mode?: 'email' | 'phone' }>();
   const { toast, modal } = useToast();
 
@@ -45,14 +49,16 @@ export function useVerification() {
   // Verification Status Locking State
   const verificationStatus = (
     generalData?.kyc?.verification_status ||
+    user?.kycStatus ||
     (user as any)?.verification_status ||
     'unverified'
   ).toLowerCase();
 
   const rejectionReason =
-    (generalData?.kyc as any)?.rejection_reason ||
-    (generalData?.kyc as any)?.notes ||
+    generalData?.kyc?.rejection_reason ||
+    generalData?.kyc?.notes ||
     'Document was unclear or details could not be validated. Please upload a clear valid document.';
+
 
   const [isLockedStatusOverridden, setIsLockedStatusOverridden] = useState(false);
 
@@ -300,11 +306,33 @@ export function useVerification() {
       });
       return;
     }
+    if (!idImageUrl) {
+      modal.error({
+        title: "Document Required",
+        message: "Please upload a clear photo or copy of your identification document.",
+      });
+      return;
+    }
+    if (!stateName || !lga) {
+      modal.error({
+        title: "Location Required",
+        message: "Please select your State and LGA of operation or residence.",
+      });
+      return;
+    }
     toast.info('Details saved. Please take a selfie to continue.');
     setStep(2);
   };
 
   const handleConfirmSelfie = async () => {
+    if (!avatarUrl) {
+      modal.error({
+        title: "Selfie Required",
+        message: "Please capture a clear selfie photo to complete your verification.",
+      });
+      return;
+    }
+
     try {
       const response = await updateGeneralKyc({
         country,
@@ -317,6 +345,20 @@ export function useVerification() {
       }).unwrap();
 
       if (response.success) {
+        dispatch(
+          updateUserProfile({
+            state: stateName,
+            lga,
+            avatar: avatarUrl || undefined,
+            kycStatus: 'pending',
+          })
+        );
+        await updateStoredAuthUser({
+          state: stateName,
+          lga,
+          avatar: avatarUrl || undefined,
+          kycStatus: 'pending',
+        });
         modal.success({
           title: "Success",
           message: response.message || 'Verification submitted successfully.',

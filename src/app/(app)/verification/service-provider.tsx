@@ -172,6 +172,10 @@ export default function ServiceProviderVerificationScreen() {
       toast.error('Please enter your business name.');
       return;
     }
+    if (!businessIdNumber.trim()) {
+      toast.error('Please enter your Business / CAC ID number.');
+      return;
+    }
     if (!yearsExperience) {
       toast.error('Please select your experience.');
       return;
@@ -194,10 +198,11 @@ export default function ServiceProviderVerificationScreen() {
         state: stateName,
         lga: lga,
         id_type: mapIdType(governmentIdType),
-        id_number: businessIdNumber.trim() || '12345678901',
+        id_number: businessIdNumber.trim(),
         id_image_url: idDocumentUrl || undefined,
         avatar_url: selfieUrl || undefined,
       }).unwrap();
+
 
       // 2. Persist Service Provider Profile & Trade Qualifications (PUT /service-provider/profile)
       const spPayload: UpdateServiceProviderProfilePayload = {
@@ -467,9 +472,10 @@ export default function ServiceProviderVerificationScreen() {
 
         {/* Footer */}
         <Text style={styles.termsFooter}>
-          By signing up to create an account, I accept the{'\n'}company's{' '}
+          By signing up to create an account, I accept the{'\n'}{"company's"}{' '}
           <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
         </Text>
+
       </ScrollView>
     </SafeAreaView>
   );

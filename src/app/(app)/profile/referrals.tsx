@@ -23,6 +23,7 @@ export default function ReferralsScreen() {
     referrals,
     isLoading,
     isFetching,
+    isError,
     refetch,
     handleCopyCode,
     handleShareLink,
@@ -77,12 +78,15 @@ export default function ReferralsScreen() {
         <ReferralHistoryCard
           referrals={referrals}
           isLoading={isLoading}
+          isError={isError}
+          onRetry={refetch}
           currency={summary?.currency}
         />
 
         {/* How It Works */}
         <ReferralHowItWorksCard />
       </ScrollView>
+
     </SafeAreaView>
   );
 }

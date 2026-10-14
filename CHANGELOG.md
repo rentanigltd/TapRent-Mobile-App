@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat: User Profile & Identity/KYC Verification Reconciliation (Phase 4)
+
+- **Backend Contract Reconciliation (`GET /user/profile`, `PATCH /user/profile`)**:
+  - Confirmed canonical backend KYC submission endpoint is `PATCH /user/profile` ("Update Profile KYC Information"), dispelling nonexistent `POST /kyc/submit`.
+  - Added typed KYC metadata fields (`rejection_reason`, `notes`, `verified_at`, `verified_by`) to `UserKycInfo` in `user.ts`.
+  - Supported nullable `kyc` objects in `GeneralUserProfileData` to handle users without KYC records.
+- **Eradication of Fabricated KYC & Profile Fallbacks**:
+  - Removed dummy fallback ID number (`"12345678901"`), dummy ID type (`"nin"`), and dummy location (`"State"`, `"LGA"`) from `useProfile.ts:handleSaveProfile`, ensuring profile edits never corrupt server KYC state.
+  - Enforced business/CAC ID number validation in `service-provider.tsx` and removed the hardcoded `'12345678901'` fallback.
+- **KYC Status Presentation & Flow Hardening**:
+  - Harmonized verification status mapping in `useProfile.ts` across `generalData.kyc`, `tenantData`, and Redux/SecureStore `user.kycStatus` (`"Verified"`, `"Pending Review"`, `"Declined"`, `"Unverified"`).
+  - Hardened Step 1 validation in `useVerification.ts` to require document upload and location before proceeding to selfie capture.
+  - Added Redux state dispatch and SecureStore session updates upon successful KYC submission in `useVerification.ts`.
+
 ### feat: Referrals Management & Truthful Backend Integration (Phase 3)
 
 - **Referrals API Contract Integration (`GET /user/referrals`)**:
