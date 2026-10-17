@@ -121,18 +121,7 @@ export default function AddBankAccountScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Hero Instructions Card */}
-          <View style={styles.heroCard}>
-            <View style={styles.heroIconBox}>
-              <Ionicons name="shield-checkmark" size={24} color={Palette.primary.forestGreen} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.heroTitle}>Bank-Grade Settlement Linking</Text>
-              <Text style={styles.heroDescription}>
-                Link your verified 10-digit Nigerian NUBAN account. Withdrawals and rental payouts are automatically disbursed here.
-              </Text>
-            </View>
-          </View>
+
 
           {/* Form Fields */}
           <View style={styles.formCard}>
