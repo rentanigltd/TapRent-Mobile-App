@@ -33,9 +33,23 @@ export interface ConversationParticipantItem {
   avatar?: string;
 }
 
+export interface GetConversationsParams {
+  page?: number;
+  limit?: number;
+}
+
+export interface ConversationsResponse {
+  conversations: Conversation[];
+  items?: Conversation[];
+  page: number;
+  limit: number;
+  total_items: number;
+  total_pages: number;
+}
+
 export interface Conversation {
   id: string;
-  context_type?: 'direct' | 'property' | string;
+  context_type?: 'direct' | 'property' | 'service_request' | 'hire_agent' | 'tenancy' | string;
   context_id?: string;
   participant?: ChatUserParticipant;
   recipient?: ChatUserParticipant;
@@ -53,12 +67,28 @@ export interface Conversation {
   unread_count?: number;
   created_at?: string;
   updated_at?: string;
-  // UI helper fields
+  // UI helper fields (retained for backward compatibility)
   userName?: string;
   userAvatar?: string;
   lastMessage?: string;
   timestamp?: string;
   unread?: boolean;
+}
+
+export interface ConversationListItem {
+  id: string;
+  userName: string;
+  userAvatar?: string;
+  lastMessage: string;
+  timestamp: string;
+  rawTimestamp: number;
+  unread: boolean;
+  unreadCount: number;
+  contextType: 'property' | 'service_request' | 'direct' | 'hire_agent' | 'tenancy' | string;
+  contextId: string;
+  counterpartId?: string;
+  counterpartRole?: string;
+  isContextFallback?: boolean;
 }
 
 export interface ChatMessageReply {

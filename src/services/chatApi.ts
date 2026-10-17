@@ -1,6 +1,6 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { ChatMessage, Conversation } from '@/types/message';
+import { ChatMessage, Conversation, ConversationsResponse, GetConversationsParams } from '@/types/message';
 
 export interface CreateConversationPayload {
   recipient_id: string;
@@ -31,9 +31,43 @@ export interface DeleteMessagePayload {
 
 export const chatApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getConversations: builder.query<ApiResponse<any>, void>({
-      query: () => '/conversations',
-      providesTags: ['Conversations' as any],
+    getConversations: builder.query<ApiResponse<ConversationsResponse>, GetConversationsParams | void>({
+      query: (params) => {
+        const page = params?.page ?? 1;
+        const limit = params?.limit ?? 20;
+        return `/conversations?page=${page}&limit=${limit}`;
+      },
+      serializeQueryArgs: ({ endpointName }) => {
+        return endpointName;
+      },
+      merge: (currentCache, newItems, { arg }) => {
+        if (!arg || arg.page === 1) {
+          return newItems;
+        }
+        if (newItems?.data?.conversations && currentCache?.data?.conversations) {
+          const map = new Map<string, Conversation>();
+          currentCache.data.conversations.forEach((item) => map.set(item.id, item));
+          newItems.data.conversations.forEach((item) => map.set(item.id, item));
+          currentCache.data.conversations = Array.from(map.values()).sort((a, b) => {
+            const tA = new Date(a.last_message_at || a.updated_at || a.created_at || 0).getTime();
+            const tB = new Date(b.last_message_at || b.updated_at || b.created_at || 0).getTime();
+            return tB - tA;
+          });
+          currentCache.data.page = newItems.data.page;
+          currentCache.data.total_pages = newItems.data.total_pages;
+          currentCache.data.total_items = newItems.data.total_items;
+        }
+      },
+      forceRefetch({ currentArg, previousArg }) {
+        return currentArg !== previousArg;
+      },
+      providesTags: (result) =>
+        result?.data?.conversations
+          ? [
+              ...result.data.conversations.map(({ id }) => ({ type: 'Conversations' as any, id })),
+              { type: 'Conversations' as any, id: 'LIST' },
+            ]
+          : [{ type: 'Conversations' as any, id: 'LIST' }],
     }),
 
     getConversationMessages: builder.query<ApiResponse<ChatMessage[]>, GetMessagesParams>({

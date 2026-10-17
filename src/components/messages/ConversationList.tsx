@@ -1,41 +1,115 @@
 import { ConversationRow } from '@/components/messages/ConversationRow';
 import { ConversationListSkeleton } from '@/components/ui/conversation-skeleton';
-import { Palette, Typography } from '@/constants/theme';
-import { Conversation } from '@/types/message';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { ConversationListItem } from '@/types/message';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
-import { FlatList, ListRenderItem, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  ListRenderItem,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 interface ConversationListProps {
-  conversations: Conversation[];
+  conversations: ConversationListItem[];
   isLoading?: boolean;
-  onConversationPress?: (conversation: Conversation) => void;
+  isError?: boolean;
+  errorMessage?: string;
+  onRetry?: () => void;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
+  onEndReached?: () => void;
+  isFetchingMore?: boolean;
+  searchQuery?: string;
+  onConversationPress?: (conversation: ConversationListItem) => void;
 }
 
 export const ConversationList: React.FC<ConversationListProps> = ({
   conversations,
   isLoading = false,
+  isError = false,
+  errorMessage,
+  onRetry,
+  isRefreshing = false,
+  onRefresh,
+  onEndReached,
+  isFetchingMore = false,
+  searchQuery = '',
   onConversationPress,
 }) => {
-  if (isLoading) {
+  // Initial loading skeleton
+  if (isLoading && conversations.length === 0) {
     return <ConversationListSkeleton count={6} />;
   }
 
-  const renderItem: ListRenderItem<Conversation> = ({ item }) => (
+  // Explicit error state when list is empty
+  if (isError && conversations.length === 0) {
+    return (
+      <View style={styles.emptyContainer}>
+        <View style={styles.errorIconBox}>
+          <Ionicons name="alert-circle-outline" size={44} color="#DC2626" />
+        </View>
+        <Text style={styles.emptyTitle}>Unable to Load Inbox</Text>
+        <Text style={styles.emptySub}>
+          {errorMessage || 'A network error occurred while loading your conversations. Please check your connection and try again.'}
+        </Text>
+        {onRetry && (
+          <TouchableOpacity style={styles.retryBtn} onPress={onRetry} activeOpacity={0.8}>
+            <Ionicons name="refresh-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.retryBtnText}>Try Again</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  }
+
+  const renderItem: ListRenderItem<ConversationListItem> = ({ item }) => (
     <ConversationRow conversation={item} onPress={onConversationPress} />
   );
 
-  const renderEmptyComponent = () => (
-    <View style={styles.emptyContainer}>
-      <View style={styles.emptyIconBox}>
-        <Ionicons name="chatbubbles-outline" size={48} color={Palette.primary.darkGreen} />
+  const renderEmptyComponent = () => {
+    const isSearchActive = Boolean(searchQuery.trim());
+
+    if (isSearchActive) {
+      return (
+        <View style={styles.emptyContainer}>
+          <View style={styles.searchEmptyIconBox}>
+            <Ionicons name="search-outline" size={40} color={Palette.neutrals.ash} />
+          </View>
+          <Text style={styles.emptyTitle}>No Results Found</Text>
+          <Text style={styles.emptySub}>
+            No conversations matching &ldquo;{searchQuery.trim()}&rdquo; found in loaded messages.
+          </Text>
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.emptyContainer}>
+        <View style={styles.emptyIconBox}>
+          <Ionicons name="chatbubbles-outline" size={44} color={Palette.primary.darkGreen} />
+        </View>
+        <Text style={styles.emptyTitle}>No Messages Yet</Text>
+        <Text style={styles.emptySub}>
+          Your conversations with landlords, agents, and service providers will appear here.
+        </Text>
       </View>
-      <Text style={styles.emptyTitle}>No Messages Yet</Text>
-      <Text style={styles.emptySub}>
-        Your conversations with landlords, agents, and tenants will appear here.
-      </Text>
-    </View>
-  );
+    );
+  };
+
+  const renderFooter = () => {
+    if (!isFetchingMore) return null;
+    return (
+      <View style={styles.footerLoader}>
+        <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+      </View>
+    );
+  };
 
   return (
     <FlatList
@@ -45,6 +119,19 @@ export const ConversationList: React.FC<ConversationListProps> = ({
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
       ListEmptyComponent={renderEmptyComponent}
+      ListFooterComponent={renderFooter}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.3}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            colors={[Palette.primary.darkGreen]}
+            tintColor={Palette.primary.darkGreen}
+          />
+        ) : undefined
+      }
     />
   );
 };
@@ -62,10 +149,28 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyIconBox: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  searchEmptyIconBox: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  errorIconBox: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: '#FEE2E2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -73,14 +178,37 @@ const styles = StyleSheet.create({
   emptyTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
+    fontSize: 18,
     color: Palette.neutrals.ink,
     marginBottom: 6,
+    textAlign: 'center',
   },
   emptySub: {
     ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
+    maxWidth: 280,
+  },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 20,
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  retryBtnText: {
+    color: '#FFFFFF',
+    fontFamily: 'P600',
+    fontSize: 14,
+  },
+  footerLoader: {
+    paddingVertical: SpacingScale.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

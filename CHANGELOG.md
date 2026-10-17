@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(messaging): Conversations Inbox integration, pagination & resilience improvements
+
+- **Defensive Counterpart Identification (`conversationUtils.ts`)**:
+  - Implemented 3-tier counterpart resolution algorithm with verified ID exclusion and email secondary check.
+  - Eliminated accidental self-display by falling back to context-based titles (`[Service Ticket: ...]`, `Property Inquiry`, or `Conversation`) whenever identity is uncertain.
+  - Removed reliance on name matching for user identity.
+- **Authoritative WebSocket Synchronization (`useChatWebSocket.ts` & `message.tsx`)**:
+  - Configured RTK Query as the single source of truth for the conversation list.
+  - Added coalesced revalidation with a 1000ms trailing debounce for incoming WebSocket message and read events.
+  - Removed speculative client-side unread counts and optimistic preview updates.
+- **Deterministic Pagination & Cache Merging (`chatApi.ts` & `message.tsx`)**:
+  - Added `GetConversationsParams` and `ConversationsResponse` contracts with `page` and `limit`.
+  - Configured RTK Query `serializeQueryArgs` and `merge` to deduplicate by ID and maintain newest-first ordering.
+  - Implemented infinite scroll pagination with `onEndReached` and `ListFooterComponent` loading indicator.
+  - Added pull-to-refresh (`RefreshControl`) restarting dataset revalidation from page 1.
+- **UX & Visual Polish (`ConversationRow.tsx` & `ConversationList.tsx`)**:
+  - Replaced plain unread red dot with a numeric unread pill badge (`my_unread` count).
+  - Added visual context badges for `Property Inquiry`, `Service Ticket`, `Agent Request`, and `Tenancy`.
+  - Added bold typography distinction for unread conversations (`P700`).
+  - Added dedicated full-screen Error View with retry button on API failure, replacing false "No Messages Yet" states.
+  - Added transparent local search scope hints and honest 3-dots action menu.
+
 ### feat(auth): Service provider profile completion onboarding during role switching
 
 - **Service Provider Profile Endpoint (`PUT /service-provider/profile`)**:

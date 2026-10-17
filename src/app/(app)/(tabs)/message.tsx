@@ -3,213 +3,125 @@ import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { selectUser } from "@/features/auth/authSelectors";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import { useGetConversationsQuery } from "@/services/chatApi";
-import { Conversation } from "@/types/message";
+import { Conversation, ConversationListItem } from "@/types/message";
+import { mapConversationToListItem } from "@/utils/conversationUtils";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-    Modal,
-    RefreshControl,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  Modal,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
-
-const formatConversationTime = (isoString?: string): string => {
-  if (!isoString) return "";
-  try {
-    const date = new Date(isoString);
-    const now = new Date();
-    const isToday = date.toDateString() === now.toDateString();
-
-    if (isToday) {
-      return date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    }
-    return date.toLocaleDateString([], { month: "short", day: "numeric" });
-  } catch {
-    return "";
-  }
-};
-
-const capitalizeWords = (str?: string): string => {
-  if (!str) return "";
-  return str
-    .trim()
-    .split(/\s+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(" ");
-};
-
-const resolveCounterpart = (item: Conversation, currentUserId?: string) => {
-  // 1. If participants array is available, find the participant that isn't the logged-in user
-  if (Array.isArray(item.participants) && item.participants.length > 0) {
-    const otherParticipant =
-      item.participants.find(
-        (p: any) =>
-          (p.user_id && currentUserId && p.user_id !== currentUserId) ||
-          (p.profile?.user_id && currentUserId && p.profile.user_id !== currentUserId)
-      ) ||
-      item.participants.find(
-        (p: any) =>
-          p.profile?.full_name ||
-          p.profile?.name ||
-          p.full_name ||
-          p.name
-      ) ||
-      item.participants[0];
-
-    const profile = otherParticipant?.profile || otherParticipant;
-    const name = profile?.full_name || profile?.name || otherParticipant?.full_name || otherParticipant?.name;
-    const avatar = profile?.avatar_url || profile?.avatar || otherParticipant?.avatar_url || otherParticipant?.avatar;
-
-    if (name) {
-      return {
-        name: capitalizeWords(name),
-        avatar,
-      };
-    }
-  }
-
-  // 2. If recipient object is provided
-  if (item.recipient) {
-    const name = item.recipient.full_name || item.recipient.name;
-    const avatar = item.recipient.avatar_url || item.recipient.avatar;
-    if (name) {
-      return {
-        name: capitalizeWords(name),
-        avatar,
-      };
-    }
-  }
-
-  // 3. Fallback to legacy participant object
-  if (item.participant) {
-    const name = item.participant.full_name || item.participant.name;
-    const avatar = item.participant.avatar_url || item.participant.avatar;
-    if (name) {
-      return {
-        name: capitalizeWords(name),
-        avatar,
-      };
-    }
-  }
-
-  return {
-    name: "Renta User",
-    avatar: undefined,
-  };
-};
 
 const Message = () => {
   const router = useRouter();
   const { toast } = useToast();
   const currentUser = useSelector(selectUser);
-  const currentUserId = currentUser?.id;
 
+  // Pagination parameters
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+
+  const wsDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // RTK Query: Single source of truth for conversation list (merged by chatApi)
   const {
     data: responseData,
     isLoading,
     isFetching,
+    isError,
+    error,
     refetch,
-  } = useGetConversationsQuery();
-  const { latestMessage } = useChatWebSocket();
+  } = useGetConversationsQuery({ page: currentPage, limit: 20 });
 
-  useEffect(() => {
-    if (latestMessage) {
-      refetch();
-    }
-  }, [latestMessage, refetch]);
+  // WebSocket hook: provides real-time event notifications
+  const { latestMessage, editedMessage, deletedMessageId } = useChatWebSocket();
 
-  const rawData = responseData?.data;
-  console.log("responseData", rawData);
-  let apiConversations: any[] = [];
-  if (Array.isArray(rawData)) {
-    apiConversations = rawData;
-  } else if (rawData && typeof rawData === "object") {
-    if (Array.isArray((rawData as any).conversations)) {
-      apiConversations = (rawData as any).conversations;
-    } else if (Array.isArray((rawData as any).items)) {
-      apiConversations = (rawData as any).items;
-    } else if (Array.isArray((rawData as any).data)) {
-      apiConversations = (rawData as any).data;
-    }
-  } else if (Array.isArray(responseData)) {
-    apiConversations = responseData as any;
-  }
+  // Derived dataset from RTK Query cache
+  const totalPages = responseData?.data?.total_pages ?? 1;
+  const rawConversations: Conversation[] = useMemo(() => {
+    return responseData?.data?.conversations ?? [];
+  }, [responseData]);
 
-  const formattedConversations: Conversation[] = apiConversations.map(
-    (item) => {
-      const { name: participantName, avatar } = resolveCounterpart(item, currentUserId);
-
-      let lastMsgText = "No messages yet";
-      if (item.last_message?.content) {
-        lastMsgText = item.last_message.content;
-      } else if (item.last_message_preview) {
-        lastMsgText = item.last_message_preview;
-      } else if (item.last_message?.message_type === "image") {
-        lastMsgText = "📷 Photo attachment";
-      } else if (item.last_message?.message_type === "document") {
-        lastMsgText = "📄 Document attachment";
+  // Pull-to-refresh & dataset revalidation: restarts from page 1
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      if (currentPage === 1) {
+        await refetch();
+      } else {
+        setCurrentPage(1);
       }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [currentPage, refetch]);
 
-      const rawTime =
-        item.last_message_at ||
-        item.last_message?.created_at ||
-        item.updated_at ||
-        item.created_at;
+  // Infinite scroll: fetch next page when user scrolls past threshold
+  const handleEndReached = useCallback(() => {
+    if (isFetching || isLoading || isRefreshing) return;
+    if (currentPage >= totalPages) return;
 
-      const isUnread = ((item.my_unread ?? item.unread_count) || 0) > 0;
+    setCurrentPage((prev) => prev + 1);
+  }, [isFetching, isLoading, isRefreshing, currentPage, totalPages]);
 
-      return {
-        ...item,
-        userName: participantName,
-        userAvatar: avatar,
-        lastMessage: lastMsgText,
-        timestamp: formatConversationTime(rawTime),
-        unread: isUnread,
-      };
-    },
-  );
+  // WebSocket synchronization: Coalesce events with 1000ms trailing debounce
+  // Restarts from page 1 to guarantee authoritative state without speculative counter arithmetic
+  useEffect(() => {
+    if (!latestMessage && !editedMessage && !deletedMessageId) return;
+
+    if (wsDebounceRef.current) {
+      clearTimeout(wsDebounceRef.current);
+    }
+
+    wsDebounceRef.current = setTimeout(() => {
+      handleRefresh();
+    }, 1000);
+
+    return () => {
+      if (wsDebounceRef.current) {
+        clearTimeout(wsDebounceRef.current);
+      }
+    };
+  }, [latestMessage, editedMessage, deletedMessageId, handleRefresh]);
+
+  // Map pure backend DTOs to UI presentation model using defensive counterpart resolution
+  const mappedConversations: ConversationListItem[] = useMemo(() => {
+    return rawConversations.map((item) =>
+      mapConversationToListItem(item, currentUser)
+    );
+  }, [rawConversations, currentUser]);
+
+  // Local search filtering over currently loaded dataset
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
-  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
-  const [mutedIds, setMutedIds] = useState<string[]>([]);
-  const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
-  const filteredConversations = formattedConversations
-    .filter((c) => !deletedIds.includes(c.id))
-    .filter((c) => {
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        c.userName?.toLowerCase().includes(q) ||
-        c.lastMessage?.toLowerCase().includes(q)
-      );
-    })
-    .sort((a, b) => {
-      const aPinned = pinnedIds.includes(a.id);
-      const bPinned = pinnedIds.includes(b.id);
-      if (aPinned && !bPinned) return -1;
-      if (!aPinned && bPinned) return 1;
-      return 0;
-    });
+  const filteredConversations = useMemo(() => {
+    if (!searchQuery.trim()) return mappedConversations;
+    const q = searchQuery.toLowerCase().trim();
+    return mappedConversations.filter(
+      (c) =>
+        c.userName.toLowerCase().includes(q) ||
+        c.lastMessage.toLowerCase().includes(q)
+    );
+  }, [mappedConversations, searchQuery]);
 
-  const handleConversationPress = (conversation: Conversation) => {
+  // Navigation handlers
+  const handleConversationPress = (conversation: ConversationListItem) => {
     router.push({
       pathname: "/(app)/message/details",
       params: {
         id: conversation.id,
         userName: conversation.userName,
-        userAvatar: conversation.userAvatar,
+        userAvatar: conversation.userAvatar || "",
       },
     });
   };
@@ -224,33 +136,27 @@ const Message = () => {
     });
   };
 
-  const handleMuteAll = () => {
-    setIsOptionsModalOpen(false);
-    toast.success("Chat notifications muted");
-  };
-
   const handleToggleSearch = () => {
     setIsOptionsModalOpen(false);
     setIsSearching((prev) => !prev);
   };
 
-  const handlePinTopChat = () => {
+  const handleManualRefreshFromMenu = () => {
     setIsOptionsModalOpen(false);
-    if (formattedConversations.length > 0) {
-      const topId = formattedConversations[0].id;
-      setPinnedIds((prev) =>
-        prev.includes(topId) ? prev.filter((id) => id !== topId) : [...prev, topId],
-      );
-      toast.success(
-        pinnedIds.includes(topId) ? "Conversation unpinned" : "Conversation pinned to top",
-      );
-    }
+    handleRefresh();
+    toast.info("Refreshing conversations...");
   };
 
-  const handleDeleteChat = () => {
+  const handleSupportPressFromMenu = () => {
     setIsOptionsModalOpen(false);
-    toast.info("Swipe any message row left to delete chat");
+    handleSupportPress();
   };
+
+  const errorMessage = error
+    ? ((error as any)?.data?.message || (error as any)?.error || "Failed to load conversations")
+    : undefined;
+
+  const isFetchingMore = isFetching && currentPage > 1;
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -279,21 +185,35 @@ const Message = () => {
         </View>
       </View>
 
-      {/* Search Input Bar (when searching is active) */}
+      {/* Transparent Local Search Bar */}
       {isSearching && (
-        <View style={styles.searchBarContainer}>
-          <Ionicons name="search" size={18} color={Palette.neutrals.ash} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search conversations..."
-            placeholderTextColor={Palette.neutrals.ash}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            autoFocus
-          />
-          <TouchableOpacity onPress={() => { setSearchQuery(""); setIsSearching(false); }}>
-            <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
-          </TouchableOpacity>
+        <View style={styles.searchBarWrapper}>
+          <View style={styles.searchBarContainer}>
+            <Ionicons name="search" size={18} color={Palette.neutrals.ash} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search loaded conversations..."
+              placeholderTextColor={Palette.neutrals.ash}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              autoFocus
+            />
+            <TouchableOpacity
+              onPress={() => {
+                setSearchQuery("");
+                setIsSearching(false);
+              }}
+            >
+              <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
+            </TouchableOpacity>
+          </View>
+          {mappedConversations.length > 0 && (
+            <Text style={styles.searchScopeHint}>
+              {searchQuery.trim()
+                ? `Showing ${filteredConversations.length} of ${mappedConversations.length} loaded conversations`
+                : `Searching within ${mappedConversations.length} loaded conversations`}
+            </Text>
+          )}
         </View>
       )}
 
@@ -301,12 +221,20 @@ const Message = () => {
       <View style={styles.contentWrapper}>
         <ConversationList
           conversations={filteredConversations}
-          isLoading={isLoading && formattedConversations.length === 0}
+          isLoading={isLoading && rawConversations.length === 0}
+          isError={isError && rawConversations.length === 0}
+          errorMessage={errorMessage}
+          onRetry={handleRefresh}
+          isRefreshing={isRefreshing}
+          onRefresh={handleRefresh}
+          onEndReached={handleEndReached}
+          isFetchingMore={isFetchingMore}
+          searchQuery={searchQuery}
           onConversationPress={handleConversationPress}
         />
       </View>
 
-      {/* 3-Dots Quick Access Modal (Document Item 4.7) */}
+      {/* 3-Dots Quick Access Modal (Honest & Functional Options) */}
       <Modal
         visible={isOptionsModalOpen}
         transparent
@@ -324,19 +252,14 @@ const Message = () => {
               <Text style={styles.optionText}>Search Messages</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.optionRow} onPress={handlePinTopChat}>
-              <Ionicons name="pin-outline" size={20} color={Palette.neutrals.ink} />
-              <Text style={styles.optionText}>Pin Chat</Text>
+            <TouchableOpacity style={styles.optionRow} onPress={handleManualRefreshFromMenu}>
+              <Ionicons name="refresh-outline" size={20} color={Palette.neutrals.ink} />
+              <Text style={styles.optionText}>Refresh Inbox</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.optionRow} onPress={handleMuteAll}>
-              <Ionicons name="notifications-off-outline" size={20} color={Palette.neutrals.ink} />
-              <Text style={styles.optionText}>Mute Notifications</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.optionRow} onPress={handleDeleteChat}>
-              <Ionicons name="trash-outline" size={20} color="#DC2626" />
-              <Text style={[styles.optionText, { color: "#DC2626" }]}>Delete Chat</Text>
+            <TouchableOpacity style={styles.optionRow} onPress={handleSupportPressFromMenu}>
+              <Ionicons name="headset-outline" size={20} color={Palette.neutrals.ink} />
+              <Text style={styles.optionText}>Customer Support</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -377,15 +300,24 @@ const styles = StyleSheet.create({
   headerIconBtn: {
     padding: SpacingScale.xs,
   },
+  searchBarWrapper: {
+    backgroundColor: "#F9FAFB",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E7EB",
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 6,
+  },
   searchBarContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#FFFFFF",
     paddingHorizontal: 12,
     paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
     gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
   },
   searchInput: {
     flex: 1,
@@ -393,6 +325,13 @@ const styles = StyleSheet.create({
     fontFamily: "P400",
     color: Palette.neutrals.ink,
     padding: 0,
+  },
+  searchScopeHint: {
+    fontSize: 11,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    marginTop: 4,
+    paddingHorizontal: 4,
   },
   contentWrapper: {
     flex: 1,
@@ -410,7 +349,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     paddingVertical: 8,
-    minWidth: 180,
+    minWidth: 190,
     elevation: 4,
     shadowColor: "#000",
     shadowOpacity: 0.15,
