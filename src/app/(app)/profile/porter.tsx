@@ -318,7 +318,7 @@ export default function PorterScreen() {
                 {/* Properties & Tenancy Roster Card */}
                 <View style={styles.rosterCard}>
                   <View style={styles.rosterHeaderRow}>
-                    <View>
+                    <View style={styles.rosterHeaderTitleCol}>
                       <Text style={styles.rosterCardTitle}>Tenancy & Properties</Text>
                       <Text style={styles.rosterCardSub}>
                         Active occupied units and available listing vacancies
@@ -421,68 +421,74 @@ export default function PorterScreen() {
                             </View>
 
                             {/* Tenant Action Management Toolbar */}
-                            <View style={styles.tenantActionToolbar}>
-                              <TouchableOpacity
-                                style={styles.tenantActionBtn}
-                                activeOpacity={0.7}
-                                onPress={() => {
-                                  router.push({
-                                    pathname: '/(app)/message/details',
-                                    params: {
-                                      recipientId: tenant.phone || tenant.id,
-                                      recipientName: tenant.name,
-                                    },
-                                  });
-                                }}
+                            <View style={styles.tenantActionToolbarWrapper}>
+                              <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={styles.tenantActionToolbar}
                               >
-                                <Ionicons name="chatbubble-ellipses-outline" size={14} color={Palette.primary.darkGreen} />
-                                <Text style={styles.tenantActionText}>Chat</Text>
-                              </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={styles.tenantActionBtn}
+                                  activeOpacity={0.7}
+                                  onPress={() => {
+                                    router.push({
+                                      pathname: '/(app)/message/details',
+                                      params: {
+                                        recipientId: tenant.phone || tenant.id,
+                                        recipientName: tenant.name,
+                                      },
+                                    });
+                                  }}
+                                >
+                                  <Ionicons name="chatbubble-ellipses-outline" size={14} color={Palette.primary.darkGreen} />
+                                  <Text style={styles.tenantActionText}>Chat</Text>
+                                </TouchableOpacity>
 
-                              <TouchableOpacity
-                                style={styles.tenantActionBtn}
-                                activeOpacity={0.7}
-                                onPress={() => router.push('/(app)/profile/tenant-invitations')}
-                              >
-                                <Ionicons name="mail-outline" size={14} color="#2563EB" />
-                                <Text style={[styles.tenantActionText, { color: '#2563EB' }]}>Invite</Text>
-                              </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={styles.tenantActionBtn}
+                                  activeOpacity={0.7}
+                                  onPress={() => router.push('/(app)/profile/tenant-invitations')}
+                                >
+                                  <Ionicons name="mail-outline" size={14} color="#2563EB" />
+                                  <Text style={[styles.tenantActionText, { color: '#2563EB' }]}>Invite</Text>
+                                </TouchableOpacity>
 
-                              <TouchableOpacity
-                                style={styles.tenantActionBtn}
-                                activeOpacity={0.7}
-                                onPress={() => {
-                                  setSelectedTenancyToEdit(tenant.rawItem);
-                                  setEditUnitNumber(tenant.unitNumber);
-                                  setEditRentAmount(String(tenant.rawItem.rent_amount || ''));
-                                  setEditModalVisible(true);
-                                }}
-                              >
-                                <Ionicons name="create-outline" size={14} color="#D97706" />
-                                <Text style={[styles.tenantActionText, { color: '#D97706' }]}>Edit</Text>
-                              </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={styles.tenantActionBtn}
+                                  activeOpacity={0.7}
+                                  onPress={() => {
+                                    setSelectedTenancyToEdit(tenant.rawItem);
+                                    setEditUnitNumber(tenant.unitNumber);
+                                    setEditRentAmount(String(tenant.rawItem.rent_amount || ''));
+                                    setEditModalVisible(true);
+                                  }}
+                                >
+                                  <Ionicons name="create-outline" size={14} color="#D97706" />
+                                  <Text style={[styles.tenantActionText, { color: '#D97706' }]}>Edit</Text>
+                                </TouchableOpacity>
 
-                              <TouchableOpacity
-                                style={styles.tenantActionBtn}
-                                activeOpacity={0.7}
-                                onPress={() => router.push('/(app)/profile/portal?isExternal=true')}
-                              >
-                                <Ionicons name="document-text-outline" size={14} color="#7C3AED" />
-                                <Text style={[styles.tenantActionText, { color: '#7C3AED' }]}>Docs</Text>
-                              </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={styles.tenantActionBtn}
+                                  activeOpacity={0.7}
+                                  onPress={() => router.push('/(app)/profile/portal?isExternal=true')}
+                                >
+                                  <Ionicons name="document-text-outline" size={14} color="#7C3AED" />
+                                  <Text style={[styles.tenantActionText, { color: '#7C3AED' }]}>Docs</Text>
+                                </TouchableOpacity>
 
-                              <TouchableOpacity
-                                style={[styles.tenantActionBtn, styles.tenantActionBtnDanger]}
-                                activeOpacity={0.7}
-                                onPress={() => {
-                                  setSelectedTenancyToTerminate({ id: tenant.id, name: tenant.name });
-                                  setTerminateReason('');
-                                  setTerminateModalVisible(true);
-                                }}
-                              >
-                                <Ionicons name="trash-outline" size={14} color="#DC2626" />
-                                <Text style={[styles.tenantActionText, { color: '#DC2626' }]}>Terminate</Text>
-                              </TouchableOpacity>
+                                <TouchableOpacity
+                                  style={[styles.tenantActionBtn, styles.tenantActionBtnDanger]}
+                                  activeOpacity={0.7}
+                                  onPress={() => {
+                                    setSelectedTenancyToTerminate({ id: tenant.id, name: tenant.name });
+                                    setTerminateReason('');
+                                    setTerminateModalVisible(true);
+                                  }}
+                                >
+                                  <Ionicons name="trash-outline" size={14} color="#DC2626" />
+                                  <Text style={[styles.tenantActionText, { color: '#DC2626' }]}>Terminate</Text>
+                                </TouchableOpacity>
+                              </ScrollView>
                             </View>
                           </View>
                         ))}
@@ -885,6 +891,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
+    gap: 8,
+  },
+  rosterHeaderTitleCol: {
+    flex: 1,
+    marginRight: 4,
   },
   rosterCardTitle: {
     ...Typography.bodyM,
@@ -904,6 +915,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 10,
+    flexShrink: 0,
   },
   addTenantBtnText: {
     ...Typography.caption,
@@ -1020,14 +1032,17 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
+  tenantActionToolbarWrapper: {
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    paddingTop: 8,
+    marginTop: 2,
+  },
   tenantActionToolbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    gap: 4,
+    gap: 6,
+    paddingRight: 4,
   },
   tenantActionBtn: {
     flexDirection: 'row',
@@ -1039,6 +1054,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    flexShrink: 0,
   },
   tenantActionBtnDanger: {
     borderColor: '#FCA5A5',

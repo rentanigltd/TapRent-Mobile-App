@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(portal): Prevent layout overflow of Add Tenant and Terminate buttons in My Portal
+
+- **Constrained Header Row Title (`porter.tsx`)**: Added `flex: 1` (`rosterHeaderTitleCol`) to the "Tenancy & Properties" title and subtitle container, and added `flexShrink: 0` to `addTenantBtn`, preventing the title text from pushing the "Add Tenant" button off the right edge of the screen.
+- **Horizontal Scrolling Action Toolbar (`porter.tsx`)**: Wrapped the tenant action button row (`Chat`, `Invite`, `Edit`, `Docs`, `Terminate`) in a horizontal `ScrollView` with `flexShrink: 0` on buttons and card-spanning border top (`tenantActionToolbarWrapper`), preventing the `Terminate` button from overflowing the card and clipping the screen.
+
+### feat(auth): Persona profile completion onboarding during role switching
+
+- **Role Switch Persona Onboarding Flow (`switch-type.tsx`)**:
+  - Intercepted missing persona profile errors (`"target persona profile has not been created yet; please complete persona onboarding first"`) from `POST /user/switch-role` and prevented misleading redirection to KYC verification screens.
+  - Implemented a smooth onboarding flow allowing users to complete their persona profiles and switch roles without getting blocked.
+  - **Tenant Profile (`PUT /tenant/profile`)**: Added interactive modal capturing `employment_status`, `monthly_income_range`, and optional emergency contact (`name`, `phone_number`, `relationship`), calling `updateTenantProfile` before switching to `tenant`.
+  - **Landlord Profile (`PUT /landlord/profile`)**: Added modal capturing landlord category (`individual` vs `corporate`), optional company name, and tax ID, calling `updateLandlordProfile` before switching to `landlord`.
+  - **Agent Profile (`PUT /agent/profile`)**: Added agency setup modal capturing agency name and optional license number, calling `updateAgentProfile` before switching to `agent`.
+  - **Service Provider Profile (`PUT /service-provider/profile`)**: Fixed trade selection flow to persist profession category and business name to the profile endpoint prior to role switching.
+  - Automatically triggered `switchRoleApi` and session synchronization immediately upon successful profile creation for seamless one-tap role switching.
+
 ### feat(listing): Add comprehensive support for all 6 polymorphic property listing types
 
 - **Polymorphic Creation Payloads (`src/types/property.ts`)**:
