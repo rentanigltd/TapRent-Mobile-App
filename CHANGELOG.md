@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(wallet): Redesign withdrawal screen with modern fintech UI and unified settlement breakdown
+
+- **Luxury Hero Available Balance Card**: Replaced the pale mint box with a dark emerald card matching the wallet design system, featuring live status pill, large formatted currency, and one-tap "Withdraw Maximum" shortcut.
+- **Payment-Method Destination Card**: Upgraded destination bank presentation with 2-letter avatar initials circle, verified badge, masked account display, and modal bottom-sheet bank picker.
+- **Unified Settlement Breakdown Card**: Consolidated duplicate warning cards into a unified settlement card that seamlessly transitions from transparent fee policy into live gross-fee-net payout calculation.
+- **Interactive Fintech Controls**: Enhanced amount input with focus glow and clear action, active percentage chips (`25%`, `50%`, `75%`, `Max`), security authorization lock badge, and dynamic action button text.
+
 ### refactor: Relocate platform fee policy card to dedicated withdrawal screen
 
 - Removed [WalletFeePolicyCard](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/wallet/WalletFeePolicyCard.tsx) from the main [MyWalletScreen](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/index.tsx) to provide a cleaner balance and ledger dashboard.

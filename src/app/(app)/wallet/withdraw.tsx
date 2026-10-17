@@ -1,13 +1,14 @@
-import { WalletFeePolicyCard } from '@/components/wallet';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
 import { useWallet } from '@/hooks/useWallet';
+import { UserBankAccount } from '@/types/bank';
 import { WithdrawalPreviewResponse } from '@/types/wallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -28,10 +29,7 @@ export default function WalletWithdrawScreen() {
     isWithdrawing,
   } = useWallet();
 
-  const {
-    verifiedAccounts,
-    defaultAccount,
-  } = useBankAccounts();
+  const { verifiedAccounts, defaultAccount } = useBankAccounts();
 
   const [amountStr, setAmountStr] = useState<string>('');
   const [selectedBankId, setSelectedBankId] = useState<string | undefined>(
@@ -43,10 +41,13 @@ export default function WalletWithdrawScreen() {
   const [isPreviewLoading, setIsPreviewLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isBankPickerOpen, setIsBankPickerOpen] = useState<boolean>(false);
+  const [isAmountFocused, setIsAmountFocused] = useState<boolean>(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState<boolean>(false);
 
   const available = availableCash ?? 0;
-  const selectedAccount =
-    verifiedAccounts.find((b) => b.id === selectedBankId) || defaultAccount;
+  const selectedAccount = useMemo(() => {
+    return verifiedAccounts.find((b) => b.id === selectedBankId) || defaultAccount;
+  }, [verifiedAccounts, selectedBankId, defaultAccount]);
 
   // Debounced fee preview calculation from backend
   useEffect(() => {
@@ -80,6 +81,16 @@ export default function WalletWithdrawScreen() {
       clearTimeout(timer);
     };
   }, [amountStr, handlePreviewFee]);
+
+  const numAmount = Number(amountStr) || 0;
+
+  // Active percentage chip calculation
+  const activePercent = useMemo(() => {
+    if (available <= 0 || numAmount <= 0) return null;
+    return [25, 50, 75, 100].find(
+      (pct) => Math.floor((available * pct) / 100) === numAmount
+    );
+  }, [available, numAmount]);
 
   const handleQuickPercent = (percent: number) => {
     const calculated = Math.floor((available * percent) / 100);
@@ -139,6 +150,25 @@ export default function WalletWithdrawScreen() {
     }
   };
 
+  const isFormReady = Boolean(
+    numAmount > 0 &&
+      numAmount <= available &&
+      password.trim().length > 0 &&
+      !isWithdrawing &&
+      !isFrozen &&
+      availableCash !== null
+  );
+
+  const getBankInitials = (name?: string) => {
+    if (!name) return 'BK';
+    const clean = name.replace(/[^a-zA-Z]/g, ' ').trim();
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return clean.slice(0, 2).toUpperCase() || 'BK';
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header Bar */}
@@ -166,164 +196,284 @@ export default function WalletWithdrawScreen() {
           {/* Frozen Alert */}
           {isFrozen && (
             <View style={styles.frozenBanner}>
-              <Ionicons name="lock-closed" size={18} color="#DC2626" />
-              <Text style={styles.frozenBannerText}>
-                Your wallet is currently frozen. Withdrawals are restricted. Please contact Renta support.
-              </Text>
+              <View style={styles.frozenIconCircle}>
+                <Ionicons name="lock-closed" size={16} color="#DC2626" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.frozenTitle}>Wallet Suspended</Text>
+                <Text style={styles.frozenBannerText}>
+                  Withdrawal disbursements are currently disabled on your account. Please contact Renta support.
+                </Text>
+              </View>
             </View>
           )}
 
-          {/* Available Balance Header */}
-          <View style={styles.balanceHeader}>
-            <Text style={styles.balanceHeaderLabel}>Available Balance</Text>
-            <Text style={styles.balanceHeaderAmount}>
-              {availableCash !== null
-                ? `₦${availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })}`
-                : 'Unavailable'}
-            </Text>
+          {/* HERO AVAILABLE BALANCE CARD */}
+          <View style={styles.heroCard}>
+            <View style={styles.heroTopRow}>
+              <View style={styles.heroLabelRow}>
+                <View style={[styles.heroDot, isFrozen ? styles.heroDotFrozen : styles.heroDotActive]} />
+                <Text style={styles.heroLabel}>AVAILABLE TO WITHDRAW</Text>
+              </View>
+              <View style={styles.heroStatusPill}>
+                <Ionicons
+                  name={isFrozen ? 'close-circle' : 'checkmark-circle'}
+                  size={12}
+                  color={isFrozen ? '#FCA5A5' : '#86EFAC'}
+                />
+                <Text style={styles.heroStatusText}>{isFrozen ? 'Frozen' : 'Active Wallet'}</Text>
+              </View>
+            </View>
+
+            <View style={styles.heroFigureRow}>
+              <Text style={styles.heroCurrencySymbol}>₦</Text>
+              <Text style={styles.heroAmountText}>
+                {availableCash !== null
+                  ? availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })
+                  : '0.00'}
+              </Text>
+            </View>
+
+            {available > 0 && !isFrozen && (
+              <TouchableOpacity
+                style={styles.heroQuickActionBtn}
+                onPress={() => handleQuickPercent(100)}
+                activeOpacity={0.75}
+              >
+                <Ionicons name="flash" size={12} color="#A7F3D0" />
+                <Text style={styles.heroQuickActionText}>
+                  Use Maximum Balance (₦{available.toLocaleString()})
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
-          {/* Destination Bank Account Section */}
-          <Text style={styles.inputLabel}>Destination Settlement Account</Text>
+          {/* DESTINATION SETTLEMENT ACCOUNT */}
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionLabel}>DESTINATION SETTLEMENT ACCOUNT</Text>
+            {verifiedAccounts.length > 1 && (
+              <TouchableOpacity
+                onPress={() => setIsBankPickerOpen(true)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.switchBankLink}>Switch Bank</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
           {verifiedAccounts.length === 0 ? (
             <TouchableOpacity
               style={styles.addBankPrompt}
               onPress={() => router.push('/(app)/wallet/add-bank')}
               activeOpacity={0.8}
             >
-              <Ionicons name="add-circle-outline" size={18} color={Palette.primary.forestGreen} />
-              <Text style={styles.addBankPromptText}>Link Bank Account</Text>
+              <View style={styles.addBankIconCircle}>
+                <Ionicons name="add" size={20} color={Palette.primary.forestGreen} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.addBankPromptTitle}>No Linked Bank Account</Text>
+                <Text style={styles.addBankPromptSub}>
+                  Link your verified 10-digit NUBAN account to receive payouts.
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={Palette.primary.forestGreen} />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              style={styles.bankSelectBtn}
-              onPress={() => setIsBankPickerOpen(!isBankPickerOpen)}
-              activeOpacity={0.8}
+              style={styles.bankCard}
+              onPress={() => {
+                if (verifiedAccounts.length > 1) {
+                  setIsBankPickerOpen(true);
+                }
+              }}
+              activeOpacity={verifiedAccounts.length > 1 ? 0.75 : 1}
             >
-              <View style={styles.bankSelectInfo}>
-                <Ionicons name="business-outline" size={20} color={Palette.primary.forestGreen} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.bankNameText} numberOfLines={1}>
-                    {selectedAccount?.bank_name} • {selectedAccount?.masked_account_number}
-                  </Text>
-                  <Text style={styles.accountHolderText} numberOfLines={1}>
-                    {selectedAccount?.account_name}
-                  </Text>
-                </View>
+              <View style={styles.bankAvatarCircle}>
+                <Text style={styles.bankAvatarText}>
+                  {getBankInitials(selectedAccount?.bank_name)}
+                </Text>
               </View>
-              <Ionicons
-                name={isBankPickerOpen ? 'chevron-up' : 'chevron-down'}
-                size={18}
-                color={Palette.neutrals.ash}
-              />
+
+              <View style={styles.bankInfoCol}>
+                <View style={styles.bankNameRow}>
+                  <Text style={styles.bankNameText} numberOfLines={1}>
+                    {selectedAccount?.bank_name}
+                  </Text>
+                  <View style={styles.verifiedBadge}>
+                    <Ionicons name="checkmark-circle" size={11} color={Palette.semantic.successGreen} />
+                    <Text style={styles.verifiedBadgeText}>Verified</Text>
+                  </View>
+                </View>
+
+                <Text style={styles.bankAccountMeta} numberOfLines={1}>
+                  {selectedAccount?.masked_account_number} • {selectedAccount?.account_name}
+                </Text>
+              </View>
+
+              {verifiedAccounts.length > 1 && (
+                <View style={styles.switchIconBox}>
+                  <Ionicons name="swap-vertical" size={16} color={Palette.primary.forestGreen} />
+                </View>
+              )}
             </TouchableOpacity>
           )}
 
-          {/* Bank Dropdown Options */}
-          {isBankPickerOpen && verifiedAccounts.length > 1 && (
-            <View style={styles.bankDropdown}>
-              {verifiedAccounts.map((acc) => {
-                const isChosen = acc.id === selectedAccount?.id;
-                return (
-                  <TouchableOpacity
-                    key={acc.id}
-                    style={[styles.dropdownItem, isChosen && styles.dropdownItemChosen]}
-                    onPress={() => {
-                      setSelectedBankId(acc.id);
-                      setIsBankPickerOpen(false);
-                    }}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.dropdownBankName}>{acc.bank_name}</Text>
-                      <Text style={styles.dropdownAccountNum}>
-                        {acc.masked_account_number} • {acc.account_name}
-                      </Text>
-                    </View>
-                    {isChosen && (
-                      <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
-
-          {/* Amount Input */}
-          <Text style={[styles.inputLabel, { marginTop: SpacingScale.lg }]}>
-            Withdrawal Amount (₦)
+          {/* WITHDRAWAL AMOUNT INPUT */}
+          <Text style={[styles.sectionLabel, { marginTop: SpacingScale.lg }]}>
+            WITHDRAWAL AMOUNT
           </Text>
-          <View style={styles.inputWrapper}>
-            <Text style={styles.currencyPrefix}>₦</Text>
+
+          <View
+            style={[
+              styles.amountContainer,
+              isAmountFocused && styles.amountContainerFocused,
+            ]}
+          >
+            <Text style={styles.amountPrefix}>₦</Text>
             <TextInput
               style={styles.amountInput}
               placeholder="0.00"
-              placeholderTextColor={Palette.neutrals.ash}
+              placeholderTextColor={Palette.neutrals.silver}
               keyboardType="number-pad"
               value={amountStr}
               onChangeText={handleAmountChange}
               editable={!isWithdrawing && !isFrozen}
+              onFocus={() => setIsAmountFocused(true)}
+              onBlur={() => setIsAmountFocused(false)}
             />
-          </View>
-
-          {/* Quick Percentage Chips */}
-          <View style={styles.percentRow}>
-            {[25, 50, 75, 100].map((pct) => (
+            {amountStr.length > 0 && !isWithdrawing && (
               <TouchableOpacity
-                key={pct}
-                style={styles.percentChip}
-                onPress={() => handleQuickPercent(pct)}
-                disabled={isWithdrawing || isFrozen}
+                onPress={() => handleAmountChange('')}
+                style={styles.clearAmountBtn}
+                activeOpacity={0.7}
               >
-                <Text style={styles.percentChipText}>{pct === 100 ? 'All' : `${pct}%`}</Text>
+                <Ionicons name="close-circle" size={20} color={Palette.neutrals.silver} />
               </TouchableOpacity>
-            ))}
+            )}
           </View>
 
-          {/* Dynamic Fee Preview Card from Backend */}
-          {isPreviewLoading ? (
-            <View style={styles.previewLoadingBox}>
-              <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
-              <Text style={styles.previewLoadingText}>Calculating platform fees...</Text>
-            </View>
-          ) : preview ? (
-            <View style={styles.previewBox}>
-              <View style={styles.previewRow}>
-                <Text style={styles.previewLabel}>Gross Amount:</Text>
-                <Text style={styles.previewVal}>₦{preview.requested_amount.toLocaleString()}</Text>
-              </View>
-              <View style={styles.previewRow}>
-                <Text style={styles.previewLabel}>
-                  Processing Fee ({preview.fee_percentage}% capped at ₦{preview.fee_cap}):
-                </Text>
-                <Text style={[styles.previewVal, { color: '#DC2626' }]}>
-                  -₦{preview.fee_amount.toLocaleString()}
-                </Text>
-              </View>
-              <View style={styles.previewDivider} />
-              <View style={styles.previewRow}>
-                <Text style={styles.netPayoutLabel}>Net Settlement Payout:</Text>
-                <Text style={styles.netPayoutVal}>₦{preview.net_payout.toLocaleString()}</Text>
-              </View>
-            </View>
-          ) : null}
-
-          {/* Platform Fee & Settlement Rules Card */}
-          <View style={{ marginTop: SpacingScale.md }}>
-            <WalletFeePolicyCard
-              feePercentage={preview?.fee_percentage ?? 10}
-              feeCap={preview?.fee_cap ?? 500}
-            />
+          {/* QUICK PERCENTAGE CHIPS */}
+          <View style={styles.percentRow}>
+            {[25, 50, 75, 100].map((pct) => {
+              const isSelected = activePercent === pct;
+              const label = pct === 100 ? 'Max (100%)' : `${pct}%`;
+              return (
+                <TouchableOpacity
+                  key={pct}
+                  style={[
+                    styles.percentChip,
+                    isSelected && styles.percentChipSelected,
+                  ]}
+                  onPress={() => handleQuickPercent(pct)}
+                  disabled={isWithdrawing || isFrozen || available <= 0}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[
+                      styles.percentChipText,
+                      isSelected && styles.percentChipTextSelected,
+                    ]}
+                  >
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
-          {/* Password Security Challenge */}
-          <Text style={[styles.inputLabel, { marginTop: SpacingScale.lg }]}>
-            Account Password (Security Verification)
+          {/* UNIFIED SETTLEMENT & FEE CARD */}
+          <View style={styles.summarySectionWrapper}>
+            {isPreviewLoading ? (
+              <View style={styles.previewLoadingBox}>
+                <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
+                <Text style={styles.previewLoadingText}>Calculating live payout fees...</Text>
+              </View>
+            ) : preview ? (
+              <View style={styles.breakdownCard}>
+                <View style={styles.breakdownHeaderRow}>
+                  <View style={styles.breakdownTitleRow}>
+                    <Ionicons name="receipt-outline" size={16} color={Palette.primary.forestGreen} />
+                    <Text style={styles.breakdownTitle}>Settlement Breakdown</Text>
+                  </View>
+                  <View style={styles.breakdownDirectPill}>
+                    <Ionicons name="flash" size={11} color={Palette.primary.forestGreen} />
+                    <Text style={styles.breakdownDirectText}>Instant Settlement</Text>
+                  </View>
+                </View>
+
+                <View style={styles.breakdownRow}>
+                  <Text style={styles.breakdownLabel}>Gross Withdrawal Amount</Text>
+                  <Text style={styles.breakdownValue}>
+                    ₦{preview.requested_amount.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+                  </Text>
+                </View>
+
+                <View style={styles.breakdownRow}>
+                  <Text style={styles.breakdownLabel}>
+                    Platform Fee ({preview.fee_percentage}% capped at ₦{preview.fee_cap})
+                  </Text>
+                  <Text style={styles.breakdownFeeValue}>
+                    -₦{preview.fee_amount.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+                  </Text>
+                </View>
+
+                <View style={styles.breakdownDivider} />
+
+                <View style={styles.breakdownTotalRow}>
+                  <View>
+                    <Text style={styles.netPayoutLabel}>Net Payout to Bank</Text>
+                    <Text style={styles.netPayoutSub}>
+                      Disbursed to {selectedAccount?.bank_name || 'verified account'}
+                    </Text>
+                  </View>
+                  <Text style={styles.netPayoutAmount}>
+                    ₦{preview.net_payout.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+                  </Text>
+                </View>
+
+                <View style={styles.settlementNoteBox}>
+                  <Ionicons name="shield-checkmark" size={13} color={Palette.primary.forestGreen} />
+                  <Text style={styles.settlementNoteText}>
+                    Disbursed directly via Paystack transfer network.
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <View style={styles.policyCard}>
+                <View style={styles.policyIconCircle}>
+                  <Ionicons name="shield-checkmark" size={18} color={Palette.primary.forestGreen} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.policyTitle}>Transparent 10% Platform Fee</Text>
+                  <Text style={styles.policyText}>
+                    Withdrawals incur a 10% platform fee, capped at ₦500 maximum. Payouts disburse directly to your verified bank account via Paystack.
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+
+          {/* PASSWORD SECURITY CHALLENGE */}
+          <Text style={[styles.sectionLabel, { marginTop: SpacingScale.lg }]}>
+            ACCOUNT PASSWORD AUTHORIZATION
           </Text>
-          <View style={styles.inputWrapper}>
+
+          <View
+            style={[
+              styles.passwordWrapper,
+              isPasswordFocused && styles.passwordWrapperFocused,
+            ]}
+          >
+            <Ionicons
+              name="lock-closed-outline"
+              size={18}
+              color={Palette.primary.forestGreen}
+              style={{ marginRight: 10 }}
+            />
             <TextInput
               style={styles.passwordInput}
               placeholder="Enter your account password"
-              placeholderTextColor={Palette.neutrals.ash}
+              placeholderTextColor={Palette.neutrals.silver}
               secureTextEntry={!showPassword}
               value={password}
               onChangeText={(t) => {
@@ -332,10 +482,13 @@ export default function WalletWithdrawScreen() {
               }}
               editable={!isWithdrawing && !isFrozen}
               autoCapitalize="none"
+              onFocus={() => setIsPasswordFocused(true)}
+              onBlur={() => setIsPasswordFocused(false)}
             />
             <TouchableOpacity
               onPress={() => setShowPassword(!showPassword)}
               style={styles.eyeBtn}
+              activeOpacity={0.7}
             >
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -345,44 +498,145 @@ export default function WalletWithdrawScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Error Message */}
+          <Text style={styles.securityHint}>
+            <Ionicons name="shield-checkmark-outline" size={12} color={Palette.neutrals.ash} /> Security check: protects against unauthorized disbursements.
+          </Text>
+
+          {/* ERROR ALERT */}
           {errorMsg && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={16} color="#DC2626" />
+              <Ionicons name="alert-circle" size={18} color={Palette.semantic.error} />
               <Text style={styles.errorText}>{errorMsg}</Text>
             </View>
           )}
 
-          {/* Disclaimers */}
-          <View style={styles.disclaimerBox}>
-            <Ionicons name="information-circle-outline" size={16} color={Palette.neutrals.slate} />
-            <Text style={styles.disclaimerText}>
-              Disbursements are settled immediately to your verified destination bank account. Bank network processing times may apply.
-            </Text>
-          </View>
-
-          {/* Submit Action */}
+          {/* SUBMIT ACTION BUTTON */}
           <TouchableOpacity
             style={[
               styles.submitBtn,
-              (!amountStr || !password || isWithdrawing || isFrozen || availableCash === null) &&
-                styles.submitBtnDisabled,
+              !isFormReady && styles.submitBtnDisabled,
             ]}
             onPress={handleSubmit}
-            disabled={!amountStr || !password || isWithdrawing || isFrozen || availableCash === null}
+            disabled={!isFormReady}
             activeOpacity={0.85}
           >
             {isWithdrawing ? (
-              <View style={styles.loadingRow}>
+              <View style={styles.btnRow}>
                 <ActivityIndicator size="small" color="#FFFFFF" />
                 <Text style={styles.submitBtnText}>Authorizing Withdrawal...</Text>
               </View>
             ) : (
-              <Text style={styles.submitBtnText}>Confirm Withdrawal</Text>
+              <View style={styles.btnRow}>
+                <Text style={[styles.submitBtnText, !isFormReady && styles.submitBtnTextDisabled]}>
+                  {preview?.net_payout
+                    ? `Withdraw ₦${preview.net_payout.toLocaleString()}`
+                    : 'Confirm Withdrawal'}
+                </Text>
+                <Ionicons
+                  name="arrow-forward-circle"
+                  size={20}
+                  color={isFormReady ? '#FFFFFF' : Palette.neutrals.ash}
+                />
+              </View>
             )}
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* MULTI-BANK SELECTION MODAL */}
+      <Modal
+        visible={isBankPickerOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsBankPickerOpen(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setIsBankPickerOpen(false)}
+        >
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeaderRow}>
+              <View>
+                <Text style={styles.modalTitle}>Choose Settlement Account</Text>
+                <Text style={styles.modalSubtitle}>
+                  Select which verified account to send funds to
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setIsBankPickerOpen(false)}
+                style={styles.modalCloseBtn}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
+              {verifiedAccounts.map((acc: UserBankAccount) => {
+                const isChosen = acc.id === selectedAccount?.id;
+                return (
+                  <TouchableOpacity
+                    key={acc.id}
+                    style={[
+                      styles.modalBankOption,
+                      isChosen && styles.modalBankOptionChosen,
+                    ]}
+                    onPress={() => {
+                      setSelectedBankId(acc.id);
+                      setIsBankPickerOpen(false);
+                    }}
+                    activeOpacity={0.75}
+                  >
+                    <View
+                      style={[
+                        styles.bankAvatarCircle,
+                        isChosen && styles.bankAvatarCircleChosen,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.bankAvatarText,
+                          isChosen && styles.bankAvatarTextChosen,
+                        ]}
+                      >
+                        {getBankInitials(acc.bank_name)}
+                      </Text>
+                    </View>
+
+                    <View style={{ flex: 1, marginLeft: 12 }}>
+                      <Text style={styles.modalBankName}>{acc.bank_name}</Text>
+                      <Text style={styles.modalAccountNum}>
+                        {acc.masked_account_number} • {acc.account_name}
+                      </Text>
+                    </View>
+
+                    {isChosen && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={22}
+                        color={Palette.primary.forestGreen}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalAddBankBtn}
+              onPress={() => {
+                setIsBankPickerOpen(false);
+                router.push('/(app)/wallet/add-bank');
+              }}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add-circle-outline" size={18} color={Palette.primary.forestGreen} />
+              <Text style={styles.modalAddBankText}>Link Another Bank Account</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -411,277 +665,542 @@ const styles = StyleSheet.create({
   scrollContent: {
     backgroundColor: '#F8FAF8',
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.lg,
+    paddingVertical: SpacingScale.md,
+    gap: SpacingScale.sm,
     flexGrow: 1,
   },
   frozenBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#FEE2E2',
+    gap: 12,
+    backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FCA5A5',
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: SpacingScale.md,
+    padding: 14,
+    borderRadius: 16,
+    marginBottom: 6,
+  },
+  frozenIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FEE2E2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  frozenTitle: {
+    fontSize: 13,
+    fontFamily: 'P700',
+    color: '#991B1B',
+    marginBottom: 2,
   },
   frozenBannerText: {
-    flex: 1,
-    fontSize: 12,
-    fontFamily: 'P500',
-    color: '#991B1B',
+    fontSize: 11,
+    fontFamily: 'P400',
+    color: '#B91C1C',
+    lineHeight: 16,
   },
-  balanceHeader: {
-    backgroundColor: Palette.primary.paleGreen,
+  heroCard: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderRadius: 22,
     padding: SpacingScale.lg,
-    borderRadius: 16,
-    marginBottom: SpacingScale.xl,
-    alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    shadowColor: Palette.primary.darkGreen,
+    shadowOpacity: 0.18,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 10,
+    marginBottom: SpacingScale.sm,
   },
-  balanceHeaderLabel: {
-    fontSize: 12,
-    fontFamily: 'P500',
-    color: Palette.primary.forestGreen,
-  },
-  balanceHeaderAmount: {
-    fontSize: 26,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    marginTop: 4,
-  },
-  inputLabel: {
-    fontSize: 12,
-    fontFamily: 'P600',
-    color: Palette.neutrals.slate,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  bankSelectBtn: {
+  heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    marginBottom: 6,
   },
-  bankSelectInfo: {
+  heroLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 6,
+  },
+  heroDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  heroDotActive: {
+    backgroundColor: '#4ADE80',
+  },
+  heroDotFrozen: {
+    backgroundColor: '#F87171',
+  },
+  heroLabel: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: '#A7F3D0',
+    letterSpacing: 0.8,
+  },
+  heroStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  heroStatusText: {
+    fontSize: 11,
+    fontFamily: 'P500',
+    color: '#A7F3D0',
+  },
+  heroFigureRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginVertical: 4,
+  },
+  heroCurrencySymbol: {
+    fontSize: 24,
+    fontFamily: 'P700',
+    color: '#A7F3D0',
+    marginRight: 4,
+    marginTop: 4,
+  },
+  heroAmountText: {
+    fontSize: 34,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+    letterSpacing: -0.5,
+  },
+  heroQuickActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    marginTop: 6,
+  },
+  heroQuickActionText: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: '#A7F3D0',
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 6,
+    marginBottom: 6,
+  },
+  sectionLabel: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: Palette.neutrals.slate,
+    letterSpacing: 0.6,
+  },
+  switchBankLink: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
+  },
+  bankCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.03,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+  },
+  bankAvatarCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  bankAvatarCircleChosen: {
+    backgroundColor: Palette.primary.forestGreen,
+    borderColor: Palette.primary.forestGreen,
+  },
+  bankAvatarText: {
+    fontSize: 13,
+    fontFamily: 'P700',
+    color: Palette.primary.forestGreen,
+  },
+  bankAvatarTextChosen: {
+    color: '#FFFFFF',
+  },
+  bankInfoCol: {
     flex: 1,
+    marginLeft: 12,
+    marginRight: 8,
+  },
+  bankNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
   },
   bankNameText: {
     fontSize: 14,
-    fontFamily: 'P600',
+    fontFamily: 'P700',
     color: Palette.neutrals.ink,
+    flexShrink: 1,
   },
-  accountHolderText: {
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: Palette.semantic.successBg,
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 6,
+  },
+  verifiedBadgeText: {
+    fontSize: 10,
+    fontFamily: 'P600',
+    color: Palette.semantic.successGreen,
+  },
+  bankAccountMeta: {
     fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    marginTop: 2,
+  },
+  switchIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   addBankPrompt: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    padding: 14,
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: Palette.primary.forestGreen,
-  },
-  addBankPromptText: {
-    fontSize: 14,
-    fontFamily: 'P600',
-    color: Palette.primary.forestGreen,
-  },
-  bankDropdown: {
-    marginTop: 6,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    borderRadius: 12,
-    paddingVertical: 6,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1.5,
+    borderColor: '#C7EAD4',
+    borderStyle: 'dashed',
+    gap: 12,
   },
-  dropdownItem: {
-    flexDirection: 'row',
+  addBankIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: Palette.primary.paleGreen,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    justifyContent: 'center',
   },
-  dropdownItemChosen: {
-    backgroundColor: Palette.primary.lightGreen,
-  },
-  dropdownBankName: {
+  addBankPromptTitle: {
     fontSize: 13,
-    fontFamily: 'P600',
+    fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
-  dropdownAccountNum: {
+  addBankPromptSub: {
     fontSize: 11,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginTop: 1,
   },
-  inputWrapper: {
+  amountContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
+    borderRadius: 16,
+    borderWidth: 1.5,
     borderColor: Palette.neutrals.border,
-    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.02,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
   },
-  currencyPrefix: {
-    fontSize: 20,
+  amountContainerFocused: {
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: '#FAFCFA',
+  },
+  amountPrefix: {
+    fontSize: 28,
     fontFamily: 'P700',
     color: Palette.primary.forestGreen,
-    marginRight: 6,
+    marginRight: 8,
   },
   amountInput: {
     flex: 1,
-    fontSize: 20,
+    fontSize: 28,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+    letterSpacing: -0.5,
+    padding: 0,
+  },
+  clearAmountBtn: {
+    padding: 4,
   },
   percentRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 10,
+    marginTop: 4,
   },
   percentChip: {
     flex: 1,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingVertical: 9,
+    borderRadius: 12,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
+  },
+  percentChipSelected: {
+    backgroundColor: Palette.primary.forestGreen,
+    borderColor: Palette.primary.forestGreen,
   },
   percentChipText: {
     fontSize: 12,
     fontFamily: 'P600',
     color: Palette.neutrals.slate,
   },
+  percentChipTextSelected: {
+    color: '#FFFFFF',
+    fontFamily: 'P700',
+  },
+  summarySectionWrapper: {
+    marginTop: 6,
+  },
   previewLoadingBox: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 12,
-    marginTop: 14,
+    borderRadius: 16,
+    padding: SpacingScale.md,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
   },
   previewLoadingText: {
     fontSize: 12,
-    fontFamily: 'P400',
+    fontFamily: 'P500',
     color: Palette.neutrals.ash,
   },
-  previewBox: {
+  breakdownCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
-    marginTop: 14,
+    borderRadius: 18,
+    padding: SpacingScale.md,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.03,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    gap: 8,
   },
-  previewRow: {
+  breakdownHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.neutrals.mist,
+  },
+  breakdownTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  breakdownTitle: {
+    fontSize: 13,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  breakdownDirectPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  breakdownDirectText: {
+    fontSize: 10,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
+  },
+  breakdownRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginTop: 2,
   },
-  previewLabel: {
+  breakdownLabel: {
     fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
-  previewVal: {
+  breakdownValue: {
     fontSize: 13,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
-  previewDivider: {
+  breakdownFeeValue: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.semantic.error,
+  },
+  breakdownDivider: {
     height: 1,
-    backgroundColor: Palette.neutrals.border,
-    marginVertical: 8,
+    backgroundColor: Palette.neutrals.mist,
+    marginVertical: 4,
+  },
+  breakdownTotalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 2,
   },
   netPayoutLabel: {
     fontSize: 14,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
-  netPayoutVal: {
-    fontSize: 16,
+  netPayoutSub: {
+    fontSize: 11,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 1,
+  },
+  netPayoutAmount: {
+    fontSize: 20,
     fontFamily: 'P700',
-    color: Palette.primary.forestGreen,
+    color: Palette.semantic.successGreen,
+    letterSpacing: -0.3,
+  },
+  settlementNoteBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    marginTop: 4,
+  },
+  settlementNoteText: {
+    fontSize: 11,
+    fontFamily: 'P500',
+    color: Palette.primary.darkGreen,
+  },
+  policyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: Palette.primary.lightGreen,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: '#C7EAD4',
+  },
+  policyIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.neutrals.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  policyTitle: {
+    fontSize: 12,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    marginBottom: 2,
+  },
+  policyText: {
+    fontSize: 11,
+    fontFamily: 'P400',
+    color: Palette.primary.darkGreen,
+    lineHeight: 16,
+  },
+  passwordWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: Palette.neutrals.border,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  passwordWrapperFocused: {
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: '#FAFCFA',
   },
   passwordInput: {
     flex: 1,
     fontSize: 14,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
+    padding: 0,
   },
   eyeBtn: {
     padding: 4,
   },
+  securityHint: {
+    fontSize: 11,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 4,
+    marginLeft: 2,
+  },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEE2E2',
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 12,
+    gap: 8,
+    backgroundColor: Palette.semantic.errorBg,
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    padding: 12,
+    borderRadius: 12,
+    marginTop: 4,
   },
   errorText: {
     fontSize: 12,
     fontFamily: 'P500',
-    color: '#DC2626',
+    color: Palette.semantic.error,
     flex: 1,
-  },
-  disclaimerBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: Palette.primary.paleGreen,
-    padding: 12,
-    borderRadius: 12,
-    marginTop: SpacingScale.lg,
-  },
-  disclaimerText: {
-    fontSize: 11,
-    fontFamily: 'P400',
-    color: Palette.primary.darkGreen,
-    flex: 1,
-    lineHeight: 16,
   },
   submitBtn: {
     backgroundColor: Palette.primary.forestGreen,
-    borderRadius: 14,
-    paddingVertical: 16,
+    borderRadius: 16,
+    paddingVertical: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: SpacingScale.xl,
-    marginBottom: SpacingScale.lg,
+    marginTop: SpacingScale.md,
+    marginBottom: SpacingScale.xl,
+    shadowColor: Palette.primary.forestGreen,
+    shadowOpacity: 0.25,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
   },
   submitBtnDisabled: {
-    opacity: 0.5,
+    backgroundColor: '#E5E7EB',
+    shadowOpacity: 0,
   },
-  loadingRow: {
+  btnRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -690,5 +1209,87 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'P700',
     color: '#FFFFFF',
+  },
+  submitBtnTextDisabled: {
+    color: Palette.neutrals.ash,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: SpacingScale.lg,
+    paddingTop: SpacingScale.lg,
+    paddingBottom: SpacingScale.xl,
+    gap: SpacingScale.md,
+  },
+  modalHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.neutrals.mist,
+  },
+  modalTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  modalCloseBtn: {
+    padding: 6,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 18,
+  },
+  modalBankOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SpacingScale.md,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    marginBottom: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  modalBankOptionChosen: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.forestGreen,
+  },
+  modalBankName: {
+    fontSize: 14,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  modalAccountNum: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  modalAddBankBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  modalAddBankText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
   },
 });
