@@ -161,6 +161,15 @@ export default function WalletWithdrawScreen() {
     setErrorMsg(null);
   };
 
+  // Dynamic font sizing for amount input so large numbers don't push content off screen
+  const amountFontSize = useMemo(() => {
+    const len = amountStr.length;
+    if (len > 8) return 18;
+    if (len > 6) return 22;
+    if (len > 5) return 24;
+    return 28;
+  }, [amountStr.length]);
+
   const handleAmountChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '');
     setAmountStr(cleaned);
@@ -392,9 +401,9 @@ export default function WalletWithdrawScreen() {
               isAmountFocused && styles.amountContainerFocused,
             ]}
           >
-            <Text style={styles.amountPrefix}>₦</Text>
+            <Text style={[styles.amountPrefix, { fontSize: amountFontSize }]}>₦</Text>
             <TextInput
-              style={styles.amountInput}
+              style={[styles.amountInput, { fontSize: amountFontSize }]}
               placeholder="0.00"
               placeholderTextColor={Palette.neutrals.silver}
               keyboardType="number-pad"
@@ -465,17 +474,19 @@ export default function WalletWithdrawScreen() {
                 </View>
 
                 <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel}>Gross Withdrawal Amount</Text>
-                  <Text style={styles.breakdownValue}>
+                  <Text style={styles.breakdownLabel} numberOfLines={1} ellipsizeMode="tail">
+                    Gross Withdrawal Amount
+                  </Text>
+                  <Text style={styles.breakdownValue} numberOfLines={1}>
                     ₦{preview.requested_amount.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
                   </Text>
                 </View>
 
                 <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel}>
+                  <Text style={styles.breakdownLabel} numberOfLines={1} ellipsizeMode="tail">
                     Platform Fee ({preview.fee_percentage}% capped at ₦{preview.fee_cap})
                   </Text>
-                  <Text style={styles.breakdownFeeValue}>
+                  <Text style={styles.breakdownFeeValue} numberOfLines={1}>
                     -₦{preview.fee_amount.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
                   </Text>
                 </View>
@@ -483,13 +494,22 @@ export default function WalletWithdrawScreen() {
                 <View style={styles.breakdownDivider} />
 
                 <View style={styles.breakdownTotalRow}>
-                  <View>
+                  <View style={styles.netPayoutCol}>
                     <Text style={styles.netPayoutLabel}>Net Payout to Bank</Text>
-                    <Text style={styles.netPayoutSub}>
+                    <Text
+                      style={styles.netPayoutSub}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
                       Disbursed to {selectedAccount?.bank_name || 'verified account'}
                     </Text>
                   </View>
-                  <Text style={styles.netPayoutAmount}>
+                  <Text
+                    style={styles.netPayoutAmount}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                  >
                     ₦{preview.net_payout.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
                   </Text>
                 </View>
@@ -590,7 +610,12 @@ export default function WalletWithdrawScreen() {
               </View>
             ) : (
               <View style={styles.btnRow}>
-                <Text style={[styles.submitBtnText, !isFormReady && styles.submitBtnTextDisabled]}>
+                <Text
+                  style={[styles.submitBtnText, !isFormReady && styles.submitBtnTextDisabled]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
                   {preview?.net_payout
                     ? `Withdraw ₦${preview.net_payout.toLocaleString()}`
                     : 'Confirm Withdrawal'}
@@ -1108,22 +1133,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginTop: 2,
   },
   breakdownLabel: {
     fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
+    flex: 1,
   },
   breakdownValue: {
     fontSize: 13,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
+    flexShrink: 0,
+    textAlign: 'right',
   },
   breakdownFeeValue: {
     fontSize: 13,
     fontFamily: 'P600',
     color: Palette.semantic.error,
+    flexShrink: 0,
+    textAlign: 'right',
   },
   breakdownDivider: {
     height: 1,
@@ -1134,7 +1165,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 2,
+    paddingVertical: 4,
+    gap: 12,
+  },
+  netPayoutCol: {
+    flex: 1,
+    marginRight: 8,
   },
   netPayoutLabel: {
     fontSize: 14,
@@ -1145,13 +1181,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    marginTop: 1,
+    marginTop: 2,
   },
   netPayoutAmount: {
     fontSize: 20,
     fontFamily: 'P700',
     color: Palette.semantic.successGreen,
     letterSpacing: -0.3,
+    flexShrink: 0,
+    textAlign: 'right',
   },
   settlementNoteBox: {
     flexDirection: 'row',
