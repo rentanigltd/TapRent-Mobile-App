@@ -4,7 +4,7 @@ import { useWallet } from '@/hooks/useWallet';
 import { UserBankAccount } from '@/types/bank';
 import { WithdrawalPreviewResponse } from '@/types/wallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -25,6 +25,8 @@ interface BackendFeeConfig {
   currency: string;
 }
 
+let cachedWithdrawFeeConfig: BackendFeeConfig | null = null;
+
 export default function WalletWithdrawScreen() {
   const {
     router,
@@ -43,8 +45,12 @@ export default function WalletWithdrawScreen() {
   );
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [feeConfig, setFeeConfig] = useState<BackendFeeConfig | null>(null);
-  const [isFeeLoading, setIsFeeLoading] = useState<boolean>(true);
+  const [feeConfig, setFeeConfig] = useState<BackendFeeConfig | null>(
+    cachedWithdrawFeeConfig
+  );
+  const [isFeeLoading, setIsFeeLoading] = useState<boolean>(
+    !cachedWithdrawFeeConfig
+  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isBankPickerOpen, setIsBankPickerOpen] = useState<boolean>(false);
   const [isAmountFocused, setIsAmountFocused] = useState<boolean>(false);
@@ -55,35 +61,57 @@ export default function WalletWithdrawScreen() {
     return verifiedAccounts.find((b) => b.id === selectedBankId) || defaultAccount;
   }, [verifiedAccounts, selectedBankId, defaultAccount]);
 
-  // Request backend fee rules once on mount
+  const handlePreviewFeeRef = useRef(handlePreviewFee);
   useEffect(() => {
-    let isMounted = true;
-    console.log('[Withdrawal Preview] Requesting backend fee rules from server...');
-    handlePreviewFee(1000)
+    handlePreviewFeeRef.current = handlePreviewFee;
+  }, [handlePreviewFee]);
+
+  const hasRequestedFeeRef = useRef(false);
+
+  // Request backend fee rules once on mount (skip if already cached)
+  useEffect(() => {
+    if (cachedWithdrawFeeConfig) {
+      console.log(
+        '[Withdrawal Preview] Backend fee rule already cached. Skipping backend request:',
+        cachedWithdrawFeeConfig
+      );
+      return;
+    }
+
+    if (hasRequestedFeeRef.current) {
+      console.log(
+        '[Withdrawal Preview] Backend fee rules request already in-flight or completed. Skipping duplicate call.'
+      );
+      return;
+    }
+    hasRequestedFeeRef.current = true;
+
+    console.log(
+      '[Withdrawal Preview] Requesting backend fee rules from server (one-time fetch)...'
+    );
+    handlePreviewFeeRef.current(1000)
       .then((res) => {
-        if (res && isMounted) {
-          console.log(
-            `[Withdrawal Preview] Backend fee rule received once: ${res.fee_percentage}% capped at ₦${res.fee_cap}. Caching rules locally:`,
-            res
-          );
-          setFeeConfig({
+        if (res) {
+          const config: BackendFeeConfig = {
             fee_percentage: res.fee_percentage,
             fee_cap: res.fee_cap,
             currency: res.currency || 'NGN',
-          });
+          };
+          cachedWithdrawFeeConfig = config;
+          console.log(
+            `[Withdrawal Preview] Backend fee rule received once: ${config.fee_percentage}% capped at ₦${config.fee_cap}. Caching rules locally:`,
+            config
+          );
+          setFeeConfig(config);
         }
       })
       .catch((err) => {
         console.warn('[Withdrawal Preview] Failed to fetch backend fee rules:', err);
       })
       .finally(() => {
-        if (isMounted) setIsFeeLoading(false);
+        setIsFeeLoading(false);
       });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [handlePreviewFee]);
+  }, []);
 
   const numAmount = Number(amountStr) || 0;
 
@@ -91,9 +119,11 @@ export default function WalletWithdrawScreen() {
   const preview: WithdrawalPreviewResponse | null = useMemo(() => {
     if (numAmount < 100) return null;
 
-    const percentage = feeConfig?.fee_percentage ?? 10;
-    const cap = feeConfig?.fee_cap ?? 500;
-    const currency = feeConfig?.currency ?? 'NGN';
+    const percentage =
+      feeConfig?.fee_percentage ?? cachedWithdrawFeeConfig?.fee_percentage ?? 10;
+    const cap = feeConfig?.fee_cap ?? cachedWithdrawFeeConfig?.fee_cap ?? 500;
+    const currency =
+      feeConfig?.currency ?? cachedWithdrawFeeConfig?.currency ?? 'NGN';
 
     const fee_amount = Math.min(Math.round((numAmount * percentage) / 100), cap);
     const net_payout = Math.max(0, numAmount - fee_amount);
