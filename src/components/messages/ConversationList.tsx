@@ -15,7 +15,9 @@ import {
   View,
 } from 'react-native';
 
-interface ConversationListProps {
+export type ConversationFilterType = 'all' | 'property' | 'service_request';
+
+export interface ConversationListProps {
   conversations: ConversationListItem[];
   isLoading?: boolean;
   isError?: boolean;
@@ -26,6 +28,7 @@ interface ConversationListProps {
   onEndReached?: () => void;
   isFetchingMore?: boolean;
   searchQuery?: string;
+  activeFilter?: ConversationFilterType;
   onConversationPress?: (conversation: ConversationListItem) => void;
 }
 
@@ -40,6 +43,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
   onEndReached,
   isFetchingMore = false,
   searchQuery = '',
+  activeFilter = 'all',
   onConversationPress,
 }) => {
   // Initial loading skeleton
@@ -76,6 +80,10 @@ export const ConversationList: React.FC<ConversationListProps> = ({
     const isSearchActive = Boolean(searchQuery.trim());
 
     if (isSearchActive) {
+      let scopeLabel = "loaded messages";
+      if (activeFilter === "property") scopeLabel = "property conversations";
+      if (activeFilter === "service_request") scopeLabel = "service tickets";
+
       return (
         <View style={styles.emptyContainer}>
           <View style={styles.searchEmptyIconBox}>
@@ -83,7 +91,35 @@ export const ConversationList: React.FC<ConversationListProps> = ({
           </View>
           <Text style={styles.emptyTitle}>No Results Found</Text>
           <Text style={styles.emptySub}>
-            No conversations matching &ldquo;{searchQuery.trim()}&rdquo; found in loaded messages.
+            No conversations matching &ldquo;{searchQuery.trim()}&rdquo; found in {scopeLabel}.
+          </Text>
+        </View>
+      );
+    }
+
+    if (activeFilter === "property") {
+      return (
+        <View style={styles.emptyContainer}>
+          <View style={styles.emptyIconBox}>
+            <Ionicons name="home-outline" size={42} color={Palette.primary.darkGreen} />
+          </View>
+          <Text style={styles.emptyTitle}>No Property Conversations Yet</Text>
+          <Text style={styles.emptySub}>
+            Inquiries and discussions regarding property listings will appear here.
+          </Text>
+        </View>
+      );
+    }
+
+    if (activeFilter === "service_request") {
+      return (
+        <View style={styles.emptyContainer}>
+          <View style={styles.emptyIconBox}>
+            <Ionicons name="construct-outline" size={42} color={Palette.primary.darkGreen} />
+          </View>
+          <Text style={styles.emptyTitle}>No Service Tickets Yet</Text>
+          <Text style={styles.emptySub}>
+            Maintenance and service request chats with service providers will appear here.
           </Text>
         </View>
       );

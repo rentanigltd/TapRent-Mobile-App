@@ -1,4 +1,4 @@
-import { ConversationList } from "@/components/messages/ConversationList";
+import { ConversationFilterType, ConversationList } from "@/components/messages/ConversationList";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { selectUser } from "@/features/auth/authSelectors";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -19,6 +20,12 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+
+const FILTER_TABS: { key: ConversationFilterType; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "property", label: "Property" },
+  { key: "service_request", label: "Service Ticket" },
+];
 
 const Message = () => {
   const router = useRouter();
@@ -100,20 +107,50 @@ const Message = () => {
     );
   }, [rawConversations, currentUser]);
 
+  // WhatsApp-style conversation filter tab state (defaults to "all")
+  const [activeFilter, setActiveFilter] = useState<ConversationFilterType>("all");
+
   // Local search filtering over currently loaded dataset
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
 
+  // Filter conversations strictly by backend context_type for active tab
+  const conversationsForTab = useMemo(() => {
+    if (activeFilter === "all") return mappedConversations;
+    return mappedConversations.filter((c) => c.contextType === activeFilter);
+  }, [mappedConversations, activeFilter]);
+
+  // Derived unread counts per filter tab
+  const unreadCounts = useMemo(() => {
+    let allCount = 0;
+    let propertyCount = 0;
+    let serviceCount = 0;
+
+    for (const c of mappedConversations) {
+      if (c.unreadCount > 0) {
+        allCount += c.unreadCount;
+        if (c.contextType === "property") {
+          propertyCount += c.unreadCount;
+        } else if (c.contextType === "service_request") {
+          serviceCount += c.unreadCount;
+        }
+      }
+    }
+
+    return { all: allCount, property: propertyCount, service_request: serviceCount };
+  }, [mappedConversations]);
+
+  // Search applies within the currently selected tab
   const filteredConversations = useMemo(() => {
-    if (!searchQuery.trim()) return mappedConversations;
+    if (!searchQuery.trim()) return conversationsForTab;
     const q = searchQuery.toLowerCase().trim();
-    return mappedConversations.filter(
+    return conversationsForTab.filter(
       (c) =>
         c.userName.toLowerCase().includes(q) ||
         c.lastMessage.toLowerCase().includes(q)
     );
-  }, [mappedConversations, searchQuery]);
+  }, [conversationsForTab, searchQuery]);
 
   // Navigation handlers
   const handleConversationPress = (conversation: ConversationListItem) => {
@@ -209,18 +246,82 @@ const Message = () => {
               <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
             </TouchableOpacity>
           </View>
-          {mappedConversations.length > 0 && (
+          {conversationsForTab.length > 0 && (
             <Text style={styles.searchScopeHint}>
               {searchQuery.trim()
-                ? `Showing ${filteredConversations.length} of ${mappedConversations.length} loaded conversations`
-                : `Searching within ${mappedConversations.length} loaded conversations`}
+                ? `Showing ${filteredConversations.length} of ${conversationsForTab.length} ${
+                    activeFilter === "all"
+                      ? "loaded"
+                      : activeFilter === "property"
+                      ? "property"
+                      : "service ticket"
+                  } conversations`
+                : `Searching within ${conversationsForTab.length} ${
+                    activeFilter === "all"
+                      ? "loaded"
+                      : activeFilter === "property"
+                      ? "property"
+                      : "service ticket"
+                  } conversations`}
             </Text>
           )}
         </View>
       )}
 
-      {/* Conversation List */}
+      {/* Conversation List & WhatsApp-Style Filter Tabs */}
       <View style={styles.contentWrapper}>
+        {/* Horizontal Rounded Filter Pills */}
+        <View style={styles.filterTabsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterTabsScrollContent}
+          >
+            {FILTER_TABS.map((tab) => {
+              const isActive = activeFilter === tab.key;
+              const unread = unreadCounts[tab.key];
+              return (
+                <TouchableOpacity
+                  key={tab.key}
+                  style={[
+                    styles.filterPill,
+                    isActive ? styles.filterPillActive : styles.filterPillInactive,
+                  ]}
+                  onPress={() => setActiveFilter(tab.key)}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      isActive ? styles.filterPillTextActive : styles.filterPillTextInactive,
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+
+                  {unread > 0 && (
+                    <View
+                      style={[
+                        styles.filterBadge,
+                        isActive ? styles.filterBadgeActive : styles.filterBadgeInactive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.filterBadgeText,
+                          isActive ? styles.filterBadgeTextActive : styles.filterBadgeTextInactive,
+                        ]}
+                      >
+                        {unread > 99 ? "99+" : unread}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+
         <ConversationList
           conversations={filteredConversations}
           isLoading={isLoading && rawConversations.length === 0}
@@ -232,6 +333,7 @@ const Message = () => {
           onEndReached={handleEndReached}
           isFetchingMore={isFetchingMore}
           searchQuery={searchQuery}
+          activeFilter={activeFilter}
           onConversationPress={handleConversationPress}
         />
       </View>
@@ -369,5 +471,68 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "P500",
     color: Palette.neutrals.ink,
+  },
+  filterTabsContainer: {
+    backgroundColor: Palette.neutrals.white,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+    paddingVertical: 10,
+  },
+  filterTabsScrollContent: {
+    paddingHorizontal: SpacingScale.md,
+    gap: 8,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  filterPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 20,
+    gap: 6,
+  },
+  filterPillActive: {
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  filterPillInactive: {
+    backgroundColor: "#F3F4F6",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  filterPillText: {
+    fontSize: 13,
+    fontFamily: "P500",
+  },
+  filterPillTextActive: {
+    color: Palette.neutrals.white,
+    fontFamily: "P600",
+  },
+  filterPillTextInactive: {
+    color: "#374151",
+  },
+  filterBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 10,
+    minWidth: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterBadgeActive: {
+    backgroundColor: "rgba(255, 255, 255, 0.22)",
+  },
+  filterBadgeInactive: {
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  filterBadgeText: {
+    fontSize: 11,
+    fontFamily: "P600",
+  },
+  filterBadgeTextActive: {
+    color: Palette.neutrals.white,
+  },
+  filterBadgeTextInactive: {
+    color: Palette.neutrals.white,
   },
 });
