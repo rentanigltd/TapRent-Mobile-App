@@ -59,15 +59,9 @@ export const chatApi = api.injectEndpoints({
         }
       },
       forceRefetch({ currentArg, previousArg }) {
-        return currentArg !== previousArg;
+        return currentArg?.page !== previousArg?.page || currentArg?.limit !== previousArg?.limit;
       },
-      providesTags: (result) =>
-        result?.data?.conversations
-          ? [
-              ...result.data.conversations.map(({ id }) => ({ type: 'Conversations' as any, id })),
-              { type: 'Conversations' as any, id: 'LIST' },
-            ]
-          : [{ type: 'Conversations' as any, id: 'LIST' }],
+      providesTags: (result) => [{ type: 'Conversations' as any, id: 'LIST' }],
     }),
 
     getConversationMessages: builder.query<ApiResponse<ChatMessage[]>, GetMessagesParams>({
@@ -129,7 +123,25 @@ export const chatApi = api.injectEndpoints({
         method: 'POST',
         body: { last_message_id },
       }),
-      invalidatesTags: ['Conversations' as any],
+      async onQueryStarted({ conversationId }, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch(
+            chatApi.util.updateQueryData('getConversations', undefined as any, (draft) => {
+              if (draft?.data?.conversations) {
+                const target = draft.data.conversations.find((c) => c.id === conversationId);
+                if (target) {
+                  target.unread_count = 0;
+                  target.my_unread = 0;
+                }
+              }
+            })
+          );
+        } catch {}
+      },
+      invalidatesTags: (result, error, { conversationId }) => [
+        { type: 'Conversations' as any, id: conversationId },
+      ],
     }),
   }),
   overrideExisting: true,

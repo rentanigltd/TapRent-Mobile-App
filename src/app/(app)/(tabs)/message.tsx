@@ -32,6 +32,7 @@ const Message = () => {
   const wsDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // RTK Query: Single source of truth for conversation list (merged by chatApi)
+  const queryArgs = useMemo(() => ({ page: currentPage, limit: 20 }), [currentPage]);
   const {
     data: responseData,
     isLoading,
@@ -39,7 +40,7 @@ const Message = () => {
     isError,
     error,
     refetch,
-  } = useGetConversationsQuery({ page: currentPage, limit: 20 });
+  } = useGetConversationsQuery(queryArgs);
 
   // WebSocket hook: provides real-time event notifications
   const { latestMessage, editedMessage, deletedMessageId } = useChatWebSocket();
@@ -157,6 +158,7 @@ const Message = () => {
     : undefined;
 
   const isFetchingMore = isFetching && currentPage > 1;
+  const isRefreshingList = isRefreshing || (isFetching && currentPage === 1 && rawConversations.length > 0);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -225,7 +227,7 @@ const Message = () => {
           isError={isError && rawConversations.length === 0}
           errorMessage={errorMessage}
           onRetry={handleRefresh}
-          isRefreshing={isRefreshing}
+          isRefreshing={isRefreshingList}
           onRefresh={handleRefresh}
           onEndReached={handleEndReached}
           isFetchingMore={isFetchingMore}
