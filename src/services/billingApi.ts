@@ -1,4 +1,5 @@
 import {
+  CancelSubscriptionPayload,
   CatalogItem,
   CheckoutPayload,
   CheckoutResponse,
@@ -6,6 +7,7 @@ import {
   PropertyBoostStatus,
   ServiceAccess,
   UserEntitlement,
+  UserSubscription,
 } from '@/types/billing';
 import { api } from './api';
 
@@ -77,8 +79,29 @@ export const billingApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Billing', 'Properties'],
     }),
+
+    // Get All Users Subscriptions (GET /billing/subscriptions)
+    getSubscriptions: builder.query<UserSubscription[], void>({
+      query: () => '/billing/subscriptions',
+      transformResponse: (response: ApiResponse<UserSubscription[]>) =>
+        response.data || [],
+      providesTags: ['Billing'],
+    }),
+
+    // Cancel User Subscription By ID (POST /billing/subscriptions/:id/cancel)
+    cancelSubscription: builder.mutation<
+      ApiResponse<any>,
+      CancelSubscriptionPayload
+    >({
+      query: ({ id, reason }) => ({
+        url: `/billing/subscriptions/${id}/cancel`,
+        method: 'POST',
+        body: reason ? { reason } : {},
+      }),
+      invalidatesTags: ['Billing'],
+    }),
   }),
-  overrideExisting: false,
+  overrideExisting: true,
 });
 
 export const {
@@ -89,4 +112,7 @@ export const {
   useGetPropertyBoostStatusQuery,
   useInitiatePropertyBoostCheckoutMutation,
   useBoostPrimeListingMutation,
+  useGetSubscriptionsQuery,
+  useCancelSubscriptionMutation,
 } = billingApi;
+

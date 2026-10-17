@@ -12,6 +12,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
   ActivityIndicator,
+  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -32,6 +33,8 @@ export default function SubscriptionsAndServicesScreen() {
     setSelectedCategory,
     checkingOutPlanId,
     entitlements,
+    subscriptions,
+    handleCancelSubscription,
     isEntitlementsLoading,
     isCatalogLoading,
     isRefreshing,
@@ -126,6 +129,49 @@ export default function SubscriptionsAndServicesScreen() {
                   onSelectService={handleSelectServiceForUpgrade}
                 />
               ))
+            )}
+
+            {/* Recurring Subscriptions Block */}
+            {subscriptions && subscriptions.length > 0 && (
+              <View style={styles.subscriptionsBlock}>
+                <Text style={styles.subscriptionsBlockTitle}>Recurring Subscriptions</Text>
+                {subscriptions.map((sub) => (
+                  <View key={sub.id} style={styles.subscriptionItemCard}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.subPlanName}>
+                        {sub.plan?.name || sub.service?.name || sub.service_code}
+                      </Text>
+                      <Text style={styles.subStatusText}>
+                        Status: <Text style={{ textTransform: 'capitalize' }}>{sub.status}</Text>
+                        {sub.current_period_end
+                          ? ` • Renews: ${new Date(sub.current_period_end).toLocaleDateString()}`
+                          : ''}
+                      </Text>
+                    </View>
+                    {sub.status === 'active' && !sub.cancel_at_period_end && (
+                      <TouchableOpacity
+                        style={styles.cancelSubBtn}
+                        onPress={() => {
+                          Alert.alert(
+                            'Cancel Subscription',
+                            'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
+                            [
+                              { text: 'Keep Active', style: 'cancel' },
+                              {
+                                text: 'Yes, Cancel',
+                                style: 'destructive',
+                                onPress: () => handleCancelSubscription(sub.id),
+                              },
+                            ]
+                          );
+                        }}
+                      >
+                        <Text style={styles.cancelSubBtnText}>Cancel</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                ))}
+              </View>
             )}
           </View>
         )}
@@ -266,5 +312,50 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
     color: Palette.neutrals.white,
     fontSize: 12,
+  },
+  subscriptionsBlock: {
+    marginTop: SpacingScale.md,
+    gap: 8,
+  },
+  subscriptionsBlockTitle: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  subscriptionItemCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    gap: 12,
+  },
+  subPlanName: {
+    fontSize: 14,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  subStatusText: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+  },
+  cancelSubBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+  },
+  cancelSubBtnText: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: '#DC2626',
   },
 });

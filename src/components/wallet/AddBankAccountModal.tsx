@@ -2,7 +2,6 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import {
   useAddBankAccountMutation,
   useGetBanksQuery,
-  useResolveBankAccountMutation,
 } from '@/services/bankApi';
 import { SupportedBank } from '@/types/bank';
 import { useToast } from '@omnitoast/native';
@@ -33,20 +32,16 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({ visibl
     useGetBanksQuery(undefined, { skip: !visible });
 
   const [addBankAccount, { isLoading: isAddingAccount }] = useAddBankAccountMutation();
-  const [resolveAccount, { isLoading: isResolving }] = useResolveBankAccountMutation();
 
   const [selectedBank, setSelectedBank] = useState<SupportedBank | null>(null);
   const [bankSearch, setBankSearch] = useState('');
   const [isBankPickerOpen, setIsBankPickerOpen] = useState(false);
   const [accountNumber, setAccountNumber] = useState('');
-  const [resolvedAccountName, setResolvedAccountName] = useState<string | null>(null);
   const [isDefault, setIsDefault] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [resolutionError, setResolutionError] = useState<string | null>(null);
-
-  const banks = banksData?.data || [];
 
   const filteredBanks = useMemo(() => {
+    const banks = banksData?.data || [];
     if (!bankSearch.trim()) return banks;
     const query = bankSearch.toLowerCase().trim();
     return banks.filter(
@@ -54,17 +49,15 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({ visibl
         b.name.toLowerCase().includes(query) ||
         b.code.includes(query)
     );
-  }, [banks, bankSearch]);
+  }, [banksData?.data, bankSearch]);
 
   const handleReset = () => {
     setSelectedBank(null);
     setBankSearch('');
     setIsBankPickerOpen(false);
     setAccountNumber('');
-    setResolvedAccountName(null);
     setIsDefault(false);
     setApiError(null);
-    setResolutionError(null);
   };
 
   const handleClose = () => {
@@ -76,50 +69,13 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({ visibl
     setSelectedBank(bank);
     setIsBankPickerOpen(false);
     setBankSearch('');
-    setResolvedAccountName(null);
-    setResolutionError(null);
     setApiError(null);
   };
 
   const handleAccountNumberChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '');
     setAccountNumber(cleaned);
-    setResolvedAccountName(null);
-    setResolutionError(null);
     setApiError(null);
-  };
-
-  const handleResolveAccount = async () => {
-    if (!selectedBank) {
-      setResolutionError('Please select a bank first.');
-      return;
-    }
-    if (accountNumber.length !== 10) {
-      setResolutionError('Account number must be 10 digits.');
-      return;
-    }
-
-    setResolutionError(null);
-    setApiError(null);
-
-    try {
-      const res = await resolveAccount({
-        account_number: accountNumber,
-        bank_code: selectedBank.code,
-      }).unwrap();
-
-      if (res?.data?.account_name) {
-        setResolvedAccountName(res.data.account_name);
-      } else {
-        setResolutionError(res?.message || 'Could not verify account name.');
-      }
-    } catch (err: any) {
-      const msg =
-        err?.data?.error ||
-        err?.data?.message ||
-        'Could not verify account details with bank.';
-      setResolutionError(msg);
-    }
   };
 
   const handleSubmit = async () => {
@@ -220,47 +176,16 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({ visibl
             <Text style={[styles.inputLabel, { marginTop: 14 }]}>
               10-Digit Account Number
             </Text>
-            <View style={styles.inputWithAction}>
-              <TextInput
-                style={styles.inputFlex}
-                placeholder="0123456789"
-                placeholderTextColor={Palette.neutrals.ash}
-                keyboardType="number-pad"
-                maxLength={10}
-                value={accountNumber}
-                onChangeText={handleAccountNumberChange}
-                editable={!isAddingAccount}
-              />
-              <TouchableOpacity
-                style={[
-                  styles.verifyBtn,
-                  (!selectedBank || accountNumber.length !== 10 || isResolving) &&
-                    styles.verifyBtnDisabled,
-                ]}
-                onPress={handleResolveAccount}
-                disabled={!selectedBank || accountNumber.length !== 10 || isResolving}
-              >
-                {isResolving ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.verifyBtnText}>Verify</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-
-            {/* Resolution Feedback */}
-            {resolvedAccountName && (
-              <View style={styles.resolvedBox}>
-                <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                <Text style={styles.resolvedName} numberOfLines={1}>
-                  {resolvedAccountName}
-                </Text>
-              </View>
-            )}
-
-            {resolutionError && (
-              <Text style={styles.hintError}>{resolutionError}</Text>
-            )}
+            <TextInput
+              style={styles.inputFlex}
+              placeholder="0123456789"
+              placeholderTextColor={Palette.neutrals.ash}
+              keyboardType="number-pad"
+              maxLength={10}
+              value={accountNumber}
+              onChangeText={handleAccountNumberChange}
+              editable={!isAddingAccount}
+            />
 
             {/* Default Account Checkbox */}
             <TouchableOpacity

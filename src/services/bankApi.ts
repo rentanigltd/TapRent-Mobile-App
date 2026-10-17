@@ -2,8 +2,6 @@ import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
 import {
   AddBankAccountPayload,
-  ResolveAccountPayload,
-  ResolvedAccountData,
   SupportedBank,
   UserBankAccount,
 } from '@/types/bank';
@@ -29,14 +27,6 @@ export const bankApi = api.injectEndpoints({
       invalidatesTags: ['BankAccounts'],
     }),
 
-    resolveBankAccount: builder.mutation<ApiResponse<ResolvedAccountData>, ResolveAccountPayload>({
-      query: (body) => ({
-        url: '/user/bank-accounts/resolve',
-        method: 'POST',
-        body,
-      }),
-    }),
-
     setDefaultBankAccount: builder.mutation<ApiResponse<UserBankAccount>, string>({
       query: (id) => ({
         url: `/user/bank-accounts/${id}/default`,
@@ -60,7 +50,6 @@ export const {
   useGetBanksQuery,
   useGetUserBankAccountsQuery,
   useAddBankAccountMutation,
-  useResolveBankAccountMutation,
   useSetDefaultBankAccountMutation,
   useDeleteBankAccountMutation,
 } = bankApi;

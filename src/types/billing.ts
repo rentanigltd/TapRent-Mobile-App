@@ -95,3 +95,25 @@ export interface PropertyBoostCheckoutPayload {
   plan_id: string;
   state?: string;
 }
+
+export interface UserSubscription {
+  id: string;
+  user_id: string;
+  service_code: string;
+  plan_id: string;
+  status: 'active' | 'cancelled' | 'expired' | string;
+  current_period_start?: string;
+  current_period_end?: string;
+  cancel_at_period_end?: boolean;
+  cancelled_at?: string;
+  created_at?: string;
+  updated_at?: string;
+  plan?: BillingPlan;
+  service?: BillingService;
+}
+
+export interface CancelSubscriptionPayload {
+  id: string;
+  reason?: string;
+}
+

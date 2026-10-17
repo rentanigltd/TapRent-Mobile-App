@@ -1,7 +1,9 @@
 import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
 import {
+  useCancelSubscriptionMutation,
   useGetCatalogQuery,
   useGetEntitlementsQuery,
+  useGetSubscriptionsQuery,
   useInitiateCheckoutMutation,
 } from "@/services/billingApi";
 import { BillingPlan } from "@/types/billing";
@@ -95,12 +97,39 @@ export function useSubscriptions() {
     refetch: refetchCatalog,
   } = useGetCatalogQuery();
 
+  const {
+    data: subscriptions = [],
+    isLoading: isSubscriptionsLoading,
+    isFetching: isSubscriptionsFetching,
+    refetch: refetchSubscriptions,
+  } = useGetSubscriptionsQuery();
+
+  const [cancelSubscription, { isLoading: isCancelling }] =
+    useCancelSubscriptionMutation();
+
   const [initiateCheckout] = useInitiateCheckoutMutation();
 
-  const isRefreshing = isEntitlementsFetching || isCatalogFetching;
+  const isRefreshing =
+    isEntitlementsFetching || isCatalogFetching || isSubscriptionsFetching;
 
   const handleRefresh = async () => {
-    await Promise.all([refetchEntitlements(), refetchCatalog()]);
+    await Promise.all([
+      refetchEntitlements(),
+      refetchCatalog(),
+      refetchSubscriptions(),
+    ]);
+  };
+
+  const handleCancelSubscription = async (id: string, reason?: string) => {
+    try {
+      await cancelSubscription({ id, reason }).unwrap();
+      toast.success("Subscription cancelled successfully.");
+      await handleRefresh();
+    } catch (err: any) {
+      const msg =
+        err?.data?.error || err?.data?.message || "Failed to cancel subscription.";
+      toast.error(msg);
+    }
   };
 
   const verifyEntitlement = useCallback(async (): Promise<boolean> => {
@@ -113,7 +142,7 @@ export function useSubscriptions() {
     } catch {
       return false;
     }
-  }, [refetchEntitlements, selectedPlanForCheckout?.service_code]);
+  }, [refetchEntitlements, selectedPlanForCheckout]);
 
   const handleCheckout = async (plan: BillingPlan) => {
     if (checkingOutPlanId || isCheckoutModalVisible) {
@@ -269,6 +298,10 @@ export function useSubscriptions() {
     checkoutUrl,
     checkoutReference,
     selectedPlanForCheckout,
+    subscriptions,
+    isSubscriptionsLoading,
+    handleCancelSubscription,
+    isCancelling,
     handleRefresh,
     handleCheckout,
     handleCheckoutSuccess,

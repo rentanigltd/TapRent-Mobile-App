@@ -1,4 +1,4 @@
-import { logout, setAuthSuccess } from '@/features/auth/authSlice';
+import { setAuthSuccess } from '@/features/auth/authSlice';
 import { clearAppSessionAndCache, saveAuthSession } from '@/utils/authStorage';
 import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 
@@ -107,6 +107,8 @@ export const api = createApi({
     'Banks',
     'BankAccounts',
     'Referrals',
+    'Wallet',
+    'Ledger',
   ],
   endpoints: () => ({}),
 });

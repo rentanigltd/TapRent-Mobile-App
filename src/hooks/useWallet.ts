@@ -1,24 +1,27 @@
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { useGetUserBankAccountsQuery } from '@/services/bankApi';
+import {
+  useGetLedgerQuery,
+  useGetLedgerSummaryQuery,
+  useGetWalletQuery,
+  usePreviewWithdrawalMutation,
+  useTopupWalletMutation,
+  useVerifyTopupMutation,
+  useWithdrawMutation,
+} from '@/services/walletApi';
+import { UserBankAccount } from '@/types/bank';
+import {
+  EarningsByCategory,
+  LedgerSummary,
+  LedgerTransaction,
+  WalletData,
+  WithdrawalPayload,
+  WithdrawalPreviewResponse,
+} from '@/types/wallet';
 import { useToast } from '@omnitoast/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
-
-export interface WalletTransaction {
-  id: string;
-  type: 'credit' | 'debit';
-  title: string;
-  category: 'inspection_payout' | 'withdrawal' | 'referral_bonus' | 'subscription';
-  amount: number;
-  feeDeducted?: number;
-  netAmount: number;
-  status: 'completed' | 'processing' | 'failed';
-  date: string;
-  reference: string;
-}
-
-const STORAGE_KEY = '@renta_wallet_data_v1';
 
 export function useWallet() {
   const router = useRouter();
@@ -26,104 +29,245 @@ export function useWallet() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
-  const [availableCash, setAvailableCash] = useState<number | null>(null);
-  const [inspectionEarnings, setInspectionEarnings] = useState<number | null>(null);
-  const [rewardPoints, setRewardPoints] = useState<number | null>(null);
-  const [transactions, setTransactions] = useState<WalletTransaction[] | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  // Queries
+  const {
+    data: walletResponse,
+    isLoading: isWalletLoading,
+    isFetching: isWalletFetching,
+    refetch: refetchWallet,
+  } = useGetWalletQuery();
 
-  // Withdrawal state
+  const {
+    data: ledgerResponse,
+    isLoading: isLedgerLoading,
+    isFetching: isLedgerFetching,
+    refetch: refetchLedger,
+  } = useGetLedgerQuery({ page: 1, limit: 50 });
+
+  const {
+    data: summaryResponse,
+    isFetching: isSummaryFetching,
+    refetch: refetchSummary,
+  } = useGetLedgerSummaryQuery();
+
+  const {
+    data: bankAccountsResponse,
+    isFetching: isBanksFetching,
+    refetch: refetchBanks,
+  } = useGetUserBankAccountsQuery();
+
+  // Mutations
+  const [topupWallet, { isLoading: isTopupLoading }] = useTopupWalletMutation();
+  const [verifyTopup] = useVerifyTopupMutation();
+  const [previewWithdrawal, { isLoading: isPreviewFeeLoading }] =
+    usePreviewWithdrawalMutation();
+  const [withdraw, { isLoading: isWithdrawing }] = useWithdrawMutation();
+
+  // Modals state
+  const [isTopUpModalVisible, setIsTopUpModalVisible] = useState(false);
+  const [isPaystackModalVisible, setIsPaystackModalVisible] = useState(false);
+  const [paystackCheckoutUrl, setPaystackCheckoutUrl] = useState<string | null>(null);
+  const [paystackReference, setPaystackReference] = useState<string | null>(null);
+  const [paystackAmountFormatted, setPaystackAmountFormatted] = useState<string>('');
+
   const [isWithdrawModalVisible, setIsWithdrawModalVisible] = useState(false);
-  const [withdrawAmount, setWithdrawAmount] = useState('');
-  const [bankName, setBankName] = useState('');
-  const [accountNumber, setAccountNumber] = useState('');
-  const [accountHolderName, setAccountHolderName] = useState('');
-  const [isSensitiveAuthVisible, setIsSensitiveAuthVisible] = useState(false);
-  const [isSubmittingWithdraw, setIsSubmittingWithdraw] = useState(false);
+  const [isAddBankModalVisible, setIsAddBankModalVisible] = useState(false);
+
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<LedgerTransaction | null>(null);
+  const [isTxDetailVisible, setIsTxDetailVisible] = useState(false);
 
   // Escrow Deposit state
   const [isEscrowModalVisible, setIsEscrowModalVisible] = useState(false);
-  const [escrowDepositParams, setEscrowDepositParams] = useState<{
-    booking_id?: string;
-    amount?: number;
-    title?: string;
-  } | null>(null);
 
-  useEffect(() => {
-    loadSavedWallet();
-  }, []);
+  // Derived state
+  const wallet: WalletData | null = walletResponse?.data?.wallet || null;
+  const earningsByCategory: EarningsByCategory | null =
+    walletResponse?.data?.earnings_by_category || null;
 
-  const handleProcessEscrowDeposit = async (_amount: number, _bookingTitle?: string) => {
-    setIsEscrowModalVisible(false);
-    toast.info(
-      'Wallet escrow deposits are currently unavailable pending backend ledger rollout. Please use direct booking card payment.'
-    );
-    router.push('/(app)/profile/calendar');
+  const availableCash: number | null = wallet ? wallet.available_balance : null;
+  const pendingBalance: number = wallet?.pending_balance ?? 0;
+  const escrowBalance: number = wallet?.escrow_balance ?? 0;
+  const totalEarned: number = wallet?.total_earned ?? 0;
+  const totalWithdrawn: number = wallet?.total_withdrawn ?? 0;
+  const totalToppedUp: number = wallet?.total_topped_up ?? 0;
+  const isFrozen: boolean = Boolean(wallet?.is_frozen);
+
+  const inspectionEarnings: number | null =
+    earningsByCategory ? earningsByCategory.inspection_payout : null;
+  const rewardPoints: number | null = null;
+
+  const transactions: LedgerTransaction[] | null =
+    ledgerResponse?.data?.transactions ?? null;
+  const ledgerSummary: LedgerSummary | null = summaryResponse?.data ?? null;
+  const bankAccounts: UserBankAccount[] = bankAccountsResponse?.data ?? [];
+
+  const isRefreshing =
+    isWalletFetching || isLedgerFetching || isSummaryFetching || isBanksFetching;
+
+  // Refresh handler
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([
+      refetchWallet(),
+      refetchLedger(),
+      refetchSummary(),
+      refetchBanks(),
+    ]);
+  }, [refetchWallet, refetchLedger, refetchSummary, refetchBanks]);
+
+  // Top-Up Actions
+  const handleOpenTopUp = () => {
+    if (isFrozen) {
+      toast.error('Your wallet is frozen. Please contact support.');
+      return;
+    }
+    setIsTopUpModalVisible(true);
   };
 
-  const loadSavedWallet = async () => {
-    try {
-      // Purge legacy mock financial data from AsyncStorage
-      await AsyncStorage.removeItem(STORAGE_KEY);
-      setAvailableCash(null);
-      setInspectionEarnings(null);
-      setRewardPoints(null);
-      setTransactions(null);
-    } catch (e) {
-      console.warn('Failed to reset wallet data:', e);
+  const handleProceedToCheckout = async (amount: number) => {
+    if (isFrozen) {
+      toast.error('Your wallet is frozen. Please contact support.');
+      return;
+    }
+
+    const res = await topupWallet({ amount }).unwrap();
+    if (res?.data?.authorization_url && res?.data?.reference) {
+      setPaystackCheckoutUrl(res.data.authorization_url);
+      setPaystackReference(res.data.reference);
+      setPaystackAmountFormatted(`₦${amount.toLocaleString()}`);
+      setIsTopUpModalVisible(false);
+      setIsPaystackModalVisible(true);
+    } else {
+      throw new Error('Could not retrieve payment checkout URL.');
     }
   };
 
-  const saveWalletState = async () => {
-    // No-op: client does not persist unverified local balances
+  const handleVerifyTopup = async (): Promise<boolean> => {
+    if (!paystackReference) return false;
+
+    try {
+      const res = await verifyTopup({ reference: paystackReference }).unwrap();
+      if (res?.data?.id || res?.success) {
+        toast.success('Wallet funded successfully!');
+        await handleRefresh();
+        return true;
+      }
+      return false;
+    } catch (err: any) {
+      console.warn('Top-up verification failed:', err);
+      return false;
+    }
   };
 
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    await loadSavedWallet();
-    setIsRefreshing(false);
-  }, []);
+  const handleClosePaystack = () => {
+    setIsPaystackModalVisible(false);
+    setPaystackCheckoutUrl(null);
+    setPaystackReference(null);
+  };
 
+  // Withdrawal Actions
   const handleOpenWithdraw = () => {
+    if (isFrozen) {
+      toast.error('Your wallet is currently frozen. Withdrawals are disabled.');
+      return;
+    }
     setIsWithdrawModalVisible(true);
   };
 
-  const handleInitiateWithdrawal = () => {
-    toast.info('Direct wallet withdrawals are currently unavailable pending backend disbursement integration.');
+  const handlePreviewFee = async (
+    amount: number
+  ): Promise<WithdrawalPreviewResponse | null> => {
+    try {
+      const res = await previewWithdrawal({ amount }).unwrap();
+      return res.data ?? null;
+    } catch {
+      return null;
+    }
   };
 
-  const handleSensitiveAuthSuccess = async () => {
-    setIsSensitiveAuthVisible(false);
-    toast.info('Direct wallet withdrawals are currently unavailable pending backend disbursement integration.');
+  const handleExecuteWithdrawal = async (payload: WithdrawalPayload) => {
+    if (isFrozen) {
+      throw new Error('Wallet is frozen. Withdrawal not permitted.');
+    }
+
+    await withdraw(payload).unwrap();
+    toast.success('Withdrawal request submitted successfully!');
+    await handleRefresh();
+  };
+
+  // Transaction Detail Actions
+  const handleOpenTxDetail = (tx: LedgerTransaction) => {
+    setSelectedTransaction(tx);
+    setIsTxDetailVisible(true);
+  };
+
+  const handleCloseTxDetail = () => {
+    setSelectedTransaction(null);
+    setIsTxDetailVisible(false);
+  };
+
+  const handleProcessEscrowDeposit = async (
+    _amount: number,
+    _bookingTitle?: string
+  ) => {
+    setIsEscrowModalVisible(false);
+    toast.info(
+      'Wallet escrow deposits are currently unavailable. Please use direct booking card payment.'
+    );
+    router.push('/(app)/profile/calendar');
   };
 
   return {
     router,
     user,
     accountType,
+    wallet,
     availableCash,
+    pendingBalance,
+    escrowBalance,
+    totalEarned,
+    totalWithdrawn,
+    totalToppedUp,
+    isFrozen,
     inspectionEarnings,
     rewardPoints,
     transactions,
+    ledgerSummary,
+    bankAccounts,
+    isWalletLoading,
+    isLedgerLoading,
     isRefreshing,
     handleRefresh,
+    // Top-up
+    isTopUpModalVisible,
+    setIsTopUpModalVisible,
+    handleOpenTopUp,
+    handleProceedToCheckout,
+    isTopupLoading,
+    // Paystack
+    isPaystackModalVisible,
+    paystackCheckoutUrl,
+    paystackReference,
+    paystackAmountFormatted,
+    handleVerifyTopup,
+    handleClosePaystack,
+    // Withdrawal
     isWithdrawModalVisible,
     setIsWithdrawModalVisible,
-    withdrawAmount,
-    setWithdrawAmount,
-    bankName,
-    setBankName,
-    accountNumber,
-    setAccountNumber,
-    accountHolderName,
-    setAccountHolderName,
-    isSensitiveAuthVisible,
-    setIsSensitiveAuthVisible,
-    isSubmittingWithdraw,
     handleOpenWithdraw,
-    handleInitiateWithdrawal,
-    handleSensitiveAuthSuccess,
+    handlePreviewFee,
+    handleExecuteWithdrawal,
+    isPreviewFeeLoading,
+    isWithdrawing,
+    // Bank accounts
+    isAddBankModalVisible,
+    setIsAddBankModalVisible,
+    // Transaction detail
+    selectedTransaction,
+    isTxDetailVisible,
+    handleOpenTxDetail,
+    handleCloseTxDetail,
+    // Escrow
     isEscrowModalVisible,
     setIsEscrowModalVisible,
     handleProcessEscrowDeposit,
