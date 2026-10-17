@@ -19,6 +19,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+interface BackendFeeConfig {
+  fee_percentage: number;
+  fee_cap: number;
+  currency: string;
+}
+
 export default function WalletWithdrawScreen() {
   const {
     router,
@@ -37,8 +43,8 @@ export default function WalletWithdrawScreen() {
   );
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [preview, setPreview] = useState<WithdrawalPreviewResponse | null>(null);
-  const [isPreviewLoading, setIsPreviewLoading] = useState<boolean>(false);
+  const [feeConfig, setFeeConfig] = useState<BackendFeeConfig | null>(null);
+  const [isFeeLoading, setIsFeeLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isBankPickerOpen, setIsBankPickerOpen] = useState<boolean>(false);
   const [isAmountFocused, setIsAmountFocused] = useState<boolean>(false);
@@ -49,40 +55,67 @@ export default function WalletWithdrawScreen() {
     return verifiedAccounts.find((b) => b.id === selectedBankId) || defaultAccount;
   }, [verifiedAccounts, selectedBankId, defaultAccount]);
 
-  // Debounced fee preview calculation from backend
+  // Request backend fee rules once on mount
   useEffect(() => {
     let isMounted = true;
-    const timer = setTimeout(async () => {
-      const num = Number(amountStr);
-      if (!num || num < 100) {
-        if (isMounted) setPreview(null);
-        return;
-      }
-
-      setIsPreviewLoading(true);
-      try {
-        const res = await handlePreviewFee(num);
-        if (isMounted) {
-          setPreview(res);
+    console.log('[Withdrawal Preview] Requesting backend fee rules from server...');
+    handlePreviewFee(1000)
+      .then((res) => {
+        if (res && isMounted) {
+          console.log(
+            `[Withdrawal Preview] Backend fee rule received once: ${res.fee_percentage}% capped at ₦${res.fee_cap}. Caching rules locally:`,
+            res
+          );
+          setFeeConfig({
+            fee_percentage: res.fee_percentage,
+            fee_cap: res.fee_cap,
+            currency: res.currency || 'NGN',
+          });
         }
-      } catch {
-        if (isMounted) {
-          setPreview(null);
-        }
-      } finally {
-        if (isMounted) {
-          setIsPreviewLoading(false);
-        }
-      }
-    }, 400);
+      })
+      .catch((err) => {
+        console.warn('[Withdrawal Preview] Failed to fetch backend fee rules:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsFeeLoading(false);
+      });
 
     return () => {
       isMounted = false;
-      clearTimeout(timer);
     };
-  }, [amountStr, handlePreviewFee]);
+  }, [handlePreviewFee]);
 
   const numAmount = Number(amountStr) || 0;
+
+  // Derive fee preview synchronously from backend fee rules without repeating network calls
+  const preview: WithdrawalPreviewResponse | null = useMemo(() => {
+    if (numAmount < 100) return null;
+
+    const percentage = feeConfig?.fee_percentage ?? 10;
+    const cap = feeConfig?.fee_cap ?? 500;
+    const currency = feeConfig?.currency ?? 'NGN';
+
+    const fee_amount = Math.min(Math.round((numAmount * percentage) / 100), cap);
+    const net_payout = Math.max(0, numAmount - fee_amount);
+
+    const calculated: WithdrawalPreviewResponse = {
+      requested_amount: numAmount,
+      fee_percentage: percentage,
+      fee_cap: cap,
+      fee_amount,
+      net_payout,
+      currency,
+    };
+
+    console.log(
+      `[Withdrawal Preview] Response already given once. Calculated locally for ₦${numAmount} using backend rules (${percentage}% capped at ₦${cap}):`,
+      calculated
+    );
+
+    return calculated;
+  }, [numAmount, feeConfig]);
+
+  const isPreviewLoading = isFeeLoading && numAmount >= 100 && !feeConfig;
 
   // Active percentage chip calculation
   const activePercent = useMemo(() => {

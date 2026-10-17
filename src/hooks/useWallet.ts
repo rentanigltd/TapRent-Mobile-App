@@ -23,6 +23,14 @@ import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+interface CachedBackendFeeConfig {
+  fee_percentage: number;
+  fee_cap: number;
+  currency: string;
+}
+
+let cachedWalletFeeConfig: CachedBackendFeeConfig | null = null;
+
 export function useWallet() {
   const router = useRouter();
   const { toast } = useToast();
@@ -135,6 +143,8 @@ export function useWallet() {
     }
 
     const res = await topupWallet({ amount }).unwrap();
+    console.log("top up res", res);
+
     if (res?.data?.authorization_url && res?.data?.reference) {
       setPaystackCheckoutUrl(res.data.authorization_url);
       setPaystackReference(res.data.reference);
@@ -152,6 +162,8 @@ export function useWallet() {
 
     try {
       const res = await verifyTopup({ reference: ref }).unwrap();
+      console.log("verifiy top up res", res);
+
       if (res?.data?.id || res?.success) {
         toast.success('Wallet funded successfully!');
         await handleRefresh();
@@ -179,16 +191,54 @@ export function useWallet() {
     setIsWithdrawModalVisible(true);
   };
 
-  const handlePreviewFee = async (
-    amount: number
-  ): Promise<WithdrawalPreviewResponse | null> => {
-    try {
-      const res = await previewWithdrawal({ amount }).unwrap();
-      return res.data ?? null;
-    } catch {
-      return null;
-    }
-  };
+  const handlePreviewFee = useCallback(
+    async (amount: number): Promise<WithdrawalPreviewResponse | null> => {
+      // If fee configuration is already received once from backend, return calculation without re-requesting
+      if (cachedWalletFeeConfig) {
+        const fee_amount = Math.min(
+          Math.round((amount * cachedWalletFeeConfig.fee_percentage) / 100),
+          cachedWalletFeeConfig.fee_cap
+        );
+        const net_payout = Math.max(0, amount - fee_amount);
+        const cachedResult: WithdrawalPreviewResponse = {
+          requested_amount: amount,
+          fee_percentage: cachedWalletFeeConfig.fee_percentage,
+          fee_cap: cachedWalletFeeConfig.fee_cap,
+          fee_amount,
+          net_payout,
+          currency: cachedWalletFeeConfig.currency,
+        };
+        console.log(
+          `[useWallet] Fee rule already received once from backend (${cachedWalletFeeConfig.fee_percentage}% capped at ₦${cachedWalletFeeConfig.fee_cap}). Returning preview for ₦${amount} locally without backend request:`,
+          cachedResult
+        );
+        return cachedResult;
+      }
+
+      console.log(`[useWallet] Requesting withdrawal fee preview from backend for ₦${amount}...`);
+      try {
+        const res = await previewWithdrawal({ amount }).unwrap();
+        console.log('[useWallet] Backend withdrawal preview response received:', res);
+
+        if (res?.data) {
+          cachedWalletFeeConfig = {
+            fee_percentage: res.data.fee_percentage,
+            fee_cap: res.data.fee_cap,
+            currency: res.data.currency || 'NGN',
+          };
+          console.log(
+            `[useWallet] Cached backend fee rules for future requests: ${cachedWalletFeeConfig.fee_percentage}% capped at ₦${cachedWalletFeeConfig.fee_cap}`
+          );
+        }
+
+        return res.data ?? null;
+      } catch (err) {
+        console.warn('[useWallet] Failed to fetch withdrawal preview from backend:', err);
+        return null;
+      }
+    },
+    [previewWithdrawal]
+  );
 
   const handleExecuteWithdrawal = async (payload: WithdrawalPayload) => {
     if (isFrozen) {

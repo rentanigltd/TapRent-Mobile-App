@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### perf(wallet): Cache backend fee rules to prevent redundant preview network requests
+
+- Memoized [handlePreviewFee](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useWallet.ts) with `useCallback` to prevent cascading hook re-renders on every input keystroke.
+- Cached backend fee rules (`fee_percentage`, `fee_cap`, `currency`) once on initial mount and synchronously derived withdrawal previews via `useMemo` for instant, 0-latency calculation.
+- Added comprehensive console logs detailing when fee rules are fetched from the server versus calculated locally from the cached response.
+
 ### feat(wallet): Redesign withdrawal screen with modern fintech UI and unified settlement breakdown
 
 - **Luxury Hero Available Balance Card**: Replaced the pale mint box with a dark emerald card matching the wallet design system, featuring live status pill, large formatted currency, and one-tap "Withdraw Maximum" shortcut.
