@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### perf(wallet): Cache backend fee rules to prevent redundant preview network requests
+### perf(wallet): Prevent duplicate fee preview requests with module-level caching and stable refs
 
-- Memoized [handlePreviewFee](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useWallet.ts) with `useCallback` to prevent cascading hook re-renders on every input keystroke.
-- Cached backend fee rules (`fee_percentage`, `fee_cap`, `currency`) once on initial mount and synchronously derived withdrawal previews via `useMemo` for instant, 0-latency calculation.
-- Added comprehensive console logs detailing when fee rules are fetched from the server versus calculated locally from the cached response.
+- **Module-Level Fee Rule Caching**: Cached backend fee rules (`fee_percentage`, `fee_cap`, `currency`) at module scope in both [useWallet.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useWallet.ts) and [withdraw.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/withdraw.tsx), preventing unnecessary network roundtrips across screen remounts and re-renders.
+- **Eliminated Cascading Re-fetches**: Swapped unstable effect dependencies for `useRef` and one-time fetch guards (`hasRequestedFeeRef`), ensuring the backend is called at most once per application session.
+- **Instant Local Calculations**: Derived preview figures (fee amount, net payout) synchronously in `useMemo` upon every keystroke and active percentage chip selection with zero latency.
+- **Detailed Console Diagnostics**: Added descriptive `[useWallet]` and `[Withdrawal Preview]` logs explaining exactly when backend rules are fetched versus when responses are served locally from memory.
 
 ### feat(wallet): Redesign withdrawal screen with modern fintech UI and unified settlement breakdown
 
