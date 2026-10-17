@@ -16,8 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Eliminated silent zero-balance fallback bug: replaced fallback `₦0.00` with "Balance Unavailable" banner and interactive "Tap to Retry" trigger.
 - **Dedicated Full-Page Screens & Bank Account Hook Refactoring**:
   - Created dedicated full-screen views `src/app/(app)/wallet/topup.tsx` and `src/app/(app)/wallet/withdraw.tsx` registered in `_layout.tsx` for enhanced mobile user experience.
+  - Created dedicated full-page screen `src/app/(app)/wallet/add-bank.tsx` for linking settlement bank accounts, featuring searchable Nigerian bank selector (100+ institutions), 10-digit NUBAN validation, and default settlement toggles.
+  - Completely redesigned `MyWalletScreen` (`src/app/(app)/wallet/index.tsx`) with luxury dark emerald hero card, privacy balance toggle (`eye` / `eye-off`), financial inflow/outflow breakdown, transaction filter chips (`All`, `In`, `Out`), and polished ledger cards.
   - Created custom `useBankAccounts` hook (`src/hooks/useBankAccounts.ts`) encapsulating bank list querying, user bank account mutations, default account setting, and account deletion with native alerts.
-  - Refactored `BankAccountsSection.tsx` to consume `useBankAccounts()`.
+  - Refactored `BankAccountsSection.tsx` with refined financial card styling and direct routing to `wallet/add-bank`.
 - **Withdrawal & Fee Calculation (`POST /user/wallet/withdraw/preview`, `POST /user/wallet/withdraw`)**:
   - Created `WithdrawModal` and full-screen `WalletWithdrawScreen` (`src/app/(app)/wallet/withdraw.tsx`) with real-time debounced fee calculation from `POST /user/wallet/withdraw/preview` (displays Gross, Platform Fee % with cap, Net Payout).
   - Integrated destination bank selector with verified settlement accounts from `bankApi.ts`.

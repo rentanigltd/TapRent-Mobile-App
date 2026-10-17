@@ -1,4 +1,3 @@
-import { AddBankAccountModal } from '@/components/wallet/AddBankAccountModal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
 import { useWallet } from '@/hooks/useWallet';
@@ -31,8 +30,6 @@ export default function WalletWithdrawScreen() {
   const {
     verifiedAccounts,
     defaultAccount,
-    isAddModalVisible,
-    setIsAddModalVisible,
   } = useBankAccounts();
 
   const [amountStr, setAmountStr] = useState<string>('');
@@ -190,7 +187,7 @@ export default function WalletWithdrawScreen() {
           {verifiedAccounts.length === 0 ? (
             <TouchableOpacity
               style={styles.addBankPrompt}
-              onPress={() => setIsAddModalVisible(true)}
+              onPress={() => router.push('/(app)/wallet/add-bank')}
               activeOpacity={0.8}
             >
               <Ionicons name="add-circle-outline" size={18} color={Palette.primary.forestGreen} />
@@ -377,12 +374,6 @@ export default function WalletWithdrawScreen() {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {/* Add Bank Account Modal */}
-      <AddBankAccountModal
-        visible={isAddModalVisible}
-        onClose={() => setIsAddModalVisible(false)}
-      />
     </SafeAreaView>
   );
 }

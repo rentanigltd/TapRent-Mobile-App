@@ -36,6 +36,7 @@ export default function AppLayout() {
       <Stack.Screen name="wallet/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="wallet/topup" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="wallet/withdraw" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="wallet/add-bank" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="verification/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="verification/service-provider" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/index" options={{ animation: 'slide_from_right' }} />
