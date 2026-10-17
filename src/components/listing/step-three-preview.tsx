@@ -1,4 +1,5 @@
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { ListingStatus, ListingType } from "@/types/property";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useState } from "react";
 import {
@@ -16,6 +17,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export interface StepThreePreviewProps {
   isLandlord: boolean;
+  listingType?: ListingType;
+  listingStatus?: ListingStatus;
   currentUserName: string;
   currentUserPhone: string;
   currentUserAvatar?: string;
@@ -28,8 +31,10 @@ export interface StepThreePreviewProps {
   street?: string;
   houseNumber?: string;
   nearestBusStop?: string;
+  // Residential
   hasModernFacilities: boolean;
   isStoreyBuilding: boolean;
+  stories?: string;
   bedrooms?: string;
   bathrooms?: string;
   isFurnished?: boolean;
@@ -39,6 +44,36 @@ export interface StepThreePreviewProps {
   compound?: string;
   waterSystem?: string;
   hoursOfLight?: string;
+  hasSwimmingPool?: boolean;
+  hasBq?: boolean;
+  // Land
+  landSizeSqm?: string;
+  plotsCount?: string;
+  titleType?: string;
+  topography?: string;
+  zoning?: string;
+  estateName?: string;
+  isCornerPiece?: boolean;
+  roadAccess?: string;
+  // Commercial
+  floorAreaSqm?: string;
+  layoutType?: string;
+  hasMainRoadFrontage?: boolean;
+  footTrafficLevel?: string;
+  pricingModel?: string;
+  // Office
+  workstationCapacity?: string;
+  meetingRooms?: string;
+  internetInfra?: string;
+  hasElevator?: boolean;
+  // Warehouse
+  totalCoveredAreaSqm?: string;
+  clearCeilingHeight?: string;
+  loadingDocksCount?: string;
+  hasThreePhasePower?: boolean;
+  trailerParkingSpaces?: string;
+  roadAccessType?: string;
+  // Financials
   rent: string;
   agencyFee?: string;
   agentFee?: string;
@@ -55,6 +90,8 @@ export interface StepThreePreviewProps {
 
 export function StepThreePreviewForm({
   isLandlord,
+  listingType = "apartment",
+  listingStatus = "for_rent",
   currentUserName,
   currentUserPhone,
   currentUserAvatar,
@@ -69,6 +106,7 @@ export function StepThreePreviewForm({
   nearestBusStop,
   hasModernFacilities,
   isStoreyBuilding,
+  stories = "1",
   bedrooms = "2",
   bathrooms = "1",
   isFurnished = false,
@@ -78,6 +116,36 @@ export function StepThreePreviewForm({
   compound,
   waterSystem,
   hoursOfLight,
+  hasSwimmingPool = false,
+  hasBq = false,
+  // Land
+  landSizeSqm = "600",
+  plotsCount = "1",
+  titleType = "c_of_o",
+  topography = "dry_land",
+  zoning = "residential",
+  estateName = "",
+  isCornerPiece = false,
+  roadAccess = "tarred_road",
+  // Commercial
+  floorAreaSqm = "100",
+  layoutType = "open_plan",
+  hasMainRoadFrontage = true,
+  footTrafficLevel = "high_density",
+  pricingModel = "per_annum",
+  // Office
+  workstationCapacity = "12",
+  meetingRooms = "1",
+  internetInfra = "fiber_optic_ready",
+  hasElevator = false,
+  // Warehouse
+  totalCoveredAreaSqm = "500",
+  clearCeilingHeight = "8",
+  loadingDocksCount = "2",
+  hasThreePhasePower = true,
+  trailerParkingSpaces = "4",
+  roadAccessType = "paved_tarred_industrial_road",
+  // Financials
   rent,
   agencyFee,
   agentFee,
@@ -93,6 +161,7 @@ export function StepThreePreviewForm({
 }: StepThreePreviewProps) {
   const [activeImgIndex, setActiveImgIndex] = useState(0);
 
+  const isSale = listingStatus === "for_sale";
   const effectiveAgencyFee = isLandlord
     ? "₦0 (Direct Listing)"
     : agencyFee || agentFee || "₦0";
@@ -115,7 +184,13 @@ export function StepThreePreviewForm({
   const inspectionNum = parseNum(inspectionFee);
 
   const totalUpfront =
-    rentNum + cautionNum + agencyNum + legalNum + serviceNum + utilityNum + inspectionNum;
+    rentNum +
+    cautionNum +
+    agencyNum +
+    legalNum +
+    serviceNum +
+    utilityNum +
+    inspectionNum;
 
   const fullAddress = [
     houseNumber,
@@ -127,6 +202,14 @@ export function StepThreePreviewForm({
     .filter(Boolean)
     .join(", ");
 
+  const priceLabel = isSale
+    ? "Total Sale Price"
+    : pricingModel === "monthly"
+    ? "Monthly Rent"
+    : pricingModel === "per_sqm_per_annum"
+    ? "Rate Per Sqm / Annum"
+    : "Annual Rent Price";
+
   return (
     <View style={styles.container}>
       {/* Notice Banner */}
@@ -135,7 +218,7 @@ export function StepThreePreviewForm({
         <View style={{ flex: 1 }}>
           <Text style={styles.noticeTitle}>Pre-Publish Listing Preview</Text>
           <Text style={styles.noticeText}>
-            Review how your property listing will be presented to prospective tenants.
+            Review how your {listingType} listing will be presented to prospective clients.
           </Text>
         </View>
       </View>
@@ -152,18 +235,30 @@ export function StepThreePreviewForm({
                 const contentOffset = e.nativeEvent.contentOffset.x;
                 const viewSize = e.nativeEvent.layoutMeasurement.width;
                 const index = Math.floor(contentOffset / (viewSize || 1));
-                if (index !== activeImgIndex && index >= 0 && index < uploadedImages.length) {
+                if (
+                  index !== activeImgIndex &&
+                  index >= 0 &&
+                  index < uploadedImages.length
+                ) {
                   setActiveImgIndex(index);
                 }
               }}
               scrollEventThrottle={16}
             >
               {uploadedImages.map((uri, idx) => (
-                <Image key={uri + idx} source={{ uri }} style={styles.galleryImage} />
+                <Image
+                  key={uri + idx}
+                  source={{ uri }}
+                  style={styles.galleryImage}
+                />
               ))}
             </ScrollView>
             <View style={styles.imageBadge}>
-              <Ionicons name="images-outline" size={12} color={Palette.neutrals.white} />
+              <Ionicons
+                name="images-outline"
+                size={12}
+                color={Palette.neutrals.white}
+              />
               <Text style={styles.imageBadgeText}>
                 {activeImgIndex + 1} of {uploadedImages.length} Photos
               </Text>
@@ -171,7 +266,11 @@ export function StepThreePreviewForm({
           </>
         ) : (
           <View style={styles.noImagePlaceholder}>
-            <Ionicons name="image-outline" size={36} color={Palette.neutrals.ash} />
+            <Ionicons
+              name="image-outline"
+              size={36}
+              color={Palette.neutrals.ash}
+            />
             <Text style={styles.noImageText}>No photos uploaded yet</Text>
           </View>
         )}
@@ -181,15 +280,42 @@ export function StepThreePreviewForm({
       <View style={styles.sectionCard}>
         <View style={styles.tagRow}>
           <View style={styles.categoryBadge}>
-            <Text style={styles.categoryBadgeText}>{category || "Property Listing"}</Text>
+            <Text style={styles.categoryBadgeText}>
+              {category || `${listingType.toUpperCase()} Listing`}
+            </Text>
           </View>
-          <View style={[styles.landlordBadge, isLandlord && styles.landlordBadgeActive]}>
+          <View
+            style={[
+              styles.statusBadge,
+              isSale && styles.statusBadgeSale,
+            ]}
+          >
+            <Text
+              style={[
+                styles.statusBadgeText,
+                isSale && styles.statusBadgeTextSale,
+              ]}
+            >
+              {listingStatus.replace("_", " ").toUpperCase()}
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.landlordBadge,
+              isLandlord && styles.landlordBadgeActive,
+            ]}
+          >
             <Ionicons
               name={isLandlord ? "ribbon-outline" : "business-outline"}
               size={12}
               color={isLandlord ? Palette.accent.gold : Palette.primary.darkGreen}
             />
-            <Text style={[styles.landlordBadgeText, isLandlord && styles.landlordBadgeTextActive]}>
+            <Text
+              style={[
+                styles.landlordBadgeText,
+                isLandlord && styles.landlordBadgeTextActive,
+              ]}
+            >
               {isLandlord ? "Direct Landlord" : "Verified Agent"}
             </Text>
           </View>
@@ -200,26 +326,40 @@ export function StepThreePreviewForm({
         </Text>
 
         <View style={styles.locationRow}>
-          <Ionicons name="location-sharp" size={16} color={Palette.primary.darkGreen} />
-          <Text style={styles.locationText}>{fullAddress || "Address Details"}</Text>
+          <Ionicons
+            name="location-sharp"
+            size={16}
+            color={Palette.primary.darkGreen}
+          />
+          <Text style={styles.locationText}>
+            {fullAddress || "Address Details"}
+          </Text>
         </View>
 
         {Boolean(nearestBusStop) && (
           <View style={styles.busStopRow}>
-            <Ionicons name="bus-outline" size={14} color={Palette.neutrals.ash} />
-            <Text style={styles.busStopText}>Landmark: Near {nearestBusStop}</Text>
+            <Ionicons
+              name="bus-outline"
+              size={14}
+              color={Palette.neutrals.ash}
+            />
+            <Text style={styles.busStopText}>
+              Landmark: Near {nearestBusStop}
+            </Text>
           </View>
         )}
 
-        {/* Rent Highlight Hero */}
+        {/* Rent / Sale Price Hero */}
         <View style={styles.rentHeroBox}>
           <View>
-            <Text style={styles.rentLabel}>Annual Rent Price</Text>
+            <Text style={styles.rentLabel}>{priceLabel}</Text>
             <Text style={styles.rentValue}>{rent || "₦0"}</Text>
           </View>
           {totalUpfront > 0 && (
             <View style={styles.upfrontBadge}>
-              <Text style={styles.upfrontBadgeLabel}>Est. Upfront Total</Text>
+              <Text style={styles.upfrontBadgeLabel}>
+                {isSale ? "Est. Total Cost" : "Est. Upfront Total"}
+              </Text>
               <Text style={styles.upfrontBadgeValue}>
                 ₦{totalUpfront.toLocaleString()}
               </Text>
@@ -228,132 +368,351 @@ export function StepThreePreviewForm({
         </View>
       </View>
 
-      {/* Specifications Card */}
+      {/* ============================================================== */}
+      {/* DYNAMIC SPECIFICATIONS CARD BY LISTING TYPE */}
+      {/* ============================================================== */}
       <View style={styles.sectionCard}>
         <View style={styles.cardHeader}>
           <Ionicons name="apps" size={18} color={Palette.primary.darkGreen} />
-          <Text style={styles.cardTitle}>Property Specifications</Text>
+          <Text style={styles.cardTitle}>
+            {listingType === "land"
+              ? "Land Specifications & Metrics"
+              : listingType === "warehouse"
+              ? "Warehouse & Industrial Specs"
+              : listingType === "office"
+              ? "Office Specifications"
+              : listingType === "commercial"
+              ? "Commercial Specs"
+              : "Property Specifications"}
+          </Text>
         </View>
 
         <View style={styles.specsGrid}>
-          <View style={styles.specBox}>
-            <Ionicons name="bed-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.specBoxLabel}>Bedrooms</Text>
-            <Text style={styles.specBoxValue}>{bedrooms} Beds</Text>
-          </View>
+          {listingType === "land" ? (
+            <>
+              <View style={styles.specBox}>
+                <Ionicons name="crop-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Land Size</Text>
+                <Text style={styles.specBoxValue}>{landSizeSqm} SQM</Text>
+              </View>
 
-          <View style={styles.specBox}>
-            <Ionicons name="water-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.specBoxLabel}>Bathrooms</Text>
-            <Text style={styles.specBoxValue}>{bathrooms} Baths</Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="layers-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Plots</Text>
+                <Text style={styles.specBoxValue}>{plotsCount} Plot(s)</Text>
+              </View>
 
-          <View style={styles.specBox}>
-            <Ionicons name="home-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.specBoxLabel}>Furnishing</Text>
-            <Text style={styles.specBoxValue}>{isFurnished ? "Furnished" : "Unfurnished"}</Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="document-text-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Title Document</Text>
+                <Text style={styles.specBoxValue}>{titleType.replace(/_/g, " ").toUpperCase()}</Text>
+              </View>
 
-          <View style={styles.specBox}>
-            <Ionicons name="business-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.specBoxLabel}>Building Type</Text>
-            <Text style={styles.specBoxValue}>
-              {isStoreyBuilding ? "Storey Building" : "Bungalow / Flat"}
-            </Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="earth-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Topography</Text>
+                <Text style={styles.specBoxValue}>{topography.replace(/_/g, " ")}</Text>
+              </View>
 
-          <View style={styles.specBox}>
-            <Ionicons name="flash-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.specBoxLabel}>Power Supply</Text>
-            <Text style={styles.specBoxValue}>{hoursOfLight || "Standard Light"}</Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="briefcase-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Zoning</Text>
+                <Text style={styles.specBoxValue}>{zoning.replace(/_/g, " ")}</Text>
+              </View>
 
-          <View style={styles.specBox}>
-            <Ionicons name="fitness-outline" size={16} color={Palette.primary.darkGreen} />
-            <Text style={styles.specBoxLabel}>Water Source</Text>
-            <Text style={styles.specBoxValue}>{waterSystem || "Borehole Water"}</Text>
-          </View>
-        </View>
-      </View>
+              <View style={styles.specBox}>
+                <Ionicons name="shield-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Perimeter</Text>
+                <Text style={styles.specBoxValue}>{isFenced ? "Fenced" : "Unfenced"}</Text>
+              </View>
+            </>
+          ) : listingType === "commercial" ? (
+            <>
+              <View style={styles.specBox}>
+                <Ionicons name="cube-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Floor Area</Text>
+                <Text style={styles.specBoxValue}>{floorAreaSqm} SQM</Text>
+              </View>
 
-      {/* Amenities & Security Card */}
-      <View style={styles.sectionCard}>
-        <View style={styles.cardHeader}>
-          <Ionicons name="shield-checkmark" size={18} color={Palette.primary.darkGreen} />
-          <Text style={styles.cardTitle}>Amenities & Security Highlights</Text>
-        </View>
+              <View style={styles.specBox}>
+                <Ionicons name="git-network-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Layout</Text>
+                <Text style={styles.specBoxValue}>{layoutType.replace(/_/g, " ")}</Text>
+              </View>
 
-        <View style={styles.amenitiesWrap}>
-          <View style={styles.amenityPill}>
-            <Ionicons
-              name={hasParking ? "checkmark-circle" : "close-circle"}
-              size={14}
-              color={hasParking ? Palette.primary.darkGreen : Palette.neutrals.ash}
-            />
-            <Text style={styles.amenityPillText}>
-              {hasParking ? "Dedicated Parking" : "No Parking"}
-            </Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="trail-sign-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Frontage</Text>
+                <Text style={styles.specBoxValue}>
+                  {hasMainRoadFrontage ? "Main Road" : "Off Road"}
+                </Text>
+              </View>
 
-          <View style={styles.amenityPill}>
-            <Ionicons
-              name={hasSecurityGuard ? "checkmark-circle" : "close-circle"}
-              size={14}
-              color={hasSecurityGuard ? Palette.primary.darkGreen : Palette.neutrals.ash}
-            />
-            <Text style={styles.amenityPillText}>
-              {hasSecurityGuard ? "Security Guard On-Site" : "No Security Guard"}
-            </Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="people-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Foot Traffic</Text>
+                <Text style={styles.specBoxValue}>
+                  {footTrafficLevel.replace(/_/g, " ")}
+                </Text>
+              </View>
 
-          <View style={styles.amenityPill}>
-            <Ionicons
-              name={isFenced ? "checkmark-circle" : "close-circle"}
-              size={14}
-              color={isFenced ? Palette.primary.darkGreen : Palette.neutrals.ash}
-            />
-            <Text style={styles.amenityPillText}>
-              {isFenced ? "Fenced Compound" : "Unfenced Compound"}
-            </Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="car-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Parking</Text>
+                <Text style={styles.specBoxValue}>{hasParking ? "Available" : "Street"}</Text>
+              </View>
 
-          <View style={styles.amenityPill}>
-            <Ionicons
-              name={hasModernFacilities ? "checkmark-circle" : "close-circle"}
-              size={14}
-              color={hasModernFacilities ? Palette.primary.darkGreen : Palette.neutrals.ash}
-            />
-            <Text style={styles.amenityPillText}>
-              {hasModernFacilities ? "Modern Facilities" : "Standard Facilities"}
-            </Text>
-          </View>
+              <View style={styles.specBox}>
+                <Ionicons name="swap-vertical-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Elevator</Text>
+                <Text style={styles.specBoxValue}>{hasElevator ? "Available" : "Stairs"}</Text>
+              </View>
+            </>
+          ) : listingType === "office" ? (
+            <>
+              <View style={styles.specBox}>
+                <Ionicons name="cube-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Floor Area</Text>
+                <Text style={styles.specBoxValue}>{floorAreaSqm} SQM</Text>
+              </View>
 
-          {Boolean(compound) && (
-            <View style={[styles.amenityPill, { width: "100%" }]}>
-              <Ionicons name="information-circle" size={14} color={Palette.primary.darkGreen} />
-              <Text style={styles.amenityPillText} numberOfLines={2}>
-                Compound Notes: {compound}
-              </Text>
-            </View>
+              <View style={styles.specBox}>
+                <Ionicons name="people-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Workstations</Text>
+                <Text style={styles.specBoxValue}>{workstationCapacity} Desks</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="easel-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Meeting Rooms</Text>
+                <Text style={styles.specBoxValue}>{meetingRooms} Rooms</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="wifi-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Internet Infra</Text>
+                <Text style={styles.specBoxValue}>{internetInfra.replace(/_/g, " ")}</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="swap-vertical-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Elevator</Text>
+                <Text style={styles.specBoxValue}>{hasElevator ? "Available" : "No"}</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="car-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Parking</Text>
+                <Text style={styles.specBoxValue}>{hasParking ? "Allocated" : "Street"}</Text>
+              </View>
+            </>
+          ) : listingType === "warehouse" ? (
+            <>
+              <View style={styles.specBox}>
+                <Ionicons name="scan-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Covered Area</Text>
+                <Text style={styles.specBoxValue}>{totalCoveredAreaSqm} SQM</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="resize-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Ceiling Height</Text>
+                <Text style={styles.specBoxValue}>{clearCeilingHeight}m Clear</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="bus-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Loading Docks</Text>
+                <Text style={styles.specBoxValue}>{loadingDocksCount} Bays</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="flash-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Power Supply</Text>
+                <Text style={styles.specBoxValue}>
+                  {hasThreePhasePower ? "3-Phase Power" : "Single Phase"}
+                </Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="car-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Trailer Parking</Text>
+                <Text style={styles.specBoxValue}>{trailerParkingSpaces} Trailers</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="navigate-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Access Road</Text>
+                <Text style={styles.specBoxValue}>
+                  {roadAccessType.includes("tarred") ? "Paved Tarred" : "Graded"}
+                </Text>
+              </View>
+            </>
+          ) : (
+            /* Residential Apartment or House */
+            <>
+              <View style={styles.specBox}>
+                <Ionicons name="bed-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Bedrooms</Text>
+                <Text style={styles.specBoxValue}>{bedrooms} Beds</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="water-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Bathrooms</Text>
+                <Text style={styles.specBoxValue}>{bathrooms} Baths</Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="home-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Furnishing</Text>
+                <Text style={styles.specBoxValue}>
+                  {isFurnished ? "Furnished" : "Unfurnished"}
+                </Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="business-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>
+                  {listingType === "house" ? "Stories" : "Building Type"}
+                </Text>
+                <Text style={styles.specBoxValue}>
+                  {listingType === "house"
+                    ? `${stories} Storey`
+                    : isStoreyBuilding
+                    ? "Storey Building"
+                    : "Bungalow / Flat"}
+                </Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="flash-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Power Supply</Text>
+                <Text style={styles.specBoxValue}>
+                  {hoursOfLight || "Standard Light"}
+                </Text>
+              </View>
+
+              <View style={styles.specBox}>
+                <Ionicons name="fitness-outline" size={16} color={Palette.primary.darkGreen} />
+                <Text style={styles.specBoxLabel}>Water Source</Text>
+                <Text style={styles.specBoxValue}>
+                  {waterSystem || "Borehole Water"}
+                </Text>
+              </View>
+            </>
           )}
         </View>
       </View>
 
+      {/* Amenities & Security Card */}
+      {listingType !== "land" && (
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <Ionicons
+              name="shield-checkmark"
+              size={18}
+              color={Palette.primary.darkGreen}
+            />
+            <Text style={styles.cardTitle}>Amenities & Features</Text>
+          </View>
+
+          <View style={styles.amenitiesWrap}>
+            <View style={styles.amenityPill}>
+              <Ionicons
+                name={hasParking ? "checkmark-circle" : "close-circle"}
+                size={14}
+                color={hasParking ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+              <Text style={styles.amenityPillText}>
+                {hasParking ? "Dedicated Parking" : "No Parking"}
+              </Text>
+            </View>
+
+            <View style={styles.amenityPill}>
+              <Ionicons
+                name={hasSecurityGuard ? "checkmark-circle" : "close-circle"}
+                size={14}
+                color={hasSecurityGuard ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+              <Text style={styles.amenityPillText}>
+                {hasSecurityGuard ? "Security Guard On-Site" : "No Security Guard"}
+              </Text>
+            </View>
+
+            <View style={styles.amenityPill}>
+              <Ionicons
+                name={isFenced ? "checkmark-circle" : "close-circle"}
+                size={14}
+                color={isFenced ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+              <Text style={styles.amenityPillText}>
+                {isFenced ? "Fenced Perimeter" : "Unfenced"}
+              </Text>
+            </View>
+
+            {listingType === "house" && hasSwimmingPool && (
+              <View style={styles.amenityPill}>
+                <Ionicons name="checkmark-circle" size={14} color={Palette.primary.darkGreen} />
+                <Text style={styles.amenityPillText}>Swimming Pool</Text>
+              </View>
+            )}
+
+            {listingType === "house" && hasBq && (
+              <View style={styles.amenityPill}>
+                <Ionicons name="checkmark-circle" size={14} color={Palette.primary.darkGreen} />
+                <Text style={styles.amenityPillText}>Boys' Quarters (BQ)</Text>
+              </View>
+            )}
+
+            <View style={styles.amenityPill}>
+              <Ionicons
+                name={hasModernFacilities ? "checkmark-circle" : "close-circle"}
+                size={14}
+                color={hasModernFacilities ? Palette.primary.darkGreen : Palette.neutrals.ash}
+              />
+              <Text style={styles.amenityPillText}>
+                {hasModernFacilities ? "Serviced / Modern" : "Standard Facilities"}
+              </Text>
+            </View>
+
+            {Boolean(compound) && (
+              <View style={[styles.amenityPill, { width: "100%" }]}>
+                <Ionicons
+                  name="information-circle"
+                  size={14}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.amenityPillText} numberOfLines={2}>
+                  Compound Notes: {compound}
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+      )}
+
       {/* Financials & Fee Breakdown Card */}
       <View style={styles.sectionCard}>
         <View style={styles.cardHeader}>
-          <Ionicons name="calculator-outline" size={18} color={Palette.primary.darkGreen} />
+          <Ionicons
+            name="calculator-outline"
+            size={18}
+            color={Palette.primary.darkGreen}
+          />
           <Text style={styles.cardTitle}>Complete Pricing Breakdown</Text>
         </View>
 
         <View style={styles.feeTable}>
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Annual Rent</Text>
+            <Text style={styles.feeLabel}>{priceLabel}</Text>
             <Text style={styles.feeValBold}>{rent || "₦0"}</Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Caution Fee</Text>
+            <Text style={styles.feeLabel}>
+              {listingType === "land" ? "Survey / Demarcation Fee" : "Caution Fee"}
+            </Text>
             <Text style={styles.feeVal}>{cautionFee || "₦0"}</Text>
           </View>
 
@@ -362,7 +721,10 @@ export function StepThreePreviewForm({
             <Text
               style={[
                 styles.feeVal,
-                isLandlord && { color: Palette.primary.darkGreen, fontFamily: "P700" },
+                isLandlord && {
+                  color: Palette.primary.darkGreen,
+                  fontFamily: "P700",
+                },
               ]}
             >
               {effectiveAgencyFee}
@@ -370,17 +732,21 @@ export function StepThreePreviewForm({
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Legal / Agreement Fee</Text>
+            <Text style={styles.feeLabel}>
+              {listingType === "land" ? "Deed / Legal Drafting" : "Legal / Agreement Fee"}
+            </Text>
             <Text style={styles.feeVal}>{effectiveLegalFee}</Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Service Charge</Text>
+            <Text style={styles.feeLabel}>
+              {listingType === "land" ? "Development Levy" : "Service Charge"}
+            </Text>
             <Text style={styles.feeVal}>{serviceCharge || "₦0"}</Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Utility / Levy Cost</Text>
+            <Text style={styles.feeLabel}>Utility / Other Cost</Text>
             <Text style={styles.feeVal}>{effectiveUtility}</Text>
           </View>
 
@@ -391,8 +757,12 @@ export function StepThreePreviewForm({
 
           {totalUpfront > 0 && (
             <View style={[styles.feeRow, styles.totalFeeRow]}>
-              <Text style={styles.totalFeeLabel}>Total Estimated Move-In Payment</Text>
-              <Text style={styles.totalFeeVal}>₦{totalUpfront.toLocaleString()}</Text>
+              <Text style={styles.totalFeeLabel}>
+                {isSale ? "Total Estimated Purchase Outlay" : "Total Estimated Move-In Payment"}
+              </Text>
+              <Text style={styles.totalFeeVal}>
+                ₦{totalUpfront.toLocaleString()}
+              </Text>
             </View>
           )}
         </View>
@@ -401,14 +771,21 @@ export function StepThreePreviewForm({
       {/* Publisher Info Card */}
       <View style={styles.sectionCard}>
         <View style={styles.cardHeader}>
-          <Ionicons name="person-circle-outline" size={18} color={Palette.primary.darkGreen} />
+          <Ionicons
+            name="person-circle-outline"
+            size={18}
+            color={Palette.primary.darkGreen}
+          />
           <Text style={styles.cardTitle}>Publisher & Contact Details</Text>
         </View>
 
         <View style={styles.publisherRow}>
           <View style={styles.avatarCircle}>
             {currentUserAvatar ? (
-              <Image source={{ uri: currentUserAvatar }} style={styles.avatarImg} />
+              <Image
+                source={{ uri: currentUserAvatar }}
+                style={styles.avatarImg}
+              />
             ) : (
               <Text style={styles.avatarText}>
                 {currentUserName ? currentUserName.charAt(0).toUpperCase() : "U"}
@@ -419,7 +796,9 @@ export function StepThreePreviewForm({
           <View style={{ flex: 1 }}>
             <Text style={styles.publisherName}>{currentUserName}</Text>
             <Text style={styles.publisherRole}>
-              {isLandlord ? "Direct Property Owner (Landlord)" : "Verified Real Estate Agent"}
+              {isLandlord
+                ? "Direct Property Owner (Landlord)"
+                : "Verified Real Estate Agent"}
             </Text>
             <Text style={styles.publisherPhone}>{currentUserPhone}</Text>
           </View>
@@ -433,7 +812,11 @@ export function StepThreePreviewForm({
           onPress={() => onEditStep(2)}
           activeOpacity={0.85}
         >
-          <Ionicons name="create-outline" size={18} color={Palette.primary.darkGreen} />
+          <Ionicons
+            name="create-outline"
+            size={18}
+            color={Palette.primary.darkGreen}
+          />
           <Text style={styles.editBtnText}>Edit Details</Text>
         </TouchableOpacity>
 
@@ -447,8 +830,14 @@ export function StepThreePreviewForm({
             <ActivityIndicator color={Palette.neutrals.white} />
           ) : (
             <>
-              <Text style={styles.confirmPostBtnText}>Confirm & Post Listing</Text>
-              <Ionicons name="checkmark-circle" size={18} color={Palette.neutrals.white} />
+              <Text style={styles.confirmPostBtnText}>
+                Confirm & Post Listing
+              </Text>
+              <Ionicons
+                name="checkmark-circle"
+                size={18}
+                color={Palette.neutrals.white}
+              />
             </>
           )}
         </TouchableOpacity>
@@ -541,6 +930,7 @@ const styles = StyleSheet.create({
   tagRow: {
     flexDirection: "row",
     alignItems: "center",
+    flexWrap: "wrap",
     gap: 8,
   },
   categoryBadge: {
@@ -554,6 +944,26 @@ const styles = StyleSheet.create({
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
     fontSize: 11,
+  },
+  statusBadge: {
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
+  statusBadgeSale: {
+    backgroundColor: "#FEF3C7",
+    borderColor: "#F59E0B",
+  },
+  statusBadgeText: {
+    fontSize: 10,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+  },
+  statusBadgeTextSale: {
+    color: "#B45309",
   },
   landlordBadge: {
     flexDirection: "row",

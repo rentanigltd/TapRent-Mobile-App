@@ -1,5 +1,7 @@
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { ListingStatus, ListingType } from "@/types/property";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import React from "react";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -11,28 +13,107 @@ import {
 
 interface StepTwoFeaturesFormProps {
   isLandlord: boolean;
+  listingType?: ListingType;
+  listingStatus?: ListingStatus;
+  // Residential & Apartment
   hasModernFacilities: boolean;
   setHasModernFacilities: (val: boolean) => void;
   isStoreyBuilding: boolean;
   setIsStoreyBuilding: (val: boolean) => void;
+  stories?: string;
+  setStories?: (val: string) => void;
   bedrooms?: string;
   setBedrooms?: (val: string) => void;
   bathrooms?: string;
   setBathrooms?: (val: string) => void;
+  toilets?: string;
+  setToilets?: (val: string) => void;
   isFurnished?: boolean;
   setIsFurnished?: (val: boolean) => void;
   hasParking?: boolean;
   setHasParking?: (val: boolean) => void;
+  parkingSpaces?: string;
+  setParkingSpaces?: (val: string) => void;
   isFenced?: boolean;
   setIsFenced?: (val: boolean) => void;
   hasSecurityGuard?: boolean;
   setHasSecurityGuard?: (val: boolean) => void;
   compound: string;
   setCompound: (val: string) => void;
+  compoundType?: string;
+  setCompoundType?: (val: string) => void;
+  fencing?: string;
+  setFencing?: (val: string) => void;
+  hasSwimmingPool?: boolean;
+  setHasSwimmingPool?: (val: boolean) => void;
+  hasBq?: boolean;
+  setHasBq?: (val: boolean) => void;
   waterSystem: string;
   setWaterSystem: (val: string) => void;
   hoursOfLight: string;
   setHoursOfLight: (val: string) => void;
+
+  // Land specific
+  landSizeSqm?: string;
+  setLandSizeSqm?: (val: string) => void;
+  plotsCount?: string;
+  setPlotsCount?: (val: string) => void;
+  topography?: string;
+  setTopography?: (val: string) => void;
+  titleType?: string;
+  setTitleType?: (val: string) => void;
+  zoning?: string;
+  setZoning?: (val: string) => void;
+  estateName?: string;
+  setEstateName?: (val: string) => void;
+  isCornerPiece?: boolean;
+  setIsCornerPiece?: (val: boolean) => void;
+  roadAccess?: string;
+  setRoadAccess?: (val: string) => void;
+
+  // Commercial specific
+  commercialType?: string;
+  setCommercialType?: (val: string) => void;
+  floorAreaSqm?: string;
+  setFloorAreaSqm?: (val: string) => void;
+  layoutType?: string;
+  setLayoutType?: (val: string) => void;
+  hasMainRoadFrontage?: boolean;
+  setHasMainRoadFrontage?: (val: boolean) => void;
+  footTrafficLevel?: string;
+  setFootTrafficLevel?: (val: string) => void;
+  pricingModel?: string;
+  setPricingModel?: (val: string) => void;
+
+  // Office specific
+  officeType?: string;
+  setOfficeType?: (val: string) => void;
+  workstationCapacity?: string;
+  setWorkstationCapacity?: (val: string) => void;
+  meetingRooms?: string;
+  setMeetingRooms?: (val: string) => void;
+  internetInfra?: string;
+  setInternetInfra?: (val: string) => void;
+  hasElevator?: boolean;
+  setHasElevator?: (val: boolean) => void;
+
+  // Warehouse specific
+  warehouseType?: string;
+  setWarehouseType?: (val: string) => void;
+  totalCoveredAreaSqm?: string;
+  setTotalCoveredAreaSqm?: (val: string) => void;
+  clearCeilingHeight?: string;
+  setClearCeilingHeight?: (val: string) => void;
+  loadingDocksCount?: string;
+  setLoadingDocksCount?: (val: string) => void;
+  hasThreePhasePower?: boolean;
+  setHasThreePhasePower?: (val: boolean) => void;
+  trailerParkingSpaces?: string;
+  setTrailerParkingSpaces?: (val: string) => void;
+  roadAccessType?: string;
+  setRoadAccessType?: (val: string) => void;
+
+  // Financials
   rent: string;
   setRent: (val: string) => void;
   agencyFee?: string;
@@ -92,30 +173,139 @@ function SegmentedControl({ options, value, onChange }: SegmentedControlProps) {
   );
 }
 
+interface MultiOptionChipsProps<T extends string> {
+  options: { label: string; value: T }[];
+  value: T;
+  onChange: (val: T) => void;
+}
+
+function MultiOptionChips<T extends string>({
+  options,
+  value,
+  onChange,
+}: MultiOptionChipsProps<T>) {
+  return (
+    <View style={styles.chipsWrap}>
+      {options.map((opt) => {
+        const isActive = value === opt.value;
+        return (
+          <TouchableOpacity
+            key={opt.value}
+            style={[styles.chipPill, isActive && styles.chipPillActive]}
+            onPress={() => onChange(opt.value)}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.chipPillText,
+                isActive && styles.chipPillTextActive,
+              ]}
+            >
+              {opt.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
 export function StepTwoFeaturesForm({
   isLandlord,
+  listingType = "apartment",
+  listingStatus = "for_rent",
   hasModernFacilities,
   setHasModernFacilities,
   isStoreyBuilding,
   setIsStoreyBuilding,
+  stories = "1",
+  setStories,
   bedrooms = "2",
   setBedrooms,
-  bathrooms = "",
+  bathrooms = "1",
   setBathrooms,
+  toilets = "2",
+  setToilets,
   isFurnished = false,
   setIsFurnished,
   hasParking = true,
   setHasParking,
+  parkingSpaces = "2",
+  setParkingSpaces,
   isFenced = true,
   setIsFenced,
   hasSecurityGuard = false,
   setHasSecurityGuard,
   compound,
   setCompound,
+  compoundType = "stamped_concrete",
+  setCompoundType,
+  fencing = "wall_fencing",
+  setFencing,
+  hasSwimmingPool = false,
+  setHasSwimmingPool,
+  hasBq = false,
+  setHasBq,
   waterSystem,
   setWaterSystem,
   hoursOfLight,
   setHoursOfLight,
+
+  // Land
+  landSizeSqm = "600",
+  setLandSizeSqm,
+  plotsCount = "1",
+  setPlotsCount,
+  topography = "dry_land",
+  setTopography,
+  titleType = "c_of_o",
+  setTitleType,
+  zoning = "residential",
+  setZoning,
+  estateName = "",
+  setEstateName,
+  isCornerPiece = false,
+  setIsCornerPiece,
+  roadAccess = "tarred_road",
+  setRoadAccess,
+
+  // Commercial
+  floorAreaSqm = "100",
+  setFloorAreaSqm,
+  layoutType = "open_plan",
+  setLayoutType,
+  hasMainRoadFrontage = true,
+  setHasMainRoadFrontage,
+  footTrafficLevel = "high_density",
+  setFootTrafficLevel,
+  pricingModel = "per_annum",
+  setPricingModel,
+
+  // Office
+  workstationCapacity = "12",
+  setWorkstationCapacity,
+  meetingRooms = "1",
+  setMeetingRooms,
+  internetInfra = "fiber_optic_ready",
+  setInternetInfra,
+  hasElevator = false,
+  setHasElevator,
+
+  // Warehouse
+  totalCoveredAreaSqm = "500",
+  setTotalCoveredAreaSqm,
+  clearCeilingHeight = "8",
+  setClearCeilingHeight,
+  loadingDocksCount = "2",
+  setLoadingDocksCount,
+  hasThreePhasePower = true,
+  setHasThreePhasePower,
+  trailerParkingSpaces = "4",
+  setTrailerParkingSpaces,
+  roadAccessType = "paved_tarred_industrial_road",
+  setRoadAccessType,
+
+  // Financials
   rent,
   setRent,
   agencyFee,
@@ -134,206 +324,694 @@ export function StepTwoFeaturesForm({
   setServiceCharge,
   inspectionFee,
   setInspectionFee,
-  slotConfigured,
-  onConfigureSlots,
   onBackStep,
   onPreviewPress,
   onPostListing,
   isPostingApi,
 }: StepTwoFeaturesFormProps) {
-  const effectiveAgencyFee = agencyFee !== undefined ? agencyFee : (agentFee ?? '');
-  const effectiveSetAgencyFee = setAgencyFee || setAgentFee || (() => { });
-  const effectiveLegalFee = legalFee !== undefined ? legalFee : (agreementFee ?? '');
-  const effectiveSetLegalFee = setLegalFee || setAgreementFee || (() => { });
-  const effectiveUtilityCost = utilityCost ?? '';
-  const effectiveSetUtilityCost = setUtilityCost || (() => { });
+  const effectiveAgencyFee = agencyFee !== undefined ? agencyFee : agentFee ?? "";
+  const effectiveSetAgencyFee = setAgencyFee || setAgentFee || (() => {});
+  const effectiveLegalFee = legalFee !== undefined ? legalFee : agreementFee ?? "";
+  const effectiveSetLegalFee = setLegalFee || setAgreementFee || (() => {});
+  const effectiveUtilityCost = utilityCost ?? "";
+  const effectiveSetUtilityCost = setUtilityCost || (() => {});
+
+  const isSale = listingStatus === "for_sale";
+  const priceHeroLabel = isSale
+    ? "Total Sale Price"
+    : pricingModel === "monthly"
+    ? "Monthly Rental Price"
+    : pricingModel === "per_sqm_per_annum"
+    ? "Rate Per Sqm / Annum"
+    : "Annual Rent Price";
 
   return (
     <View style={styles.mainWrapper}>
-      {/* CARD 1: Building & Specs */}
-      <View style={styles.sectionCard}>
-        <View style={styles.cardHeader}>
-          <View style={styles.headerIconBg}>
-            <Ionicons name="home" size={18} color={Palette.primary.darkGreen} />
+      {/* ============================================================== */}
+      {/* 1. TYPE-SPECIFIC SPECIFICATIONS CARD */}
+      {/* ============================================================== */}
+      {listingType === "land" ? (
+        /* --- LAND SPECIFICATIONS CARD --- */
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <View style={styles.headerIconBg}>
+              <Ionicons name="map" size={18} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Land Dimensions & Title</Text>
+              <Text style={styles.cardSubtitle}>Size, plot count, documentation & zoning</Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Property Specifications</Text>
-            <Text style={styles.cardSubtitle}>Bedrooms, bathrooms & utilities</Text>
-          </View>
-        </View>
 
-        {/* Bedrooms Chips */}
-        <View style={styles.fieldBlock}>
-          <Text style={styles.label}>Number of Bedrooms</Text>
-          <View style={styles.chipRow}>
-            {["1", "2", "3", "4", "5+"].map((num) => {
-              const isActive = bedrooms === num;
-              return (
-                <TouchableOpacity
-                  key={num}
-                  style={[styles.bedroomChip, isActive && styles.bedroomChipActive]}
-                  onPress={() => setBedrooms?.(num)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.bedroomChipText, isActive && styles.bedroomChipTextActive]}>
-                    {num} {num === "1" ? "Bed" : "Beds"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Land Size (sqm) *</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="crop-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={landSizeSqm}
+                  onChangeText={setLandSizeSqm}
+                  placeholder="e.g. 600"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
 
-        {/* Bathrooms & Storey Building */}
-        <View style={styles.row}>
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Bathrooms</Text>
-            <View style={styles.inputIconWrapper}>
-              <Ionicons name="water-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Plots Count</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="layers-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={plotsCount}
+                  onChangeText={setPlotsCount}
+                  placeholder="e.g. 1"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* Title Document Type */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Title Document *</Text>
+            <MultiOptionChips
+              options={[
+                { label: "C of O", value: "c_of_o" },
+                { label: "Gov's Consent", value: "governors_consent" },
+                { label: "Gazette", value: "gazette" },
+                { label: "Excision", value: "excision" },
+                { label: "Deed of Assign.", value: "deed_of_assignment" },
+              ]}
+              value={titleType}
+              onChange={(val) => setTitleType?.(val)}
+            />
+          </View>
+
+          {/* Topography */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Topography</Text>
+            <MultiOptionChips
+              options={[
+                { label: "Dry Land", value: "dry_land" },
+                { label: "Table Land", value: "table_land" },
+                { label: "Mixed", value: "mixed" },
+                { label: "Swampy / Wetland", value: "swampy" },
+              ]}
+              value={topography}
+              onChange={(val) => setTopography?.(val)}
+            />
+          </View>
+
+          {/* Zoning */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Land Zoning</Text>
+            <MultiOptionChips
+              options={[
+                { label: "Residential", value: "residential" },
+                { label: "Commercial", value: "commercial" },
+                { label: "Mixed-Use", value: "mixed_use" },
+                { label: "Industrial", value: "industrial" },
+                { label: "Agricultural", value: "agricultural" },
+              ]}
+              value={zoning}
+              onChange={(val) => setZoning?.(val)}
+            />
+          </View>
+
+          {/* Estate Name & Road Access */}
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Estate Name (if inside)</Text>
               <TextInput
-                style={styles.inputWithIcon}
-                value={bathrooms}
-                onChangeText={setBathrooms}
+                style={styles.input}
+                value={estateName}
+                onChangeText={setEstateName}
+                placeholder="e.g. Carlton Gate"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Corner Piece Plot?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "Regular", value: false },
+                  { label: "Corner", value: true },
+                ]}
+                value={!!isCornerPiece}
+                onChange={(val) => setIsCornerPiece?.(val)}
+              />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Fenced Perimeter?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "Unfenced", value: false },
+                  { label: "Fenced", value: true },
+                ]}
+                value={!!isFenced}
+                onChange={(val) => setIsFenced?.(val)}
+              />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Road Access</Text>
+              <TextInput
+                style={styles.input}
+                value={roadAccess}
+                onChangeText={setRoadAccess}
+                placeholder="e.g. Tarred / Interlocked"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+          </View>
+        </View>
+      ) : listingType === "commercial" ? (
+        /* --- COMMERCIAL SPECIFICATIONS CARD --- */
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <View style={styles.headerIconBg}>
+              <Ionicons name="storefront" size={18} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Commercial Specifications</Text>
+              <Text style={styles.cardSubtitle}>Area, layout, frontage & customer access</Text>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Floor Area (sqm) *</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="cube-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={floorAreaSqm}
+                  onChangeText={setFloorAreaSqm}
+                  placeholder="e.g. 120"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Main Road Frontage?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "No", value: false },
+                  { label: "Yes", value: true },
+                ]}
+                value={!!hasMainRoadFrontage}
+                onChange={(val) => setHasMainRoadFrontage?.(val)}
+              />
+            </View>
+          </View>
+
+          {/* Layout Type */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Space Layout</Text>
+            <MultiOptionChips
+              options={[
+                { label: "Open Plan", value: "open_plan" },
+                { label: "Partitioned", value: "partitioned" },
+                { label: "Semi-Partitioned", value: "semi_partitioned" },
+                { label: "Shell & Core", value: "shell_and_core" },
+              ]}
+              value={layoutType}
+              onChange={(val) => setLayoutType?.(val)}
+            />
+          </View>
+
+          {/* Foot Traffic Level */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Foot Traffic Density</Text>
+            <MultiOptionChips
+              options={[
+                { label: "High Density", value: "high_density" },
+                { label: "Moderate", value: "medium" },
+                { label: "Quiet / Low", value: "low" },
+              ]}
+              value={footTrafficLevel}
+              onChange={(val) => setFootTrafficLevel?.(val)}
+            />
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Customer Parking Spaces</Text>
+              <TextInput
+                style={styles.input}
+                value={parkingSpaces}
+                onChangeText={setParkingSpaces}
+                placeholder="e.g. 6"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Elevator Available?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "No", value: false },
+                  { label: "Yes", value: true },
+                ]}
+                value={!!hasElevator}
+                onChange={(val) => setHasElevator?.(val)}
+              />
+            </View>
+          </View>
+        </View>
+      ) : listingType === "office" ? (
+        /* --- OFFICE SPECIFICATIONS CARD --- */
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <View style={styles.headerIconBg}>
+              <Ionicons name="briefcase" size={18} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Office Specifications</Text>
+              <Text style={styles.cardSubtitle}>Workstation capacity, meetings & connectivity</Text>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Floor Area (sqm) *</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="cube-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={floorAreaSqm}
+                  onChangeText={setFloorAreaSqm}
+                  placeholder="e.g. 150"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Workstation Capacity</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="people-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={workstationCapacity}
+                  onChangeText={setWorkstationCapacity}
+                  placeholder="e.g. 15"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Meeting Rooms</Text>
+              <TextInput
+                style={styles.input}
+                value={meetingRooms}
+                onChangeText={setMeetingRooms}
                 placeholder="e.g. 2"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Elevator Available?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "No", value: false },
+                  { label: "Yes", value: true },
+                ]}
+                value={!!hasElevator}
+                onChange={(val) => setHasElevator?.(val)}
+              />
+            </View>
+          </View>
+
+          {/* Internet Infrastructure */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Internet Infrastructure</Text>
+            <MultiOptionChips
+              options={[
+                { label: "Fiber Optic Ready", value: "fiber_optic_ready" },
+                { label: "Pre-Wired Cat6", value: "pre_wired_cat6" },
+                { label: "Satellite Friendly", value: "satellite_friendly" },
+                { label: "None", value: "none" },
+              ]}
+              value={internetInfra}
+              onChange={(val) => setInternetInfra?.(val)}
+            />
+          </View>
+        </View>
+      ) : listingType === "warehouse" ? (
+        /* --- WAREHOUSE SPECIFICATIONS CARD --- */
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <View style={styles.headerIconBg}>
+              <Ionicons name="cube" size={18} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Warehouse & Industrial Specs</Text>
+              <Text style={styles.cardSubtitle}>Clear height, loading docks & 3-phase power</Text>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Total Covered Area (sqm) *</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="scan-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={totalCoveredAreaSqm}
+                  onChangeText={setTotalCoveredAreaSqm}
+                  placeholder="e.g. 800"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Clear Ceiling Height (m)</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="resize-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={clearCeilingHeight}
+                  onChangeText={setClearCeilingHeight}
+                  placeholder="e.g. 9"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Loading Docks Count</Text>
+              <TextInput
+                style={styles.input}
+                value={loadingDocksCount}
+                onChangeText={setLoadingDocksCount}
+                placeholder="e.g. 2"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+              />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Trailer Parking Spaces</Text>
+              <TextInput
+                style={styles.input}
+                value={trailerParkingSpaces}
+                onChangeText={setTrailerParkingSpaces}
+                placeholder="e.g. 4"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
               />
             </View>
           </View>
 
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Storey Building?</Text>
-            <SegmentedControl
-              options={[
-                { label: "No", value: false },
-                { label: "Yes", value: true },
-              ]}
-              value={isStoreyBuilding}
-              onChange={setIsStoreyBuilding}
-            />
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>3-Phase Industrial Power?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "No", value: false },
+                  { label: "Yes (3-Phase)", value: true },
+                ]}
+                value={!!hasThreePhasePower}
+                onChange={(val) => setHasThreePhasePower?.(val)}
+              />
+            </View>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Heavy Duty Access Road?</Text>
+              <SegmentedControl
+                options={[
+                  { label: "Unpaved", value: false },
+                  { label: "Paved Tarred", value: true },
+                ]}
+                value={roadAccessType.includes("tarred")}
+                onChange={(val) =>
+                  setRoadAccessType?.(
+                    val
+                      ? "paved_tarred_industrial_road"
+                      : "graded_laterite"
+                  )
+                }
+              />
+            </View>
           </View>
         </View>
+      ) : (
+        /* --- RESIDENTIAL (APARTMENT & HOUSE) SPECIFICATIONS CARD --- */
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <View style={styles.headerIconBg}>
+              <Ionicons name="home" size={18} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>
+                {listingType === "house" ? "House Specifications" : "Apartment Specifications"}
+              </Text>
+              <Text style={styles.cardSubtitle}>Bedrooms, bathrooms & utilities</Text>
+            </View>
+          </View>
 
-        {/* Water & Power */}
-        <View style={styles.row}>
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Hours of Light / Day</Text>
-            <View style={styles.inputIconWrapper}>
-              <Ionicons name="flash-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+          {/* Bedrooms Chips */}
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Number of Bedrooms</Text>
+            <View style={styles.chipRow}>
+              {["1", "2", "3", "4", "5+"].map((num) => {
+                const isActive = bedrooms === num;
+                return (
+                  <TouchableOpacity
+                    key={num}
+                    style={[styles.bedroomChip, isActive && styles.bedroomChipActive]}
+                    onPress={() => setBedrooms?.(num)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.bedroomChipText, isActive && styles.bedroomChipTextActive]}>
+                      {num} {num === "1" ? "Bed" : "Beds"}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Bathrooms & Stories / Storey Building */}
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Bathrooms</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="water-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={bathrooms}
+                  onChangeText={setBathrooms}
+                  placeholder="e.g. 2"
+                  placeholderTextColor="#9CA3AF"
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>
+                {listingType === "house" ? "Stories (Floors)" : "Storey Building?"}
+              </Text>
+              {listingType === "house" ? (
+                <View style={styles.inputIconWrapper}>
+                  <Ionicons name="business-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.inputWithIcon}
+                    value={stories}
+                    onChangeText={setStories}
+                    placeholder="e.g. 2"
+                    placeholderTextColor="#9CA3AF"
+                    keyboardType="numeric"
+                  />
+                </View>
+              ) : (
+                <SegmentedControl
+                  options={[
+                    { label: "No", value: false },
+                    { label: "Yes", value: true },
+                  ]}
+                  value={isStoreyBuilding}
+                  onChange={setIsStoreyBuilding}
+                />
+              )}
+            </View>
+          </View>
+
+          {/* Water & Power */}
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Hours of Light / Day</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="flash-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={hoursOfLight}
+                  onChangeText={setHoursOfLight}
+                  placeholder="e.g. 20 Hours"
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Water Supply</Text>
               <TextInput
-                style={styles.inputWithIcon}
-                value={hoursOfLight}
-                onChangeText={setHoursOfLight}
-                placeholder="e.g. 20 Hours"
+                style={styles.input}
+                value={waterSystem}
+                onChangeText={setWaterSystem}
+                placeholder="e.g. Borehole Water"
                 placeholderTextColor="#9CA3AF"
               />
             </View>
           </View>
+        </View>
+      )}
 
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Water Supply</Text>
-            <TextInput
-              style={styles.input}
-              value={waterSystem}
-              onChangeText={setWaterSystem}
-              placeholder="e.g. Borehole Water"
-              placeholderTextColor="#9CA3AF"
-            />
+      {/* ============================================================== */}
+      {/* 2. AMENITIES & FEATURES CARD (For Houses, Apartments & Commercial) */}
+      {/* ============================================================== */}
+      {listingType !== "land" && (
+        <View style={styles.sectionCard}>
+          <View style={styles.cardHeader}>
+            <View style={styles.headerIconBg}>
+              <Ionicons name="sparkles" size={18} color={Palette.primary.darkGreen} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Amenities & Security Features</Text>
+              <Text style={styles.cardSubtitle}>Perimeter fencing, parking & facilities</Text>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Furnishing</Text>
+              <SegmentedControl
+                options={[
+                  { label: "Unfurnished", value: false },
+                  { label: "Furnished", value: true },
+                ]}
+                value={!!isFurnished}
+                onChange={(val) => setIsFurnished?.(val)}
+              />
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Parking Space</Text>
+              <SegmentedControl
+                options={[
+                  { label: "None", value: false },
+                  { label: "Available", value: true },
+                ]}
+                value={!!hasParking}
+                onChange={(val) => setHasParking?.(val)}
+              />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Fenced Compound</Text>
+              <SegmentedControl
+                options={[
+                  { label: "Unfenced", value: false },
+                  { label: "Fenced", value: true },
+                ]}
+                value={!!isFenced}
+                onChange={(val) => setIsFenced?.(val)}
+              />
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Security Guard</Text>
+              <SegmentedControl
+                options={[
+                  { label: "No Guard", value: false },
+                  { label: "Guarded", value: true },
+                ]}
+                value={!!hasSecurityGuard}
+                onChange={(val) => setHasSecurityGuard?.(val)}
+              />
+            </View>
+          </View>
+
+          {/* House extra features: Swimming pool & BQ */}
+          {listingType === "house" && (
+            <View style={styles.row}>
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Swimming Pool</Text>
+                <SegmentedControl
+                  options={[
+                    { label: "No", value: false },
+                    { label: "Yes", value: true },
+                  ]}
+                  value={!!hasSwimmingPool}
+                  onChange={(val) => setHasSwimmingPool?.(val)}
+                />
+              </View>
+
+              <View style={styles.fieldHalf}>
+                <Text style={styles.label}>Boys' Quarters (BQ)</Text>
+                <SegmentedControl
+                  options={[
+                    { label: "No", value: false },
+                    { label: "Yes", value: true },
+                  ]}
+                  value={!!hasBq}
+                  onChange={(val) => setHasBq?.(val)}
+                />
+              </View>
+            </View>
+          )}
+
+          <View style={styles.row}>
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Modern Facilities</Text>
+              <SegmentedControl
+                options={[
+                  { label: "Standard", value: false },
+                  { label: "Modern", value: true },
+                ]}
+                value={hasModernFacilities}
+                onChange={setHasModernFacilities}
+              />
+            </View>
+
+            <View style={styles.fieldHalf}>
+              <Text style={styles.label}>Compound Info</Text>
+              <TextInput
+                style={styles.input}
+                value={compound}
+                onChangeText={setCompound}
+                placeholder="e.g. Gated & Paved"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
           </View>
         </View>
-      </View>
+      )}
 
-      {/* CARD 2: Amenities & Features */}
-      <View style={styles.sectionCard}>
-        <View style={styles.cardHeader}>
-          <View style={styles.headerIconBg}>
-            <Ionicons name="sparkles" size={18} color={Palette.primary.darkGreen} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Amenities & Features</Text>
-            <Text style={styles.cardSubtitle}>Key property details & security</Text>
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Furnishing</Text>
-            <SegmentedControl
-              options={[
-                { label: "Unfurnished", value: false },
-                { label: "Furnished", value: true },
-              ]}
-              value={!!isFurnished}
-              onChange={(val) => setIsFurnished?.(val)}
-            />
-          </View>
-
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Parking Space</Text>
-            <SegmentedControl
-              options={[
-                { label: "None", value: false },
-                { label: "Available", value: true },
-              ]}
-              value={!!hasParking}
-              onChange={(val) => setHasParking?.(val)}
-            />
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Fenced Compound</Text>
-            <SegmentedControl
-              options={[
-                { label: "Unfenced", value: false },
-                { label: "Fenced", value: true },
-              ]}
-              value={!!isFenced}
-              onChange={(val) => setIsFenced?.(val)}
-            />
-          </View>
-
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Security Guard</Text>
-            <SegmentedControl
-              options={[
-                { label: "No Guard", value: false },
-                { label: "Guarded", value: true },
-              ]}
-              value={!!hasSecurityGuard}
-              onChange={(val) => setHasSecurityGuard?.(val)}
-            />
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Modern Facilities</Text>
-            <SegmentedControl
-              options={[
-                { label: "Standard", value: false },
-                { label: "Modern", value: true },
-              ]}
-              value={hasModernFacilities}
-              onChange={setHasModernFacilities}
-            />
-          </View>
-
-          <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Compound Info</Text>
-            <TextInput
-              style={styles.input}
-              value={compound}
-              onChangeText={setCompound}
-              placeholder="e.g. Gated & Paved"
-              placeholderTextColor="#9CA3AF"
-            />
-          </View>
-        </View>
-      </View>
-
-      {/* CARD 3: Pricing & Fee Breakdown */}
+      {/* ============================================================== */}
+      {/* 3. PRICING & FEE BREAKDOWN CARD */}
+      {/* ============================================================== */}
       <View style={styles.sectionCard}>
         <View style={styles.cardHeader}>
           <View style={styles.headerIconBg}>
@@ -341,13 +1019,35 @@ export function StepTwoFeaturesForm({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>Pricing & Fee Breakdown</Text>
-            <Text style={styles.cardSubtitle}>Specify rent and applicable fees</Text>
+            <Text style={styles.cardSubtitle}>
+              {isSale
+                ? "Specify property price and legal / documentation fees"
+                : "Specify rent and applicable fees"}
+            </Text>
           </View>
         </View>
 
-        {/* Hero Rent Input */}
+        {/* Pricing Model for Commercial / Office / Warehouse */}
+        {(listingType === "commercial" ||
+          listingType === "office" ||
+          listingType === "warehouse") && (
+          <View style={styles.fieldBlock}>
+            <Text style={styles.label}>Pricing Frequency / Model</Text>
+            <MultiOptionChips
+              options={[
+                { label: "Per Annum", value: "per_annum" },
+                { label: "Per Sqm / Annum", value: "per_sqm_per_annum" },
+                { label: "Monthly", value: "monthly" },
+              ]}
+              value={pricingModel}
+              onChange={(val) => setPricingModel?.(val)}
+            />
+          </View>
+        )}
+
+        {/* Hero Price Input */}
         <View style={styles.heroRentCard}>
-          <Text style={styles.heroRentLabel}>Annual Rent Price</Text>
+          <Text style={styles.heroRentLabel}>{priceHeroLabel}</Text>
           <View style={styles.heroRentInputRow}>
             <View style={styles.currencyBadge}>
               <Text style={styles.currencyBadgeText}>₦</Text>
@@ -356,7 +1056,7 @@ export function StepTwoFeaturesForm({
               style={styles.heroRentInput}
               value={rent}
               onChangeText={setRent}
-              placeholder="e.g. 500,000"
+              placeholder={isSale ? "e.g. 45,000,000" : "e.g. 1,500,000"}
               placeholderTextColor="#9CA3AF"
               keyboardType="numeric"
             />
@@ -367,12 +1067,14 @@ export function StepTwoFeaturesForm({
 
         <View style={styles.row}>
           <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Caution Fee</Text>
+            <Text style={styles.label}>
+              {listingType === "land" ? "Survey / Demarcation Fee" : "Caution Fee"}
+            </Text>
             <TextInput
               style={styles.input}
               value={cautionFee}
               onChangeText={setCautionFee}
-              placeholder="e.g. ₦20,000"
+              placeholder={listingType === "land" ? "e.g. ₦150,000" : "e.g. ₦50,000"}
               placeholderTextColor="#9CA3AF"
             />
           </View>
@@ -391,7 +1093,7 @@ export function StepTwoFeaturesForm({
                 style={styles.input}
                 value={effectiveAgencyFee}
                 onChangeText={effectiveSetAgencyFee}
-                placeholder="e.g. ₦20,000"
+                placeholder="e.g. ₦50,000 or 10%"
                 placeholderTextColor="#9CA3AF"
               />
             )}
@@ -400,23 +1102,27 @@ export function StepTwoFeaturesForm({
 
         <View style={styles.row}>
           <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Legal / Agreement Fee</Text>
+            <Text style={styles.label}>
+              {listingType === "land" ? "Deed / Legal Drafting" : "Legal / Agreement Fee"}
+            </Text>
             <TextInput
               style={styles.input}
               value={effectiveLegalFee}
               onChangeText={effectiveSetLegalFee}
-              placeholder="e.g. ₦20,000"
+              placeholder="e.g. ₦50,000 or 5%"
               placeholderTextColor="#9CA3AF"
             />
           </View>
 
           <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Service Charge</Text>
+            <Text style={styles.label}>
+              {listingType === "land" ? "Development Levy" : "Service Charge"}
+            </Text>
             <TextInput
               style={styles.input}
               value={serviceCharge}
               onChangeText={setServiceCharge}
-              placeholder="e.g. ₦10,000"
+              placeholder="e.g. ₦20,000"
               placeholderTextColor="#9CA3AF"
             />
           </View>
@@ -424,7 +1130,7 @@ export function StepTwoFeaturesForm({
 
         <View style={styles.row}>
           <View style={styles.fieldHalf}>
-            <Text style={styles.label}>Utility / Levy Cost</Text>
+            <Text style={styles.label}>Utility / Other Cost</Text>
             <TextInput
               style={styles.input}
               value={effectiveUtilityCost}
@@ -447,18 +1153,16 @@ export function StepTwoFeaturesForm({
         </View>
       </View>
 
-      {/* Action Buttons Row */}
+      {/* ============================================================== */}
+      {/* 4. FOOTER ACTION BUTTONS */}
+      {/* ============================================================== */}
       <View style={styles.actionBtnRow}>
         <TouchableOpacity
           style={styles.backStepBtn}
           onPress={onBackStep}
           activeOpacity={0.85}
         >
-          <Ionicons
-            name="arrow-back"
-            size={18}
-            color={Palette.primary.darkGreen}
-          />
+          <Ionicons name="arrow-back" size={18} color={Palette.primary.darkGreen} />
           <Text style={styles.backStepBtnText}>Back</Text>
         </TouchableOpacity>
 
@@ -483,8 +1187,8 @@ export function StepTwoFeaturesForm({
             <ActivityIndicator color={Palette.neutrals.white} />
           ) : (
             <>
-              <Text style={styles.postBtnText}>Post Listing</Text>
-              <Ionicons name="checkmark-circle" size={18} color={Palette.neutrals.white} />
+              <Text style={styles.postBtnText}>Proceed to Preview</Text>
+              <Ionicons name="arrow-forward" size={18} color={Palette.neutrals.white} />
             </>
           )}
         </TouchableOpacity>
@@ -608,7 +1312,6 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
     fontSize: 12,
   },
-  /* Bedroom Chips */
   chipRow: {
     flexDirection: "row",
     gap: 6,
@@ -636,7 +1339,32 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontFamily: "P700",
   },
-  /* Segmented Controls */
+  chipsWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  chipPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#F3F4F6",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  chipPillActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  chipPillText: {
+    fontSize: 11,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+  },
+  chipPillTextActive: {
+    color: Palette.neutrals.white,
+    fontFamily: "P700",
+  },
   segmentedContainer: {
     flexDirection: "row",
     height: 44,
@@ -669,7 +1397,6 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
     fontFamily: "P700",
   },
-  /* Hero Rent Card */
   heroRentCard: {
     backgroundColor: Palette.primary.paleGreen,
     borderRadius: 12,
@@ -714,7 +1441,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Palette.primary.darkGreen,
   },
-  /* Footer Action Buttons */
   actionBtnRow: {
     flexDirection: "row",
     gap: SpacingScale.sm,

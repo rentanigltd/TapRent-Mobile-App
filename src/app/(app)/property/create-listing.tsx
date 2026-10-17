@@ -6,9 +6,8 @@ import { StepTwoFeaturesForm } from "@/components/listing/step-two-features-form
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useCreateListing } from "@/hooks/useCreateListing";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -31,8 +30,16 @@ export default function CreateListingScreen() {
     currentUserPhone,
     currentUserAvatar,
     uploadedImages,
+    // Classification
+    listingType,
+    setListingType,
+    listingStatus,
+    setListingStatus,
     category,
     setCategory,
+    subtype,
+    setSubtype,
+    // Location
     city,
     setCity,
     area,
@@ -43,28 +50,101 @@ export default function CreateListingScreen() {
     setNearestBusStop,
     houseNumber,
     setHouseNumber,
+    location,
+    // Residential & Specs
     hasModernFacilities,
     setHasModernFacilities,
     isStoreyBuilding,
     setIsStoreyBuilding,
+    stories,
+    setStories,
     bedrooms,
     setBedrooms,
     bathrooms,
     setBathrooms,
+    toilets,
+    setToilets,
     isFurnished,
     setIsFurnished,
     hasParking,
     setHasParking,
+    parkingSpaces,
+    setParkingSpaces,
     isFenced,
     setIsFenced,
     hasSecurityGuard,
     setHasSecurityGuard,
     compound,
     setCompound,
+    compoundType,
+    setCompoundType,
+    fencing,
+    setFencing,
+    hasSwimmingPool,
+    setHasSwimmingPool,
+    hasBq,
+    setHasBq,
     waterSystem,
     setWaterSystem,
     hoursOfLight,
     setHoursOfLight,
+    // Land
+    landSizeSqm,
+    setLandSizeSqm,
+    plotsCount,
+    setPlotsCount,
+    topography,
+    setTopography,
+    titleType,
+    setTitleType,
+    zoning,
+    setZoning,
+    estateName,
+    setEstateName,
+    isCornerPiece,
+    setIsCornerPiece,
+    roadAccess,
+    setRoadAccess,
+    // Commercial
+    commercialType,
+    setCommercialType,
+    floorAreaSqm,
+    setFloorAreaSqm,
+    layoutType,
+    setLayoutType,
+    hasMainRoadFrontage,
+    setHasMainRoadFrontage,
+    footTrafficLevel,
+    setFootTrafficLevel,
+    pricingModel,
+    setPricingModel,
+    // Office
+    officeType,
+    setOfficeType,
+    workstationCapacity,
+    setWorkstationCapacity,
+    meetingRooms,
+    setMeetingRooms,
+    internetInfra,
+    setInternetInfra,
+    hasElevator,
+    setHasElevator,
+    // Warehouse
+    warehouseType,
+    setWarehouseType,
+    totalCoveredAreaSqm,
+    setTotalCoveredAreaSqm,
+    clearCeilingHeight,
+    setClearCeilingHeight,
+    loadingDocksCount,
+    setLoadingDocksCount,
+    hasThreePhasePower,
+    setHasThreePhasePower,
+    trailerParkingSpaces,
+    setTrailerParkingSpaces,
+    roadAccessType,
+    setRoadAccessType,
+    // Financials
     rent,
     setRent,
     agencyFee,
@@ -86,7 +166,6 @@ export default function CreateListingScreen() {
     isUploadingImage,
     uploadProgress,
     isPostingApi,
-    location,
     handleAddImage,
     handleRemoveImage,
     handleNextStep,
@@ -164,6 +243,10 @@ export default function CreateListingScreen() {
 
               {/* Step 1 Component: Location & Basic Form */}
               <StepOneLocationForm
+                listingType={listingType}
+                setListingType={setListingType}
+                listingStatus={listingStatus}
+                setListingStatus={setListingStatus}
                 category={category}
                 setCategory={setCategory}
                 city={city}
@@ -191,28 +274,101 @@ export default function CreateListingScreen() {
             /* Step 2 Component: Features, Pricing & Fee Breakdown Form */
             <StepTwoFeaturesForm
               isLandlord={isLandlord}
+              listingType={listingType}
+              listingStatus={listingStatus}
               hasModernFacilities={hasModernFacilities}
               setHasModernFacilities={setHasModernFacilities}
               isStoreyBuilding={isStoreyBuilding}
               setIsStoreyBuilding={setIsStoreyBuilding}
+              stories={stories}
+              setStories={setStories}
               bedrooms={bedrooms}
               setBedrooms={setBedrooms}
               bathrooms={bathrooms}
               setBathrooms={setBathrooms}
+              toilets={toilets}
+              setToilets={setToilets}
               isFurnished={isFurnished}
               setIsFurnished={setIsFurnished}
               hasParking={hasParking}
               setHasParking={setHasParking}
+              parkingSpaces={parkingSpaces}
+              setParkingSpaces={setParkingSpaces}
               isFenced={isFenced}
               setIsFenced={setIsFenced}
               hasSecurityGuard={hasSecurityGuard}
               setHasSecurityGuard={setHasSecurityGuard}
               compound={compound}
               setCompound={setCompound}
+              compoundType={compoundType}
+              setCompoundType={setCompoundType}
+              fencing={fencing}
+              setFencing={setFencing}
+              hasSwimmingPool={hasSwimmingPool}
+              setHasSwimmingPool={setHasSwimmingPool}
+              hasBq={hasBq}
+              setHasBq={setHasBq}
               waterSystem={waterSystem}
               setWaterSystem={setWaterSystem}
               hoursOfLight={hoursOfLight}
               setHoursOfLight={setHoursOfLight}
+              // Land
+              landSizeSqm={landSizeSqm}
+              setLandSizeSqm={setLandSizeSqm}
+              plotsCount={plotsCount}
+              setPlotsCount={setPlotsCount}
+              topography={topography}
+              setTopography={setTopography}
+              titleType={titleType}
+              setTitleType={setTitleType}
+              zoning={zoning}
+              setZoning={setZoning}
+              estateName={estateName}
+              setEstateName={setEstateName}
+              isCornerPiece={isCornerPiece}
+              setIsCornerPiece={setIsCornerPiece}
+              roadAccess={roadAccess}
+              setRoadAccess={setRoadAccess}
+              // Commercial
+              commercialType={commercialType}
+              setCommercialType={setCommercialType}
+              floorAreaSqm={floorAreaSqm}
+              setFloorAreaSqm={setFloorAreaSqm}
+              layoutType={layoutType}
+              setLayoutType={setLayoutType}
+              hasMainRoadFrontage={hasMainRoadFrontage}
+              setHasMainRoadFrontage={setHasMainRoadFrontage}
+              footTrafficLevel={footTrafficLevel}
+              setFootTrafficLevel={setFootTrafficLevel}
+              pricingModel={pricingModel}
+              setPricingModel={setPricingModel}
+              // Office
+              officeType={officeType}
+              setOfficeType={setOfficeType}
+              workstationCapacity={workstationCapacity}
+              setWorkstationCapacity={setWorkstationCapacity}
+              meetingRooms={meetingRooms}
+              setMeetingRooms={setMeetingRooms}
+              internetInfra={internetInfra}
+              setInternetInfra={setInternetInfra}
+              hasElevator={hasElevator}
+              setHasElevator={setHasElevator}
+              // Warehouse
+              warehouseType={warehouseType}
+              setWarehouseType={setWarehouseType}
+              totalCoveredAreaSqm={totalCoveredAreaSqm}
+              setTotalCoveredAreaSqm={setTotalCoveredAreaSqm}
+              clearCeilingHeight={clearCeilingHeight}
+              setClearCeilingHeight={setClearCeilingHeight}
+              loadingDocksCount={loadingDocksCount}
+              setLoadingDocksCount={setLoadingDocksCount}
+              hasThreePhasePower={hasThreePhasePower}
+              setHasThreePhasePower={setHasThreePhasePower}
+              trailerParkingSpaces={trailerParkingSpaces}
+              setTrailerParkingSpaces={setTrailerParkingSpaces}
+              roadAccessType={roadAccessType}
+              setRoadAccessType={setRoadAccessType}
+              // Financials
               rent={rent}
               setRent={setRent}
               agencyFee={agencyFee}
@@ -242,6 +398,8 @@ export default function CreateListingScreen() {
             /* Step 3 Component: Full Page Pre-Publish Preview */
             <StepThreePreviewForm
               isLandlord={isLandlord}
+              listingType={listingType}
+              listingStatus={listingStatus}
               currentUserName={currentUserName}
               currentUserPhone={currentUserPhone}
               currentUserAvatar={currentUserAvatar}
@@ -256,6 +414,7 @@ export default function CreateListingScreen() {
               nearestBusStop={nearestBusStop}
               hasModernFacilities={hasModernFacilities}
               isStoreyBuilding={isStoreyBuilding}
+              stories={stories}
               bedrooms={bedrooms}
               bathrooms={bathrooms}
               isFurnished={isFurnished}
@@ -265,6 +424,36 @@ export default function CreateListingScreen() {
               compound={compound}
               waterSystem={waterSystem}
               hoursOfLight={hoursOfLight}
+              hasSwimmingPool={hasSwimmingPool}
+              hasBq={hasBq}
+              // Land
+              landSizeSqm={landSizeSqm}
+              plotsCount={plotsCount}
+              titleType={titleType}
+              topography={topography}
+              zoning={zoning}
+              estateName={estateName}
+              isCornerPiece={isCornerPiece}
+              roadAccess={roadAccess}
+              // Commercial
+              floorAreaSqm={floorAreaSqm}
+              layoutType={layoutType}
+              hasMainRoadFrontage={hasMainRoadFrontage}
+              footTrafficLevel={footTrafficLevel}
+              pricingModel={pricingModel}
+              // Office
+              workstationCapacity={workstationCapacity}
+              meetingRooms={meetingRooms}
+              internetInfra={internetInfra}
+              hasElevator={hasElevator}
+              // Warehouse
+              totalCoveredAreaSqm={totalCoveredAreaSqm}
+              clearCeilingHeight={clearCeilingHeight}
+              loadingDocksCount={loadingDocksCount}
+              hasThreePhasePower={hasThreePhasePower}
+              trailerParkingSpaces={trailerParkingSpaces}
+              roadAccessType={roadAccessType}
+              // Financials
               rent={rent}
               agencyFee={agencyFee}
               agentFee={agentFee}
@@ -281,16 +470,6 @@ export default function CreateListingScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-
-
-      {/* Batch Inspection Slot Modal */}
-      {/* <BatchInspectionSlotModal
-        visible={slotModalVisible}
-        onClose={() => setSlotModalVisible(false)}
-        propertyId="new-listing-temp"
-        propertyTitle={`${category} at ${area}`}
-        onSuccess={() => setSlotConfigured(true)}
-      /> */}
     </SafeAreaView>
   );
 }
@@ -324,4 +503,3 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
   },
 });
-

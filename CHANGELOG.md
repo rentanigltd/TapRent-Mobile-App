@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(listing): Add comprehensive support for all 6 polymorphic property listing types
+
+- **Polymorphic Creation Payloads (`src/types/property.ts`)**:
+  - Defined strict TypeScript contracts for `ListingType` (`apartment`, `house`, `land`, `commercial`, `office`, `warehouse`) and `ListingStatus` (`for_rent`, `for_sale`, `lease`, `short_let`).
+  - Added full specification interfaces (`ApartmentSpecifications`, `HouseSpecifications`, `LandSpecifications`, `CommercialSpecifications`, `OfficeSpecifications`, `WarehouseSpecifications`) and root-wrapped creation payload structures conforming to backend API expectations (`apartment_listing`, `house_listing`, `land_listing`, `commercial_listing`, `office_listing`, `warehouse_listing`).
+  - Extended the normalized `Property` model with type-specific attributes (`land_size_sqm`, `plots_count`, `floor_area_sqm`, `total_covered_area_sqm`, `clear_ceiling_height_meters`, `workstation_capacity`, `loading_docks_count`, `has_three_phase_power`, `title_type`, `zoning`, `pricing_model`).
+
+- **Dynamic Hook State Management (`src/hooks/useCreateListing.ts`)**:
+  - Implemented dynamic classification state with reactive subtypes, statuses, and auto-syncing between `land_size_sqm` and `plots_count`.
+  - Added state handlers for land topography and titles, commercial layout and foot traffic, office workstations and internet infrastructure, and warehouse bays, ceiling heights, and 3-phase power.
+  - Constructed and dispatched the correct root-wrapped payload based on selected `listingType` and normalized immediate local state dispatch to Redux.
+
+- **Polymorphic Step-by-Step UI (`src/components/listing/`)**:
+  - **Step 1 (`step-one-location-form.tsx`)**: Introduced an interactive 6-card grid selector for listing types, listing purpose chips, and context-aware subtype selectors.
+  - **Step 2 (`step-two-features-form.tsx`)**: Rendered type-adaptive specification forms (Land dimensions/title document, Commercial layout/frontage, Office workstations/connectivity, Warehouse covered area/clear height/loading bays, and Residential bedrooms/amenities).
+  - **Step 3 (`step-three-preview.tsx`)**: Built dynamic pre-publish preview cards displaying type-relevant metrics (sqm/plots & C of O for Land; docks & power for Warehouse; workstations & elevators for Office; beds/baths for Residential).
+
+- **API Normalization & Adaptive Details View (`src/services/propertiesApi.ts`, `details.tsx`)**:
+  - Enhanced `normalizeProperty` in [propertiesApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/propertiesApi.ts) to detect `listing_type` and extract specifications across all categories.
+  - Updated [details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/details.tsx) key feature badges and total package breakdown pricing labels to adapt dynamically to land, warehouse, commercial, office, house, and apartment listings.
+
 ### fix(wallet): Prevent layout overflow when withdrawal amount exceeds 5 digits
 
 - **Constrained Net Payout Row**: Added `flex: 1` and `numberOfLines={1}` truncation to the bank subtitle and applied `flexShrink: 0`, `adjustsFontSizeToFit`, and right alignment to the Net Payout amount in [withdraw.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/withdraw.tsx), preventing the currency figure from clipping or overflowing off-screen when bank names and amounts are long.

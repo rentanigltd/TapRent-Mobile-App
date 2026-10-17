@@ -191,15 +191,27 @@ const PropertyDetails = () => {
                         <Text style={styles.packageTitle}>Total Package Price Breakdown</Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Annual Rent:</Text>
+                        <Text style={styles.packageLabel}>
+                            {property.status === 'for_sale'
+                                ? 'Sale Price:'
+                                : property.pricing_model === 'monthly'
+                                ? 'Monthly Rent:'
+                                : property.pricing_model === 'per_sqm_per_annum'
+                                ? 'Rate Per Sqm / Annum:'
+                                : 'Annual Rent:'}
+                        </Text>
                         <Text style={styles.packageValue}>{property.price}</Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Caution Deposit:</Text>
+                        <Text style={styles.packageLabel}>
+                            {property.listing_type === 'land' ? 'Survey / Demarcation Fee:' : 'Caution Deposit:'}
+                        </Text>
                         <Text style={styles.packageValue}>{formatFeeValue((property as any).caution_fee)}</Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Legal Fee:</Text>
+                        <Text style={styles.packageLabel}>
+                            {property.listing_type === 'land' ? 'Deed / Legal Drafting:' : 'Legal Fee:'}
+                        </Text>
                         <Text style={styles.packageValue}>
                             {formatFeeValue(
                                 (property as any).legal_fee || (property as any).agreement_fee,
@@ -237,22 +249,84 @@ const PropertyDetails = () => {
                     </Text>
                 </View>
 
-                {/* Key Features Badges */}
+                {/* Key Features Badges (Polymorphic by listing_type) */}
                 <View style={styles.featuresRow}>
-                    <View style={styles.featureCard}>
-                        <Ionicons name="bed-outline" size={20} color={Palette.primary.darkGreen} />
-                        <Text style={styles.featureText}>{property.bedrooms ?? 1} Bed</Text>
-                    </View>
-
-                    <View style={styles.featureCard}>
-                        <Ionicons name="water-outline" size={20} color={Palette.primary.darkGreen} />
-                        <Text style={styles.featureText}>{property.bathrooms ?? 1} Bath</Text>
-                    </View>
-
-                    <View style={styles.featureCard}>
-                        <Ionicons name="flash-outline" size={20} color={Palette.primary.darkGreen} />
-                        <Text style={styles.featureText}>{property.powerSupply ?? '22 Hours'}</Text>
-                    </View>
+                    {property.listing_type === 'land' ? (
+                        <>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="crop-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.land_size_sqm || 600} SQM</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="layers-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.plots_count || 1} Plot(s)</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="document-text-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{(property.title_type || 'C of O').toUpperCase()}</Text>
+                            </View>
+                        </>
+                    ) : property.listing_type === 'warehouse' ? (
+                        <>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="scan-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.total_covered_area_sqm || 500} SQM</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="resize-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.clear_ceiling_height_meters || 8}m Clear</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="flash-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.has_three_phase_power ? '3-Phase' : 'Standard'}</Text>
+                            </View>
+                        </>
+                    ) : property.listing_type === 'office' ? (
+                        <>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="cube-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.floor_area_sqm || 100} SQM</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="people-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.workstation_capacity || 10} Desks</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="swap-vertical-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.has_elevator ? 'Elevator' : 'Stairs'}</Text>
+                            </View>
+                        </>
+                    ) : property.listing_type === 'commercial' ? (
+                        <>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="cube-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.floor_area_sqm || 100} SQM</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="trail-sign-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.has_main_road_frontage ? 'Main Road' : 'Commercial'}</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="flash-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.powerSupply ?? '24 Hours'}</Text>
+                            </View>
+                        </>
+                    ) : (
+                        <>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="bed-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.bedrooms ?? 1} Bed</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="water-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.bathrooms ?? 1} Bath</Text>
+                            </View>
+                            <View style={styles.featureCard}>
+                                <Ionicons name="flash-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Text style={styles.featureText}>{property.powerSupply ?? '22 Hours'}</Text>
+                            </View>
+                        </>
+                    )}
                 </View>
 
                 {/* Description Section */}

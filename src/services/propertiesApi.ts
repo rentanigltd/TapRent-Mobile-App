@@ -7,11 +7,14 @@ export const normalizeProperty = (item: any): Property => {
   if (!item) return {} as Property;
 
   let locationStr = 'Nigeria';
+  let areaStr = 'Location';
   if (typeof item.location === 'string' && item.location) {
     locationStr = item.location;
+    areaStr = item.location.split(',')[0] || 'Location';
   } else if (item.address && typeof item.address === 'object') {
     const parts = [item.address.area, item.address.city, item.address.state].filter(Boolean);
     locationStr = parts.length > 0 ? parts.join(', ') : 'Nigeria';
+    areaStr = item.address.area || item.address.city || 'Location';
   }
 
   let imageUrl = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80';
@@ -28,18 +31,89 @@ export const normalizeProperty = (item: any): Property => {
     imagesList = item.images;
   }
 
+  const rawPrice =
+    typeof item.price === 'number'
+      ? item.price
+      : typeof item.price === 'string'
+      ? parseInt(item.price.replace(/[^0-9]/g, ''), 10) || 0
+      : 0;
+
   const priceStr =
     typeof item.price === 'number'
       ? `₦${item.price.toLocaleString()}`
-      : typeof item.price === 'string'
-        ? item.price
-        : '₦0';
+      : typeof item.price === 'string' && item.price.includes('₦')
+      ? item.price
+      : typeof item.price === 'string' && item.price
+      ? `₦${parseInt(item.price.replace(/[^0-9]/g, ''), 10).toLocaleString()}`
+      : '₦0';
 
-  const titleStr =
-    item.title ||
-    (item.details?.apartment_type
-      ? `${item.details.apartment_type} at ${item.address?.area || 'Location'}`
-      : item.listing_id || 'Property Listing');
+  const details =
+    item.details ||
+    item.specifications ||
+    item.apartment_specifications ||
+    item.house_specifications ||
+    item.land_specifications ||
+    item.commercial_specifications ||
+    item.office_specifications ||
+    item.warehouse_specifications ||
+    {};
+
+  // Determine listing type
+  let listingType = item.listing_type || item.type;
+  if (!listingType) {
+    if (details.land_size_sqm || details.plots_count || item.land_specifications) {
+      listingType = 'land';
+    } else if (details.warehouse_type || details.total_covered_area_sqm || item.warehouse_specifications) {
+      listingType = 'warehouse';
+    } else if (details.office_type || details.workstation_capacity || item.office_specifications) {
+      listingType = 'office';
+    } else if (details.commercial_type || item.commercial_specifications) {
+      listingType = 'commercial';
+    } else if (details.house_type || item.house_specifications) {
+      listingType = 'house';
+    } else {
+      listingType = 'apartment';
+    }
+  }
+
+  const subtype =
+    details.apartment_type ||
+    details.house_type ||
+    details.commercial_type ||
+    details.office_type ||
+    details.warehouse_type ||
+    details.zoning;
+
+  const formattedSubtype = subtype ? subtype.replace(/_/g, ' ') : '';
+
+  let titleStr = item.title;
+  if (!titleStr) {
+    if (listingType === 'land') {
+      titleStr = details.plots_count
+        ? `${details.plots_count} Plot(s) Land at ${areaStr}`
+        : `Land Plot at ${areaStr}`;
+    } else if (listingType === 'warehouse') {
+      titleStr = details.total_covered_area_sqm
+        ? `Warehouse (${details.total_covered_area_sqm} sqm) at ${areaStr}`
+        : `Warehouse at ${areaStr}`;
+    } else if (listingType === 'office') {
+      titleStr = details.workstation_capacity
+        ? `Office Space (${details.workstation_capacity} Desks) at ${areaStr}`
+        : `Office Space at ${areaStr}`;
+    } else if (listingType === 'commercial') {
+      titleStr = formattedSubtype
+        ? `${formattedSubtype.toUpperCase()} at ${areaStr}`
+        : `Commercial Space at ${areaStr}`;
+    } else if (listingType === 'house') {
+      titleStr = formattedSubtype
+        ? `${formattedSubtype.toUpperCase()} at ${areaStr}`
+        : `House at ${areaStr}`;
+    } else {
+      titleStr = formattedSubtype
+        ? `${formattedSubtype.toUpperCase()} at ${areaStr}`
+        : item.listing_id || 'Property Listing';
+    }
+  }
 
   const ownerId = item.owner_id || item.ownerId || item.landlord_id || item.landlordId || item.user_id;
 
@@ -65,10 +139,15 @@ export const normalizeProperty = (item: any): Property => {
   return {
     id: item.id || item.listing_id || Date.now().toString(),
     owner_id: ownerId,
+    listing_type: listingType,
+    status: item.status || 'for_rent',
     title: titleStr,
     price: priceStr,
+    raw_price: rawPrice,
+    currency: item.currency || 'NGN',
     description: item.description || item.property_description || 'Property listing',
     location: locationStr,
+    address: item.address,
     agentName: rawAgentName || 'Verified Property Landlord',
     agentAvatar: rawAgentAvatar || '',
     agentPhone: rawAgentPhone,
@@ -77,17 +156,37 @@ export const normalizeProperty = (item: any): Property => {
     imageUrl,
     images: imagesList.length > 0 ? imagesList : [imageUrl],
     isFavorite: item.isFavorite || false,
-    bedrooms: item.bedrooms || item.details?.bedrooms || 1,
-    bathrooms: item.bathrooms || item.details?.bathrooms || 1,
-    powerSupply: item.powerSupply || item.details?.power_backup || '24 Hours',
+    // Residential & Specifications
+    bedrooms: item.bedrooms || details.bedrooms || (listingType === 'apartment' ? 1 : undefined),
+    bathrooms: item.bathrooms || details.bathrooms || (listingType === 'apartment' ? 1 : undefined),
+    powerSupply: item.powerSupply || details.power_backup || '24 Hours',
     amenities: item.amenities || ['Prepaid Meter', 'Water Supply'],
-    caution_fee: item.details?.caution_fee ?? item.caution_fee,
-    service_charge: item.details?.service_charge ?? item.service_charge,
-    agency_fee_percent: item.details?.agency_fee_percent ?? item.agency_fee_percent,
-    legal_fee_percent: item.details?.legal_fee_percent ?? item.legal_fee_percent,
-    agency_fee: item.details?.agency_fee ?? item.agency_fee,
-    legal_fee: item.details?.legal_fee ?? item.legal_fee,
-    utility_cost: item.details?.utility_cost ?? item.utility_cost,
+    caution_fee: details.caution_fee ?? item.caution_fee,
+    service_charge: details.service_charge ?? item.service_charge,
+    agency_fee_percent: details.agency_fee_percent ?? item.agency_fee_percent,
+    legal_fee_percent: details.legal_fee_percent ?? item.legal_fee_percent,
+    agency_fee: details.agency_fee ?? item.agency_fee,
+    legal_fee: details.legal_fee ?? item.legal_fee,
+    utility_cost: details.utility_cost ?? item.utility_cost,
+    pricing_model: details.pricing_model || item.pricing_model,
+    price_per_sqm: details.price_per_sqm || item.price_per_sqm,
+    // Type-specific dimensions
+    subtype,
+    land_size_sqm: details.land_size_sqm || item.land_size_sqm,
+    plots_count: details.plots_count || item.plots_count,
+    acres_count: details.acres_count || item.acres_count,
+    floor_area_sqm: details.floor_area_sqm || item.floor_area_sqm,
+    total_covered_area_sqm: details.total_covered_area_sqm || item.total_covered_area_sqm,
+    clear_ceiling_height_meters: details.clear_ceiling_height_meters || item.clear_ceiling_height_meters,
+    workstation_capacity: details.workstation_capacity || item.workstation_capacity,
+    loading_docks_count: details.loading_docks_count || item.loading_docks_count,
+    has_three_phase_power: details.has_three_phase_power ?? item.has_three_phase_power,
+    has_swimming_pool: details.has_swimming_pool ?? item.has_swimming_pool,
+    has_elevator: details.has_elevator ?? item.has_elevator,
+    has_main_road_frontage: details.has_main_road_frontage ?? item.has_main_road_frontage,
+    title_type: details.title_type || item.legal_disclosures?.title_type || item.title_type,
+    zoning: details.zoning || item.zoning,
+    details: details,
     is_sponsored: Boolean(item.is_sponsored || item.isSponsored),
     is_boosted: Boolean(item.is_boosted || item.isBoosted),
   };
