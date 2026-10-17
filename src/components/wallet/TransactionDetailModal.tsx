@@ -40,13 +40,25 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
       case 'completed':
       case 'successful':
       case 'success':
-        return { bg: '#D1FAE5', text: '#059669' };
+        return {
+          bg: Palette.semantic.successBg,
+          text: Palette.semantic.successGreen,
+        };
       case 'pending':
-        return { bg: '#FEF3C7', text: '#D97706' };
+        return {
+          bg: Palette.semantic.warningBg,
+          text: Palette.semantic.warning,
+        };
       case 'failed':
-        return { bg: '#FEE2E2', text: '#DC2626' };
+        return {
+          bg: Palette.semantic.errorBg,
+          text: Palette.semantic.error,
+        };
       default:
-        return { bg: '#E5E7EB', text: '#4B5563' };
+        return {
+          bg: Palette.neutrals.border,
+          text: Palette.neutrals.slate,
+        };
     }
   };
 

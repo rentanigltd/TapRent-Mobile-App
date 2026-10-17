@@ -7,3 +7,12 @@ export { SubscriptionSummaryCard } from './SubscriptionSummaryCard';
 export { TopUpModal } from './TopUpModal';
 export { TransactionDetailModal } from './TransactionDetailModal';
 export { WithdrawModal } from './WithdrawModal';
+
+// Reusable Wallet Feature Components
+export { WalletBalanceCard } from './WalletBalanceCard';
+export { WalletFeePolicyCard } from './WalletFeePolicyCard';
+export { WalletFrozenBanner } from './WalletFrozenBanner';
+export { WalletHeader } from './WalletHeader';
+export { WalletLedgerSummaryCard } from './WalletLedgerSummaryCard';
+export { WalletTransactionHistory } from './WalletTransactionHistory';
+export { WalletTransactionItem } from './WalletTransactionItem';

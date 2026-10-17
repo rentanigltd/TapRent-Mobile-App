@@ -3,7 +3,7 @@ import { useBankAccounts } from '@/hooks/useBankAccounts';
 import { SupportedBank } from '@/types/bank';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -38,12 +38,13 @@ export default function AddBankAccountScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const filteredBanks = useMemo(() => {
-    if (!bankSearch.trim()) return banks;
+    const list = Array.isArray(banks) ? banks : [];
+    if (!bankSearch.trim()) return list;
     const query = bankSearch.toLowerCase().trim();
-    return banks.filter(
+    return list.filter(
       (b) =>
-        b.name.toLowerCase().includes(query) ||
-        b.code.includes(query)
+        b?.name?.toLowerCase().includes(query) ||
+        b?.code?.includes(query)
     );
   }, [banks, bankSearch]);
 
@@ -313,7 +314,7 @@ export default function AddBankAccountScreen() {
                 <Text style={styles.modalRetryText}>Retry Loading</Text>
               </TouchableOpacity>
             </View>
-          ) : filteredBanks.length === 0 ? (
+          ) : (filteredBanks?.length ?? 0) === 0 ? (
             <View style={styles.modalCenterBox}>
               <Ionicons name="search-outline" size={36} color={Palette.neutrals.ash} />
               <Text style={styles.modalStatusText}>
@@ -323,7 +324,7 @@ export default function AddBankAccountScreen() {
           ) : (
             <FlatList
               data={filteredBanks}
-              keyExtractor={(item) => item.code}
+              keyExtractor={(item) => `${item.code}-${item.id || item.slug || item.name}`}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.bankListContent}
               renderItem={({ item }) => {
@@ -345,7 +346,7 @@ export default function AddBankAccountScreen() {
                       <Text style={[styles.bankItemName, isChosen && styles.bankItemNameChosen]}>
                         {item.name}
                       </Text>
-                      <Text style={styles.bankItemCode}>Code: {item.code}</Text>
+                      {/* <Text style={styles.bankItemCode}>Code: {item.code}</Text> */}
                     </View>
                     {isChosen && (
                       <Ionicons

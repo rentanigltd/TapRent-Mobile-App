@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix: Guard bank list against undefined or non-array values in add-bank and useBankAccounts
+
+- Ensured `banks` and `accounts` in [useBankAccounts.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useBankAccounts.ts) always fall back to empty arrays using `Array.isArray`.
+- Defensively guarded `filteredBanks` in [add-bank.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/add-bank.tsx) against null/undefined to prevent runtime `TypeError` when reading `.length`.
+- Replaced non-unique bank code `keyExtractor` with `${item.code}-${item.id}` to eliminate duplicate key warnings in `FlatList`.
+
+### refactor: Modularize wallet screen into reusable components and bind all colors to Palette tokens
+
+- **Modular Component-by-Component Architecture (`src/components/wallet/`)**:
+  - Extracted monolithic `src/app/(app)/wallet/index.tsx` into atomic, reusable feature components:
+    - `WalletHeader`: Navigational bar with back trigger, title, and Prime membership badge.
+    - `WalletFrozenBanner`: Restriction notice using `Palette.semantic.error` tokens.
+    - `WalletBalanceCard`: Hero luxury emerald card with live cash balance, eye privacy toggle, sub-metrics, and Top-Up/Withdraw actions.
+    - `WalletLedgerSummaryCard`: Inflow and outflow metric presentation with directional badge indicators.
+    - `WalletFeePolicyCard`: Transparency callout explaining the 10% platform fee capped at ₦500.
+    - `WalletTransactionItem`: Individual ledger entry with credit/debit badges, narrations, fee deductions, and formatted timestamps.
+    - `WalletTransactionHistory`: Orchestrates filter chips (`All`, `In`, `Out`), empty/loading/error states, and multi-page pagination.
+- **Strict Palette Design System Binding**:
+  - Replaced hardcoded hex values in `getStatusBadgeStyle` and `TransactionDetailModal` with authoritative semantic tokens (`Palette.semantic.successBg`, `Palette.semantic.successGreen`, `Palette.semantic.warningBg`, `Palette.semantic.warning`, `Palette.semantic.errorBg`, `Palette.semantic.error`, `Palette.neutrals.border`, `Palette.neutrals.slate`).
+
 ### fix: Route bank account verification errors to profile
 
 - Open the profile page when users confirm an account-verification-required error from bank queries or actions.

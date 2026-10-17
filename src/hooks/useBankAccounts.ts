@@ -93,10 +93,15 @@ export function useBankAccounts() {
   const [deleteBankAccount, { isLoading: isDeletingAccount }] =
     useDeleteBankAccountMutation();
 
-  const banks: SupportedBank[] = useMemo(() => banksData?.data || [], [banksData?.data]);
+  const rawBanks = banksData?.data;
+  const banks: SupportedBank[] = useMemo(
+    () => (Array.isArray(rawBanks) ? rawBanks : []),
+    [rawBanks]
+  );
+  const rawAccounts = userBanksData?.data;
   const accounts: UserBankAccount[] = useMemo(
-    () => userBanksData?.data || [],
-    [userBanksData?.data]
+    () => (Array.isArray(rawAccounts) ? rawAccounts : []),
+    [rawAccounts]
   );
   const verifiedAccounts: UserBankAccount[] = useMemo(
     () => accounts.filter((b) => b.is_verified),
