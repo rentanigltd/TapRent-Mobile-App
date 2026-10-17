@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix: Route bank account verification errors to profile
+
+- Open the profile page when users confirm an account-verification-required error from bank queries or actions.
+- Keep ordinary error dismissal and bank account removal confirmation behavior unchanged.
+
+### fix: Use toast modal for bank account removal confirmation
+
+- Replace the React Native alert in `useBankAccounts` with `toastModal`, preserving Cancel/Remove actions and deletion feedback.
+
+### fix: Handle bank account errors using the Postman response format
+
+- Surface bank API `error` messages for add, default, and delete failures with type-safe fallbacks.
+- Show bank list/account query failures and expose their error messages from `useBankAccounts`.
+- Preserve failed add-account rejections so the form stays open and retains inline error feedback.
+
 ### feat: Wallet & NGN Operations Mobile Integration
 
 - **Wallet Operations & Balance Management (`GET /user/wallet`, `POST /user/wallet/topup`, `POST /user/wallet/topup/verify`)**:
