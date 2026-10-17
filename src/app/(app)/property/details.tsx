@@ -1,10 +1,10 @@
 import { ReviewList } from '@/components/review/ReviewList';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
     ActivityIndicator,
     Animated,
@@ -195,10 +195,10 @@ const PropertyDetails = () => {
                             {property.status === 'for_sale'
                                 ? 'Sale Price:'
                                 : property.pricing_model === 'monthly'
-                                ? 'Monthly Rent:'
-                                : property.pricing_model === 'per_sqm_per_annum'
-                                ? 'Rate Per Sqm / Annum:'
-                                : 'Annual Rent:'}
+                                    ? 'Monthly Rent:'
+                                    : property.pricing_model === 'per_sqm_per_annum'
+                                        ? 'Rate Per Sqm / Annum:'
+                                        : 'Annual Rent:'}
                         </Text>
                         <Text style={styles.packageValue}>{property.price}</Text>
                     </View>
@@ -642,14 +642,14 @@ const styles = StyleSheet.create({
         marginBottom: SpacingScale.xs,
     },
     title: {
-        ...Typography.h2,
+        ...Typography.h3,
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
         flex: 1,
         marginRight: SpacingScale.sm,
     },
     price: {
-        ...Typography.h2,
+        ...Typography.h3,
         fontFamily: 'P700',
         color: Palette.primary.forestGreen,
     },
