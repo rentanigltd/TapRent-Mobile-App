@@ -1,3 +1,4 @@
+import { WalletFeePolicyCard } from '@/components/wallet';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
 import { useWallet } from '@/hooks/useWallet';
@@ -305,6 +306,14 @@ export default function WalletWithdrawScreen() {
               </View>
             </View>
           ) : null}
+
+          {/* Platform Fee & Settlement Rules Card */}
+          <View style={{ marginTop: SpacingScale.md }}>
+            <WalletFeePolicyCard
+              feePercentage={preview?.fee_percentage ?? 10}
+              feeCap={preview?.fee_cap ?? 500}
+            />
+          </View>
 
           {/* Password Security Challenge */}
           <Text style={[styles.inputLabel, { marginTop: SpacingScale.lg }]}>

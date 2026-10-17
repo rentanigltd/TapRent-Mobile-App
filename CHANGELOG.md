@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor: Relocate platform fee policy card to dedicated withdrawal screen
+
+- Removed [WalletFeePolicyCard](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/wallet/WalletFeePolicyCard.tsx) from the main [MyWalletScreen](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/index.tsx) to provide a cleaner balance and ledger dashboard.
+- Integrated [WalletFeePolicyCard](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/wallet/WalletFeePolicyCard.tsx) into [WalletWithdrawScreen](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/withdraw.tsx) directly before the authorization challenge, dynamically linking backend fee percentages and caps.
+
 ### fix: Guard bank list against undefined or non-array values in add-bank and useBankAccounts
 
 - Ensured `banks` and `accounts` in [useBankAccounts.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useBankAccounts.ts) always fall back to empty arrays using `Array.isArray`.

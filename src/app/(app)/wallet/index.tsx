@@ -2,7 +2,6 @@ import {
   BankAccountsSection,
   TransactionDetailModal,
   WalletBalanceCard,
-  WalletFeePolicyCard,
   WalletFrozenBanner,
   WalletHeader,
   WalletLedgerSummaryCard,
@@ -83,9 +82,6 @@ export default function MyWalletScreen() {
 
         {/* Ledger Financial Summary Card (Inflow / Outflow) */}
         <WalletLedgerSummaryCard summary={ledgerSummary} />
-
-        {/* Platform Fee & Settlement Rules Card */}
-        <WalletFeePolicyCard />
 
         {/* Settlement Bank Accounts Section */}
         <BankAccountsSection />
