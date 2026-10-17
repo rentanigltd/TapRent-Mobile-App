@@ -124,20 +124,35 @@ export const chatApi = api.injectEndpoints({
         body: { last_message_id },
       }),
       async onQueryStarted({ conversationId }, { dispatch, queryFulfilled }) {
+        // Reversible optimistic update for conversation in list cache
+        const patchListResult = dispatch(
+          chatApi.util.updateQueryData('getConversations', undefined as any, (draft) => {
+            if (draft?.data?.conversations) {
+              const target = draft.data.conversations.find((c) => c.id === conversationId);
+              if (target) {
+                target.unread_count = 0;
+                target.my_unread = 0;
+              }
+            }
+          })
+        );
+
+        // Reversible optimistic update for conversation details cache
+        const patchDetailsResult = dispatch(
+          chatApi.util.updateQueryData('getConversationDetails', conversationId, (draft) => {
+            if (draft?.data) {
+              draft.data.unread_count = 0;
+              draft.data.my_unread = 0;
+            }
+          })
+        );
+
         try {
           await queryFulfilled;
-          dispatch(
-            chatApi.util.updateQueryData('getConversations', undefined as any, (draft) => {
-              if (draft?.data?.conversations) {
-                const target = draft.data.conversations.find((c) => c.id === conversationId);
-                if (target) {
-                  target.unread_count = 0;
-                  target.my_unread = 0;
-                }
-              }
-            })
-          );
-        } catch {}
+        } catch {
+          patchListResult.undo();
+          patchDetailsResult.undo();
+        }
       },
       invalidatesTags: (result, error, { conversationId }) => [
         { type: 'Conversations' as any, id: conversationId },
