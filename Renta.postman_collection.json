@@ -1492,6 +1492,917 @@
           "name": "NGN OPERATIONS",
           "item": [
             {
+              "name": "Ledger",
+              "item": [
+                {
+                  "name": "ADMIN",
+                  "item": [
+                    {
+                      "name": "GET LEDGER",
+                      "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/admin/ledger",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "admin",
+                            "ledger"
+                          ],
+                          "query": [
+                            {
+                              "key": "page",
+                              "value": "",
+                              "disabled": true
+                            },
+                            {
+                              "key": "limit",
+                              "value": "",
+                              "disabled": true
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "name": "200 - Success",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [],
+                            "url": {
+                              "raw": "{{apiUrl}}/admin/ledger",
+                              "host": [
+                                "{{apiUrl}}"
+                              ],
+                              "path": [
+                                "admin",
+                                "ledger"
+                              ]
+                            }
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "content-type",
+                              "value": "application/json"
+                            },
+                            {
+                              "key": "x-request-id",
+                              "value": "7976b060-2f5e-43b5-9f98-ea3fcf5e2ac4"
+                            },
+                            {
+                              "key": "date",
+                              "value": "Sat, 17 Oct 2026 07:35:52 GMT"
+                            },
+                            {
+                              "key": "transfer-encoding",
+                              "value": "chunked"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"success\": true,\n  \"message\": \"All transactions retrieved successfully\",\n  \"data\": {\n    \"transactions\": [\n      {\n        \"id\": \"01a1396e-0a1d-7d84-a578-e76baa38f6b1\",\n        \"transaction_reference\": \"TOP_20261014_181970EA710D\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T09:01:15.293886+01:00\"\n      },\n      {\n        \"id\": \"01a13968-fd05-7372-ad71-7d22c7160b3b\",\n        \"transaction_reference\": \"TOP_20261014_B54EB6175601\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T08:55:44.261226+01:00\"\n      },\n      {\n        \"id\": \"01a13963-088f-7306-b593-82af4721e56a\",\n        \"transaction_reference\": \"TOP_20261014_29AE1D888859\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T08:49:13.999198+01:00\"\n      },\n      {\n        \"id\": \"01a13962-d718-71d1-9b6a-e51fc57b99cc\",\n        \"transaction_reference\": \"TOP_20261014_8A0FED896B2E\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T08:49:01.33612+01:00\"\n      }\n    ],\n    \"total\": 4,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 1\n  }\n}"
+                        },
+                        {
+                          "name": "403 - Forbidden",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [],
+                            "url": {
+                              "raw": "{{apiUrl}}/admin/ledger",
+                              "host": [
+                                "{{apiUrl}}"
+                              ],
+                              "path": [
+                                "admin",
+                                "ledger"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": null,
+                                  "disabled": true
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": null,
+                                  "disabled": true
+                                }
+                              ]
+                            }
+                          },
+                          "status": "Forbidden",
+                          "code": 403,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "content-type",
+                              "value": "application/json"
+                            },
+                            {
+                              "key": "x-request-id",
+                              "value": "ff118f49-1ade-45ad-8c99-48c6c93011c4"
+                            },
+                            {
+                              "key": "date",
+                              "value": "Sat, 17 Oct 2026 07:38:57 GMT"
+                            },
+                            {
+                              "key": "content-length",
+                              "value": "64"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Get Ledger History By ID",
+                      "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/admin/ledger/{{test_ledger_id}}",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "admin",
+                            "ledger",
+                            "{{test_ledger_id}}"
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "name": "200 - Success",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [],
+                            "url": {
+                              "raw": "{{apiUrl}}/admin/ledger/{{test_ledger_id}}",
+                              "host": [
+                                "{{apiUrl}}"
+                              ],
+                              "path": [
+                                "admin",
+                                "ledger",
+                                "{{test_ledger_id}}"
+                              ]
+                            }
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "content-type",
+                              "value": "application/json"
+                            },
+                            {
+                              "key": "x-request-id",
+                              "value": "2954c587-e9b4-4a3e-8795-3ce572470311"
+                            },
+                            {
+                              "key": "date",
+                              "value": "Sat, 17 Oct 2026 07:37:44 GMT"
+                            },
+                            {
+                              "key": "content-length",
+                              "value": "570"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"success\": true,\n  \"message\": \"Transaction retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a13962-d718-71d1-9b6a-e51fc57b99cc\",\n    \"transaction_reference\": \"TOP_20261014_8A0FED896B2E\",\n    \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"entry_type\": \"credit\",\n    \"transaction_category\": \"wallet_topup\",\n    \"amount\": 1000,\n    \"fee_amount\": 0,\n    \"net_amount\": 1000,\n    \"currency\": \"NGN\",\n    \"payment_method\": \"paystack_card\",\n    \"source_entity_type\": \"wallet\",\n    \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"status\": \"pending\",\n    \"narration\": \"Wallet top-up via Paystack\",\n    \"created_at\": \"2026-10-14T08:49:01.33612+01:00\"\n  }\n}"
+                        },
+                        {
+                          "name": "404 - Not found",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [],
+                            "url": {
+                              "raw": "{{apiUrl}}/admin/ledger/{{test_ledger_id}}",
+                              "host": [
+                                "{{apiUrl}}"
+                              ],
+                              "path": [
+                                "admin",
+                                "ledger",
+                                "{{test_ledger_id}}"
+                              ]
+                            }
+                          },
+                          "status": "Not Found",
+                          "code": 404,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "content-type",
+                              "value": "application/json"
+                            },
+                            {
+                              "key": "x-request-id",
+                              "value": "a61b595d-ea93-431a-bca9-42e8517d3241"
+                            },
+                            {
+                              "key": "date",
+                              "value": "Sat, 17 Oct 2026 07:38:08 GMT"
+                            },
+                            {
+                              "key": "content-length",
+                              "value": "50"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"success\": false,\n  \"error\": \"Transaction not found\"\n}"
+                        },
+                        {
+                          "name": "403 - forbidden",
+                          "originalRequest": {
+                            "method": "GET",
+                            "header": [],
+                            "url": {
+                              "raw": "{{apiUrl}}/admin/ledger/{{test_ledger_id}}",
+                              "host": [
+                                "{{apiUrl}}"
+                              ],
+                              "path": [
+                                "admin",
+                                "ledger",
+                                "{{test_ledger_id}}"
+                              ]
+                            }
+                          },
+                          "status": "Forbidden",
+                          "code": 403,
+                          "_postman_previewlanguage": "json",
+                          "header": [
+                            {
+                              "key": "content-type",
+                              "value": "application/json"
+                            },
+                            {
+                              "key": "x-request-id",
+                              "value": "2d1973dd-9205-4621-9abb-f514a3eaa4ed"
+                            },
+                            {
+                              "key": "date",
+                              "value": "Sat, 17 Oct 2026 07:39:09 GMT"
+                            },
+                            {
+                              "key": "content-length",
+                              "value": "64"
+                            }
+                          ],
+                          "cookie": [],
+                          "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "User Ledger History",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/ledger",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "ledger"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/ledger",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "ledger"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "5a3514ec-17bc-4432-9a3f-e362d2aebc7b"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:31:37 GMT"
+                        },
+                        {
+                          "key": "transfer-encoding",
+                          "value": "chunked"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Transactions retrieved successfully\",\n  \"data\": {\n    \"transactions\": [\n      {\n        \"id\": \"01a1396e-0a1d-7d84-a578-e76baa38f6b1\",\n        \"transaction_reference\": \"TOP_20261014_181970EA710D\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T09:01:15.293886+01:00\"\n      },\n      {\n        \"id\": \"01a13968-fd05-7372-ad71-7d22c7160b3b\",\n        \"transaction_reference\": \"TOP_20261014_B54EB6175601\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T08:55:44.261226+01:00\"\n      },\n      {\n        \"id\": \"01a13963-088f-7306-b593-82af4721e56a\",\n        \"transaction_reference\": \"TOP_20261014_29AE1D888859\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T08:49:13.999198+01:00\"\n      },\n      {\n        \"id\": \"01a13962-d718-71d1-9b6a-e51fc57b99cc\",\n        \"transaction_reference\": \"TOP_20261014_8A0FED896B2E\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"entry_type\": \"credit\",\n        \"transaction_category\": \"wallet_topup\",\n        \"amount\": 1000,\n        \"fee_amount\": 0,\n        \"net_amount\": 1000,\n        \"currency\": \"NGN\",\n        \"payment_method\": \"paystack_card\",\n        \"source_entity_type\": \"wallet\",\n        \"source_entity_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"created_at\": \"2026-10-14T08:49:01.33612+01:00\"\n      }\n    ],\n    \"total\": 4,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 1\n  }\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "User Ledger Summary",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/ledger/summary",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "ledger",
+                        "summary"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/ledger/summary",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "ledger",
+                            "summary"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "3b8b249a-1c79-465a-b20d-a873271b4099"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:32:45 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "213"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Balance summary retrieved successfully\",\n  \"data\": {\n    \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"currency\": \"NGN\",\n    \"total_credits\": 0,\n    \"total_debits\": 0,\n    \"net_balance\": 0,\n    \"pending_debits\": 0\n  }\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Get Ledger History by Ledger ID",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/ledger/{{test_ledger_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "ledger",
+                        "{{test_ledger_id}}"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "404 - Not found",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/ledger/{{test_ledger_id}}",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "ledger",
+                            "{{test_ledger_id}}"
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "2080cadc-32dc-45ae-baa6-1b1e6deab9e9"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:34:33 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "50"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": false,\n  \"error\": \"Transaction not found\"\n}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Bank Operations",
+              "item": [
+                {
+                  "name": "List All Banks And Bank Codes",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/banks",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "banks"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/banks",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "banks"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "0489370f-0f78-4194-a46b-557abff6da9f"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:43:38 GMT"
+                        },
+                        {
+                          "key": "transfer-encoding",
+                          "value": "chunked"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Supported banks retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": 925,\n      \"name\": \"5TT MFB\",\n      \"slug\": \"5tt-mfb-ng\",\n      \"code\": \"51455\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 879,\n      \"name\": \"78 Finance Company Ltd\",\n      \"slug\": \"78-finance-company-ltd-ng\",\n      \"code\": \"40195\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 707,\n      \"name\": \"9jaPay Microfinance Bank\",\n      \"slug\": \"9japay-microfinance-bank-ng\",\n      \"code\": \"090629\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 302,\n      \"name\": \"9mobile 9Payment Service Bank\",\n      \"slug\": \"9mobile-9payment-service-bank-ng\",\n      \"code\": \"120001\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 174,\n      \"name\": \"Abbey Mortgage Bank\",\n      \"slug\": \"abbey-mortgage-bank-ng\",\n      \"code\": \"404\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 188,\n      \"name\": \"Above Only MFB\",\n      \"slug\": \"above-only-mfb\",\n      \"code\": \"51204\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 627,\n      \"name\": \"Abulesoro MFB\",\n      \"slug\": \"abulesoro-mfb-ng\",\n      \"code\": \"51312\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 1,\n      \"name\": \"Access Bank\",\n      \"slug\": \"access-bank\",\n      \"code\": \"044\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Access Bank (Diamond)\",\n      \"slug\": \"access-bank-diamond\",\n      \"code\": \"063\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 495,\n      \"name\": \"Accion Microfinance Bank\",\n      \"slug\": \"accion-microfinance-bank-ng\",\n      \"code\": \"602\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 897,\n      \"name\": \"Adamawa Mortgage Bank Limited\",\n      \"slug\": \"adamawa-mortgage-bank-limited-ng\",\n      \"code\": \"90102\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 924,\n      \"name\": \"Advancly MFB\",\n      \"slug\": \"advancly-mfb-ng\",\n      \"code\": \"090759\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 687,\n      \"name\": \"Aella MFB\",\n      \"slug\": \"aella-mfb-ng\",\n      \"code\": \"50315\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 780,\n      \"name\": \"AG Mortgage Bank\",\n      \"slug\": \"ag-mortgage-bank-ng\",\n      \"code\": \"90077\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 676,\n      \"name\": \"Ahmadu Bello University Microfinance Bank\",\n      \"slug\": \"ahmadu-bello-university-microfinance-bank-ng\",\n      \"code\": \"50036\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 300,\n      \"name\": \"Airtel Smartcash PSB\",\n      \"slug\": \"airtel-smartcash-psb-ng\",\n      \"code\": \"120004\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 698,\n      \"name\": \"AKU Microfinance Bank\",\n      \"slug\": \"aku-mfb\",\n      \"code\": \"51336\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 497,\n      \"name\": \"Akuchukwu Microfinance Bank Limited\",\n      \"slug\": \"akuchukwu-microfinance-bank-limited-ng\",\n      \"code\": \"090561\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 872,\n      \"name\": \"Al-Barakah Microfinance Bank\",\n      \"slug\": \"al-barakah-microfinance-bank-ng\",\n      \"code\": \"50055\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 27,\n      \"name\": \"ALAT by WEMA\",\n      \"slug\": \"alat-by-wema\",\n      \"code\": \"035A\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 906,\n      \"name\": \"Alert MFB \",\n      \"slug\": \"alert-mfb-ng\",\n      \"code\": \"51074\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 926,\n      \"name\": \"ALLWORKERS MFB\",\n      \"slug\": \"allworkers-mfb-ng\",\n      \"code\": \"50059\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 857,\n      \"name\": \"Alpha Morgan Bank\",\n      \"slug\": \"alpha-morgan\",\n      \"code\": \"108\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 790,\n      \"name\": \"Alternative bank\",\n      \"slug\": \"the-alternative-bank-ng\",\n      \"code\": \"000304\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 953,\n      \"name\": \"Amaanah Non-Interest Finance Company\",\n      \"slug\": \"amaanah-non-interest-finance-company-ng\",\n      \"code\": \"40207\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 179,\n      \"name\": \"Amju Unique MFB\",\n      \"slug\": \"amju-unique-mfb\",\n      \"code\": \"50926\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 614,\n      \"name\": \"Aramoko MFB\",\n      \"slug\": \"aramoko-mfb\",\n      \"code\": \"50083\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 63,\n      \"name\": \"ASO Savings and Loans\",\n      \"slug\": \"asosavings\",\n      \"code\": \"401\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 939,\n      \"name\": \"ASSET MATRIX MFB\",\n      \"slug\": \"asset-matrix-mfb-ng\",\n      \"code\": \"90287\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 793,\n      \"name\": \"Assets Microfinance Bank\",\n      \"slug\": \"assets-microfinance-bank-ng\",\n      \"code\": \"50092\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 297,\n      \"name\": \"Astrapolaris MFB LTD\",\n      \"slug\": \"astrapolaris-mfb\",\n      \"code\": \"MFB50094\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 927,\n      \"name\": \"ATBU MFB\",\n      \"slug\": \"atbu-mfb-ng\",\n      \"code\": \"90451\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 759,\n      \"name\": \"AVUENEGBE MICROFINANCE BANK\",\n      \"slug\": \"avuenegbe-microfinance-bank-ng\",\n      \"code\": \"090478\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 778,\n      \"name\": \"AWACASH MICROFINANCE BANK\",\n      \"slug\": \"awacash-microfinance-bank-ng\",\n      \"code\": \"51351\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 796,\n      \"name\": \"AZTEC MICROFINANCE BANK LIMITED\",\n      \"slug\": \"aztec-microfinance-bank-limited-ng\",\n      \"code\": \"51337\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 181,\n      \"name\": \"Bainescredit MFB\",\n      \"slug\": \"bainescredit-mfb\",\n      \"code\": \"51229\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 686,\n      \"name\": \"Banc Corp Microfinance Bank\",\n      \"slug\": \"banc-corp-microfinance-bank-ng\",\n      \"code\": \"50117\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 933,\n      \"name\": \"BANK OF AGRICULTURE\",\n      \"slug\": \"bank-of-agriculture-ng\",\n      \"code\": \"90367\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 880,\n      \"name\": \"Bank78 Microfinance Bank\",\n      \"slug\": \"bank78-microfinance-bank-ng\",\n      \"code\": \"11072\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 908,\n      \"name\": \"BANKIT MFB\",\n      \"slug\": \"bankit-mfb-ng\",\n      \"code\": \"50572\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 832,\n      \"name\": \"BANKIT MICROFINANCE BANK LTD\",\n      \"slug\": \"bankit-microfinance-bank-ltd-ng\",\n      \"code\": \"50572\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 689,\n      \"name\": \"BANKLY MFB\",\n      \"slug\": \"ampersand-microfinance-bank-ng\",\n      \"code\": \"51341\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 777,\n      \"name\": \"Baobab Microfinance Bank\",\n      \"slug\": \"baobab-microfinance-bank-ng\",\n      \"code\": \"MFB50992\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 943,\n      \"name\": \"BC Kash Microfinance Bank\",\n      \"slug\": \"bc-kash-microfinance-bank-ng\",\n      \"code\": \"51212\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 783,\n      \"name\": \"BellBank Microfinance Bank\",\n      \"slug\": \"bellbank-microfinance-bank-ng\",\n      \"code\": \"51100\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 589,\n      \"name\": \"Benysta Microfinance Bank Limited\",\n      \"slug\": \"benysta-microfinance-bank-limited\",\n      \"code\": \"51267\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 886,\n      \"name\": \"Berachah Microfinance Bank Ltd.\",\n      \"slug\": \"berachah-microfinance-bank-ltd-ng\",\n      \"code\": \"50122\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 771,\n      \"name\": \"Beststar Microfinance Bank\",\n      \"slug\": \"beststar-microfinance-bank-ng\",\n      \"code\": \"50123\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 947,\n      \"name\": \"BLOC MFB\",\n      \"slug\": \"bloc-mfb-ng\",\n      \"code\": \"51411\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 816,\n      \"name\": \"BOLD MFB\",\n      \"slug\": \"bold-mfb-ng\",\n      \"code\": \"50725\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 901,\n      \"name\": \"Boost Microfinance Bank\",\n      \"slug\": \"boost-microfinance-bank-ng\",\n      \"code\": \"51449\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 815,\n      \"name\": \"Bosak Microfinance Bank\",\n      \"slug\": \"bosak-microfinance-bank-ng\",\n      \"code\": \"650\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 108,\n      \"name\": \"Bowen Microfinance Bank\",\n      \"slug\": \"bowen-microfinance-bank\",\n      \"code\": \"50931\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 697,\n      \"name\": \"Branch International Finance Company Limited\",\n      \"slug\": \"branch\",\n      \"code\": \"FC40163\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 867,\n      \"name\": \"Brent Mortgage bank\",\n      \"slug\": \"brent-mortgage-bank-ng\",\n      \"code\": \"90070\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 817,\n      \"name\": \"BuyPower MFB\",\n      \"slug\": \"buypower-mfb-ng\",\n      \"code\": \"50645\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 935,\n      \"name\": \"BWAY MFB\",\n      \"slug\": \"bway-mfb-ng\",\n      \"code\": \"90774\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 82,\n      \"name\": \"Carbon\",\n      \"slug\": \"carbon\",\n      \"code\": \"565\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 781,\n      \"name\": \"Cashbridge Microfinance Bank Limited\",\n      \"slug\": \"cashbridge-mfb-ng\",\n      \"code\": \"51353\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 692,\n      \"name\": \"CASHCONNECT MFB\",\n      \"slug\": \"cashconnect-mfb-ng\",\n      \"code\": \"865\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 915,\n      \"name\": \"Cedrus MFB\",\n      \"slug\": \"cedrus-mfb-ng\",\n      \"code\": \"51437\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 74,\n      \"name\": \"CEMCS Microfinance Bank\",\n      \"slug\": \"cemcs-microfinance-bank\",\n      \"code\": \"50823\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 904,\n      \"name\": \"Centrum Finance\",\n      \"slug\": \"centrum-finance-ng\",\n      \"code\": \"050032\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 928,\n      \"name\": \"CHAMS MOBILE MFB\",\n      \"slug\": \"chams-mobile-mfb-ng\",\n      \"code\": \"100036\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 284,\n      \"name\": \"Chanelle Microfinance Bank Limited\",\n      \"slug\": \"chanelle-microfinance-bank-limited-ng\",\n      \"code\": \"50171\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 704,\n      \"name\": \"Chikum Microfinance bank\",\n      \"slug\": \"chikum-microfinance-bank-ng\",\n      \"code\": \"312\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Citibank Nigeria\",\n      \"slug\": \"citibank-nigeria\",\n      \"code\": \"023\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 755,\n      \"name\": \"CITYCODE MORTAGE BANK\",\n      \"slug\": \"citycode-mortage-bank-ng\",\n      \"code\": \"070027\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 946,\n      \"name\": \"Civic Microfinance Bank Limited\",\n      \"slug\": \"civic-microfinance-bank-limited-ng\",\n      \"code\": \"50186\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 691,\n      \"name\": \"Consumer Microfinance Bank\",\n      \"slug\": \"consumer-microfinance-bank-ng\",\n      \"code\": \"50910\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 874,\n      \"name\": \"Cool Microfinance Bank Limited\",\n      \"slug\": \"cool-microfinance-bank-limited-ng\",\n      \"code\": \"51458\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 895,\n      \"name\": \"Cooperative Mortgage Bank\",\n      \"slug\": \"cooperative-mortgage-bank-ng\",\n      \"code\": \"90089\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 283,\n      \"name\": \"Corestep MFB\",\n      \"slug\": \"corestep-mfb\",\n      \"code\": \"50204\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 173,\n      \"name\": \"Coronation Merchant Bank\",\n      \"slug\": \"coronation-merchant-bank-ng\",\n      \"code\": \"559\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 694,\n      \"name\": \"County Finance Limited\",\n      \"slug\": \"county-finance-limited\",\n      \"code\": \"FC40128\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 829,\n      \"name\": \"Credit Direct Limited\",\n      \"slug\": \"credit-direct-limited-ng\",\n      \"code\": \"40119\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 366,\n      \"name\": \"Crescent MFB\",\n      \"slug\": \"crescent-mfb\",\n      \"code\": \"51297\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 634,\n      \"name\": \"Crust Microfinance Bank\",\n      \"slug\": \"crust-microfinance-bank-ng\",\n      \"code\": \"090560\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 820,\n      \"name\": \"CRUTECH MICROFINANCE BANK LTD\",\n      \"slug\": \"crutech-microfinance-bank-ltd-ng\",\n      \"code\": \"50216\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 865,\n      \"name\": \"Dash Microfinance Bank\",\n      \"slug\": \"dash-microfinance-bank-ng\",\n      \"code\": \"51368\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 738,\n      \"name\": \"Davenport MICROFINANCE BANK\",\n      \"slug\": \"davenport-microfinance-bank-ng\",\n      \"code\": \"51334\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 860,\n      \"name\": \"Dillon Microfinance Bank\",\n      \"slug\": \"dillon-microfinance-bank-ng\",\n      \"code\": \"51450\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 637,\n      \"name\": \"Dot Microfinance Bank\",\n      \"slug\": \"dot-microfinance-bank-ng\",\n      \"code\": \"50162\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 821,\n      \"name\": \"EBSU Microfinance Bank\",\n      \"slug\": \"ebsu-microfinance-bank-ng\",\n      \"code\": \"50922\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Ecobank Nigeria\",\n      \"slug\": \"ecobank-nigeria\",\n      \"code\": \"050\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 628,\n      \"name\": \"Ekimogun MFB\",\n      \"slug\": \"ekimogun-mfb-ng\",\n      \"code\": \"50263\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 64,\n      \"name\": \"Ekondo Microfinance Bank\",\n      \"slug\": \"ekondo-microfinance-bank-ng\",\n      \"code\": \"098\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 922,\n      \"name\": \"ESO-E MICROFINANCE BANK LIMITED\",\n      \"slug\": \"eso-e-microfinance-bank-limited-ng\",\n      \"code\": \"50280\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 914,\n      \"name\": \"Ethica MFB\",\n      \"slug\": \"ethica-mfb-ng\",\n      \"code\": \"51475\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 761,\n      \"name\": \"EXCEL FINANCE BANK\",\n      \"slug\": \"excel-finance-bank-ng\",\n      \"code\": \"090678\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 167,\n      \"name\": \"Eyowo\",\n      \"slug\": \"eyowo\",\n      \"code\": \"50126\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 677,\n      \"name\": \"Fairmoney Microfinance Bank\",\n      \"slug\": \"fairmoney-microfinance-bank-ng\",\n      \"code\": \"51318\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 898,\n      \"name\": \"FCMB MFB\",\n      \"slug\": \"fcmb-mfb-ng\",\n      \"code\": \"51241\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 767,\n      \"name\": \"Fedeth MFB\",\n      \"slug\": \"fedeth-mfb-ng\",\n      \"code\": \"50298\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 916,\n      \"name\": \"Fewchore Finance Company Limited\",\n      \"slug\": \"fewchore-finance-company-limited-ng\",\n      \"code\": \"050002\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 902,\n      \"name\": \"FFS Microfinance Bank\",\n      \"slug\": \"ffs-microfinance-bank-ng\",\n      \"code\": \"51110\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 6,\n      \"name\": \"Fidelity Bank\",\n      \"slug\": \"fidelity-bank\",\n      \"code\": \"070\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 177,\n      \"name\": \"Firmus MFB\",\n      \"slug\": \"firmus-mfb\",\n      \"code\": \"51314\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 7,\n      \"name\": \"First Bank of Nigeria\",\n      \"slug\": \"first-bank-of-nigeria\",\n      \"code\": \"011\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 8,\n      \"name\": \"First City Monument Bank\",\n      \"slug\": \"first-city-monument-bank\",\n      \"code\": \"214\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 893,\n      \"name\": \"First Option MFB\",\n      \"slug\": \"first-option-mfb-ng\",\n      \"code\": \"50934\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 757,\n      \"name\": \"FIRST ROYAL MICROFINANCE BANK\",\n      \"slug\": \"first-royal-microfinance-bank-ng\",\n      \"code\": \"090164\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 812,\n      \"name\": \"FIRSTMIDAS MFB\",\n      \"slug\": \"firstmidas-mfb-ng\",\n      \"code\": \"51333\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 682,\n      \"name\": \"FirstTrust Mortgage Bank Nigeria\",\n      \"slug\": \"firsttrust-mortgage-bank-nigeria-ng\",\n      \"code\": \"413\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 913,\n      \"name\": \"Flutterwave MFB\",\n      \"slug\": \"flutterwave-mfb-ng\",\n      \"code\": \"090567\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 882,\n      \"name\": \"Fortress MFB\",\n      \"slug\": \"fortress-mfb-ng\",\n      \"code\": \"D53\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 112,\n      \"name\": \"FSDH Merchant Bank Limited\",\n      \"slug\": \"fsdh-merchant-bank-limited\",\n      \"code\": \"501\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 716,\n      \"name\": \"FUTMINNA MICROFINANCE BANK\",\n      \"slug\": \"futminna-microfinance-bank-ng\",\n      \"code\": \"832\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 794,\n      \"name\": \"Garun Mallam MFB\",\n      \"slug\": \"garun-mallam-mfb-ng\",\n      \"code\": \"MFB51093\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 287,\n      \"name\": \"Gateway Mortgage Bank LTD\",\n      \"slug\": \"gateway-mortgage-bank\",\n      \"code\": \"812\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 70,\n      \"name\": \"Globus Bank\",\n      \"slug\": \"globus-bank\",\n      \"code\": \"00103\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 934,\n      \"name\": \"GLORY MFB\",\n      \"slug\": \"glory-mfb-ng\",\n      \"code\": \"90278\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 769,\n      \"name\": \"Goldman MFB\",\n      \"slug\": \"goldman-mfb-ng\",\n      \"code\": \"090574\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 929,\n      \"name\": \"GOMBE MFB\",\n      \"slug\": \"gombe-mfb-ng\",\n      \"code\": \"90586\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 183,\n      \"name\": \"GoMoney\",\n      \"slug\": \"gomoney\",\n      \"code\": \"100022\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 756,\n      \"name\": \"GOOD SHEPHERD MICROFINANCE BANK\",\n      \"slug\": \"good-shepherd-microfinance-bank-ng\",\n      \"code\": \"090664\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 635,\n      \"name\": \"Goodnews Microfinance Bank\",\n      \"slug\": \"goodnews-microfinance-bank-ng\",\n      \"code\": \"50739\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 938,\n      \"name\": \"GRANTS MFB\",\n      \"slug\": \"grants-mfb-ng\",\n      \"code\": \"90335\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 633,\n      \"name\": \"Greenwich Merchant Bank\",\n      \"slug\": \"greenwich-merchant-bank-ng\",\n      \"code\": \"562\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 789,\n      \"name\": \"GROOMING MICROFINANCE BANK\",\n      \"slug\": \"grooming-microfinance-bank-ng\",\n      \"code\": \"51276\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 824,\n      \"name\": \"GTI MFB\",\n      \"slug\": \"gti-mfb-ng\",\n      \"code\": \"50368\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 9,\n      \"name\": \"Guaranty Trust Bank\",\n      \"slug\": \"guaranty-trust-bank\",\n      \"code\": \"058\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 111,\n      \"name\": \"Hackman Microfinance Bank\",\n      \"slug\": \"hackman-microfinance-bank\",\n      \"code\": \"51251\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 921,\n      \"name\": \"Haggai Mortgage Bank\",\n      \"slug\": \"haggai-mortgage-bank-ng\",\n      \"code\": \"90065\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 81,\n      \"name\": \"Hasal Microfinance Bank\",\n      \"slug\": \"hasal-microfinance-bank\",\n      \"code\": \"50383\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 877,\n      \"name\": \"Hayat Trust MFB\",\n      \"slug\": \"hayat-trust-mfb-ng\",\n      \"code\": \"51364\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 301,\n      \"name\": \"HopePSB\",\n      \"slug\": \"hopepsb-ng\",\n      \"code\": \"120002\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 75,\n      \"name\": \"IBANK Microfinance Bank\",\n      \"slug\": \"IBANK-mfb\",\n      \"code\": \"51211\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 828,\n      \"name\": \"IBBU MFB\",\n      \"slug\": \"ibbu-mfb-ng\",\n      \"code\": \"51279\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 168,\n      \"name\": \"Ibile Microfinance Bank\",\n      \"slug\": \"ibile-mfb\",\n      \"code\": \"51244\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 859,\n      \"name\": \"Ibom Mortgage Bank\",\n      \"slug\": \"ibom-mortgage-bank-ng\",\n      \"code\": \"90012\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 615,\n      \"name\": \"Ikoyi Osun MFB\",\n      \"slug\": \"ikoyi-osun-mfb\",\n      \"code\": \"50439\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 636,\n      \"name\": \"Ilaro Poly Microfinance Bank\",\n      \"slug\": \"ilaro-poly-microfinance-bank-ng\",\n      \"code\": \"50442\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 703,\n      \"name\": \"Imowo MFB\",\n      \"slug\": \"imowo-mfb-ng\",\n      \"code\": \"50453\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 754,\n      \"name\": \"IMPERIAL HOMES MORTAGE BANK\",\n      \"slug\": \"imperial-homes-mortage-bank-ng\",\n      \"code\": \"415\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 892,\n      \"name\": \"INEBA GOGO MFB\",\n      \"slug\": \"ineba-gogo-mfb-ng\",\n      \"code\": \"51462\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 172,\n      \"name\": \"Infinity MFB\",\n      \"slug\": \"infinity-mfb\",\n      \"code\": \"50457\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 822,\n      \"name\": \"Infinity trust  Mortgage Bank\",\n      \"slug\": \"infinity-trust-mortgage-bank-ng\",\n      \"code\": \"070016\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 787,\n      \"name\": \"ISUA MFB\",\n      \"slug\": \"isua-mfb-ng\",\n      \"code\": \"090701\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 22,\n      \"name\": \"Jaiz Bank\",\n      \"slug\": \"jaiz-bank\",\n      \"code\": \"301\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 903,\n      \"name\": \"Jubilee Life Mortgage Bank\",\n      \"slug\": \"jubilee-life-mortgage-bank-ng\",\n      \"code\": \"402\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 187,\n      \"name\": \"Kadpoly MFB\",\n      \"slug\": \"kadpoly-mfb\",\n      \"code\": \"50502\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 768,\n      \"name\": \"KANOPOLY MFB\",\n      \"slug\": \"kanopoly-mfb-ng\",\n      \"code\": \"51308\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 941,\n      \"name\": \"KAYI MFB\",\n      \"slug\": \"kayi-mfb-ng\",\n      \"code\": \"90667\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 878,\n      \"name\": \"Kayvee Microfinance Bank\",\n      \"slug\": \"kayvee-microfinance-bank-ng\",\n      \"code\": \"5129\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 894,\n      \"name\": \"Kebbi Homes Savings and Loans Limited\",\n      \"slug\": \"kebbi-homes-savings-and-loans-limited-ng\",\n      \"code\": \"90028\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 11,\n      \"name\": \"Keystone Bank\",\n      \"slug\": \"keystone-bank\",\n      \"code\": \"082\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 810,\n      \"name\": \"Kolomoni MFB\",\n      \"slug\": \"kolomoni-mfb-ng\",\n      \"code\": \"899\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 945,\n      \"name\": \"Kolomoni Microfinance Bank\",\n      \"slug\": \"kolomoni-microfinance-bank-ng\",\n      \"code\": \"100025\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 784,\n      \"name\": \"KONGAPAY (Kongapay Technologies Limited)(formerly Zinternet)\",\n      \"slug\": \"kongapay-tech-ltd\",\n      \"code\": \"100025\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 184,\n      \"name\": \"Kredi Money MFB LTD\",\n      \"slug\": \"kredi-money-mfb\",\n      \"code\": \"50200\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 67,\n      \"name\": \"Kuda Bank\",\n      \"slug\": \"kuda-bank\",\n      \"code\": \"50211\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 109,\n      \"name\": \"Lagos Building Investment Company Plc.\",\n      \"slug\": \"lbic-plc\",\n      \"code\": \"90052\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 905,\n      \"name\": \"Lemmy MFB\",\n      \"slug\": \"lemmy-mfb-ng\",\n      \"code\": \"091003\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 523,\n      \"name\": \"Letshego Microfinance Bank\",\n      \"slug\": \"letshego-microfinance-bank\",\n      \"code\": \"090420\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 180,\n      \"name\": \"Links MFB\",\n      \"slug\": \"links-mfb\",\n      \"code\": \"50549\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 296,\n      \"name\": \"Living Trust Mortgage Bank\",\n      \"slug\": \"living-trust-mortgage-bank\",\n      \"code\": \"031\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 753,\n      \"name\": \"LOMA MFB\",\n      \"slug\": \"loma-mfb-ng\",\n      \"code\": \"50491\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 233,\n      \"name\": \"Lotus Bank\",\n      \"slug\": \"lotus-bank\",\n      \"code\": \"303\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 873,\n      \"name\": \"Maal MFB\",\n      \"slug\": \"maal-mfb-ng\",\n      \"code\": \"51444\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 932,\n      \"name\": \"MAHFUZ MFB\",\n      \"slug\": \"mahfuz-mfb-ng\",\n      \"code\": \"90825\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 764,\n      \"name\": \"MAINSTREET MICROFINANCE BANK\",\n      \"slug\": \"mainstreet-microfinance-bank-ng\",\n      \"code\": \"090171\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 942,\n      \"name\": \"Mayden Microfinance Bank\",\n      \"slug\": \"mayden-microfinance-bank-ng\",\n      \"code\": \"51474\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 175,\n      \"name\": \"Mayfair MFB\",\n      \"slug\": \"mayfair-mfb\",\n      \"code\": \"50563\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 896,\n      \"name\": \"Mayfresh Mortgage Bank\",\n      \"slug\": \"mayfresh-mortgage-bank-ng\",\n      \"code\": \"90003\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 887,\n      \"name\": \"Mega Microfinance Bank\",\n      \"slug\": \"mega-microfinance-bank-ng\",\n      \"code\": \"50570\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 910,\n      \"name\": \"Michael Okpara UniAgric Microfinance Bank\",\n      \"slug\": \"michael-okpara-uniagric-microfinance-bank-ng\",\n      \"code\": \"MFB51116M\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 178,\n      \"name\": \"Mint MFB\",\n      \"slug\": \"mint-mfb\",\n      \"code\": \"50304\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 875,\n      \"name\": \"MINT-FINEX MFB\",\n      \"slug\": \"mint-finex-mfb-ng\",\n      \"code\": \"09\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 714,\n      \"name\": \"Money Master PSB\",\n      \"slug\": \"money-master-psb-ng\",\n      \"code\": \"946\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 688,\n      \"name\": \"Moniepoint MFB\",\n      \"slug\": \"moniepoint-mfb-ng\",\n      \"code\": \"50515\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 930,\n      \"name\": \"MOVASCO MFB\",\n      \"slug\": \"movasco-mfb-ng\",\n      \"code\": \"90979\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 303,\n      \"name\": \"MTN Momo PSB\",\n      \"slug\": \"mtn-momo-psb-ng\",\n      \"code\": \"120003\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 739,\n      \"name\": \"MUTUAL BENEFITS MICROFINANCE BANK\",\n      \"slug\": \"mutual-benefits-microfinance-bank-ng\",\n      \"code\": \"090190\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 758,\n      \"name\": \"NDCC MICROFINANCE BANK\",\n      \"slug\": \"ndcc-microfinance-bank-ng\",\n      \"code\": \"090679\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 776,\n      \"name\": \"NET MICROFINANCE BANK\",\n      \"slug\": \"net-microfinance-bank-ng\",\n      \"code\": \"51361\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 774,\n      \"name\": \"Nigerian Navy Microfinance Bank Limited\",\n      \"slug\": \"nigerian-navy-microfinance-bank-limited-ng\",\n      \"code\": \"51142\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 883,\n      \"name\": \"NIRSAL MICROFINANCE\",\n      \"slug\": \"nirsal-microfinance-ng\",\n      \"code\": \"51304\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 795,\n      \"name\": \"Nombank MFB\",\n      \"slug\": \"nombank-mfb-ng\",\n      \"code\": \"50072\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 801,\n      \"name\": \"NOVA BANK\",\n      \"slug\": \"nova-bank-ng\",\n      \"code\": \"561\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 830,\n      \"name\": \"Novus MFB\",\n      \"slug\": \"novus-mfb-ng\",\n      \"code\": \"51371\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 715,\n      \"name\": \"NPF MICROFINANCE BANK\",\n      \"slug\": \"npf-microfinance-bank-ng\",\n      \"code\": \"50629\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 825,\n      \"name\": \"NSUK MICROFINANACE BANK\",\n      \"slug\": \"nsuk-microfinanace-bank-ng\",\n      \"code\": \"51261\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 858,\n      \"name\": \"NUVION MFB\",\n      \"slug\": \"nuvion-mfb-ng\",\n      \"code\": \"51392\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 863,\n      \"name\": \"Olabisi Onabanjo University Microfinance Bank\",\n      \"slug\": \"olabisi-onabanjo-university-microfinance-bank-ng\",\n      \"code\": \"50689\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 802,\n      \"name\": \"OLUCHUKWU MICROFINANCE BANK LTD\",\n      \"slug\": \"oluchukwu-microfinance-bank-ltd-ng\",\n      \"code\": \"50697\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 171,\n      \"name\": \"OPay Digital Services Limited (OPay)\",\n      \"slug\": \"paycom\",\n      \"code\": \"999992\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 699,\n      \"name\": \"Optimus Bank Limited\",\n      \"slug\": \"optimus-bank-ltd\",\n      \"code\": \"107\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 912,\n      \"name\": \"Pact Microfinance Bank\",\n      \"slug\": \"pact-microfinance-bank-ng\",\n      \"code\": \"51477\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 185,\n      \"name\": \"Paga\",\n      \"slug\": \"paga\",\n      \"code\": \"100002\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 169,\n      \"name\": \"PalmPay\",\n      \"slug\": \"palmpay\",\n      \"code\": \"999991\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 26,\n      \"name\": \"Parallex Bank\",\n      \"slug\": \"parallex-bank\",\n      \"code\": \"104\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 110,\n      \"name\": \"Parkway - ReadyCash\",\n      \"slug\": \"parkway-ready-cash\",\n      \"code\": \"311\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 763,\n      \"name\": \"PATHFINDER MICROFINANCE BANK LIMITED\",\n      \"slug\": \"pathfinder-microfinance-bank-limited-ng\",\n      \"code\": \"090680\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 931,\n      \"name\": \"PATRICKGOLD MFB\",\n      \"slug\": \"patrickgold-mfb-ng\",\n      \"code\": \"90317\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 884,\n      \"name\": \"Paystack MFB\",\n      \"slug\": \"paystack-mfb-ng\",\n      \"code\": \"51457\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 629,\n      \"name\": \"Paystack-Titan\",\n      \"slug\": \"titan-paystack\",\n      \"code\": \"100039\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 693,\n      \"name\": \"Peace Microfinance Bank\",\n      \"slug\": \"peace-microfinance-bank-ng\",\n      \"code\": \"50743\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 775,\n      \"name\": \"PECANTRUST MICROFINANCE BANK LIMITED\",\n      \"slug\": \"pecantrust-microfinance-bank-limited-ng\",\n      \"code\": \"51226\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 683,\n      \"name\": \"Personal Trust MFB\",\n      \"slug\": \"personal-trust-mfb-ng\",\n      \"code\": \"51146\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 170,\n      \"name\": \"Petra Mircofinance Bank Plc\",\n      \"slug\": \"petra-microfinance-bank-plc\",\n      \"code\": \"50746\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 831,\n      \"name\": \"Pettysave MFB\",\n      \"slug\": \"pettysave-mfb-ng\",\n      \"code\": \"MFB51452\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 762,\n      \"name\": \"PFI FINANCE COMPANY LIMITED\",\n      \"slug\": \"pfi-finance-company-limited-ng\",\n      \"code\": \"050021\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 705,\n      \"name\": \"Platinum Mortgage Bank\",\n      \"slug\": \"platinum-mortgage-bank-ng\",\n      \"code\": \"268\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 770,\n      \"name\": \"Pocket App\",\n      \"slug\": \"pocket\",\n      \"code\": \"00716\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 13,\n      \"name\": \"Polaris Bank\",\n      \"slug\": \"polaris-bank\",\n      \"code\": \"076\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 626,\n      \"name\": \"Polyunwana MFB\",\n      \"slug\": \"polyunwana-mfb-ng\",\n      \"code\": \"50864\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 304,\n      \"name\": \"PremiumTrust Bank\",\n      \"slug\": \"premiumtrust-bank-ng\",\n      \"code\": \"105\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 792,\n      \"name\": \"Prospa Capital Microfinance Bank\",\n      \"slug\": \"prospa-capital-microfinance-bank-ng\",\n      \"code\": \"50739\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 760,\n      \"name\": \"PROSPERIS FINANCE LIMITED\",\n      \"slug\": \"prosperis-finance-limited-ng\",\n      \"code\": \"050023\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 25,\n      \"name\": \"Providus Bank\",\n      \"slug\": \"providus-bank\",\n      \"code\": \"101\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 232,\n      \"name\": \"QuickFund MFB\",\n      \"slug\": \"quickfund-mfb\",\n      \"code\": \"51293\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 176,\n      \"name\": \"Rand Merchant Bank\",\n      \"slug\": \"rand-merchant-bank\",\n      \"code\": \"502\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 766,\n      \"name\": \"RANDALPHA MICROFINANCE BANK\",\n      \"slug\": \"randalpha-microfinance-bank-ng\",\n      \"code\": \"090496\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 918,\n      \"name\": \"Rank MFB\",\n      \"slug\": \"rank-mfb-ng\",\n      \"code\": \"50130\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 295,\n      \"name\": \"Refuge Mortgage Bank\",\n      \"slug\": \"refuge-mortgage-bank\",\n      \"code\": \"90067\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 773,\n      \"name\": \"REHOBOTH MICROFINANCE BANK\",\n      \"slug\": \"rehoboth-microfinance-bank-ng\",\n      \"code\": \"50761\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 949,\n      \"name\": \"RenMoney Microfinance Bank\",\n      \"slug\": \"renmoney-microfinance-bank-ng\",\n      \"code\": \"51049\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 710,\n      \"name\": \"Rephidim Microfinance Bank\",\n      \"slug\": \"rephidim\",\n      \"code\": \"50994\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 885,\n      \"name\": \"Retrust Mfb\",\n      \"slug\": \"retrust-mfb-ng\",\n      \"code\": \"51375\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 907,\n      \"name\": \"Rex Microfinance Bank\",\n      \"slug\": \"rex-microfinance-bank-ng\",\n      \"code\": \"51108\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 700,\n      \"name\": \"Rigo Microfinance Bank Limited\",\n      \"slug\": \"rigo-microfinance-bank-limited-ng\",\n      \"code\": \"51286\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 679,\n      \"name\": \"ROCKSHIELD MICROFINANCE BANK\",\n      \"slug\": \"rockshield-microfinance-bank-ng\",\n      \"code\": \"50767\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 948,\n      \"name\": \"RSU MICROFINANCE BANK\",\n      \"slug\": \"rsu-microfinance-bank-ng\",\n      \"code\": \"50622\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 69,\n      \"name\": \"Rubies MFB\",\n      \"slug\": \"rubies-mfb\",\n      \"code\": \"125\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 286,\n      \"name\": \"Safe Haven MFB\",\n      \"slug\": \"safe-haven-mfb-ng\",\n      \"code\": \"51113\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 706,\n      \"name\": \"SAGE GREY FINANCE LIMITED\",\n      \"slug\": \"sage-grey-finance-limited-ng\",\n      \"code\": \"40165\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 632,\n      \"name\": \"Shield MFB\",\n      \"slug\": \"shield-mfb-ng\",\n      \"code\": \"50582\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 750,\n      \"name\": \"Signature Bank Ltd\",\n      \"slug\": \"signature-bank-ltd-ng\",\n      \"code\": \"106\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 695,\n      \"name\": \"Solid Allianze MFB\",\n      \"slug\": \"solid-allianze-mfb\",\n      \"code\": \"51062\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 365,\n      \"name\": \"Solid Rock MFB\",\n      \"slug\": \"solid-rock-mfb\",\n      \"code\": \"50800\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 940,\n      \"name\": \"SOURCE MFB\",\n      \"slug\": \"source-mfb-ng\",\n      \"code\": \"90641\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 72,\n      \"name\": \"Sparkle Microfinance Bank\",\n      \"slug\": \"sparkle-microfinance-bank\",\n      \"code\": \"51310\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 920,\n      \"name\": \"SPECTRUM MFB LTD\",\n      \"slug\": \"spectrum-mfb-ltd-ng\",\n      \"code\": \"50756\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 855,\n      \"name\": \"Springfield Microfinance Bank\",\n      \"slug\": \"springfield-microfinance-bank-ng\",\n      \"code\": \"51429\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 14,\n      \"name\": \"Stanbic IBTC Bank\",\n      \"slug\": \"stanbic-ibtc-bank\",\n      \"code\": \"221\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 15,\n      \"name\": \"Standard Chartered Bank\",\n      \"slug\": \"standard-chartered-bank\",\n      \"code\": \"068\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 765,\n      \"name\": \"STANFORD MICROFINANCE BANK\",\n      \"slug\": \"stanford-microfinance-bank-ng\",\n      \"code\": \"090162\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 779,\n      \"name\": \"STATESIDE MICROFINANCE BANK\",\n      \"slug\": \"stateside-microfinance-bank-ng\",\n      \"code\": \"50809\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 826,\n      \"name\": \"STB Mortgage Bank\",\n      \"slug\": \"stb-mortgage-bank-ng\",\n      \"code\": \"070022\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 285,\n      \"name\": \"Stellas MFB\",\n      \"slug\": \"stellas-mfb\",\n      \"code\": \"51253\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 16,\n      \"name\": \"Sterling Bank\",\n      \"slug\": \"sterling-bank\",\n      \"code\": \"232\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 869,\n      \"name\": \"Summit Bank\",\n      \"slug\": \"summit-bank-ng\",\n      \"code\": \"00305\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 23,\n      \"name\": \"Suntrust Bank\",\n      \"slug\": \"suntrust-bank\",\n      \"code\": \"100\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 631,\n      \"name\": \"Supreme MFB\",\n      \"slug\": \"supreme-mfb-ng\",\n      \"code\": \"50968\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 888,\n      \"name\": \"Sycamore Microfinance Bank\",\n      \"slug\": \"sycamore-microfinance-bank-ng\",\n      \"code\": \"51056\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 68,\n      \"name\": \"TAJ Bank\",\n      \"slug\": \"taj-bank\",\n      \"code\": \"302\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 186,\n      \"name\": \"Tangerine Money\",\n      \"slug\": \"tangerine-money\",\n      \"code\": \"51269\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 889,\n      \"name\": \"Tatum Bank\",\n      \"slug\": \"tatum-bank-ng\",\n      \"code\": \"109\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 950,\n      \"name\": \"Tatum Bank Ltd\",\n      \"slug\": \"tatum-bank-ltd-ng\",\n      \"code\": \"00109\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 811,\n      \"name\": \"TENN\",\n      \"slug\": \"tenn-ng\",\n      \"code\": \"51403\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 866,\n      \"name\": \"Think Finance Microfinance Bank\",\n      \"slug\": \"think-finance-microfinance-bank-ng\",\n      \"code\": \"677\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 73,\n      \"name\": \"Titan Bank\",\n      \"slug\": \"titan-bank\",\n      \"code\": \"102\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 936,\n      \"name\": \"TOPRATE MFB\",\n      \"slug\": \"toprate-mfb-ng\",\n      \"code\": \"90801\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 788,\n      \"name\": \"TransPay MFB\",\n      \"slug\": \"transpay-mfb-ng\",\n      \"code\": \"090708\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 862,\n      \"name\": \"TRUSTBANC J6 MICROFINANCE BANK\",\n      \"slug\": \"trustbanc-j6-microfinance-bank-ng\",\n      \"code\": \"51118\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 919,\n      \"name\": \"U and C MFB\",\n      \"slug\": \"u-and-c-mfb-ng\",\n      \"code\": \"50840\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 690,\n      \"name\": \"U&C Microfinance Bank Ltd (U AND C MFB)\",\n      \"slug\": \"uc-microfinance-bank-ltd-u-and-c-mfb-ng\",\n      \"code\": \"50840\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 923,\n      \"name\": \"UBJ Microfinance Bank Limited\",\n      \"slug\": \"ubj-microfinance-bank-limited-ng\",\n      \"code\": \"51396\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 786,\n      \"name\": \"UCEE MFB\",\n      \"slug\": \"ucee-mfb-ng\",\n      \"code\": \"090706\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 630,\n      \"name\": \"Uhuru MFB\",\n      \"slug\": \"uhuru-mfb-ng\",\n      \"code\": \"51322\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 853,\n      \"name\": \"Ultraviolet Microfinance Bank\",\n      \"slug\": \"ultraviolet-microfinance-bank-ng\",\n      \"code\": \"51080\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 944,\n      \"name\": \"Umunnachi Microfinance Bank Ltd\",\n      \"slug\": \"umunnachi-microfinance-bank-ltd-ng\",\n      \"code\": \"51097\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 678,\n      \"name\": \"Unaab Microfinance Bank Limited\",\n      \"slug\": \"unaab-microfinance-bank-limited-ng\",\n      \"code\": \"50870\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 861,\n      \"name\": \"UNIABUJA MFB\",\n      \"slug\": \"uniabuja-mfb\",\n      \"code\": \"51447\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 282,\n      \"name\": \"Unical MFB\",\n      \"slug\": \"unical-mfb\",\n      \"code\": \"50871\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 638,\n      \"name\": \"Unilag Microfinance Bank\",\n      \"slug\": \"unilag-microfinance-bank-ng\",\n      \"code\": \"51316\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 823,\n      \"name\": \"UNIMAID MICROFINANCE BANK\",\n      \"slug\": \"unimaid-microfinance-bank-ng\",\n      \"code\": \"50875\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 17,\n      \"name\": \"Union Bank of Nigeria\",\n      \"slug\": \"union-bank-of-nigeria\",\n      \"code\": \"032\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 18,\n      \"name\": \"United Bank For Africa\",\n      \"slug\": \"united-bank-for-africa\",\n      \"code\": \"033\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 19,\n      \"name\": \"Unity Bank\",\n      \"slug\": \"unity-bank\",\n      \"code\": \"215\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 881,\n      \"name\": \"UNIUYO Microfinance Bank Ltd\",\n      \"slug\": \"uniuyo-microfinance-bank-ltd-ng\",\n      \"code\": \"50880\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 737,\n      \"name\": \"Uzondu Microfinance Bank Awka Anambra State\",\n      \"slug\": \"uzondu-microfinance-bank-awka-anambra-state-ng\",\n      \"code\": \"50894\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 725,\n      \"name\": \"Vale Finance Limited\",\n      \"slug\": \"vale-finance\",\n      \"code\": \"050020\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 71,\n      \"name\": \"VFD Microfinance Bank Limited\",\n      \"slug\": \"vfd\",\n      \"code\": \"566\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 909,\n      \"name\": \"Victory MFB\",\n      \"slug\": \"victory-mfb-ng\",\n      \"code\": \"51085\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 937,\n      \"name\": \"VISTA MFB\",\n      \"slug\": \"vista-mfb-ng\",\n      \"code\": \"90787\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 951,\n      \"name\": \"Visual ICT Limited (TagPay)\",\n      \"slug\": \"visual-ict-limited-tagpay-ng\",\n      \"code\": \"100023\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 952,\n      \"name\": \"VTNetworks\",\n      \"slug\": \"vtnetworks-ng\",\n      \"code\": \"C08\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": false\n    },\n    {\n      \"id\": 701,\n      \"name\": \"Waya Microfinance Bank\",\n      \"slug\": \"waya-microfinance-bank-ng\",\n      \"code\": \"51355\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 20,\n      \"name\": \"Wema Bank\",\n      \"slug\": \"wema-bank\",\n      \"code\": \"035\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 854,\n      \"name\": \"Weston Charis MFB\",\n      \"slug\": \"weston-charis-mfb-ng\",\n      \"code\": \"51386\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 917,\n      \"name\": \"Whitecrust Finance Company\",\n      \"slug\": \"whitecrust-finance-company-ng\",\n      \"code\": \"402001\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 827,\n      \"name\": \"Xpress Wallet\",\n      \"slug\": \"xpress-wallet-ng\",\n      \"code\": \"100040\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 911,\n      \"name\": \"YCT MFB\",\n      \"slug\": \"yct-mfb-ng\",\n      \"code\": \"51253\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 797,\n      \"name\": \"Yes MFB\",\n      \"slug\": \"yes-mfb-ng\",\n      \"code\": \"594\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 870,\n      \"name\": \"Zap\",\n      \"slug\": \"zap\",\n      \"code\": \"00zap\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 21,\n      \"name\": \"Zenith Bank\",\n      \"slug\": \"zenith-bank\",\n      \"code\": \"057\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 65,\n      \"name\": \"Zenith Bank\",\n      \"slug\": \"zenith-bank-usd\",\n      \"code\": \"057\",\n      \"currency\": \"USD\",\n      \"active\": true,\n      \"supports_transfer\": true\n    },\n    {\n      \"id\": 876,\n      \"name\": \"Zitra MFB\",\n      \"slug\": \"zitra-mfb-ng\",\n      \"code\": \"51373\",\n      \"currency\": \"NGN\",\n      \"active\": true,\n      \"supports_transfer\": true\n    }\n  ]\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Add User's Bank Account",
+                  "request": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"account_number\": \"{{test_bank_account}}\",\n    \"bank_code\": \"{{test_bank_code}}\",\n    \"is_default\": false // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/bank-accounts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "bank-accounts"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n    \"account_number\": \"{{test_bank_account}}\",\n    \"bank_code\": \"{{test_bank_code}}\",\n    \"is_default\": false // optional\n}",
+                          "options": {
+                            "raw": {
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts"
+                          ]
+                        }
+                      },
+                      "status": "Created",
+                      "code": 201,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "e1a345ac-5fe5-4a20-8f08-7b153967da42"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:46:56 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "531"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Bank account added and verified successfully\",\n  \"data\": {\n    \"id\": \"01a133bb-24a6-7be7-8ab6-4db9ddccffef\",\n    \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"bank_name\": \"Zenith Bank\",\n    \"bank_code\": \"057\",\n    \"account_number\": \"2374849119\",\n    \"masked_account_number\": \"******9119\",\n    \"account_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n    \"paystack_recipient_code\": \"RCP_d804dv01yhdijsy\",\n    \"currency\": \"NGN\",\n    \"is_default\": true,\n    \"is_verified\": true,\n    \"created_at\": \"2026-10-13T06:27:45.062781+01:00\",\n    \"updated_at\": \"2026-10-17T08:46:56.326482+01:00\"\n  }\n}"
+                    },
+                    {
+                      "name": "400 - Bad Request",
+                      "originalRequest": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                          "mode": "raw",
+                          "raw": "{\n    \"account_number\": \"{{test_bank_account}}\",\n    \"bank_code\": \"{{test_bank_code}}\",\n    \"is_default\": false // optional\n}",
+                          "options": {
+                            "raw": {
+                              "language": "json"
+                            }
+                          }
+                        },
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts"
+                          ]
+                        }
+                      },
+                      "status": "Bad Request",
+                      "code": 400,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "423cef69-9aa8-463e-b9fb-511fae456322"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:47:27 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "68"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": false,\n  \"error\": \"Selected bank is unsupported or invalid\"\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "List User's Bank Accounts",
+                  "request": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/bank-accounts",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "bank-accounts"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "9c27a8b0-5bc9-4f4f-b6e0-785cb0e1be9b"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:48:31 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "525"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Bank accounts retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"01a133bb-24a6-7be7-8ab6-4db9ddccffef\",\n      \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"bank_name\": \"Zenith Bank\",\n      \"bank_code\": \"057\",\n      \"account_number\": \"2374849119\",\n      \"masked_account_number\": \"******9119\",\n      \"account_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n      \"paystack_recipient_code\": \"RCP_d804dv01yhdijsy\",\n      \"currency\": \"NGN\",\n      \"is_default\": true,\n      \"is_verified\": true,\n      \"created_at\": \"2026-10-13T06:27:45.062781+01:00\",\n      \"updated_at\": \"2026-10-17T08:46:56.326482+01:00\"\n    }\n  ]\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Set Bank Account as default",
+                  "request": {
+                    "method": "PATCH",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/bank-accounts/{{test_bank_account_id}}/default",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "bank-accounts",
+                        "{{test_bank_account_id}}",
+                        "default"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "404 - Not Found",
+                      "originalRequest": {
+                        "method": "PATCH",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts/{{test_bank_account_id}}/default",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts",
+                            "{{test_bank_account_id}}",
+                            "default"
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "64d85998-33b3-4f5f-8989-dd6a1f338211"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:49:43 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "51"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": false,\n  \"error\": \"Bank account not found\"\n}"
+                    },
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "PATCH",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts/{{test_bank_account_id}}/default",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts",
+                            "{{test_bank_account_id}}",
+                            "default"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "45085d8f-fac1-4c15-ada5-7da269d00b91"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:50:08 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "528"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Default bank account updated successfully\",\n  \"data\": {\n    \"id\": \"01a133bb-24a6-7be7-8ab6-4db9ddccffef\",\n    \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n    \"bank_name\": \"Zenith Bank\",\n    \"bank_code\": \"057\",\n    \"account_number\": \"2374849119\",\n    \"masked_account_number\": \"******9119\",\n    \"account_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n    \"paystack_recipient_code\": \"RCP_d804dv01yhdijsy\",\n    \"currency\": \"NGN\",\n    \"is_default\": true,\n    \"is_verified\": true,\n    \"created_at\": \"2026-10-13T06:27:45.062781+01:00\",\n    \"updated_at\": \"2026-10-17T08:50:08.584944+01:00\"\n  }\n}"
+                    }
+                  ]
+                },
+                {
+                  "name": "Remove User's Bank Account",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/user/bank-accounts/{{test_bank_account_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "bank-accounts",
+                        "{{test_bank_account_id}}"
+                      ]
+                    }
+                  },
+                  "response": [
+                    {
+                      "name": "200 - Success",
+                      "originalRequest": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts/{{test_bank_account_id}}",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts",
+                            "{{test_bank_account_id}}"
+                          ]
+                        }
+                      },
+                      "status": "OK",
+                      "code": 200,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "85860dba-11ef-471e-99a2-a4d12dabd021"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:52:00 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "63"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": true,\n  \"message\": \"Bank account removed successfully\"\n}"
+                    },
+                    {
+                      "name": "404 - Not found",
+                      "originalRequest": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                          "raw": "{{apiUrl}}/user/bank-accounts/{{test_bank_account_id}}",
+                          "host": [
+                            "{{apiUrl}}"
+                          ],
+                          "path": [
+                            "user",
+                            "bank-accounts",
+                            "{{test_bank_account_id}}"
+                          ]
+                        }
+                      },
+                      "status": "Not Found",
+                      "code": 404,
+                      "_postman_previewlanguage": "json",
+                      "header": [
+                        {
+                          "key": "content-type",
+                          "value": "application/json"
+                        },
+                        {
+                          "key": "x-request-id",
+                          "value": "ce10b1b1-28e4-4610-b456-f44c51faaca1"
+                        },
+                        {
+                          "key": "date",
+                          "value": "Sat, 17 Oct 2026 07:52:13 GMT"
+                        },
+                        {
+                          "key": "content-length",
+                          "value": "51"
+                        }
+                      ],
+                      "cookie": [],
+                      "body": "{\n  \"success\": false,\n  \"error\": \"Bank account not found\"\n}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "name": "GET USER BALANCE",
               "request": {
                 "method": "GET",
@@ -21396,6 +22307,14 @@
     },
     {
       "key": "test_bank_account_id",
+      "value": ""
+    },
+    {
+      "key": "test_ledger_id",
+      "value": ""
+    },
+    {
+      "key": "test_bank_account",
       "value": ""
     }
   ]
