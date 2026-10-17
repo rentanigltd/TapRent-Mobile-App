@@ -29,11 +29,14 @@ export function useWallet() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
+  const [ledgerPage, setLedgerPage] = useState<number>(1);
+
   // Queries
   const {
     data: walletResponse,
     isLoading: isWalletLoading,
     isFetching: isWalletFetching,
+    isError: isWalletError,
     refetch: refetchWallet,
   } = useGetWalletQuery();
 
@@ -41,8 +44,9 @@ export function useWallet() {
     data: ledgerResponse,
     isLoading: isLedgerLoading,
     isFetching: isLedgerFetching,
+    isError: isLedgerError,
     refetch: refetchLedger,
-  } = useGetLedgerQuery({ page: 1, limit: 50 });
+  } = useGetLedgerQuery({ page: ledgerPage, limit: 20 });
 
   const {
     data: summaryResponse,
@@ -142,11 +146,12 @@ export function useWallet() {
     }
   };
 
-  const handleVerifyTopup = async (): Promise<boolean> => {
-    if (!paystackReference) return false;
+  const handleVerifyTopup = async (refOverride?: string): Promise<boolean> => {
+    const ref = refOverride || paystackReference;
+    if (!ref) return false;
 
     try {
-      const res = await verifyTopup({ reference: paystackReference }).unwrap();
+      const res = await verifyTopup({ reference: ref }).unwrap();
       if (res?.data?.id || res?.success) {
         toast.success('Wallet funded successfully!');
         await handleRefresh();
@@ -235,7 +240,13 @@ export function useWallet() {
     ledgerSummary,
     bankAccounts,
     isWalletLoading,
+    isWalletError,
     isLedgerLoading,
+    isLedgerError,
+    ledgerPage,
+    setLedgerPage,
+    totalLedgerPages: ledgerResponse?.data?.total_pages ?? 1,
+    totalLedgerCount: ledgerResponse?.data?.total ?? 0,
     isRefreshing,
     handleRefresh,
     // Top-up

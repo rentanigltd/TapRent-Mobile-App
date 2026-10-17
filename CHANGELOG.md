@@ -12,14 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added strict TypeScript types in `src/types/wallet.ts` for all request/response models.
   - Replaced `useWallet.ts` unavailable states with live server data (`available_balance`, `pending_balance`, `escrow_balance`, `total_earned`, `total_withdrawn`, `total_topped_up`, `is_frozen`).
   - Added support for `is_frozen`: disabled wallet mutations and displayed a prominent warning banner when frozen.
-  - Implemented top-up flow with `TopUpModal` and `PaystackCheckoutModal`: amount selection -> `POST /user/wallet/topup` -> in-app Paystack checkout -> authoritative verification via `POST /user/wallet/topup/verify` -> automatic cache invalidation of `'Wallet'` and `'Ledger'`.
+  - Implemented top-up flow with `TopUpModal`, full-screen `WalletTopUpScreen` (`src/app/(app)/wallet/topup.tsx`), and `PaystackCheckoutModal`: amount selection -> `POST /user/wallet/topup` -> in-app Paystack checkout -> authoritative verification via `POST /user/wallet/topup/verify` with reference forwarding -> automatic cache invalidation of `'Wallet'` and `'Ledger'`.
+  - Eliminated silent zero-balance fallback bug: replaced fallback `₦0.00` with "Balance Unavailable" banner and interactive "Tap to Retry" trigger.
+- **Dedicated Full-Page Screens & Bank Account Hook Refactoring**:
+  - Created dedicated full-screen views `src/app/(app)/wallet/topup.tsx` and `src/app/(app)/wallet/withdraw.tsx` registered in `_layout.tsx` for enhanced mobile user experience.
+  - Created custom `useBankAccounts` hook (`src/hooks/useBankAccounts.ts`) encapsulating bank list querying, user bank account mutations, default account setting, and account deletion with native alerts.
+  - Refactored `BankAccountsSection.tsx` to consume `useBankAccounts()`.
 - **Withdrawal & Fee Calculation (`POST /user/wallet/withdraw/preview`, `POST /user/wallet/withdraw`)**:
-  - Created `WithdrawModal` with real-time debounced fee calculation from `POST /user/wallet/withdraw/preview` (displays Gross, Platform Fee % with cap, Net Payout).
+  - Created `WithdrawModal` and full-screen `WalletWithdrawScreen` (`src/app/(app)/wallet/withdraw.tsx`) with real-time debounced fee calculation from `POST /user/wallet/withdraw/preview` (displays Gross, Platform Fee % with cap, Net Payout).
   - Integrated destination bank selector with verified settlement accounts from `bankApi.ts`.
   - Implemented sensitive password verification challenge required by `POST /user/wallet/withdraw`.
   - Enforced duplicate submission prevention and backend error handling (`Insufficient available wallet balance`, `No verified bank account found`).
 - **Ledger & Transaction History (`GET /user/ledger`, `GET /user/ledger/summary`, `GET /user/ledger/:id`)**:
   - Replaced unavailable transaction history placeholder with live paginated ledger records.
+  - Added multi-page pagination controls (Previous, Page X of Y, Next) and error-state retry cards.
   - Formatted credit (+) and debit (-) indicators, categorized badges, narration, dates, and references.
   - Created `TransactionDetailModal` providing a complete audit view for any selected transaction.
   - Rendered `LedgerSummary` financial inflow and outflow card in the wallet header.
@@ -27,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed speculative `POST /user/bank-accounts/resolve` endpoint usage as the backend natively validates and resolves bank accounts upon `POST /user/bank-accounts`.
 - **Subscription Management (`GET /billing/subscriptions`, `POST /billing/subscriptions/:id/cancel`)**:
   - Implemented `getSubscriptions` and `cancelSubscription` in `billingApi.ts` and `useSubscriptions.ts`.
-  - Displayed active recurring subscriptions in `premium.tsx` with a confirmation dialog before calling cancellation.
+  - Displayed active recurring subscriptions in `premium.tsx` with a confirmation dialog before calling cancellation, preserving existing subscription entitlements until period end.
 
 ### feat: User Profile & Identity/KYC Verification Reconciliation (Phase 4)
 

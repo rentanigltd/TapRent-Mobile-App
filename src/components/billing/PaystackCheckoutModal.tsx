@@ -24,7 +24,7 @@ try {
   if (NativeWebView) {
     isNativeWebViewAvailable = true;
   }
-} catch (e) {
+} catch {
   isNativeWebViewAvailable = false;
   console.warn(
     '[PaystackCheckoutModal] RNCWebViewModule is not compiled into the current binary. Rebuild development client with `npx expo run:android` or EAS build to enable native in-app WebView.'
@@ -50,7 +50,7 @@ export interface PaystackCheckoutModalProps {
   onClose: () => void;
   onSuccess: (reference?: string) => void;
   onCancel: () => void;
-  onVerifyEntitlement: () => Promise<boolean>;
+  onVerifyEntitlement: (reference?: string) => Promise<boolean>;
 }
 
 const BACKOFF_DELAYS = [0, 2000, 4000, 7000, 10000];
@@ -126,16 +126,25 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
 
   // Reset state whenever modal opens with a new checkoutUrl
   useEffect(() => {
-    if (visible && checkoutUrl) {
-      setPaymentState('checkout_open');
-      setDetectedReference(initialReference || null);
-      setIsWebViewLoading(true);
-      setVerificationAttempt(0);
-      hasTriggeredVerification.current = false;
-    } else if (!visible) {
-      setPaymentState('idle');
-      hasTriggeredVerification.current = false;
-    }
+    let isMounted = true;
+    const timer = setTimeout(() => {
+      if (!isMounted) return;
+      if (visible && checkoutUrl) {
+        setPaymentState('checkout_open');
+        setDetectedReference(initialReference || null);
+        setIsWebViewLoading(true);
+        setVerificationAttempt(0);
+        hasTriggeredVerification.current = false;
+      } else if (!visible) {
+        setPaymentState('idle');
+        hasTriggeredVerification.current = false;
+      }
+    }, 0);
+
+    return () => {
+      isMounted = false;
+      clearTimeout(timer);
+    };
   }, [visible, checkoutUrl, initialReference]);
 
   const handleStartVerification = useCallback(
@@ -155,7 +164,7 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
         }
 
         try {
-          verified = await onVerifyEntitlement();
+          verified = await onVerifyEntitlement(ref);
           if (verified) {
             break;
           }
@@ -395,7 +404,9 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
               </View>
               <Text style={styles.statusTitle}>Payment Confirmed!</Text>
               <Text style={styles.statusSubtitle}>
-                Your subscription to {planName} is now active on your account.
+                {planName === 'Wallet Top-Up'
+                  ? 'Your wallet has been credited and is now ready for use.'
+                  : `Your subscription to ${planName} is now active on your account.`}
               </Text>
             </View>
           </View>

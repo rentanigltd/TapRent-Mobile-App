@@ -35,13 +35,18 @@ export default function MyWalletScreen() {
     ledgerSummary,
     bankAccounts,
     isWalletLoading,
+    isWalletError,
     isLedgerLoading,
+    isLedgerError,
+    ledgerPage,
+    setLedgerPage,
+    totalLedgerPages,
+    totalLedgerCount,
     isRefreshing,
     handleRefresh,
     // Top-up
     isTopUpModalVisible,
     setIsTopUpModalVisible,
-    handleOpenTopUp,
     handleProceedToCheckout,
     isTopupLoading,
     // Paystack
@@ -54,7 +59,6 @@ export default function MyWalletScreen() {
     // Withdrawal
     isWithdrawModalVisible,
     setIsWithdrawModalVisible,
-    handleOpenWithdraw,
     handlePreviewFee,
     handleExecuteWithdrawal,
     isWithdrawing,
@@ -148,9 +152,19 @@ export default function MyWalletScreen() {
               ₦{availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
             </Text>
           ) : (
-            <View style={styles.balanceUnavailableBox}>
-              <Text style={styles.balanceUnavailableAmount}>₦0.00</Text>
-            </View>
+            <TouchableOpacity
+              style={styles.balanceUnavailableBox}
+              onPress={handleRefresh}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.balanceUnavailableText}>
+                {isWalletError ? 'Connection Error' : 'Balance Unavailable'}
+              </Text>
+              <View style={styles.retryRow}>
+                <Ionicons name="refresh" size={13} color="#D1FAE5" />
+                <Text style={styles.retryBalanceText}>Tap to Retry</Text>
+              </View>
+            </TouchableOpacity>
           )}
 
           {/* Sub Stats Row */}
@@ -188,7 +202,7 @@ export default function MyWalletScreen() {
             <TouchableOpacity
               style={[styles.actionBtnPrimary, isFrozen && styles.actionBtnDisabled]}
               activeOpacity={0.8}
-              onPress={handleOpenTopUp}
+              onPress={() => router.push('/(app)/wallet/topup')}
               disabled={isFrozen}
             >
               <Ionicons name="add-circle-outline" size={18} color={Palette.primary.darkGreen} />
@@ -198,7 +212,7 @@ export default function MyWalletScreen() {
             <TouchableOpacity
               style={[styles.actionBtnSecondary, isFrozen && styles.actionBtnDisabled]}
               activeOpacity={0.8}
-              onPress={handleOpenWithdraw}
+              onPress={() => router.push('/(app)/wallet/withdraw')}
               disabled={isFrozen}
             >
               <Ionicons name="arrow-up-circle-outline" size={18} color="#FFFFFF" />
@@ -251,7 +265,7 @@ export default function MyWalletScreen() {
               ? 'Loading...'
               : !transactions || transactions.length === 0
               ? 'No activity'
-              : `${transactions.length} records`}
+              : `${totalLedgerCount || transactions.length} records`}
           </Text>
         </View>
 
@@ -259,6 +273,22 @@ export default function MyWalletScreen() {
           <View style={styles.loadingTxBox}>
             <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
             <Text style={styles.loadingTxText}>Loading transaction ledger...</Text>
+          </View>
+        ) : isLedgerError && (!transactions || transactions.length === 0) ? (
+          <View style={styles.emptyTxCard}>
+            <Ionicons name="cloud-offline-outline" size={32} color="#DC2626" />
+            <Text style={styles.emptyTxTitle}>Could not load transactions</Text>
+            <Text style={styles.emptyTxDescription}>
+              Please check your connection and tap retry.
+            </Text>
+            <TouchableOpacity
+              style={styles.retryBtn}
+              onPress={handleRefresh}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="refresh" size={16} color="#FFFFFF" />
+              <Text style={styles.retryBtnText}>Retry</Text>
+            </TouchableOpacity>
           </View>
         ) : !transactions || transactions.length === 0 ? (
           <View style={styles.emptyTxCard}>
@@ -271,70 +301,118 @@ export default function MyWalletScreen() {
             </Text>
           </View>
         ) : (
-          <View style={styles.txList}>
-            {transactions.map((tx: LedgerTransaction) => {
-              const isCredit = tx.entry_type === 'credit';
-              const badgeStyle = getStatusBadgeStyle(tx.status);
-              const txTitle = tx.narration || formatCategory(tx.transaction_category);
+          <>
+            <View style={styles.txList}>
+              {transactions.map((tx: LedgerTransaction) => {
+                const isCredit = tx.entry_type === 'credit';
+                const badgeStyle = getStatusBadgeStyle(tx.status);
+                const txTitle = tx.narration || formatCategory(tx.transaction_category);
 
-              return (
-                <TouchableOpacity
-                  key={tx.id}
-                  style={styles.txCard}
-                  onPress={() => handleOpenTxDetail(tx)}
-                  activeOpacity={0.7}
-                >
-                  <View
-                    style={[
-                      styles.txIconBox,
-                      isCredit ? styles.txIconCredit : styles.txIconDebit,
-                    ]}
+                return (
+                  <TouchableOpacity
+                    key={tx.id}
+                    style={styles.txCard}
+                    onPress={() => handleOpenTxDetail(tx)}
+                    activeOpacity={0.7}
                   >
-                    <Ionicons
-                      name={isCredit ? 'arrow-down' : 'arrow-up'}
-                      size={16}
-                      color={isCredit ? '#059669' : '#DC2626'}
-                    />
-                  </View>
-
-                  <View style={styles.txDetails}>
-                    <Text style={styles.txTitle} numberOfLines={1}>
-                      {txTitle}
-                    </Text>
-                    <Text style={styles.txMeta}>
-                      {new Date(tx.created_at).toLocaleDateString('en-NG', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}{' '}
-                      • {tx.transaction_reference}
-                    </Text>
-                    {Boolean(tx.fee_amount && tx.fee_amount > 0) && (
-                      <Text style={styles.txFeeDeduction}>
-                        Fee: -₦{tx.fee_amount.toLocaleString()}
-                      </Text>
-                    )}
-                  </View>
-
-                  <View style={styles.txAmountCol}>
-                    <Text
+                    <View
                       style={[
-                        styles.txAmount,
-                        isCredit ? styles.txAmountCredit : styles.txAmountDebit,
+                        styles.txIconBox,
+                        isCredit ? styles.txIconCredit : styles.txIconDebit,
                       ]}
                     >
-                      {isCredit ? '+' : '-'}₦{tx.amount.toLocaleString()}
-                    </Text>
-                    <View style={[styles.statusBadge, { backgroundColor: badgeStyle.bg }]}>
-                      <Text style={[styles.statusText, { color: badgeStyle.text }]}>
-                        {tx.status}
-                      </Text>
+                      <Ionicons
+                        name={isCredit ? 'arrow-down' : 'arrow-up'}
+                        size={16}
+                        color={isCredit ? '#059669' : '#DC2626'}
+                      />
                     </View>
-                  </View>
+
+                    <View style={styles.txDetails}>
+                      <Text style={styles.txTitle} numberOfLines={1}>
+                        {txTitle}
+                      </Text>
+                      <Text style={styles.txMeta}>
+                        {new Date(tx.created_at).toLocaleDateString('en-NG', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}{' '}
+                        • {tx.transaction_reference}
+                      </Text>
+                      {Boolean(tx.fee_amount && tx.fee_amount > 0) && (
+                        <Text style={styles.txFeeDeduction}>
+                          Fee: -₦{tx.fee_amount.toLocaleString()}
+                        </Text>
+                      )}
+                    </View>
+
+                    <View style={styles.txAmountCol}>
+                      <Text
+                        style={[
+                          styles.txAmount,
+                          isCredit ? styles.txAmountCredit : styles.txAmountDebit,
+                        ]}
+                      >
+                        {isCredit ? '+' : '-'}₦{tx.amount.toLocaleString()}
+                      </Text>
+                      <View style={[styles.statusBadge, { backgroundColor: badgeStyle.bg }]}>
+                        <Text style={[styles.statusText, { color: badgeStyle.text }]}>
+                          {tx.status}
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Pagination Controls */}
+            {totalLedgerPages > 1 && (
+              <View style={styles.paginationRow}>
+                <TouchableOpacity
+                  style={[styles.pageBtn, ledgerPage <= 1 && styles.pageBtnDisabled]}
+                  onPress={() => setLedgerPage((p: number) => Math.max(1, p - 1))}
+                  disabled={ledgerPage <= 1 || isLedgerLoading}
+                >
+                  <Ionicons
+                    name="chevron-back"
+                    size={16}
+                    color={ledgerPage <= 1 ? Palette.neutrals.ash : Palette.primary.darkGreen}
+                  />
+                  <Text style={[styles.pageBtnText, ledgerPage <= 1 && styles.pageBtnTextDisabled]}>
+                    Prev
+                  </Text>
                 </TouchableOpacity>
-              );
-            })}
-          </View>
+
+                <Text style={styles.pageInfoText}>
+                  Page {ledgerPage} of {totalLedgerPages}
+                </Text>
+
+                <TouchableOpacity
+                  style={[styles.pageBtn, ledgerPage >= totalLedgerPages && styles.pageBtnDisabled]}
+                  onPress={() => setLedgerPage((p: number) => Math.min(totalLedgerPages, p + 1))}
+                  disabled={ledgerPage >= totalLedgerPages || isLedgerLoading}
+                >
+                  <Text
+                    style={[
+                      styles.pageBtnText,
+                      ledgerPage >= totalLedgerPages && styles.pageBtnTextDisabled,
+                    ]}
+                  >
+                    Next
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={
+                      ledgerPage >= totalLedgerPages ? Palette.neutrals.ash : Palette.primary.darkGreen
+                    }
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
 
@@ -468,10 +546,71 @@ const styles = StyleSheet.create({
   balanceUnavailableBox: {
     paddingVertical: 2,
   },
-  balanceUnavailableAmount: {
-    fontSize: 28,
+  balanceUnavailableText: {
+    fontSize: 22,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: '#FEE2E2',
+  },
+  retryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
+  retryBalanceText: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: '#D1FAE5',
+    textDecorationLine: 'underline',
+  },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.forestGreen,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginTop: 12,
+  },
+  retryBtnText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: '#FFFFFF',
+  },
+  paginationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: SpacingScale.sm,
+    marginTop: SpacingScale.sm,
+  },
+  pageBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+  },
+  pageBtnDisabled: {
+    opacity: 0.5,
+  },
+  pageBtnText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+  },
+  pageBtnTextDisabled: {
+    color: Palette.neutrals.ash,
+  },
+  pageInfoText: {
+    fontSize: 13,
+    fontFamily: 'P500',
+    color: Palette.neutrals.slate,
   },
   balanceSubRow: {
     flexDirection: 'row',

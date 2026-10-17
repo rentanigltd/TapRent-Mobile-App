@@ -1,16 +1,9 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import {
-  useDeleteBankAccountMutation,
-  useGetUserBankAccountsQuery,
-  useSetDefaultBankAccountMutation,
-} from '@/services/bankApi';
-import { UserBankAccount } from '@/types/bank';
-import { useToast } from '@omnitoast/native';
+import { useBankAccounts } from '@/hooks/useBankAccounts';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
-  Alert,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -19,72 +12,19 @@ import {
 import { AddBankAccountModal } from './AddBankAccountModal';
 
 export const BankAccountsSection: React.FC = () => {
-  const { toast } = useToast();
-  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
-  const [actionTargetId, setActionTargetId] = useState<string | null>(null);
-
   const {
-    data: bankAccountsData,
-    isLoading,
-    isError,
-    refetch,
-  } = useGetUserBankAccountsQuery();
-
-  const [setDefaultBankAccount, { isLoading: isSettingDefault }] =
-    useSetDefaultBankAccountMutation();
-  const [deleteBankAccount, { isLoading: isDeleting }] =
-    useDeleteBankAccountMutation();
-
-  const accounts: UserBankAccount[] = bankAccountsData?.data || [];
-
-  const handleSetDefault = async (account: UserBankAccount) => {
-    if (account.is_default || isSettingDefault || isDeleting) return;
-
-    setActionTargetId(account.id);
-    try {
-      await setDefaultBankAccount(account.id).unwrap();
-      toast.success(`${account.bank_name} set as default settlement account`);
-    } catch (err: any) {
-      const msg =
-        err?.data?.error ||
-        err?.data?.message ||
-        'Failed to set default bank account';
-      toast.error(msg);
-    } finally {
-      setActionTargetId(null);
-    }
-  };
-
-  const handleDelete = (account: UserBankAccount) => {
-    if (isSettingDefault || isDeleting) return;
-
-    Alert.alert(
-      'Remove Bank Account',
-      `Are you sure you want to remove your ${account.bank_name} account (${account.masked_account_number})?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            setActionTargetId(account.id);
-            try {
-              await deleteBankAccount(account.id).unwrap();
-              toast.success('Bank account removed successfully');
-            } catch (err: any) {
-              const msg =
-                err?.data?.error ||
-                err?.data?.message ||
-                'Failed to remove bank account';
-              toast.error(msg);
-            } finally {
-              setActionTargetId(null);
-            }
-          },
-        },
-      ]
-    );
-  };
+    accounts,
+    isLoadingUserBanks: isLoading,
+    isUserBanksError: isError,
+    handleRefresh: refetch,
+    handleSetDefault,
+    handleDelete,
+    isSettingDefault,
+    isDeletingAccount: isDeleting,
+    actionTargetId,
+    isAddModalVisible,
+    setIsAddModalVisible,
+  } = useBankAccounts();
 
   return (
     <View style={styles.container}>
