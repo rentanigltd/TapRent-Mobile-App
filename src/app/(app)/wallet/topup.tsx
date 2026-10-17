@@ -2,7 +2,7 @@ import { PaystackCheckoutModal } from '@/components/billing';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -200,7 +200,7 @@ export default function WalletTopUpScreen() {
               </View>
             ) : (
               <Text style={styles.proceedBtnText}>
-                Pay ₦{Number(customAmount || 0).toLocaleString()} with Paystack
+                Topup Wallet
               </Text>
             )}
           </TouchableOpacity>

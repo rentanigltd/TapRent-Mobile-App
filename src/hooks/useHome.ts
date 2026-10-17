@@ -109,6 +109,8 @@ export function useHome() {
   // Source property listing data: Listen directly to live API properties if available, falling back to Redux store
   const sourceProperties = (liveProperties && liveProperties.length > 0) ? liveProperties : allProperties;
 
+  console.log('sourceProperties', JSON.stringify(sourceProperties, null, 2));
+
   // Dynamic Filter Engine listening directly to source property listing data
   const filteredProperties = sourceProperties.filter((property) => {
     // Search query filter
