@@ -5,10 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### fix(portal): Prevent layout overflow of Add Tenant and Terminate buttons in My Portal
+### feat(auth): Service provider profile completion onboarding during role switching
 
-- **Constrained Header Row Title (`porter.tsx`)**: Added `flex: 1` (`rosterHeaderTitleCol`) to the "Tenancy & Properties" title and subtitle container, and added `flexShrink: 0` to `addTenantBtn`, preventing the title text from pushing the "Add Tenant" button off the right edge of the screen.
-- **Horizontal Scrolling Action Toolbar (`porter.tsx`)**: Wrapped the tenant action button row (`Chat`, `Invite`, `Edit`, `Docs`, `Terminate`) in a horizontal `ScrollView` with `flexShrink: 0` on buttons and card-spanning border top (`tenantActionToolbarWrapper`), preventing the `Terminate` button from overflowing the card and clipping the screen.
+- **Service Provider Profile Endpoint (`PUT /service-provider/profile`)**:
+  - Implemented full profile completion flow adhering to the `PUT {{apiUrl}}/service-provider/profile` specification when switching to the Service Provider role in [switch-type.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/switch-type.tsx).
+  - Aligned trade category options directly with backend supported `JobCategory` enum values (`plumbing`, `electrical`, `carpentry`, `painting`, `hvac`, `cleaning`, `masonry`, `roofing`, `appliance_repair`, `moving`), avoiding invalid category errors (`400: invalid or unsupported trade category`).
+  - Added interactive category cards with icons, labels, descriptions, and radio selection.
+  - Added input fields for Business / Trade Name (`business_name`), Years of Experience chips (`years_of_experience`), Coverage Radius chips (`service_radius_km`), and Specializations/Sub-skills (`sub_categories`).
+  - Retained the permanent category lock warning notification.
+  - Automatically executes role switch, updates Redux session, and synchronizes auth credentials upon successful profile creation.
+
 
 ### feat(auth): Persona profile completion onboarding during role switching
 

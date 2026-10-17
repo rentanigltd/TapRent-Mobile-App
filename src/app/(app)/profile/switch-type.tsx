@@ -7,7 +7,9 @@ import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProvi
 import { useUpdateTenantProfileMutation } from '@/services/tenantApi';
 import { useSwitchRoleMutation } from '@/services/userApi';
 import { UpdateAgentProfilePayload } from '@/types/agent';
+import { JobCategory } from '@/types/job';
 import { UpdateLandlordProfilePayload } from '@/types/landlord';
+import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 import { UpdateTenantProfilePayload } from '@/types/tenant';
 import { AccountRole } from '@/types/user';
 import { saveAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
@@ -30,20 +32,38 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-const TRADES = [
-  'Plumbing',
-  'Electrical Installation & Repair',
-  'Carpentry & Furniture',
-  'Painting & Decorating',
-  'HVAC / Air Conditioning',
-  'Cleaning & Janitorial',
-  'Bricklaying & Masonry',
-  'Generator Technician',
-  'Welding & Metal Fabrication',
-  'Fumigation & Pest Control',
-  'Tiling & Flooring',
-  'Solar & Inverter Engineering',
-  'General Maintenance & Other',
+interface SpCategoryOption {
+  value: JobCategory;
+  label: string;
+  icon: any;
+  desc: string;
+}
+
+const SP_CATEGORIES: SpCategoryOption[] = [
+  { value: 'plumbing', label: 'Plumbing', icon: 'water-outline', desc: 'Pipes, leaks, drainage, water heaters' },
+  { value: 'electrical', label: 'Electrical', icon: 'flash-outline', desc: 'Wiring, fixtures, conduits, panels' },
+  { value: 'carpentry', label: 'Carpentry', icon: 'hammer-outline', desc: 'Furniture, roofing wood, doors, cabinets' },
+  { value: 'painting', label: 'Painting & Decorating', icon: 'color-palette-outline', desc: 'Interior & exterior painting, finishes' },
+  { value: 'hvac', label: 'HVAC / AC Repair', icon: 'snow-outline', desc: 'Air conditioning, ventilation, refrigeration' },
+  { value: 'cleaning', label: 'Cleaning & Janitorial', icon: 'sparkles-outline', desc: 'Deep cleaning, post-construction, fumigation' },
+  { value: 'masonry', label: 'Bricklaying & Masonry', icon: 'construct-outline', desc: 'Brickwork, plastering, tiling, concrete' },
+  { value: 'roofing', label: 'Roofing & Ceiling', icon: 'home-outline', desc: 'Roof repairs, gutters, POP ceiling' },
+  { value: 'appliance_repair', label: 'Appliance & Generator Repair', icon: 'build-outline', desc: 'Generators, washing machines, electronics' },
+  { value: 'moving', label: 'Moving & Relocation', icon: 'bus-outline', desc: 'Packing, haulage, furniture moving' },
+];
+
+const SP_EXPERIENCE_OPTIONS: { label: string; value: number }[] = [
+  { label: '1 - 3 yrs', value: 2 },
+  { label: '4 - 7 yrs', value: 5 },
+  { label: '8 - 12 yrs', value: 10 },
+  { label: '12+ yrs', value: 15 },
+];
+
+const SP_RADIUS_OPTIONS: { label: string; value: number }[] = [
+  { label: '10 km', value: 10 },
+  { label: '25 km (Std)', value: 25 },
+  { label: '50 km', value: 50 },
+  { label: '100 km', value: 100 },
 ];
 
 const TENANT_EMPLOYMENT_STATUSES = [
@@ -109,7 +129,11 @@ export default function SwitchTypeScreen() {
 
   // Onboarding Modals State
   const [showSpOnboarding, setShowSpOnboarding] = useState(false);
-  const [selectedTrade, setSelectedTrade] = useState<string>('');
+  const [spCategory, setSpCategory] = useState<JobCategory>('plumbing');
+  const [spBusinessName, setSpBusinessName] = useState<string>('');
+  const [spYearsExperience, setSpYearsExperience] = useState<number>(5);
+  const [spServiceRadius, setSpServiceRadius] = useState<number>(25);
+  const [spSubCategories, setSpSubCategories] = useState<string>('');
 
   const [showTenantOnboarding, setShowTenantOnboarding] = useState(false);
   const [tenantEmployment, setTenantEmployment] = useState<string>('Employed');
@@ -162,7 +186,9 @@ export default function SwitchTypeScreen() {
         typeof errorMsg === 'string' &&
         (errorMsg.toLowerCase().includes('persona') ||
           errorMsg.toLowerCase().includes('not been created') ||
-          errorMsg.toLowerCase().includes('complete persona onboarding'));
+          errorMsg.toLowerCase().includes('not found') ||
+          errorMsg.toLowerCase().includes('complete persona onboarding') ||
+          errorMsg.toLowerCase().includes('profile required'));
 
       if (isPersonaMissing) {
         modal.info({
@@ -331,24 +357,50 @@ export default function SwitchTypeScreen() {
   };
 
   // Complete Service Provider Profile Handler (PUT /service-provider/profile)
-  const handleConfirmSpTrade = async () => {
-    if (!selectedTrade) {
-      toast.error('Please select your primary profession to proceed');
+  const handleConfirmSpProfile = async () => {
+    if (!spCategory) {
+      toast.error('Please select your primary trade category');
       return;
     }
 
-    try {
-      await updateServiceProviderProfile({
-        category: selectedTrade.toLowerCase().replace(/\s+/g, '_'),
-        business_name: user?.name ? `${user.name} Services` : 'Artisan Services',
-      }).unwrap();
+    const businessName =
+      spBusinessName.trim() ||
+      (user?.name ? `${user.name} Services` : 'Artisan Services');
 
+    const subCats = spSubCategories
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    try {
+      const payload: UpdateServiceProviderProfilePayload = {
+        business_name: businessName,
+        category: spCategory,
+        sub_categories: subCats,
+        years_of_experience: spYearsExperience,
+        service_radius_km: spServiceRadius,
+        certifications: [],
+      };
+
+      await updateServiceProviderProfile(payload).unwrap();
       setShowSpOnboarding(false);
+      toast.success('Service provider profile created successfully');
+
+      const selectedCategoryObj = SP_CATEGORIES.find((c) => c.value === spCategory);
+      const tradeLabel = selectedCategoryObj ? selectedCategoryObj.label : spCategory;
+
+      dispatch(setTradeCategory(tradeLabel));
+
       const spRole = ROLES.find((r) => r.id === 'Service Provider')!;
-      await executeRoleSwitch(spRole, selectedTrade);
+      await executeRoleSwitch(spRole, tradeLabel);
     } catch (err: any) {
       console.error('[SP Profile Setup Error]:', err);
-      toast.error(err?.data?.error || err?.data?.message || err?.message || 'Failed to configure service provider trade');
+      toast.error(
+        err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to configure service provider profile'
+      );
     }
   };
 
@@ -688,19 +740,22 @@ export default function SwitchTypeScreen() {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Service Provider First-Time Switch Profession Modal */}
+      {/* Service Provider First-Time Persona Profile Setup Modal */}
       <Modal
         visible={showSpOnboarding}
         transparent
         animationType="slide"
         onRequestClose={() => setShowSpOnboarding(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalOverlay}
+        >
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <View style={styles.modalTitleRow}>
                 <Ionicons name="construct" size={24} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Select Your Trade</Text>
+                <Text style={styles.modalTitle}>Set Up Service Provider Profile</Text>
               </View>
               <TouchableOpacity onPress={() => setShowSpOnboarding(false)}>
                 <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
@@ -710,49 +765,127 @@ export default function SwitchTypeScreen() {
             <View style={styles.warningBox}>
               <Ionicons name="alert-circle" size={20} color="#B45309" />
               <Text style={styles.warningText}>
-                Important: Once selected and submitted, your profession is permanently locked to your service provider profile and cannot be changed later.
+                Important: Once submitted, your primary trade category is permanently locked to your artisan profile and cannot be modified.
               </Text>
             </View>
 
-            <Text style={styles.modalSubtitle}>Select your primary line of trade:</Text>
+            <Text style={styles.modalSubtitle}>
+              Configure your artisan details to receive relevant local job alerts and submit quotes.
+            </Text>
 
-            <ScrollView style={styles.tradeList} showsVerticalScrollIndicator={false}>
-              {TRADES.map((trade) => {
-                const isSelected = selectedTrade === trade;
-                return (
-                  <TouchableOpacity
-                    key={trade}
-                    style={[styles.tradeItem, isSelected && styles.tradeItemSelected]}
-                    onPress={() => setSelectedTrade(trade)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                      size={20}
-                      color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                    />
-                    <Text style={[styles.tradeText, isSelected && styles.tradeTextSelected]}>
-                      {trade}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+            <ScrollView style={styles.modalScrollForm} showsVerticalScrollIndicator={false}>
+              {/* Primary Trade Category */}
+              <Text style={styles.fieldLabel}>Primary Trade Category *</Text>
+              <View style={styles.spCategoriesGrid}>
+                {SP_CATEGORIES.map((cat) => {
+                  const isSelected = spCategory === cat.value;
+                  return (
+                    <TouchableOpacity
+                      key={cat.value}
+                      style={[styles.spCategoryCard, isSelected && styles.spCategoryCardActive]}
+                      onPress={() => setSpCategory(cat.value)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.spCategoryIconBox, isSelected && styles.spCategoryIconBoxActive]}>
+                        <Ionicons
+                          name={cat.icon as any}
+                          size={18}
+                          color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ink}
+                        />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.spCategoryTitle, isSelected && styles.spCategoryTitleActive]}>
+                          {cat.label}
+                        </Text>
+                        <Text style={styles.spCategoryDesc} numberOfLines={1}>
+                          {cat.desc}
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                        size={18}
+                        color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* Business Name */}
+              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Business / Trade Name</Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder={user?.name ? `${user.name} Services` : 'e.g. Apex Plumbing Works'}
+                placeholderTextColor={Palette.neutrals.ash}
+                value={spBusinessName}
+                onChangeText={setSpBusinessName}
+              />
+
+              {/* Years of Experience */}
+              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Years of Experience</Text>
+              <View style={styles.chipsContainer}>
+                {SP_EXPERIENCE_OPTIONS.map((exp) => {
+                  const isSelected = spYearsExperience === exp.value;
+                  return (
+                    <TouchableOpacity
+                      key={exp.label}
+                      style={[styles.chipPill, isSelected && styles.chipPillActive]}
+                      onPress={() => setSpYearsExperience(exp.value)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                        {exp.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* Service Radius */}
+              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Service Coverage Radius</Text>
+              <View style={styles.chipsContainer}>
+                {SP_RADIUS_OPTIONS.map((rad) => {
+                  const isSelected = spServiceRadius === rad.value;
+                  return (
+                    <TouchableOpacity
+                      key={rad.label}
+                      style={[styles.chipPill, isSelected && styles.chipPillActive]}
+                      onPress={() => setSpServiceRadius(rad.value)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                        {rad.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* Specializations / Sub-categories */}
+              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Specializations / Sub-skills (Optional)</Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder="e.g. Pipe fitting, Water heater, Drain clearing"
+                placeholderTextColor={Palette.neutrals.ash}
+                value={spSubCategories}
+                onChangeText={setSpSubCategories}
+              />
             </ScrollView>
 
             <TouchableOpacity
-              style={[styles.confirmBtn, (!selectedTrade || isUpdatingSp) && styles.confirmBtnDisabled]}
-              disabled={!selectedTrade || isUpdatingSp}
-              onPress={handleConfirmSpTrade}
+              style={[styles.confirmBtn, isUpdatingSp && styles.confirmBtnDisabled]}
+              disabled={isUpdatingSp}
+              onPress={handleConfirmSpProfile}
               activeOpacity={0.8}
             >
               {isUpdatingSp ? (
                 <ActivityIndicator color="#FFFFFF" size="small" />
               ) : (
-                <Text style={styles.confirmBtnText}>Confirm Profession & Switch</Text>
+                <Text style={styles.confirmBtnText}>Save Profile & Switch to Service Provider</Text>
               )}
             </TouchableOpacity>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -1022,33 +1155,52 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     textAlign: 'center',
   },
-  tradeList: {
-    maxHeight: 280,
+  spCategoriesGrid: {
+    gap: 8,
+    marginBottom: 4,
   },
-  tradeItem: {
+  spCategoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    padding: 10,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    marginBottom: 8,
     backgroundColor: '#F9FAFB',
+    gap: 10,
   },
-  tradeItemSelected: {
+  spCategoryCardActive: {
     borderColor: Palette.primary.darkGreen,
     backgroundColor: Palette.primary.paleGreen,
   },
-  tradeText: {
-    fontSize: 14,
-    fontFamily: 'P500',
+  spCategoryIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  spCategoryIconBoxActive: {
+    backgroundColor: '#E8F5E9',
+    borderColor: Palette.primary.darkGreen,
+  },
+  spCategoryTitle: {
+    fontSize: 13,
+    fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
-  tradeTextSelected: {
-    fontFamily: 'P700',
+  spCategoryTitleActive: {
     color: Palette.primary.darkGreen,
+    fontFamily: 'P700',
+  },
+  spCategoryDesc: {
+    fontSize: 11,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 1,
   },
   confirmBtn: {
     backgroundColor: Palette.primary.darkGreen,
