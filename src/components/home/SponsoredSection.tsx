@@ -141,14 +141,16 @@ export const SponsoredSection: React.FC<SponsoredSectionProps> = memo(
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {properties.map((prop) => (
-            <SponsoredCardItem
-              key={prop.id}
-              prop={prop}
-              onPropertyPress={onPropertyPress}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
+          {properties
+            .filter((prop, idx, arr) => arr.findIndex((p) => p.id === prop.id) === idx)
+            .map((prop, idx) => (
+              <SponsoredCardItem
+                key={`${prop.id}-${idx}`}
+                prop={prop}
+                onPropertyPress={onPropertyPress}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
         </ScrollView>
       </View>
     );

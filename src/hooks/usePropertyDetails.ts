@@ -32,6 +32,9 @@ export function usePropertyDetails() {
     skip: !id,
   });
 
+  console.log('fetchedProperty', JSON.stringify(fetchedProperty, null, 2));
+
+
   const reduxProperty = allProperties.find((p) => p.id === id);
   const baseProperty = fetchedProperty || reduxProperty || allProperties[0];
 
@@ -72,8 +75,8 @@ export function usePropertyDetails() {
   const resolvedRole = landlordData
     ? 'Verified Property Landlord'
     : agentData
-    ? 'Verified Property Agent'
-    : baseProperty?.agentRole || 'Verified Property Landlord';
+      ? 'Verified Property Agent'
+      : baseProperty?.agentRole || 'Verified Property Landlord';
 
   const isFavorite = reduxProperty?.isFavorite !== undefined
     ? reduxProperty.isFavorite
@@ -81,13 +84,13 @@ export function usePropertyDetails() {
 
   const property: Property | null = baseProperty
     ? {
-        ...baseProperty,
-        isFavorite,
-        agentName: resolvedName || 'Verified Landlord',
-        agentAvatar: resolvedAvatar,
-        agentPhone: resolvedPhone,
-        agentRole: resolvedRole,
-      }
+      ...baseProperty,
+      isFavorite,
+      agentName: resolvedName || 'Verified Landlord',
+      agentAvatar: resolvedAvatar,
+      agentPhone: resolvedPhone,
+      agentRole: resolvedRole,
+    }
     : null;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -96,9 +99,9 @@ export function usePropertyDetails() {
     property?.images && property.images.length > 0
       ? property.images
       : [
-          property?.imageUrl ||
-            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
-        ];
+        property?.imageUrl ||
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
+      ];
 
   const handleFavToggle = async () => {
     if (!property) return;

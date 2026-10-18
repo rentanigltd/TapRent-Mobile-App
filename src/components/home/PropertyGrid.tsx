@@ -33,7 +33,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
         <FlatList
             data={properties}
             renderItem={renderItem}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, index) => `${item.id}-${index}`}
             numColumns={2}
             ListHeaderComponent={ListHeaderComponent}
             contentContainerStyle={styles.listContent}

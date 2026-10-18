@@ -328,7 +328,14 @@ export const propertiesApi = api.injectEndpoints({
         } else if (response?.data && Array.isArray(response.data)) {
           rawList = response.data;
         }
-        return rawList.map(normalizeProperty);
+        const seen = new Set<string>();
+        return rawList
+          .map(normalizeProperty)
+          .filter((item) => {
+            if (!item.id || seen.has(item.id)) return false;
+            seen.add(item.id);
+            return true;
+          });
       },
     }),
   }),
