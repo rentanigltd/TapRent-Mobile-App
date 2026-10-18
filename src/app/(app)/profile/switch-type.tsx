@@ -19,6 +19,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -29,7 +30,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
 interface SpCategoryOption {
@@ -117,6 +118,7 @@ const ROLES: { id: AccountRole; roleKey: string; title: string; description: str
 export default function SwitchTypeScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
+  const insets = useSafeAreaInsets();
   const { toast, modal } = useToast();
   const currentRole = useSelector(selectAccountType);
   const user = useSelector(selectUser);
@@ -469,26 +471,47 @@ export default function SwitchTypeScreen() {
         animationType="slide"
         onRequestClose={() => setShowTenantOnboarding(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View style={styles.modalTitleRow}>
-                <Ionicons name="home" size={24} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Set Up Tenant Profile</Text>
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => {
+              Keyboard.dismiss();
+              setShowTenantOnboarding(false);
+            }}
+          />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardContainer}
+          >
+            <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+              <View style={styles.modalHeader}>
+                <View style={styles.modalTitleRow}>
+                  <Ionicons name="home" size={24} color={Palette.primary.darkGreen} />
+                  <Text style={styles.modalTitle}>Set Up Tenant Profile</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setShowTenantOnboarding(false);
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={() => setShowTenantOnboarding(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
 
-            <Text style={styles.modalSubtitle}>
-              Please provide your employment and income details to complete your tenant persona profile.
-            </Text>
+              <Text style={styles.modalSubtitle}>
+                Please provide your employment and income details to complete your tenant persona profile.
+              </Text>
 
-            <ScrollView style={styles.modalScrollForm} showsVerticalScrollIndicator={false}>
+              <ScrollView
+                style={styles.modalScrollForm}
+                contentContainerStyle={styles.modalScrollFormContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+              >
               {/* Employment Status */}
               <Text style={styles.fieldLabel}>Employment Status</Text>
               <View style={styles.chipsContainer}>
@@ -558,22 +581,23 @@ export default function SwitchTypeScreen() {
                 value={tenantEmergencyRelation}
                 onChangeText={setTenantEmergencyRelation}
               />
-            </ScrollView>
+              </ScrollView>
 
-            <TouchableOpacity
-              style={[styles.confirmBtn, isUpdatingTenant && styles.confirmBtnDisabled]}
-              disabled={isUpdatingTenant}
-              onPress={handleConfirmTenantProfile}
-              activeOpacity={0.8}
-            >
-              {isUpdatingTenant ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.confirmBtnText}>Save Profile & Switch to Tenant</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
+              <TouchableOpacity
+                style={[styles.confirmBtn, isUpdatingTenant && styles.confirmBtnDisabled]}
+                disabled={isUpdatingTenant}
+                onPress={handleConfirmTenantProfile}
+                activeOpacity={0.8}
+              >
+                {isUpdatingTenant ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.confirmBtnText}>Save Profile & Switch to Tenant</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* Landlord First-Time Persona Profile Setup Modal */}
@@ -583,26 +607,47 @@ export default function SwitchTypeScreen() {
         animationType="slide"
         onRequestClose={() => setShowLandlordOnboarding(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View style={styles.modalTitleRow}>
-                <Ionicons name="business" size={24} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Set Up Landlord Profile</Text>
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => {
+              Keyboard.dismiss();
+              setShowLandlordOnboarding(false);
+            }}
+          />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardContainer}
+          >
+            <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+              <View style={styles.modalHeader}>
+                <View style={styles.modalTitleRow}>
+                  <Ionicons name="business" size={24} color={Palette.primary.darkGreen} />
+                  <Text style={styles.modalTitle}>Set Up Landlord Profile</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setShowLandlordOnboarding(false);
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={() => setShowLandlordOnboarding(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
 
-            <Text style={styles.modalSubtitle}>
-              Configure your landlord persona to start listing properties and managing tenants.
-            </Text>
+              <Text style={styles.modalSubtitle}>
+                Configure your landlord persona to start listing properties and managing tenants.
+              </Text>
 
-            <ScrollView style={styles.modalScrollForm} showsVerticalScrollIndicator={false}>
+              <ScrollView
+                style={styles.modalScrollForm}
+                contentContainerStyle={styles.modalScrollFormContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+              >
               {/* Landlord Account Type */}
               <Text style={styles.fieldLabel}>Landlord Category</Text>
               <View style={styles.typeSelectorRow}>
@@ -660,22 +705,23 @@ export default function SwitchTypeScreen() {
                 value={landlordTaxId}
                 onChangeText={setLandlordTaxId}
               />
-            </ScrollView>
+              </ScrollView>
 
-            <TouchableOpacity
-              style={[styles.confirmBtn, isUpdatingLandlord && styles.confirmBtnDisabled]}
-              disabled={isUpdatingLandlord}
-              onPress={handleConfirmLandlordProfile}
-              activeOpacity={0.8}
-            >
-              {isUpdatingLandlord ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.confirmBtnText}>Save Profile & Switch to Landlord</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
+              <TouchableOpacity
+                style={[styles.confirmBtn, isUpdatingLandlord && styles.confirmBtnDisabled]}
+                disabled={isUpdatingLandlord}
+                onPress={handleConfirmLandlordProfile}
+                activeOpacity={0.8}
+              >
+                {isUpdatingLandlord ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.confirmBtnText}>Save Profile & Switch to Landlord</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* Agent First-Time Persona Profile Setup Modal */}
@@ -685,26 +731,47 @@ export default function SwitchTypeScreen() {
         animationType="slide"
         onRequestClose={() => setShowAgentOnboarding(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View style={styles.modalTitleRow}>
-                <Ionicons name="people" size={24} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Set Up Agent Profile</Text>
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => {
+              Keyboard.dismiss();
+              setShowAgentOnboarding(false);
+            }}
+          />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardContainer}
+          >
+            <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+              <View style={styles.modalHeader}>
+                <View style={styles.modalTitleRow}>
+                  <Ionicons name="people" size={24} color={Palette.primary.darkGreen} />
+                  <Text style={styles.modalTitle}>Set Up Agent Profile</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setShowAgentOnboarding(false);
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={() => setShowAgentOnboarding(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
 
-            <Text style={styles.modalSubtitle}>
-              Configure your agency profile details to start managing property listings and inspections.
-            </Text>
+              <Text style={styles.modalSubtitle}>
+                Configure your agency profile details to start managing property listings and inspections.
+              </Text>
 
-            <ScrollView style={styles.modalScrollForm} showsVerticalScrollIndicator={false}>
+              <ScrollView
+                style={styles.modalScrollForm}
+                contentContainerStyle={styles.modalScrollFormContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+              >
               <Text style={styles.fieldLabel}>Agency / Business Name</Text>
               <TextInput
                 style={styles.textInput}
@@ -722,22 +789,23 @@ export default function SwitchTypeScreen() {
                 value={agentLicenseNumber}
                 onChangeText={setAgentLicenseNumber}
               />
-            </ScrollView>
+              </ScrollView>
 
-            <TouchableOpacity
-              style={[styles.confirmBtn, isUpdatingAgent && styles.confirmBtnDisabled]}
-              disabled={isUpdatingAgent}
-              onPress={handleConfirmAgentProfile}
-              activeOpacity={0.8}
-            >
-              {isUpdatingAgent ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.confirmBtnText}>Save Profile & Switch to Agent</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
+              <TouchableOpacity
+                style={[styles.confirmBtn, isUpdatingAgent && styles.confirmBtnDisabled]}
+                disabled={isUpdatingAgent}
+                onPress={handleConfirmAgentProfile}
+                activeOpacity={0.8}
+              >
+                {isUpdatingAgent ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.confirmBtnText}>Save Profile & Switch to Agent</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* Service Provider First-Time Persona Profile Setup Modal */}
@@ -747,33 +815,54 @@ export default function SwitchTypeScreen() {
         animationType="slide"
         onRequestClose={() => setShowSpOnboarding(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <View style={styles.modalTitleRow}>
-                <Ionicons name="construct" size={24} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Set Up Service Provider Profile</Text>
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => {
+              Keyboard.dismiss();
+              setShowSpOnboarding(false);
+            }}
+          />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardContainer}
+          >
+            <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+              <View style={styles.modalHeader}>
+                <View style={styles.modalTitleRow}>
+                  <Ionicons name="construct" size={24} color={Palette.primary.darkGreen} />
+                  <Text style={styles.modalTitle}>Set Up Service Provider Profile</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setShowSpOnboarding(false);
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={() => setShowSpOnboarding(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
 
-            <View style={styles.warningBox}>
-              <Ionicons name="alert-circle" size={20} color="#B45309" />
-              <Text style={styles.warningText}>
-                Important: Once submitted, your primary trade category is permanently locked to your artisan profile and cannot be modified.
+              <View style={styles.warningBox}>
+                <Ionicons name="alert-circle" size={20} color="#B45309" />
+                <Text style={styles.warningText}>
+                  Important: Once submitted, your primary trade category is permanently locked to your artisan profile and cannot be modified.
+                </Text>
+              </View>
+
+              <Text style={styles.modalSubtitle}>
+                Configure your artisan details to receive relevant local job alerts and submit quotes.
               </Text>
-            </View>
 
-            <Text style={styles.modalSubtitle}>
-              Configure your artisan details to receive relevant local job alerts and submit quotes.
-            </Text>
-
-            <ScrollView style={styles.modalScrollForm} showsVerticalScrollIndicator={false}>
+              <ScrollView
+                style={styles.modalScrollForm}
+                contentContainerStyle={styles.modalScrollFormContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+              >
               {/* Primary Trade Category */}
               <Text style={styles.fieldLabel}>Primary Trade Category *</Text>
               <View style={styles.spCategoriesGrid}>
@@ -870,22 +959,23 @@ export default function SwitchTypeScreen() {
                 value={spSubCategories}
                 onChangeText={setSpSubCategories}
               />
-            </ScrollView>
+              </ScrollView>
 
-            <TouchableOpacity
-              style={[styles.confirmBtn, isUpdatingSp && styles.confirmBtnDisabled]}
-              disabled={isUpdatingSp}
-              onPress={handleConfirmSpProfile}
-              activeOpacity={0.8}
-            >
-              {isUpdatingSp ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.confirmBtnText}>Save Profile & Switch to Service Provider</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
+              <TouchableOpacity
+                style={[styles.confirmBtn, isUpdatingSp && styles.confirmBtnDisabled]}
+                disabled={isUpdatingSp}
+                onPress={handleConfirmSpProfile}
+                activeOpacity={0.8}
+              >
+                {isUpdatingSp ? (
+                  <ActivityIndicator color="#FFFFFF" size="small" />
+                ) : (
+                  <Text style={styles.confirmBtnText}>Save Profile & Switch to Service Provider</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
       </Modal>
     </SafeAreaView>
   );
@@ -998,12 +1088,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.55)',
     justifyContent: 'flex-end',
   },
+  keyboardContainer: {
+    width: '100%',
+    justifyContent: 'flex-end',
+    maxHeight: '92%',
+  },
   modalCard: {
+    width: '100%',
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    padding: SpacingScale.lg,
-    maxHeight: '88%',
+    paddingHorizontal: SpacingScale.lg,
+    paddingTop: SpacingScale.lg,
+    maxHeight: '100%',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1048,7 +1145,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   modalScrollForm: {
-    maxHeight: 380,
+    flexShrink: 1,
+  },
+  modalScrollFormContent: {
+    paddingBottom: SpacingScale.md,
   },
   fieldLabel: {
     fontSize: 13,
