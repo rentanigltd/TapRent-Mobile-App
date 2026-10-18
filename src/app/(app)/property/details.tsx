@@ -12,13 +12,15 @@ import {
     FlatList,
     Image,
     Modal,
+    Platform,
     ScrollView,
+    StatusBar,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const formatFeeValue = (feeVal: any, percentVal?: any): string => {
     if (feeVal !== undefined && feeVal !== null && feeVal !== '') {
@@ -56,6 +58,8 @@ const PropertyDetails = () => {
     } = usePropertyDetails();
 
     const [isViewerVisible, setIsViewerVisible] = useState(false);
+    const insets = useSafeAreaInsets();
+    const topInset = insets.top > 0 ? insets.top + 8 : (Platform.OS === 'ios' ? 52 : 24);
     const favScaleAnim = useRef(new Animated.Value(1)).current;
 
     const onFavPress = () => {
@@ -473,18 +477,22 @@ const PropertyDetails = () => {
                 animationType="fade"
                 onRequestClose={() => setIsViewerVisible(false)}
             >
-                <SafeAreaView style={styles.fullscreenViewerContainer} edges={['top', 'bottom']}>
+                <StatusBar barStyle="light-content" backgroundColor="#000000" />
+                <View style={[styles.fullscreenViewerContainer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
                     {/* Top Bar with Counter and Close Button */}
-                    <View style={styles.fullscreenTopBar}>
-                        <Text style={styles.fullscreenCounter}>
-                            {activeImageIndex + 1} / {propertyImages.length}
-                        </Text>
+                    <View style={[styles.fullscreenTopBar, { paddingTop: topInset }]}>
+                        <View style={styles.fullscreenCounterBadge}>
+                            <Text style={styles.fullscreenCounter}>
+                                {activeImageIndex + 1} / {propertyImages.length}
+                            </Text>
+                        </View>
                         <TouchableOpacity
                             style={styles.fullscreenCloseBtn}
                             onPress={() => setIsViewerVisible(false)}
                             activeOpacity={0.8}
+                            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                         >
-                            <Ionicons name="close" size={26} color="#FFFFFF" />
+                            <Ionicons name="close" size={22} color="#FFFFFF" />
                         </TouchableOpacity>
                     </View>
 
@@ -519,7 +527,7 @@ const PropertyDetails = () => {
                             </View>
                         )}
                     />
-                </SafeAreaView>
+                </View>
             </Modal>
         </SafeAreaView>
     );
@@ -1007,19 +1015,31 @@ const styles = StyleSheet.create({
         backgroundColor: '#000000',
     },
     fullscreenTopBar: {
-        height: 54,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: SpacingScale.lg,
+        paddingHorizontal: SpacingScale.md,
+        paddingBottom: SpacingScale.sm,
+        zIndex: 10,
+    },
+    fullscreenCounterBadge: {
+        backgroundColor: 'rgba(255, 255, 255, 0.22)',
+        paddingHorizontal: 12,
+        paddingVertical: 5,
+        borderRadius: 14,
     },
     fullscreenCounter: {
         fontFamily: 'P600',
-        fontSize: 15,
+        fontSize: 13,
         color: '#FFFFFF',
     },
     fullscreenCloseBtn: {
-        padding: 6,
+        width: 38,
+        height: 38,
+        borderRadius: 19,
+        backgroundColor: 'rgba(255, 255, 255, 0.22)',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     fullscreenImageSlide: {
         width: Dimensions.get('window').width,
