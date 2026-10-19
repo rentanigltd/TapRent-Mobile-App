@@ -32,7 +32,7 @@ export function usePropertyDetails() {
     skip: !id,
   });
 
-  console.log('fetchedProperty', JSON.stringify(fetchedProperty, null, 2));
+  // console.log('fetchedProperty', JSON.stringify(fetchedProperty, null, 2));
 
 
   const reduxProperty = allProperties.find((p) => p.id === id);
