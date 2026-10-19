@@ -168,29 +168,40 @@ export function StepThreePreviewForm({
   const effectiveLegalFee = legalFee || agreementFee || "₦0";
   const effectiveUtility = utilityCost || "₦0";
 
-  // Calculate approximate total upfront cost if numeric
-  const parseNum = (val?: string) => {
-    if (!val) return 0;
+  // BigInt-safe numeric parser for large currency values
+  const parseBigAmount = (val?: string): bigint => {
+    if (!val) return 0n;
     const cleaned = val.replace(/[^0-9]/g, "");
-    return parseInt(cleaned, 10) || 0;
+    if (!cleaned) return 0n;
+    try {
+      return BigInt(cleaned);
+    } catch {
+      return 0n;
+    }
   };
 
-  const rentNum = parseNum(rent);
-  const cautionNum = parseNum(cautionFee);
-  const agencyNum = isLandlord ? 0 : parseNum(agencyFee || agentFee);
-  const legalNum = parseNum(effectiveLegalFee);
-  const serviceNum = parseNum(serviceCharge);
-  const utilityNum = parseNum(effectiveUtility);
-  const inspectionNum = parseNum(inspectionFee);
+  const totalUpfrontBig =
+    parseBigAmount(rent) +
+    parseBigAmount(cautionFee) +
+    (isLandlord ? 0n : parseBigAmount(agencyFee || agentFee)) +
+    parseBigAmount(effectiveLegalFee) +
+    parseBigAmount(serviceCharge) +
+    parseBigAmount(effectiveUtility) +
+    parseBigAmount(inspectionFee);
 
-  const totalUpfront =
-    rentNum +
-    cautionNum +
-    agencyNum +
-    legalNum +
-    serviceNum +
-    utilityNum +
-    inspectionNum;
+  const formatPriceDisplay = (val?: string | bigint): string => {
+    if (val === undefined || val === null) return "₦0";
+    const str = String(val).trim();
+    if (!str || str === "0" || str === "0n" || str === "₦0") return "₦0";
+    if (str.includes("Direct Listing")) return str;
+    const digits = str.replace(/[^0-9]/g, "");
+    if (!digits) return str;
+    const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return `₦${formatted}`;
+  };
+
+  const hasUpfront = totalUpfrontBig > 0n;
+  const formattedUpfront = formatPriceDisplay(totalUpfrontBig);
 
   const fullAddress = [
     houseNumber,
@@ -351,17 +362,33 @@ export function StepThreePreviewForm({
 
         {/* Rent / Sale Price Hero */}
         <View style={styles.rentHeroBox}>
-          <View>
-            <Text style={styles.rentLabel}>{priceLabel}</Text>
-            <Text style={styles.rentValue}>{rent || "₦0"}</Text>
+          <View style={styles.rentMainCol}>
+            <Text style={styles.rentLabel} numberOfLines={1}>
+              {priceLabel}
+            </Text>
+            <Text
+              style={styles.rentValue}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.65}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(rent)}
+            </Text>
           </View>
-          {totalUpfront > 0 && (
+          {hasUpfront && (
             <View style={styles.upfrontBadge}>
-              <Text style={styles.upfrontBadgeLabel}>
+              <Text style={styles.upfrontBadgeLabel} numberOfLines={1}>
                 {isSale ? "Est. Total Cost" : "Est. Upfront Total"}
               </Text>
-              <Text style={styles.upfrontBadgeValue}>
-                ₦{totalUpfront.toLocaleString()}
+              <Text
+                style={styles.upfrontBadgeValue}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}
+                ellipsizeMode="tail"
+              >
+                {formattedUpfront}
               </Text>
             </View>
           )}
@@ -705,19 +732,39 @@ export function StepThreePreviewForm({
 
         <View style={styles.feeTable}>
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>{priceLabel}</Text>
-            <Text style={styles.feeValBold}>{rent || "₦0"}</Text>
+            <Text style={styles.feeLabel} numberOfLines={2}>
+              {priceLabel}
+            </Text>
+            <Text
+              style={styles.feeValBold}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(rent)}
+            </Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>
+            <Text style={styles.feeLabel} numberOfLines={2}>
               {listingType === "land" ? "Survey / Demarcation Fee" : "Caution Fee"}
             </Text>
-            <Text style={styles.feeVal}>{cautionFee || "₦0"}</Text>
+            <Text
+              style={styles.feeVal}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(cautionFee)}
+            </Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Agency Fee</Text>
+            <Text style={styles.feeLabel} numberOfLines={2}>
+              Agency Fee
+            </Text>
             <Text
               style={[
                 styles.feeVal,
@@ -726,42 +773,88 @@ export function StepThreePreviewForm({
                   fontFamily: "P700",
                 },
               ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
             >
-              {effectiveAgencyFee}
+              {formatPriceDisplay(effectiveAgencyFee)}
             </Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>
+            <Text style={styles.feeLabel} numberOfLines={2}>
               {listingType === "land" ? "Deed / Legal Drafting" : "Legal / Agreement Fee"}
             </Text>
-            <Text style={styles.feeVal}>{effectiveLegalFee}</Text>
+            <Text
+              style={styles.feeVal}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(effectiveLegalFee)}
+            </Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>
+            <Text style={styles.feeLabel} numberOfLines={2}>
               {listingType === "land" ? "Development Levy" : "Service Charge"}
             </Text>
-            <Text style={styles.feeVal}>{serviceCharge || "₦0"}</Text>
+            <Text
+              style={styles.feeVal}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(serviceCharge)}
+            </Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Utility / Other Cost</Text>
-            <Text style={styles.feeVal}>{effectiveUtility}</Text>
+            <Text style={styles.feeLabel} numberOfLines={2}>
+              Utility / Other Cost
+            </Text>
+            <Text
+              style={styles.feeVal}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(effectiveUtility)}
+            </Text>
           </View>
 
           <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Inspection Fee</Text>
-            <Text style={styles.feeVal}>{inspectionFee || "₦0"}</Text>
+            <Text style={styles.feeLabel} numberOfLines={2}>
+              Inspection Fee
+            </Text>
+            <Text
+              style={styles.feeVal}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              ellipsizeMode="tail"
+            >
+              {formatPriceDisplay(inspectionFee)}
+            </Text>
           </View>
 
-          {totalUpfront > 0 && (
+          {hasUpfront && (
             <View style={[styles.feeRow, styles.totalFeeRow]}>
-              <Text style={styles.totalFeeLabel}>
+              <Text style={styles.totalFeeLabel} numberOfLines={2}>
                 {isSale ? "Total Estimated Purchase Outlay" : "Total Estimated Move-In Payment"}
               </Text>
-              <Text style={styles.totalFeeVal}>
-                ₦{totalUpfront.toLocaleString()}
+              <Text
+                style={styles.totalFeeVal}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                ellipsizeMode="tail"
+              >
+                {formattedUpfront}
               </Text>
             </View>
           )}
@@ -1026,6 +1119,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginTop: 4,
+    gap: 12,
+    overflow: "hidden",
+  },
+  rentMainCol: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
   },
   rentLabel: {
     ...Typography.caption,
@@ -1040,18 +1140,24 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   upfrontBadge: {
+    flexShrink: 1,
+    maxWidth: "50%",
     alignItems: "flex-end",
+    justifyContent: "center",
   },
   upfrontBadgeLabel: {
     ...Typography.caption,
     fontFamily: "P600",
     color: Palette.neutrals.ash,
     fontSize: 10,
+    textAlign: "right",
   },
   upfrontBadgeValue: {
-    ...Typography.bodyM,
+    ...Typography.bodyS,
     fontFamily: "P700",
-    color: Palette.primary.forestGreen,
+    color: Palette.primary.darkGreen,
+    fontSize: 14,
+    textAlign: "right",
   },
   cardHeader: {
     flexDirection: "row",
@@ -1115,46 +1221,61 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   feeTable: {
-    gap: 6,
+    gap: 8,
   },
   feeRow: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderBottomWidth: 1,
     borderBottomColor: "#F9FAFB",
+    gap: 12,
   },
   feeLabel: {
     fontSize: 12,
     fontFamily: "P400",
     color: Palette.neutrals.charcoal,
+    flex: 1,
+    minWidth: 0,
   },
   feeVal: {
     fontSize: 12,
     fontFamily: "P600",
     color: Palette.neutrals.ink,
+    textAlign: "right",
+    flexShrink: 1,
+    maxWidth: "55%",
   },
   feeValBold: {
     fontSize: 13,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
+    textAlign: "right",
+    flexShrink: 1,
+    maxWidth: "55%",
   },
   totalFeeRow: {
     borderTopWidth: 1.5,
     borderTopColor: Palette.primary.lightGreen,
-    paddingTop: 8,
-    marginTop: 4,
+    paddingTop: 10,
+    marginTop: 6,
     borderBottomWidth: 0,
   },
   totalFeeLabel: {
     fontSize: 12,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
+    flex: 1,
+    minWidth: 0,
   },
   totalFeeVal: {
     fontSize: 15,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
+    textAlign: "right",
+    flexShrink: 1,
+    maxWidth: "55%",
   },
   publisherRow: {
     flexDirection: "row",
