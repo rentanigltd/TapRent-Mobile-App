@@ -7702,7 +7702,7 @@
       ]
     },
     {
-      "name": "RENTA AGENT",
+      "name": "AGENT",
       "item": [
         {
           "name": "Get Profile",
@@ -7781,7 +7781,7 @@
           },
           "response": [
             {
-              "name": "SUCCESS",
+              "name": "200 - SUCCESS",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
@@ -8076,6 +8076,84 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"error\": \"Failed to search agents\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create or Upsert Agent Profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"agency_name\": \"Prime Realty Agency\",\n    \"license_number\": \"REA-2026-001\",\n    \"cac_number\": \"RC1234567\",\n    \"office_address\": {\n        \"street\": \"15 Admiralty Way\",\n        \"city\": \"Lekki\",\n        \"state\": \"Lagos\",\n        \"country\": \"Nigeria\",\n        \"postal_code\": \"106104\"\n    },\n    \"experience_years\": 5,\n    \"specialties\": [\n        \"Residential Properties\",\n        \"Commercial Properties\",\n        \"Property Management\"\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/agent/profile",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "agent",
+                "profile"
+              ]
+            },
+            "description": "#### A. Create or Upsert Agent Profile (`PUT /api/v1/agent/profile`)\n\n- **Access**: **Protected** (Authenticated user with verified email or phone)\n    \n- **Method**: `PUT`\n    \n- **Smart Fallback**: If `agency_name` is omitted on first creation, the backend automatically defaults to `\"{User Full Name} Agency\"` (or `\"Independent Realtor\"` if no full name is on file).\n    \n\n``` json\n{\n  \"agency_name\": \"Lekki Luxury Homes Agency\",\n  \"license_number\": \"NIESV-2026-981\",\n  \"cac_number\": \"RC-881920\",\n  \"office_address\": {\n    \"street\": \"14 Admiralty Way\",\n    \"city\": \"Lekki Phase 1\",\n    \"state\": \"Lagos\",\n    \"postal_code\": \"105102\"\n  },\n  \"experience_years\": 8,\n  \"specialties\": [\n    \"luxury_duplex\",\n    \"shortlets\",\n    \"penthouse_sales\"\n  ]\n}\n\n ```"
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"agency_name\": \"Prime Realty Agency\",\n    \"license_number\": \"REA-2026-001\",\n    \"cac_number\": \"RC1234567\",\n    \"office_address\": {\n        \"street\": \"15 Admiralty Way\",\n        \"city\": \"Lekki\",\n        \"state\": \"Lagos\",\n        \"country\": \"Nigeria\",\n        \"postal_code\": \"106104\"\n    },\n    \"experience_years\": 5,\n    \"specialties\": [\n        \"Residential Properties\",\n        \"Commercial Properties\",\n        \"Property Management\"\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/agent/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "agent",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "d110fad7-2e05-4851-a275-370483863f6a"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 19 Oct 2026 10:20:53 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "737"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Agent profile saved successfully\",\n  \"data\": {\n    \"id\": \"01a15389-74d9-77e7-899f-8a7ba147c680\",\n    \"user_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n    \"full_name\": \"carol kirlin\",\n    \"email\": \"opal94@yahoo.com\",\n    \"phone_number\": \"2348115475531\",\n    \"agency_name\": \"Prime Realty Agency\",\n    \"license_number\": \"REA-2026-001\",\n    \"cac_number\": \"RC1234567\",\n    \"office_address\": {\n      \"street\": \"15 Admiralty Way\",\n      \"city\": \"Lekki\",\n      \"state\": \"Lagos\",\n      \"postal_code\": \"106104\"\n    },\n    \"experience_years\": 5,\n    \"specialties\": [\n      \"Residential Properties\",\n      \"Commercial Properties\",\n      \"Property Management\"\n    ],\n    \"rating\": 0,\n    \"total_reviews\": 0,\n    \"active_listings_count\": 0,\n    \"verification_status\": \"unverified\",\n    \"created_at\": \"2026-10-19T10:41:19.706906+01:00\",\n    \"updated_at\": \"2026-10-19T11:20:53.684298+01:00\"\n  }\n}"
             }
           ]
         }
@@ -8694,12 +8772,139 @@
               ]
             },
             {
+              "name": "UPDATE LISTING BY ID",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"office_specifications\": {\n        \"workstation_capacity\": 45,\n        \"has_reception_area\": true\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/properties/{{property_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "{{property_id}}"
+                  ]
+                },
+                "description": "## Update Listing (`PATCH /api/v1/properties/{id}`)\n\n- **Method**: `PATCH`\n    \n- **URL**: `{{baseUrl}}/api/v1/properties/:id`\n    \n- **Authentication**: Bearer Token (`landlord`, `agent`, or `admin`)\n    \n- **Permissions**: Caller must be the listing owner, assigned agent, or a platform administrator.\n    \n- **Rules & Guarantees**:\n    \n    1. **Strict Partial Updates**: All fields are optional. Omitted fields are **never** wiped or reset.\n        \n    2. **Non-Destructive Composite Merging**: Nested JSON objects (`legal_disclosures`, `address`, `location`, `agent_contact`) are deeply merged key-by-key with existing database values.\n        \n    3. **Polymorphic Subtype Specifications**: You can partially update subtype specifications (`apartment_specifications`, `house_specifications`, `office_specifications`, `commercial_specifications`, `warehouse_specifications`, `land_specifications`). Unmentioned subtype attributes retain their previous values.\n        \n    4. **Dynamic Upfront Fee Recalculation**: If `price` or percentage fee attributes (`legal_fee_percent`, `agency_fee_percent`) change, the system dynamically recomputes the monetary fees, `total_package_price`, and `price_breakdown`.\n        \n    5. **Direct Landlord Protection**: If the listing is direct by a landlord without an agent, `agency_fee` and `agency_fee_percent` are permanently locked at `0`.\n        \n    6. **Listing Type Immutability**: `listing_type` cannot be changed once a property is created.\n        \n\n---\n\n### Example A: Update Price & Specific Legal Disclosures\n\nUpdates price and verifies title disclosures without touching address, office specs, or description:\n\n``` json\n{\n  \"price\": 250000,\n  \"legal_disclosures\": {\n    \"title_type\": \"C of O\",\n    \"title_status\": \"verified\",\n    \"zoning\": \"commercial\"\n  }\n}\n\n ```\n\n---\n\n### Example B: Update Subtype Specifications Only\n\nUpdates workstation capacity and adds reception area without resetting floor area or office type:\n\n``` json\n{\n  \"office_specifications\": {\n    \"workstation_capacity\": 45,\n    \"has_reception_area\": true\n  }\n}\n\n ```\n\n---\n\n### Example C: Comprehensive Multi-Field Delta Update\n\n``` json\n{\n  \"price\": 3500000,\n  \"service_charge\": 350000,\n  \"caution_deposit\": 500000,\n  \"legal_disclosures\": {\n    \"title_status\": \"verified\",\n    \"c_of_o_number\": \"LA/2026/9082\",\n    \"survey_plan_status\": \"registered\"\n  },\n  \"address\": {\n    \"street\": \"Plot 8B Victoria Island Extension\"\n  },\n  \"office_specifications\": {\n    \"workstation_capacity\": 60,\n    \"fit_out_condition\": \"fully_furnished\",\n    \"internet_infrastructure\": \"dedicated_fiber_optic\"\n  }\n}\n\n ```\n\n---\n\n### Example Successful Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Property listing updated successfully\",\n  \"data\": {\n    \"id\": \"5811270f-4309-4fe0-9744-579f326082e8\",\n    \"owner_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n    \"listing_id\": \"OFF-2026-581127\",\n    \"listing_type\": \"office\",\n    \"status\": \"for_rent\",\n    \"price\": 250000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"lga\": \"Ileda\",\n      \"area\": \"Egba\",\n      \"city\": \"Yola\",\n      \"state\": \"Adamawa\",\n      \"street\": \"12 Commercial Road\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"neighborhood\": \"Egba Central\"\n    },\n    \"legal_disclosures\": {\n      \"pet_policy\": \"no_pets_allowed\",\n      \"title_status\": \"verified\",\n      \"title_type\": \"C of O\",\n      \"zoning\": \"commercial\"\n    },\n    \"property_description\": \"Office Space at Egba with full upfront cost breakdown\",\n    \"caution_fee\": 50000,\n    \"caution_deposit\": 50000,\n    \"service_charge\": 15000,\n    \"legal_fee\": 25000,\n    \"legal_fee_percent\": 10,\n    \"agency_fee\": 0,\n    \"agency_fee_percent\": 0,\n    \"utility_cost\": 10000,\n    \"utility_levy_cost\": 10000,\n    \"total_package_price\": 350000,\n    \"price_breakdown\": {\n      \"annual_rent\": 250000,\n      \"rent\": 250000,\n      \"caution_deposit\": 50000,\n      \"caution_fee\": 50000,\n      \"legal_fee\": 25000,\n      \"legal_fee_percent\": 10,\n      \"agency_fee\": 0,\n      \"agency_fee_percent\": 0,\n      \"utility_cost\": 10000,\n      \"utility_levy_cost\": 10000,\n      \"levy_cost\": 10000,\n      \"service_charge\": 15000,\n      \"total_package_price\": 350000\n    },\n    \"details\": {\n      \"property_id\": \"5811270f-4309-4fe0-9744-579f326082e8\",\n      \"office_type\": \"private_office_suite\",\n      \"floor_area_sqm\": 120,\n      \"workstation_capacity\": 42,\n      \"has_reception_area\": true,\n      \"service_charge\": 15000,\n      \"caution_fee\": 50000,\n      \"legal_fee_percent\": 10\n    },\n    \"updated_at\": \"2026-10-19T00:42:01.130565449+01:00\"\n  }\n}\n\n ```"
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"office_specifications\": {\n        \"workstation_capacity\": 45,\n        \"has_reception_area\": true\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f04cfde8-3b6e-4ba8-a71b-57b4a4cddccc"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 19 Oct 2026 00:11:20 GMT"
+                    },
+                    {
+                      "key": "transfer-encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Property listing updated successfully\",\n  \"data\": {\n    \"id\": \"60acae07-af80-4a8c-937a-14d95c8d1278\",\n    \"owner_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n    \"listing_id\": \"LND-2026-60acae\",\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"lga\": \"Epe\",\n      \"area\": \"Alaro City Axis\",\n      \"city\": \"Epe\",\n      \"state\": \"Lagos State\",\n      \"street\": \"Lekki-Epe Expressway\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {},\n    \"listing_date\": \"2026-10-18T00:00:00Z\",\n    \"agent_contact\": {\n      \"name\": \"Bamidele Lawal\",\n      \"email\": \"lawal@landbrokers.ng\",\n      \"phone\": \"+2348037776655\"\n    },\n    \"images\": {\n      \"main\": \"https://assets.renta.ng/land/main.jpg\",\n      \"gallery\": [\n        \"https://assets.renta.ng/land/survey.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"zoning\": \"commercial\",\n      \"title_type\": \"governors_consent\",\n      \"title_status\": \"clean\"\n    },\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"caution_fee\": 0,\n    \"caution_deposit\": 0,\n    \"service_charge\": 0,\n    \"legal_fee\": 0,\n    \"legal_fee_percent\": 0,\n    \"agency_fee\": 0,\n    \"agency_fee_percent\": 0,\n    \"utility_cost\": 0,\n    \"utility_levy_cost\": 0,\n    \"created_at\": \"2026-10-18T22:35:23.698462+01:00\",\n    \"updated_at\": \"2026-10-19T01:11:20.566480135+01:00\",\n    \"details\": {\n      \"property_id\": \"60acae07-af80-4a8c-937a-14d95c8d1278\",\n      \"land_size_sqm\": 600,\n      \"plots_count\": 1,\n      \"topography\": \"table_dry\",\n      \"land_condition\": \"fenced_and_gated\",\n      \"zoning\": \"commercial\",\n      \"is_in_estate\": true,\n      \"estate_name\": \"Alaro Commercial Corridor\",\n      \"development_fee\": 2000000,\n      \"survey_fee\": 400000,\n      \"documentation_fee\": 300000,\n      \"road_access\": \"interlocked_tarred_road\",\n      \"electricity_availability\": \"transformer_installed\",\n      \"drainage_system\": \"covered_concrete\",\n      \"is_fenced\": true,\n      \"is_corner_piece\": true,\n      \"title_type\": \"governors_consent\",\n      \"survey_plan_number\": \"LA/EPE/2024/7712\",\n      \"potential_uses\": [\n        \"shopping_plaza\",\n        \"office_complex\",\n        \"fast_food_drive_thru\"\n      ]\n    },\n    \"total_package_price\": 40000000,\n    \"price_breakdown\": {\n      \"annual_rent\": 40000000,\n      \"rent\": 40000000,\n      \"caution_deposit\": 0,\n      \"caution_fee\": 0,\n      \"legal_fee\": 0,\n      \"legal_fee_percent\": 0,\n      \"agency_fee\": 0,\n      \"agency_fee_percent\": 0,\n      \"utility_cost\": 0,\n      \"utility_levy_cost\": 0,\n      \"levy_cost\": 0,\n      \"service_charge\": 0,\n      \"total_package_price\": 40000000\n    },\n    \"is_sponsored\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - FORBIDDEN",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"office_specifications\": {\n        \"workstation_capacity\": 45,\n        \"has_reception_area\": true\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "f2a4836a-bd3c-4324-a8b2-faa74a73955b"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Mon, 19 Oct 2026 00:10:28 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "90"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: you do not have permission to update this property\"\n}"
+                }
+              ]
+            },
+            {
               "name": "GET LISTING (PUBLIC)",
               "request": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties?listing_type=warehouse",
+                  "raw": "{{apiUrl}}/properties",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -8715,7 +8920,8 @@
                     {
                       "key": "listing_type",
                       "value": "warehouse",
-                      "description": "rent, commercial, office, warehouse"
+                      "description": "rent, commercial, office, warehouse",
+                      "disabled": true
                     },
                     {
                       "key": "state",
@@ -9109,6 +9315,7 @@
                     {
                       "key": "status",
                       "value": "for_rent",
+                      "description": "deleted, for_rent, for_sale",
                       "disabled": true
                     },
                     {
@@ -9442,13 +9649,22 @@
               ]
             },
             {
-              "name": "UPDATE LISTING BY ID",
+              "name": "DELETE LISTING BY PROPERTY ID",
               "request": {
-                "method": "PATCH",
-                "header": [],
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{TOKEN}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"office_specifications\": {\n        \"workstation_capacity\": 45,\n        \"has_reception_area\": true\n    }\n}",
+                  "raw": "{\n    \"reason\": \"Leased to corporate tenant directly\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9465,17 +9681,26 @@
                     "{{property_id}}"
                   ]
                 },
-                "description": "## Update Listing (`PATCH /api/v1/properties/{id}`)\n\n- **Method**: `PATCH`\n    \n- **URL**: `{{baseUrl}}/api/v1/properties/:id`\n    \n- **Authentication**: Bearer Token (`landlord`, `agent`, or `admin`)\n    \n- **Permissions**: Caller must be the listing owner, assigned agent, or a platform administrator.\n    \n- **Rules & Guarantees**:\n    \n    1. **Strict Partial Updates**: All fields are optional. Omitted fields are **never** wiped or reset.\n        \n    2. **Non-Destructive Composite Merging**: Nested JSON objects (`legal_disclosures`, `address`, `location`, `agent_contact`) are deeply merged key-by-key with existing database values.\n        \n    3. **Polymorphic Subtype Specifications**: You can partially update subtype specifications (`apartment_specifications`, `house_specifications`, `office_specifications`, `commercial_specifications`, `warehouse_specifications`, `land_specifications`). Unmentioned subtype attributes retain their previous values.\n        \n    4. **Dynamic Upfront Fee Recalculation**: If `price` or percentage fee attributes (`legal_fee_percent`, `agency_fee_percent`) change, the system dynamically recomputes the monetary fees, `total_package_price`, and `price_breakdown`.\n        \n    5. **Direct Landlord Protection**: If the listing is direct by a landlord without an agent, `agency_fee` and `agency_fee_percent` are permanently locked at `0`.\n        \n    6. **Listing Type Immutability**: `listing_type` cannot be changed once a property is created.\n        \n\n---\n\n### Example A: Update Price & Specific Legal Disclosures\n\nUpdates price and verifies title disclosures without touching address, office specs, or description:\n\n``` json\n{\n  \"price\": 250000,\n  \"legal_disclosures\": {\n    \"title_type\": \"C of O\",\n    \"title_status\": \"verified\",\n    \"zoning\": \"commercial\"\n  }\n}\n\n ```\n\n---\n\n### Example B: Update Subtype Specifications Only\n\nUpdates workstation capacity and adds reception area without resetting floor area or office type:\n\n``` json\n{\n  \"office_specifications\": {\n    \"workstation_capacity\": 45,\n    \"has_reception_area\": true\n  }\n}\n\n ```\n\n---\n\n### Example C: Comprehensive Multi-Field Delta Update\n\n``` json\n{\n  \"price\": 3500000,\n  \"service_charge\": 350000,\n  \"caution_deposit\": 500000,\n  \"legal_disclosures\": {\n    \"title_status\": \"verified\",\n    \"c_of_o_number\": \"LA/2026/9082\",\n    \"survey_plan_status\": \"registered\"\n  },\n  \"address\": {\n    \"street\": \"Plot 8B Victoria Island Extension\"\n  },\n  \"office_specifications\": {\n    \"workstation_capacity\": 60,\n    \"fit_out_condition\": \"fully_furnished\",\n    \"internet_infrastructure\": \"dedicated_fiber_optic\"\n  }\n}\n\n ```\n\n---\n\n### Example Successful Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Property listing updated successfully\",\n  \"data\": {\n    \"id\": \"5811270f-4309-4fe0-9744-579f326082e8\",\n    \"owner_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n    \"listing_id\": \"OFF-2026-581127\",\n    \"listing_type\": \"office\",\n    \"status\": \"for_rent\",\n    \"price\": 250000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"lga\": \"Ileda\",\n      \"area\": \"Egba\",\n      \"city\": \"Yola\",\n      \"state\": \"Adamawa\",\n      \"street\": \"12 Commercial Road\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"neighborhood\": \"Egba Central\"\n    },\n    \"legal_disclosures\": {\n      \"pet_policy\": \"no_pets_allowed\",\n      \"title_status\": \"verified\",\n      \"title_type\": \"C of O\",\n      \"zoning\": \"commercial\"\n    },\n    \"property_description\": \"Office Space at Egba with full upfront cost breakdown\",\n    \"caution_fee\": 50000,\n    \"caution_deposit\": 50000,\n    \"service_charge\": 15000,\n    \"legal_fee\": 25000,\n    \"legal_fee_percent\": 10,\n    \"agency_fee\": 0,\n    \"agency_fee_percent\": 0,\n    \"utility_cost\": 10000,\n    \"utility_levy_cost\": 10000,\n    \"total_package_price\": 350000,\n    \"price_breakdown\": {\n      \"annual_rent\": 250000,\n      \"rent\": 250000,\n      \"caution_deposit\": 50000,\n      \"caution_fee\": 50000,\n      \"legal_fee\": 25000,\n      \"legal_fee_percent\": 10,\n      \"agency_fee\": 0,\n      \"agency_fee_percent\": 0,\n      \"utility_cost\": 10000,\n      \"utility_levy_cost\": 10000,\n      \"levy_cost\": 10000,\n      \"service_charge\": 15000,\n      \"total_package_price\": 350000\n    },\n    \"details\": {\n      \"property_id\": \"5811270f-4309-4fe0-9744-579f326082e8\",\n      \"office_type\": \"private_office_suite\",\n      \"floor_area_sqm\": 120,\n      \"workstation_capacity\": 42,\n      \"has_reception_area\": true,\n      \"service_charge\": 15000,\n      \"caution_fee\": 50000,\n      \"legal_fee_percent\": 10\n    },\n    \"updated_at\": \"2026-10-19T00:42:01.130565449+01:00\"\n  }\n}\n\n ```"
+                "description": "---\n\n## 5\\. Soft Delete Listing (`DELETE /api/v1/properties/{id}`)\n\n- **Method**: `DELETE`\n    \n- **URL**: `{{baseUrl}}/api/v1/properties/:id`\n    \n    - `:id` can be either the internal property UUID (e.g. `5811270f-4309-4fe0-9744-579f326082e8`) or the human-readable listing ID (e.g. `OFF-2026-581127`).\n        \n- Authorization: {{bearer_token_0m7a}}: application/json\n    \n- **Permission Matrix**:\n    \n    - `owner_id` (Listing Owner / Landlord): Allowed (HTTP `200 OK`)\n        \n    - `agent_id` (Assigned Realtor / Agent): Allowed (HTTP `200 OK`)\n        \n    - `admin`: Allowed (HTTP `200 OK`)\n        \n    - Unauthorized user / tenant / unassigned agent: Forbidden (HTTP `403 Forbidden`)\n        \n\n### Key Architectural Guarantees\n\n1. **Non-Destructive Soft Deletion**: Records are **never** hard-deleted from PostgreSQL. The record is flagged with `is_deleted = TRUE`, `deleted_at = NOW()`, and `deletion_reason`.\n    \n2. **Zero Cascade Data Loss**: 13 dependent tables (inspections, escrows, verified reviews, tenancy agreements, bookmarks, invoices, leads) retain 100% of their historical integrity and audit trails.\n    \n3. **Instant Public Feed Exclusion**: Soft-deleted listings are immediately and completely excluded from:\n    \n    - Public listing search (`GET /api/v1/properties`)\n        \n    - Sponsored / featured listings (`GET /api/v1/properties/sponsored`)\n        \n    - Favorite / wishlist listings (`GET /api/v1/user/favorites`)\n        \n    - Direct public retrieval (`GET /api/v1/properties/{id}` returns `404 Not Found`)\n        \n4. **Owner History Access**: Landlords and agents can still review their deleted property inventory by querying `GET /api/v1/properties/me?status=deleted`.\n    \n5. **Idempotency Guard**: Attempting to delete a property that is already deleted returns `410 Gone`.\n    \n\n---\n\n### Request Body (Optional)\n\nYou can optionally provide a deletion reason for internal audit and history tracking:\n\n``` json\n{\n  \"reason\": \"Leased to corporate tenant directly off-market\"\n}\n\n ```\n\n_Note: The request body is completely optional. If omitted or sent with_ `_{}_` _or empty body, the property is still cleanly soft-deleted with_ `_deletion_reason = NULL_`_._\n\n---\n\n### Responses\n\n#### 1\\. Successful Deletion (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Property listing deleted successfully\",\n  \"data\": {\n    \"id\": \"5811270f-4309-4fe0-9744-579f326082e8\",\n    \"listing_id\": \"OFF-2026-581127\",\n    \"deleted_at\": \"2026-10-19T12:22:05.934087+01:00\",\n    \"message\": \"Property listing deleted successfully\"\n  }\n}\n\n ```\n\n#### 2\\. Unauthorized Caller (`403 Forbidden`)\n\nOccurs when the authenticated user is neither the owner (`owner_id`), assigned agent (`agent_id`), nor platform administrator:\n\n``` json\n{\n  \"success\": false,\n  \"error\": \"Forbidden: you do not have permission to delete this property listing\"\n}\n\n ```\n\n#### 3\\. Listing Not Found (`404 Not Found`)\n\nOccurs when the ID does not match any property in the system:\n\n``` json\n{\n  \"success\": false,\n  \"error\": \"Property listing not found\"\n}\n\n ```\n\n#### 4\\. Listing Already Deleted (`410 Gone`)\n\nOccurs when attempting to delete a listing that was previously soft-deleted:\n\n``` json\n{\n  \"success\": false,\n  \"error\": \"Property listing has already been deleted\"\n}\n\n ```"
               },
               "response": [
                 {
-                  "name": "200 - SUCCESS",
+                  "name": "410 - Already Deleted",
                   "originalRequest": {
-                    "method": "PATCH",
-                    "header": [],
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{TOKEN}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n    \"office_specifications\": {\n        \"workstation_capacity\": 45,\n        \"has_reception_area\": true\n    }\n}",
+                      "raw": "{\"reason\": \"Leased to corporate tenant directly\"}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -9483,18 +9708,18 @@
                       }
                     },
                     "url": {
-                      "raw": "{{apiUrl}}/properties/{{property_id}}",
+                      "raw": "{{apiUrl}}/properties/5811270f-4309-4fe0-9744-579f326082e8",
                       "host": [
                         "{{apiUrl}}"
                       ],
                       "path": [
                         "properties",
-                        "{{property_id}}"
+                        "5811270f-4309-4fe0-9744-579f326082e8"
                       ]
                     }
                   },
-                  "status": "OK",
-                  "code": 200,
+                  "status": "Gone",
+                  "code": 410,
                   "_postman_previewlanguage": "json",
                   "header": [
                     {
@@ -9503,68 +9728,19 @@
                     },
                     {
                       "key": "x-request-id",
-                      "value": "f04cfde8-3b6e-4ba8-a71b-57b4a4cddccc"
+                      "value": "b38424bd-e14f-41ed-bb4d-f0b9e03a339d"
                     },
                     {
                       "key": "date",
-                      "value": "Mon, 19 Oct 2026 00:11:20 GMT"
-                    },
-                    {
-                      "key": "transfer-encoding",
-                      "value": "chunked"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Property listing updated successfully\",\n  \"data\": {\n    \"id\": \"60acae07-af80-4a8c-937a-14d95c8d1278\",\n    \"owner_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n    \"listing_id\": \"LND-2026-60acae\",\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"lga\": \"Epe\",\n      \"area\": \"Alaro City Axis\",\n      \"city\": \"Epe\",\n      \"state\": \"Lagos State\",\n      \"street\": \"Lekki-Epe Expressway\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {},\n    \"listing_date\": \"2026-10-18T00:00:00Z\",\n    \"agent_contact\": {\n      \"name\": \"Bamidele Lawal\",\n      \"email\": \"lawal@landbrokers.ng\",\n      \"phone\": \"+2348037776655\"\n    },\n    \"images\": {\n      \"main\": \"https://assets.renta.ng/land/main.jpg\",\n      \"gallery\": [\n        \"https://assets.renta.ng/land/survey.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"zoning\": \"commercial\",\n      \"title_type\": \"governors_consent\",\n      \"title_status\": \"clean\"\n    },\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"caution_fee\": 0,\n    \"caution_deposit\": 0,\n    \"service_charge\": 0,\n    \"legal_fee\": 0,\n    \"legal_fee_percent\": 0,\n    \"agency_fee\": 0,\n    \"agency_fee_percent\": 0,\n    \"utility_cost\": 0,\n    \"utility_levy_cost\": 0,\n    \"created_at\": \"2026-10-18T22:35:23.698462+01:00\",\n    \"updated_at\": \"2026-10-19T01:11:20.566480135+01:00\",\n    \"details\": {\n      \"property_id\": \"60acae07-af80-4a8c-937a-14d95c8d1278\",\n      \"land_size_sqm\": 600,\n      \"plots_count\": 1,\n      \"topography\": \"table_dry\",\n      \"land_condition\": \"fenced_and_gated\",\n      \"zoning\": \"commercial\",\n      \"is_in_estate\": true,\n      \"estate_name\": \"Alaro Commercial Corridor\",\n      \"development_fee\": 2000000,\n      \"survey_fee\": 400000,\n      \"documentation_fee\": 300000,\n      \"road_access\": \"interlocked_tarred_road\",\n      \"electricity_availability\": \"transformer_installed\",\n      \"drainage_system\": \"covered_concrete\",\n      \"is_fenced\": true,\n      \"is_corner_piece\": true,\n      \"title_type\": \"governors_consent\",\n      \"survey_plan_number\": \"LA/EPE/2024/7712\",\n      \"potential_uses\": [\n        \"shopping_plaza\",\n        \"office_complex\",\n        \"fast_food_drive_thru\"\n      ]\n    },\n    \"total_package_price\": 40000000,\n    \"price_breakdown\": {\n      \"annual_rent\": 40000000,\n      \"rent\": 40000000,\n      \"caution_deposit\": 0,\n      \"caution_fee\": 0,\n      \"legal_fee\": 0,\n      \"legal_fee_percent\": 0,\n      \"agency_fee\": 0,\n      \"agency_fee_percent\": 0,\n      \"utility_cost\": 0,\n      \"utility_levy_cost\": 0,\n      \"levy_cost\": 0,\n      \"service_charge\": 0,\n      \"total_package_price\": 40000000\n    },\n    \"is_sponsored\": false\n  }\n}"
-                },
-                {
-                  "name": "403 - FORBIDDEN",
-                  "originalRequest": {
-                    "method": "PATCH",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n    \"office_specifications\": {\n        \"workstation_capacity\": 45,\n        \"has_reception_area\": true\n    }\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{apiUrl}}/properties/{{property_id}}",
-                      "host": [
-                        "{{apiUrl}}"
-                      ],
-                      "path": [
-                        "properties",
-                        "{{property_id}}"
-                      ]
-                    }
-                  },
-                  "status": "Forbidden",
-                  "code": 403,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "content-type",
-                      "value": "application/json"
-                    },
-                    {
-                      "key": "x-request-id",
-                      "value": "f2a4836a-bd3c-4324-a8b2-faa74a73955b"
-                    },
-                    {
-                      "key": "date",
-                      "value": "Mon, 19 Oct 2026 00:10:28 GMT"
+                      "value": "Mon, 19 Oct 2026 11:23:40 GMT"
                     },
                     {
                       "key": "content-length",
-                      "value": "90"
+                      "value": "70"
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: you do not have permission to update this property\"\n}"
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Property listing has already been deleted\"\n}"
                 }
               ]
             }
@@ -22650,6 +22826,10 @@
     {
       "key": "test_bank_account",
       "value": ""
+    },
+    {
+      "key": "bearer_token_0m7a",
+      "secret": true
     }
   ]
 }

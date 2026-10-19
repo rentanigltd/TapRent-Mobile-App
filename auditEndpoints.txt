@@ -1,48 +1,133 @@
 const fs = require('fs');
 
-const postmanPath = '/Users/macbook/devs/RENTA-MOBILE-APP/Renta.postman_collection.json';
-const postmanData = JSON.parse(fs.readFileSync(postmanPath, 'utf8'));
+const refinedAudit = JSON.parse(fs.readFileSync('/Users/macbook/.gemini/antigravity-ide/brain/7f1ade88-a267-4a5e-a882-2c7d21529069/scratch/refined_audit.json', 'utf8'));
 
-const endpoints = [];
+function classifyEndpoint(item) {
+  const normRoute = item.pm.normRoute.toUpperCase();
+  const folder = item.pm.folderPath.toUpperCase();
+  const name = item.pm.name.toUpperCase();
 
-function extractRequests(items, parentName = '') {
-  items.forEach(item => {
-    const currentName = parentName ? `${parentName} > ${item.name}` : item.name;
-    if (item.request) {
-      let urlStr = '';
-      if (typeof item.request.url === 'string') {
-        urlStr = item.request.url;
-      } else if (item.request.url && item.request.url.raw) {
-        urlStr = item.request.url.raw;
-      }
-      endpoints.push({
-        folder: parentName,
-        name: item.name,
-        method: item.request.method,
-        url: urlStr
-      });
+  // True Admin endpoints start with /admin or are administrative moderation/pricing tools
+  if (normRoute.startsWith('/ADMIN') || 
+      folder.includes('ADMIN - DYNAMIC SERVICES') || 
+      folder.includes('ADMIN REVIEW & APPROVALS') ||
+      folder.includes('ADMIN > USER MANAGEMENT') ||
+      folder.includes('ADMIN > AUDIT LOGS') ||
+      folder.includes('ADMIN > REVIEW MANAGEMENT') ||
+      folder.includes('ADMIN > WITHDRAWAL FEE SETUP') ||
+      folder.includes('REPORTING AND MODERATION > ADMIN') ||
+      folder.includes('REFERRAL AND MANAGEMENT > ADMIN') ||
+      folder.includes('PROFILE OPERATIONS > NGN OPERATIONS > LEDGER > ADMIN')) {
+    return 'Admin Only Operations';
+  }
+
+  // Properties & Listings
+  if (normRoute.startsWith('/PROPERTIES') || folder.includes('PROPERTIES') || normRoute.includes('/FAVORITE')) {
+    if (folder.includes('INSPECTION') || normRoute.includes('INSPECTION')) {
+      return 'Inspections & Bookings';
     }
-    if (item.item) {
-      extractRequests(item.item, currentName);
+    if (normRoute.includes('/BOOST')) {
+      return 'Billing, Entitlements & Subscriptions';
     }
-  });
+    if (normRoute.includes('/APPLY') || normRoute.includes('/TENANTS')) {
+      return folder.includes('TENANT') ? 'Tenant Operations' : 'Landlord Operations';
+    }
+    return 'Properties & Listings';
+  }
+
+  // Auth & Onboarding
+  if (normRoute.startsWith('/AUTH') || folder.includes('ONBOARDING') || folder.includes('LOGIN')) {
+    return 'Authentication & Onboarding';
+  }
+
+  // Wallet, Bank, Ledger
+  if (normRoute.includes('/WALLET') || normRoute.includes('/BANK') || normRoute.includes('/LEDGER') || folder.includes('NGN OPERATIONS') || normRoute === '/BANKS') {
+    return 'Wallet, Bank Accounts & Ledger';
+  }
+
+  // Profile, KYC, Persona
+  if (normRoute.startsWith('/USER') || folder.includes('PROFILE')) {
+    if (normRoute.includes('/REFERRALS')) return 'Referral Management';
+    return 'User Profile & Persona / KYC';
+  }
+
+  // Tenant
+  if (folder.includes('TENANT') || normRoute.startsWith('/TENANT')) {
+    return 'Tenant Operations';
+  }
+
+  // Landlord
+  if (folder.includes('LANDLORD') || normRoute.startsWith('/LANDLORD')) {
+    return 'Landlord Operations';
+  }
+
+  // Agent
+  if (folder.includes('AGENT') || normRoute.startsWith('/AGENTS') || normRoute.startsWith('/AGENT')) {
+    return 'Agent Operations';
+  }
+
+  // Jobs & Service Providers
+  if (folder.includes('JOB') || folder.includes('SERVICE PROVIDER') || normRoute.startsWith('/JOBS') || normRoute.startsWith('/SERVICE-PROVIDER')) {
+    return 'Job Plug / Service Providers';
+  }
+
+  // Inspections & Bookings
+  if (folder.includes('INSPECTION') || normRoute.includes('INSPECTION')) {
+    return 'Inspections & Bookings';
+  }
+
+  // Billing & Subscriptions
+  if (folder.includes('SUBSCRIPTION') || normRoute.startsWith('/BILLING') || normRoute.includes('/WEBHOOKS')) {
+    return 'Billing, Entitlements & Subscriptions';
+  }
+
+  // Chat
+  if (folder.includes('MESSAGING') || folder.includes('CHAT') || normRoute.startsWith('/CONVERSATIONS')) {
+    return 'In-App Chat & Messaging';
+  }
+
+  // Reviews
+  if (folder.includes('REVIEW') || folder.includes('RATING') || normRoute.startsWith('/REVIEWS')) {
+    return 'Ratings & Reviews';
+  }
+
+  // Notifications
+  if (folder.includes('NOTIFICATION') || normRoute.startsWith('/NOTIFICATIONS')) {
+    return 'Notifications';
+  }
+
+  // Reports
+  if (folder.includes('REPORT') || normRoute.startsWith('/REPORTS')) {
+    return 'Reports & Moderation';
+  }
+
+  // Referrals
+  if (folder.includes('REFERRAL') || normRoute.startsWith('/REFERRALS')) {
+    return 'Referral Management';
+  }
+
+  // System
+  if (normRoute === '/HEALTH') {
+    return 'System & DevOps';
+  }
+
+  return 'User Profile & Persona / KYC';
 }
 
-extractRequests(postmanData.item);
-
-const servicesDir = '/Users/macbook/devs/RENTA-MOBILE-APP/src/services';
-const serviceFiles = fs.readdirSync(servicesDir).filter(f => f.endsWith('.ts'));
-const serviceContentCombined = serviceFiles.map(f => fs.readFileSync(`${servicesDir}/${f}`, 'utf8')).join('\n');
-
-endpoints.forEach((ep, i) => {
-  const isAdmin = ep.folder.toUpperCase().includes('ADMIN') || ep.url.includes('/admin');
-  
-  // Check if url snippet is in service content
-  let pathSnippet = ep.url.replace('{{apiUrl}}', '').replace('{{baseUrl}}', '').split('?')[0];
-  pathSnippet = pathSnippet.split(':')[0].split('{{')[0]; // root part of path
-  if (pathSnippet.endsWith('/')) pathSnippet = pathSnippet.slice(0, -1);
-
-  const isImpl = serviceContentCombined.includes(pathSnippet) && pathSnippet.length > 2;
-
-  console.log(`${i+1}. [${isAdmin ? 'ADMIN' : (isImpl ? 'IMPLEMENTED' : 'NOT IMPLEMENTED')}] [${ep.folder}] ${ep.method} ${ep.url} -> ${ep.name}`);
+const finalCategorized = {};
+refinedAudit.forEach(item => {
+  const cat = classifyEndpoint(item);
+  if (!finalCategorized[cat]) finalCategorized[cat] = [];
+  finalCategorized[cat].push(item);
 });
+
+console.log('=== ACCURATE CLASSIFICATION SUMMARY ===');
+for (const [cat, list] of Object.entries(finalCategorized)) {
+  const matched = list.filter(x => x.status === 'MATCHED').length;
+  const admin = list.filter(x => x.status === 'ADMIN_PORTAL').length;
+  const mismatch = list.filter(x => x.status === 'METHOD_MISMATCH').length;
+  const missing = list.filter(x => x.status === 'MISSING_IN_APP').length;
+  console.log(`${cat.padEnd(38)}: Total ${String(list.length).padStart(2)} | Matched: ${String(matched).padStart(2)} | Admin: ${String(admin).padStart(2)} | Mismatch: ${String(mismatch).padStart(2)} | Missing: ${String(missing).padStart(2)}`);
+}
+
+fs.writeFileSync('/Users/macbook/.gemini/antigravity-ide/brain/7f1ade88-a267-4a5e-a882-2c7d21529069/scratch/final_categorized.json', JSON.stringify(finalCategorized, null, 2));

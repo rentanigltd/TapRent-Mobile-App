@@ -1,8 +1,8 @@
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import {
-    selectAccountType,
-    selectRefreshToken,
-    selectUser,
+  selectAccountType,
+  selectRefreshToken,
+  selectUser,
 } from "@/features/auth/authSelectors";
 import { useLogoutMutation } from "@/services/authApi";
 import { clearAppSessionAndCache } from "@/utils/authStorage";
@@ -11,11 +11,11 @@ import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     gap: SpacingScale.lg,
   },
   profileCard: {
-    backgroundColor: '#F0FDF4', // Faded green background box
+    backgroundColor: Palette.primary.lightGreen,
     borderRadius: 20,
     paddingVertical: SpacingScale.lg,
     paddingHorizontal: SpacingScale.md,
@@ -606,11 +606,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   userName: {
-    ...Typography.h3,
+    ...Typography.h4,
     fontFamily: "P700",
     fontSize: 18,
     color: Palette.primary.darkGreen,
     marginBottom: 2,
+    textTransform: "capitalize"
   },
   userSubtitle: {
     ...Typography.caption,

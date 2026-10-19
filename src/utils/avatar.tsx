@@ -1,6 +1,6 @@
-import React from 'react';
-import { Image, StyleSheet, Text, View, ViewStyle, TextStyle } from 'react-native';
 import { Palette, Typography } from '@/constants/theme';
+import React from 'react';
+import { Image, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 
 export const getInitials = (name?: string): string => {
   if (!name || !name.trim()) return '';
@@ -85,8 +85,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initialsText: {
-    ...Typography.bodyM,
+    ...Typography.h4,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+    textTransform: "uppercase"
   },
 });
