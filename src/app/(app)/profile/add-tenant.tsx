@@ -163,17 +163,16 @@ export default function AddTenantScreen() {
       }
 
       modal.success({
-        title: 'Tenant Assigned to Roster',
-        message: `Tenant ${targetContact} has been successfully assigned to ${propName}. The lease record is now active on your landlord roster.`,
-        confirmLabel: 'Share Lease Invite',
+        title: 'Tenant Assigned Successfully',
+        message: `Tenant ${targetContact} has been directly assigned to ${propName}. The lease record is now active on your landlord roster.`,
+        confirmLabel: 'Notify Tenant',
         cancelLabel: 'Done',
         onConfirm: async () => {
           try {
-            const inviteUrl = `https://renta.ng/lease/accept?target=${encodeURIComponent(targetContact)}&property=${encodeURIComponent(propName)}`;
-            const messageText = `Hello! You've received a lease agreement invitation on Renta for ${propName}.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nPeriod: ${leaseStart || 'Standard'} to ${leaseEnd || '1 Year'}\nAccess your tenancy here: ${inviteUrl}`;
+            const messageText = `Hello! You have been registered as an active tenant for ${propName} on Renta.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your Renta app to view your tenancy details and payment schedule.`;
             await Share.share({
               message: messageText,
-              title: 'Renta Lease Invitation',
+              title: 'Renta Tenancy Assignment',
             });
           } catch {}
           router.back();
@@ -183,6 +182,14 @@ export default function AddTenantScreen() {
         },
       });
     } catch (err: any) {
+      if (err?.status === 404 || err?.data?.message?.toLowerCase().includes('not found')) {
+        modal.error({
+          title: 'Tenant Not Found (Invitation Blocked)',
+          message:
+            `No registered Renta user was found for "${targetContact}". Direct assignment requires a registered user account.\n\nNote: Inviting unregistered tenants with tokenized links is pending backend implementation (GAP-07). Please ask the tenant to create an account first.`,
+        });
+        return;
+      }
       const errMsg =
         err?.data?.message ||
         err?.data?.error ||
@@ -212,9 +219,9 @@ export default function AddTenantScreen() {
         <TouchableOpacity
           onPress={() =>
             modal.info({
-              title: 'Add Tenant',
+              title: 'Add Tenant to Roster',
               message:
-                'Send a verified lease agreement invitation to a prospective or active tenant. Once accepted, rent collection and maintenance tracking are automatically activated.',
+                'Directly assigns a registered tenant to your property unit. The lease agreement activates immediately on your landlord roster upon assignment.\n\nNote: Inviting unregistered tenants via link or token is pending backend implementation (GAP-07).',
             })
           }
           style={styles.iconBtn}
@@ -239,9 +246,9 @@ export default function AddTenantScreen() {
               <Ionicons name="person-add" size={22} color={Palette.primary.darkGreen} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.bannerTitle}>New Tenancy Record</Text>
+              <Text style={styles.bannerTitle}>Direct Tenancy Assignment</Text>
               <Text style={styles.bannerSub}>
-                Link a tenant to your property unit to manage rent schedules, deposits, and portal access.
+                Assign a registered tenant directly to your property unit. The lease activates immediately on your landlord roster.
               </Text>
             </View>
           </View>

@@ -5,7 +5,10 @@ import {
   ScheduleEventItem,
   InventoryChecklistData,
 } from '@/hooks/useCalendar';
-import { useGetInspectionAvailabilityQuery } from '@/services/inspectionApi';
+import {
+  useGetInspectionAvailabilityQuery,
+  useGetInspectionInventoryLogQuery,
+} from '@/services/inspectionApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -28,6 +31,112 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+interface InspectionAccuracyActionProps {
+  bookingId: string;
+  isCompleted: boolean;
+  isTenant: boolean;
+  isLocallyReviewed: boolean;
+  onOpenInventoryModal: (id: string) => void;
+  onLogDetected: (id: string) => void;
+}
+
+const InspectionAccuracyAction: React.FC<InspectionAccuracyActionProps> = React.memo(({
+  bookingId,
+  isCompleted,
+  isTenant,
+  isLocallyReviewed,
+  onOpenInventoryModal,
+  onLogDetected,
+}) => {
+  if (!isTenant || !isCompleted) return null;
+
+  if (isLocallyReviewed) {
+    return (
+      <View style={styles.completedBadge}>
+        <Ionicons
+          name="checkmark-done"
+          size={14}
+          color="#059669"
+          style={{ marginRight: 4 }}
+        />
+        <Text style={styles.completedBadgeText}>Accuracy Logged</Text>
+      </View>
+    );
+  }
+
+  return (
+    <InspectionAccuracyFetcher
+      bookingId={bookingId}
+      onOpenInventoryModal={onOpenInventoryModal}
+      onLogDetected={onLogDetected}
+    />
+  );
+});
+InspectionAccuracyAction.displayName = 'InspectionAccuracyAction';
+
+const InspectionAccuracyFetcher: React.FC<{
+  bookingId: string;
+  onOpenInventoryModal: (id: string) => void;
+  onLogDetected: (id: string) => void;
+}> = React.memo(({ bookingId, onOpenInventoryModal, onLogDetected }) => {
+  const { data: logRes, isLoading } = useGetInspectionInventoryLogQuery(bookingId, {
+    skip: !bookingId,
+  });
+
+  const hasLog = Boolean(
+    logRes?.data?.id ||
+    logRes?.data?.accuracy_score !== undefined ||
+    (logRes as any)?.id ||
+    (logRes as any)?.accuracy_score !== undefined
+  );
+
+  useEffect(() => {
+    if (hasLog) {
+      onLogDetected(bookingId);
+    }
+  }, [hasLog, bookingId, onLogDetected]);
+
+  if (isLoading) {
+    return (
+      <View style={[styles.completedBadge, { backgroundColor: '#F3F4F6', borderColor: '#E5E7EB' }]}>
+        <ActivityIndicator size="small" color="#9CA3AF" style={{ marginRight: 4 }} />
+        <Text style={[styles.completedBadgeText, { color: '#6B7280' }]}>Checking Review...</Text>
+      </View>
+    );
+  }
+
+  if (hasLog) {
+    return (
+      <View style={styles.completedBadge}>
+        <Ionicons
+          name="checkmark-done"
+          size={14}
+          color="#059669"
+          style={{ marginRight: 4 }}
+        />
+        <Text style={styles.completedBadgeText}>Accuracy Logged</Text>
+      </View>
+    );
+  }
+
+  return (
+    <TouchableOpacity
+      style={styles.completeBtn}
+      activeOpacity={0.85}
+      onPress={() => onOpenInventoryModal(bookingId)}
+    >
+      <Ionicons
+        name="clipboard-outline"
+        size={14}
+        color="#FFFFFF"
+        style={{ marginRight: 4 }}
+      />
+      <Text style={styles.completeBtnText}>Log Property Accuracy</Text>
+    </TouchableOpacity>
+  );
+});
+InspectionAccuracyFetcher.displayName = 'InspectionAccuracyFetcher';
 
 export default function CalendarScreen() {
   const router = useRouter();
@@ -55,6 +164,7 @@ export default function CalendarScreen() {
     handleCompleteInventoryLog,
     handleDeleteInspection,
     reviewedInspectionIds,
+    markInspectionReviewed,
     handleAddScheduleEvent,
     handleEditScheduleEvent,
     handleDeleteScheduleEvent,
@@ -526,37 +636,14 @@ export default function CalendarScreen() {
           </View>
         ) : (
           <View style={styles.finishedActionsRow}>
-            {isTenant && isCompleted && (
-              reviewedInspectionIds.includes(bookingId) ? (
-                <View style={styles.completedBadge}>
-                  <Ionicons
-                    name="checkmark-done"
-                    size={14}
-                    color="#059669"
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text style={styles.completedBadgeText}>
-                    Accuracy Logged
-                  </Text>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  style={styles.completeBtn}
-                  activeOpacity={0.85}
-                  onPress={() => openInventoryModal(bookingId)}
-                >
-                  <Ionicons
-                    name="clipboard-outline"
-                    size={14}
-                    color="#FFFFFF"
-                    style={{ marginRight: 4 }}
-                  />
-                  <Text style={styles.completeBtnText}>
-                    Log Property Accuracy
-                  </Text>
-                </TouchableOpacity>
-              )
-            )}
+            <InspectionAccuracyAction
+              bookingId={bookingId}
+              isCompleted={isCompleted}
+              isTenant={isTenant}
+              isLocallyReviewed={reviewedInspectionIds.includes(bookingId)}
+              onOpenInventoryModal={openInventoryModal}
+              onLogDetected={markInspectionReviewed}
+            />
 
             <TouchableOpacity
               style={styles.deleteLinkBtn}

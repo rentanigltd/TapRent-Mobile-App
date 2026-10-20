@@ -66,6 +66,8 @@ export function usePropertyDetails() {
 
   const hasApplied = hasLocallyApplied || !!existingApplication;
   const applicationStatus = existingApplication?.status || (hasLocallyApplied ? 'pending' : undefined);
+  const isRejected = applicationStatus === 'rejected' || (applicationStatus as string) === 'declined';
+  const isAccepted = applicationStatus === 'accepted';
 
   const ownerId =
     baseProperty?.owner_id ||
@@ -254,7 +256,11 @@ export function usePropertyDetails() {
     }
 
     if (hasApplied) {
-      toast.info(`You have already submitted an application for this property (Status: ${applicationStatus || 'Pending'}).`);
+      if (isRejected) {
+        toast.info("Your application for this property was declined by the landlord.");
+      } else {
+        toast.info(`You have already submitted an application for this property (Status: ${applicationStatus || 'Pending'}).`);
+      }
       return;
     }
 
@@ -385,6 +391,8 @@ export function usePropertyDetails() {
     isApplying,
     hasApplied,
     applicationStatus,
+    isRejected,
+    isAccepted,
     isRental,
     isForSale,
     handleFavToggle,

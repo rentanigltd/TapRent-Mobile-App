@@ -444,7 +444,7 @@ export function useCalendar() {
           return;
         }
 
-        setReviewedInspectionIds((prev) => [...prev, inspectionId]);
+        setReviewedInspectionIds((prev) => (prev.includes(inspectionId) ? prev : [...prev, inspectionId]));
         modal.success({
           title: 'Inventory Log Recorded',
           message:
@@ -453,6 +453,20 @@ export function useCalendar() {
         });
         refetch();
       } catch (err: any) {
+        if (
+          err?.status === 409 ||
+          err?.data?.error?.toLowerCase().includes('already') ||
+          err?.data?.message?.toLowerCase().includes('already')
+        ) {
+          setReviewedInspectionIds((prev) => (prev.includes(inspectionId) ? prev : [...prev, inspectionId]));
+          modal.info({
+            title: 'Already Logged',
+            message: 'Property accuracy inventory has already been recorded for this inspection.',
+          });
+          refetch();
+          return;
+        }
+
         const errorMessage =
           err?.data?.error ||
           err?.data?.message ||
@@ -466,6 +480,10 @@ export function useCalendar() {
     },
     [reviewedInspectionIds, createInventoryLogApi, modal, refetch]
   );
+
+  const markInspectionReviewed = useCallback((inspectionId: string) => {
+    setReviewedInspectionIds((prev) => (prev.includes(inspectionId) ? prev : [...prev, inspectionId]));
+  }, []);
 
   // Action: Delete inspection
   const handleDeleteInspection = useCallback(
@@ -555,6 +573,7 @@ export function useCalendar() {
     handleCompleteInventoryLog,
     handleDeleteInspection,
     reviewedInspectionIds,
+    markInspectionReviewed,
     handleAddScheduleEvent,
     handleEditScheduleEvent,
     handleDeleteScheduleEvent,

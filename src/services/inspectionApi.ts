@@ -124,6 +124,20 @@ export const inspectionApi = api.injectEndpoints({
         body,
       }),
       invalidatesTags: ['Inspections'],
+      async onQueryStarted({ inspection_id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            inspectionApi.util.upsertQueryData(
+              'getInspectionInventoryLog',
+              inspection_id,
+              data
+            )
+          );
+        } catch {
+          // Handled by caller
+        }
+      },
     }),
   }),
   overrideExisting: true,

@@ -47,7 +47,8 @@ const PropertyDetails = () => {
         similarProperties,
         isApplying,
         hasApplied,
-        applicationStatus,
+        isRejected,
+        isAccepted,
         isRental,
         isForSale,
         handleFavToggle,
@@ -440,6 +441,26 @@ const PropertyDetails = () => {
                     </View>
                 )}
 
+                {/* Application Declined Notice Banner */}
+                {isRejected && (
+                    <View style={styles.declinedNoticeBanner}>
+                        <Ionicons name="alert-circle-outline" size={20} color={Palette.semantic.error} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.declinedNoticeTitle}>Application Declined</Text>
+                            <Text style={styles.declinedNoticeText}>
+                                Your rental application for this property was declined by the landlord. You can contact the landlord directly for more details.
+                            </Text>
+                        </View>
+                        <TouchableOpacity
+                            onPress={handleMessageAgent}
+                            style={styles.declinedNoticeAction}
+                            activeOpacity={0.8}
+                        >
+                            <Text style={styles.declinedNoticeActionText}>Message</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
+
                 {/* Discreet Report Listing Link */}
                 <TouchableOpacity
                     style={styles.reportContainer}
@@ -457,7 +478,11 @@ const PropertyDetails = () => {
                     <TouchableOpacity
                         style={[
                             styles.applyButton,
-                            hasApplied && styles.appliedButtonDisabled,
+                            isRejected
+                                ? styles.declinedButtonDisabled
+                                : hasApplied
+                                ? styles.appliedButtonDisabled
+                                : null,
                         ]}
                         onPress={handleApplyRent}
                         disabled={isApplying || hasApplied}
@@ -465,11 +490,16 @@ const PropertyDetails = () => {
                     >
                         {isApplying ? (
                             <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                        ) : isRejected ? (
+                            <View style={styles.appliedButtonContent}>
+                                <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
+                                <Text style={styles.declinedButtonText}>Application Declined</Text>
+                            </View>
                         ) : hasApplied ? (
                             <View style={styles.appliedButtonContent}>
                                 <Ionicons name="checkmark-circle" size={16} color={Palette.semantic.successGreen} />
                                 <Text style={styles.appliedButtonText}>
-                                    {applicationStatus === 'accepted' ? 'Accepted' : 'Applied'}
+                                    {isAccepted ? 'Accepted' : 'Applied'}
                                 </Text>
                             </View>
                         ) : (
@@ -486,13 +516,29 @@ const PropertyDetails = () => {
                     </TouchableOpacity>
                 ) : null}
 
-                <TouchableOpacity
-                    style={styles.bookButton}
-                    onPress={handleBookInspection}
-                    activeOpacity={0.85}
-                >
-                    <Text style={styles.bookButtonText}>Book Inspection</Text>
-                </TouchableOpacity>
+                {isRejected ? (
+                    <TouchableOpacity
+                        style={styles.contactLandlordButton}
+                        onPress={handleMessageAgent}
+                        activeOpacity={0.85}
+                    >
+                        <Ionicons
+                            name="chatbubble-ellipses-outline"
+                            size={16}
+                            color={Palette.neutrals.white}
+                            style={{ marginRight: 6 }}
+                        />
+                        <Text style={styles.contactLandlordButtonText}>Contact Landlord</Text>
+                    </TouchableOpacity>
+                ) : (
+                    <TouchableOpacity
+                        style={styles.bookButton}
+                        onPress={handleBookInspection}
+                        activeOpacity={0.85}
+                    >
+                        <Text style={styles.bookButtonText}>Book Inspection</Text>
+                    </TouchableOpacity>
+                )}
             </View>
 
             {/* Full-Screen Unobstructed Image Viewer Modal */}
@@ -955,6 +1001,67 @@ const styles = StyleSheet.create({
         ...Typography.bodyM,
         fontFamily: 'P700',
         color: Palette.semantic.successGreen,
+    },
+    declinedButtonDisabled: {
+        backgroundColor: '#FEE2E2',
+        borderColor: Palette.semantic.error,
+        opacity: 0.95,
+    },
+    declinedButtonText: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.semantic.error,
+    },
+    declinedNoticeBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#FEF2F2',
+        borderWidth: 1,
+        borderColor: '#FECACA',
+        borderRadius: 12,
+        padding: SpacingScale.md,
+        marginHorizontal: SpacingScale.md,
+        marginBottom: SpacingScale.md,
+        gap: 10,
+    },
+    declinedNoticeTitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        color: Palette.semantic.error,
+    },
+    declinedNoticeText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.charcoal,
+        lineHeight: 16,
+        marginTop: 2,
+    },
+    declinedNoticeAction: {
+        backgroundColor: Palette.semantic.error,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8,
+    },
+    declinedNoticeActionText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.neutrals.white,
+    },
+    contactLandlordButton: {
+        flex: 1,
+        marginLeft: SpacingScale.sm,
+        backgroundColor: Palette.primary.darkGreen,
+        paddingHorizontal: SpacingScale.md,
+        height: 46,
+        borderRadius: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    contactLandlordButtonText: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.neutrals.white,
     },
     bookButton: {
         flex: 1,
