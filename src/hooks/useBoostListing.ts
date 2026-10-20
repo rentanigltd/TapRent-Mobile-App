@@ -100,10 +100,10 @@ export function useBoostListing() {
             Array.isArray(p.features) && p.features.length > 0
               ? p.features
               : [
-                  "Top position ranking in search results",
-                  "Featured listing badge for active tenants",
-                  "Higher inspection inquiry rate",
-                ],
+                "Top position ranking in search results",
+                "Featured listing badge for active tenants",
+                "Higher inspection inquiry rate",
+              ],
         };
       });
     }
@@ -184,13 +184,13 @@ export function useBoostListing() {
             modal.error({
               title: "Prime Boost Failed",
               message:
-                res.error || res.message || "Failed to apply Prime boost.",
+                res.error || res.message,
             });
             return;
           }
           modal.success({
             title: "Prime Boost Activated!",
-            message: `Your listing "${selectedProperty?.title || "Property"}" is now boosted for 7 days with Prime.`,
+            message: res?.message,
           });
           refetchBoostStatus();
           dispatch(billingApi.util.invalidateTags(["Billing", "Properties"]));
