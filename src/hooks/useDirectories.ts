@@ -44,15 +44,24 @@ export function useDirectories() {
   const [savedDirectoryIds, setSavedDirectoryIds] = useState<string[]>([]);
 
   useEffect(() => {
-    let isMounted = true;
+    let isCancelled = false;
+
     (async () => {
+      if (!currentUserId) {
+        if (!isCancelled) {
+          setSavedDirectoryIds([]);
+        }
+        return;
+      }
+
       const persisted = await getSavedDirectoryIds(currentUserId);
-      if (isMounted) {
+      if (!isCancelled) {
         setSavedDirectoryIds(persisted);
       }
     })();
+
     return () => {
-      isMounted = false;
+      isCancelled = true;
     };
   }, [currentUserId]);
 
@@ -127,6 +136,10 @@ export function useDirectories() {
 
   const toggleSaveToDirectory = useCallback(
     async (id: string, name: string) => {
+      if (!currentUserId) {
+        toast.info('Sign in to save providers to your directory.');
+        return;
+      }
       const { ids, saved } = await toggleSaveDirectoryId(currentUserId, id);
       setSavedDirectoryIds(ids);
       if (saved) {
@@ -145,6 +158,7 @@ export function useDirectories() {
 
   const autoAddToDirectoryOnEngagement = useCallback(
     async (id: string, name: string) => {
+      if (!currentUserId) return;
       const updated = await autoAddDirectoryId(currentUserId, id);
       setSavedDirectoryIds(updated);
     },

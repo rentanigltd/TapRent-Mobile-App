@@ -49,11 +49,11 @@ runTest('Agent inquiry initiates chat with context_type "hire_agent"', () => {
     'Inquire Agent must use context_type: hire_agent'
   );
   assert.ok(
-    content.includes('recipient_id: targetUserId'),
-    'Inquire Agent must target targetUserId'
+    content.includes('recipient_id: recipientUserId') || content.includes('recipient_id: targetUserId'),
+    'Inquire Agent must target verified recipient user ID'
   );
   assert.ok(
-    content.includes('context_id: `agent_${targetUserId}`'),
+    content.includes('context_id: `agent_${recipientUserId}`') || content.includes('context_id: `agent_${targetUserId}`'),
     'Inquire Agent must supply context_id referencing agent'
   );
 });
@@ -248,8 +248,8 @@ runTest('useCalendar scopes schedule storage to authenticated user account', () 
     'useCalendar must use @renta_sp_schedule_events_ storage key prefix'
   );
   assert.ok(
-    content.includes('currentUserId || \'guest\''),
-    'useCalendar must scope storage key to current user ID'
+    content.includes('getScheduleStorageKey') && content.includes('@renta_sp_schedule_events_${userId}'),
+    'useCalendar must scope storage key to authenticated user ID'
   );
 });
 

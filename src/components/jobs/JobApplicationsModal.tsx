@@ -36,7 +36,9 @@ export function JobApplicationsModal({
   const { toast } = useToast();
   const currentUser = useSelector(selectUser);
   const currentUserId = currentUser?.id;
-  const isAuthorizedPoster = !job?.owner_id || !currentUserId || job.owner_id === currentUserId;
+  const isAuthorizedPoster = Boolean(
+    job?.owner_id && currentUserId && job.owner_id === currentUserId
+  );
 
   const [processingAppId, setProcessingAppId] = useState<string | null>(null);
 
@@ -50,8 +52,8 @@ export function JobApplicationsModal({
 
   const handleAccept = async (app: JobApplication) => {
     if (processingAppId || isAccepting || isRejecting) return;
-    if (!isAuthorizedPoster) {
-      toast.error('Only the owner of this job posting can accept proposals.');
+    if (!job?.owner_id || !currentUserId || job.owner_id !== currentUserId) {
+      toast.error('Only the verified poster of this job can accept proposals.');
       return;
     }
     try {
@@ -60,7 +62,7 @@ export function JobApplicationsModal({
 
       // Only add awarded service provider to user's directory after confirmed backend success
       const artisanId = app.applicant_id || app.applicant?.id;
-      if (artisanId) {
+      if (artisanId && currentUserId) {
         await autoAddDirectoryId(currentUserId, artisanId);
       }
 
@@ -79,8 +81,8 @@ export function JobApplicationsModal({
 
   const handleReject = async (app: JobApplication) => {
     if (processingAppId || isAccepting || isRejecting) return;
-    if (!isAuthorizedPoster) {
-      toast.error('Only the owner of this job posting can reject proposals.');
+    if (!job?.owner_id || !currentUserId || job.owner_id !== currentUserId) {
+      toast.error('Only the verified poster of this job can reject proposals.');
       return;
     }
     try {
@@ -182,7 +184,13 @@ export function JobApplicationsModal({
                       ) : !isAuthorizedPoster ? (
                         <View style={styles.viewOnlyBadge}>
                           <Ionicons name="eye-outline" size={14} color={Palette.neutrals.ash} />
-                          <Text style={styles.viewOnlyText}>Proposal Submitted</Text>
+                          <Text style={styles.viewOnlyText}>
+                            {!currentUserId
+                              ? 'Sign in to Manage'
+                              : !job?.owner_id
+                              ? 'Owner Info Missing'
+                              : 'Proposal Submitted'}
+                          </Text>
                         </View>
                       ) : (
                         <>

@@ -179,17 +179,20 @@ export default function PublicAgentProfileScreen() {
                 disabled={isCreatingChat}
                 onPress={async () => {
                   if (isCreatingChat) return;
-                  const targetUserId = profile?.user_id || profile?.id || id;
-                  if (!targetUserId) {
-                    toast.error('Agent identifier unavailable.');
+
+                  // The conversation API strictly requires the recipient's authenticated user UUID.
+                  // Block conversation creation if user_id is unavailable to prevent submitting agent profile IDs.
+                  const recipientUserId = profile?.user_id;
+                  if (!recipientUserId) {
+                    toast.error('Agent user account is unavailable for direct inquiry. Please try again later.');
                     return;
                   }
 
                   try {
                     const res = await createConversation({
-                      recipient_id: targetUserId,
+                      recipient_id: recipientUserId,
                       context_type: 'hire_agent',
-                      context_id: `agent_${targetUserId}`,
+                      context_id: `agent_${recipientUserId}`,
                       initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your real estate and property representation services on Renta.`,
                       media_urls: [],
                     }).unwrap();

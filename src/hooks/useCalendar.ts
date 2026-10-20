@@ -103,7 +103,12 @@ export function useCalendar() {
   const accountType = useSelector(selectAccountType);
   const isServiceProvider = accountType === 'Service Provider';
 
-  const scheduleStorageKey = `@renta_sp_schedule_events_${currentUserId || 'guest'}`;
+  const getScheduleStorageKey = useCallback((userId?: string): string | null => {
+    if (!userId || userId === 'guest') {
+      return null;
+    }
+    return `@renta_sp_schedule_events_${userId}`;
+  }, []);
 
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() =>
     getStartOfWeek(new Date())
@@ -115,40 +120,84 @@ export function useCalendar() {
 
   // Local state for service provider custom schedule events
   const [scheduleEvents, setScheduleEvents] = useState<ScheduleEventItem[]>(INITIAL_SERVICE_SCHEDULE);
+  const [hydratedUserId, setHydratedUserId] = useState<string | null>(null);
+  const isScheduleHydrated = Boolean(!currentUserId || (hydratedUserId && hydratedUserId === currentUserId));
 
   useEffect(() => {
-    let isMounted = true;
+    let isCancelled = false;
+    const targetUserId = currentUserId;
+    const storageKey = getScheduleStorageKey(targetUserId);
+
     (async () => {
+      if (!storageKey) {
+        if (!isCancelled) {
+          setScheduleEvents(INITIAL_SERVICE_SCHEDULE);
+          setHydratedUserId(targetUserId || null);
+        }
+        return;
+      }
+
       try {
-        const raw = await AsyncStorage.getItem(scheduleStorageKey);
+        const raw = await AsyncStorage.getItem(storageKey);
+
+        // Stale read guard: if account switched while reading, discard
+        if (isCancelled) {
+          return;
+        }
+
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && isMounted) {
-            setScheduleEvents(parsed);
+          if (Array.isArray(parsed)) {
+            // Merge safeguard: preserve any newly added events executed during async load
+            setScheduleEvents((currentInMemory) => {
+              const loadedIds = new Set(parsed.map((e: ScheduleEventItem) => e.id));
+              const newlyAdded = currentInMemory.filter((e) => !loadedIds.has(e.id));
+              const merged = [...newlyAdded, ...parsed];
+              if (newlyAdded.length > 0) {
+                AsyncStorage.setItem(storageKey, JSON.stringify(merged)).catch(() => {});
+              }
+              return merged;
+            });
+            if (!isCancelled) {
+              setHydratedUserId(targetUserId || null);
+            }
             return;
           }
         }
-        if (isMounted) {
-          await AsyncStorage.setItem(scheduleStorageKey, JSON.stringify(INITIAL_SERVICE_SCHEDULE)).catch(() => {});
+
+        // First initialization for this user: persist initial schedule
+        setScheduleEvents((currentInMemory) => {
+          const initial = currentInMemory.length > 0 ? currentInMemory : INITIAL_SERVICE_SCHEDULE;
+          AsyncStorage.setItem(storageKey, JSON.stringify(initial)).catch(() => {});
+          return initial;
+        });
+        if (!isCancelled) {
+          setHydratedUserId(targetUserId || null);
         }
       } catch (err) {
         console.warn('[useCalendar] Failed to load schedule events from storage:', err);
+        if (!isCancelled) {
+          setHydratedUserId(targetUserId || null);
+        }
       }
     })();
+
     return () => {
-      isMounted = false;
+      isCancelled = true;
     };
-  }, [scheduleStorageKey]);
+  }, [currentUserId, getScheduleStorageKey]);
 
   const persistSchedule = useCallback(
     async (events: ScheduleEventItem[]) => {
+      const storageKey = getScheduleStorageKey(currentUserId);
+      if (!storageKey) return;
       try {
-        await AsyncStorage.setItem(scheduleStorageKey, JSON.stringify(events));
+        await AsyncStorage.setItem(storageKey, JSON.stringify(events));
       } catch (err) {
         console.warn('[useCalendar] Failed to persist schedule events to storage:', err);
       }
     },
-    [scheduleStorageKey]
+    [currentUserId, getScheduleStorageKey]
   );
 
   // Local overrides map for cancellations and deleted IDs
@@ -613,6 +662,7 @@ export function useCalendar() {
     filteredScheduleEvents,
     allInspections: processedInspections,
     allScheduleEvents: scheduleEvents,
+    isScheduleHydrated,
     isLoading: isLoading || isFetching,
     isActionLoading:
       isUpdatingStatus ||

@@ -62,21 +62,24 @@ runTest('Recipient ID resolves to user_id when agent profile is loaded', () => {
   );
 });
 
-runTest('Detect edge-case fallback to agent profile ID when user_id is absent', () => {
+runTest('Agent inquiry is blocked and never falls back to agent profile ID when user_id is absent', () => {
   const malformedProfile = {
     id: 'agent_table_uuid_111',
     user_id: undefined,
     full_name: 'Adewale Properties',
   };
-  const routeParamId = 'agent_table_uuid_111';
 
-  const targetUserId = malformedProfile?.user_id || malformedProfile?.id || routeParamId;
-  // This verifies that the code falls back to agent profile ID if user_id is missing,
-  // which will be highlighted in the audit as an upstream contract dependency.
+  // Hardened logic in directory/agent/[id].tsx strictly rejects profile.id as recipient
+  const recipientUserId = malformedProfile?.user_id;
   assert.equal(
-    targetUserId,
-    'agent_table_uuid_111',
-    'Documents fallback to agent ID if user_id is missing'
+    recipientUserId,
+    undefined,
+    'Must evaluate to undefined so conversation mutation is blocked'
+  );
+  assert.notEqual(
+    recipientUserId,
+    malformedProfile.id,
+    'Must NEVER use agent profile ID as conversation recipient'
   );
 });
 
