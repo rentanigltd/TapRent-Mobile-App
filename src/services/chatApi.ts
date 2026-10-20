@@ -18,6 +18,13 @@ export interface GetMessagesParams {
   before_id?: string;
 }
 
+export interface SendChatMessagePayload {
+  conversationId: string;
+  content: string;
+  message_type?: 'text' | 'image' | 'document' | string;
+  media_urls?: string[];
+}
+
 export interface EditMessagePayload {
   conversationId: string;
   messageId: string;
@@ -96,6 +103,22 @@ export const chatApi = api.injectEndpoints({
       invalidatesTags: ['Conversations' as any],
     }),
 
+    sendMessage: builder.mutation<ApiResponse<ChatMessage>, SendChatMessagePayload>({
+      query: ({ conversationId, content, message_type = 'text', media_urls = [] }) => ({
+        url: `/conversations/${conversationId}/messages`,
+        method: 'POST',
+        body: {
+          message_type,
+          content,
+          media_urls,
+        },
+      }),
+      invalidatesTags: (result, error, { conversationId }) => [
+        { type: 'Conversations' as any, id: conversationId },
+        { type: 'Conversations' as any, id: 'LIST' },
+      ],
+    }),
+
     editMessage: builder.mutation<ApiResponse<ChatMessage>, EditMessagePayload>({
       query: ({ conversationId, messageId, content }) => ({
         url: `/conversations/${conversationId}/messages/${messageId}`,
@@ -167,6 +190,7 @@ export const {
   useGetConversationDetailsQuery,
   useGetConversationMessagesQuery,
   useCreateConversationMutation,
+  useSendMessageMutation,
   useEditMessageMutation,
   useDeleteMessageMutation,
   useMarkConversationReadMutation,

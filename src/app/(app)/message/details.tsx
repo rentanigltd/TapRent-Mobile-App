@@ -3,10 +3,10 @@ import { selectUser } from "@/features/auth/authSelectors";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import {
     useDeleteMessageMutation,
-    useEditMessageMutation,
     useGetConversationDetailsQuery,
     useGetConversationMessagesQuery,
     useMarkConversationReadMutation,
+    useSendMessageMutation,
 } from "@/services/chatApi";
 import { SwipeableMessageRow } from "@/components/messages/SwipeableMessageRow";
 import { ChatMessage, ChatMessageReply } from "@/types/message";
@@ -16,7 +16,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { useToast } from "@omnitoast/native";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
     FlatList,
@@ -92,20 +92,14 @@ const ChatDetails = () => {
   );
 
   const [deleteMessageApi] = useDeleteMessageMutation();
-  const [editMessageApi] = useEditMessageMutation();
   const [markConversationReadApi] = useMarkConversationReadMutation();
-
-  const handleMarkRead = (lastMsgId: string) => {
-    markRead(conversationId, lastMsgId);
-    if (conversationId && conversationId !== "cnv_demo") {
-      markConversationReadApi({ conversationId, last_message_id: lastMsgId });
-    }
-  };
+  const [sendMessageRest] = useSendMessageMutation();
 
   // WebSocket Integration Hook
   const {
     isConnected,
-    sendMessage,
+    lastConnectedAt,
+    sendMessage: sendWebSocketMessage,
     sendTyping,
     markRead,
     typingUsers,
@@ -116,10 +110,21 @@ const ChatDetails = () => {
     userPresence,
   } = useChatWebSocket(conversationId);
 
+  const handleMarkRead = useCallback(
+    (lastMsgId: string) => {
+      markRead(conversationId, lastMsgId);
+      if (conversationId && conversationId !== "cnv_demo") {
+        markConversationReadApi({ conversationId, last_message_id: lastMsgId });
+      }
+    },
+    [conversationId, markConversationReadApi, markRead],
+  );
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [replyingToMessage, setReplyingToMessage] = useState<ChatMessage | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
   const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
@@ -132,11 +137,53 @@ const ChatDetails = () => {
   const [selectedRatingTags, setSelectedRatingTags] = useState<string[]>(["Punctual", "Quality Work"]);
   const [ratingReview, setRatingReview] = useState("");
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [uncertainModalVisible, setUncertainModalVisible] = useState(false);
+  const [targetUncertainMsg, setTargetUncertainMsg] = useState<ChatMessage | null>(null);
+
+  const isSubmittingRef = useRef<boolean>(false);
+  const pendingMessagesRef = useRef<
+    {
+      clientId: string;
+      content: string;
+      messageType: string;
+      mediaUrls?: string[];
+      replyData?: ChatMessageReply | null;
+      createdAt: number;
+      method: "ws" | "rest";
+      timeoutId?: ReturnType<typeof setTimeout>;
+    }[]
+  >([]);
+  const confirmedServerIdsRef = useRef<Set<string>>(new Set());
+  const prevConnectedAtRef = useRef<number>(0);
+  const prevIsConnectedRef = useRef<boolean>(isConnected);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
 
   const [modalKeyboardHeight, setModalKeyboardHeight] = useState(0);
   const { height: windowHeight } = useWindowDimensions();
+
+  const handleRestError = (err: any) => {
+    const status = err?.status || err?.originalStatus;
+    const errMsg = err?.data?.message || err?.data?.error || err?.message;
+
+    if (status === 401) {
+      modal.error({
+        title: "Session Expired",
+        message: "Your session has expired. Please log in again to continue messaging.",
+      });
+    } else if (status === 403) {
+      modal.error({
+        title: "Access Restricted",
+        message: errMsg || "You are not a participant in this conversation.",
+      });
+    } else if (status === 429) {
+      toast.error("You are sending messages too quickly. Please wait a moment.");
+    } else if (status >= 500) {
+      toast.error(errMsg || "Server error occurred. Please try again later.");
+    } else {
+      toast.error(errMsg || "Failed to send message. Please check your connection.");
+    }
+  };
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -157,17 +204,15 @@ const ChatDetails = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!reportModalVisible && !ratingModalVisible) {
-      setModalKeyboardHeight(0);
-    }
-  }, [reportModalVisible, ratingModalVisible]);
+  const isAnyModalVisible =
+    reportModalVisible || ratingModalVisible || uncertainModalVisible;
+  const activeModalKeyboardHeight = isAnyModalVisible ? modalKeyboardHeight : 0;
 
   const maxModalCardHeight =
-    modalKeyboardHeight > 0
+    activeModalKeyboardHeight > 0
       ? Math.max(
           windowHeight -
-            modalKeyboardHeight -
+            activeModalKeyboardHeight -
             (Platform.OS === 'android' ? 24 : 44),
           260
         )
@@ -209,7 +254,14 @@ const ChatDetails = () => {
     ? userPresence[recipientUserId] === "online"
     : false;
 
-  const getOutgoingStatus = (msg: ChatMessage, index?: number): "sending" | "sent" | "delivered" | "read" => {
+  const getOutgoingStatus = (
+    msg: ChatMessage,
+    index?: number,
+  ): "sending" | "sent" | "delivered" | "read" | "failed" | "unknown" => {
+    // 0. Explicit failed or unknown status
+    if (msg.status === "failed") return "failed";
+    if (msg.status === "unknown") return "unknown";
+
     // 1. Pending / Sending (local message awaiting server response)
     if (msg.status === "sending" || (msg.id && msg.id.startsWith("local_"))) {
       return "sending";
@@ -257,7 +309,32 @@ const ChatDetails = () => {
   const flatListRef = useRef<FlatList>(null);
   const isSelectionMode = selectedMessageIds.length > 0;
 
-  // Populate history messages
+  // Case D: Reconnection synchronization -> Refresh history
+  useEffect(() => {
+    if (lastConnectedAt > 0 && lastConnectedAt !== prevConnectedAtRef.current) {
+      prevConnectedAtRef.current = lastConnectedAt;
+      if (conversationId && conversationId !== "cnv_demo") {
+        refetchHistory();
+      }
+    }
+  }, [lastConnectedAt, conversationId, refetchHistory]);
+
+  // Case C: WebSocket disconnects during or after send attempt -> Transition to unknown
+  useEffect(() => {
+    if (prevIsConnectedRef.current && !isConnected) {
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m.isSender && m.status === "sending") {
+            return { ...m, status: "unknown" };
+          }
+          return m;
+        }),
+      );
+    }
+    prevIsConnectedRef.current = isConnected;
+  }, [isConnected]);
+
+  // Populate history messages & reconcile pending/unknown messages
   useEffect(() => {
     const rawMsgData = historyData?.data;
     let msgList: any[] | null = null;
@@ -276,7 +353,7 @@ const ChatDetails = () => {
     }
 
     if (msgList && msgList.length > 0) {
-      const formatted = msgList.map((msg) => {
+      const serverFormatted: ChatMessage[] = msgList.map((msg) => {
         const isSender = msg.sender_id === currentUser?.id;
         let formattedTime = "";
         try {
@@ -292,25 +369,80 @@ const ChatDetails = () => {
           text: msg.is_deleted ? "This message was deleted" : msg.content,
           timestamp: formattedTime,
           isSender,
+          status: isSender ? "sent" : undefined,
         };
       });
 
       // Sort chronologically ascending
-      formatted.sort(
+      serverFormatted.sort(
         (a, b) =>
           new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
       );
-      setMessages(formatted);
+
+      // Register server message IDs
+      serverFormatted.forEach((m) => confirmedServerIdsRef.current.add(m.id));
+
+      // Reconcile with local messages (preserve sending, failed, unknown messages)
+      setMessages((prev) => {
+        const localMessages = prev.filter(
+          (m) =>
+            m.isSender &&
+            (m.status === "sending" ||
+              m.status === "failed" ||
+              m.status === "unknown" ||
+              (m.id && m.id.startsWith("local_"))),
+        );
+
+        const remainingLocals: ChatMessage[] = [];
+
+        for (const localMsg of localMessages) {
+          const localTime = new Date(localMsg.created_at).getTime();
+          // Match against server messages within ±60s window
+          const match = serverFormatted.find((sm) => {
+            if (sm.sender_id !== currentUser?.id) return false;
+            if (sm.content !== localMsg.content) return false;
+            if (sm.message_type !== localMsg.message_type) return false;
+            const smTime = new Date(sm.created_at).getTime();
+            return Math.abs(smTime - localTime) < 60000;
+          });
+
+          if (match) {
+            // Already matched into server history, clear from pending queue
+            pendingMessagesRef.current = pendingMessagesRef.current.filter(
+              (p) =>
+                p.clientId !== localMsg.id && p.clientId !== localMsg.client_id,
+            );
+          } else {
+            // Not in server history. If it was unknown or sending, it definitively failed on server.
+            const updatedStatus =
+              localMsg.status === "unknown" || localMsg.status === "sending"
+                ? "failed"
+                : localMsg.status;
+
+            remainingLocals.push({
+              ...localMsg,
+              status: updatedStatus,
+            });
+          }
+        }
+
+        const merged = [...serverFormatted, ...remainingLocals].sort(
+          (a, b) =>
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+        );
+
+        return merged;
+      });
 
       // Auto mark read if there are messages
-      if (formatted.length > 0) {
-        const lastMsg = formatted[formatted.length - 1];
+      if (serverFormatted.length > 0) {
+        const lastMsg = serverFormatted[serverFormatted.length - 1];
         handleMarkRead(lastMsg.id);
       }
     } else if (conversationId === "cnv_demo") {
       setMessages(INITIAL_FALLBACK_MESSAGES);
     }
-  }, [historyData, currentUser?.id, conversationId, markRead]);
+  }, [historyData, currentUser?.id, conversationId, handleMarkRead]);
 
   // Handle incoming real-time message
   useEffect(() => {
@@ -336,12 +468,64 @@ const ChatDetails = () => {
           : latestMessage.content,
         timestamp: formattedTime,
         isSender,
+        status: isSender ? "sent" : undefined,
       };
 
       setMessages((prev) => {
+        // 1. If this exact message ID is already in messages, ignore to prevent duplicates
         if (prev.some((m) => m.id === newMsgFormatted.id)) {
           return prev;
         }
+
+        // 2. If it is sent by current user, reconcile with pending local message
+        if (isSender) {
+          const latestTime = new Date(newMsgFormatted.created_at).getTime();
+          const pendingIdx = prev.findIndex((m) => {
+            if (!m.isSender) return false;
+            if (
+              m.status !== "sending" &&
+              m.status !== "unknown" &&
+              !m.id.startsWith("local_")
+            ) {
+              return false;
+            }
+            if (m.content !== newMsgFormatted.content) return false;
+            if (m.message_type !== newMsgFormatted.message_type) return false;
+            const mTime = new Date(m.created_at).getTime();
+            return Math.abs(latestTime - mTime) < 60000;
+          });
+
+          if (pendingIdx !== -1) {
+            const copy = [...prev];
+            const matchedLocal = copy[pendingIdx];
+
+            // Clear pending queue and any timeout
+            const pendingEntry = pendingMessagesRef.current.find(
+              (p) =>
+                p.clientId === matchedLocal.id ||
+                p.clientId === matchedLocal.client_id,
+            );
+            if (pendingEntry?.timeoutId) {
+              clearTimeout(pendingEntry.timeoutId);
+            }
+            pendingMessagesRef.current = pendingMessagesRef.current.filter(
+              (p) =>
+                p.clientId !== matchedLocal.id &&
+                p.clientId !== matchedLocal.client_id,
+            );
+
+            confirmedServerIdsRef.current.add(newMsgFormatted.id);
+
+            copy[pendingIdx] = {
+              ...newMsgFormatted,
+              reply_to: newMsgFormatted.reply_to || matchedLocal.reply_to,
+            };
+            return copy;
+          }
+        }
+
+        // 3. Counterpart or unlinked sender message
+        confirmedServerIdsRef.current.add(newMsgFormatted.id);
         return [...prev, newMsgFormatted];
       });
 
@@ -351,8 +535,9 @@ const ChatDetails = () => {
         flatListRef.current?.scrollToEnd({ animated: true });
       }, 100);
     }
-  }, [latestMessage, conversationId, currentUser?.id, markRead]);
+  }, [latestMessage, conversationId, currentUser?.id, handleMarkRead]);
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   // Handle edited message broadcast
   useEffect(() => {
     if (editedMessage && editedMessage.conversation_id === conversationId) {
@@ -383,6 +568,7 @@ const ChatDetails = () => {
       );
     }
   }, [deletedMessageId]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Input Typing Debounce Handler
   const handleInputChange = (text: string) => {
@@ -430,11 +616,131 @@ const ChatDetails = () => {
     }
   };
 
+  // Safe REST Fallback Sender
+  const sendViaRest = async (
+    localClientId: string,
+    content: string,
+    messageType: string,
+    mediaUrls: string[],
+    replyData?: ChatMessageReply | null,
+  ) => {
+    try {
+      const response = await sendMessageRest({
+        conversationId,
+        content,
+        message_type: messageType,
+        media_urls: mediaUrls,
+      }).unwrap();
+
+      const serverMsg = response.data;
+      if (serverMsg?.id) {
+        confirmedServerIdsRef.current.add(serverMsg.id);
+        pendingMessagesRef.current = pendingMessagesRef.current.filter(
+          (p) => p.clientId !== localClientId,
+        );
+
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (m.id === localClientId || m.client_id === localClientId) {
+              return {
+                ...m,
+                id: serverMsg.id,
+                created_at: serverMsg.created_at || m.created_at,
+                status: "sent",
+              };
+            }
+            return m;
+          }),
+        );
+      }
+    } catch (err: any) {
+      handleRestError(err);
+      pendingMessagesRef.current = pendingMessagesRef.current.filter(
+        (p) => p.clientId !== localClientId,
+      );
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m.id === localClientId || m.client_id === localClientId) {
+            return { ...m, status: "failed" };
+          }
+          return m;
+        }),
+      );
+    }
+  };
+
+  // Safe Manual Retry for Failed or Uncertain Messages
+  const handleRetryMessage = async (msg: ChatMessage) => {
+    if (msg.status !== "failed" && msg.status !== "unknown") return;
+
+    setMessages((prev) =>
+      prev.map((m) => (m.id === msg.id ? { ...m, status: "sending" } : m)),
+    );
+
+    const messageType =
+      (msg.message_type as "text" | "image" | "document") || "text";
+    const mediaUrls = msg.media_urls || [];
+    const content = msg.content || msg.text || "";
+
+    if (isConnected && conversationId !== "cnv_demo") {
+      const wsSent = sendWebSocketMessage(
+        conversationId,
+        content,
+        messageType,
+        mediaUrls,
+        msg.reply_to,
+      );
+
+      if (wsSent) {
+        const timeoutId = setTimeout(() => {
+          setMessages((prev) =>
+            prev.map((m) => {
+              if (m.id === msg.id && m.status === "sending") {
+                return { ...m, status: "unknown" };
+              }
+              return m;
+            }),
+          );
+        }, 12000);
+
+        pendingMessagesRef.current.push({
+          clientId: msg.id,
+          content,
+          messageType,
+          mediaUrls,
+          replyData: msg.reply_to,
+          createdAt: Date.now(),
+          method: "ws",
+          timeoutId,
+        });
+      } else {
+        await sendViaRest(msg.id, content, messageType, mediaUrls, msg.reply_to);
+      }
+    } else if (conversationId !== "cnv_demo") {
+      await sendViaRest(msg.id, content, messageType, mediaUrls, msg.reply_to);
+    } else {
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msg.id ? { ...m, status: "sent" } : m)),
+      );
+    }
+  };
+
+  const handleShowUnknownStatusModal = (msg: ChatMessage) => {
+    setTargetUncertainMsg(msg);
+    setUncertainModalVisible(true);
+  };
+
+  // Primary Reliable Send Message Flow
   const handleSendMessage = async () => {
+    if (isSubmittingRef.current) return;
+
     const textContent = inputText.trim();
     const imageToUpload = selectedImageUri;
 
     if (!textContent && !imageToUpload) return;
+
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
 
     setInputText("");
     setSelectedImageUri(null);
@@ -457,10 +763,13 @@ const ChatDetails = () => {
 
     setReplyingToMessage(null);
 
-    if (imageToUpload) {
-      try {
+    try {
+      let mediaUrls: string[] = [];
+      let messageType: "text" | "image" | "document" = "text";
+      let contentToSend = textContent;
+
+      if (imageToUpload) {
         setIsUploadingMedia(true);
-        // Upload file to Cloudinary and get hosted HTTPS URL
         const uploadRes = await uploadImageToCloudinary(imageToUpload);
         const secureUrl = uploadRes.secure_url;
 
@@ -468,50 +777,20 @@ const ChatDetails = () => {
           throw new Error("Cloudinary did not return a secure URL");
         }
 
-        const caption = textContent || "Photo";
-
-        if (isConnected && conversationId !== "cnv_demo") {
-          // Send Cloudinary URL to backend
-          sendMessage(conversationId, caption, "image", [secureUrl], replyData);
-        } else {
-          const tempMessage: ChatMessage = {
-            id: Date.now().toString(),
-            conversation_id: conversationId,
-            sender_id: currentUser?.id || "current_user",
-            message_type: "image",
-            content: caption,
-            text: caption,
-            media_urls: [secureUrl],
-            reply_to: replyData,
-            timestamp: new Date().toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-            created_at: new Date().toISOString(),
-            isSender: true,
-          };
-          setMessages((prev) => [...prev, tempMessage]);
-        }
-      } catch (err: any) {
-        modal.error({
-          title: "Error",
-          message: err?.message || "Failed to upload photo. Please try again.",
-        });
-      } finally {
-        setIsUploadingMedia(false);
+        mediaUrls = [secureUrl];
+        messageType = "image";
+        contentToSend = textContent || "Photo";
       }
-    } else {
-      // Standard text message
-      if (isConnected && conversationId !== "cnv_demo") {
-        sendMessage(conversationId, textContent, "text", [], replyData);
-      } else {
-        const tempMessage: ChatMessage = {
-          id: Date.now().toString(),
+
+      if (conversationId === "cnv_demo") {
+        const demoMsg: ChatMessage = {
+          id: `local_${Date.now()}`,
           conversation_id: conversationId,
           sender_id: currentUser?.id || "current_user",
-          message_type: "text",
-          content: textContent,
-          text: textContent,
+          message_type: messageType,
+          content: contentToSend,
+          text: contentToSend,
+          media_urls: mediaUrls,
           reply_to: replyData,
           timestamp: new Date().toLocaleTimeString([], {
             hour: "2-digit",
@@ -519,14 +798,103 @@ const ChatDetails = () => {
           }),
           created_at: new Date().toISOString(),
           isSender: true,
+          status: "sent",
         };
-        setMessages((prev) => [...prev, tempMessage]);
+        setMessages((prev) => [...prev, demoMsg]);
+        return;
       }
-    }
 
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
+      const localClientId = `local_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
+      const optimisticMsg: ChatMessage = {
+        id: localClientId,
+        client_id: localClientId,
+        conversation_id: conversationId,
+        sender_id: currentUser?.id || "current_user",
+        message_type: messageType,
+        content: contentToSend,
+        text: contentToSend,
+        media_urls: mediaUrls,
+        reply_to: replyData,
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        created_at: new Date().toISOString(),
+        isSender: true,
+        status: "sending",
+      };
+
+      setMessages((prev) => [...prev, optimisticMsg]);
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+
+      if (isConnected) {
+        // Case A: Send via WebSocket
+        const wsSent = sendWebSocketMessage(
+          conversationId,
+          contentToSend,
+          messageType,
+          mediaUrls,
+          replyData,
+        );
+
+        if (wsSent) {
+          const timeoutId = setTimeout(() => {
+            setMessages((prev) =>
+              prev.map((m) => {
+                if (
+                  (m.id === localClientId || m.client_id === localClientId) &&
+                  m.status === "sending"
+                ) {
+                  return { ...m, status: "unknown" };
+                }
+                return m;
+              }),
+            );
+          }, 12000);
+
+          pendingMessagesRef.current.push({
+            clientId: localClientId,
+            content: contentToSend,
+            messageType,
+            mediaUrls,
+            replyData,
+            createdAt: Date.now(),
+            method: "ws",
+            timeoutId,
+          });
+        } else {
+          // Socket write failed, fall back to REST immediately
+          await sendViaRest(
+            localClientId,
+            contentToSend,
+            messageType,
+            mediaUrls,
+            replyData,
+          );
+        }
+      } else {
+        // Case B: WebSocket disconnected before sending -> Fall back to REST
+        await sendViaRest(
+          localClientId,
+          contentToSend,
+          messageType,
+          mediaUrls,
+          replyData,
+        );
+      }
+    } catch (err: any) {
+      modal.error({
+        title: "Error",
+        message: err?.message || "Failed to send message.",
+      });
+    } finally {
+      setIsUploadingMedia(false);
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
 
@@ -890,7 +1258,7 @@ const ChatDetails = () => {
             style={[
               styles.centerModalOverlay,
               Platform.OS === "android" &&
-                modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+                activeModalKeyboardHeight > 0 && { paddingBottom: activeModalKeyboardHeight },
             ]}
             activeOpacity={1}
             onPress={() => {
@@ -1016,7 +1384,7 @@ const ChatDetails = () => {
             style={[
               styles.centerModalOverlay,
               Platform.OS === "android" &&
-                modalKeyboardHeight > 0 && { paddingBottom: modalKeyboardHeight },
+                activeModalKeyboardHeight > 0 && { paddingBottom: activeModalKeyboardHeight },
             ]}
             activeOpacity={1}
             onPress={() => {
@@ -1136,6 +1504,78 @@ const ChatDetails = () => {
                 </ScrollView>
               </View>
             </KeyboardAvoidingView>
+          </TouchableOpacity>
+        </Modal>
+
+        {/* Delivery Uncertain Modal */}
+        <Modal
+          visible={uncertainModalVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setUncertainModalVisible(false)}
+        >
+          <TouchableOpacity
+            style={styles.centerModalOverlay}
+            activeOpacity={1}
+            onPress={() => setUncertainModalVisible(false)}
+          >
+            <View
+              style={styles.uncertainModalCard}
+              onStartShouldSetResponder={() => true}
+            >
+              <View style={styles.uncertainIconCircle}>
+                <Ionicons name="help-circle" size={32} color="#F59E0B" />
+              </View>
+              <Text style={styles.uncertainModalTitle}>Delivery Status Uncertain</Text>
+              <Text style={styles.uncertainModalSubtitle}>
+                The connection dropped while sending this message. We could not verify whether the server received it. To prevent duplicates, verify your connection and history before retrying.
+              </Text>
+
+              {targetUncertainMsg && (
+                <View style={styles.uncertainSnippetBox}>
+                  <Text style={styles.uncertainSnippetText} numberOfLines={2}>
+                    &quot;{targetUncertainMsg.text || targetUncertainMsg.content}&quot;
+                  </Text>
+                </View>
+              )}
+
+              <View style={styles.uncertainActions}>
+                <TouchableOpacity
+                  style={styles.uncertainRefreshBtn}
+                  onPress={() => {
+                    setUncertainModalVisible(false);
+                    refetchHistory();
+                    toast.info("Refreshed conversation history");
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="refresh" size={16} color={Palette.primary.darkGreen} />
+                  <Text style={styles.uncertainRefreshBtnText}>Refresh History</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.uncertainRetryBtn}
+                  onPress={() => {
+                    const msg = targetUncertainMsg;
+                    setUncertainModalVisible(false);
+                    if (msg) {
+                      handleRetryMessage(msg);
+                    }
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="arrow-redo" size={16} color="#FFFFFF" />
+                  <Text style={styles.uncertainRetryBtnText}>Retry Sending</Text>
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                style={styles.uncertainCancelBtn}
+                onPress={() => setUncertainModalVisible(false)}
+              >
+                <Text style={styles.uncertainCancelBtnText}>Dismiss</Text>
+              </TouchableOpacity>
+            </View>
           </TouchableOpacity>
         </Modal>
 
@@ -1305,6 +1745,30 @@ const ChatDetails = () => {
                                       size={12}
                                       color="rgba(255, 255, 255, 0.6)"
                                     />
+                                  );
+                                }
+                                if (status === "failed") {
+                                  return (
+                                    <TouchableOpacity
+                                      onPress={() => handleRetryMessage(item)}
+                                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                      style={styles.retryBadgeRow}
+                                    >
+                                      <Ionicons name="alert-circle" size={13} color="#EF4444" />
+                                      <Text style={styles.retryBadgeText}>Retry</Text>
+                                    </TouchableOpacity>
+                                  );
+                                }
+                                if (status === "unknown") {
+                                  return (
+                                    <TouchableOpacity
+                                      onPress={() => handleShowUnknownStatusModal(item)}
+                                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                      style={styles.unknownBadgeRow}
+                                    >
+                                      <Ionicons name="help-circle" size={13} color="#F59E0B" />
+                                      <Text style={styles.unknownBadgeText}>Uncertain</Text>
+                                    </TouchableOpacity>
                                   );
                                 }
                                 if (status === "read") {
@@ -1536,14 +2000,14 @@ const ChatDetails = () => {
           <TouchableOpacity
             style={[
               styles.sendIconButton,
-              (!inputText.trim() && !selectedImageUri && !isUploadingMedia) &&
+              (!inputText.trim() && !selectedImageUri && !isUploadingMedia && !isSubmitting) &&
                 styles.sendIconButtonDisabled,
             ]}
             onPress={handleSendMessage}
-            disabled={(!inputText.trim() && !selectedImageUri) || isUploadingMedia}
+            disabled={(!inputText.trim() && !selectedImageUri) || isUploadingMedia || isSubmitting}
             activeOpacity={0.8}
           >
-            {isUploadingMedia ? (
+            {isUploadingMedia || isSubmitting ? (
               <ActivityIndicator size="small" color={Palette.neutrals.white} />
             ) : (
               <Ionicons
@@ -2320,5 +2784,130 @@ const styles = StyleSheet.create({
   replyCloseButton: {
     padding: 4,
     marginLeft: 6,
+  },
+
+  // Reliable Delivery Status Badges
+  retryBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: "rgba(239, 68, 68, 0.2)",
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 4,
+  },
+  retryBadgeText: {
+    fontSize: 10,
+    fontFamily: "P600",
+    color: "#EF4444",
+  },
+  unknownBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: "rgba(245, 158, 11, 0.2)",
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 4,
+  },
+  unknownBadgeText: {
+    fontSize: 10,
+    fontFamily: "P600",
+    color: "#F59E0B",
+  },
+
+  // Delivery Uncertain Modal Styles
+  uncertainModalCard: {
+    width: "88%",
+    maxWidth: 380,
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: SpacingScale.lg,
+    alignItems: "center",
+  },
+  uncertainIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#FEF3C7",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: SpacingScale.sm,
+  },
+  uncertainModalTitle: {
+    ...Typography.h3,
+    fontFamily: "P700",
+    color: Palette.neutrals.ink,
+    textAlign: "center",
+    marginBottom: SpacingScale.xs,
+  },
+  uncertainModalSubtitle: {
+    ...Typography.bodyS,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    textAlign: "center",
+    lineHeight: 18,
+    marginBottom: SpacingScale.md,
+  },
+  uncertainSnippetBox: {
+    width: "100%",
+    backgroundColor: Palette.neutrals.lightGrey,
+    borderRadius: 8,
+    padding: SpacingScale.sm,
+    borderLeftWidth: 3,
+    borderLeftColor: "#F59E0B",
+    marginBottom: SpacingScale.base,
+  },
+  uncertainSnippetText: {
+    ...Typography.bodyS,
+    fontFamily: "P500",
+    color: Palette.neutrals.charcoal,
+    fontStyle: "italic",
+  },
+  uncertainActions: {
+    flexDirection: "row",
+    gap: SpacingScale.sm,
+    width: "100%",
+    marginBottom: SpacingScale.sm,
+  },
+  uncertainRefreshBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.neutrals.white,
+  },
+  uncertainRefreshBtnText: {
+    ...Typography.bodyS,
+    fontFamily: "P600",
+    color: Palette.primary.darkGreen,
+  },
+  uncertainRetryBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  uncertainRetryBtnText: {
+    ...Typography.bodyS,
+    fontFamily: "P600",
+    color: Palette.neutrals.white,
+  },
+  uncertainCancelBtn: {
+    paddingVertical: 6,
+  },
+  uncertainCancelBtnText: {
+    ...Typography.bodyS,
+    fontFamily: "P500",
+    color: Palette.neutrals.silver,
   },
 });

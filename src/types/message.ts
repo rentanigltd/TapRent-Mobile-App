@@ -114,7 +114,8 @@ export interface ChatMessage {
   deleted_at?: string | null;
   created_at: string;
   sender?: ChatUserParticipant;
-  status?: 'sending' | 'sent' | 'delivered' | 'read' | string;
+  status?: 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'unknown' | string;
+  client_id?: string;
   // UI helper fields
   isSender?: boolean;
   isSystem?: boolean;

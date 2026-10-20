@@ -39,7 +39,7 @@ const getWsUrl = (token: string): string => {
 export const useChatWebSocket = (targetConversationId?: string) => {
   const token = useSelector(selectToken);
   const currentUser = useSelector(selectUser);
-  const { toast, modal } = useToast();
+  const { modal } = useToast();
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -49,8 +49,11 @@ export const useChatWebSocket = (targetConversationId?: string) => {
   const activeConversationIdRef = useRef<string | null>(
     targetConversationId || null,
   );
+  const scheduleReconnectRef = useRef<() => void>(() => {});
+  const connectRef = useRef<() => void>(() => {});
 
   const [isConnected, setIsConnected] = useState<boolean>(false);
+  const [lastConnectedAt, setLastConnectedAt] = useState<number>(0);
   const [typingUsers, setTypingUsers] = useState<Record<string, boolean>>({});
   const [readReceipts, setReadReceipts] = useState<
     Record<string, { lastMessageId: string; readAt: string }>
@@ -61,18 +64,12 @@ export const useChatWebSocket = (targetConversationId?: string) => {
   const [editedMessage, setEditedMessage] = useState<ChatMessage | null>(null);
   const [deletedMessageId, setDeletedMessageId] = useState<string | null>(null);
 
-  // Keep targetConversationId in sync
-  useEffect(() => {
-    activeConversationIdRef.current = targetConversationId || null;
-    if (isConnected && targetConversationId) {
-      subscribe(targetConversationId);
-    }
-  }, [targetConversationId, isConnected]);
-
-  const sendRaw = useCallback((payload: Record<string, any>) => {
+  const sendRaw = useCallback((payload: Record<string, any>): boolean => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify(payload));
+      return true;
     }
+    return false;
   }, []);
 
   const subscribe = useCallback(
@@ -99,6 +96,14 @@ export const useChatWebSocket = (targetConversationId?: string) => {
     [sendRaw],
   );
 
+  // Keep targetConversationId in sync
+  useEffect(() => {
+    activeConversationIdRef.current = targetConversationId || null;
+    if (isConnected && targetConversationId) {
+      subscribe(targetConversationId);
+    }
+  }, [targetConversationId, isConnected, subscribe]);
+
   const sendMessage = useCallback(
     (
       conversationId: string,
@@ -106,8 +111,8 @@ export const useChatWebSocket = (targetConversationId?: string) => {
       messageType: "text" | "image" | "document" = "text",
       mediaUrls: string[] = [],
       replyTo?: ChatMessageReply | null,
-    ) => {
-      sendRaw({
+    ): boolean => {
+      return sendRaw({
         action: "send_message",
         conversation_id: conversationId,
         message_type: messageType,
@@ -140,6 +145,33 @@ export const useChatWebSocket = (targetConversationId?: string) => {
     [sendRaw],
   );
 
+  const scheduleReconnect = useCallback(() => {
+    if (!token) return;
+
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+    }
+
+    const attempts = reconnectAttemptsRef.current;
+    const initialInterval = 1000;
+    const maxInterval = 30000;
+    const jitter = Math.random() * 500;
+
+    const delay = Math.min(
+      initialInterval * Math.pow(2, attempts) + jitter,
+      maxInterval,
+    );
+    reconnectAttemptsRef.current += 1;
+
+    reconnectTimeoutRef.current = setTimeout(() => {
+      connectRef.current();
+    }, delay);
+  }, [token]);
+
+  useEffect(() => {
+    scheduleReconnectRef.current = scheduleReconnect;
+  }, [scheduleReconnect]);
+
   const connect = useCallback(() => {
     if (!token) return;
 
@@ -155,6 +187,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
 
       ws.onopen = () => {
         setIsConnected(true);
+        setLastConnectedAt(Date.now());
         reconnectAttemptsRef.current = 0;
 
         // Auto resubscribe to active room if set
@@ -256,30 +289,11 @@ export const useChatWebSocket = (targetConversationId?: string) => {
       console.warn("[WebSocket Connection Exception]:", err);
       scheduleReconnect();
     }
-  }, [token, currentUser?.id, subscribe, toast]);
+  }, [token, currentUser, subscribe, modal, scheduleReconnect]);
 
-  const scheduleReconnect = useCallback(() => {
-    if (!token) return;
-
-    if (reconnectTimeoutRef.current) {
-      clearTimeout(reconnectTimeoutRef.current);
-    }
-
-    const attempts = reconnectAttemptsRef.current;
-    const initialInterval = 1000;
-    const maxInterval = 30000;
-    const jitter = Math.random() * 500;
-
-    const delay = Math.min(
-      initialInterval * Math.pow(2, attempts) + jitter,
-      maxInterval,
-    );
-    reconnectAttemptsRef.current += 1;
-
-    reconnectTimeoutRef.current = setTimeout(() => {
-      connect();
-    }, delay);
-  }, [token, connect]);
+  useEffect(() => {
+    connectRef.current = connect;
+  }, [connect]);
 
   useEffect(() => {
     connect();
@@ -296,6 +310,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
 
   return {
     isConnected,
+    lastConnectedAt,
     subscribe,
     unsubscribe,
     sendMessage,
