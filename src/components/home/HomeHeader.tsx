@@ -54,7 +54,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           <UserAvatar name={userName} avatarUrl={avatarUrl} size={36} />
           <View>
             <Text style={{ fontSize: 11, fontFamily: 'P500', color: Palette.neutrals.ash }}>{greeting}</Text>
-            <Text style={{ fontSize: 15, fontFamily: 'P700', color: Palette.neutrals.ink }}>{userName}</Text>
+            <Text style={{
+              fontSize: 15,
+              fontFamily: 'P700',
+              color: Palette.neutrals.ink,
+              textTransform: 'capitalize'
+            }}>
+              {userName}
+            </Text>
           </View>
         </TouchableOpacity>
 
