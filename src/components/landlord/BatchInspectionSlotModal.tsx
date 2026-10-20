@@ -13,14 +13,20 @@ import {
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useCreateInspectionSlotsBatchMutation } from '@/services/landlordApi';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import {
+  useCreateInspectionSlotMutation,
+  useCreateInspectionSlotsBatchMutation,
+} from '@/services/landlordApi';
 import { useToast } from '@omnitoast/native';
+import { useSelector } from 'react-redux';
 
 interface BatchInspectionSlotModalProps {
   visible: boolean;
   onClose: () => void;
   propertyId: string;
   propertyTitle?: string;
+  initialMode?: 'single' | 'batch';
   onSuccess?: () => void;
 }
 
@@ -85,10 +91,17 @@ export function BatchInspectionSlotModal({
   onClose,
   propertyId,
   propertyTitle,
+  initialMode = 'single',
   onSuccess,
 }: BatchInspectionSlotModalProps) {
   const { toast, modal } = useToast();
-  const [createBatchSlots, { isLoading }] = useCreateInspectionSlotsBatchMutation();
+  const user = useSelector(selectUser);
+  const accountType = useSelector(selectAccountType);
+
+  const [scheduleMode, setScheduleMode] = useState<'single' | 'batch'>(initialMode);
+  const [createSingleSlot, { isLoading: isCreatingSingle }] = useCreateInspectionSlotMutation();
+  const [createBatchSlots, { isLoading: isCreatingBatch }] = useCreateInspectionSlotsBatchMutation();
+  const isLoading = isCreatingSingle || isCreatingBatch;
 
   const upcomingDays = getUpcomingDays(14);
 
@@ -129,39 +142,114 @@ export function BatchInspectionSlotModal({
   };
 
   const handleSubmit = async () => {
-    if (!date.trim()) {
-      toast.error('Please select an inspection date');
+    // 1. Host Role / Permissions Validation
+    const effectiveRole = (
+      accountType ||
+      user?.activeRole ||
+      user?.accountType ||
+      ''
+    ).toLowerCase();
+
+    const isAuthorizedHost =
+      effectiveRole === 'landlord' ||
+      effectiveRole === 'agent' ||
+      effectiveRole === 'admin';
+
+    if (!isAuthorizedHost) {
+      modal.error({
+        title: 'Permission Denied',
+        message: 'Only property owners (landlords) and assigned agents are permitted to manage inspection schedules.',
+      });
       return;
     }
 
-    if (endTime <= startTime) {
+    // 2. Date Format & Future Check
+    const trimmedDate = date.trim();
+    if (!trimmedDate) {
+      toast.error('Please select an inspection date');
+      return;
+    }
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (!datePattern.test(trimmedDate)) {
+      toast.error('Date must be in YYYY-MM-DD format');
+      return;
+    }
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (trimmedDate < todayStr) {
+      toast.error('Inspection date cannot be in the past');
+      return;
+    }
+
+    // 3. Time Window Validation
+    const trimmedStart = startTime.trim();
+    const trimmedEnd = endTime.trim();
+    if (!trimmedStart || !trimmedEnd) {
+      toast.error('Start time and end time are required');
+      return;
+    }
+    if (trimmedEnd <= trimmedStart) {
       toast.error('End time must be later than start time');
       return;
     }
 
-    try {
-      const res = await createBatchSlots({
-        property_id: propertyId,
-        body: {
-          date: date.trim(),
-          start_time: startTime.trim(),
-          end_time: endTime.trim(),
-          slot_duration_minutes: slotDuration,
-          break_duration_minutes: 0,
-        },
-      }).unwrap();
+    if (scheduleMode === 'single') {
+      try {
+        const res = await createSingleSlot({
+          property_id: propertyId,
+          body: {
+            date: trimmedDate,
+            start_time: trimmedStart,
+            end_time: trimmedEnd,
+          },
+        }).unwrap();
 
-      modal.success({
-        title: "Success",
-        message: res?.message || 'Inspection slots generated successfully!',
-      });
-      if (onSuccess) onSuccess();
-      onClose();
-    } catch (err: any) {
-      modal.error({
-        title: "Error",
-        message: err?.data?.message || err?.data?.error || 'Failed to generate inspection slots',
-      });
+        modal.success({
+          title: 'Success',
+          message: res?.message || 'Inspection slot created successfully!',
+        });
+        if (onSuccess) onSuccess();
+        onClose();
+      } catch (err: any) {
+        const errorMsg =
+          err?.data?.error || err?.data?.message || err?.message || 'Failed to create inspection slot';
+        if (/overlap|conflict|already exists|already booked/i.test(errorMsg)) {
+          modal.error({
+            title: 'Overlapping Slot',
+            message:
+              'This inspection time overlaps with an existing schedule for this property. Please select a different time window.',
+          });
+        } else {
+          modal.error({
+            title: 'Error',
+            message: errorMsg,
+          });
+        }
+      }
+    } else {
+      try {
+        const res = await createBatchSlots({
+          property_id: propertyId,
+          body: {
+            date: trimmedDate,
+            start_time: trimmedStart,
+            end_time: trimmedEnd,
+            slot_duration_minutes: slotDuration,
+            break_duration_minutes: 0,
+          },
+        }).unwrap();
+
+        modal.success({
+          title: 'Success',
+          message: res?.message || 'Inspection slots generated successfully!',
+        });
+        if (onSuccess) onSuccess();
+        onClose();
+      } catch (err: any) {
+        modal.error({
+          title: 'Error',
+          message: err?.data?.message || err?.data?.error || 'Failed to generate inspection slots',
+        });
+      }
     }
   };
 
@@ -182,7 +270,9 @@ export function BatchInspectionSlotModal({
           <View style={styles.modalHeader}>
             <View style={styles.headerTitleContainer}>
               <Ionicons name="calendar" size={22} color={Palette.primary.darkGreen} />
-              <Text style={styles.modalTitle}>Batch Inspection Schedule</Text>
+              <Text style={styles.modalTitle}>
+                {scheduleMode === 'single' ? 'Schedule Inspection Slot' : 'Batch Inspection Schedule'}
+              </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={20} color={Palette.neutrals.ash} />
@@ -194,6 +284,49 @@ export function BatchInspectionSlotModal({
               Property: {propertyTitle}
             </Text>
           ) : null}
+
+          {/* Schedule Mode Segmented Control */}
+          <View style={styles.modeToggleContainer}>
+            <TouchableOpacity
+              style={[styles.modeTab, scheduleMode === 'single' && styles.modeTabActive]}
+              onPress={() => setScheduleMode('single')}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="time-outline"
+                size={16}
+                color={scheduleMode === 'single' ? Palette.primary.darkGreen : Palette.neutrals.charcoal}
+              />
+              <Text
+                style={[
+                  styles.modeTabText,
+                  scheduleMode === 'single' && styles.modeTabTextActive,
+                ]}
+              >
+                Single Slot
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.modeTab, scheduleMode === 'batch' && styles.modeTabActive]}
+              onPress={() => setScheduleMode('batch')}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="layers-outline"
+                size={16}
+                color={scheduleMode === 'batch' ? Palette.primary.darkGreen : Palette.neutrals.charcoal}
+              />
+              <Text
+                style={[
+                  styles.modeTabText,
+                  scheduleMode === 'batch' && styles.modeTabTextActive,
+                ]}
+              >
+                Batch Generator
+              </Text>
+            </TouchableOpacity>
+          </View>
 
           <ScrollView
             contentContainerStyle={styles.scrollBody}
@@ -375,37 +508,41 @@ export function BatchInspectionSlotModal({
               </View>
             )}
 
-            {/* Slot Duration Selector */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Slot Duration</Text>
-              <View style={styles.optionsRow}>
-                {DURATION_OPTIONS.map((mins) => (
-                  <TouchableOpacity
-                    key={mins}
-                    style={[
-                      styles.optionChip,
-                      slotDuration === mins && styles.optionChipActive,
-                    ]}
-                    onPress={() => setSlotDuration(mins)}
-                  >
-                    <Text
+            {/* Slot Duration Selector (batch mode only) */}
+            {scheduleMode === 'batch' && (
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Slot Duration</Text>
+                <View style={styles.optionsRow}>
+                  {DURATION_OPTIONS.map((mins) => (
+                    <TouchableOpacity
+                      key={mins}
                       style={[
-                        styles.chipText,
-                        slotDuration === mins && styles.chipTextActive,
+                        styles.optionChip,
+                        slotDuration === mins && styles.optionChipActive,
                       ]}
+                      onPress={() => setSlotDuration(mins)}
                     >
-                      {mins} mins
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                      <Text
+                        style={[
+                          styles.chipText,
+                          slotDuration === mins && styles.chipTextActive,
+                        ]}
+                      >
+                        {mins} mins
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
-            </View>
+            )}
 
             {/* Information Banner */}
             <View style={styles.infoBanner}>
               <Ionicons name="information-circle-outline" size={18} color={Palette.primary.darkGreen} />
               <Text style={styles.infoBannerText}>
-                Generates repeating time slots between {startTime} and {endTime} for prospective tenant bookings.
+                {scheduleMode === 'single'
+                  ? `Creates a single inspection window from ${getStartTimeLabel()} to ${getEndTimeLabel()} on ${selectedDateLabel}.`
+                  : `Generates repeating time slots between ${getStartTimeLabel()} and ${getEndTimeLabel()} for prospective tenant bookings.`}
               </Text>
             </View>
           </ScrollView>
@@ -425,7 +562,9 @@ export function BatchInspectionSlotModal({
               {isLoading ? (
                 <ActivityIndicator color={Palette.neutrals.white} />
               ) : (
-                <Text style={styles.submitBtnText}>Generate Slots</Text>
+                <Text style={styles.submitBtnText}>
+                  {scheduleMode === 'single' ? 'Create Slot' : 'Generate Slots'}
+                </Text>
               )}
             </TouchableOpacity>
           </View>
@@ -709,6 +848,40 @@ const styles = StyleSheet.create({
   },
   disabledBtn: {
     opacity: 0.6,
+  },
+  modeToggleContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#F3F4F6',
+    borderRadius: 12,
+    padding: 3,
+    marginBottom: 4,
+  },
+  modeTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  modeTabActive: {
+    backgroundColor: Palette.neutrals.white,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  modeTabText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.charcoal,
+    fontSize: 12,
+  },
+  modeTabTextActive: {
+    color: Palette.primary.darkGreen,
+    fontFamily: 'P700',
   },
 });
 

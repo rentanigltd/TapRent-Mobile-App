@@ -21,11 +21,11 @@ export interface LandlordDashboardData {
     active_tenancies: number;
     total_revenue: number;
     pending_applications: number;
-    recent_activities?: Array<{
+    recent_activities?: {
         id: string;
         description: string;
         created_at: string;
-    }>;
+    }[];
 }
 
 export interface LandlordApplicationItem {
@@ -86,4 +86,21 @@ export interface CreateBatchSlotsPayload {
     end_time: string;
     slot_duration_minutes?: number;
     break_duration_minutes?: number;
+}
+
+export interface CreateSingleSlotPayload {
+    date: string;
+    start_time: string;
+    end_time: string;
+}
+
+export interface SingleSlotResponseData {
+    id?: string;
+    property_id?: string;
+    slot_date?: string;
+    start_time?: string;
+    end_time?: string;
+    status?: string;
+    created_at?: string;
+    updated_at?: string;
 }

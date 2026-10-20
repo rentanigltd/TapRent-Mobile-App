@@ -11,6 +11,23 @@ export interface InspectionSlot {
     current_attendees?: number;
 }
 
+export interface CreateSingleInspectionSlotPayload {
+    date: string;       // YYYY-MM-DD
+    start_time: string; // HH:mm
+    end_time: string;   // HH:mm
+}
+
+export interface SingleInspectionSlotResponseData {
+    id?: string;
+    property_id?: string;
+    slot_date?: string;
+    start_time?: string;
+    end_time?: string;
+    status?: string;
+    created_at?: string;
+    updated_at?: string;
+}
+
 export interface InspectionAvailabilityData {
     property_id: string;
     date: string;

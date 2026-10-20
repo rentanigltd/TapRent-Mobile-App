@@ -2,13 +2,14 @@ import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
 import {
   BookInspectionPayload,
+  CreateSingleInspectionSlotPayload,
   InspectionAvailabilityData,
   InspectionBooking,
   InspectionBookingItem,
   InspectionInventoryLogData,
   InspectionInventoryLogPayload,
-  InspectionSlot,
   RescheduleInspectionPayload,
+  SingleInspectionSlotResponseData,
   UpdateInspectionStatusPayload,
 } from '@/types/inspection';
 
@@ -48,6 +49,15 @@ export const inspectionApi = api.injectEndpoints({
         url: `/inspections/${inspection_id}/cancel`,
         method: 'POST',
         body: { reason },
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
+
+    createInspectionSlot: builder.mutation<ApiResponse<SingleInspectionSlotResponseData>, { property_id: string; body: CreateSingleInspectionSlotPayload }>({
+      query: ({ property_id, body }) => ({
+        url: `/properties/${property_id}/inspection-slots`,
+        method: 'POST',
+        body,
       }),
       invalidatesTags: ['Inspections'],
     }),
@@ -124,6 +134,7 @@ export const {
   useGetInspectionDetailsQuery,
   useUpdateInspectionStatusMutation,
   useCancelInspectionMutation,
+  useCreateInspectionSlotMutation,
   useDeleteInspectionSlotMutation,
   useGetInspectionAvailabilityQuery,
   useBookInspectionMutation,

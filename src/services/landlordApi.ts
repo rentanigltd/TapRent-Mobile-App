@@ -1,7 +1,17 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
 import { DirectoryPaginatedResponse, LandlordSearchQuery, PublicLandlordProfile } from '@/types/directory';
-import { AssignOfflineTenantPayload, CreateBatchSlotsPayload, LandlordApplicationItem, LandlordDashboardData, LandlordProfileData, LandlordTenantItem, UpdateLandlordProfilePayload } from '@/types/landlord';
+import {
+  AssignOfflineTenantPayload,
+  CreateBatchSlotsPayload,
+  CreateSingleSlotPayload,
+  LandlordApplicationItem,
+  LandlordDashboardData,
+  LandlordProfileData,
+  LandlordTenantItem,
+  SingleSlotResponseData,
+  UpdateLandlordProfilePayload,
+} from '@/types/landlord';
 
 
 export const landlordApi = api.injectEndpoints({
@@ -80,6 +90,15 @@ export const landlordApi = api.injectEndpoints({
       invalidatesTags: ['Landlord'],
     }),
 
+    createInspectionSlot: builder.mutation<ApiResponse<SingleSlotResponseData>, { property_id: string; body: CreateSingleSlotPayload }>({
+      query: ({ property_id, body }) => ({
+        url: `/properties/${property_id}/inspection-slots`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
+
     createInspectionSlotsBatch: builder.mutation<ApiResponse<void>, { property_id: string; body: CreateBatchSlotsPayload }>({
       query: ({ property_id, body }) => ({
         url: `/properties/${property_id}/inspection-slots/batch`,
@@ -121,6 +140,7 @@ export const {
   useGetTenancyHistoryQuery,
   useTerminateTenancyMutation,
   useAssignOfflineTenantMutation,
+  useCreateInspectionSlotMutation,
   useCreateInspectionSlotsBatchMutation,
   useSearchLandlordsQuery,
   useGetLandlordPublicProfileQuery,

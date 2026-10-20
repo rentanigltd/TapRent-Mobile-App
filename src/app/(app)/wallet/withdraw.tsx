@@ -4,7 +4,7 @@ import { useWallet } from '@/hooks/useWallet';
 import { UserBankAccount } from '@/types/bank';
 import { WithdrawalPreviewResponse } from '@/types/wallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -224,11 +224,11 @@ export default function WalletWithdrawScreen() {
 
   const isFormReady = Boolean(
     numAmount > 0 &&
-      numAmount <= available &&
-      password.trim().length > 0 &&
-      !isWithdrawing &&
-      !isFrozen &&
-      availableCash !== null
+    numAmount <= available &&
+    password.trim().length > 0 &&
+    !isWithdrawing &&
+    !isFrozen &&
+    availableCash !== null
   );
 
   const getBankInitials = (name?: string) => {
@@ -605,7 +605,7 @@ export default function WalletWithdrawScreen() {
           >
             {isWithdrawing ? (
               <View style={styles.btnRow}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={Palette.neutrals.white} />
                 <Text style={styles.submitBtnText}>Authorizing Withdrawal...</Text>
               </View>
             ) : (
@@ -623,7 +623,7 @@ export default function WalletWithdrawScreen() {
                 <Ionicons
                   name="arrow-forward-circle"
                   size={20}
-                  color={isFormReady ? '#FFFFFF' : Palette.neutrals.ash}
+                  color={isFormReady ? Palette.neutrals.white : Palette.neutrals.ash}
                 />
               </View>
             )}

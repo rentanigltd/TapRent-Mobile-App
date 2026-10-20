@@ -6,7 +6,7 @@ import { AppInput } from "@/components/ui/app-input";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { setAuthSuccess } from "@/features/auth/authSlice";
 import { useBiometric } from "@/hooks/useBiometric";
-import { useLoginMutation } from "@/services/authApi";
+import { useLoginMutation, useRestoreAccountMutation } from "@/services/authApi";
 import { saveAuthSession } from "@/utils/authStorage";
 import { setOnboardingCompleted } from "@/utils/onboardingStorage";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
@@ -25,6 +25,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch } from "react-redux";
 
+const isDeletedAccountError = (message: string) => {
+  if (!message) return false;
+  return /(?:account.*deleted|deleted.*account|account.*deactivated|deactivated.*account|account.*revoked)/i.test(
+    message
+  );
+};
+
 const Welcome = () => {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -41,6 +48,7 @@ const Welcome = () => {
   } = useBiometric();
 
   const [loginUser, { isLoading: isLoggingIn }] = useLoginMutation();
+  const [restoreAccount, { isLoading: isRestoring }] = useRestoreAccountMutation();
 
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -107,17 +115,121 @@ const Welcome = () => {
     [biometricEnabled, saveCredentials, dispatch, router]
   );
 
+  const handleRestoreAccount = useCallback(
+    async (email: string, plainPass: string) => {
+      try {
+        const response = await restoreAccount({
+          email: email.trim(),
+          password: plainPass.trim(),
+        }).unwrap();
+
+        if (response.success) {
+          // Check if restoration response automatically included authentication tokens
+          const hasTokens = Boolean(
+            response.data &&
+            (response.data.access_token || (response.data as any).token) &&
+            response.data.user
+          );
+
+          if (hasTokens) {
+            modal.success({
+              title: "Account Restored",
+              message:
+                response.message ||
+                "Your account has been successfully restored and logged in.",
+            });
+            await finalizeLogin(response, email.trim(), plainPass.trim());
+          } else {
+            // Backend restored the account record but requires fresh credentials sign-in
+            modal.success({
+              title: "Account Restored",
+              message:
+                response.message ||
+                "Your account has been restored successfully. Please sign in with your credentials.",
+            });
+          }
+        } else {
+          modal.error({
+            title: "Restoration Failed",
+            message:
+              response.error ||
+              (response as any).message ||
+              "Could not restore this account.",
+          });
+        }
+      } catch (err: any) {
+        const status = err?.status;
+        const errorMsg =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          "";
+
+        if (
+          status === 401 ||
+          /invalid.*password|invalid.*credentials/i.test(errorMsg)
+        ) {
+          modal.error({
+            title: "Restoration Failed",
+            message: "Invalid email or password for account restoration.",
+          });
+        } else if (
+          status === 400 ||
+          /already active|not deleted/i.test(errorMsg)
+        ) {
+          modal.error({
+            title: "Account Active",
+            message:
+              "This account is currently active and not deleted. Please sign in normally.",
+          });
+        } else {
+          modal.error({
+            title: "Restoration Error",
+            message:
+              errorMsg ||
+              "Failed to restore account. Please contact customer support.",
+          });
+        }
+      }
+    },
+    [restoreAccount, finalizeLogin, modal]
+  );
+
   const handleFailedLogin = useCallback(
-    (err: any, fallback: string) => {
+    (
+      err: any,
+      fallback: string,
+      attemptedEmail?: string,
+      attemptedPassword?: string
+    ) => {
       const errorMessage =
         err?.data?.error ||
         err?.data?.message ||
         err?.error ||
         (err?.message && err.message !== "Aborted" ? err.message : null) ||
         fallback;
+
+      // Only prompt for restoration if the backend error explicitly indicates a deleted or deactivated account
+      if (
+        attemptedEmail &&
+        attemptedPassword &&
+        isDeletedAccountError(errorMessage)
+      ) {
+        modal.info({
+          title: "Restore Account?",
+          message:
+            "This account was previously deleted or deactivated. Would you like to restore your account?",
+          confirmLabel: "Restore Account",
+          cancelLabel: "Cancel",
+          onConfirm: () =>
+            handleRestoreAccount(attemptedEmail, attemptedPassword),
+        });
+        return;
+      }
+
       modal.error({ title: "Error", message: errorMessage });
     },
-    [modal]
+    [modal, handleRestoreAccount]
   );
 
   const handleBiometricLogin = useCallback(async () => {
@@ -132,11 +244,23 @@ const Welcome = () => {
       if (response.success && response.data) {
         await finalizeLogin(response, creds.email, creds.password);
       } else {
-        modal.error({
-          title: "Error",
-          message:
-            response.error || response.message || "Biometric login failed.",
-        });
+        const errorMessage =
+          response.error || response.message || "Biometric login failed.";
+        if (isDeletedAccountError(errorMessage)) {
+          modal.info({
+            title: "Restore Account?",
+            message:
+              "This account was previously deleted or deactivated. Would you like to restore your account?",
+            confirmLabel: "Restore Account",
+            cancelLabel: "Cancel",
+            onConfirm: () => handleRestoreAccount(creds.email, creds.password),
+          });
+        } else {
+          modal.error({
+            title: "Error",
+            message: errorMessage,
+          });
+        }
       }
     } catch (err: any) {
       // User cancelled the biometric prompt — stay silent
@@ -146,9 +270,19 @@ const Welcome = () => {
       ) {
         return;
       }
-      handleFailedLogin(err, "Biometric login failed. Please log in manually.");
+      handleFailedLogin(
+        err,
+        "Biometric login failed. Please log in manually."
+      );
     }
-  }, [biometricLogin, loginUser, finalizeLogin, modal, handleFailedLogin]);
+  }, [
+    biometricLogin,
+    loginUser,
+    finalizeLogin,
+    modal,
+    handleFailedLogin,
+    handleRestoreAccount,
+  ]);
 
   useEffect(() => {
     const autoLogin = async () => {
@@ -184,15 +318,29 @@ const Welcome = () => {
           response.error ||
           (response as any).message ||
           "Login failed. Please check your credentials.";
-        modal.error({
-          title: "Error",
-          message: errorMessage,
-        });
+        if (isDeletedAccountError(errorMessage)) {
+          modal.info({
+            title: "Restore Account?",
+            message:
+              "This account was previously deleted or deactivated. Would you like to restore your account?",
+            confirmLabel: "Restore Account",
+            cancelLabel: "Cancel",
+            onConfirm: () =>
+              handleRestoreAccount(emailOrPhone.trim(), password.trim()),
+          });
+        } else {
+          modal.error({
+            title: "Error",
+            message: errorMessage,
+          });
+        }
       }
     } catch (err: any) {
       handleFailedLogin(
         err,
-        "Invalid email or password. Please check your credentials and try again."
+        "Invalid email or password. Please check your credentials and try again.",
+        emailOrPhone.trim(),
+        password.trim()
       );
     }
   };
@@ -274,7 +422,7 @@ const Welcome = () => {
           <AppButton
             title="Log In"
             onPress={handleLogin}
-            loading={isLoggingIn}
+            loading={isLoggingIn || isRestoring}
             style={styles.continueButton}
           />
 

@@ -9,6 +9,8 @@ import {
   RegisterPayload,
   RegisterResponseData,
   ResetPasswordPayload,
+  RestoreAccountPayload,
+  RestoreAccountResponseData,
   SendPhoneOtpPayload,
   SendPhoneOtpResponseData,
   TenantProfileData,
@@ -99,6 +101,15 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    restoreAccount: builder.mutation<ApiResponse<RestoreAccountResponseData>, RestoreAccountPayload>({
+      query: (credentials) => ({
+        url: '/auth/restore-account',
+        method: 'POST',
+        body: credentials,
+      }),
+      invalidatesTags: ['Auth', 'User'],
+    }),
+
     logout: builder.mutation<ApiResponse<void>, LogoutPayload | void>({
       query: (payload) => ({
         url: '/auth/logout',
@@ -114,6 +125,7 @@ export const authApi = api.injectEndpoints({
 export const {
   useLoginMutation,
   useRegisterMutation,
+  useRestoreAccountMutation,
   useVerifyPhoneOtpMutation,
   useSendPhoneOtpMutation,
   useSendPublicEmailOtpMutation,

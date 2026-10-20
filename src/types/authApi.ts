@@ -49,6 +49,13 @@ export interface LoginResponseData {
     user: LoginUser;
 }
 
+export interface RestoreAccountPayload {
+    email: string;
+    password: string;
+}
+
+export type RestoreAccountResponseData = LoginResponseData;
+
 export interface RegisterPayload {
     password: string;
     confirm_password: string;

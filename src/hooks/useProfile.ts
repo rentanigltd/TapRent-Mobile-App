@@ -310,7 +310,7 @@ export function useProfile() {
 
       // 1. General Profile / KYC Update
       const kycPayload: UpdateGeneralKycPayload = {
-        country: "Nigeria",
+        country: generalData?.kyc?.country || "Nigeria",
         state: editState || generalData?.kyc?.state || undefined,
         lga: editLga || generalData?.kyc?.lga || undefined,
         avatar_url: editAvatar || userAvatar || undefined,
@@ -337,72 +337,7 @@ export function useProfile() {
         return;
       }
 
-
-      // 2. Service Provider Profile Update (if Service Provider)
-      if (isServiceProvider) {
-        const businessName =
-          editBusinessName.trim() ||
-          serviceProviderData?.business_name ||
-          editName.trim() ||
-          "Artisan Services";
-        const category =
-          editCategory.trim().toLowerCase() ||
-          serviceProviderData?.category ||
-          "general_repairs";
-        const parsedYears = editYearsExperience
-          ? parseInt(editYearsExperience, 10)
-          : (serviceProviderData?.years_of_experience ?? 1);
-
-        const spPayload: UpdateServiceProviderProfilePayload = {
-          business_name: businessName,
-          category,
-          sub_categories: serviceProviderData?.sub_categories || [],
-          years_of_experience: Number.isNaN(parsedYears) ? 1 : parsedYears,
-          certifications: serviceProviderData?.certifications || [],
-          service_radius_km: serviceProviderData?.service_radius_km ?? 25,
-        };
-
-        const spRes = await updateServiceProviderProfile(spPayload).unwrap();
-        if ((spRes as any)?.error || (spRes as any)?.success === false) {
-          modal.error({
-            title: "Update Failed",
-            message: (spRes as any)?.message || (spRes as any)?.error || "Failed to update artisan profile",
-          });
-          return;
-        }
-      }
-
-      // 3. Agent Profile Update (if Agent)
-      if (isAgent) {
-        const parsedYears = editAgentYearsExperience.trim()
-          ? parseInt(editAgentYearsExperience.trim(), 10)
-          : (agentData?.experience_years ?? undefined);
-
-        const agentPayload: UpdateAgentProfilePayload = {
-          agency_name: editAgencyName.trim() || agentData?.agency_name || undefined,
-          license_number: editLicenseNumber.trim() || agentData?.license_number || undefined,
-          cac_number: editCacNumber.trim() || agentData?.cac_number || undefined,
-          experience_years: !Number.isNaN(parsedYears) ? parsedYears : undefined,
-          specialties: editSpecialties.length > 0 ? editSpecialties : agentData?.specialties,
-          office_address: {
-            street: editOfficeStreet.trim() || agentData?.office_address?.street || undefined,
-            city: editOfficeCity.trim() || agentData?.office_address?.city || undefined,
-            state: editState || agentData?.office_address?.state || undefined,
-            postal_code: editOfficePostalCode.trim() || agentData?.office_address?.postal_code || undefined,
-            country: "Nigeria",
-          },
-        };
-
-        const agentRes = await updateAgentProfile(agentPayload).unwrap();
-        if ((agentRes as any)?.error || (agentRes as any)?.success === false) {
-          modal.error({
-            title: "Update Failed",
-            message: (agentRes as any)?.message || (agentRes as any)?.error || "Failed to update agent profile",
-          });
-          return;
-        }
-      }
-
+      // KYC succeeded: sync local Redux state and stored auth user immediately
       const updatedLastNameChangeDate = isNameChanged
         ? new Date().toISOString()
         : (user as any)?.lastNameChangeDate;
@@ -431,6 +366,100 @@ export function useProfile() {
         tradeCategory: editCategory || undefined,
         lastNameChangeDate: updatedLastNameChangeDate,
       } as any);
+
+      // 2. Service Provider Profile Update (if Service Provider)
+      let spUpdateError: string | null = null;
+      if (isServiceProvider) {
+        try {
+          const businessName =
+            editBusinessName.trim() ||
+            serviceProviderData?.business_name ||
+            editName.trim() ||
+            "Artisan Services";
+          const category =
+            editCategory.trim().toLowerCase() ||
+            serviceProviderData?.category ||
+            "general_repairs";
+          const parsedYears = editYearsExperience
+            ? parseInt(editYearsExperience, 10)
+            : (serviceProviderData?.years_of_experience ?? 1);
+
+          const spPayload: UpdateServiceProviderProfilePayload = {
+            business_name: businessName,
+            category,
+            sub_categories: serviceProviderData?.sub_categories || [],
+            years_of_experience: Number.isNaN(parsedYears) ? 1 : parsedYears,
+            certifications: serviceProviderData?.certifications || [],
+            service_radius_km: serviceProviderData?.service_radius_km ?? 25,
+          };
+
+          const spRes = await updateServiceProviderProfile(spPayload).unwrap();
+          if ((spRes as any)?.error || (spRes as any)?.success === false) {
+            spUpdateError = (spRes as any)?.message || (spRes as any)?.error || "Failed to update artisan profile";
+          }
+        } catch (err: any) {
+          spUpdateError = err?.data?.message || err?.data?.error || err?.message || "Failed to update artisan profile";
+        }
+      }
+
+      // 3. Agent Profile Update (if Agent)
+      let agentUpdateError: string | null = null;
+      if (isAgent) {
+        try {
+          const parsedYears = editAgentYearsExperience.trim()
+            ? parseInt(editAgentYearsExperience.trim(), 10)
+            : (agentData?.experience_years ?? undefined);
+
+          const effectiveStreet = editOfficeStreet.trim() || agentData?.office_address?.street || undefined;
+          const effectiveCity = editOfficeCity.trim() || agentData?.office_address?.city || undefined;
+          const effectiveState = editState || agentData?.office_address?.state || generalData?.kyc?.state || undefined;
+          const effectivePostal = editOfficePostalCode.trim() || agentData?.office_address?.postal_code || undefined;
+          const effectiveCountry = agentData?.office_address?.country || generalData?.kyc?.country || "Nigeria";
+
+          const hasAddressInfo = Boolean(effectiveStreet || effectiveCity || effectiveState || effectivePostal);
+
+          const agentPayload: UpdateAgentProfilePayload = {
+            agency_name: editAgencyName.trim() || agentData?.agency_name || undefined,
+            license_number: editLicenseNumber.trim() || agentData?.license_number || undefined,
+            cac_number: editCacNumber.trim() || agentData?.cac_number || undefined,
+            experience_years: !Number.isNaN(parsedYears) ? parsedYears : undefined,
+            specialties: editSpecialties.length > 0 ? editSpecialties : agentData?.specialties,
+            office_address: hasAddressInfo
+              ? {
+                  street: effectiveStreet,
+                  city: effectiveCity,
+                  state: effectiveState,
+                  postal_code: effectivePostal,
+                  country: effectiveCountry,
+                }
+              : agentData?.office_address || undefined,
+          };
+
+          const agentRes = await updateAgentProfile(agentPayload).unwrap();
+          if ((agentRes as any)?.error || (agentRes as any)?.success === false) {
+            agentUpdateError = (agentRes as any)?.message || (agentRes as any)?.error || "Failed to update agent profile";
+          }
+        } catch (err: any) {
+          agentUpdateError = err?.data?.message || err?.data?.error || err?.message || "Failed to update agent profile";
+        }
+      }
+
+      // Handle partial failures with clear reporting
+      if (agentUpdateError) {
+        modal.error({
+          title: "Partial Update Failure",
+          message: `Personal profile was saved, but updating agency details failed: ${agentUpdateError}. Please check your agency information and try again.`,
+        });
+        return;
+      }
+
+      if (spUpdateError) {
+        modal.error({
+          title: "Partial Update Failure",
+          message: `Personal profile was saved, but updating artisan details failed: ${spUpdateError}. Please check your artisan information and try again.`,
+        });
+        return;
+      }
 
       modal.success({
         title: "Success",
