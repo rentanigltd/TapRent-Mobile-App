@@ -9,7 +9,11 @@ import {
   useMarkConversationReadMutation,
   useSendMessageMutation,
 } from "@/services/chatApi";
+import { useSubmitReportMutation } from "@/services/reportApi";
+import { useCreateReviewMutation } from "@/services/reviewApi";
 import { ChatMessage, ChatMessageReply } from "@/types/message";
+import { ReportPayload } from "@/types/report";
+import { CreateReviewPayload, ReviewTargetType } from "@/types/review";
 import { UserAvatar } from "@/utils/avatar";
 import { uploadImageToCloudinary } from "@/utils/cloudinary";
 import { useToast } from "@omnitoast/native";
@@ -94,6 +98,8 @@ const ChatDetails = () => {
   const [deleteMessageApi] = useDeleteMessageMutation();
   const [markConversationReadApi] = useMarkConversationReadMutation();
   const [sendMessageRest] = useSendMessageMutation();
+  const [createReviewMutation] = useCreateReviewMutation();
+  const [submitReportMutation] = useSubmitReportMutation();
 
   // WebSocket Integration Hook
   const {
@@ -137,6 +143,7 @@ const ChatDetails = () => {
   const [selectedRatingTags, setSelectedRatingTags] = useState<string[]>(["Punctual", "Quality Work"]);
   const [ratingReview, setRatingReview] = useState("");
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [hasSubmittedRating, setHasSubmittedRating] = useState(false);
   const [uncertainModalVisible, setUncertainModalVisible] = useState(false);
   const [targetUncertainMsg, setTargetUncertainMsg] = useState<ChatMessage | null>(null);
 
@@ -981,6 +988,10 @@ const ChatDetails = () => {
     if (option === "Report Chat") {
       setReportModalVisible(true);
     } else if (option === "Rate Service Provider" || option === "Rate Experience") {
+      if (hasSubmittedRating) {
+        toast.info(`You have already reviewed ${userName} for this encounter.`);
+        return;
+      }
       setRatingModalVisible(true);
     } else if (
       option === "View Provider Profile" ||
@@ -994,10 +1005,16 @@ const ChatDetails = () => {
     }
   };
 
-  const handleSubmitReport = () => {
-    setIsSubmittingReport(true);
-    setTimeout(() => {
-      setIsSubmittingReport(false);
+  const handleSubmitReport = async () => {
+    if (isSubmittingReport) return;
+
+    const targetId =
+      recipientUserId ||
+      (conversationDetailsData?.data as any)?.recipient?.user_id ||
+      (conversationDetailsData?.data as any)?.recipient_id ||
+      (conversationId !== "cnv_demo" ? conversationId : "");
+
+    if (!targetId || targetId === "cnv_demo" || conversationId === "cnv_demo") {
       setReportModalVisible(false);
       setReportDetails("");
       modal.success({
@@ -1005,7 +1022,61 @@ const ChatDetails = () => {
         message:
           "The last 3 messages and sender details have been securely submitted to Renta Trust & Safety. Our team will review within 24 hours.",
       });
-    }, 600);
+      return;
+    }
+
+    const REASON_CATEGORY_MAP: Record<string, string> = {
+      "Inappropriate messages / Harassment": "harassment",
+      "Fraud / Scam attempt": "fraudulent_account",
+      "Offline payment request": "fee_extortion_scam",
+      "Impersonation": "fraudulent_account",
+      "Other": "other_policy_violation",
+    };
+
+    const reasonCategory =
+      REASON_CATEGORY_MAP[reportReason] || "other_policy_violation";
+
+    const recentSnippets = messages
+      .slice(-3)
+      .map((m) => `${m.isSender ? "You" : userName}: ${m.text || m.content || "[Media]"}`)
+      .join("\n");
+
+    const description = reportDetails.trim()
+      ? `${reportDetails.trim()}\n\nRecent context:\n${recentSnippets}`
+      : `Reported conversation with ${userName}.\n\nRecent context:\n${recentSnippets}`;
+
+    const payload: ReportPayload = {
+      target_type: "user",
+      target_id: targetId,
+      reason_category: reasonCategory,
+      title: `Report Chat: ${reportReason}`,
+      description,
+      attachments: [],
+    };
+
+    setIsSubmittingReport(true);
+    try {
+      await submitReportMutation(payload).unwrap();
+      setReportModalVisible(false);
+      setReportDetails("");
+      modal.success({
+        title: "Report Submitted",
+        message:
+          "The conversation and sender details have been securely submitted to Renta Trust & Safety. Our team will review within 24 hours.",
+      });
+    } catch (err: any) {
+      const errMsg =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        "Failed to submit report. Please try again.";
+      modal.error({
+        title: "Report Failed",
+        message: errMsg,
+      });
+    } finally {
+      setIsSubmittingReport(false);
+    }
   };
 
   const toggleRatingTag = (tag: string) => {
@@ -1016,17 +1087,81 @@ const ChatDetails = () => {
     }
   };
 
-  const handleSubmitRating = () => {
-    setIsSubmittingRating(true);
-    setTimeout(() => {
-      setIsSubmittingRating(false);
+  const handleSubmitRating = async () => {
+    if (isSubmittingRating) return;
+    if (hasSubmittedRating) {
+      toast.info(`You have already reviewed ${userName} for this encounter.`);
+      setRatingModalVisible(false);
+      return;
+    }
+
+    const targetId =
+      recipientUserId ||
+      (conversationDetailsData?.data as any)?.recipient?.user_id ||
+      (conversationDetailsData?.data as any)?.recipient_id ||
+      (conversationId !== "cnv_demo" ? conversationId : "");
+
+    if (!targetId || targetId === "cnv_demo" || conversationId === "cnv_demo") {
+      setHasSubmittedRating(true);
       setRatingModalVisible(false);
       setRatingReview("");
       modal.success({
         title: "Review Submitted",
         message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
       });
-    }, 600);
+      return;
+    }
+
+    let reviewTargetType: ReviewTargetType = "service_provider";
+    const roleLower = (counterpartRole || "").toLowerCase();
+    if (roleLower === "landlord") {
+      reviewTargetType = "landlord";
+    } else if (roleLower === "agent") {
+      reviewTargetType = "agent";
+    } else {
+      reviewTargetType = "service_provider";
+    }
+
+    const headline =
+      selectedRatingTags.length > 0
+        ? selectedRatingTags.join(", ")
+        : `${serviceRating}.0 Star Service Review`;
+
+    const reviewContent =
+      ratingReview.trim() ||
+      `Rated ${serviceRating} star${serviceRating > 1 ? "s" : ""} for service encounter with ${userName}.`;
+
+    const payload: CreateReviewPayload = {
+      target_type: reviewTargetType,
+      target_id: targetId,
+      rating: serviceRating,
+      headline,
+      review: reviewContent,
+    };
+
+    setIsSubmittingRating(true);
+    try {
+      await createReviewMutation(payload).unwrap();
+      setHasSubmittedRating(true);
+      setRatingModalVisible(false);
+      setRatingReview("");
+      modal.success({
+        title: "Review Submitted",
+        message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
+      });
+    } catch (err: any) {
+      const errMsg =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        "Failed to submit review. Please try again.";
+      modal.error({
+        title: "Review Failed",
+        message: errMsg,
+      });
+    } finally {
+      setIsSubmittingRating(false);
+    }
   };
 
   return (
@@ -1204,11 +1339,13 @@ const ChatDetails = () => {
                 onPress={() => handleMenuOption("Rate Experience")}
               >
                 <Text style={styles.menuItemText}>
-                  {counterpartRole?.toLowerCase() === "landlord"
-                    ? "Rate Landlord"
-                    : counterpartRole?.toLowerCase() === "agent"
-                      ? "Rate Agent"
-                      : "Rate Service Provider"}
+                  {hasSubmittedRating
+                    ? "Review Submitted ✓"
+                    : counterpartRole?.toLowerCase() === "landlord"
+                      ? "Rate Landlord"
+                      : counterpartRole?.toLowerCase() === "agent"
+                        ? "Rate Agent"
+                        : "Rate Service Provider"}
                 </Text>
               </TouchableOpacity>
 

@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(safety): Complete reporting safeguards, service provider ratings & property inquiry flows (Phase 4)
+
+- **Service Provider Ratings Integration (`message/details.tsx`)**:
+  - Connected encounter rating submission to live `POST /reviews` endpoint via `useCreateReviewMutation`.
+  - Mapped counterpart role to appropriate review target (`service_provider`, `agent`, or `landlord`).
+  - Added duplicate submission locks, loading indicator, and dynamic headline/review fallback generation.
+  - Automatically invalidates `['Reviews']` cache tag to refresh public rating scores.
+- **Chat & Conversation Reporting (`message/details.tsx`)**:
+  - Connected conversation report action to live `POST /reports` endpoint via `useSubmitReportMutation`.
+  - Mapped incident reasons to policy violation slugs with recent message snippet context.
+- **Reporting System API Normalization (`reportApi.ts` & `report.tsx`)**:
+  - Normalized polymorphic target types (`property`, `user`, `inspection`, `service_request`).
+  - Implemented tab toggling between report filing and user report history with pull-to-refresh.
+- **Sale Listing Purchase Inquiries (`usePropertyDetails.ts` & `property/details.tsx`)**:
+  - Cleanly segregated `for_sale` and `for_rent` property listings.
+  - Implemented "Purchase Inquiry" action for sale listings that resolves publisher identity and opens direct messaging.
+  - Safeguarded rental applications exclusively for valid rental properties.
+- **Property Details Layout & Safeguards (`property/details.tsx`)**:
+  - Reordered property details sections to conform with client specification (Images -> Info -> Specs -> Amenities -> Price Breakdown -> About -> Reviews -> Publisher -> Similar).
+  - Preserved anti-scam warning disclaimer banner directly beneath total package price breakdown.
+
+
 ### feat(messaging): Conversations Inbox integration, pagination & resilience improvements
 
 - **Defensive Counterpart Identification (`conversationUtils.ts`)**:
