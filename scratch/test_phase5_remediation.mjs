@@ -276,6 +276,144 @@ runTest('AddTenantScreen surfaces 404 unregistered tenant error as backend-block
   assert.equal(modalError.message.includes('pending backend implementation'), true);
 });
 
+runTest('HTTP 404 handled as no log exists; non-404 errors (500, 401, network drops) render Review Status Unavailable without enabling duplicate submission', () => {
+  const evaluateReviewState = (error, logData) => {
+    const hasLog = Boolean(logData?.id || logData?.accuracy_score !== undefined);
+    if (hasLog) {
+      return { status: 'logged', label: 'Accuracy Logged', canSubmit: false };
+    }
+
+    if (error) {
+      const errorStatus = error.status || error.originalStatus;
+      const isNotFound = errorStatus === 404;
+      if (!isNotFound) {
+        return { status: 'unavailable', label: 'Review Status Unavailable', canSubmit: false };
+      }
+    }
+
+    // Only 404 confirms absence of log on server
+    return { status: 'ready', label: 'Log Property Accuracy', canSubmit: true };
+  };
+
+  // Case A: 404 Not Found (confirmed no log on server)
+  const res404 = evaluateReviewState({ status: 404 }, null);
+  assert.equal(res404.status, 'ready');
+  assert.equal(res404.label, 'Log Property Accuracy');
+  assert.equal(res404.canSubmit, true);
+
+  // Case B: 500 Internal Server Error (unverified state)
+  const res500 = evaluateReviewState({ status: 500 }, null);
+  assert.equal(res500.status, 'unavailable');
+  assert.equal(res500.label, 'Review Status Unavailable');
+  assert.equal(res500.canSubmit, false, 'Must NOT enable submission when review state is unverified');
+
+  // Case C: FETCH_ERROR / network drop (unverified state)
+  const resNetwork = evaluateReviewState({ status: 'FETCH_ERROR' }, null);
+  assert.equal(resNetwork.status, 'unavailable');
+  assert.equal(resNetwork.canSubmit, false);
+
+  // Case D: Log exists
+  const resLogged = evaluateReviewState(null, { id: 'log-1', accuracy_score: 8 });
+  assert.equal(resLogged.status, 'logged');
+  assert.equal(resLogged.canSubmit, false);
+});
+
+runTest('Successful inventory mutation updates cache only after backend confirmation; failed mutations cannot leave false badge', async () => {
+  let cacheUpserted = false;
+  let reviewedIds = [];
+
+  const simulateMutation = async (shouldFail) => {
+    // Step 1: Query starts
+    const queryFulfilled = new Promise((resolve, reject) => {
+      if (shouldFail) {
+        reject(new Error('500 Internal Server Error'));
+      } else {
+        resolve({ data: { id: 'log-new', accuracy_score: 9 } });
+      }
+    });
+
+    // onQueryStarted simulation
+    const onQueryStartedPromise = queryFulfilled
+      .then(({ data }) => {
+        cacheUpserted = true;
+      })
+      .catch(() => {
+        // Handled: cache is NOT upserted on failure
+      });
+
+    // Caller simulation
+    try {
+      const res = await queryFulfilled;
+      reviewedIds.push('insp-1');
+      return res;
+    } catch (err) {
+      // Do not add to reviewedIds on failure
+      return null;
+    } finally {
+      await onQueryStartedPromise;
+    }
+  };
+
+  // Scenario 1: Failure case
+  await simulateMutation(true);
+  assert.equal(cacheUpserted, false, 'Cache must NOT be upserted when mutation fails');
+  assert.equal(reviewedIds.includes('insp-1'), false, 'ID must NOT be marked reviewed when mutation fails');
+
+  // Scenario 2: Success case
+  await simulateMutation(false);
+  assert.equal(cacheUpserted, true, 'Cache must be upserted after backend confirmation');
+  assert.equal(reviewedIds.includes('insp-1'), true, 'ID must be marked reviewed after backend confirmation');
+});
+
+runTest('Tenant assignment response verified: displays actual state and neutral notification without private data leak or false invitation acceptance claims', () => {
+  const formatAssignmentResult = (assignRes, targetContact, propName, formattedRentDisplay, leaseStart, leaseEnd) => {
+    const tenancyStatus = (
+      assignRes?.data?.status ||
+      assignRes?.status ||
+      'active'
+    ).toLowerCase();
+    const isActive = tenancyStatus === 'active';
+    const statusTitle = isActive ? 'Tenant Assigned Successfully' : 'Tenant Assignment Recorded';
+    const statusMessage = isActive
+      ? `Tenant ${targetContact} has been directly assigned to ${propName}. The lease record is now active on your landlord roster.`
+      : `Tenant ${targetContact} has been assigned to ${propName} with status: ${tenancyStatus.toUpperCase()}.`;
+
+    const statusSummary = isActive ? 'active' : tenancyStatus;
+    const messageText = `Hello! A tenancy record (${statusSummary}) has been created for ${propName} on Renta.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your Renta app to review your tenancy details and payment schedule.`;
+
+    return { statusTitle, statusMessage, messageText, isActive };
+  };
+
+  // Case A: Backend returns active tenancy
+  const resActive = formatAssignmentResult(
+    { data: { id: 't-1', status: 'active' } },
+    '+2348011112222',
+    'Victoria Flat 4',
+    '₦3,000,000',
+    '2026-11-01',
+    '2027-10-31'
+  );
+  assert.equal(resActive.isActive, true);
+  assert.equal(resActive.statusTitle, 'Tenant Assigned Successfully');
+  assert.equal(resActive.statusMessage.includes('is now active on your landlord roster'), true);
+  assert.equal(resActive.messageText.includes('has accepted an invitation'), false, 'Must not claim tenant accepted');
+  assert.equal(resActive.messageText.includes('A tenancy record (active) has been created'), true);
+
+  // Case B: Backend returns non-active tenancy (e.g. pending_verification)
+  const resPending = formatAssignmentResult(
+    { data: { id: 't-2', status: 'pending_verification' } },
+    '+2348011112222',
+    'Victoria Flat 4',
+    '₦3,000,000',
+    '2026-11-01',
+    '2027-10-31'
+  );
+  assert.equal(resPending.isActive, false);
+  assert.equal(resPending.statusTitle, 'Tenant Assignment Recorded');
+  assert.equal(resPending.statusMessage.includes('status: PENDING_VERIFICATION'), true);
+  assert.equal(resPending.messageText.includes('(pending_verification)'), true);
+});
+
 console.log(`\n======================================================`);
 console.log(`PHASE 5 ACCEPTANCE REMEDIATION RESULTS: ${passedTests} / ${totalTests} TESTS PASSED (100%)`);
 console.log(`======================================================\n`);

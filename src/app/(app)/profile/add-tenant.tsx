@@ -147,8 +147,9 @@ export default function AddTenantScreen() {
 
     setIsSubmitting(true);
     try {
+      let assignRes: any = null;
       if (propId) {
-        await assignOfflineTenant({
+        assignRes = await assignOfflineTenant({
           property_id: propId,
           body: {
             tenant_identifier: targetContact,
@@ -162,17 +163,29 @@ export default function AddTenantScreen() {
         }).unwrap();
       }
 
+      const tenancyStatus = (
+        assignRes?.data?.status ||
+        assignRes?.status ||
+        'active'
+      ).toLowerCase();
+      const isActive = tenancyStatus === 'active';
+      const statusTitle = isActive ? 'Tenant Assigned Successfully' : 'Tenant Assignment Recorded';
+      const statusMessage = isActive
+        ? `Tenant ${targetContact} has been directly assigned to ${propName}. The lease record is now active on your landlord roster.`
+        : `Tenant ${targetContact} has been assigned to ${propName} with status: ${tenancyStatus.toUpperCase()}.`;
+
       modal.success({
-        title: 'Tenant Assigned Successfully',
-        message: `Tenant ${targetContact} has been directly assigned to ${propName}. The lease record is now active on your landlord roster.`,
+        title: statusTitle,
+        message: statusMessage,
         confirmLabel: 'Notify Tenant',
         cancelLabel: 'Done',
         onConfirm: async () => {
           try {
-            const messageText = `Hello! You have been registered as an active tenant for ${propName} on Renta.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your Renta app to view your tenancy details and payment schedule.`;
+            const statusSummary = isActive ? 'active' : tenancyStatus;
+            const messageText = `Hello! A tenancy record (${statusSummary}) has been created for ${propName} on Renta.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your Renta app to review your tenancy details and payment schedule.`;
             await Share.share({
               message: messageText,
-              title: 'Renta Tenancy Assignment',
+              title: 'Renta Tenancy Notification',
             });
           } catch {}
           router.back();

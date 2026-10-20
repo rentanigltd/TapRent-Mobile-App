@@ -80,7 +80,7 @@ const InspectionAccuracyFetcher: React.FC<{
   onOpenInventoryModal: (id: string) => void;
   onLogDetected: (id: string) => void;
 }> = React.memo(({ bookingId, onOpenInventoryModal, onLogDetected }) => {
-  const { data: logRes, isLoading } = useGetInspectionInventoryLogQuery(bookingId, {
+  const { data: logRes, isLoading, error, refetch } = useGetInspectionInventoryLogQuery(bookingId, {
     skip: !bookingId,
   });
 
@@ -118,6 +118,37 @@ const InspectionAccuracyFetcher: React.FC<{
         <Text style={styles.completedBadgeText}>Accuracy Logged</Text>
       </View>
     );
+  }
+
+  // If query errored, only 404 confirms that no log exists on the server.
+  // 500, 401, 403, timeouts, or network drops must NOT enable potentially duplicate submissions.
+  if (error) {
+    const errorStatus = (error as any)?.status || (error as any)?.originalStatus;
+    const isNotFound = errorStatus === 404;
+
+    if (!isNotFound) {
+      return (
+        <View style={[styles.completedBadge, { backgroundColor: '#F3F4F6', borderColor: '#E5E7EB' }]}>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={14}
+            color="#6B7280"
+            style={{ marginRight: 4 }}
+          />
+          <Text style={[styles.completedBadgeText, { color: '#6B7280' }]}>
+            Review Status Unavailable
+          </Text>
+          <TouchableOpacity
+            onPress={() => refetch()}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={{ marginLeft: 6 }}
+          >
+            <Ionicons name="refresh" size={13} color="#2563EB" />
+          </TouchableOpacity>
+        </View>
+      );
+    }
   }
 
   return (
