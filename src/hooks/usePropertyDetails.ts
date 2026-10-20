@@ -38,7 +38,11 @@ export function usePropertyDetails() {
   const reduxProperty = allProperties.find((p) => p.id === id);
   const baseProperty = fetchedProperty || reduxProperty || allProperties[0];
 
-  const ownerId = baseProperty?.owner_id;
+  const ownerId =
+    baseProperty?.owner_id ||
+    (baseProperty as any)?.agent_id ||
+    (baseProperty as any)?.landlord_id ||
+    (baseProperty as any)?.user_id;
 
   const { data: landlordProfileRes } = useGetLandlordPublicProfileQuery(ownerId!, {
     skip: !ownerId,
@@ -155,7 +159,11 @@ export function usePropertyDetails() {
 
   const handleMessageAgent = async () => {
     if (!property) return;
-    const recipientId = property.owner_id;
+    const recipientId =
+      property.owner_id ||
+      (property as any)?.agent_id ||
+      (property as any)?.landlord_id ||
+      (property as any)?.user_id;
     if (!recipientId) {
       toast.info("Host details unavailable for messaging.");
       return;
@@ -198,8 +206,23 @@ export function usePropertyDetails() {
     });
   };
 
+  const rawStatus = (property?.status || 'for_rent').toLowerCase();
+  const isForSale = rawStatus === 'for_sale' || rawStatus === 'sold';
+  const isRental =
+    rawStatus === 'for_rent' ||
+    rawStatus === 'lease' ||
+    rawStatus === 'short_let' ||
+    (!isForSale && rawStatus !== 'rented');
+
   const handleApplyRent = async () => {
     if (!property) return;
+    if (isForSale) {
+      modal.error({
+        title: "Rental Application Unavailable",
+        message: "This property is listed for sale. Rental applications are only accepted for rental properties.",
+      });
+      return;
+    }
     try {
       const res = await applyForRent({ property_id: property.id }).unwrap();
       if ((res as any)?.error || (res as any)?.success === false) {
@@ -223,6 +246,47 @@ export function usePropertyDetails() {
         title: "Error",
         message: errorMessage,
       });
+    }
+  };
+
+  const handleInquirePurchase = async () => {
+    if (!property) return;
+    const recipientId =
+      property.owner_id ||
+      (property as any)?.agent_id ||
+      (property as any)?.landlord_id ||
+      (property as any)?.user_id;
+    if (!recipientId) {
+      toast.info("Host details unavailable for messaging.");
+      return;
+    }
+
+    try {
+      const response = await createConversation({
+        recipient_id: recipientId,
+        context_type: 'property',
+        context_id: property.id,
+        initial_message: `Hello, I'm interested in purchasing ${property.title}. Could you provide more details?`,
+      }).unwrap();
+
+      if ((response as any)?.error || (response as any)?.success === false) {
+        toast.error((response as any)?.message || "Unable to start conversation.");
+        return;
+      }
+
+      const convId = response?.data?.id || (response as any)?.id;
+      if (convId) {
+        router.push({
+          pathname: '/(app)/message/details',
+          params: {
+            id: convId,
+            userName: property.agentName || 'Verified Agent',
+            userAvatar: property.agentAvatar || '',
+          },
+        });
+      }
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.message || "Failed to open conversation.");
     }
   };
 
@@ -265,12 +329,15 @@ export function usePropertyDetails() {
     similarProperties,
     isLoadingProperty: isFetchingProperty,
     isApplying,
+    isRental,
+    isForSale,
     handleFavToggle,
     handleShare,
     handleCallAgent,
     handleMessageAgent,
     handleBookInspection,
     handleApplyRent,
+    handleInquirePurchase,
     handleReportListing,
     handleOwnerPress,
     router,

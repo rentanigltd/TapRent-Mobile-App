@@ -136,6 +136,19 @@ export default function ReportScreen() {
 
   const effectiveTargetId = params.targetId || customTargetId.trim();
 
+const REASON_CATEGORY_MAP: Record<string, string> = {
+  fake_listing: "fake_listing",
+  hidden_costs: "fraudulent_pricing",
+  inaccurate_info: "inaccurate_info",
+  slow_communication: "unresponsive_host",
+  scam_fraud: "fee_extortion_scam",
+  fraud_account: "fraudulent_account",
+  harassment: "harassment",
+  breach_contract: "breach_contract",
+  payment_fraud: "fee_extortion_scam",
+  other: "other_policy_violation",
+};
+
   const handleSubmitReport = async () => {
     if (!effectiveTargetId) {
       toast.error("Please enter a reference name or ID.");
@@ -143,25 +156,41 @@ export default function ReportScreen() {
     }
 
     const reasonLabel = selectedReasonObj?.label || "Safety issue reported";
+    const reasonCategory =
+      REASON_CATEGORY_MAP[selectedReasonId] ||
+      selectedReasonId ||
+      "other_policy_violation";
+    const reportTitle = params.title
+      ? `${params.title} - ${reasonLabel}`
+      : reasonLabel;
+    const reportDescription =
+      detailsText.trim() || `${reasonLabel}. Reported via mobile app.`;
+    const attachments = params.image ? [params.image] : [];
+
     const payload: ReportPayload = {
       target_type: targetType,
       target_id: effectiveTargetId,
+      reason_category: reasonCategory,
+      title: reportTitle,
+      description: reportDescription,
+      attachments,
       reason: reasonLabel,
       details: detailsText.trim() ? detailsText.trim() : undefined,
     };
 
     try {
       const res = await submitReport(payload).unwrap();
-      console.log("Res", res);
       modal.success({
         title: "Report Submitted",
         message:
+          res?.title ||
           res?.reason ||
           "Your report has been submitted. We will review it shortly.",
         confirmLabel: "View My Reports",
         onConfirm: () => {
           setActiveTab("history");
           setDetailsText("");
+          refetchReports();
         },
       });
     } catch (err: any) {

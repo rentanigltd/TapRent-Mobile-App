@@ -71,17 +71,12 @@ export function ReportModal({
     };
   }, []);
 
-  useEffect(() => {
-    if (!visible) {
-      setKeyboardHeight(0);
-    }
-  }, [visible]);
-
+  const effectiveKeyboardHeight = visible ? keyboardHeight : 0;
   const maxSheetHeight =
-    keyboardHeight > 0
+    effectiveKeyboardHeight > 0
       ? Math.max(
           windowHeight -
-            keyboardHeight -
+            effectiveKeyboardHeight -
             (Platform.OS === 'android' ? 24 : 44),
           260
         )
@@ -92,10 +87,15 @@ export function ReportModal({
       toast.error('Please select a reason for reporting.');
       return;
     }
+    const slugReason = selectedReason.toLowerCase().replace(/[^a-z0-9]+/g, '_');
     try {
       await submitReport({
         target_type: targetType,
         target_id: targetId,
+        reason_category: slugReason,
+        title: targetTitle ? `${targetTitle} - ${selectedReason}` : selectedReason,
+        description: details.trim() || `${selectedReason}. Reported via mobile modal.`,
+        attachments: [],
         reason: selectedReason,
         details: details.trim() || undefined,
       }).unwrap();

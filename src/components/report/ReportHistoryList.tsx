@@ -82,7 +82,7 @@ export function ReportHistoryList({
           </View>
           <Text style={styles.emptyTitle}>No Reports Filed</Text>
           <Text style={styles.emptySubtitle}>
-            You haven't reported any listings or accounts yet. When you report an incident, you can
+            You haven&apos;t reported any listings or accounts yet. When you report an incident, you can
             track its investigation status here.
           </Text>
           <TouchableOpacity
@@ -124,11 +124,13 @@ export function ReportHistoryList({
                   </View>
                 </View>
 
-                <Text style={styles.reportReasonTitle}>{report.reason}</Text>
+                <Text style={styles.reportReasonTitle}>
+                  {report.title || report.reason || report.reason_category || 'Report'}
+                </Text>
 
-                {report.details ? (
+                {report.description || report.details ? (
                   <Text style={styles.reportDetailsSnippet} numberOfLines={2}>
-                    "{report.details}"
+                    &ldquo;{report.description || report.details}&rdquo;
                   </Text>
                 ) : null}
 

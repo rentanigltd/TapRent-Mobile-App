@@ -4,7 +4,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
     ActivityIndicator,
     Animated,
@@ -46,12 +46,15 @@ const PropertyDetails = () => {
         setActiveImageIndex,
         similarProperties,
         isApplying,
+        isRental,
+        isForSale,
         handleFavToggle,
         handleShare,
         handleCallAgent,
         handleMessageAgent,
         handleBookInspection,
         handleApplyRent,
+        handleInquirePurchase,
         handleReportListing,
         handleOwnerPress,
         router,
@@ -60,7 +63,7 @@ const PropertyDetails = () => {
     const [isViewerVisible, setIsViewerVisible] = useState(false);
     const insets = useSafeAreaInsets();
     const topInset = insets.top > 0 ? insets.top + 8 : (Platform.OS === 'ios' ? 52 : 24);
-    const favScaleAnim = useRef(new Animated.Value(1)).current;
+    const [favScaleAnim] = useState(() => new Animated.Value(1));
 
     const onFavPress = () => {
         Animated.sequence([
@@ -188,72 +191,7 @@ const PropertyDetails = () => {
                     </View>
                 </View>
 
-                {/* Total Package Price Breakdown Card */}
-                <View style={styles.packageCard}>
-                    <View style={styles.packageHeader}>
-                        <Ionicons name="receipt-outline" size={18} color={Palette.primary.darkGreen} />
-                        <Text style={styles.packageTitle}>Total Package Price Breakdown</Text>
-                    </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>
-                            {property.status === 'for_sale'
-                                ? 'Sale Price:'
-                                : property.pricing_model === 'monthly'
-                                    ? 'Monthly Rent:'
-                                    : property.pricing_model === 'per_sqm_per_annum'
-                                        ? 'Rate Per Sqm / Annum:'
-                                        : 'Annual Rent:'}
-                        </Text>
-                        <Text style={styles.packageValue}>{property.price}</Text>
-                    </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>
-                            {property.listing_type === 'land' ? 'Survey / Demarcation Fee:' : 'Caution Deposit:'}
-                        </Text>
-                        <Text style={styles.packageValue}>{formatFeeValue((property as any).caution_fee)}</Text>
-                    </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>
-                            {property.listing_type === 'land' ? 'Deed / Legal Drafting:' : 'Legal Fee:'}
-                        </Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).legal_fee || (property as any).agreement_fee,
-                                (property as any).legal_fee_percent
-                            )}
-                        </Text>
-                    </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Agency Fee:</Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).agency_fee || (property as any).agent_fee,
-                                (property as any).agency_fee_percent
-                            )}
-                        </Text>
-                    </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Utility / Levy Cost:</Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue((property as any).utility_cost || (property as any).levy_cost)}
-                        </Text>
-                    </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Service Charge:</Text>
-                        <Text style={styles.packageValue}>{formatFeeValue((property as any).service_charge)}</Text>
-                    </View>
-                </View>
-
-                {/* Reporting Warning Disclaimer Banner */}
-                <View style={styles.disclaimerBox}>
-                    <Ionicons name="warning" size={18} color="#D97706" />
-                    <Text style={styles.disclaimerText}>
-                        <Text style={{ fontFamily: 'P700' }}>Warning: </Text>
-                        Do not pay unverified upfront fees. If an agent misleads you on total costs or pricing, report them to Renta immediately.
-                    </Text>
-                </View>
-
-                {/* Key Features Badges (Polymorphic by listing_type) */}
+                {/* Section 3: Specifications (Polymorphic by listing_type) */}
                 <View style={styles.featuresRow}>
                     {property.listing_type === 'land' ? (
                         <>
@@ -333,13 +271,7 @@ const PropertyDetails = () => {
                     )}
                 </View>
 
-                {/* Description Section */}
-                <View style={styles.sectionContainer}>
-                    <Text style={styles.sectionTitle}>About this Property</Text>
-                    <Text style={styles.descriptionText}>{property.description}</Text>
-                </View>
-
-                {/* Facilities & Amenities Grid */}
+                {/* Section 4: Amenities and features */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>Facilities & Amenities</Text>
                     <View style={styles.amenitiesContainer}>
@@ -352,12 +284,83 @@ const PropertyDetails = () => {
                     </View>
                 </View>
 
-                {/* Reviews & Ratings Section */}
+                {/* Section 5: Complete price breakdown */}
+                <View style={styles.packageCard}>
+                    <View style={styles.packageHeader}>
+                        <Ionicons name="receipt-outline" size={18} color={Palette.primary.darkGreen} />
+                        <Text style={styles.packageTitle}>Total Package Price Breakdown</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>
+                            {property.status === 'for_sale'
+                                ? 'Sale Price:'
+                                : property.pricing_model === 'monthly'
+                                    ? 'Monthly Rent:'
+                                    : property.pricing_model === 'per_sqm_per_annum'
+                                        ? 'Rate Per Sqm / Annum:'
+                                        : 'Annual Rent:'}
+                        </Text>
+                        <Text style={styles.packageValue}>{property.price}</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>
+                            {property.listing_type === 'land' ? 'Survey / Demarcation Fee:' : 'Caution Deposit:'}
+                        </Text>
+                        <Text style={styles.packageValue}>{formatFeeValue((property as any).caution_fee)}</Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>
+                            {property.listing_type === 'land' ? 'Deed / Legal Drafting:' : 'Legal Fee:'}
+                        </Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue(
+                                (property as any).legal_fee || (property as any).agreement_fee,
+                                (property as any).legal_fee_percent
+                            )}
+                        </Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Agency Fee:</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue(
+                                (property as any).agency_fee || (property as any).agent_fee,
+                                (property as any).agency_fee_percent
+                            )}
+                        </Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Utility / Levy Cost:</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue((property as any).utility_cost || (property as any).levy_cost)}
+                        </Text>
+                    </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Service Charge:</Text>
+                        <Text style={styles.packageValue}>{formatFeeValue((property as any).service_charge)}</Text>
+                    </View>
+                </View>
+
+                {/* Reporting Warning Disclaimer Banner */}
+                <View style={styles.disclaimerBox}>
+                    <Ionicons name="warning" size={18} color="#D97706" />
+                    <Text style={styles.disclaimerText}>
+                        <Text style={{ fontFamily: 'P700' }}>Warning: </Text>
+                        Do not pay unverified upfront fees. If an agent misleads you on total costs or pricing, report them to Renta immediately.
+                    </Text>
+                </View>
+
+                {/* Section 6: About information */}
+                <View style={styles.sectionContainer}>
+                    <Text style={styles.sectionTitle}>About this Property</Text>
+                    <Text style={styles.descriptionText}>{property.description}</Text>
+                </View>
+
+                {/* Section 7: Reviews & Ratings Section */}
                 <View style={styles.sectionContainer}>
                     <ReviewList targetType="listing" targetId={property.id} />
                 </View>
 
-                {/* Agent / Owner Card */}
+                {/* Section 8: Publisher information */}
                 <View style={styles.agentCard}>
                     <TouchableOpacity
                         style={styles.agentInfoRow}
@@ -448,18 +451,28 @@ const PropertyDetails = () => {
 
             {/* Bottom Sticky Action Bar */}
             <View style={styles.bottomBar}>
-                <TouchableOpacity
-                    style={styles.applyButton}
-                    onPress={handleApplyRent}
-                    disabled={isApplying}
-                    activeOpacity={0.85}
-                >
-                    {isApplying ? (
-                        <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
-                    ) : (
-                        <Text style={styles.applyButtonText}>Apply for Rent</Text>
-                    )}
-                </TouchableOpacity>
+                {isRental ? (
+                    <TouchableOpacity
+                        style={styles.applyButton}
+                        onPress={handleApplyRent}
+                        disabled={isApplying}
+                        activeOpacity={0.85}
+                    >
+                        {isApplying ? (
+                            <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                        ) : (
+                            <Text style={styles.applyButtonText}>Apply for Rent</Text>
+                        )}
+                    </TouchableOpacity>
+                ) : isForSale ? (
+                    <TouchableOpacity
+                        style={styles.applyButton}
+                        onPress={handleInquirePurchase}
+                        activeOpacity={0.85}
+                    >
+                        <Text style={styles.applyButtonText}>Purchase Inquiry</Text>
+                    </TouchableOpacity>
+                ) : null}
 
                 <TouchableOpacity
                     style={styles.bookButton}

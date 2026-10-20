@@ -1,20 +1,42 @@
-import { ReportPayload, UserReportItem, UserReportsResponse } from '@/types/report';
+import { ReportPayload, UserReportItem } from '@/types/report';
 import { api } from './api';
-
-interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data: T;
-}
 
 export const reportApi = api.injectEndpoints({
   endpoints: (builder) => ({
     submitReport: builder.mutation<UserReportItem, ReportPayload>({
-      query: (body) => ({
-        url: '/reports',
-        method: 'POST',
-        body,
-      }),
+      query: (body) => {
+        // Backend POST /reports strictly accepts: property, user, inspection, service_request
+        let normalizedTargetType: 'property' | 'user' | 'inspection' | 'service_request' = 'user';
+        if (body.target_type === 'property') {
+          normalizedTargetType = 'property';
+        } else if (body.target_type === 'inspection') {
+          normalizedTargetType = 'inspection';
+        } else if (body.target_type === 'service_request') {
+          normalizedTargetType = 'service_request';
+        } else {
+          normalizedTargetType = 'user';
+        }
+
+        const normalizedBody = {
+          target_type: normalizedTargetType,
+          target_id: body.target_id,
+          reason_category: body.reason_category || 'other_policy_violation',
+          title: body.title || body.reason || 'Safety issue reported',
+          description:
+            body.description ||
+            body.details ||
+            body.title ||
+            body.reason ||
+            'Report submitted via mobile app.',
+          attachments: body.attachments || [],
+        };
+
+        return {
+          url: '/reports',
+          method: 'POST',
+          body: normalizedBody,
+        };
+      },
       transformResponse: (response: any) => response?.data ?? response,
       invalidatesTags: ['Reports'],
     }),
