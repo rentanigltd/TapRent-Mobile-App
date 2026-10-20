@@ -285,7 +285,7 @@ export const propertiesApi = api.injectEndpoints({
     updateProperty: builder.mutation<ApiResponse<Property>, { id: string; data: any }>({
       query: ({ id, data }) => ({
         url: `/properties/${id}`,
-        method: 'PUT',
+        method: 'PATCH',
         body: data,
       }),
       invalidatesTags: ['Properties'],

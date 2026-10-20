@@ -25,6 +25,30 @@ interface ProfessionalInfoCardProps {
   editCategory?: string;
   onEditCategoryChange?: (val: string) => void;
   onEditField?: (field: string) => void;
+  agencyName?: string;
+  licenseNumber?: string;
+  cacNumber?: string;
+  agentYearsExperience?: string | number;
+  specialties?: string[];
+  officeStreet?: string;
+  officeCity?: string;
+  officePostalCode?: string;
+  totalReviews?: number;
+  activeListingsCount?: number;
+  editAgencyName?: string;
+  onEditAgencyNameChange?: (val: string) => void;
+  editLicenseNumber?: string;
+  onEditLicenseNumberChange?: (val: string) => void;
+  editCacNumber?: string;
+  onEditCacNumberChange?: (val: string) => void;
+  editAgentYearsExperience?: string;
+  onEditAgentYearsExperienceChange?: (val: string) => void;
+  editOfficeStreet?: string;
+  onEditOfficeStreetChange?: (val: string) => void;
+  editOfficeCity?: string;
+  onEditOfficeCityChange?: (val: string) => void;
+  editOfficePostalCode?: string;
+  onEditOfficePostalCodeChange?: (val: string) => void;
 }
 
 export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
@@ -48,9 +72,34 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   editCategory,
   onEditCategoryChange,
   onEditField,
+  agencyName,
+  licenseNumber,
+  cacNumber,
+  agentYearsExperience,
+  specialties,
+  officeStreet,
+  officeCity,
+  officePostalCode,
+  totalReviews,
+  activeListingsCount,
+  editAgencyName,
+  onEditAgencyNameChange,
+  editLicenseNumber,
+  onEditLicenseNumberChange,
+  editCacNumber,
+  onEditCacNumberChange,
+  editAgentYearsExperience,
+  onEditAgentYearsExperienceChange,
+  editOfficeStreet,
+  onEditOfficeStreetChange,
+  editOfficeCity,
+  onEditOfficeCityChange,
+  editOfficePostalCode,
+  onEditOfficePostalCodeChange,
 }) => {
   const router = useRouter();
   const isServiceProvider = accountType === 'Service Provider';
+  const isAgent = accountType === 'Agent';
 
   const formatApprovalStatus = (status?: string) => {
     if (!status) return null;
@@ -74,6 +123,160 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
           <Text style={styles.infoText}>{accountType}</Text>
         </View>
       </View>
+
+      {isAgent && (
+        <>
+          {/* Agency Name */}
+          <View style={styles.infoRow}>
+            <Ionicons name="business-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Agency Name</Text>
+              {isEditing ? (
+                <TextInput
+                  style={styles.input}
+                  value={editAgencyName}
+                  onChangeText={onEditAgencyNameChange}
+                  placeholder="Enter agency name"
+                  placeholderTextColor={Palette.neutrals.ash}
+                />
+              ) : (
+                <Text style={styles.infoText}>{agencyName || 'Independent Agency'}</Text>
+              )}
+            </View>
+          </View>
+
+          {/* License Number */}
+          <View style={styles.infoRow}>
+            <Ionicons name="ribbon-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>License Number</Text>
+              {isEditing ? (
+                <TextInput
+                  style={styles.input}
+                  value={editLicenseNumber}
+                  onChangeText={onEditLicenseNumberChange}
+                  placeholder="e.g. REA-2026-001"
+                  placeholderTextColor={Palette.neutrals.ash}
+                />
+              ) : (
+                <Text style={styles.infoText}>{licenseNumber || 'Not specified'}</Text>
+              )}
+            </View>
+          </View>
+
+          {/* CAC Number */}
+          <View style={styles.infoRow}>
+            <Ionicons name="document-text-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>CAC Number</Text>
+              {isEditing ? (
+                <TextInput
+                  style={styles.input}
+                  value={editCacNumber}
+                  onChangeText={onEditCacNumberChange}
+                  placeholder="e.g. RC1234567"
+                  placeholderTextColor={Palette.neutrals.ash}
+                />
+              ) : (
+                <Text style={styles.infoText}>{cacNumber || 'Not specified'}</Text>
+              )}
+            </View>
+          </View>
+
+          {/* Years of Experience */}
+          <View style={styles.infoRow}>
+            <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Years of Experience</Text>
+              {isEditing ? (
+                <TextInput
+                  style={styles.input}
+                  value={editAgentYearsExperience}
+                  onChangeText={onEditAgentYearsExperienceChange}
+                  placeholder="e.g. 5"
+                  keyboardType="numeric"
+                  placeholderTextColor={Palette.neutrals.ash}
+                />
+              ) : (
+                <Text style={styles.infoText}>
+                  {agentYearsExperience !== undefined && agentYearsExperience !== null && agentYearsExperience !== ''
+                    ? `${agentYearsExperience} ${Number(agentYearsExperience) === 1 ? 'year' : 'years'}`
+                    : 'Not specified'}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          {/* Office Address */}
+          <View style={styles.infoRow}>
+            <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Office Address</Text>
+              {isEditing ? (
+                <View style={{ gap: 6, marginTop: 4 }}>
+                  <TextInput
+                    style={styles.input}
+                    value={editOfficeStreet}
+                    onChangeText={onEditOfficeStreetChange}
+                    placeholder="Street address (e.g. 15 Admiralty Way)"
+                    placeholderTextColor={Palette.neutrals.ash}
+                  />
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <TextInput
+                      style={[styles.input, { flex: 1 }]}
+                      value={editOfficeCity}
+                      onChangeText={onEditOfficeCityChange}
+                      placeholder="City (e.g. Lekki)"
+                      placeholderTextColor={Palette.neutrals.ash}
+                    />
+                    <TextInput
+                      style={[styles.input, { width: 100 }]}
+                      value={editOfficePostalCode}
+                      onChangeText={onEditOfficePostalCodeChange}
+                      placeholder="Postal code"
+                      placeholderTextColor={Palette.neutrals.ash}
+                    />
+                  </View>
+                </View>
+              ) : (
+                <Text style={styles.infoText}>
+                  {[officeStreet, officeCity, officePostalCode].filter(Boolean).join(', ') || 'Not specified'}
+                </Text>
+              )}
+            </View>
+          </View>
+
+          {/* Specialties (if present) */}
+          {specialties && specialties.length > 0 && !isEditing && (
+            <View style={styles.infoRow}>
+              <Ionicons name="pricetags-outline" size={18} color={Palette.primary.darkGreen} />
+              <View style={styles.textStack}>
+                <Text style={styles.labelTitle}>Specialties</Text>
+                <View style={styles.subCategoryContainer}>
+                  {specialties.map((spec, idx) => (
+                    <View key={idx} style={styles.subCategoryBadge}>
+                      <Text style={styles.subCategoryText}>{spec}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* Active Listings Count */}
+          {!isEditing && activeListingsCount !== undefined && activeListingsCount > 0 && (
+            <View style={styles.infoRow}>
+              <Ionicons name="home-outline" size={18} color={Palette.primary.darkGreen} />
+              <View style={styles.textStack}>
+                <Text style={styles.labelTitle}>Managed Listings</Text>
+                <Text style={styles.infoText}>
+                  {activeListingsCount} {activeListingsCount === 1 ? 'property' : 'properties'} listed
+                </Text>
+              </View>
+            </View>
+          )}
+        </>
+      )}
 
       {isServiceProvider && (
         <>

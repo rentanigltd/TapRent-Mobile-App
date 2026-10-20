@@ -17,9 +17,14 @@ import {
   useUpdateServiceProviderProfileMutation,
 } from "@/services/serviceProviderApi";
 import {
+  useGetAgentProfileQuery,
+  useUpdateAgentProfileMutation,
+} from "@/services/agentApi";
+import {
   useGetUserProfileQuery,
   useUpdateGeneralKycMutation,
 } from "@/services/userApi";
+import { UpdateAgentProfilePayload } from "@/types/agent";
 import { UpdateServiceProviderProfilePayload } from "@/types/service-provider";
 import { UpdateGeneralKycPayload } from "@/types/user";
 
@@ -50,7 +55,9 @@ export function useProfile() {
     useUpdateGeneralKycMutation();
   const [updateServiceProviderProfile, { isLoading: isSavingServiceProvider }] =
     useUpdateServiceProviderProfileMutation();
-  const isSavingProfile = isSavingGeneralKyc || isSavingServiceProvider;
+  const [updateAgentProfile, { isLoading: isSavingAgent }] =
+    useUpdateAgentProfileMutation();
+  const isSavingProfile = isSavingGeneralKyc || isSavingServiceProvider || isSavingAgent;
 
   const normalizedRole = (
     user?.activeRole ||
@@ -61,6 +68,7 @@ export function useProfile() {
   ).toLowerCase();
 
   const isTenant = normalizedRole === "tenant";
+  const isAgent = normalizedRole === "agent";
   const isServiceProvider =
     normalizedRole === "service_provider" || normalizedRole.includes("service");
 
@@ -68,6 +76,14 @@ export function useProfile() {
     skip: !isTenant,
   });
   const tenantData = tenantProfileRes?.data;
+
+  const {
+    data: agentProfileRes,
+    isLoading: isLoadingAgentProfile,
+  } = useGetAgentProfileQuery(undefined, {
+    skip: !isAgent,
+  });
+  const agentData = agentProfileRes?.data;
 
   const {
     data: serviceProviderProfileRes,
@@ -89,6 +105,16 @@ export function useProfile() {
   const [editYearsExperience, setEditYearsExperience] = useState("");
   const [editCategory, setEditCategory] = useState("");
 
+  // Agent Edit Fields
+  const [editAgencyName, setEditAgencyName] = useState("");
+  const [editLicenseNumber, setEditLicenseNumber] = useState("");
+  const [editCacNumber, setEditCacNumber] = useState("");
+  const [editAgentYearsExperience, setEditAgentYearsExperience] = useState("");
+  const [editSpecialties, setEditSpecialties] = useState<string[]>([]);
+  const [editOfficeStreet, setEditOfficeStreet] = useState("");
+  const [editOfficeCity, setEditOfficeCity] = useState("");
+  const [editOfficePostalCode, setEditOfficePostalCode] = useState("");
+
   const {
     stateName: editState,
     setStateName: setEditState,
@@ -101,6 +127,7 @@ export function useProfile() {
     handleStateSelect,
   } = useLocationPicker(generalData?.kyc?.state || "");
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (generalData) {
 
@@ -157,12 +184,10 @@ export function useProfile() {
       setEditPhone(user.phone || "");
       setEditAvatar(user.avatar || "");
     }
-  }, [generalData, user, dispatch, accountType]);
+  }, [generalData, user, dispatch, accountType, setEditLga, setEditState]);
 
   useEffect(() => {
     if (serviceProviderData) {
-
-
       if (serviceProviderData.business_name) {
         setEditBusinessName(serviceProviderData.business_name);
       }
@@ -177,12 +202,42 @@ export function useProfile() {
     }
   }, [serviceProviderData, user?.tradeCategory]);
 
+  useEffect(() => {
+    if (agentData) {
+      if (agentData.agency_name) {
+        setEditAgencyName(agentData.agency_name);
+      }
+      if (agentData.license_number) {
+        setEditLicenseNumber(agentData.license_number);
+      }
+      if (agentData.cac_number) {
+        setEditCacNumber(agentData.cac_number);
+      }
+      if (agentData.experience_years !== undefined && agentData.experience_years !== null) {
+        setEditAgentYearsExperience(String(agentData.experience_years));
+      }
+      if (agentData.specialties && Array.isArray(agentData.specialties)) {
+        setEditSpecialties(agentData.specialties);
+      }
+      if (agentData.office_address?.street) {
+        setEditOfficeStreet(agentData.office_address.street);
+      }
+      if (agentData.office_address?.city) {
+        setEditOfficeCity(agentData.office_address.city);
+      }
+      if (agentData.office_address?.postal_code) {
+        setEditOfficePostalCode(agentData.office_address.postal_code);
+      }
+    }
+  }, [agentData]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   const userName =
-    user?.name || generalData?.full_name || tenantData?.full_name || "";
+    user?.name || generalData?.full_name || tenantData?.full_name || agentData?.full_name || "";
   const userEmail =
-    generalData?.email || tenantData?.email || user?.email || "";
+    generalData?.email || tenantData?.email || agentData?.email || user?.email || "";
   const userPhone =
-    generalData?.phone_number || tenantData?.phone_number || user?.phone || "";
+    generalData?.phone_number || tenantData?.phone_number || agentData?.phone_number || user?.phone || "";
   const userAvatar =
     editAvatar ||
     generalData?.kyc?.avatar_url ||
@@ -200,6 +255,7 @@ export function useProfile() {
   const rawKycStatus = (
     generalData?.kyc?.verification_status ||
     tenantData?.verification_status ||
+    agentData?.verification_status ||
     user?.kycStatus ||
     "unverified"
   ).toLowerCase();
@@ -316,6 +372,37 @@ export function useProfile() {
         }
       }
 
+      // 3. Agent Profile Update (if Agent)
+      if (isAgent) {
+        const parsedYears = editAgentYearsExperience.trim()
+          ? parseInt(editAgentYearsExperience.trim(), 10)
+          : (agentData?.experience_years ?? undefined);
+
+        const agentPayload: UpdateAgentProfilePayload = {
+          agency_name: editAgencyName.trim() || agentData?.agency_name || undefined,
+          license_number: editLicenseNumber.trim() || agentData?.license_number || undefined,
+          cac_number: editCacNumber.trim() || agentData?.cac_number || undefined,
+          experience_years: !Number.isNaN(parsedYears) ? parsedYears : undefined,
+          specialties: editSpecialties.length > 0 ? editSpecialties : agentData?.specialties,
+          office_address: {
+            street: editOfficeStreet.trim() || agentData?.office_address?.street || undefined,
+            city: editOfficeCity.trim() || agentData?.office_address?.city || undefined,
+            state: editState || agentData?.office_address?.state || undefined,
+            postal_code: editOfficePostalCode.trim() || agentData?.office_address?.postal_code || undefined,
+            country: "Nigeria",
+          },
+        };
+
+        const agentRes = await updateAgentProfile(agentPayload).unwrap();
+        if ((agentRes as any)?.error || (agentRes as any)?.success === false) {
+          modal.error({
+            title: "Update Failed",
+            message: (agentRes as any)?.message || (agentRes as any)?.error || "Failed to update agent profile",
+          });
+          return;
+        }
+      }
+
       const updatedLastNameChangeDate = isNameChanged
         ? new Date().toISOString()
         : (user as any)?.lastNameChangeDate;
@@ -421,6 +508,25 @@ export function useProfile() {
     setEditYearsExperience,
     editCategory,
     setEditCategory,
+    isAgent,
+    agentData,
+    isLoadingAgentProfile,
+    editAgencyName,
+    setEditAgencyName,
+    editLicenseNumber,
+    setEditLicenseNumber,
+    editCacNumber,
+    setEditCacNumber,
+    editAgentYearsExperience,
+    setEditAgentYearsExperience,
+    editSpecialties,
+    setEditSpecialties,
+    editOfficeStreet,
+    setEditOfficeStreet,
+    editOfficeCity,
+    setEditOfficeCity,
+    editOfficePostalCode,
+    setEditOfficePostalCode,
     isPrimeUser: Boolean(user?.is_prime_user || user?.isPrimeUser || generalData?.is_prime_user),
     handlePickAvatar,
     handleSaveProfile,

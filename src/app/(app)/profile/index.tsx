@@ -18,7 +18,6 @@ export default function ProfileScreen() {
     setEditName,
     editPhone,
     setEditPhone,
-    editAvatar,
     isUploadingAvatar,
     editState,
     editLga,
@@ -37,7 +36,6 @@ export default function ProfileScreen() {
     userAvatar,
     userLocation,
     verificationStatus,
-    isServiceProvider,
     serviceProviderData,
     editBusinessName,
     setEditBusinessName,
@@ -46,9 +44,24 @@ export default function ProfileScreen() {
     editCategory,
     setEditCategory,
     isPrimeUser,
+    isAgent,
+    agentData,
+    editAgencyName,
+    setEditAgencyName,
+    editLicenseNumber,
+    setEditLicenseNumber,
+    editCacNumber,
+    setEditCacNumber,
+    editAgentYearsExperience,
+    setEditAgentYearsExperience,
+    editOfficeStreet,
+    setEditOfficeStreet,
+    editOfficeCity,
+    setEditOfficeCity,
+    editOfficePostalCode,
+    setEditOfficePostalCode,
     handlePickAvatar,
     handleSaveProfile,
-    handleLogoutPress,
   } = useProfile();
 
   return (
@@ -125,7 +138,9 @@ export default function ProfileScreen() {
           subCategories={serviceProviderData?.sub_categories}
           yearsExperience={serviceProviderData?.years_of_experience}
           serviceRadiusKm={serviceProviderData?.service_radius_km}
-          rating={serviceProviderData?.rating}
+          rating={isAgent ? agentData?.rating : serviceProviderData?.rating}
+          totalReviews={agentData?.total_reviews}
+          activeListingsCount={agentData?.active_listings_count}
           completedJobsCount={serviceProviderData?.completed_jobs_count}
           approvalStatus={serviceProviderData?.approval_status}
           trialDaysRemaining={serviceProviderData?.trial_days_remaining}
@@ -136,6 +151,28 @@ export default function ProfileScreen() {
           onEditYearsExperienceChange={setEditYearsExperience}
           editCategory={editCategory}
           onEditCategoryChange={setEditCategory}
+          agencyName={agentData?.agency_name}
+          licenseNumber={agentData?.license_number}
+          cacNumber={agentData?.cac_number}
+          agentYearsExperience={agentData?.experience_years}
+          specialties={agentData?.specialties}
+          officeStreet={agentData?.office_address?.street}
+          officeCity={agentData?.office_address?.city}
+          officePostalCode={agentData?.office_address?.postal_code}
+          editAgencyName={editAgencyName}
+          onEditAgencyNameChange={setEditAgencyName}
+          editLicenseNumber={editLicenseNumber}
+          onEditLicenseNumberChange={setEditLicenseNumber}
+          editCacNumber={editCacNumber}
+          onEditCacNumberChange={setEditCacNumber}
+          editAgentYearsExperience={editAgentYearsExperience}
+          onEditAgentYearsExperienceChange={setEditAgentYearsExperience}
+          editOfficeStreet={editOfficeStreet}
+          onEditOfficeStreetChange={setEditOfficeStreet}
+          editOfficeCity={editOfficeCity}
+          onEditOfficeCityChange={setEditOfficeCity}
+          editOfficePostalCode={editOfficePostalCode}
+          onEditOfficePostalCodeChange={setEditOfficePostalCode}
         />
 
         {/* Save / Cancel Action Buttons */}
