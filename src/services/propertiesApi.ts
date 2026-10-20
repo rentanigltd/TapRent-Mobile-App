@@ -194,8 +194,13 @@ export const normalizeProperty = (item: any): Property => {
 
 export const propertiesApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getProperties: builder.query<Property[], void>({
-      query: () => '/properties',
+    getProperties: builder.query<Property[], { owner_id?: string } | void>({
+      query: (params) => {
+        if (params?.owner_id) {
+          return `/properties?owner_id=${encodeURIComponent(params.owner_id)}`;
+        }
+        return '/properties';
+      },
       providesTags: ['Properties'],
       transformResponse: (response: any) => {
         let rawList: any[] = [];

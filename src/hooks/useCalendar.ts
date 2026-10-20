@@ -1,7 +1,8 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useToast } from '@omnitoast/native';
 import { useSelector } from 'react-redux';
-import { selectAccountType } from '@/features/auth/authSelectors';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useGetInspectionsQuery,
   useUpdateInspectionStatusMutation,
@@ -36,6 +37,7 @@ export interface ScheduleEventItem {
   location: string;
   notes?: string;
   status: 'upcoming' | 'completed' | 'cancelled';
+  source?: 'local_task' | 'verified_booking';
 }
 
 export interface InventoryChecklistData {
@@ -77,6 +79,7 @@ const INITIAL_SERVICE_SCHEDULE: ScheduleEventItem[] = [
     location: '14 Admiralty Way, Lekki Phase 1, Lagos',
     notes: 'Inspect main water line leakage and fix pressure valve.',
     status: 'upcoming',
+    source: 'local_task',
   },
   {
     id: 'evt-2',
@@ -89,15 +92,18 @@ const INITIAL_SERVICE_SCHEDULE: ScheduleEventItem[] = [
     location: 'Plot 8, Victoria Island, Lagos',
     notes: 'Verify circuit breaker tripping on upper floor.',
     status: 'upcoming',
+    source: 'local_task',
   },
 ];
 
-
-
 export function useCalendar() {
   const { toast, modal } = useToast();
+  const currentUser = useSelector(selectUser);
+  const currentUserId = currentUser?.id;
   const accountType = useSelector(selectAccountType);
   const isServiceProvider = accountType === 'Service Provider';
+
+  const scheduleStorageKey = `@renta_sp_schedule_events_${currentUserId || 'guest'}`;
 
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() =>
     getStartOfWeek(new Date())
@@ -109,6 +115,41 @@ export function useCalendar() {
 
   // Local state for service provider custom schedule events
   const [scheduleEvents, setScheduleEvents] = useState<ScheduleEventItem[]>(INITIAL_SERVICE_SCHEDULE);
+
+  useEffect(() => {
+    let isMounted = true;
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(scheduleStorageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && isMounted) {
+            setScheduleEvents(parsed);
+            return;
+          }
+        }
+        if (isMounted) {
+          await AsyncStorage.setItem(scheduleStorageKey, JSON.stringify(INITIAL_SERVICE_SCHEDULE)).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('[useCalendar] Failed to load schedule events from storage:', err);
+      }
+    })();
+    return () => {
+      isMounted = false;
+    };
+  }, [scheduleStorageKey]);
+
+  const persistSchedule = useCallback(
+    async (events: ScheduleEventItem[]) => {
+      try {
+        await AsyncStorage.setItem(scheduleStorageKey, JSON.stringify(events));
+      } catch (err) {
+        console.warn('[useCalendar] Failed to persist schedule events to storage:', err);
+      }
+    },
+    [scheduleStorageKey]
+  );
 
   // Local overrides map for cancellations and deleted IDs
   const [cancelledMap, setCancelledMap] = useState<Record<string, { reason: string }>>({});
@@ -500,47 +541,65 @@ export function useCalendar() {
       const newEvent: ScheduleEventItem = {
         ...event,
         id: `evt-${Date.now()}`,
+        source: event.source || 'local_task',
       };
-      setScheduleEvents((prev) => [newEvent, ...prev]);
+      setScheduleEvents((prev) => {
+        const updated = [newEvent, ...prev];
+        persistSchedule(updated);
+        return updated;
+      });
       modal.success({
         title: 'Event Scheduled',
         message: `"${event.title}" on ${event.date} at ${event.startTime} added to your schedule.`,
       });
     },
-    [modal]
+    [modal, persistSchedule]
   );
 
   const handleEditScheduleEvent = useCallback(
     (updatedEvent: ScheduleEventItem) => {
-      setScheduleEvents((prev) =>
-        prev.map((e) => (e.id === updatedEvent.id ? updatedEvent : e))
-      );
+      setScheduleEvents((prev) => {
+        const updated = prev.map((e) =>
+          e.id === updatedEvent.id
+            ? { ...e, ...updatedEvent, source: updatedEvent.source || e.source || 'local_task' }
+            : e
+        );
+        persistSchedule(updated);
+        return updated;
+      });
       toast.success('Schedule event updated');
     },
-    [toast]
+    [toast, persistSchedule]
   );
 
   const handleDeleteScheduleEvent = useCallback(
     (eventId: string) => {
-      setScheduleEvents((prev) => prev.filter((e) => e.id !== eventId));
+      setScheduleEvents((prev) => {
+        const updated = prev.filter((e) => e.id !== eventId);
+        persistSchedule(updated);
+        return updated;
+      });
       toast.info('Event removed from schedule');
     },
-    [toast]
+    [toast, persistSchedule]
   );
 
   const handleToggleScheduleEventStatus = useCallback(
     (eventId: string) => {
-      setScheduleEvents((prev) =>
-        prev.map((e) => {
+      setScheduleEvents((prev) => {
+        const updated = prev.map((e) => {
           if (e.id === eventId) {
-            const nextStatus = e.status === 'completed' ? 'upcoming' : 'completed';
+            const nextStatus: ScheduleEventItem['status'] =
+              e.status === 'completed' ? 'upcoming' : 'completed';
             return { ...e, status: nextStatus };
           }
           return e;
-        })
-      );
+        });
+        persistSchedule(updated);
+        return updated;
+      });
     },
-    []
+    [persistSchedule]
   );
 
   return {

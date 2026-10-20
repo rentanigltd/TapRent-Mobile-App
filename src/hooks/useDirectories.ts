@@ -1,7 +1,14 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { selectUser } from '@/features/auth/authSelectors';
 import { useSearchLandlordsQuery } from '@/services/landlordApi';
 import { useSearchAgentsQuery } from '@/services/agentApi';
 import { PublicLandlordProfile, PublicAgentProfile } from '@/types/directory';
+import {
+  getSavedDirectoryIds,
+  toggleSaveDirectoryId,
+  autoAddDirectoryId,
+} from '@/utils/directoryStorage';
 import { useToast } from '@omnitoast/native';
 
 export type DirectoryTab = 'agents' | 'landlords' | 'service_providers';
@@ -22,7 +29,10 @@ export interface PublicServiceProviderProfile {
 const DEFAULT_SERVICE_PROVIDERS: PublicServiceProviderProfile[] = [];
 
 export function useDirectories() {
-  const { toast, modal } = useToast();
+  const { toast } = useToast();
+  const currentUser = useSelector(selectUser);
+  const currentUserId = currentUser?.id;
+
   const [activeTab, setActiveTab] = useState<DirectoryTab>('agents');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -30,8 +40,21 @@ export function useDirectories() {
   const [selectedSpecialty, setSelectedSpecialty] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
-  // Saved / Added Directory IDs
+  // Saved / Added Directory IDs (Persisted across restarts per account)
   const [savedDirectoryIds, setSavedDirectoryIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    (async () => {
+      const persisted = await getSavedDirectoryIds(currentUserId);
+      if (isMounted) {
+        setSavedDirectoryIds(persisted);
+      }
+    })();
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUserId]);
 
   // Landlords Query
   const {
@@ -102,32 +125,31 @@ export function useDirectories() {
     setDebouncedQuery(text.trim());
   }, []);
 
-  const toggleSaveToDirectory = useCallback((id: string, name: string) => {
-    setSavedDirectoryIds((prev) => {
-      const exists = prev.includes(id);
-      if (exists) {
-        toast.info(`Removed ${name} from your saved directory.`);
-        return prev.filter((item) => item !== id);
-      } else {
+  const toggleSaveToDirectory = useCallback(
+    async (id: string, name: string) => {
+      const { ids, saved } = await toggleSaveDirectoryId(currentUserId, id);
+      setSavedDirectoryIds(ids);
+      if (saved) {
         toast.success(`Saved ${name} to your directory for quick future access!`);
-        return [...prev, id];
+      } else {
+        toast.info(`Removed ${name} from your saved directory.`);
       }
-    });
-  }, [toast]);
+    },
+    [currentUserId, toast]
+  );
 
   const isItemSaved = useCallback(
     (id: string) => savedDirectoryIds.includes(id),
     [savedDirectoryIds]
   );
 
-  const autoAddToDirectoryOnEngagement = useCallback((id: string, name: string) => {
-    setSavedDirectoryIds((prev) => {
-      if (!prev.includes(id)) {
-        return [...prev, id];
-      }
-      return prev;
-    });
-  }, []);
+  const autoAddToDirectoryOnEngagement = useCallback(
+    async (id: string, name: string) => {
+      const updated = await autoAddDirectoryId(currentUserId, id);
+      setSavedDirectoryIds(updated);
+    },
+    [currentUserId]
+  );
 
   return {
     activeTab,

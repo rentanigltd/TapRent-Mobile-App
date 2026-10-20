@@ -1,14 +1,17 @@
 import { UserAvatar } from '@/utils/avatar';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectUser } from '@/features/auth/authSelectors';
 import {
   useAcceptProposalMutation,
   useGetJobApplicationsQuery,
   useRejectProposalMutation,
 } from '@/services/jobsApi';
 import { JobApplication, JobListing } from '@/types/job';
+import { autoAddDirectoryId } from '@/utils/directoryStorage';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import {
   ActivityIndicator,
   Modal,
@@ -31,6 +34,11 @@ export function JobApplicationsModal({
   job,
 }: JobApplicationsModalProps) {
   const { toast } = useToast();
+  const currentUser = useSelector(selectUser);
+  const currentUserId = currentUser?.id;
+  const isAuthorizedPoster = !job?.owner_id || !currentUserId || job.owner_id === currentUserId;
+
+  const [processingAppId, setProcessingAppId] = useState<string | null>(null);
 
   const jobId = job?.id || '';
   const { data: applications, isLoading, refetch } = useGetJobApplicationsQuery(jobId, {
@@ -41,8 +49,21 @@ export function JobApplicationsModal({
   const [rejectProposal, { isLoading: isRejecting }] = useRejectProposalMutation();
 
   const handleAccept = async (app: JobApplication) => {
+    if (processingAppId || isAccepting || isRejecting) return;
+    if (!isAuthorizedPoster) {
+      toast.error('Only the owner of this job posting can accept proposals.');
+      return;
+    }
     try {
+      setProcessingAppId(app.id);
       await acceptProposal({ jobId, appId: app.id }).unwrap();
+
+      // Only add awarded service provider to user's directory after confirmed backend success
+      const artisanId = app.applicant_id || app.applicant?.id;
+      if (artisanId) {
+        await autoAddDirectoryId(currentUserId, artisanId);
+      }
+
       toast.success(
         `Application accepted! ${app.applicant?.full_name || 'Artisan'} has been assigned to this job.`
       );
@@ -51,17 +72,27 @@ export function JobApplicationsModal({
     } catch (err: any) {
       const msg = err?.data?.error || err?.data?.message || 'Failed to accept application.';
       toast.error(msg);
+    } finally {
+      setProcessingAppId(null);
     }
   };
 
   const handleReject = async (app: JobApplication) => {
+    if (processingAppId || isAccepting || isRejecting) return;
+    if (!isAuthorizedPoster) {
+      toast.error('Only the owner of this job posting can reject proposals.');
+      return;
+    }
     try {
+      setProcessingAppId(app.id);
       await rejectProposal({ jobId, appId: app.id }).unwrap();
       toast.info('Proposal rejected.');
       refetch();
     } catch (err: any) {
       const msg = err?.data?.error || err?.data?.message || 'Failed to reject application.';
       toast.error(msg);
+    } finally {
+      setProcessingAppId(null);
     }
   };
 
@@ -134,7 +165,7 @@ export function JobApplicationsModal({
                     </View>
 
                     {/* Message Pitch */}
-                    <Text style={styles.messageText}>"{app.message}"</Text>
+                    <Text style={styles.messageText}>&ldquo;{app.message}&rdquo;</Text>
 
                     {/* Actions Row */}
                     <View style={styles.actionRow}>
@@ -148,22 +179,31 @@ export function JobApplicationsModal({
                           <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
                           <Text style={styles.statusBadgeTextRejected}>Rejected</Text>
                         </View>
+                      ) : !isAuthorizedPoster ? (
+                        <View style={styles.viewOnlyBadge}>
+                          <Ionicons name="eye-outline" size={14} color={Palette.neutrals.ash} />
+                          <Text style={styles.viewOnlyText}>Proposal Submitted</Text>
+                        </View>
                       ) : (
                         <>
                           <TouchableOpacity
                             style={styles.rejectBtn}
                             onPress={() => handleReject(app)}
-                            disabled={isRejecting || isAccepting}
+                            disabled={isRejecting || isAccepting || Boolean(processingAppId)}
                           >
-                            <Text style={styles.rejectBtnText}>Reject</Text>
+                            {processingAppId === app.id && isRejecting ? (
+                              <ActivityIndicator color={Palette.semantic.error} size="small" />
+                            ) : (
+                              <Text style={styles.rejectBtnText}>Reject</Text>
+                            )}
                           </TouchableOpacity>
 
                           <TouchableOpacity
                             style={styles.acceptBtn}
                             onPress={() => handleAccept(app)}
-                            disabled={isAccepting || isRejecting}
+                            disabled={isAccepting || isRejecting || Boolean(processingAppId)}
                           >
-                            {isAccepting ? (
+                            {processingAppId === app.id && isAccepting ? (
                               <ActivityIndicator color={Palette.neutrals.white} size="small" />
                             ) : (
                               <>
@@ -365,5 +405,21 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
     fontSize: 12,
     color: Palette.semantic.error,
+  },
+  viewOnlyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: Palette.neutrals.lightGrey,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+  },
+  viewOnlyText: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
   },
 });

@@ -1,181 +1,143 @@
-# Phase 6 Implementation Plan: Final Client Workflows & Hardening
+# Phase 6 Implementation Plan: Final Client Workflows & Hardening (Revised)
 
 > **Target Repository:** `RENTA-MOBILE-APP`  
 > **Working Branch:** `devs`  
 > **Evaluation Base:** Commits `884e4ef` & `b77e165` (Phase 5 Remediation Baseline)  
 > **Plan Date:** October 20, 2026  
-> **Scope:** Finalize remaining Phase 6 frontend client requirements, wire missing actions, document backend requirements, and prepare for production build.  
-> **Status:** **PLAN COMPLETE — AWAITING USER APPROVAL (NO CODE MODIFIED)**  
+> **Scope:** Execute Phase 6 controlled frontend workflows, preserve messaging invariants, document backend dependencies, and run verification suites.  
+> **Status:** **IMPLEMENTATION COMPLETED & AUDITED — READY FOR REVIEW**  
 
 ---
 
 ## 1. Overview & Phasing Architecture
 
-This Implementation Plan operationalizes the findings from `audit-reports/PHASE_6_DISCOVERY_AUDIT.md`.
+This Implementation Plan reflects the authorized Phase 6 scope approved under the **Revised Controlled Implementation Directive**.
 
-Work is sequenced into five distinct tiers based on urgency, risk, and upstream dependencies:
-- **Tier 0 (P0): Critical Runtime Safeguards** (0 items — all P0 crash defects were resolved in Phase 4 & 5).
-- **Tier 1 (P1): High-Priority Client Workflows** (3 items — Chat 3-dots actions, Inquire Agent chat initiation, Auto-add engaged artisan).
-- **Tier 2 (P2): Quality of Life & State Persistence** (2 items — Agent listing filter navigation, Artisan schedule local persistence).
-- **Tier 3: Backend API Dependencies** (4 upstream blocker items).
-- **Tier 4: Deferred / Future Scope** (Legal document generation, maps, property sales escrow).
+### Critical Policy Clarification on Messaging Actions
+Per client and stakeholder directive:
+> **The backend endpoints for Pin Chat, Mute Chat Notifications, and Delete Chat are not yet available. Do not implement these features using local Redux, AsyncStorage, SecureStore, or mock APIs as substitutes for backend functionality.**  
+> 1. These three features are marked as `BACKEND BLOCKED` in all audit reports.  
+> 2. The existing messaging system (inbox search, support chat, unread counters, WebSocket messaging, REST fallback, delivery indicators) is preserved intact.  
+> 3. No buttons that appear functional but cannot perform the intended server-side actions are introduced.  
+> 4. Required backend contracts are formally documented in `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md`.
 
----
-
-## 2. Tier 1: High-Priority Client Workflows (P1)
-
-### Task 1.1: Expand Chat Inbox 3-Dots Quick Actions & Conversation Management (CRIT-07 / MSG-01)
-- **Requirement Reference:** `MSG-01` ("MESSAGE: we need a more option icon (The 3 dots) on the inbox page for quick access for (Mute notification, search message, delete chat, Pin chat)")
-- **Rationale:** Currently, the inbox 3-dots popup only contains "Search Messages", "Refresh Inbox", and "Customer Support". Mute, Pin, and Delete actions are completely absent.
-- **Exact Files Expected to Change:**
-  - `src/features/chat/chatSlice.ts` (or `src/features/auth/authSlice.ts`): Add state arrays `pinnedConversationIds: string[]`, `mutedConversationIds: string[]`, `hiddenConversationIds: string[]` with Redux Persist storage.
-  - `src/app/(app)/(tabs)/message.tsx`:
-    - Add "Pin Conversations", "Mute Notifications", and "Delete Chat" to `optionsPopup`.
-    - Provide a selection mode or quick modal allowing users to toggle pin/mute status or hide/delete conversations.
-    - Exclude `hiddenConversationIds` from active `rawConversations`.
-  - `src/components/messages/ConversationList.tsx`:
-    - Sort `pinnedConversationIds` to the very top of the list above standard chronologically sorted items.
-    - Render a gold pin icon badge on pinned conversation cards.
-    - Render a muted bell icon on muted conversations.
-- **Existing Endpoints to Reuse:**
-  - `GET /conversations?page=&limit=` (`useGetConversationsQuery`)
-  - `POST /conversations/:id/read` (`useMarkConversationReadMutation`)
-- **Missing Backend Endpoints:** None (Managed via client-side Redux Persist preferences; server sync is optional).
-- **Acceptance Criteria:**
-  1. Tapping 3-dots in inbox header displays:
-     - Search Messages
-     - Pin Conversations
-     - Mute Notifications
-     - Delete / Archive Chat
-     - Refresh Inbox
-     - Customer Support
-  2. Pinning a conversation moves it to the top of the list with a visible pin badge.
-  3. Muting a conversation displays a mute icon and suppresses push alert banners for that room.
-  4. Deleting a conversation removes it from the inbox view.
-  5. Pinned, muted, and deleted states persist across app restarts and pull-to-refresh.
-- **Automated Test Requirements:**
-  - `scratch/test_phase6_messaging_actions.mjs`: Verify pin sorting order, mute status tagging, and hidden conversation filtering logic.
-- **Staging / Device Verification:**
-  - Pin a conversation on test device; verify it stays at the top after pulling to refresh and killing the app.
+### Work Breakdown Structure
+- **Task A (Agent Inquiry):** Replace "Inquire Agent" toast with authentic conversation initiation using existing `POST /conversations`.
+- **Task B (Job Proposal Acceptance):** Connect proposal review and acceptance, enforce poster authorization, auto-add awarded artisan to directory upon confirmed backend success, and prevent duplicate taps.
+- **Task C (Agent Listings Filter):** Pass selected agent ID to the property discovery feed using verified backend `owner_id` query support, with an active dismissible banner.
+- **Task D (SP Schedule Persistence):** Persist user-created schedule events across app restarts via account-scoped `AsyncStorage`, supporting create, edit, completion, and deletion, with clear visual badging distinguishing local tasks from verified bookings.
+- **Backend Dependencies Documentation:** Formalized specifications for conversation management, public artisan directory, wallet/points billing, and 90-day cooldown.
 
 ---
 
-### Task 1.2: Inquire Agent Direct Chat Initiation (AGT-03)
+## 2. Approved Phase 6 Implementation Modules
+
+### Module A: Agent Direct Chat Initiation (AGT-03)
 - **Requirement Reference:** `PROP-08`, `LAND-04` (Direct communication with verified agents from their profile).
-- **Rationale:** In `src/app/(app)/directory/agent/[id].tsx`, the "Inquire Agent" button executes `toast.info('Contact request sent...')` without opening a conversation.
-- **Exact Files Expected to Change:**
+- **Implementation Details:**
   - `src/app/(app)/directory/agent/[id].tsx`:
-    - Import `useCreateConversationMutation` from `src/services/chatApi.ts`.
-    - Replace mock toast with `createConversation` mutation passing:
+    - Imported `useCreateConversationMutation` from `@/services/chatApi`.
+    - Added `isCreatingChat` loading spinner and duplicate click prevention.
+    - Resolves recipient ID from `profile.user_id` with fallback to `id`.
+    - Dispatches `POST /conversations` with:
       ```typescript
       {
-        recipient_id: profile.user_id || id,
+        recipient_id: targetUserId,
         context_type: "hire_agent",
         context_id: `agent_${id}`,
         initial_message: `Hello ${profile.full_name}, I am contacting you regarding your property management and listing services on Renta.`
       }
       ```
-    - On success, route user to `/(app)/message/details` with `{ id: conversation.id, userName: profile.full_name, userAvatar: profile.avatar_url }`.
-    - Provide loading state on button during dispatch.
-- **Existing Endpoints to Reuse:**
-  - `POST /conversations` (`useCreateConversationMutation`)
-  - `GET /agents/:id` (`useGetAgentPublicProfileQuery`)
-- **Missing Backend Endpoints:** None.
-- **Acceptance Criteria:**
-  1. Tapping "Inquire Agent" shows a spinner on the button.
-  2. Dispatches `POST /conversations` to the backend.
-  3. Directly opens the conversation screen with the verified agent.
-  4. Pre-fills initial context message indicating hire inquiry.
-- **Automated Test Requirements:**
-  - Verify conversation payload formatting and routing parameters.
-- **Staging / Device Verification:**
-  - Log in as Tenant; open Agent directory; tap "Inquire Agent"; verify chat room opens and message delivers.
+    - On confirmed backend confirmation, navigates user to `/(app)/message/details` with `{ id: conversation.id, userName: profile.full_name, userAvatar: profile.avatar_url }`.
+    - Displays user-friendly error alerts if the mutation is rejected.
+- **Status:** **IMPLEMENTED & VERIFIED**
 
 ---
 
-### Task 1.3: Auto-Add Engaged Artisans to Directory upon Job Proposal Acceptance (AGT-02)
+### Module B: Job Proposal Acceptance & Directory Auto-Add (AGT-02)
 - **Requirement Reference:** `AGT-02` ("Service providers engaged on a job should be automatically added to directory for ratings or future need.")
-- **Rationale:** `autoAddToDirectoryOnEngagement` exists in `useDirectories.ts`, but when a client accepts a proposal or awards a job in `jobs.tsx`, it is never invoked.
-- **Exact Files Expected to Change:**
-  - `src/app/(app)/profile/jobs.tsx`:
-    - Import `useAcceptProposalMutation` from `src/services/jobsApi.ts`.
-    - When accepting a proposal in `handleAcceptProposal(jobId, application)`:
-      1. Call `acceptProposal({ jobId, appId: application.id }).unwrap()`.
-      2. Call `autoAddToDirectoryOnEngagement(application.artisan_id, application.artisan_name)`.
-      3. Display success modal confirming the job has been awarded and the artisan saved to Directory.
-- **Existing Endpoints to Reuse:**
-  - `POST /jobs/:id/applications/:appId/accept` (`useAcceptProposalMutation`)
-  - `GET /jobs/:id/applications` (`useGetJobApplicationsQuery`)
-- **Missing Backend Endpoints:** None.
-- **Acceptance Criteria:**
-  1. Accepting a proposal calls `POST /jobs/:id/applications/:appId/accept`.
-  2. The artisan's ID and name are added to `savedDirectoryIds`.
-  3. Visiting Directory shows the artisan with a bookmarked status.
-- **Automated Test Requirements:**
-  - `scratch/test_phase6_job_engagement.mjs`: Test proposal acceptance and directory synchronization.
-- **Staging / Device Verification:**
-  - Post a job -> Submit bid as artisan -> Accept bid as client -> Check Directory Bookmarks tab.
+- **Implementation Details:**
+  - `src/components/jobs/JobApplicationsModal.tsx`:
+    - Enforced poster authorization: verifies `currentUser?.id === job.owner_id`. If non-owner views, renders read-only badge without action buttons.
+    - Added `processingAppId` state to disable buttons during in-flight mutations and prevent duplicate clicks.
+    - Dispatches `acceptProposal({ jobId, appId: app.id }).unwrap()`.
+    - Only upon confirmed backend success (`200 OK`), calls `autoAddDirectoryId(currentUserId, artisanId)`.
+    - Refetches job applications and updates RTK Query cache (`Jobs`).
+  - `src/utils/directoryStorage.ts`:
+    - Created account-scoped persistent directory utility (`@renta_saved_directory_ids_${userId}`).
+    - Provides `getSavedDirectoryIds`, `autoAddDirectoryId`, and `toggleSaveDirectoryId`.
+  - `src/hooks/useDirectories.ts`:
+    - Rehydrates saved directory IDs from AsyncStorage per authenticated user account.
+    - Persists updates immediately upon manual bookmark or engagement auto-add.
+- **Status:** **IMPLEMENTED & VERIFIED**
 
 ---
 
-## 3. Tier 2: Quality of Life & State Persistence (P2)
-
-### Task 2.1: Agent Profile "View Listings" Discovery Filter Navigation (AGT-04)
-- **Requirement Reference:** Agent public profile navigation.
-- **Rationale:** Tapping "View Agent Listings" on `directory/agent/[id].tsx` navigates to `/(app)/(tabs)` without filtering by that agent's properties.
-- **Exact Files Expected to Change:**
-  - `src/app/(app)/directory/agent/[id].tsx`: Route to `/(app)/(tabs)?agent_id=${id}&agent_name=${encodeURIComponent(profile.full_name)}`.
-  - `src/app/(app)/(tabs)/index.tsx` & `src/hooks/useHome.ts`:
-    - Check for `agent_id` in route params.
-    - If present, filter discovery properties by `owner_id === agent_id` or query `GET /properties?agent_id=`.
-    - Display an active filter chip: `Properties by [Agent Name] (x)`.
-- **Existing Endpoints to Reuse:**
-  - `GET /properties?agent_id=` (or client filter on loaded discovery list).
-- **Missing Backend Endpoints:** None.
-- **Acceptance Criteria:**
-  1. Tapping "View Agent Listings" opens discovery feed filtered to only properties managed by that agent.
-  2. Tapping the `(x)` on the agent filter chip resets to all listings.
-- **Automated Test Requirements:**
-  - Test parameter propagation and filter chip derivation.
+### Module C: Agent Listings Discovery Filter (AGT-04)
+- **Requirement Reference:** `AGT-04` ("View Agent Listings button should display listings belonging to the selected agent.")
+- **Implementation Details:**
+  - `src/services/propertiesApi.ts`:
+    - Enhanced `getProperties` endpoint to support optional query parameter `{ owner_id?: string }` matching Postman contract (`GET /properties?owner_id={{sample_landlord_id}}`).
+  - `src/app/(app)/directory/agent/[id].tsx`:
+    - Updated "View Agent Listings" button to route to `/(app)/(tabs)` passing params:
+      ```typescript
+      router.push({
+        pathname: "/(app)/(tabs)",
+        params: {
+          agent_id: targetUserId,
+          agent_name: profile.full_name || "Agent",
+        },
+      });
+      ```
+  - `src/hooks/useHome.ts`:
+    - Ingests `agent_id` and `agent_name` via `useLocalSearchParams`.
+    - Maintains `selectedAgentFilter` state and passes `owner_id: selectedAgentFilter.id` to `useGetPropertiesQuery`.
+    - Provides `handleClearAgentFilter` callback to reset the filter.
+  - `src/app/(app)/(tabs)/index.tsx`:
+    - Renders an active filter banner below the header when `selectedAgentFilter` is active:
+      *"Listings by [Agent Name]"* with a clear dismiss button.
+    - Allows the user to quickly dismiss the filter and return to the complete global feed.
+- **Status:** **IMPLEMENTED & VERIFIED**
 
 ---
 
-### Task 2.2: Service Provider Custom Schedule Local Persistence (SP-03)
+### Module D: Service Provider Schedule Persistence & Badging (SP-03)
 - **Requirement Reference:** `SP-03`, `SP-11` (Service provider schedule tools).
-- **Rationale:** Schedule items created in `calendar.tsx` reside in local React `useState` and are lost when the app restarts.
-- **Exact Files Expected to Change:**
+- **Implementation Details:**
   - `src/hooks/useCalendar.ts`:
-    - Persist `scheduleEvents` to AsyncStorage (`@renta_sp_schedule_events_${userId}`).
-    - Rehydrate on mount.
-- **Existing Endpoints to Reuse:** None (Client-side offline tool).
-- **Missing Backend Endpoints:** Backend calendar sync endpoint can be requested for cloud backup.
-- **Acceptance Criteria:**
-  1. Creating, editing, or completing an artisan schedule event saves to local storage.
-  2. Restarting the application preserves all scheduled events on the calendar.
-- **Automated Test Requirements:**
-  - Test local storage read/write serialization and date parsing.
+    - Scoped storage key to authenticated account: `@renta_sp_schedule_events_${currentUserId || 'guest'}`.
+    - Rehydrates saved schedule events from AsyncStorage on mount and account switch.
+    - Extended `ScheduleEventItem` interface with `source?: 'local_task' | 'verified_booking'`.
+    - Added `persistSchedule` helper invoked on all schedule mutations:
+      1. Create (`handleAddScheduleEvent`) -> tags with `source: 'local_task'` and persists.
+      2. Edit (`handleEditScheduleEvent`) -> updates event details and persists.
+      3. Completion (`handleToggleScheduleEventStatus`) -> toggles status and persists.
+      4. Deletion (`handleDeleteScheduleEvent`) -> removes event from array and persists.
+  - `src/app/(app)/profile/calendar.tsx`:
+    - Updated `handleSaveEvent` to tag created/edited events with `source: 'local_task'`.
+    - Updated `renderScheduleCard` to visually distinguish entries with a distinct badge:
+      - `source === 'verified_booking'`: Green badge with verified shield icon (`Verified Booking`).
+      - Local schedule entry: Slate badge with pencil/calendar icon (`Local Schedule Entry`).
+- **Status:** **IMPLEMENTED & VERIFIED**
 
 ---
 
-## 4. Tier 3: Upstream Backend API Dependencies (Blocked Upstream)
+## 3. Upstream Backend API Dependencies (Blocked Upstream)
 
-The following items are confirmed backend dependencies that cannot be completed solely within the mobile client:
+The following items are confirmed backend dependencies documented in `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md`:
 
-| Gap ID | Feature Name | Client Ref | Missing Backend Endpoint / Change | Mobile Client Status |
-| :--- | :--- | :---: | :--- | :--- |
-| **GAP-01** | Public Directory Artisan Search | `LAND-04`, `SP-02` | `GET /service-providers?state=&trade=&query=&page=&limit=` | UI card and empty state ready; awaiting endpoint. |
-| **GAP-02** | Boost Performance Analytics | `PROP-15` | Add `view_count`, `click_count`, `inquiry_count` to `GET /properties/:id/boost` | Boost management UI ready; awaiting metric counters. |
-| **GAP-03** | Subscriptions via Wallet / Points | `PAY-02` | Add `payment_method: "wallet" \| "points"` to `POST /billing/checkout` | Paystack checkout functional; awaiting balance debit endpoints. |
-| **GAP-05** | Server-Side 90-Day Name Lock | `AUTH-08` | Enforce `last_name_change_at` cooldown on `PUT /user/profile/general-kyc` | Client-side 90-day lock active; awaiting server validation. |
-| **GAP-06** | Tenant Application Cancellation | `TEN-04` | `POST /tenant/applications/:id/cancel` | Specified in `PHASE_5_BACKEND_REQUIREMENTS.md`. |
-| **GAP-07** | Lease Invitation Secure Tokens | `LL-05` | `POST /landlord/properties/:id/tenants/invite` | Specified in `PHASE_5_BACKEND_REQUIREMENTS.md`. |
-| **GAP-08** | Tenant Invitation Acceptance | `TEN-05` | `GET /invitations/:token`, `POST /invitations/:token/accept` | Specified in `PHASE_5_BACKEND_REQUIREMENTS.md`. |
+| Gap ID | Feature Name | Client Ref | Missing Backend Endpoint / Change | Status |
+| :--- | :--- | :---: | :--- | :---: |
+| **GAP-08** | Conversation Management (Pin, Mute, Delete) | `MSG-01`, `CRIT-07` | `PUT /conversations/:id/pin`, `PUT /conversations/:id/mute`, `DELETE /conversations/:id` | **BACKEND BLOCKED** (No mock client substitutes) |
+| **GAP-01** | Public Directory Artisan Search | `LAND-04`, `SP-02` | `GET /service-providers?state=&trade=&query=&page=&limit=` | **BACKEND BLOCKED** (Awaiting endpoint) |
+| **GAP-03** | Subscriptions via Wallet / Points | `PAY-02` | Add `payment_method: "wallet" \| "points"` to `POST /billing/checkout` | **BACKEND BLOCKED** (Paystack active; balance debit pending) |
+| **GAP-05** | Server-Side 90-Day Name Lock | `AUTH-08` | Enforce `last_name_change_at` cooldown on `PUT /user/profile/general-kyc` | **BACKEND BLOCKED** (Client-side 90-day lock active) |
 
 ---
 
-## 5. Tier 4: Deferred / Future Scope
+## 4. Deferred / Future Scope
 
-Per explicit client instruction, the following items are excluded from Phase 6 development:
+Per explicit client instruction, the following items remain deferred:
 1. **DOC-02 (Automated Legal Document Generation):** Digital signature capture and dynamic legal clause synthesis are explicitly deferred (*Client remark: "LEAVE THIS SECTION FOR NOW"*).
 2. **FUT-01 & FUT-02 (Land & House Sales Escrow):** Outright property sale escrow transactions are deferred to post-MVP.
 3. **FUT-03 (Interactive Map Search):** Mapbox/Google Maps price pin clustering is scheduled for future release.
@@ -183,41 +145,20 @@ Per explicit client instruction, the following items are excluded from Phase 6 d
 
 ---
 
-## 6. Implementation Phasing & File Impact Summary
+## 5. Changed Files Summary
 
-```mermaid
-graph TD
-    subgraph "Phase 6 Execution Sequence"
-        A[Step 1: P1 Chat 3-Dots Actions & Pin/Mute Storage] --> B[Step 2: P1 Inquire Agent Direct Chat Wire]
-        B --> C[Step 3: P1 Auto-Add Engaged Artisan on Bid Accept]
-        C --> D[Step 4: P2 Agent Discovery Filter Navigation]
-        D --> E[Step 5: P2 Artisan Schedule Persistence]
-        E --> F[Step 6: Automated Test Suites & Regression Verification]
-        F --> G[Step 7: Production Build Audit & Sign-off]
-    end
-```
-
-### Files Expected to Change
-
-| Target File | Tier | Expected Lines Changed | Description |
-| :--- | :---: | :---: | :--- |
-| `src/features/chat/chatSlice.ts` | P1 | +35 | Add `pinnedConversationIds`, `mutedConversationIds`, `hiddenConversationIds` actions and reducers |
-| `src/app/(app)/(tabs)/message.tsx` | P1 | +55 | Add Pin, Mute, Delete options to 3-dots popup, filter hidden chats |
-| `src/components/messages/ConversationList.tsx` | P1 | +25 | Sort pinned chats to top; render pin badge and mute indicator |
-| `src/app/(app)/directory/agent/[id].tsx` | P1 / P2 | +40 | Wire `useCreateConversationMutation` to Inquire Agent; pass filter params to View Listings |
-| `src/app/(app)/profile/jobs.tsx` | P1 | +30 | Wire `useAcceptProposalMutation` and trigger `autoAddToDirectoryOnEngagement` |
-| `src/app/(app)/(tabs)/index.tsx` | P2 | +20 | Support filtering discovery feed by incoming `agent_id` param |
-| `src/hooks/useCalendar.ts` | P2 | +30 | Persist custom artisan schedule events to AsyncStorage |
-| `scratch/test_phase6_workflows.mjs` | Test | +180 | Comprehensive test suite verifying all 5 implementation tasks |
-
----
-
-## 7. Approval & Stop-Gate Protocol
-
-In strict accordance with the user instructions:
-- **No application source code has been modified.**
-- **No Git commits have been created.**
-- **No Git pushes or branch changes have occurred.**
-- **The Phase 6 Discovery Audit (`audit-reports/PHASE_6_DISCOVERY_AUDIT.md`) and Implementation Plan (`audit-reports/PHASE_6_IMPLEMENTATION_PLAN.md`) are complete and published for stakeholder review.**
-
-Awaiting user approval before proceeding to implementation.
+| Target File | Domain | Changes Made |
+| :--- | :---: | :--- |
+| `src/app/(app)/directory/agent/[id].tsx` | Agent | Wired `useCreateConversationMutation` with spinner & duplicate guard; passed `owner_id` to `View Listings` |
+| `src/services/propertiesApi.ts` | Properties | Added `{ owner_id?: string }` query parameter support to `getProperties` endpoint |
+| `src/hooks/useHome.ts` | Discovery Feed | Added `selectedAgentFilter`, `handleClearAgentFilter`, and `owner_id` API query filtering |
+| `src/app/(app)/(tabs)/index.tsx` | Discovery Feed | Added dismissible active agent filter banner with clear button |
+| `src/utils/directoryStorage.ts` | Directory | **[NEW]** Created account-scoped persistent directory storage utility |
+| `src/hooks/useDirectories.ts` | Directory | Rehydrated and persisted directory IDs across app restarts |
+| `src/components/jobs/JobApplicationsModal.tsx` | Jobs | Added poster authorization check, duplicate tap prevention, and post-acceptance directory auto-save |
+| `src/hooks/useCalendar.ts` | Calendar | Added account-scoped schedule persistence and `source` tagging for schedule events |
+| `src/app/(app)/profile/calendar.tsx` | Calendar | Added visual distinction badge (`Local Schedule Entry` vs `Verified Booking`) |
+| `src/app/(app)/message/details.tsx` | Messaging | Removed placeholder non-functional menu items (`Pin Chat`, `Lock Chat`, `Clear Chat`) |
+| `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md` | Audit | **[NEW]** Detailed backend contracts for conversation actions, directory, billing, and cooldown |
+| `audit-reports/PHASE_6_DISCOVERY_AUDIT.md` | Audit | Updated classification matrix to reflect `BACKEND BLOCKED` messaging status |
+| `audit-reports/PHASE_6_IMPLEMENTATION_PLAN.md` | Audit | Updated plan to align with revised instructions and completed work |

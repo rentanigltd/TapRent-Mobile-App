@@ -1,6 +1,7 @@
 import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
+import { useCreateConversationMutation } from '@/services/chatApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -25,6 +26,8 @@ export default function PublicAgentProfileScreen() {
     agency?: string;
   }>();
   const { toast } = useToast();
+
+  const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
 
   const { data: res, isLoading, error, refetch } = useGetAgentPublicProfileQuery(
     id || '',
@@ -171,20 +174,71 @@ export default function PublicAgentProfileScreen() {
             {/* Direct Action Buttons */}
             <View style={styles.actionRow}>
               <TouchableOpacity
-                style={styles.secondaryActionBtn}
+                style={[styles.secondaryActionBtn, isCreatingChat && { opacity: 0.65 }]}
                 activeOpacity={0.85}
-                onPress={() => toast.info(`Contact request sent to ${profile.full_name}`)}
+                disabled={isCreatingChat}
+                onPress={async () => {
+                  if (isCreatingChat) return;
+                  const targetUserId = profile?.user_id || profile?.id || id;
+                  if (!targetUserId) {
+                    toast.error('Agent identifier unavailable.');
+                    return;
+                  }
+
+                  try {
+                    const res = await createConversation({
+                      recipient_id: targetUserId,
+                      context_type: 'hire_agent',
+                      context_id: `agent_${targetUserId}`,
+                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your real estate and property representation services on Renta.`,
+                      media_urls: [],
+                    }).unwrap();
+
+                    const convId = res?.data?.id || (res as any)?.id;
+                    if (convId) {
+                      router.push({
+                        pathname: '/(app)/message/details',
+                        params: {
+                          id: convId,
+                          userName: profile.full_name,
+                          userAvatar: profile.avatar_url,
+                        },
+                      });
+                    } else {
+                      toast.error('Failed to open conversation with agent.');
+                    }
+                  } catch (err: any) {
+                    const msg =
+                      err?.data?.error ||
+                      err?.data?.message ||
+                      err?.message ||
+                      'Failed to initiate conversation with agent.';
+                    toast.error(msg);
+                  }
+                }}
               >
-                <Ionicons name="chatbubble-ellipses" size={18} color={Palette.primary.darkGreen} />
-                <Text style={styles.secondaryActionText}>Inquire Agent</Text>
+                {isCreatingChat ? (
+                  <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                ) : (
+                  <>
+                    <Ionicons name="chatbubble-ellipses" size={18} color={Palette.primary.darkGreen} />
+                    <Text style={styles.secondaryActionText}>Inquire Agent</Text>
+                  </>
+                )}
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.primaryActionBtn}
                 activeOpacity={0.85}
                 onPress={() => {
-                  toast.info(`Browsing properties managed by ${profile.full_name}`);
-                  router.push('/(app)/(tabs)' as any);
+                  const targetUserId = profile?.user_id || profile?.id || id;
+                  router.push({
+                    pathname: '/(app)/(tabs)',
+                    params: {
+                      agent_id: targetUserId,
+                      agent_name: profile.full_name,
+                    },
+                  } as any);
                 }}
               >
                 <Ionicons name="search" size={18} color={Palette.neutrals.white} />

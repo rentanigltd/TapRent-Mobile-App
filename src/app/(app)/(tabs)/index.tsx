@@ -17,7 +17,6 @@ const Home = () => {
     const {
         userName,
         userAvatar,
-        accountType,
         isServiceProvider,
         isLandlordOrAgent,
         handleCreateListingPress,
@@ -43,6 +42,8 @@ const Home = () => {
         handlePropertyPress,
         handleToggleFavorite,
         sponsoredProperties,
+        selectedAgentFilter,
+        handleClearAgentFilter,
     } = useHome();
 
     return (
@@ -60,6 +61,28 @@ const Home = () => {
                 onNotificationPress={handleNotificationPress}
                 hasUnreadNotifications={true}
             />
+
+            {/* Active Agent Filter Banner */}
+            {selectedAgentFilter && (
+                <View style={styles.agentFilterBanner}>
+                    <View style={styles.agentFilterContent}>
+                        <Ionicons name="person-circle-outline" size={20} color={Palette.primary.forestGreen} />
+                        <Text style={styles.agentFilterText} numberOfLines={1}>
+                            Listings by <Text style={styles.agentFilterName}>{selectedAgentFilter.name}</Text>
+                        </Text>
+                    </View>
+                    <TouchableOpacity
+                        onPress={handleClearAgentFilter}
+                        style={styles.agentFilterClearButton}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityLabel="Clear agent filter"
+                        accessibilityRole="button"
+                    >
+                        <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
+                        <Text style={styles.agentFilterClearText}>Clear</Text>
+                    </TouchableOpacity>
+                </View>
+            )}
 
             {isServiceProvider ? (
                 <ServiceProviderJobFeed />
@@ -195,5 +218,52 @@ const styles = StyleSheet.create({
         ...Typography.bodyS,
         fontFamily: 'P700',
         color: Palette.neutrals.white,
+    },
+    agentFilterBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: Palette.primary.paleGreen,
+        paddingHorizontal: SpacingScale.md,
+        paddingVertical: SpacingScale.sm,
+        marginHorizontal: SpacingScale.md,
+        marginTop: SpacingScale.xs,
+        marginBottom: SpacingScale.xs,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
+    },
+    agentFilterContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flex: 1,
+        marginRight: SpacingScale.sm,
+    },
+    agentFilterText: {
+        ...Typography.bodyS,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ink,
+        marginLeft: SpacingScale.xs,
+        flex: 1,
+    },
+    agentFilterName: {
+        fontFamily: 'P700',
+        color: Palette.primary.forestGreen,
+    },
+    agentFilterClearButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 2,
+        paddingHorizontal: SpacingScale.xs,
+        backgroundColor: Palette.neutrals.white,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: Palette.neutrals.border,
+    },
+    agentFilterClearText: {
+        ...Typography.caption,
+        fontFamily: 'P600',
+        color: Palette.neutrals.ash,
+        marginLeft: 2,
     },
 });

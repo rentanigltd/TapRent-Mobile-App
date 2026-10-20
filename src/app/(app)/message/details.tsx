@@ -1322,20 +1322,6 @@ const ChatDetails = () => {
             <View style={styles.dropdownMenu}>
               <TouchableOpacity
                 style={styles.menuItem}
-                onPress={() => handleMenuOption("Pin Chat")}
-              >
-                <Text style={styles.menuItemText}>Pin Chat</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.menuItem}
-                onPress={() => handleMenuOption("Lock Chat")}
-              >
-                <Text style={styles.menuItemText}>Lock Chat</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.menuItem}
                 onPress={() => handleMenuOption("Rate Experience")}
               >
                 <Text style={styles.menuItemText}>
@@ -1360,13 +1346,6 @@ const ChatDetails = () => {
                       ? "View Agent Profile"
                       : "View Provider Profile"}
                 </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.menuItem}
-                onPress={() => handleMenuOption("Clear Chat")}
-              >
-                <Text style={styles.menuItemText}>Clear Chat</Text>
               </TouchableOpacity>
 
               <View style={styles.menuDivider} />

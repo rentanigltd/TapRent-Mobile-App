@@ -373,6 +373,7 @@ export default function CalendarScreen() {
         location: eventLocation.trim() || 'Client Address',
         notes: eventNotes.trim(),
         status: 'upcoming',
+        source: 'local_task',
       });
     } else {
       handleAddScheduleEvent({
@@ -384,6 +385,7 @@ export default function CalendarScreen() {
         location: eventLocation.trim() || 'Client Address',
         notes: eventNotes.trim(),
         status: 'upcoming',
+        source: 'local_task',
       });
     }
 
@@ -693,6 +695,7 @@ export default function CalendarScreen() {
   // Render Service Provider Schedule Event Card
   const renderScheduleCard = (item: ScheduleEventItem) => {
     const isCompleted = item.status === 'completed';
+    const isVerifiedBooking = item.source === 'verified_booking';
 
     return (
       <View key={item.id} style={styles.scheduleCard}>
@@ -702,23 +705,47 @@ export default function CalendarScreen() {
             <Text style={styles.scheduleTimeText}>{item.startTime} {item.endTime ? `- ${item.endTime}` : ''}</Text>
           </View>
 
-          <TouchableOpacity
-            style={[
-              styles.statusBadge,
-              isCompleted ? styles.statusCompleted : styles.statusUpcoming,
-            ]}
-            onPress={() => handleToggleScheduleEventStatus(item.id)}
-            activeOpacity={0.8}
-          >
-            <Text
+          <View style={styles.badgesRightRow}>
+            {/* Visual badge distinguishing local task from backend-confirmed booking */}
+            <View
               style={[
-                styles.statusText,
-                isCompleted ? styles.statusTextCompleted : styles.statusTextUpcoming,
+                styles.sourceBadge,
+                isVerifiedBooking ? styles.sourceBadgeVerified : styles.sourceBadgeLocal,
               ]}
             >
-              {isCompleted ? '✓ Completed' : '• Scheduled'}
-            </Text>
-          </TouchableOpacity>
+              <Ionicons
+                name={isVerifiedBooking ? 'shield-checkmark' : 'create-outline'}
+                size={12}
+                color={isVerifiedBooking ? Palette.primary.forestGreen : '#475569'}
+              />
+              <Text
+                style={[
+                  styles.sourceBadgeText,
+                  isVerifiedBooking ? styles.sourceBadgeTextVerified : styles.sourceBadgeTextLocal,
+                ]}
+              >
+                {isVerifiedBooking ? 'Verified Booking' : 'Local Schedule Entry'}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.statusBadge,
+                isCompleted ? styles.statusCompleted : styles.statusUpcoming,
+              ]}
+              onPress={() => handleToggleScheduleEventStatus(item.id)}
+              activeOpacity={0.8}
+            >
+              <Text
+                style={[
+                  styles.statusText,
+                  isCompleted ? styles.statusTextCompleted : styles.statusTextUpcoming,
+                ]}
+              >
+                {isCompleted ? '✓ Completed' : '• Scheduled'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <Text style={styles.scheduleTitle}>{item.title}</Text>
@@ -1903,6 +1930,39 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: 'P700',
     color: '#2563EB',
+  },
+  badgesRightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  sourceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    gap: 4,
+  },
+  sourceBadgeLocal: {
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+  },
+  sourceBadgeVerified: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
+  sourceBadgeText: {
+    fontSize: 10,
+    fontFamily: 'P600',
+  },
+  sourceBadgeTextLocal: {
+    color: '#475569',
+  },
+  sourceBadgeTextVerified: {
+    color: Palette.primary.forestGreen,
   },
   scheduleTitle: {
     fontSize: 15,

@@ -11,7 +11,7 @@ import {
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -36,11 +36,29 @@ export function useHome() {
   const { toast, modal } = useToast();
   const dispatch = useDispatch();
 
+  const { agent_id: queryAgentId, agent_name: queryAgentName } = useLocalSearchParams<{
+    agent_id?: string;
+    agent_name?: string;
+  }>();
+
+  const [dismissedAgentId, setDismissedAgentId] = useState<string | null>(null);
+
+  const selectedAgentFilter =
+    queryAgentId && queryAgentId !== dismissedAgentId
+      ? { id: queryAgentId, name: queryAgentName || 'Agent' }
+      : null;
+
+  const handleClearAgentFilter = () => {
+    if (queryAgentId) {
+      setDismissedAgentId(queryAgentId);
+    }
+  };
+
   const {
     data: liveProperties,
     isLoading: isFetchingProperties,
     refetch: refetchProperties,
-  } = useGetPropertiesQuery();
+  } = useGetPropertiesQuery(selectedAgentFilter?.id ? { owner_id: selectedAgentFilter.id } : undefined);
 
   const {
     data: userProfileRes,
@@ -381,5 +399,7 @@ export function useHome() {
     handleToggleFavorite,
     sponsoredProperties,
     isFetchingSponsored,
+    selectedAgentFilter,
+    handleClearAgentFilter,
   };
 }

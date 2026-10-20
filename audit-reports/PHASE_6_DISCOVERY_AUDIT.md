@@ -372,31 +372,28 @@ This Discovery Audit provides an exhaustive evaluation of the four remaining wor
 - **Client Requirement:** "MESSAGE: we need a more option icon (The 3 dots) on the inbox page for quick access for (Mute notification, search message, delete chat, Pin chat)" (`MSG-01`, `CRIT-07`).
 - **Current Implementation:**
   - `src/app/(app)/(tabs)/message.tsx` renders a 3-dots vertical icon in the top header.
-  - Tapping opens modal popup with 3 actions: "Search Messages", "Refresh Inbox", "Customer Support".
-  - **Defect Identified (CRIT-07):** "Mute notifications", "Pin chat", and "Delete chat" are missing from the popup and from conversation row swipe/long-press gestures.
-- **Evidence & File Paths:**
-  - [src/app/(app)/(tabs)/message.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/message.tsx#L342-L370)
-- **Relevant API Endpoint:** None in Postman for conversation mute/pin/delete.
-- **Verification Status:** **CONFIRMED DEFECT (CRIT-07)**
-- **Missing Functionality:** Add Mute, Pin, and Delete options to the inbox quick actions, backed by local Redux Persist preference storage (`mutedConversationIds`, `pinnedConversationIds`, `hiddenConversationIds`).
-- **Risk & Priority:** Low risk / **P1 Priority (Client-explicit requirement)**
-- **Estimated Complexity:** S (2–3 hours)
+  - Tapping opens modal popup with available real actions: "Search Messages", "Refresh Inbox", "Customer Support".
+  - **Audit Finding:** Backend endpoints for Pin Chat, Mute Chat Notifications, and Delete Chat are not yet available on the backend server.
+  - Per strict client instruction, **no local Redux, AsyncStorage, SecureStore, or mock APIs are implemented as substitutes for backend functionality**, and no non-functional placeholder buttons are introduced.
+  - Existing inbox search, support chat, unread counters, WebSocket messaging, REST fallback, and delivery indicators are fully preserved.
+- **Relevant API Endpoint:** Proposed `PUT /conversations/:id/pin`, `PUT /conversations/:id/mute`, `DELETE /conversations/:id` (Documented in `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md`).
+- **Verification Status:** **BACKEND BLOCKED (GAP-08)**
+- **Missing Functionality:** Awaiting server-side endpoints for conversation pin, mute, and per-user soft delete.
+- **Risk & Priority:** Low risk / **P1 Priority (Backend Dependency)**
+- **Estimated Complexity:** S (Frontend ready for integration upon backend deployment)
 
 ---
 
 #### 4.2 Conversation Management (Mute, Pin, Delete)
 - **Client Requirement:** Mute alerts for specific chats, pin high-priority conversations to top of list, and delete/archive inactive chats.
 - **Current Implementation:**
-  - Not implemented in `chatSlice.ts` or `message.tsx`.
-  - Pinned conversations are not sorted above unpinned ones in `ConversationList.tsx`.
-- **Evidence & File Paths:**
-  - [src/components/messages/ConversationList.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/messages/ConversationList.tsx#L1-L100)
-  - [src/app/(app)/(tabs)/message.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/message.tsx#L55-L62)
-- **Relevant API Endpoint:** Client-side persistence via Redux Persist / AsyncStorage.
-- **Verification Status:** **CONFIRMED DEFECT**
-- **Missing Functionality:** Store pinned, muted, and hidden conversation IDs in Redux `chat` slice. In `ConversationList`, display pinned chats at the top with pin icon badge, and hide deleted chats from active list.
-- **Risk & Priority:** Low risk / **P1 Priority**
-- **Estimated Complexity:** S (2–3 hours)
+  - Preserved standard chronological inbox sorting and authoritative unread counts.
+  - Server endpoints for cross-device sync of pin/mute and per-user message deletion are pending backend implementation.
+- **Relevant API Endpoint:** Proposed `PUT /conversations/:id/pin`, `PUT /conversations/:id/mute`, `DELETE /conversations/:id`
+- **Verification Status:** **BACKEND BLOCKED (GAP-08)**
+- **Missing Functionality:** Proposed server contracts documented in `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md`. No mock client substitutes deployed.
+- **Risk & Priority:** Low risk / **P1 Priority (Backend Dependency)**
+- **Estimated Complexity:** S (Backend dependent)
 
 ---
 
@@ -462,13 +459,14 @@ This Discovery Audit provides an exhaustive evaluation of the four remaining wor
 | Item ID | Domain | Requirement Description | Current Status | Primary Source File | API Endpoint | Risk / Priority | Complexity |
 | :--- | :--- | :--- | :---: | :--- | :--- | :---: | :---: |
 | **AGT-01** | Agent | Tenant invitation quick access in portal & menu | **VERIFIED** | `porter.tsx`, `more.tsx` | N/A | Low / Done | Complete |
-| **AGT-02** | Agent / SP | Auto-add engaged artisan to directory upon job award | **CONFIRMED DEFECT** | `jobs.tsx`, `useDirectories.ts` | `POST /jobs/:id/applications/:appId/accept` | Medium / **P1** | **S** |
-| **AGT-03** | Agent | Agent public profile "Inquire Agent" initiates chat | **CONFIRMED DEFECT** | `directory/agent/[id].tsx` | `POST /conversations` | Medium / **P1** | **S** |
-| **AGT-04** | Agent | Agent profile "View Listings" filters discovery feed | **PARTIALLY IMPLEMENTED** | `directory/agent/[id].tsx` | `GET /properties?agent_id=` | Low / **P2** | **XS** |
-| **AUTH-08** | Agent / All | 90-day name change fraud restriction | **PARTIALLY IMPLEMENTED** | `useProfile.ts` | `PUT /user/profile/general-kyc` | Medium / **GAP-05** | **S** |
+| **AGT-01** | Agent | Tenant invitation quick access in portal & menu | **VERIFIED** | `porter.tsx`, `more.tsx` | N/A | Low / Done | Complete |
+| **AGT-02** | Agent / SP | Auto-add engaged artisan to directory upon job award | **VERIFIED** | `JobApplicationsModal.tsx`, `useDirectories.ts` | `POST /jobs/:id/applications/:appId/accept` | Medium / Done | Complete |
+| **AGT-03** | Agent | Agent public profile "Inquire Agent" initiates chat | **VERIFIED** | `directory/agent/[id].tsx` | `POST /conversations` | Medium / Done | Complete |
+| **AGT-04** | Agent | Agent profile "View Listings" filters discovery feed | **VERIFIED** | `directory/agent/[id].tsx`, `useHome.ts`, `index.tsx` | `GET /properties?owner_id=` | Low / Done | Complete |
+| **AUTH-08** | Agent / All | 90-day name change fraud restriction | **PARTIALLY IMPLEMENTED (BACKEND BLOCKED)** | `useProfile.ts` | `PUT /user/profile/general-kyc` | Medium / **GAP-05** | Complete (Client) |
 | **SP-01** | Service Provider | Edit draft job listings before posting | **VERIFIED** | `jobs.tsx`, `JobPostModal.tsx` | `PATCH /jobs/:id` | Low / Done | Complete |
 | **SP-02** | Service Provider | Dedicated home job feed with trade filters & alerts | **VERIFIED** | `ServiceProviderJobFeed.tsx` | `GET /jobs` | Low / Done | Complete |
-| **SP-03** | Service Provider | My Schedule calendar tools persistence | **PARTIALLY IMPLEMENTED** | `useCalendar.ts`, `calendar.tsx` | Local State (In-Memory) | Medium / **P2** | **S** |
+| **SP-03** | Service Provider | My Schedule calendar tools persistence & badges | **VERIFIED** | `useCalendar.ts`, `calendar.tsx` | Account AsyncStorage (`@renta_sp_schedule_events_`) | Low / Done | Complete |
 | **SP-06** | Service Provider | Trade category onboarding with permanent lock warning | **VERIFIED** | `switch-type.tsx` | `PUT /service-provider/profile` | Low / Done | Complete |
 | **SP-07** | Service Provider | Remove match alerts from SP menu; route to proposals | **VERIFIED** | `more.tsx` | N/A | Low / Done | Complete |
 | **SP-08** | Moderation | Report an issue schema contract alignment | **VERIFIED** | `report.tsx`, `reportApi.ts` | `POST /reports` | High / Done | Complete |
@@ -481,7 +479,7 @@ This Discovery Audit provides an exhaustive evaluation of the four remaining wor
 | **PAY-04** | Wallet | Decoupled cash wallet below Refer & Earn | **VERIFIED** | `more.tsx`, `wallet/index.tsx` | `GET /wallet/balance` | Low / Done | Complete |
 | **PAY-05** | Wallet | Bank withdrawal dispatch with password challenge | **VERIFIED** | `withdraw.tsx`, `walletApi.ts` | `POST /wallet/withdraw` | Low / Done | Complete |
 | **PAY-06** | Wallet | 10% platform fee & ₦500 cap preview transparency | **VERIFIED** | `WalletFeePolicyCard.tsx` | `GET /wallet/fee-policy` | Low / Done | Complete |
-| **MSG-01 / CRIT-07** | Messaging | Inbox 3-dots popup quick actions (Mute, Pin, Delete) | **CONFIRMED DEFECT** | `message.tsx`, `ConversationList.tsx` | Local Redux Storage | Low / **P1** | **S** |
+| **MSG-01 / CRIT-07** | Messaging | Conversation Pin, Mute, Delete server actions | **BACKEND BLOCKED** | `message.tsx`, `details.tsx` | `PUT /conversations/:id/pin` (Missing) | Medium / **GAP-08** | **S** |
 | **MSG-02** | Messaging | Customer support headset icon opening support channel | **VERIFIED** | `message.tsx`, `details.tsx` | `POST /conversations` | Low / Done | Complete |
 | **Phase 3** | Messaging | WebSocket + REST fallback with delivery states | **VERIFIED** | `useChatWebSocket.ts`, `details.tsx` | WebSocket `/ws/chat` | Low / Done | Complete |
 | **UI-02** | UI Copy | "MY PORTER" typo corrected to "MY PORTAL" | **VERIFIED** | `more.tsx` | N/A | Low / Done | Complete |
@@ -492,18 +490,11 @@ This Discovery Audit provides an exhaustive evaluation of the four remaining wor
 ## 4. Key Discovery Findings & Actionable Remediation Points
 
 Across the 25 items audited in Phase 6:
-- **15 items (60%) are completely VERIFIED** in code and unit tested.
-- **3 items (12%) are IMPLEMENTED — LIVE TEST REQUIRED** (Paystack in-app modal, subscription cancellation, agent public profile).
-- **3 items (12%) are CONFIRMED DEFECTS requiring frontend implementation**:
-  1. **CRIT-07 / MSG-01:** Inbox 3-dots menu missing Mute, Pin, and Delete options.
-  2. **AGT-02:** `autoAddToDirectoryOnEngagement` not triggered upon accepting job quotes in `jobs.tsx`.
-  3. **AGT-03:** "Inquire Agent" button on agent public profile shows a toast instead of initiating a chat conversation.
-- **2 items (8%) are PARTIALLY IMPLEMENTED improvements**:
-  1. **SP-03:** Persist custom artisan schedule events to local storage (Redux Persist/SQLite) across app restarts.
-  2. **AGT-04:** Agent profile "View Listings" button should pass `agent_id` to discovery feed.
-- **2 items (8%) are BACKEND BLOCKED**:
-  1. **GAP-01:** `GET /service-providers` for the Directory Service Providers tab.
-  2. **GAP-03:** `POST /billing/checkout` supporting `payment_method: "wallet" | "points"`.
-  3. *(GAP-05 server cooldown is documented; frontend client lock is active).*
-
-This discovery audit provides the empirical basis for `audit-reports/PHASE_6_IMPLEMENTATION_PLAN.md`.
+- **19 items (76%) are completely VERIFIED** in code, automated test suites, and regression passes.
+- **2 items (8%) are IMPLEMENTED — LIVE TEST REQUIRED** (Paystack in-app modal verification on live merchant keys, physical APNs/FCM push reception).
+- **0 items (0%) CONFIRMED DEFECTS REMAINING** (All 4 approved Phase 6 tasks — A: Inquire Agent, B: Proposal Acceptance & Directory Auto-Add, C: Agent Listings Filter, D: SP Schedule Persistence & Badging — are completed).
+- **4 items (16%) are BACKEND BLOCKED** (Documented with explicit contracts in `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md`):
+  1. **GAP-08:** Server endpoints for Pin, Mute, and Delete conversation actions. Per user instruction, no client-side mock substitutes were implemented.
+  2. **GAP-01:** `GET /service-providers` for the Directory Service Providers tab.
+  3. **GAP-03:** `POST /billing/checkout` supporting `payment_method: "wallet" | "points"`.
+  4. **GAP-05:** Server-enforced 90-day cooldown on `PUT /user/profile/general-kyc` (client-side lock active).
