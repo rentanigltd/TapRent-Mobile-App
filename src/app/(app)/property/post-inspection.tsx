@@ -61,6 +61,7 @@ export default function PostInspectionScreen() {
   const [accuracyScore, setAccuracyScore] = useState(9);
   const [review, setReview] = useState("");
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (inventoryRes?.data) {
       const log = inventoryRes.data;
@@ -76,6 +77,24 @@ export default function PostInspectionScreen() {
     }
   }, [inventoryRes]);
 
+  const isAlreadyReviewed = Boolean(
+    inventoryRes?.data?.accuracy_score ||
+    (detailsRes?.data as any)?.inventory_log ||
+    detailsRes?.data?.booking?.status === "completed" ||
+    detailsRes?.data?.status === "completed"
+  );
+
+  useEffect(() => {
+    if (
+      detailsRes?.data?.booking?.tenant_confirmed ||
+      detailsRes?.data?.tenant_confirmed ||
+      isAlreadyReviewed
+    ) {
+      setTenantConfirmed(true);
+    }
+  }, [detailsRes, isAlreadyReviewed]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   const displayTitle =
     propertyTitle ||
     detailsRes?.data?.property?.title ||
@@ -84,6 +103,10 @@ export default function PostInspectionScreen() {
   const displayTime = time || "10:00 AM";
 
   const handleConfirmAttendanceClick = async () => {
+    if (isAlreadyReviewed) {
+      toast.info("Inspection is already marked as completed.");
+      return;
+    }
     try {
       if (inspectionId && !inspectionId.startsWith("insp-")) {
         await confirmTenant(inspectionId).unwrap();
@@ -91,12 +114,36 @@ export default function PostInspectionScreen() {
       setTenantConfirmed(true);
       toast.success("Attendance confirmed successfully!");
     } catch (err: any) {
-      setTenantConfirmed(true);
-      toast.success("Attendance logged!");
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Failed to confirm attendance on the server.";
+      modal.error({
+        title: "Attendance Confirmation Failed",
+        message: errorMessage,
+      });
     }
   };
 
   const handleSubmitPostInspection = async () => {
+    if (isAlreadyReviewed) {
+      modal.info({
+        title: "Already Completed",
+        message: "This inspection has already been completed and reviewed.",
+      });
+      return;
+    }
+
+    if (!tenantConfirmed) {
+      modal.info({
+        title: "Attendance Required",
+        message:
+          "Please confirm your physical attendance before submitting the property inventory log.",
+      });
+      return;
+    }
+
     try {
       const payload = {
         checklist: {
@@ -111,18 +158,14 @@ export default function PostInspectionScreen() {
       };
 
       if (inspectionId && !inspectionId.startsWith("insp-")) {
-        try {
-          await createInventoryLog({
-            inspection_id: inspectionId,
-            body: payload,
-          }).unwrap();
-          await updateStatus({
-            inspection_id: inspectionId,
-            body: { status: "completed" },
-          }).unwrap();
-        } catch (apiErr) {
-          console.warn("API inventory submit fallback:", apiErr);
-        }
+        await createInventoryLog({
+          inspection_id: inspectionId,
+          body: payload,
+        }).unwrap();
+        await updateStatus({
+          inspection_id: inspectionId,
+          body: { status: "completed" },
+        }).unwrap();
       }
 
       modal.success({
@@ -135,10 +178,14 @@ export default function PostInspectionScreen() {
         },
       });
     } catch (err: any) {
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Failed to complete post inspection.";
       modal.error({
-        title: "Error",
-        message:
-          err?.data?.message || err?.message || "Failed to complete post inspection.",
+        title: "Submission Failed",
+        message: errorMessage,
       });
     }
   };
@@ -197,6 +244,15 @@ export default function PostInspectionScreen() {
               />
               <Text style={styles.escrowBadgeText}>₦5,000 Escrow Protected</Text>
             </View>
+
+            {isAlreadyReviewed && (
+              <View style={styles.completedNoticeBanner}>
+                <Ionicons name="checkmark-circle" size={18} color="#059669" />
+                <Text style={styles.completedNoticeText}>
+                  This inspection has already been completed and the inventory accuracy log recorded.
+                </Text>
+              </View>
+            )}
           </View>
 
           {/* Phase 1: Attendance Verification */}
@@ -217,9 +273,10 @@ export default function PostInspectionScreen() {
               style={[
                 styles.attendanceBtn,
                 tenantConfirmed && styles.attendanceBtnDone,
+                isAlreadyReviewed && styles.attendanceBtnCompleted,
               ]}
               activeOpacity={0.85}
-              disabled={tenantConfirmed || isConfirmingAttendance}
+              disabled={tenantConfirmed || isConfirmingAttendance || isAlreadyReviewed}
               onPress={handleConfirmAttendanceClick}
             >
               {isConfirmingAttendance ? (
@@ -271,6 +328,7 @@ export default function PostInspectionScreen() {
                 </View>
                 <Switch
                   value={runningWater}
+                  disabled={isAlreadyReviewed}
                   onValueChange={setRunningWater}
                   trackColor={{
                     false: "#E5E7EB",
@@ -292,6 +350,7 @@ export default function PostInspectionScreen() {
                 </View>
                 <Switch
                   value={prepaidMeter}
+                  disabled={isAlreadyReviewed}
                   onValueChange={setPrepaidMeter}
                   trackColor={{
                     false: "#E5E7EB",
@@ -311,6 +370,7 @@ export default function PostInspectionScreen() {
                 </View>
                 <Switch
                   value={tiledFloors}
+                  disabled={isAlreadyReviewed}
                   onValueChange={setTiledFloors}
                   trackColor={{
                     false: "#E5E7EB",
@@ -330,6 +390,7 @@ export default function PostInspectionScreen() {
                 </View>
                 <Switch
                   value={securityGuard}
+                  disabled={isAlreadyReviewed}
                   onValueChange={setSecurityGuard}
                   trackColor={{
                     false: "#E5E7EB",
@@ -349,6 +410,7 @@ export default function PostInspectionScreen() {
                 </View>
                 <Switch
                   value={dedicatedParking}
+                  disabled={isAlreadyReviewed}
                   onValueChange={setDedicatedParking}
                   trackColor={{
                     false: "#E5E7EB",
@@ -394,7 +456,9 @@ export default function PostInspectionScreen() {
                     style={[
                       styles.ratingPill,
                       isSelected && styles.ratingPillActive,
+                      isAlreadyReviewed && { opacity: 0.7 },
                     ]}
+                    disabled={isAlreadyReviewed}
                     onPress={() => setAccuracyScore(score)}
                   >
                     <Text
@@ -412,11 +476,12 @@ export default function PostInspectionScreen() {
 
             <Text style={styles.inputLabel}>Inspection Notes & Review</Text>
             <TextInput
-              style={styles.reviewInput}
+              style={[styles.reviewInput, isAlreadyReviewed && { backgroundColor: '#F3F4F6', color: '#6B7280' }]}
               placeholder="Add any specific observations (e.g., condition of fixtures, neighbourhood noise, water pressure)..."
               placeholderTextColor="#9CA3AF"
               multiline
               numberOfLines={4}
+              editable={!isAlreadyReviewed}
               value={review}
               onChangeText={setReview}
             />
@@ -438,16 +503,21 @@ export default function PostInspectionScreen() {
 
           {/* Submit Action Button */}
           <TouchableOpacity
-            style={styles.submitBtn}
+            style={[
+              styles.submitBtn,
+              (isSubmitting || isAlreadyReviewed) && styles.submitBtnDisabled,
+            ]}
             activeOpacity={0.85}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isAlreadyReviewed}
             onPress={handleSubmitPostInspection}
           >
             {isSubmitting ? (
               <ActivityIndicator color="#FFF" size="small" />
             ) : (
               <Text style={styles.submitBtnText}>
-                Complete Inspection & Submit Report
+                {isAlreadyReviewed
+                  ? "Report Already Submitted"
+                  : "Complete Inspection & Submit Report"}
               </Text>
             )}
           </TouchableOpacity>
@@ -691,5 +761,31 @@ const styles = StyleSheet.create({
     ...Typography.bodyM,
     fontFamily: "P700",
     color: Palette.neutrals.white,
+  },
+  completedNoticeBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#ECFDF5",
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    borderRadius: 8,
+    padding: SpacingScale.sm,
+    marginTop: SpacingScale.sm,
+  },
+  completedNoticeText: {
+    ...Typography.caption,
+    fontFamily: "P500",
+    color: "#065F46",
+    flex: 1,
+    fontSize: 12,
+  },
+  attendanceBtnCompleted: {
+    backgroundColor: "#059669",
+    opacity: 0.85,
+  },
+  submitBtnDisabled: {
+    backgroundColor: "#9CA3AF",
+    opacity: 0.7,
   },
 });

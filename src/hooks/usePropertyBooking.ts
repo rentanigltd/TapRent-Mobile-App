@@ -20,6 +20,40 @@ export interface CalendarDayItem {
   hasInspection?: boolean;
 }
 
+export function isSlotInPast(slotDateStr: string, startTimeStr: string): boolean {
+  if (!slotDateStr || !startTimeStr) return false;
+  const now = new Date();
+  const dateParts = slotDateStr.split('-');
+  if (dateParts.length < 3) return false;
+
+  const year = parseInt(dateParts[0], 10);
+  const month = parseInt(dateParts[1], 10) - 1;
+  const day = parseInt(dateParts[2], 10);
+
+  const slotDate = new Date(year, month, day);
+  const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  if (slotDate < todayOnly) return true;
+  if (slotDate > todayOnly) return false;
+
+  const timeParts = startTimeStr.split(':');
+  if (timeParts.length >= 2) {
+    const slotHour = parseInt(timeParts[0], 10);
+    const slotMin = parseInt(timeParts[1], 10);
+    const curHour = now.getHours();
+    const curMin = now.getMinutes();
+
+    if (slotHour < curHour) return true;
+    if (slotHour === curHour && slotMin <= curMin) return true;
+  }
+  return false;
+}
+
+export const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
 export function usePropertyBooking() {
   const router = useRouter();
   const { propertyId } = useLocalSearchParams<{ propertyId?: string }>();
@@ -32,21 +66,21 @@ export function usePropertyBooking() {
   const [selectedDay, setSelectedDay] = useState(today.getDate());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
-  const [selectedTime, setSelectedTime] = useState('11:00');
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState('');
 
   const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`;
-  const { data: availabilityRes } = useGetInspectionAvailabilityQuery({
+  const {
+    data: availabilityRes,
+    isLoading: isLoadingAvailability,
+    isFetching: isFetchingAvailability,
+  } = useGetInspectionAvailabilityQuery({
     property_id: targetPropertyId,
     date: formattedDate,
   });
   const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-
-  const monthTitle = `${monthNames[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
+  const monthTitle = `${MONTH_NAMES[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
 
   const isPrevDisabled =
     viewDate.getFullYear() === today.getFullYear() &&
@@ -143,7 +177,40 @@ export function usePropertyBooking() {
     setSelectedYear(item.year);
   };
 
-  const availableSlots = availabilityRes?.data?.slots || [];
+  // Filter only genuinely available and non-past slots
+  const availableSlots = useMemo(() => {
+    const rawSlots = availabilityRes?.data?.slots || [];
+    return rawSlots.filter((slot) => {
+      const isBooked =
+        slot.status?.toLowerCase() === 'booked' ||
+        slot.is_available === false;
+      if (isBooked) return false;
+
+      const isPast = isSlotInPast(formattedDate, slot.start_time);
+      if (isPast) return false;
+
+      return true;
+    });
+  }, [availabilityRes, formattedDate]);
+
+  // Keep selected slot valid
+  const selectedSlot = useMemo(() => {
+    return availableSlots.find((s) => s.id === selectedSlotId) || null;
+  }, [availableSlots, selectedSlotId]);
+
+  const handleSelectSlot = (slot: any) => {
+    setSelectedSlotId(slot.id);
+    setSelectedTime(slot.start_time);
+  };
+
+  const formattedSummary = useMemo(() => {
+    const dateObj = new Date(selectedYear, selectedMonth, selectedDay);
+    const dayOfWeek = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+    const timeDisplay = selectedSlot
+      ? `${selectedSlot.start_time} - ${selectedSlot.end_time}`
+      : selectedTime;
+    return `${dayOfWeek}, ${selectedDay} ${MONTH_NAMES[selectedMonth]} ${selectedYear} at ${timeDisplay}`;
+  }, [selectedYear, selectedMonth, selectedDay, selectedSlot, selectedTime]);
 
   const [escrowModalVisible, setEscrowModalVisible] = useState(false);
   const [createdBookingDetails, setCreatedBookingDetails] = useState<{
@@ -152,26 +219,25 @@ export function usePropertyBooking() {
   } | null>(null);
 
   const handleConfirmSchedule = async () => {
-    const matchedSlot =
-      availableSlots.find((s) => s.start_time.includes(selectedTime)) ||
-      availableSlots[0];
-
-    const slotIdToUse = matchedSlot?.id || '';
+    const slotIdToUse = selectedSlotId || availableSlots[0]?.id || '';
 
     if (!slotIdToUse) {
       modal.error({
         title: "No Available Slot",
-        message: "slot_id is required. Please pick an available inspection slot.",
+        message: "Please select an available inspection slot for this date.",
       });
       return;
     }
+
+    const slotObj = availableSlots.find((s) => s.id === slotIdToUse) || availableSlots[0];
+    const timeNote = slotObj ? `${slotObj.start_time} - ${slotObj.end_time}` : selectedTime;
 
     try {
       const res = await bookInspection({
         property_id: targetPropertyId,
         body: {
           slot_id: slotIdToUse,
-          notes: `Inspection requested for ${formattedDate} at ${selectedTime}`,
+          notes: `Inspection requested for ${formattedDate} at ${timeNote}`,
         },
       }).unwrap();
 
@@ -180,7 +246,7 @@ export function usePropertyBooking() {
 
       setCreatedBookingDetails({
         id: createdBookingId,
-        formattedDateStr: `${monthNames[selectedMonth]} ${selectedDay}, ${selectedYear} at ${selectedTime}`,
+        formattedDateStr: `${MONTH_NAMES[selectedMonth]} ${selectedDay}, ${selectedYear} at ${timeNote}`,
       });
       setEscrowModalVisible(true);
     } catch (err: any) {
@@ -208,8 +274,14 @@ export function usePropertyBooking() {
     selectedMonth,
     selectedYear,
     handleSelectDay,
+    availableSlots,
+    selectedSlotId,
+    selectedSlot,
     selectedTime,
     setSelectedTime,
+    handleSelectSlot,
+    formattedSummary,
+    isLoadingAvailability: isLoadingAvailability || isFetchingAvailability,
     handleConfirmSchedule,
     isBooking,
     escrowModalVisible,

@@ -46,6 +46,8 @@ const PropertyDetails = () => {
         setActiveImageIndex,
         similarProperties,
         isApplying,
+        hasApplied,
+        applicationStatus,
         isRental,
         isForSale,
         handleFavToggle,
@@ -453,13 +455,23 @@ const PropertyDetails = () => {
             <View style={styles.bottomBar}>
                 {isRental ? (
                     <TouchableOpacity
-                        style={styles.applyButton}
+                        style={[
+                            styles.applyButton,
+                            hasApplied && styles.appliedButtonDisabled,
+                        ]}
                         onPress={handleApplyRent}
-                        disabled={isApplying}
+                        disabled={isApplying || hasApplied}
                         activeOpacity={0.85}
                     >
                         {isApplying ? (
                             <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                        ) : hasApplied ? (
+                            <View style={styles.appliedButtonContent}>
+                                <Ionicons name="checkmark-circle" size={16} color={Palette.semantic.successGreen} />
+                                <Text style={styles.appliedButtonText}>
+                                    {applicationStatus === 'accepted' ? 'Accepted' : 'Applied'}
+                                </Text>
+                            </View>
                         ) : (
                             <Text style={styles.applyButtonText}>Apply for Rent</Text>
                         )}
@@ -928,6 +940,21 @@ const styles = StyleSheet.create({
         ...Typography.bodyM,
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
+    },
+    appliedButtonDisabled: {
+        backgroundColor: '#E8F5E9',
+        borderColor: Palette.semantic.successGreen,
+        opacity: 0.9,
+    },
+    appliedButtonContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+    },
+    appliedButtonText: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.semantic.successGreen,
     },
     bookButton: {
         flex: 1,

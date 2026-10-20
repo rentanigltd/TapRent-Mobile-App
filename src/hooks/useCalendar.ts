@@ -12,8 +12,6 @@ import {
   useCreateInspectionInventoryLogMutation,
 } from '@/services/inspectionApi';
 import {
-  ApiInspectionItem,
-  InspectionInventoryChecklist,
   InspectionInventoryLogPayload,
 } from '@/types/inspection';
 
@@ -115,6 +113,7 @@ export function useCalendar() {
   // Local overrides map for cancellations and deleted IDs
   const [cancelledMap, setCancelledMap] = useState<Record<string, { reason: string }>>({});
   const [deletedInspectionIds, setDeletedInspectionIds] = useState<string[]>([]);
+  const [reviewedInspectionIds, setReviewedInspectionIds] = useState<string[]>([]);
 
   // RTK Query API calls
   const {
@@ -126,7 +125,7 @@ export function useCalendar() {
     refetchOnMountOrArgChange: true,
   });
 
-  const [updateInspectionStatus, { isLoading: isUpdatingStatus }] =
+  const [, { isLoading: isUpdatingStatus }] =
     useUpdateInspectionStatusMutation();
   const [cancelInspectionApi, { isLoading: isCancelling }] =
     useCancelInspectionMutation();
@@ -402,6 +401,14 @@ export function useCalendar() {
   // Action: Complete & Submit Inventory Log (POST /inspections/:id/inventory-log)
   const handleCompleteInventoryLog = useCallback(
     async (inspectionId: string, checklistData: InventoryChecklistData) => {
+      if (reviewedInspectionIds.includes(inspectionId)) {
+        modal.info({
+          title: 'Already Recorded',
+          message: 'Property accuracy inventory has already been logged for this inspection.',
+        });
+        return;
+      }
+
       // Ensure score is strictly clamped between 1 and 10
       const clampedScore = Math.max(
         1,
@@ -437,6 +444,7 @@ export function useCalendar() {
           return;
         }
 
+        setReviewedInspectionIds((prev) => [...prev, inspectionId]);
         modal.success({
           title: 'Inventory Log Recorded',
           message:
@@ -456,7 +464,7 @@ export function useCalendar() {
         });
       }
     },
-    [createInventoryLogApi, modal, refetch]
+    [reviewedInspectionIds, createInventoryLogApi, modal, refetch]
   );
 
   // Action: Delete inspection
@@ -546,6 +554,7 @@ export function useCalendar() {
     handleCancelInspection,
     handleCompleteInventoryLog,
     handleDeleteInspection,
+    reviewedInspectionIds,
     handleAddScheduleEvent,
     handleEditScheduleEvent,
     handleDeleteScheduleEvent,

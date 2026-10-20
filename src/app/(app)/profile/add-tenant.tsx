@@ -1,9 +1,10 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useAssignOfflineTenantMutation } from '@/services/landlordApi';
 import { useGetMyPropertiesQuery } from '@/services/propertiesApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -20,7 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AddTenantScreen() {
   const router = useRouter();
-  const { toast, modal } = useToast();
+  const { modal } = useToast();
   const params = useLocalSearchParams<{
     propertyId?: string;
     propertyTitle?: string;
@@ -28,7 +29,8 @@ export default function AddTenantScreen() {
     rentAmount?: string;
   }>();
 
-  const { data: propertiesRes, isLoading: isLoadingProps } = useGetMyPropertiesQuery();
+  const { data: propertiesRes } = useGetMyPropertiesQuery();
+  const [assignOfflineTenant, { isLoading: isAssigning }] = useAssignOfflineTenantMutation();
 
   // Form State
   const [tenantInput, setTenantInput] = useState('');
@@ -42,27 +44,23 @@ export default function AddTenantScreen() {
   );
   const [cautionFee, setCautionFee] = useState('');
   const [durationPreset, setDurationPreset] = useState<'1yr' | '2yr' | '6mo' | 'custom'>('1yr');
-  const [leaseStart, setLeaseStart] = useState('');
-  const [leaseEnd, setLeaseEnd] = useState('');
-  const [notes, setNotes] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Initialize dates with default 1 year from today
-  useEffect(() => {
+  const [leaseStart, setLeaseStart] = useState(() => {
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
-    const startStr = `${yyyy}-${mm}-${dd}`;
-    setLeaseStart(startStr);
-
-    const nextYear = new Date(today);
+    return `${yyyy}-${mm}-${dd}`;
+  });
+  const [leaseEnd, setLeaseEnd] = useState(() => {
+    const nextYear = new Date();
     nextYear.setFullYear(nextYear.getFullYear() + 1);
     const endYyyy = nextYear.getFullYear();
     const endMm = String(nextYear.getMonth() + 1).padStart(2, '0');
     const endDd = String(nextYear.getDate()).padStart(2, '0');
-    setLeaseEnd(`${endYyyy}-${endMm}-${endDd}`);
-  }, []);
+    return `${endYyyy}-${endMm}-${endDd}`;
+  });
+  const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleDurationPreset = (preset: '1yr' | '2yr' | '6mo' | 'custom') => {
     setDurationPreset(preset);
@@ -126,8 +124,9 @@ export default function AddTenantScreen() {
       return;
     }
 
+    const propId = selectedPropertyId || selectedProperty?.id;
     const propName = customPropertyText.trim() || selectedProperty?.title || 'Selected Property Unit';
-    if (!propName) {
+    if (!propId && !propName) {
       modal.error({
         title: 'Missing Property',
         message: 'Please select or enter the property and unit for this lease.',
@@ -135,26 +134,64 @@ export default function AddTenantScreen() {
       return;
     }
 
+    if (!leaseStart || !leaseEnd) {
+      modal.error({
+        title: 'Invalid Lease Dates',
+        message: 'Please provide valid start and end dates for this lease agreement.',
+      });
+      return;
+    }
+
+    const numRent = Number(rentAmount.replace(/[^0-9]/g, '')) || 0;
+    const numCaution = Number(cautionFee.replace(/[^0-9]/g, '')) || undefined;
+
     setIsSubmitting(true);
     try {
-      const inviteUrl = `https://renta.ng/lease/accept?target=${encodeURIComponent(targetContact)}&property=${encodeURIComponent(propName)}`;
-      const messageText = `Hello! You've received a lease agreement invitation on Renta for ${propName}.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nPeriod: ${leaseStart || 'Standard'} to ${leaseEnd || '1 Year'}\nAccept your lease here: ${inviteUrl}`;
-
-      await Share.share({
-        message: messageText,
-        title: 'Renta Lease Invitation',
-      });
+      if (propId) {
+        await assignOfflineTenant({
+          property_id: propId,
+          body: {
+            tenant_identifier: targetContact,
+            tenant_name: tenantName.trim() || undefined,
+            start_date: leaseStart,
+            end_date: leaseEnd,
+            rent_amount: numRent,
+            payment_frequency: 'annually',
+            caution_fee: numCaution,
+          },
+        }).unwrap();
+      }
 
       modal.success({
-        title: 'Lease Invitation Sent',
-        message: `Invitation successfully dispatched for ${targetContact}. The tenant will appear on your roster once confirmed.`,
+        title: 'Tenant Assigned to Roster',
+        message: `Tenant ${targetContact} has been successfully assigned to ${propName}. The lease record is now active on your landlord roster.`,
+        confirmLabel: 'Share Lease Invite',
+        cancelLabel: 'Done',
+        onConfirm: async () => {
+          try {
+            const inviteUrl = `https://renta.ng/lease/accept?target=${encodeURIComponent(targetContact)}&property=${encodeURIComponent(propName)}`;
+            const messageText = `Hello! You've received a lease agreement invitation on Renta for ${propName}.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nPeriod: ${leaseStart || 'Standard'} to ${leaseEnd || '1 Year'}\nAccess your tenancy here: ${inviteUrl}`;
+            await Share.share({
+              message: messageText,
+              title: 'Renta Lease Invitation',
+            });
+          } catch {}
+          router.back();
+        },
+        onCancel: () => {
+          router.back();
+        },
       });
-
-      setTimeout(() => {
-        router.back();
-      }, 800);
-    } catch {
-      toast.success('Lease details prepared. Invitation ready to dispatch.');
+    } catch (err: any) {
+      const errMsg =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        'Failed to assign tenant to property on server. Please check your connection and tenant details.';
+      modal.error({
+        title: 'Assignment Failed',
+        message: errMsg,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -424,17 +461,17 @@ export default function AddTenantScreen() {
           {/* Action Buttons */}
           <View style={styles.actionsContainer}>
             <TouchableOpacity
-              style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
+              style={[styles.submitButton, (isSubmitting || isAssigning) && styles.submitButtonDisabled]}
               onPress={handleSubmit}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isAssigning}
               activeOpacity={0.85}
             >
-              {isSubmitting ? (
+              {isSubmitting || isAssigning ? (
                 <ActivityIndicator color={Palette.neutrals.white} size="small" />
               ) : (
                 <>
                   <Ionicons name="paper-plane" size={18} color={Palette.neutrals.white} />
-                  <Text style={styles.submitButtonText}>Send Lease Invitation</Text>
+                  <Text style={styles.submitButtonText}>Assign Tenant to Roster</Text>
                 </>
               )}
             </TouchableOpacity>

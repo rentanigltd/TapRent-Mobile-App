@@ -1,5 +1,5 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { DAYS_HEADER, TIME_SLOTS, usePropertyBooking } from '@/hooks/usePropertyBooking';
+import { DAYS_HEADER, usePropertyBooking } from '@/hooks/usePropertyBooking';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
@@ -26,8 +26,11 @@ export default function InspectionBookingScreen() {
     selectedMonth,
     selectedYear,
     handleSelectDay,
-    selectedTime,
-    setSelectedTime,
+    availableSlots,
+    selectedSlotId,
+    handleSelectSlot,
+    formattedSummary,
+    isLoadingAvailability,
     isBooking,
     handleConfirmSchedule,
     escrowModalVisible,
@@ -148,35 +151,62 @@ export default function InspectionBookingScreen() {
         </View>
 
         {/* Time Slot Section */}
-        <Text style={styles.sectionTitle}>Time Slot</Text>
-        <View style={styles.timeSlotsGrid}>
-          {TIME_SLOTS.map((time, idx) => {
-            const isSelected = selectedTime === time;
-            return (
-              <TouchableOpacity
-                key={idx}
-                activeOpacity={0.85}
-                onPress={() => setSelectedTime(time)}
-                style={[styles.timeBtn, isSelected && styles.timeBtnSelected]}
-              >
-                <Text style={[styles.timeBtnText, isSelected && styles.timeBtnTextSelected]}>
-                  {time}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <Text style={styles.sectionTitle}>Available Inspection Slots</Text>
+        {isLoadingAvailability ? (
+          <View style={styles.slotsLoadingWrap}>
+            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+            <Text style={styles.slotsLoadingText}>Checking available slots...</Text>
+          </View>
+        ) : availableSlots.length === 0 ? (
+          <View style={styles.noSlotsWrap}>
+            <Ionicons name="calendar-outline" size={24} color="#9CA3AF" />
+            <Text style={styles.noSlotsTitle}>No slots available for this date</Text>
+            <Text style={styles.noSlotsSubtext}>
+              All inspection slots for this date are booked or have passed. Please pick another date on the calendar.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.timeSlotsGrid}>
+            {availableSlots.map((slot) => {
+              const isSelected = selectedSlotId === slot.id;
+              const slotLabel = slot.end_time
+                ? `${slot.start_time} - ${slot.end_time}`
+                : slot.start_time;
+              return (
+                <TouchableOpacity
+                  key={slot.id}
+                  activeOpacity={0.85}
+                  onPress={() => handleSelectSlot(slot)}
+                  style={[styles.timeBtn, isSelected && styles.timeBtnSelected]}
+                >
+                  <Text style={[styles.timeBtnText, isSelected && styles.timeBtnTextSelected]}>
+                    {slotLabel}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
 
         {/* Selected Summary Card */}
-        <Text style={styles.summaryText}>
-          Tuesday {selectedDay}nd of September, 2026 at {selectedTime} is your preferred time for inspection
-        </Text>
+        {selectedSlotId ? (
+          <Text style={styles.summaryText}>
+            {formattedSummary} is your preferred time for inspection
+          </Text>
+        ) : (
+          <Text style={styles.summaryText}>
+            Select an available time slot above to proceed with booking
+          </Text>
+        )}
 
         {/* Action Button */}
         <TouchableOpacity
-          style={styles.confirmBtn}
+          style={[
+            styles.confirmBtn,
+            (!selectedSlotId || isBooking) && styles.confirmBtnDisabled,
+          ]}
           activeOpacity={0.85}
-          disabled={isBooking}
+          disabled={!selectedSlotId || isBooking}
           onPress={handleConfirmSchedule}
         >
           {isBooking ? (
@@ -230,7 +260,7 @@ export default function InspectionBookingScreen() {
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Never Pay Cash Directly</Text>
                   <Text style={styles.safetyItemDesc}>
-                    All inspection fees and rent commitments must be transacted through Renta Escrow. Never send funds to an agent or landlord's private bank account directly.
+                    All inspection fees and rent commitments must be transacted through Renta Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
                   </Text>
                 </View>
               </View>
@@ -495,17 +525,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    justifyContent: 'space-between',
   },
   timeBtn: {
-    width: '23%',
-    height: 38,
+    minWidth: '47%',
+    flexGrow: 1,
+    height: 42,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: Palette.neutrals.white,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 8,
   },
   timeBtnSelected: {
     backgroundColor: Palette.primary.darkGreen,
@@ -515,9 +546,46 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
+    fontSize: 12,
   },
   timeBtnTextSelected: {
     color: Palette.neutrals.white,
+  },
+  slotsLoadingWrap: {
+    paddingVertical: SpacingScale.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  slotsLoadingText: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+  },
+  noSlotsWrap: {
+    padding: SpacingScale.lg,
+    borderRadius: 12,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginVertical: 4,
+  },
+  noSlotsTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginTop: 4,
+  },
+  noSlotsSubtext: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    fontSize: 12,
+    lineHeight: 16,
   },
   summaryText: {
     ...Typography.caption,
@@ -533,6 +601,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
+  },
+  confirmBtnDisabled: {
+    backgroundColor: '#9CA3AF',
+    opacity: 0.7,
   },
   confirmBtnText: {
     ...Typography.bodyM,

@@ -82,11 +82,35 @@ export const landlordApi = api.injectEndpoints({
     }),
 
     assignOfflineTenant: builder.mutation<ApiResponse<void>, { property_id: string; body: AssignOfflineTenantPayload }>({
-      query: ({ property_id, body }) => ({
-        url: `/landlord/properties/${property_id}/tenants/assign`,
-        method: 'POST',
-        body,
-      }),
+      query: ({ property_id, body }) => {
+        const tenantIdentifier =
+          body.tenant_identifier ||
+          body.email ||
+          body.phone_number ||
+          body.tenant_name ||
+          '';
+
+        const rentNum =
+          typeof body.rent_amount === 'number'
+            ? body.rent_amount
+            : Number(String(body.rent_amount || '0').replace(/[^0-9]/g, '')) || 0;
+
+        const normalizedBody = {
+          tenant_identifier: tenantIdentifier,
+          start_date: body.start_date,
+          end_date: body.end_date,
+          rent_amount: rentNum,
+          payment_frequency: body.payment_frequency || 'annually',
+          ...(body.caution_fee !== undefined ? { caution_fee: body.caution_fee } : {}),
+          ...(body.service_charge !== undefined ? { service_charge: body.service_charge } : {}),
+        };
+
+        return {
+          url: `/landlord/properties/${property_id}/tenants/assign`,
+          method: 'POST',
+          body: normalizedBody,
+        };
+      },
       invalidatesTags: ['Landlord'],
     }),
 

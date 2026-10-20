@@ -72,12 +72,16 @@ export interface LandlordTenantItem {
 }
 
 export interface AssignOfflineTenantPayload {
-    tenant_name: string;
-    phone_number: string;
-    email: string;
+    tenant_identifier?: string;
+    tenant_name?: string;
+    phone_number?: string;
+    email?: string;
     start_date: string;
     end_date: string;
-    rent_amount: string;
+    rent_amount: string | number;
+    payment_frequency?: string;
+    caution_fee?: number;
+    service_charge?: number;
 }
 
 export interface CreateBatchSlotsPayload {

@@ -6,7 +6,6 @@ import {
   InventoryChecklistData,
 } from '@/hooks/useCalendar';
 import { useGetInspectionAvailabilityQuery } from '@/services/inspectionApi';
-import { ApiInspectionItem } from '@/types/inspection';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -55,6 +54,7 @@ export default function CalendarScreen() {
     handleCancelInspection,
     handleCompleteInventoryLog,
     handleDeleteInspection,
+    reviewedInspectionIds,
     handleAddScheduleEvent,
     handleEditScheduleEvent,
     handleDeleteScheduleEvent,
@@ -144,6 +144,7 @@ export default function CalendarScreen() {
       !cancelModalVisible &&
       !inventoryModalVisible
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setModalKeyboardHeight(0);
     }
   }, [
@@ -526,21 +527,35 @@ export default function CalendarScreen() {
         ) : (
           <View style={styles.finishedActionsRow}>
             {isTenant && isCompleted && (
-              <TouchableOpacity
-                style={styles.completeBtn}
-                activeOpacity={0.85}
-                onPress={() => openInventoryModal(bookingId)}
-              >
-                <Ionicons
-                  name="clipboard-outline"
-                  size={14}
-                  color="#FFFFFF"
-                  style={{ marginRight: 4 }}
-                />
-                <Text style={styles.completeBtnText}>
-                  Log Property Accuracy
-                </Text>
-              </TouchableOpacity>
+              reviewedInspectionIds.includes(bookingId) ? (
+                <View style={styles.completedBadge}>
+                  <Ionicons
+                    name="checkmark-done"
+                    size={14}
+                    color="#059669"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.completedBadgeText}>
+                    Accuracy Logged
+                  </Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.completeBtn}
+                  activeOpacity={0.85}
+                  onPress={() => openInventoryModal(bookingId)}
+                >
+                  <Ionicons
+                    name="clipboard-outline"
+                    size={14}
+                    color="#FFFFFF"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.completeBtnText}>
+                    Log Property Accuracy
+                  </Text>
+                </TouchableOpacity>
+              )
             )}
 
             <TouchableOpacity
@@ -900,7 +915,7 @@ export default function CalendarScreen() {
                 </View>
                 <Text style={styles.emptyTitle}>No job schedules for today</Text>
                 <Text style={styles.emptySubtitle}>
-                  Tap "+ Add Event" to plan your tasks and job schedule for {selectedDateIso}
+                  {'Tap "+ Add Event" to plan your tasks and job schedule for '}{selectedDateIso}
                 </Text>
                 <TouchableOpacity
                   style={styles.primaryAddBtn}
@@ -1682,6 +1697,23 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+    fontSize: 12,
+  },
+  completedBadge: {
+    flex: 1.2,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  completedBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: '#065F46',
     fontSize: 12,
   },
   rescheduleBtn: {

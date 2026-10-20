@@ -1,3 +1,4 @@
+import { selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { toggleFavorite } from '@/features/properties/propertiesSlice';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
@@ -8,11 +9,14 @@ import {
   useGetPropertyByIdQuery,
   useRemoveFavoriteMutation,
 } from '@/services/propertiesApi';
-import { useApplyForRentMutation } from '@/services/tenantApi';
+import {
+  useApplyForRentMutation,
+  useGetTenantApplicationsQuery,
+} from '@/services/tenantApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking, Share } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -21,11 +25,16 @@ export function usePropertyDetails() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { toast, modal } = useToast();
   const dispatch = useDispatch();
+  const currentUser = useSelector(selectUser);
 
   const [addFavorite] = useAddFavoriteMutation();
   const [removeFavorite] = useRemoveFavoriteMutation();
   const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
   const [createConversation] = useCreateConversationMutation();
+
+  const { data: applicationsRes, refetch: refetchApplications } = useGetTenantApplicationsQuery(undefined, {
+    skip: !currentUser,
+  });
 
   const allProperties = useSelector(selectAllProperties);
   const { data: fetchedProperty, isLoading: isFetchingProperty } = useGetPropertyByIdQuery(id!, {
@@ -37,6 +46,26 @@ export function usePropertyDetails() {
 
   const reduxProperty = allProperties.find((p) => p.id === id);
   const baseProperty = fetchedProperty || reduxProperty || allProperties[0];
+
+  const [hasLocallyApplied, setHasLocallyApplied] = useState(false);
+
+  const applications = useMemo(() => {
+    const raw = applicationsRes?.data;
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(applicationsRes)) return applicationsRes as any[];
+    return [];
+  }, [applicationsRes]);
+
+  const existingApplication = useMemo(() => {
+    const targetId = baseProperty?.id || id;
+    if (!targetId) return null;
+    return applications.find(
+      (app: any) => app.property_id === targetId || app.property?.id === targetId
+    );
+  }, [applications, baseProperty?.id, id]);
+
+  const hasApplied = hasLocallyApplied || !!existingApplication;
+  const applicationStatus = existingApplication?.status || (hasLocallyApplied ? 'pending' : undefined);
 
   const ownerId =
     baseProperty?.owner_id ||
@@ -214,7 +243,7 @@ export function usePropertyDetails() {
     rawStatus === 'short_let' ||
     (!isForSale && rawStatus !== 'rented');
 
-  const handleApplyRent = async () => {
+  const handleApplyRent = () => {
     if (!property) return;
     if (isForSale) {
       modal.error({
@@ -223,6 +252,29 @@ export function usePropertyDetails() {
       });
       return;
     }
+
+    if (hasApplied) {
+      toast.info(`You have already submitted an application for this property (Status: ${applicationStatus || 'Pending'}).`);
+      return;
+    }
+
+    // Pre-application warning recommending physical inspection before committing
+    modal.info({
+      title: "Recommend Physical Inspection",
+      message: "We strongly recommend scheduling and completing an in-person physical inspection before applying for rent. Are you sure you want to proceed directly with your rental application?",
+      confirmLabel: "Proceed with Application",
+      cancelLabel: "Book Inspection First",
+      onConfirm: () => {
+        executeApplyRent();
+      },
+      onCancel: () => {
+        handleBookInspection();
+      },
+    });
+  };
+
+  const executeApplyRent = async () => {
+    if (!property || isApplying) return;
     try {
       const res = await applyForRent({ property_id: property.id }).unwrap();
       if ((res as any)?.error || (res as any)?.success === false) {
@@ -232,10 +284,12 @@ export function usePropertyDetails() {
         });
         return;
       }
+      setHasLocallyApplied(true);
       modal.success({
-        title: "Success",
-        message: res.message || 'Rent application submitted successfully!',
+        title: "Application Submitted 🎉",
+        message: res.message || 'Rent application submitted successfully! The landlord will review your request.',
       });
+      refetchApplications();
     } catch (err: any) {
       const errorMessage =
         err?.data?.message ||
@@ -329,6 +383,8 @@ export function usePropertyDetails() {
     similarProperties,
     isLoadingProperty: isFetchingProperty,
     isApplying,
+    hasApplied,
+    applicationStatus,
     isRental,
     isForSale,
     handleFavToggle,

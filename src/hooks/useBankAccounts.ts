@@ -44,9 +44,9 @@ export function useBankAccounts() {
       message,
       onConfirm: requiresVerification
         ? () => {
-            // OmniToast dismisses the modal after this callback completes.
-            router.push('/(app)/profile');
-          }
+          // OmniToast dismisses the modal after this callback completes.
+          router.push('/(app)/profile');
+        }
         : undefined,
     });
   }, [router, toastModal]);
@@ -122,14 +122,17 @@ export function useBankAccounts() {
       if (res.success) {
         toastModal.success({
           title: 'Success',
-          message: `${account.bank_name} set as default settlement account`,
+          message: res.message || `${account.bank_name} set as default settlement account`,
         });
       } else {
         showBankError(res.error || 'Failed to set default bank account');
       }
     } catch (err: unknown) {
       showBankError(getBankErrorMessage(err, 'Failed to set default bank account'));
-      toast.error(getBankErrorMessage(err, 'Failed to set default bank account'));
+      toastModal.error({
+        title: 'Error',
+        message: getBankErrorMessage(err, 'Failed to set default bank account'),
+      })
     } finally {
       setActionTargetId(null);
     }
