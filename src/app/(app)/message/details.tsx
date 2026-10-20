@@ -1,37 +1,37 @@
+import { SwipeableMessageRow } from "@/components/messages/SwipeableMessageRow";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { selectUser } from "@/features/auth/authSelectors";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import {
-    useDeleteMessageMutation,
-    useGetConversationDetailsQuery,
-    useGetConversationMessagesQuery,
-    useMarkConversationReadMutation,
-    useSendMessageMutation,
+  useDeleteMessageMutation,
+  useGetConversationDetailsQuery,
+  useGetConversationMessagesQuery,
+  useMarkConversationReadMutation,
+  useSendMessageMutation,
 } from "@/services/chatApi";
-import { SwipeableMessageRow } from "@/components/messages/SwipeableMessageRow";
 import { ChatMessage, ChatMessageReply } from "@/types/message";
 import { UserAvatar } from "@/utils/avatar";
 import { uploadImageToCloudinary } from "@/utils/cloudinary";
-import Ionicons from "@react-native-vector-icons/ionicons";
 import { useToast } from "@omnitoast/native";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    Image,
-    Keyboard,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
@@ -211,11 +211,11 @@ const ChatDetails = () => {
   const maxModalCardHeight =
     activeModalKeyboardHeight > 0
       ? Math.max(
-          windowHeight -
-            activeModalKeyboardHeight -
-            (Platform.OS === 'android' ? 24 : 44),
-          260
-        )
+        windowHeight -
+        activeModalKeyboardHeight -
+        (Platform.OS === 'android' ? 24 : 44),
+        260
+      )
       : windowHeight * 0.85;
 
   const participants = (conversationDetailsData?.data as any)?.participants || [];
@@ -545,11 +545,11 @@ const ChatDetails = () => {
         prev.map((msg) =>
           msg.id === editedMessage.id
             ? {
-                ...msg,
-                ...editedMessage,
-                text: editedMessage.content,
-                is_edited: true,
-              }
+              ...msg,
+              ...editedMessage,
+              text: editedMessage.content,
+              is_edited: true,
+            }
             : msg,
         ),
       );
@@ -750,15 +750,15 @@ const ChatDetails = () => {
 
     const replyData: ChatMessageReply | undefined = replyingToMessage
       ? {
-          id: replyingToMessage.id,
-          sender_id: replyingToMessage.sender_id,
-          sender_name: replyingToMessage.isSender
-            ? "You"
-            : replyingToMessage.sender?.full_name || userName,
-          content: replyingToMessage.text || replyingToMessage.content,
-          message_type: replyingToMessage.message_type,
-          media_url: replyingToMessage.media_urls?.[0],
-        }
+        id: replyingToMessage.id,
+        sender_id: replyingToMessage.sender_id,
+        sender_name: replyingToMessage.isSender
+          ? "You"
+          : replyingToMessage.sender?.full_name || userName,
+        content: replyingToMessage.text || replyingToMessage.content,
+        message_type: replyingToMessage.message_type,
+        media_url: replyingToMessage.media_urls?.[0],
+      }
       : undefined;
 
     setReplyingToMessage(null);
@@ -1207,8 +1207,8 @@ const ChatDetails = () => {
                   {counterpartRole?.toLowerCase() === "landlord"
                     ? "Rate Landlord"
                     : counterpartRole?.toLowerCase() === "agent"
-                    ? "Rate Agent"
-                    : "Rate Service Provider"}
+                      ? "Rate Agent"
+                      : "Rate Service Provider"}
                 </Text>
               </TouchableOpacity>
 
@@ -1220,8 +1220,8 @@ const ChatDetails = () => {
                   {counterpartRole?.toLowerCase() === "landlord"
                     ? "View Landlord Profile"
                     : counterpartRole?.toLowerCase() === "agent"
-                    ? "View Agent Profile"
-                    : "View Provider Profile"}
+                      ? "View Agent Profile"
+                      : "View Provider Profile"}
                 </Text>
               </TouchableOpacity>
 
@@ -1258,7 +1258,7 @@ const ChatDetails = () => {
             style={[
               styles.centerModalOverlay,
               Platform.OS === "android" &&
-                activeModalKeyboardHeight > 0 && { paddingBottom: activeModalKeyboardHeight },
+              activeModalKeyboardHeight > 0 && { paddingBottom: activeModalKeyboardHeight },
             ]}
             activeOpacity={1}
             onPress={() => {
@@ -1384,7 +1384,7 @@ const ChatDetails = () => {
             style={[
               styles.centerModalOverlay,
               Platform.OS === "android" &&
-                activeModalKeyboardHeight > 0 && { paddingBottom: activeModalKeyboardHeight },
+              activeModalKeyboardHeight > 0 && { paddingBottom: activeModalKeyboardHeight },
             ]}
             activeOpacity={1}
             onPress={() => {
@@ -1435,12 +1435,12 @@ const ChatDetails = () => {
                     {serviceRating === 5
                       ? "5.0 - Exceptional Service"
                       : serviceRating === 4
-                      ? "4.0 - Good Experience"
-                      : serviceRating === 3
-                      ? "3.0 - Average Experience"
-                      : serviceRating === 2
-                      ? "2.0 - Poor Experience"
-                      : "1.0 - Terribly Unsatisfied"}
+                        ? "4.0 - Good Experience"
+                        : serviceRating === 3
+                          ? "3.0 - Average Experience"
+                          : serviceRating === 2
+                            ? "2.0 - Poor Experience"
+                            : "1.0 - Terribly Unsatisfied"}
                   </Text>
 
                   {/* Quick Tags */}
@@ -1686,7 +1686,7 @@ const ChatDetails = () => {
                                   >
                                     {item.reply_to.sender_name ||
                                       (item.reply_to.sender_id ===
-                                      currentUser?.id
+                                        currentUser?.id
                                         ? "You"
                                         : userName)}
                                   </Text>
@@ -1836,7 +1836,7 @@ const ChatDetails = () => {
                                 >
                                   {item.reply_to.sender_name ||
                                     (item.reply_to.sender_id ===
-                                    currentUser?.id
+                                      currentUser?.id
                                       ? "You"
                                       : userName)}
                                 </Text>
@@ -1916,8 +1916,8 @@ const ChatDetails = () => {
                 {replyingToMessage.message_type === "image"
                   ? "📷 Photo"
                   : replyingToMessage.message_type === "document"
-                  ? "📄 Document"
-                  : replyingToMessage.text || replyingToMessage.content}
+                    ? "📄 Document"
+                    : replyingToMessage.text || replyingToMessage.content}
               </Text>
             </View>
 
@@ -2001,7 +2001,7 @@ const ChatDetails = () => {
             style={[
               styles.sendIconButton,
               (!inputText.trim() && !selectedImageUri && !isUploadingMedia && !isSubmitting) &&
-                styles.sendIconButtonDisabled,
+              styles.sendIconButtonDisabled,
             ]}
             onPress={handleSendMessage}
             disabled={(!inputText.trim() && !selectedImageUri) || isUploadingMedia || isSubmitting}
