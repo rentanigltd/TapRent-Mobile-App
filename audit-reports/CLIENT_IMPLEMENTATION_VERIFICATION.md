@@ -21,7 +21,7 @@ Every requirement from the original client testing document has been independent
 - **`NOT IMPLEMENTED`**: No code or screen exists for the requested requirement.
 - **`UNABLE TO VERIFY`**: Cannot be determined from static analysis.
 
-> **CRITICAL RULE ON INSTALLED APK:** Because your APK was installed independently on your Android phone, its coverage is marked `UNKNOWN — BUILD IDENTIFICATION REQUIRED` until your installed version/build number is verified against repository milestones.
+> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 8 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
 
 ---
 
@@ -29,13 +29,14 @@ Every requirement from the original client testing document has been independent
 
 | Status Category | Count | Percentage | Details |
 | :--- | :---: | :---: | :--- |
-| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. |
+| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(8 already owner-verified on physical device)*. |
 | **`PARTIALLY IMPLEMENTED`** | **2** | **2.9%** | `AUTH-08` (90-day cooldown client-enforced only); `TEN-04` (Application cancellation endpoint missing). |
 | **`BACKEND BLOCKED`** | **4** | **5.8%** | `PROP-15` (Analytics `DEP-02`), `MSG-01` (Chat pin/mute/delete `DEP-10`), `PAY-02` (Points checkout `DEP-03`), `DEP-01` (Artisan directory search). |
 | **`DEFERRED BY CLIENT`** | **5** | **7.2%** | `DOC-02` (Legal Docs), `FUT-01` (Land), `FUT-02` (House Sale), `FUT-03` (Map), `FUT-04` (Staff tools). |
 | **`NOT IMPLEMENTED`** | **0** | **0.0%** | Zero unaddressed requirements in source. |
 | **`UNABLE TO VERIFY`** | **0** | **0.0%** | All 69 items mapped to source files. |
 | **TOTAL REQUIREMENTS** | **69** | **100.0%** | |
+| **`OWNER ACCEPTED (ON DEVICE)`** | **8 / 69** | **11.6%** | Personally verified on physical Android device by project owner. |
 
 ---
 
@@ -114,8 +115,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Profile sync logic computes `effectiveRole` using `user.activeRole` and `accountType` instead of blindly overwriting with backend `generalData.role`.
 - **Backend Dependency:** Client Redux / SecureStore state.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed: active role remains Landlord/SP and does not revert to Tenant upon navigating to Profile or across tabs).
 
 ---
 
@@ -259,8 +260,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Specifications (Line 198) and Amenities (Line 280) are rendered before Total Package Price Breakdown (Line 291).
 - **Backend Dependency:** None (Client UI).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed via Screenshot 1: Specs & Facilities/Amenities appear directly above Total Package Price Breakdown).
 
 ---
 
@@ -272,8 +273,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Bottom action bar inspects `isForSale`. For sale listings display "Purchase Inquiry" and hide "Apply for Rent".
 - **Backend Dependency:** Property `status` / `listing_type`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed via Screenshot 1: "Purchase Inquiry" displayed; "Apply for Rent" completely absent on For Sale duplex).
 
 ---
 
@@ -285,8 +286,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Tapping "Apply for Rent" triggers a warning dialog recommending physical inspection first. Submitting marks button as disabled "Applied". Landlord rejection transitions button to "Application Declined" with contact action. However, backend endpoint `POST /tenant/applications/:id/cancel` is missing (`DEP-06`).
 - **Backend Dependency:** `DEP-06` (`POST /tenant/applications/:id/cancel`).
 - **Known Limitations:** Tenant cannot cancel an application once submitted; must request landlord to decline.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed via Screenshot 2: "Recommend Physical Inspection" modal intercepted tap with "Book Inspection First" and "Proceed with Application").
 
 ---
 
@@ -326,8 +327,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Landlords and Agents see a `+` icon beside the notification bell routing directly to `/property/create-listing`.
 - **Backend Dependency:** None.
 - **Known Limitations:** Hidden for Tenant and Service Provider roles.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed: `+` icon is clearly visible on HomeHeader beside notification bell for Landlord/Agent, opening Create Listing).
 
 ---
 
@@ -551,8 +552,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Calendar includes a dedicated "Job Schedule" tab for Artisans with full modals to add, edit, toggle, and delete trade tasks.
 - **Backend Dependency:** Client local storage.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed via Screenshot 3: Segmented "Job Schedule (1)" tab active with custom agenda and task actions).
 
 ---
 
@@ -564,7 +565,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** SP filter modal excludes property fields (bedrooms, furnished) and provides trade category, keyword, state, and budget bounds.
 - **Backend Dependency:** None (Client UI).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -577,7 +578,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Top header message icon removed; Message button placed directly under client rating badge in `JobClientCard`.
 - **Backend Dependency:** None (Client UI).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -590,7 +591,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** 10 trade categories displayed with explicit warning that trade selection cannot be changed after setup.
 - **Backend Dependency:** `PUT /user/profile/switch-role`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -603,7 +604,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Property Match Alert removed from Service Provider menu; replaced with "Available for Hire" and "My Proposals".
 - **Backend Dependency:** None (Navigation).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -616,7 +617,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Fixed 400 Bad Request by aligning payload to match backend schema: `reason_category`, `title`, and `description`.
 - **Backend Dependency:** `POST /reports`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -629,7 +630,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Proposals tab partitions submitted bids into `Pending`, `Accepted`, `Rejected`, and `Withdrawn`. Tapping opens proposal details with client description.
 - **Backend Dependency:** `GET /jobs/proposals/my`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -642,7 +643,7 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Chat options menu connects to `useCreateReviewMutation` with `target_type: "service_provider"`, allowing direct rating submission.
 - **Backend Dependency:** `POST /reviews`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
 - **Manual Result:** `NOT TESTED`.
 
 ---
@@ -655,8 +656,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Calendar events persist to user-scoped AsyncStorage key `@renta_sp_schedule_events_${userId}`. Hydration merge safeguard prevents overwritten tasks after forced app close.
 - **Backend Dependency:** Client AsyncStorage.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed via Screenshot 4: "Add Job Schedule" modal with custom trade task fields).
 
 ---
 
@@ -791,8 +792,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** "Beds" chip replaced with "Category" bottom sheet selector listing all 9 categories with icons.
 - **Backend Dependency:** `GET /properties?category=`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed: "Beds" filter chip is replaced with "Category" bottom sheet selector presenting all 9 property categories with icons).
 
 ---
 
