@@ -35,6 +35,7 @@ To permanently eliminate ambiguity, this document establishes a **Canonical Depe
 | **`DEP-08`** | `GAP-07` (Phase 5), `LL-05` | **Backend Lease Invitation Links & Tokens** | Landlords, Agents | `POST /landlord/properties/:id/tenants/invite` | **MISSING** | **P0 (Public Release)** | Backend API Team |
 | **`DEP-09`** | `GAP-08` (Phase 5), `TEN-05` | **Tenant Lease Invitation Review & Consent** | Tenants | `POST /invitations/:token/accept`<br/>`POST /invitations/:token/decline` | **MISSING** | **P0 (Public Release)** | Backend API Team |
 | **`DEP-10`** | `GAP-08` (Phase 6), `MSG-01` | **Conversation Management (Pin, Mute, Delete)** | All Roles | `PUT /conversations/:id/pin`<br/>`PUT /conversations/:id/mute`<br/>`DELETE /conversations/:id` | **MISSING** | **P1 (Sprint Backlog)** | Real-Time Messaging Team |
+| **`DEP-11`** | `LAND-02` | **Property Listing Unpublish / Draft State** | Landlords, Agents | `PATCH /properties/:id/publish` or `PATCH /properties/:id` (`status: "draft"`) | **MISSING** | **P0 (Public Release)** | Backend API Team |
 
 ---
 
@@ -156,3 +157,21 @@ To permanently eliminate ambiguity, this document establishes a **Canonical Depe
   - `DELETE /conversations/:id` (`{ "scope": "me" }`)
 - **Current Mobile Status:** Strict compliance with client directive: zero fake client mocks deployed; placeholder buttons removed from dropdown menus; proposed contracts fully documented in `audit-reports/PHASE_6_BACKEND_DEPENDENCIES.md`.
 - **Release Impact:** **P1 (Sprint Backlog).** Does not block internal QA.
+
+---
+
+### DEP-11: Property Listing Unpublish / Draft State Transition
+- **Historical Alias:** `LAND-02`
+- **Affected User Roles:** Landlords, Agents
+- **User Impact:** When a landlord taps "Unpublish" on an active listing, the card moves to the Unpublished tab, but immediately reverts back to Published as soon as the user navigates away or reloads the page.
+- **Root Cause Identified during Owner QA:**
+  1. The mobile client called `PATCH /properties/:id/publish` (`{ "is_published": false }`), but this endpoint does not exist on the backend API.
+  2. The mobile client maintained unpublished status in component React state (`useState`), which resets to empty upon unmounting.
+  3. The server database retains the property in `status: "for_rent"` / `status: "for_sale"`, so fresh queries return it as published.
+- **Required Backend Behavior:**
+  - Either support `PATCH /api/v1/properties/:id/publish` with `{ "is_published": boolean }`
+  - OR support `PATCH /api/v1/properties/:id` with `{ "status": "draft" }`
+  - When unpublished / drafted, exclude the property from public search feeds (`GET /api/v1/properties`), but return it under `GET /api/v1/properties/me?status=draft` or with `status: "draft"` in the owner's portfolio.
+- **Current Mobile Status:** Owner-reported defect during APK QA on October 22, 2026.
+- **Release Impact:** **P0 for Public Release.** Core landlord listing management expectation.
+

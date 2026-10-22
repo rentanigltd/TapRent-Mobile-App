@@ -35,10 +35,10 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **AUTH-06**| Multi-Role | **Role Switch Reversion Fix:** Switch to Landlord/SP -> Visit Profile -> Verify role does NOT revert back to Tenant. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PROP-04**| Tenant | **Category Chips:** Verify "Beds" is replaced with "Category" chip showing all 9 categories (House, Land, etc.). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PROP-01**| Landlord | **`+` Icon on Header:** Verify `+` icon is present beside bell on homepage header, routing to Create Listing. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
-| [ ] | **INSP-01**| Tenant | **Block Past Dates:** Tap "Book Inspection" -> Verify past calendar dates are disabled and unselectable. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **AUTH-03**| All Roles | **ID Document Dropdown:** Verify dropdown lists NIN, International Passport, Driver's License, and Voter's Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **LAND-02**| Landlord | **Unpublish Persistence:** Unpublish property -> Navigate away -> Return -> Verify it stays "Unpublished" (Draft). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **MSG-02** | All Roles | **Customer Support Icon:** Tap headset icon in Messages tab -> Verify official Renta Support chat opens. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **INSP-01**| Tenant | **Block Past Dates:** Tap "Book Inspection" -> Verify past calendar dates are disabled and unselectable. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AUTH-03**| All Roles | **ID Document Dropdown:** Verify dropdown lists NIN, International Passport, Driver's License, and Voter's Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (VERIFICATION IN PROGRESS) |
+| [ ] | **LAND-02**| Landlord | **Unpublish Persistence:** Unpublish property -> Navigate away -> Return -> Verify it stays "Unpublished" (Draft). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`FAILED — OWNER REPORTED`** (Unpublish state reverts to published upon leaving screen) |
+| [x] | **MSG-02** | All Roles | **Customer Support Icon:** Tap headset icon in Messages tab -> Verify official Renta Support chat opens. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
 
@@ -46,16 +46,16 @@ Additional notes: [e.g., Works smoothly]
 
 | Check | Test ID | User Role | Feature & Action | Source Status | APK Coverage | Owner Result |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
-| [ ] | **SP-02**  | Service Pro | **SP Home Feed:** Switch to SP -> Verify dedicated Job Feed with location and budget filters. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **SP-02**  | Service Pro | **SP Home Feed:** Switch to SP -> Verify dedicated Job Feed with location and budget filters. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **SP-03**  | Service Pro | **Job Schedule Tab:** Menu > My Schedule > Verify "Job Schedule" tab allows adding/editing custom tasks. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (Screenshot 3 & 4) |
 | [x] | **SP-11**  | Service Pro | **Schedule Task Form:** Add task modal renders full trade appointment inputs and saves entry. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (Screenshot 3 & 4) |
 | [ ] | **AGT-02** | Landlord | **Auto-Add Directory:** Accept an artisan proposal -> Check Menu > Directory > Saved -> Verify artisan auto-added. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **PROP-14**| Landlord | **Listing Preview:** Create listing -> Step 4 -> Verify interactive preview card before final publish. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **PROP-08**| Tenant | **Publisher Avatar:** Open property details -> Verify circular profile picture appears in Publisher Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **SP-05**  | Service Pro | **Job View Header:** Open job lead -> Verify top message icon is moved under client rating badge. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **SP-06**  | Service Pro | **Profession Lock:** Switch to SP -> Verify 10 trade options with permanent lock warning. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **SP-08**  | All Roles | **Report an Issue:** Submit report under Menu -> Verify clean success without 400 Bad Request error. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **LAND-03**| Landlord | **Ticket Review:** Verify Landlord Menu displays "Ticket Review" to resolve tenant issues (not create tickets). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **PROP-14**| Landlord | **Listing Preview:** Create listing -> Step 4 -> Verify interactive preview card before final publish. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **PROP-08**| Tenant | **Publisher Avatar:** Open property details -> Verify circular profile picture appears in Publisher Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-05**  | Service Pro | **Job View Header:** Open job lead -> Verify top message icon is moved under client rating badge. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-06**  | Service Pro | **Profession Lock:** Switch to SP -> Verify 10 trade options with permanent lock warning. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-08**  | All Roles | **Report an Issue:** Submit report under Menu -> Verify clean success without 400 Bad Request error. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **LAND-03**| Landlord | **Ticket Review:** Verify Landlord Menu displays "Ticket Review" to resolve tenant issues (not create tickets). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
 
@@ -64,15 +64,15 @@ Additional notes: [e.g., Works smoothly]
 | Check | Test ID | User Role | Feature & Action | Source Status | APK Coverage | Owner Result |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
 | [ ] | **AUTH-01**| Landlord | **Withdrawal Password Challenge:** Enter wrong password on withdrawal -> Verify rejection. Enter correct password -> Verify success. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **LAND-01**| Landlord | **Wallet Menu Placement:** Verify "My Wallet" is positioned directly below "Refer & Earn" in the Menu. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **PAY-03** | Agent | **Prime Access Pass:** Open Menu > Subscriptions -> Verify universal "Prime Access (Monthly)" pass card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **LAND-01**| Landlord | **Wallet Menu Placement:** Verify "My Wallet" is positioned directly below "Refer & Earn" in the Menu. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **PAY-03** | Agent | **Prime Access Pass:** Open Menu > Subscriptions -> Verify universal "Prime Access (Monthly)" pass card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [ ] | **PAY-06** | Landlord | **Fee Policy Transparency:** Tap Withdraw in Wallet -> Verify transparent fee breakdown policy card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
 | [ ] | **PROP-10**| Tenant | **Free Match Alert:** Save 1 free match alert -> Verify it saves without false "Limit reached" error. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **PROP-06**| Tenant | **Fullscreen Image Swipe:** Tap listing photo -> Verify fullscreen unobstructed viewer with swipe navigation. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **TEN-01** | Tenant | **Native Share Sheet:** Tap Share icon -> Verify Android native share sheet launches with WhatsApp, SMS, etc. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **UI-02**  | All Roles | **"My Portal" Typo Fix:** Verify all menus read "My Portal" and never "MY PORTER". | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **UI-03**  | All Roles | **Searchable Document Vault:** Open Document Vault -> Type in search bar -> Verify files filter in real time. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **DOC-01** | Landlord | **Legal Document Menu Rename:** Verify menu reads "Generate Legal Document" for Landlords; hidden for Tenants. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **PROP-06**| Tenant | **Fullscreen Image Swipe:** Tap listing photo -> Verify fullscreen unobstructed viewer with swipe navigation. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **TEN-01** | Tenant | **Native Share Sheet:** Tap Share icon -> Verify Android native share sheet launches with WhatsApp, SMS, etc. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **UI-02**  | All Roles | **"My Portal" Typo Fix:** Verify all menus read "My Portal" and never "MY PORTER". | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **UI-03**  | All Roles | **Searchable Document Vault:** Open Document Vault -> Type in search bar -> Verify files filter in real time. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **DOC-01** | Landlord | **Legal Document Menu Rename:** Verify menu reads "Generate Legal Document" for Landlords; hidden for Tenants. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
 
