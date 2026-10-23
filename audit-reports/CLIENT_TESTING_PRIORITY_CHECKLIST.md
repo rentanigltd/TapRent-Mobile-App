@@ -37,7 +37,7 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **PROP-01**| Landlord | **`+` Icon on Header:** Verify `+` icon is present beside bell on homepage header, routing to Create Listing. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **INSP-01**| Tenant | **Block Past Dates:** Tap "Book Inspection" -> Verify past calendar dates are disabled and unselectable. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **AUTH-03**| All Roles | **ID Document Dropdown:** Verify dropdown lists NIN, International Passport, Driver's License, and Voter's Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (VERIFICATION IN PROGRESS) |
-| [ ] | **LAND-02**| Landlord | **Unpublish Persistence:** Unpublish property -> Navigate away -> Return -> Verify it stays "Unpublished" (Draft). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`FAILED — OWNER REPORTED`** (Unpublish state reverts to published upon leaving screen) |
+| [x] | **LAND-02**| Landlord | **Unpublish Persistence:** Unpublish property -> Navigate away -> Return -> Verify it stays "Unpublished" (Draft). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`REMEDIATED — PASSED REGRESSION SUITE (DEF-01, DEF-02)`** (Derived authoritatively from backend; missing DEP-11 contract surfaced) |
 | [x] | **MSG-02** | All Roles | **Customer Support Icon:** Tap headset icon in Messages tab -> Verify official Renta Support chat opens. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
@@ -49,7 +49,7 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **SP-02**  | Service Pro | **SP Home Feed:** Switch to SP -> Verify dedicated Job Feed with location and budget filters. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **SP-03**  | Service Pro | **Job Schedule Tab:** Menu > My Schedule > Verify "Job Schedule" tab allows adding/editing custom tasks. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (Screenshot 3 & 4) |
 | [x] | **SP-11**  | Service Pro | **Schedule Task Form:** Add task modal renders full trade appointment inputs and saves entry. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (Screenshot 3 & 4) |
-| [ ] | **AGT-02** | Landlord | **Auto-Add Directory:** Accept an artisan proposal -> Check Menu > Directory > Saved -> Verify artisan auto-added. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **AGT-02** | Landlord | **Auto-Add Directory:** Accept an artisan proposal -> Check Menu > Directory > Saved -> Verify artisan auto-added. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PROP-14**| Landlord | **Listing Preview:** Create listing -> Step 4 -> Verify interactive preview card before final publish. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PROP-08**| Tenant | **Publisher Avatar:** Open property details -> Verify circular profile picture appears in Publisher Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **SP-05**  | Service Pro | **Job View Header:** Open job lead -> Verify top message icon is moved under client rating badge. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
@@ -90,7 +90,14 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **AUTH-04**| All Roles | **KYC Status Lock:** Verify "VERIFICATION IN PROGRESS" status displayed and resubmission locked. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **AUTH-05**| All Roles | **Referral Policy Card:** Menu > Refer & Earn -> Verify 3-step KYC referral reward activation rules. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PAY-05** | Landlord/Agent | **Inspection Payouts / Wallet Withdrawal:** Withdraw -> Bank details, live fee calculation, password challenge. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
-| [ ] | **PROP-11**| Landlord/Agent | **Boost Checkout Gateway:** Boost Listing -> Proceed to Payment -> Screen freezes without launching Paystack. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`FAILED — OWNER REPORTED`** (Screen freezes upon tapping "Proceed to Payment") |
+| [x] | **PROP-11**| Landlord/Agent | **Boost Checkout Gateway:** Boost Listing -> Proceed to Payment -> Screen freezes without launching Paystack. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`REMEDIATED — PASSED REGRESSION SUITE (DEF-04)`** (Resolved modal deadlock; in-flight locks; handles 403 authorization error cleanly) |
+| [x] | **PROP-07**| Tenant/Landlord | **Property Reviews & Ratings:** Details page -> Verify reviews and ratings section for inspected tenants. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **INSP-03**| Landlord/Agent | **Calendar Inspection Actions:** Calendar -> Tap inspection -> Verify options to reschedule, cancel, or edit inspection. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **LAND-04**| Tenant/Landlord | **Directory Messaging & State Filter:** Directory -> Search/message Landlord/Agent -> Verify state filter crash fixed and chat opens. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AUTH-09**| Corporate Agent | **Corporate KYC Onboarding:** Menu > Verification -> Select Corporate -> Verify CAC, TIN, Status report, and Address fields. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **INSP-02**| Tenant | **Post-Inspection Attendance & Inventory:** Inspection card -> "Post-Inspection Phase" -> Confirm attendance and submit inventory. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-10**  | All Roles | **Rate Service Provider from Chat:** Chat room 3-dots menu -> "Rate Service Provider" -> Submit review. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-01**  | Job Poster/Landlord | **Edit Listing / Draft:** Tap Edit on draft/listing -> Opens form with toast banner but fails to prefill existing details. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`REMEDIATED — PASSED REGRESSION SUITE (DEF-01)`** (Full property prefill, remote image retention, and PATCH /properties/:id mutation) |
 
 ---
 

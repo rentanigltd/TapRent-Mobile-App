@@ -1,7 +1,13 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
+import { selectAllProperties } from "@/features/properties/propertiesSelectors";
 import { addProperty } from "@/features/properties/propertiesSlice";
 import { useLocationPicker } from "@/hooks/useLocationPicker";
-import { useCreatePropertyMutation } from "@/services/propertiesApi";
+import {
+  useCreatePropertyMutation,
+  useGetPropertyByIdQuery,
+  useUpdatePropertyMutation,
+} from "@/services/propertiesApi";
 import {
   CreateCommercialListingPayload,
   CreateHouseListingPayload,
@@ -15,8 +21,8 @@ import {
 } from "@/types/property";
 import { pickAndUploadMultipleImages } from "@/utils/cloudinary";
 import { useToast } from "@omnitoast/native";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 export function useCreateListing() {
@@ -26,8 +32,34 @@ export function useCreateListing() {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
+  const searchParams = useLocalSearchParams<{
+    edit_id?: string;
+    id?: string;
+    title?: string;
+  }>();
+  const editId = searchParams.edit_id || searchParams.id || "";
+  const isEditMode = Boolean(editId);
+
+  const {
+    data: fetchedProperty,
+    isLoading: isLoadingProperty,
+    isError: isPropertyError,
+    refetch: refetchProperty,
+  } = useGetPropertyByIdQuery(editId, { skip: !isEditMode });
+
+  const reduxProperties = useSelector(selectAllProperties);
+  const cachedProperty = useMemo(
+    () => (isEditMode ? reduxProperties.find((p) => p.id === editId) : null),
+    [isEditMode, reduxProperties, editId]
+  );
+  const propertyToEdit = fetchedProperty || cachedProperty;
+
   const [createProperty, { isLoading: isPostingApi }] =
     useCreatePropertyMutation();
+  const [updateProperty, { isLoading: isUpdatingApi }] =
+    useUpdatePropertyMutation();
+
+  const isSubmitting = isPostingApi || isUpdatingApi;
 
   const isLandlord = accountType === "Landlord";
 
@@ -131,8 +163,125 @@ export function useCreateListing() {
   const agreementFee = legalFee;
   const setAgreementFee = setLegalFee;
 
+  const hasHydrated = useRef(false);
+  const isUserInteractingListingType = useRef(false);
+
+  // Form Hydration for Edit Mode
+  useEffect(() => {
+    if (isEditMode && propertyToEdit && !hasHydrated.current) {
+      hasHydrated.current = true;
+
+      if (propertyToEdit.listing_type) {
+        setListingType(propertyToEdit.listing_type as ListingType);
+      }
+      if (propertyToEdit.status) {
+        setListingStatus(propertyToEdit.status as ListingStatus);
+      }
+      if (propertyToEdit.title) {
+        setCategory(propertyToEdit.title);
+      }
+      if (propertyToEdit.subtype) {
+        setSubtype(propertyToEdit.subtype);
+      }
+
+      // Address & Location
+      if (propertyToEdit.address) {
+        if (propertyToEdit.address.city) setCity(propertyToEdit.address.city);
+        if (propertyToEdit.address.area) setArea(propertyToEdit.address.area);
+        if (propertyToEdit.address.street) setStreet(propertyToEdit.address.street);
+        if (propertyToEdit.address.state) location.handleStateSelect(propertyToEdit.address.state);
+        if (propertyToEdit.address.lga) location.setLga(propertyToEdit.address.lga);
+      }
+      if (propertyToEdit.location && typeof propertyToEdit.location === "object") {
+        const loc = propertyToEdit.location as any;
+        if (loc.landmark) setNearestBusStop(loc.landmark);
+        if (loc.estate_name) setEstateName(loc.estate_name);
+      }
+
+      // Remote Images (displayed without treating them as local newly-selected files)
+      const remoteImages =
+        Array.isArray(propertyToEdit.images) && propertyToEdit.images.length > 0
+          ? propertyToEdit.images.filter(Boolean)
+          : propertyToEdit.imageUrl
+          ? [propertyToEdit.imageUrl]
+          : [];
+      if (remoteImages.length > 0) {
+        setUploadedImages(remoteImages);
+      }
+
+      // Pricing & Fees
+      if (propertyToEdit.raw_price) {
+        setRent(String(propertyToEdit.raw_price));
+      } else if (propertyToEdit.price) {
+        setRent(String(propertyToEdit.price).replace(/[^\d]/g, ""));
+      }
+      if (propertyToEdit.caution_fee !== undefined) {
+        setCautionFee(String(propertyToEdit.caution_fee).replace(/[^\d]/g, ""));
+      }
+      if (propertyToEdit.service_charge !== undefined) {
+        setServiceCharge(String(propertyToEdit.service_charge).replace(/[^\d]/g, ""));
+      }
+      if (propertyToEdit.agency_fee !== undefined) {
+        setAgencyFee(String(propertyToEdit.agency_fee).replace(/[^\d]/g, ""));
+      } else if (propertyToEdit.agency_fee_percent !== undefined) {
+        setAgencyFee(`${propertyToEdit.agency_fee_percent}%`);
+      }
+      if (propertyToEdit.legal_fee !== undefined) {
+        setLegalFee(String(propertyToEdit.legal_fee).replace(/[^\d]/g, ""));
+      } else if (propertyToEdit.legal_fee_percent !== undefined) {
+        setLegalFee(`${propertyToEdit.legal_fee_percent}%`);
+      }
+      if (propertyToEdit.utility_cost !== undefined) {
+        setUtilityCost(String(propertyToEdit.utility_cost).replace(/[^\d]/g, ""));
+      }
+
+      // Specifications
+      if (propertyToEdit.bedrooms !== undefined) setBedrooms(String(propertyToEdit.bedrooms));
+      if (propertyToEdit.bathrooms !== undefined) setBathrooms(String(propertyToEdit.bathrooms));
+      if (propertyToEdit.toilets !== undefined) setToilets(String(propertyToEdit.toilets));
+      if (propertyToEdit.parking_spaces !== undefined) {
+        setParkingSpaces(String(propertyToEdit.parking_spaces));
+        setHasParking(propertyToEdit.parking_spaces > 0);
+      }
+      if (propertyToEdit.square_meters !== undefined) setFloorAreaSqm(String(propertyToEdit.square_meters));
+      if (propertyToEdit.land_size_sqm !== undefined) setLandSizeSqm(String(propertyToEdit.land_size_sqm));
+      if (propertyToEdit.plots_count !== undefined) setPlotsCount(String(propertyToEdit.plots_count));
+      if (propertyToEdit.total_covered_area_sqm !== undefined) setTotalCoveredAreaSqm(String(propertyToEdit.total_covered_area_sqm));
+      if (propertyToEdit.clear_ceiling_height_meters !== undefined) setClearCeilingHeight(String(propertyToEdit.clear_ceiling_height_meters));
+      if (propertyToEdit.workstation_capacity !== undefined) setWorkstationCapacity(String(propertyToEdit.workstation_capacity));
+      if (propertyToEdit.loading_docks_count !== undefined) setLoadingDocksCount(String(propertyToEdit.loading_docks_count));
+      if (propertyToEdit.has_three_phase_power !== undefined) setHasThreePhasePower(Boolean(propertyToEdit.has_three_phase_power));
+      if (propertyToEdit.has_swimming_pool !== undefined) setHasSwimmingPool(Boolean(propertyToEdit.has_swimming_pool));
+      if (propertyToEdit.has_elevator !== undefined) setHasElevator(Boolean(propertyToEdit.has_elevator));
+      if (propertyToEdit.has_main_road_frontage !== undefined) setHasMainRoadFrontage(Boolean(propertyToEdit.has_main_road_frontage));
+      if (propertyToEdit.title_type) setTitleType(propertyToEdit.title_type);
+      if (propertyToEdit.zoning) setZoning(propertyToEdit.zoning);
+      if (propertyToEdit.pricing_model) setPricingModel(propertyToEdit.pricing_model);
+      if (propertyToEdit.powerSupply) setHoursOfLight(propertyToEdit.powerSupply);
+
+      // Amenities
+      if (Array.isArray(propertyToEdit.amenities)) {
+        const ams = propertyToEdit.amenities.map((a) => a.toLowerCase());
+        if (ams.some((a) => a.includes("furnish"))) setIsFurnished(true);
+        if (ams.some((a) => a.includes("park"))) setHasParking(true);
+        if (ams.some((a) => a.includes("fence"))) setIsFenced(true);
+        if (ams.some((a) => a.includes("security") || a.includes("guard"))) setHasSecurityGuard(true);
+        if (ams.some((a) => a.includes("borehole") || a.includes("water"))) setWaterSystem("Borehole Water");
+      }
+    }
+  }, [isEditMode, propertyToEdit, location]);
+
+  const handleSelectListingType = (newType: ListingType) => {
+    isUserInteractingListingType.current = true;
+    setListingType(newType);
+  };
+
   // Auto-sync category when listingType changes
   useEffect(() => {
+    // In edit mode, do not override hydrated data on initial render
+    if (isEditMode && !isUserInteractingListingType.current) {
+      return;
+    }
     switch (listingType) {
       case "apartment":
         setCategory("Flat / Apartment");
@@ -164,7 +313,7 @@ export function useCreateListing() {
         setSubtype("storage_distribution");
         break;
     }
-  }, [listingType]);
+  }, [listingType, isEditMode]);
 
   // Sync land size and plots count helper
   const handlePlotsChange = (val: string) => {
@@ -475,6 +624,171 @@ export function useCreateListing() {
       } as CreateWarehouseListingPayload;
     }
 
+    if (isEditMode) {
+      // Build PATCH payload according to Postman docs (PATCH /api/v1/properties/:id)
+      const updatePayload: Record<string, any> = {
+        status: listingStatus,
+        price: numericPrice,
+        currency: "NGN",
+        property_description:
+          basePayload.property_description ||
+          propertyToEdit?.description ||
+          `${category} at ${area}`,
+        address: basePayload.address,
+        location: {
+          neighborhood: area || "",
+          landmark: nearestBusStop || "",
+          estate_name: estateName || "",
+        },
+        caution_fee: numericCautionFee,
+        service_charge: numericServiceCharge,
+        agency_fee_percent: agencyFeePercent,
+        legal_fee_percent: legalFeePercent,
+      };
+
+      if (uploadedImages.length > 0) {
+        updatePayload.images = {
+          main: uploadedImages[0],
+          gallery: uploadedImages.slice(1),
+        };
+      }
+
+      // Polymorphic subtype specifications
+      if (listingType === "apartment") {
+        updatePayload.apartment_specifications = {
+          apartment_type: subtype || "flat",
+          bedrooms: parseInt(bedrooms, 10) || 2,
+          bathrooms: parseInt(bathrooms, 10) || 1,
+          toilets: parseInt(toilets, 10) || 2,
+          is_serviced: hasModernFacilities,
+          furnished: isFurnished ? "furnished" : "unfurnished",
+          parking_spaces: parseInt(parkingSpaces, 10) || 2,
+          has_parking: hasParking,
+          is_fenced: isFenced,
+          has_security: hasSecurityGuard,
+          has_bq: hasBq,
+          water_source: waterSystem,
+          power_backup: hoursOfLight,
+          caution_fee: numericCautionFee,
+          service_charge: numericServiceCharge,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
+        };
+      } else if (listingType === "house") {
+        updatePayload.house_specifications = {
+          house_type: subtype || "fully_detached_duplex",
+          bedrooms: parseInt(bedrooms, 10) || 4,
+          bathrooms: parseInt(bathrooms, 10) || 4,
+          toilets: parseInt(toilets, 10) || 5,
+          stories: parseInt(stories, 10) || 2,
+          is_serviced: hasModernFacilities,
+          furnished: isFurnished ? "furnished" : "unfurnished",
+          parking_spaces: parseInt(parkingSpaces, 10) || 4,
+          has_swimming_pool: hasSwimmingPool,
+          has_bq: hasBq,
+          compound_type: compoundType,
+          fencing: fencing,
+          power_backup: hoursOfLight,
+          water_source: waterSystem,
+          caution_fee: numericCautionFee,
+          service_charge: numericServiceCharge,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
+        };
+      } else if (listingType === "land") {
+        updatePayload.land_specifications = {
+          land_size_sqm: parseFloat(landSizeSqm) || 600,
+          plots_count: parseFloat(plotsCount) || 1,
+          topography: topography || "dry_land",
+          title_type: titleType || "c_of_o",
+          zoning: zoning || "residential",
+          estate_name: estateName || "",
+          is_corner_piece: isCornerPiece,
+          road_access: roadAccess || "tarred_road",
+          is_fenced: isFenced,
+        };
+        updatePayload.legal_disclosures = {
+          title_type: titleType,
+          title_status: "verified",
+          zoning: zoning,
+        };
+      } else if (listingType === "commercial") {
+        updatePayload.commercial_specifications = {
+          commercial_type: commercialType || "retail_shop",
+          floor_area_sqm: parseFloat(floorAreaSqm) || 100,
+          layout_type: layoutType || "open_plan",
+          has_main_road_frontage: hasMainRoadFrontage,
+          foot_traffic_level: footTrafficLevel || "high_density",
+          pricing_model: pricingModel || "per_annum",
+          service_charge: numericServiceCharge,
+          caution_fee: numericCautionFee,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
+        };
+      } else if (listingType === "office") {
+        updatePayload.office_specifications = {
+          office_type: officeType || "open_plan_floor",
+          floor_area_sqm: parseFloat(floorAreaSqm) || 100,
+          workstation_capacity: parseInt(workstationCapacity, 10) || 12,
+          meeting_rooms: parseInt(meetingRooms, 10) || 1,
+          internet_infrastructure: internetInfra || "fiber_optic_ready",
+          has_elevator: hasElevator,
+          parking_spaces: parseInt(parkingSpaces, 10) || 4,
+          pricing_model: pricingModel || "per_annum",
+          service_charge: numericServiceCharge,
+          caution_fee: numericCautionFee,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
+        };
+      } else if (listingType === "warehouse") {
+        updatePayload.warehouse_specifications = {
+          warehouse_type: warehouseType || "storage_distribution",
+          total_covered_area_sqm: parseFloat(totalCoveredAreaSqm) || 500,
+          clear_ceiling_height_meters: parseFloat(clearCeilingHeight) || 8,
+          loading_docks_count: parseInt(loadingDocksCount, 10) || 2,
+          has_three_phase_power: hasThreePhasePower,
+          trailer_parking_spaces: parseInt(trailerParkingSpaces, 10) || 4,
+          road_access_type: roadAccessType,
+          pricing_model: pricingModel || "per_annum",
+          service_charge: numericServiceCharge,
+          caution_fee: numericCautionFee,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
+        };
+      }
+
+      try {
+        console.log(
+          `[Updating Property ${editId} via PATCH /properties/:id]:`,
+          JSON.stringify(updatePayload, null, 2)
+        );
+        const res = await updateProperty({
+          id: editId,
+          data: updatePayload,
+        }).unwrap();
+        console.log("[Backend API Property Update Response]:", res);
+
+        modal.success({
+          title: "Success",
+          message:
+            (res as any)?.message || "Property listing updated successfully!",
+        });
+        router.back();
+        return;
+      } catch (err: any) {
+        console.error("[API Update Property Error]:", err);
+        modal.error({
+          title: "Update Failed",
+          message:
+            err?.data?.message ||
+            err?.data?.error ||
+            err?.message ||
+            "Failed to update property listing. Please try again.",
+        });
+        return;
+      }
+    }
+
     try {
       console.log(
         `[Posting ${listingType.toUpperCase()} Listing to Backend API]:`,
@@ -606,7 +920,7 @@ export function useCreateListing() {
     uploadedImages,
     // Type & Classification
     listingType,
-    setListingType,
+    setListingType: handleSelectListingType,
     listingStatus,
     setListingStatus,
     category,
@@ -739,10 +1053,17 @@ export function useCreateListing() {
     setInspectionFee,
     isPreviewOpen,
     setIsPreviewOpen,
+    // Edit Mode State & Meta
+    isEditMode,
+    editId,
+    isLoadingProperty,
+    isPropertyError,
+    refetchProperty,
+    existingProperty: propertyToEdit,
     // Media & Lifecycle
     isUploadingImage,
     uploadProgress,
-    isPostingApi,
+    isPostingApi: isSubmitting,
     handleAddImage,
     handleRemoveImage,
     handleNextStep,

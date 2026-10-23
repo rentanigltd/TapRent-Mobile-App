@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import {
   selectAccountType,
   selectIsPrimeUser,
@@ -224,7 +225,7 @@ export function useBoostListing() {
     }
   }, [refetchBoostStatus, selectedPropertyId]);
 
-  const handleApplyBoost = () => {
+  const handleApplyBoost = async () => {
     if (!selectedPropertyId) {
       modal.error({
         title: "No Property Selected",
@@ -241,62 +242,70 @@ export function useBoostListing() {
       return;
     }
 
+    // Atomic in-flight and presentation lock to prevent duplicate taps and modal collisions
     if (isInitiatingCheckout || isCheckoutModalVisible) {
       return;
     }
 
-    modal.info({
-      title: `Confirm ${activePkg.title}`,
-      message: `Activate ${activePkg.title} for ${selectedProperty?.title || "your property"} at ${activePkg.price} via secure Paystack checkout.`,
-      confirmLabel: "Proceed to Payment",
-      cancelLabel: "Cancel",
-      onConfirm: async () => {
-        try {
-          const res: any = await initiateBoostCheckout({
-            property_id: selectedPropertyId,
-            plan_id: activePkg.id,
-            state: "Lagos",
-          }).unwrap();
+    try {
+      const targetState =
+        selectedProperty?.address?.state || "Lagos";
 
-          const url =
-            (typeof res === "string" ? res : null) ||
-            res?.authorization_url ||
-            res?.checkout_url ||
-            res?.payment_url ||
-            res?.url ||
-            res?.data?.authorization_url ||
-            res?.data?.checkout_url ||
-            res?.data?.payment_url;
+      console.log(
+        `[Initiating Property Boost Checkout]: Property ${selectedPropertyId}, Plan ${activePkg.id}, State ${targetState}`
+      );
 
-          const ref =
-            res?.reference || res?.data?.reference || res?.access_code || null;
+      const res: any = await initiateBoostCheckout({
+        property_id: selectedPropertyId,
+        plan_id: activePkg.id,
+        state: targetState,
+      }).unwrap();
 
-          if (url && typeof url === "string") {
-            setCheckoutUrl(url);
-            setCheckoutReference(ref);
-            setIsCheckoutModalVisible(true);
-          } else {
-            modal.error({
-              title: "Payment Error",
-              message:
-                res?.message ||
-                res?.error ||
-                "Failed to retrieve Paystack authorization URL from server.",
-            });
-          }
-        } catch (err: any) {
-          console.error("[PropertyBoostCheckout] Error:", err);
-          modal.error({
-            title: "Checkout Error",
-            message: err?.data?.message || err?.data?.error || err?.message,
-          });
-        }
-      },
-    });
+      const url =
+        (typeof res === "string" ? res : null) ||
+        res?.authorization_url ||
+        res?.checkout_url ||
+        res?.payment_url ||
+        res?.url ||
+        res?.data?.authorization_url ||
+        res?.data?.checkout_url ||
+        res?.data?.payment_url;
+
+      const ref =
+        res?.reference || res?.data?.reference || res?.access_code || null;
+
+      if (url && typeof url === "string") {
+        setCheckoutUrl(url);
+        setCheckoutReference(ref);
+        setIsCheckoutModalVisible(true);
+      } else {
+        modal.error({
+          title: "Payment Error",
+          message:
+            res?.message ||
+            res?.error ||
+            "Failed to retrieve secure Paystack checkout authorization URL from server.",
+        });
+      }
+    } catch (err: any) {
+      console.error("[PropertyBoostCheckout] Error:", err);
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Could not initiate Paystack checkout. Please verify property ownership permissions and try again.";
+
+      modal.error({
+        title: "Checkout Error",
+        message: errorMessage,
+      });
+    }
   };
 
   const handleCheckoutSuccess = useCallback(() => {
     setIsCheckoutModalVisible(false);
+    setCheckoutUrl(null);
+    setCheckoutReference(null);
     modal.success({
       title: "Boost Activated",
       message: activePkg?.title
@@ -309,16 +318,20 @@ export function useBoostListing() {
     setTimeout(() => {
       router.back();
     }, 1200);
-  }, [activePkg?.title, dispatch, modal, refetchBoostStatus, router]);
+  }, [activePkg, dispatch, modal, refetchBoostStatus, router]);
 
   const handleCheckoutCancel = useCallback(() => {
     setIsCheckoutModalVisible(false);
+    setCheckoutUrl(null);
+    setCheckoutReference(null);
     toast.info("Checkout cancelled.");
     refetchBoostStatus();
   }, [refetchBoostStatus, toast]);
 
   const handleCloseCheckoutModal = useCallback(() => {
     setIsCheckoutModalVisible(false);
+    setCheckoutUrl(null);
+    setCheckoutReference(null);
     refetchBoostStatus();
   }, [refetchBoostStatus]);
 

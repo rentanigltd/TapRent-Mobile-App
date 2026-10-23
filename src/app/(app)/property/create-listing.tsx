@@ -8,6 +8,7 @@ import { useCreateListing } from "@/hooks/useCreateListing";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -170,6 +171,11 @@ export default function CreateListingScreen() {
     handleRemoveImage,
     handleNextStep,
     handlePostListing,
+    isEditMode,
+    isLoadingProperty,
+    isPropertyError,
+    refetchProperty,
+    existingProperty,
     router,
   } = useCreateListing();
 
@@ -202,7 +208,13 @@ export default function CreateListingScreen() {
           />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
-          {step === 3 ? "Preview Listing" : "New Listing"}
+          {isEditMode
+            ? step === 3
+              ? "Preview Changes"
+              : "Edit Listing"
+            : step === 3
+            ? "Preview Listing"
+            : "New Listing"}
         </Text>
         <TouchableOpacity
           onPress={step < 3 ? handleNextStep : handlePostListing}
@@ -217,14 +229,35 @@ export default function CreateListingScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* 3-Step Progress Indicator Component */}
-      <StepHeader step={step} setStep={setStep} onNextStep={handleNextStep} />
+      {isEditMode && isLoadingProperty && !existingProperty ? (
+        <View style={styles.statusStateContainer}>
+          <ActivityIndicator size="large" color={Palette.neutrals.white} />
+          <Text style={styles.statusStateText}>Loading property details for editing...</Text>
+        </View>
+      ) : isEditMode && isPropertyError && !existingProperty ? (
+        <View style={styles.statusStateContainer}>
+          <Ionicons name="alert-circle-outline" size={48} color={Palette.semantic.error} />
+          <Text style={styles.statusStateTitle}>Unable to Load Property</Text>
+          <Text style={styles.statusStateText}>
+            Could not retrieve listing details. Please check your network connection.
+          </Text>
+          <TouchableOpacity
+            style={styles.retryBtn}
+            onPress={() => refetchProperty?.()}
+          >
+            <Text style={styles.retryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+          {/* 3-Step Progress Indicator Component */}
+          <StepHeader step={step} setStep={setStep} onNextStep={handleNextStep} />
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-      >
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+          >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -466,10 +499,13 @@ export default function CreateListingScreen() {
               onEditStep={(targetStep) => setStep(targetStep)}
               onPostListing={handlePostListing}
               isPostingApi={isPostingApi}
+              isEditMode={isEditMode}
             />
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+        </>
+      )}
     </SafeAreaView>
   );
 }
@@ -501,5 +537,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
+  },
+  statusStateContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: SpacingScale.xl,
+    gap: SpacingScale.md,
+  },
+  statusStateTitle: {
+    ...Typography.h3,
+    fontFamily: "P700",
+    color: Palette.neutrals.white,
+    textAlign: "center",
+  },
+  statusStateText: {
+    ...Typography.bodyM,
+    color: Palette.neutrals.white,
+    opacity: 0.85,
+    textAlign: "center",
+    maxWidth: 280,
+  },
+  retryBtn: {
+    marginTop: SpacingScale.sm,
+    backgroundColor: Palette.neutrals.white,
+    paddingHorizontal: SpacingScale.lg,
+    paddingVertical: SpacingScale.sm,
+    borderRadius: 8,
+  },
+  retryBtnText: {
+    ...Typography.bodyM,
+    color: Palette.primary.darkGreen,
+    fontFamily: "P600",
   },
 });

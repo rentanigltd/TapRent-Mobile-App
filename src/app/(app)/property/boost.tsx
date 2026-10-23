@@ -203,7 +203,7 @@ export default function BoostListingScreen() {
         {boostPackages.length > 0 && activePkg && (
           <View style={styles.actionBtnContainer}>
             <AppButton
-              title={`Activate Boost (${activePkg.price})`}
+              title={`Proceed to Payment (${activePkg.price})`}
               onPress={handleApplyBoost}
               loading={isInitiatingCheckout}
             />

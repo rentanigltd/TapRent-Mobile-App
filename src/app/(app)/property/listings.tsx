@@ -10,16 +10,15 @@ import {
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  Alert,
   FlatList,
   Image,
   RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -40,9 +39,8 @@ export default function ListingsScreen() {
   const [deletePropertyApi] = useDeletePropertyMutation();
   const [togglePublishApi] = useTogglePropertyPublishMutation();
 
-  // Local overrides for publish status and local deleted items
+  // Local overrides for deleted items
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
-  const [unpublishedIds, setUnpublishedIds] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'unpublished' | 'rented'>('all');
 
@@ -53,13 +51,13 @@ export default function ListingsScreen() {
   const visibleProperties = useMemo(() => {
     return allProperties.filter((p) => {
       if (deletedIds.includes(p.id)) return false;
-      const isUnpublished = unpublishedIds.includes(p.id);
+      const isUnpublished = p.status === 'unpublished' || p.status === 'draft';
       if (statusFilter === 'published') return !isUnpublished;
       if (statusFilter === 'unpublished') return isUnpublished;
-      if (statusFilter === 'rented') return p.title.toLowerCase().includes('rented');
+      if (statusFilter === 'rented') return p.status === 'rented' || p.title.toLowerCase().includes('rented');
       return true;
     });
-  }, [allProperties, deletedIds, unpublishedIds, statusFilter]);
+  }, [allProperties, deletedIds, statusFilter]);
 
   const allSelected = visibleProperties.length > 0 && selectedIds.length === visibleProperties.length;
 
@@ -88,37 +86,47 @@ export default function ListingsScreen() {
       confirmLabel: 'Validate All',
       cancelLabel: 'Cancel',
       onConfirm: () => {
-        toast.success(`Validated availability for ${selectedIds.length} property listings!`);
-        setSelectedIds([]);
+        modal.success({
+          title: 'Availability Validated',
+          message: `Validated ${selectedIds.length} property ${selectedIds.length === 1 ? 'listing' : 'listings'} as active, vacant, and available for viewing!`,
+          onConfirm: () => {
+            setSelectedIds([]);
+          },
+        });
+        // toast.success(`Validated availability for ${selectedIds.length} property listings!`);
+        // setSelectedIds([]);
       },
     });
   };
 
   const handleToggleUnpublish = async (property: Property) => {
-    const isCurrentlyUnpublished = unpublishedIds.includes(property.id);
+    const isCurrentlyUnpublished = property.status === 'unpublished' || property.status === 'draft';
     const targetAction = isCurrentlyUnpublished ? 'Publish' : 'Unpublish / Remove from Public';
 
     modal.info({
       title: `${targetAction} Property`,
       message: isCurrentlyUnpublished
         ? `Make "${property.title}" public and visible to prospective tenants on the discovery feed?`
-        : `Remove "${property.title}" from public search and feeds? It will remain saved in your drafts.`,
+        : `Remove "${property.title}" from public search and feeds?`,
       confirmLabel: isCurrentlyUnpublished ? 'Publish Now' : 'Unpublish',
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         try {
           await togglePublishApi({ id: property.id, is_published: isCurrentlyUnpublished }).unwrap();
-        } catch (e) {
-          console.warn('Toggle publish API notice:', e);
+          toast.success(
+            isCurrentlyUnpublished
+              ? 'Property published to public search!'
+              : 'Property unpublished and removed from public view.',
+          );
+          refetch();
+        } catch (err: any) {
+          console.warn('[Listing Unpublish Error - Missing Contract DEP-11]:', err);
+          modal.error({
+            title: 'Unpublish Unavailable',
+            message:
+              'The backend property service does not currently support unpublishing listings (Missing Backend Contract DEP-11: PATCH /properties/:id/publish). To remove this listing from public search, please use "Delete Listing" (soft-delete) or mark as rented.',
+          });
         }
-        setUnpublishedIds((prev) =>
-          isCurrentlyUnpublished ? prev.filter((i) => i !== property.id) : [...prev, property.id],
-        );
-        toast.success(
-          isCurrentlyUnpublished
-            ? 'Property published to public search!'
-            : 'Property unpublished and removed from public view.',
-        );
       },
     });
   };
@@ -131,9 +139,26 @@ export default function ListingsScreen() {
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         try {
-          await deletePropertyApi(property.id).unwrap();
-        } catch (e) {
-          console.warn('Delete API notice:', e);
+          const res = await deletePropertyApi(property.id).unwrap();
+          console.log(res, 'res');
+          if (res?.success) {
+            modal.success({
+              title: 'Property Deleted',
+              message: res?.message || 'Property deleted successfully!',
+              onConfirm: () => {
+                setSelectedIds([]);
+              },
+            });
+          }
+        } catch (e: any) {
+          console.log(e, 'error');
+          modal.error({
+            title: 'Error',
+            message: e?.error || `Failed to delete property "${property.title}".`,
+            onConfirm: () => {
+              setSelectedIds([]);
+            },
+          });
         }
         setDeletedIds((prev) => [...prev, property.id]);
         setSelectedIds((prev) => prev.filter((i) => i !== property.id));
@@ -143,7 +168,7 @@ export default function ListingsScreen() {
   };
 
   const handleEditProperty = (property: Property) => {
-    toast.info(`Editing listing: ${property.title}`);
+
     router.push({
       pathname: '/(app)/property/create-listing' as any,
       params: { edit_id: property.id, title: property.title },
@@ -255,7 +280,7 @@ export default function ListingsScreen() {
             }
             renderItem={({ item }) => {
               const isSelected = selectedIds.includes(item.id);
-              const isUnpublished = unpublishedIds.includes(item.id);
+              const isUnpublished = item.status === 'unpublished' || item.status === 'draft';
               const isBoosted = item.id.includes('boost') || parseInt(item.id.slice(-1) || '0', 10) % 2 === 0;
 
               const displayTitle = (/^APT[-_]\d+[-_][a-zA-Z0-9]+/i.test(item.title))

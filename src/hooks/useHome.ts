@@ -20,6 +20,39 @@ const parseNumericPrice = (priceStr: string): number => {
   return parseInt(numeric, 10) || 0;
 };
 
+/**
+ * Authoritative check to determine if a property is a sale listing.
+ * Evaluates backend status enums ('for_sale', 'sold'), listing types, and explicit textual indicators.
+ */
+export function isPropertyForSale(property: Property | null | undefined): boolean {
+  if (!property) return false;
+
+  const rawStatus = (property.status || '').toLowerCase().trim();
+  const normalizedStatus = rawStatus.replace(/[\s_-]+/g, '');
+
+  if (normalizedStatus === 'forsale' || normalizedStatus === 'sold') {
+    return true;
+  }
+
+  const rawListingType = (property.listing_type || '').toLowerCase().trim();
+  const normalizedListingType = rawListingType.replace(/[\s_-]+/g, '');
+
+  if (normalizedListingType === 'forsale' || normalizedListingType === 'sale') {
+    return true;
+  }
+
+  // Word-boundary checks on title & description to prevent false positives (e.g. 'wholesale')
+  const title = (property.title || '').toLowerCase();
+  const description = (property.description || '').toLowerCase();
+  const saleRegex = /\bfor\s*sale\b/;
+
+  if (saleRegex.test(title) || saleRegex.test(description)) {
+    return true;
+  }
+
+  return false;
+}
+
 export const DEFAULT_FILTERS: FilterState = {
   price: 'all',
   type: 'all',
@@ -140,19 +173,14 @@ export function useHome() {
       if (!matchTitle && !matchLocation && !matchDescription) return false;
     }
 
+
     // Listing Type filter (For Rent vs For Sale)
     if (filters.type !== 'all') {
-      const titleLower = (property.title || '').toLowerCase();
-      const descLower = (property.description || '').toLowerCase();
-      const listingTypeLower = ((property as any).listing_type || '').toLowerCase();
       const isForSaleRequested = filters.type === 'For Sale';
-      const isPropertyForSale =
-        titleLower.includes('sale') ||
-        descLower.includes('sale') ||
-        listingTypeLower.includes('sale');
+      const isSale = isPropertyForSale(property);
 
-      if (isForSaleRequested && !isPropertyForSale) return false;
-      if (!isForSaleRequested && isPropertyForSale) return false;
+      if (isForSaleRequested && !isSale) return false;
+      if (!isForSaleRequested && isSale) return false;
     }
 
     // Property Category filter (House, Land, Apartment, Duplex, etc.)
@@ -160,7 +188,7 @@ export function useHome() {
       const targetCategory = filters.category.toLowerCase();
       const titleLower = (property.title || '').toLowerCase();
       const descLower = (property.description || '').toLowerCase();
-      const catLower = (((property as any).category || (property as any).listing_type || (property as any).property_type || '') as string).toLowerCase();
+      const catLower = (property.listing_type || property.subtype || '').toLowerCase();
 
       let isCategoryMatch =
         titleLower.includes(targetCategory) ||

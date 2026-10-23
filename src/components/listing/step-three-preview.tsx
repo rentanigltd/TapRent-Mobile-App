@@ -86,10 +86,12 @@ export interface StepThreePreviewProps {
   onEditStep: (targetStep: 1 | 2) => void;
   onPostListing: () => void;
   isPostingApi: boolean;
+  isEditMode?: boolean;
 }
 
 export function StepThreePreviewForm({
   isLandlord,
+  isEditMode = false,
   listingType = "apartment",
   listingStatus = "for_rent",
   currentUserName,
@@ -688,7 +690,7 @@ export function StepThreePreviewForm({
             {listingType === "house" && hasBq && (
               <View style={styles.amenityPill}>
                 <Ionicons name="checkmark-circle" size={14} color={Palette.primary.darkGreen} />
-                <Text style={styles.amenityPillText}>Boys' Quarters (BQ)</Text>
+                <Text style={styles.amenityPillText}>{"Boys' Quarters (BQ)"}</Text>
               </View>
             )}
 
@@ -924,7 +926,7 @@ export function StepThreePreviewForm({
           ) : (
             <>
               <Text style={styles.confirmPostBtnText}>
-                Confirm & Post Listing
+                {isEditMode ? "Confirm & Save Changes" : "Confirm & Post Listing"}
               </Text>
               <Ionicons
                 name="checkmark-circle"
