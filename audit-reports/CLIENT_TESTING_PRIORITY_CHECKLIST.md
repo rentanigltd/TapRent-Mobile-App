@@ -56,6 +56,11 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **SP-06**  | Service Pro | **Profession Lock:** Switch to SP -> Verify 10 trade options with permanent lock warning. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **SP-08**  | All Roles | **Report an Issue:** Submit report under Menu -> Verify clean success without 400 Bad Request error. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **LAND-03**| Landlord | **Ticket Review:** Verify Landlord Menu displays "Ticket Review" to resolve tenant issues (not create tickets). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AUTH-02**| Multi-Role | **Role Switch Onboarding:** Switch to SP -> Verify profession selection modal with permanent lock warning. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **LAND-06**| Landlord | **Tenant Invitations Menu:** Verify "Tenant Invitations" present in Landlord Menu. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AGT-01** | Agent | **Tenant Invitations Portal:** Verify Tenant Invitations accessible inside My Portal / Agent Workspace. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-04**  | Service Pro | **SP Job Filter Bar:** Verify filter modal focuses on State, LGA, City, Budget and omits bedroom/property chips. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (Screenshot 3) |
+| [x] | **PAY-04** | All Roles | **Wallet Menu Placement:** Verify "My Wallet" is positioned below "Refer & Earn" with cash/withdrawal separation. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
 
@@ -73,6 +78,15 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **UI-02**  | All Roles | **"My Portal" Typo Fix:** Verify all menus read "My Portal" and never "MY PORTER". | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **UI-03**  | All Roles | **Searchable Document Vault:** Open Document Vault -> Type in search bar -> Verify files filter in real time. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **DOC-01** | Landlord | **Legal Document Menu Rename:** Verify menu reads "Generate Legal Document" for Landlords; hidden for Tenants. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **PROP-12**| Tenant | **Property Recommendations:** Open property details -> Verify "PROPERTIES YOU MAY ALSO LIKE" carousel at bottom. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-07**  | Service Pro | **SP Menu Cleanup:** Switch to SP -> Verify Match Alert removed from menu; Job Alerts active. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **UI-05**  | All Roles | **Push Notification Copy:** Settings -> Verify clear, standardized "Push Notifications" copy. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AUTH-08**| All Roles | **90-Day Name Change Cooldown:** Profile -> Edit Name -> Verify 90-day cooldown restriction and warning. | `PARTIALLY IMPLEMENTED` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **UI-04**  | Landlord/Agent | **Menu Consistency:** Verify synchronized menu structures across Landlord Management & Agent Workspace. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (Screenshots 1 & 2) |
+| [x] | **PROP-13**| Landlord | **Listing Features Form:** Create Listing Step 2 -> Verify bedrooms, bathrooms, and utility checkboxes. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **LAND-05**| Landlord/Agent | **Service Requests Review:** Menu -> Ticket Review -> Verify reviewing tenant complaints without job posting conflation. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **PAY-01** | Multi-Role | **Subscription Roles:** Verify Tenants see Match Alerts; Service Providers see Job Plug tiers. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **SP-09**  | Service Pro | **Proposals Tracking:** Menu > My Proposals -> Verify submitted bids list with status indicators. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
 

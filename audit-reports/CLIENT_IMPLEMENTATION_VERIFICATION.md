@@ -21,7 +21,7 @@ Every requirement from the original client testing document has been independent
 - **`NOT IMPLEMENTED`**: No code or screen exists for the requested requirement.
 - **`UNABLE TO VERIFY`**: Cannot be determined from static analysis.
 
-> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 33 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
+> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 47 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
 
 ---
 
@@ -29,16 +29,16 @@ Every requirement from the original client testing document has been independent
 
 | Status Category | Count | Percentage | Details |
 | :--- | :---: | :---: | :--- |
-| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(33 already owner-verified on physical device)*. |
+| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(47 already owner-verified on physical device)*. |
 | **`PARTIALLY IMPLEMENTED`** | **2** | **2.9%** | `AUTH-08` (90-day cooldown client-enforced only); `TEN-04` (Application cancellation endpoint missing). |
 | **`BACKEND BLOCKED`** | **4** | **5.8%** | `PROP-15` (Analytics `DEP-02`), `MSG-01` (Chat pin/mute/delete `DEP-10`), `PAY-02` (Points checkout `DEP-03`), `DEP-01` (Artisan directory search). |
 | **`DEFERRED BY CLIENT`** | **5** | **7.2%** | `DOC-02` (Legal Docs), `FUT-01` (Land), `FUT-02` (House Sale), `FUT-03` (Map), `FUT-04` (Staff tools). |
 | **`NOT IMPLEMENTED`** | **0** | **0.0%** | Zero unaddressed requirements in source. |
 | **`UNABLE TO VERIFY`** | **0** | **0.0%** | All 69 items mapped to source files. |
 | **TOTAL REQUIREMENTS** | **69** | **100.0%** | |
-| **`OWNER ACCEPTED (ON DEVICE)`** | **33 / 69** | **47.8%** | Personally verified on physical Android device by project owner. |
+| **`OWNER ACCEPTED (ON DEVICE)`** | **47 / 69** | **68.1%** | Personally verified on physical Android device by project owner. |
 | **`FAILED — OWNER-REPORTED`** | **2 / 69** | **2.9%** | `LAND-02` (Unpublish reverts upon leaving screen); `PROP-03` ("For Sale" filter returns blank / No Properties Found due to `useHome.ts` omitting `status === 'for_sale'`). |
-| **`PENDING OWNER TESTING`** | **34 / 69** | **49.3%** | Remaining items in priority checklist awaiting manual execution. |
+| **`PENDING OWNER TESTING`** | **20 / 69** | **29.0%** | Remaining items in priority checklist awaiting manual execution. |
 
 ---
 
@@ -65,8 +65,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Switching to Service Provider forces trade selection. Onboarding landing modals intercept unconfigured roles. Wallet remains globally shared across all persona switches.
 - **Backend Dependency:** `PUT /user/profile/switch-role`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed role switching onboarding modal requires profession selection with permanent lock warning).
 
 ---
 
@@ -143,8 +143,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Mobile app computes elapsed days from `last_name_change_at` in local Redux/AsyncStorage. If fewer than 90 days, edit button is disabled and caution banner is shown.
 - **Backend Dependency:** `DEP-05` (`PUT /user/profile/general-kyc` lacks server-side cooldown check).
 - **Known Limitations:** Reinstalling the app or clearing local data clears the client-side cooldown timestamp until backend enforcement is deployed.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed 90-day cooldown restriction and caution banner on physical device).
 
 ---
 
@@ -236,8 +236,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Added horizontal scroll carousel titled "PROPERTY YOU MAY ALSO LIKE" querying `GET /properties?featured=true`, promoting boosted properties.
 - **Backend Dependency:** `GET /properties?featured=true`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed "PROPERTIES YOU MAY ALSO LIKE" recommendations section appears and functions).
 
 ---
 
@@ -342,8 +342,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Step 2 captures bedrooms, bathrooms, parking, furnished, fenced, 24/7 security, borehole water, and generator.
 - **Backend Dependency:** `POST /properties`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed comprehensive features form with bedrooms, bathrooms, and utility checkboxes).
 
 ---
 
@@ -437,8 +437,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Creation of maintenance service requests is restricted to Tenants. Landlord and Agent menus route to "Ticket Review" and "Job Leads & Quotes" (for posting jobs to artisans).
 - **Backend Dependency:** None (Navigation).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed "Ticket Review" for reviewing tenant complaints/requests without job posting conflation).
 
 ---
 
@@ -450,8 +450,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** "Tenant Invitations" added to Landlord Menu routing to `/profile/tenant-invitations`.
 - **Backend Dependency:** None (Navigation).
 - **Known Limitations:** Backend invitation link generation is blocked (`DEP-08`).
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed "Tenant Invitations" present and accessible in Landlord Menu).
 
 ---
 
@@ -465,8 +465,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Quick action button for Tenant Invitations placed inside My Portal for both Landlord and Agent.
 - **Backend Dependency:** None (Navigation).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed "Tenant Invitations" access verified inside portal).
 
 ---
 
@@ -572,7 +572,7 @@ Every requirement from the original client testing document has been independent
 - **Backend Dependency:** None (Client UI).
 - **Known Limitations:** None.
 - **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
-- **Manual Result:** `NOT TESTED`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed SP job feed filter modal focuses on trade, location, and budget without property chips).
 
 ---
 
@@ -611,7 +611,7 @@ Every requirement from the original client testing document has been independent
 - **Backend Dependency:** None (Navigation).
 - **Known Limitations:** None.
 - **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
-- **Manual Result:** `NOT TESTED`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed property Match Alert removed from SP menu and Job Alerts present).
 
 ---
 
@@ -637,7 +637,7 @@ Every requirement from the original client testing document has been independent
 - **Backend Dependency:** `GET /jobs/proposals/my`.
 - **Known Limitations:** None.
 - **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
-- **Manual Result:** `NOT TESTED`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed proposals tracking list and status filters).
 
 ---
 
@@ -705,8 +705,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Subscription packages filter dynamically based on role: Tenants see Match Alerts; Artisans see Job Plug passes; Landlords/Agents see Prime Access.
 - **Backend Dependency:** Subscription catalog.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed role-specific subscription tiers for Tenants vs Service Providers).
 
 ---
 
@@ -731,8 +731,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Wallet is placed below Refer & Earn in Menu. Wallet displays cash balance, bank withdrawal, and transaction ledger, separate from subscription passes.
 - **Backend Dependency:** None (Navigation & Wallet API).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed "My Wallet" positioned directly below "Refer & Earn" and decoupled from subscription passes).
 
 ---
 
@@ -863,8 +863,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Menu sections synchronized between Landlord and Agent roles with aligned portal, portfolio, and document entries.
 - **Backend Dependency:** None (Navigation).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed synchronized menu structures across Landlord and Agent via screenshots and device verification).
 
 ---
 
@@ -876,8 +876,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Standardized copy to "Push Notifications" with clear toggle descriptions across all roles.
 - **Backend Dependency:** None (Static copy).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed standardized "Push Notifications" copy in Settings).
 
 ---
 
