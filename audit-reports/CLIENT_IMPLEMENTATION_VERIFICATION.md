@@ -21,7 +21,7 @@ Every requirement from the original client testing document has been independent
 - **`NOT IMPLEMENTED`**: No code or screen exists for the requested requirement.
 - **`UNABLE TO VERIFY`**: Cannot be determined from static analysis.
 
-> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 47 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
+> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 50 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
 
 ---
 
@@ -29,16 +29,16 @@ Every requirement from the original client testing document has been independent
 
 | Status Category | Count | Percentage | Details |
 | :--- | :---: | :---: | :--- |
-| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(47 already owner-verified on physical device)*. |
+| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(50 already owner-verified on physical device)*. |
 | **`PARTIALLY IMPLEMENTED`** | **2** | **2.9%** | `AUTH-08` (90-day cooldown client-enforced only); `TEN-04` (Application cancellation endpoint missing). |
 | **`BACKEND BLOCKED`** | **4** | **5.8%** | `PROP-15` (Analytics `DEP-02`), `MSG-01` (Chat pin/mute/delete `DEP-10`), `PAY-02` (Points checkout `DEP-03`), `DEP-01` (Artisan directory search). |
 | **`DEFERRED BY CLIENT`** | **5** | **7.2%** | `DOC-02` (Legal Docs), `FUT-01` (Land), `FUT-02` (House Sale), `FUT-03` (Map), `FUT-04` (Staff tools). |
 | **`NOT IMPLEMENTED`** | **0** | **0.0%** | Zero unaddressed requirements in source. |
 | **`UNABLE TO VERIFY`** | **0** | **0.0%** | All 69 items mapped to source files. |
 | **TOTAL REQUIREMENTS** | **69** | **100.0%** | |
-| **`OWNER ACCEPTED (ON DEVICE)`** | **47 / 69** | **68.1%** | Personally verified on physical Android device by project owner. |
-| **`FAILED — OWNER-REPORTED`** | **2 / 69** | **2.9%** | `LAND-02` (Unpublish reverts upon leaving screen); `PROP-03` ("For Sale" filter returns blank / No Properties Found due to `useHome.ts` omitting `status === 'for_sale'`). |
-| **`PENDING OWNER TESTING`** | **20 / 69** | **29.0%** | Remaining items in priority checklist awaiting manual execution. |
+| **`OWNER ACCEPTED (ON DEVICE)`** | **50 / 69** | **72.5%** | Personally verified on physical Android device by project owner. |
+| **`FAILED — OWNER-REPORTED`** | **3 / 69** | **4.3%** | `LAND-02` (Unpublish reverts upon leaving screen); `PROP-03` ("For Sale" filter returns blank); `PROP-11` (Boost listing freezes on "Proceed to Payment" without opening Paystack). |
+| **`PENDING OWNER TESTING`** | **16 / 69** | **23.2%** | Remaining items in priority checklist awaiting manual execution. |
 
 ---
 
@@ -104,8 +104,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Referral screen displays clear 3-step policy. `GET /user/referrals` response partitions `qualified_count` (points credited) from `pending_count` (unverified referee).
 - **Backend Dependency:** `GET /user/referrals`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed: How It Works card renders with 3-step KYC unlock policy).
 
 ---
 
@@ -491,8 +491,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Boost screen integrates Paystack checkout webview modal. Dispatches `POST /properties/:id/boost/checkout`.
 - **Backend Dependency:** `POST /properties/:id/boost/checkout` & Paystack webhook.
 - **Known Limitations:** Requires live Paystack staging keys to complete card simulation.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`FAILED — OWNER-REPORTED`** (Reported: Screen freezes upon tapping "Proceed to Payment" without opening Paystack).
 
 ---
 
@@ -744,8 +744,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Withdrawal screen supports adding Nigerian bank accounts, previewing fee deductions, entering password challenge, and dispatching withdrawal request.
 - **Backend Dependency:** `POST /wallet/withdraw/request`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed: bank account withdrawal form, fee calculations, and password verification).
 
 ---
 

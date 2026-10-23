@@ -87,6 +87,10 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **LAND-05**| Landlord/Agent | **Service Requests Review:** Menu -> Ticket Review -> Verify reviewing tenant complaints without job posting conflation. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PAY-01** | Multi-Role | **Subscription Roles:** Verify Tenants see Match Alerts; Service Providers see Job Plug tiers. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **SP-09**  | Service Pro | **Proposals Tracking:** Menu > My Proposals -> Verify submitted bids list with status indicators. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AUTH-04**| All Roles | **KYC Status Lock:** Verify "VERIFICATION IN PROGRESS" status displayed and resubmission locked. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **AUTH-05**| All Roles | **Referral Policy Card:** Menu > Refer & Earn -> Verify 3-step KYC referral reward activation rules. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **PAY-05** | Landlord/Agent | **Inspection Payouts / Wallet Withdrawal:** Withdraw -> Bank details, live fee calculation, password challenge. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [ ] | **PROP-11**| Landlord/Agent | **Boost Checkout Gateway:** Boost Listing -> Proceed to Payment -> Screen freezes without launching Paystack. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`FAILED — OWNER REPORTED`** (Screen freezes upon tapping "Proceed to Payment") |
 
 ---
 
