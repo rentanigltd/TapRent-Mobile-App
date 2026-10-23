@@ -63,11 +63,11 @@ Additional notes: [e.g., Works smoothly]
 
 | Check | Test ID | User Role | Feature & Action | Source Status | APK Coverage | Owner Result |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
-| [ ] | **AUTH-01**| Landlord | **Withdrawal Password Challenge:** Enter wrong password on withdrawal -> Verify rejection. Enter correct password -> Verify success. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **AUTH-01**| Landlord | **Withdrawal Password Challenge:** Enter wrong password on withdrawal -> Verify rejection. Enter correct password -> Verify success. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **LAND-01**| Landlord | **Wallet Menu Placement:** Verify "My Wallet" is positioned directly below "Refer & Earn" in the Menu. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PAY-03** | Agent | **Prime Access Pass:** Open Menu > Subscriptions -> Verify universal "Prime Access (Monthly)" pass card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
-| [ ] | **PAY-06** | Landlord | **Fee Policy Transparency:** Tap Withdraw in Wallet -> Verify transparent fee breakdown policy card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
-| [ ] | **PROP-10**| Tenant | **Free Match Alert:** Save 1 free match alert -> Verify it saves without false "Limit reached" error. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | `NOT TESTED` |
+| [x] | **PAY-06** | Landlord | **Fee Policy Transparency:** Tap Withdraw in Wallet -> Verify transparent fee breakdown policy card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
+| [x] | **PROP-10**| Tenant | **Free Match Alert:** Save 1 free match alert -> Verify it saves without false "Limit reached" error. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PROP-06**| Tenant | **Fullscreen Image Swipe:** Tap listing photo -> Verify fullscreen unobstructed viewer with swipe navigation. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **TEN-01** | Tenant | **Native Share Sheet:** Tap Share icon -> Verify Android native share sheet launches with WhatsApp, SMS, etc. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **UI-02**  | All Roles | **"My Portal" Typo Fix:** Verify all menus read "My Portal" and never "MY PORTER". | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |

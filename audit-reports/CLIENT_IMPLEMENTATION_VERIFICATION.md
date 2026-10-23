@@ -21,7 +21,7 @@ Every requirement from the original client testing document has been independent
 - **`NOT IMPLEMENTED`**: No code or screen exists for the requested requirement.
 - **`UNABLE TO VERIFY`**: Cannot be determined from static analysis.
 
-> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 25 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
+> **INSTALLED APK STATUS:** Confirmed present and active on Phase 6 (Commit `2a2604d` / HEAD) via physical device verification. 33 requirements are now officially **`PASS — OWNER VERIFIED ON DEVICE`**.
 
 ---
 
@@ -29,16 +29,16 @@ Every requirement from the original client testing document has been independent
 
 | Status Category | Count | Percentage | Details |
 | :--- | :---: | :---: | :--- |
-| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(25 already owner-verified on physical device)*. |
+| **`IMPLEMENTED IN SOURCE`** | **58** | **84.1%** | Fully implemented and verified across automated unit/behavioral tests in source. *(33 already owner-verified on physical device)*. |
 | **`PARTIALLY IMPLEMENTED`** | **2** | **2.9%** | `AUTH-08` (90-day cooldown client-enforced only); `TEN-04` (Application cancellation endpoint missing). |
 | **`BACKEND BLOCKED`** | **4** | **5.8%** | `PROP-15` (Analytics `DEP-02`), `MSG-01` (Chat pin/mute/delete `DEP-10`), `PAY-02` (Points checkout `DEP-03`), `DEP-01` (Artisan directory search). |
 | **`DEFERRED BY CLIENT`** | **5** | **7.2%** | `DOC-02` (Legal Docs), `FUT-01` (Land), `FUT-02` (House Sale), `FUT-03` (Map), `FUT-04` (Staff tools). |
 | **`NOT IMPLEMENTED`** | **0** | **0.0%** | Zero unaddressed requirements in source. |
 | **`UNABLE TO VERIFY`** | **0** | **0.0%** | All 69 items mapped to source files. |
 | **TOTAL REQUIREMENTS** | **69** | **100.0%** | |
-| **`OWNER ACCEPTED (ON DEVICE)`** | **25 / 69** | **36.2%** | Personally verified on physical Android device by project owner. |
-| **`FAILED — OWNER-REPORTED`** | **1 / 69** | **1.4%** | `LAND-02` (Unpublish Listing State Persistence reverts upon leaving screen). |
-| **`PENDING OWNER TESTING`** | **43 / 69** | **62.3%** | Remaining items in priority checklist awaiting manual execution. |
+| **`OWNER ACCEPTED (ON DEVICE)`** | **33 / 69** | **47.8%** | Personally verified on physical Android device by project owner. |
+| **`FAILED — OWNER-REPORTED`** | **2 / 69** | **2.9%** | `LAND-02` (Unpublish reverts upon leaving screen); `PROP-03` ("For Sale" filter returns blank / No Properties Found due to `useHome.ts` omitting `status === 'for_sale'`). |
+| **`PENDING OWNER TESTING`** | **34 / 69** | **49.3%** | Remaining items in priority checklist awaiting manual execution. |
 
 ---
 
@@ -52,8 +52,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Withdrawals enforce a modal password challenge before dispatching `POST /wallet/withdraw/request`. Password change enforces old password verification and OTP.
 - **Backend Dependency:** `POST /wallet/withdraw/request`, `POST /auth/change-password`.
 - **Known Limitations:** Staging wallet must have funds to trigger real withdrawal.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed incorrect withdrawal password was rejected; correct password was accepted).
 
 ---
 
@@ -130,8 +130,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Security settings includes "Change Phone Number" modal enforcing current password challenge followed by 6-digit SMS OTP verification.
 - **Backend Dependency:** `POST /auth/phone/change-request`, `POST /auth/phone/change-verify`.
 - **Known Limitations:** Staging SMS provider must dispatch OTP.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed "Change Phone Number" modal opens under Security Settings with 2-method verification).
 
 ---
 
@@ -210,8 +210,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Match alert modal captures city/neighborhood and dispatches `payload.neighborhood = city.trim()` to `POST /match-alerts`.
 - **Backend Dependency:** `POST /match-alerts`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed City/Neighborhood field is present for accurate location matching).
 
 ---
 
@@ -223,8 +223,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Sanitized payload to strip premium fields when creating free tier alert. Handled edit mode to safely delete old alert before creating replacement.
 - **Backend Dependency:** `POST /match-alerts`.
 - **Known Limitations:** Limit of 1 free alert per account is enforced.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed 1 free match alert saves cleanly without false "Limit reached" error).
 
 ---
 
@@ -757,8 +757,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Transparent fee policy card breaks down platform processing fees before confirming withdrawals.
 - **Backend Dependency:** `GET /wallet/fee-policy`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed fee policy card displays on withdrawal screen with transparent processing fee explanation).
 
 ---
 
@@ -772,8 +772,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Reaching free alert limit displays an alert modal with an "Upgrade Now" button routing directly to `/profile/premium`.
 - **Backend Dependency:** None (Routing).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed limit pop-up includes "Upgrade Now" button routing directly to subscriptions).
 
 ---
 
@@ -785,8 +785,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** "Type" chip toggles between All, For Rent, and For Sale, filtering listings dynamically.
 - **Backend Dependency:** `GET /properties?listing_type=`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`FAILED — OWNER-REPORTED DEFECT`** (Reported: "For Rent" passes and lists rental properties, but selecting "For Sale" returns empty state "No Properties Found". Root Cause: `useHome.ts#L149-L153` checks for the substring `'sale'` in `title`, `description`, or `listing_type`, but omits `property.status === 'for_sale'`. Since backend properties have `status: "for_sale"` with titles like "House at ...", all for-sale properties are filtered out).
 
 ---
 
@@ -811,8 +811,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Filter modal includes all 9 categories alongside price ranges, state/LGA pickers, bedrooms, and amenities.
 - **Backend Dependency:** `GET /properties`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed all 9 property categories appear in the filter modal).
 
 ---
 
@@ -824,8 +824,8 @@ Every requirement from the original client testing document has been independent
 - **What Changed:** Integrated `KeyboardAvoidingView` with platform offsets and scroll views across modals and forms.
 - **Backend Dependency:** None (Client UI).
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `UNKNOWN — BUILD IDENTIFICATION REQUIRED`.
-- **Manual Result:** `NOT TESTED`.
+- **Installed APK Coverage:** `CONFIRMED PRESENT (PHASE 6 BUILD)`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON DEVICE`** (Confirmed keyboard avoidance shifts screens up across modals and forms, keeping inputs visible).
 
 ---
 
