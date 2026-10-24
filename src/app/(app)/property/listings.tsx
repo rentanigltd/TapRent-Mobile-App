@@ -78,30 +78,6 @@ export default function ListingsScreen() {
     );
   };
 
-  const handleValidateAvailability = () => {
-    if (selectedIds.length === 0) {
-      toast.info('Please select at least one property to validate availability.');
-      return;
-    }
-    modal.info({
-      title: 'Validate Availability',
-      message: `Validate ${selectedIds.length} property ${selectedIds.length === 1 ? 'listing' : 'listings'} as active, vacant, and available for viewing?`,
-      confirmLabel: 'Validate All',
-      cancelLabel: 'Cancel',
-      onConfirm: () => {
-        modal.success({
-          title: 'Availability Validated',
-          message: `Validated ${selectedIds.length} property ${selectedIds.length === 1 ? 'listing' : 'listings'} as active, vacant, and available for viewing!`,
-          onConfirm: () => {
-            setSelectedIds([]);
-          },
-        });
-        // toast.success(`Validated availability for ${selectedIds.length} property listings!`);
-        // setSelectedIds([]);
-      },
-    });
-  };
-
   const handleDeleteProperty = (property: Property) => {
     modal.info({
       title: 'Delete Listing',
@@ -202,19 +178,6 @@ export default function ListingsScreen() {
             <Text style={styles.selectAllText}>
               Select All {selectedIds.length > 0 ? `(${selectedIds.length})` : ''}
             </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.validateBtn,
-              selectedIds.length === 0 && styles.validateBtnDisabled,
-            ]}
-            disabled={selectedIds.length === 0}
-            onPress={handleValidateAvailability}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="shield-checkmark" size={14} color="#FFFFFF" />
-            <Text style={styles.validateBtnText}>Validate Availability</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -449,24 +412,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-  },
-  validateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-  },
-  validateBtnDisabled: {
-    backgroundColor: '#9CA3AF',
-    opacity: 0.6,
-  },
-  validateBtnText: {
-    fontSize: 12,
-    fontFamily: 'P700',
-    color: '#FFFFFF',
   },
   content: {
     flex: 1,

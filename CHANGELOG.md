@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(listings): Remove unsupported availability validation
+
+- Removed the Validate Availability button, modal-only handler, and unused styles from My Listings because the Postman collection defines no matching endpoint.
+- Preserved Select All, individual selection, and existing listing management actions.
+
 ### fix(listings): Remove unsupported publication controls from My Listings
 
 - Removed the visibility action, Published/Unpublished filters, and screen-local publish/unpublish modal and mutation usage.
