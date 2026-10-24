@@ -1,3 +1,4 @@
+import { JobFeedFilterModal } from '@/components/home/sp-feed/job-feed-filter-modal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useGetJobsQuery } from '@/services/jobsApi';
 import { JobListing } from '@/types/job';
@@ -420,131 +421,27 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
       )}
 
       {/* 1. SERVICE PROVIDER FILTER MODAL (No Property Types/Bedrooms) */}
-      <Modal
+      <JobFeedFilterModal
         visible={filterModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => {
+        keyboardHeight={keyboardHeight}
+        maxSheetHeight={maxSheetHeight}
+        filterLocation={filterLocation}
+        filterCity={filterCity}
+        minBudget={minBudget}
+        maxBudget={maxBudget}
+        onCityChange={setFilterCity}
+        onMinBudgetChange={setMinBudget}
+        onMaxBudgetChange={setMaxBudget}
+        onClose={() => {
           Keyboard.dismiss();
           setFilterModalVisible(false);
         }}
-      >
-        <TouchableOpacity
-          style={[
-            styles.modalOverlay,
-            Platform.OS === 'android' &&
-              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
-          ]}
-          activeOpacity={1}
-          onPress={() => {
-            Keyboard.dismiss();
-            setFilterModalVisible(false);
-          }}
-        >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={styles.keyboardContainer}
-          >
-            <View
-              style={[styles.filterModalCard, { maxHeight: maxSheetHeight }]}
-              onStartShouldSetResponder={() => true}
-            >
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.filterModalScrollContent}
-              >
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Filter Job Leads</Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      setFilterModalVisible(false);
-                    }}
-                  >
-                    <Ionicons name="close" size={22} color="#4B5563" />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={{ marginBottom: 12 }}>
-                  <LocationPicker
-                    label="State"
-                    placeholder="All States"
-                    value={filterLocation.stateName}
-                    options={filterLocation.statesList}
-                    isLoading={filterLocation.isLoadingStates}
-                    onSelect={filterLocation.handleStateSelect}
-                  />
-                </View>
-
-                <View style={{ marginBottom: 12 }}>
-                  <LocationPicker
-                    label="LGA (Local Government Area)"
-                    placeholder="All LGAs"
-                    value={filterLocation.lga}
-                    options={filterLocation.lgasList}
-                    isLoading={filterLocation.isLoadingLgas}
-                    onSelect={filterLocation.setLga}
-                  />
-                </View>
-
-                <Text style={styles.fieldLabel}>City / Neighborhood</Text>
-                <TextInput
-                  style={styles.inputField}
-                  placeholder="e.g. Lekki, Victoria Island, Yaba..."
-                  placeholderTextColor="#9CA3AF"
-                  value={filterCity}
-                  onChangeText={setFilterCity}
-                />
-
-                <Text style={styles.fieldLabel}>Price / Budget Range (₦)</Text>
-                <View style={styles.rangeRow}>
-                  <TextInput
-                    style={[styles.inputField, { flex: 1 }]}
-                    placeholder="Min ₦"
-                    placeholderTextColor="#9CA3AF"
-                    value={minBudget}
-                    onChangeText={setMinBudget}
-                    keyboardType="numeric"
-                  />
-                  <Text style={{ alignSelf: 'center', color: '#9CA3AF' }}>-</Text>
-                  <TextInput
-                    style={[styles.inputField, { flex: 1 }]}
-                    placeholder="Max ₦"
-                    placeholderTextColor="#9CA3AF"
-                    value={maxBudget}
-                    onChangeText={setMaxBudget}
-                    keyboardType="numeric"
-                  />
-                </View>
-
-                <View style={styles.modalActionButtons}>
-                  <TouchableOpacity
-                    style={styles.resetModalBtn}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      resetFilters();
-                      setFilterModalVisible(false);
-                    }}
-                  >
-                    <Text style={styles.resetModalBtnText}>Reset</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.applyModalBtn}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      setFilterModalVisible(false);
-                    }}
-                  >
-                    <Text style={styles.applyModalBtnText}>Apply Filter</Text>
-                  </TouchableOpacity>
-                </View>
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </TouchableOpacity>
-      </Modal>
+        onReset={() => {
+          Keyboard.dismiss();
+          resetFilters();
+          setFilterModalVisible(false);
+        }}
+      />
 
       {/* 2. JOB ALERT MODAL (Profession based jobs, location, budget) */}
       <Modal
@@ -896,15 +793,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Palette.neutrals.white,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  keyboardContainer: {
-    width: '100%',
-    justifyContent: 'flex-end',
-  },
   modalOverlayCenter: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -917,16 +805,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  filterModalCard: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 20,
-  },
-  filterModalScrollContent: {
-    gap: 12,
-  },
   alertModalCard: {
     width: '100%',
     backgroundColor: '#FFFFFF',
@@ -935,12 +813,6 @@ const styles = StyleSheet.create({
   },
   alertModalScrollContent: {
     gap: 12,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
   },
   alertModalHeader: {
     alignItems: 'center',
@@ -983,10 +855,6 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
   },
-  rangeRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
   modalActionButtons: {
     flexDirection: 'row',
     gap: 10,
@@ -1004,19 +872,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'P600',
     color: '#4B5563',
-  },
-  applyModalBtn: {
-    flex: 1.5,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: Palette.primary.darkGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  applyModalBtnText: {
-    fontSize: 13,
-    fontFamily: 'P700',
-    color: '#FFFFFF',
   },
   saveAlertBtn: {
     flex: 1.5,

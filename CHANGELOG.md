@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor(home): Extract service-provider job feed filter modal
+
+- Extracted `JobFeedFilterModal` presentation with typed values and callbacks, preserving layout, location pickers, keyboard handling, scrolling, and dismissal behavior.
+- Kept live filter state, location loading/reset rules, budget parsing, job queries, and navigation in their existing owners. Apply still dismisses without a separate draft commit; Reset still clears the keyword and closes the modal.
+
 ### refactor(directory): Extract landlord card presentation
 
 - Extracted `DirectoryLandlordCard` using `PublicLandlordProfile`, explicit saved state, and bookmark/profile/chat callbacks while preserving existing layout, labels, badges, counts, and nested touchables.
