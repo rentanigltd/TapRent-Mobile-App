@@ -3,10 +3,7 @@ import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { useListings } from '@/hooks/useListings';
-import {
-  useDeletePropertyMutation,
-  useTogglePropertyPublishMutation,
-} from '@/services/propertiesApi';
+import { useDeletePropertyMutation } from '@/services/propertiesApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -23,6 +20,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
+const availabilityLabels: Record<string, string | undefined> = {
+  available: 'Available',
+  for_rent: 'Available',
+  for_sale: 'Available',
+  lease: 'Available',
+  short_let: 'Available',
+  rented: 'Rented',
+  sold: 'Sold',
+};
+
 export default function ListingsScreen() {
   const { toast, modal } = useToast();
   const accountType = useSelector(selectAccountType);
@@ -37,12 +44,11 @@ export default function ListingsScreen() {
   } = useListings();
 
   const [deletePropertyApi] = useDeletePropertyMutation();
-  const [togglePublishApi] = useTogglePropertyPublishMutation();
 
   // Local overrides for deleted items
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'unpublished' | 'rented'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'rented'>('all');
 
   // Batch inspection modal state
   const [selectedPropertyForSlots, setSelectedPropertyForSlots] = useState<Property | null>(null);
@@ -51,9 +57,6 @@ export default function ListingsScreen() {
   const visibleProperties = useMemo(() => {
     return allProperties.filter((p) => {
       if (deletedIds.includes(p.id)) return false;
-      const isUnpublished = p.status === 'unpublished' || p.status === 'draft';
-      if (statusFilter === 'published') return !isUnpublished;
-      if (statusFilter === 'unpublished') return isUnpublished;
       if (statusFilter === 'rented') return p.status === 'rented' || p.title.toLowerCase().includes('rented');
       return true;
     });
@@ -95,41 +98,6 @@ export default function ListingsScreen() {
         });
         // toast.success(`Validated availability for ${selectedIds.length} property listings!`);
         // setSelectedIds([]);
-      },
-    });
-  };
-
-  const handleToggleUnpublish = async (property: Property) => {
-    const isCurrentlyUnpublished = property.status === 'unpublished' || property.status === 'draft';
-    const targetAction = isCurrentlyUnpublished ? 'Publish' : 'Unpublish / Remove from Public';
-
-    modal.info({
-      title: `${targetAction} Property`,
-      message: isCurrentlyUnpublished
-        ? `Make "${property.title}" public and visible to prospective tenants on the discovery feed?`
-        : `Remove "${property.title}" from public search and feeds?`,
-      confirmLabel: isCurrentlyUnpublished ? 'Publish Now' : 'Unpublish',
-      cancelLabel: 'Cancel',
-      onConfirm: async () => {
-        try {
-          const response = await togglePublishApi({ id: property.id, is_published: isCurrentlyUnpublished }).unwrap();
-          console.log(response, 'response');
-          modal.success({
-            title: 'Property Published',
-            message: response?.message || 'Property published successfully!',
-            onConfirm: () => {
-              setSelectedIds([]);
-            },
-          });
-
-          refetch();
-        } catch (err: any) {
-          console.warn('[Listing Unpublish Error - Missing Contract DEP-11]:', err);
-          modal.error({
-            title: `Unpublish Unavailable`,
-            message: err?.message || 'Unpublishing unavailable for now',
-          });
-        }
       },
     });
   };
@@ -205,7 +173,7 @@ export default function ListingsScreen() {
 
       {/* Filter Chips Bar */}
       <View style={styles.filterBar}>
-        {(['all', 'published', 'unpublished', 'rented'] as const).map((tab) => (
+        {(['all', 'rented'] as const).map((tab) => (
           <TouchableOpacity
             key={tab}
             style={[styles.filterChip, statusFilter === tab && styles.filterChipActive]}
@@ -284,6 +252,8 @@ export default function ListingsScreen() {
             renderItem={({ item }) => {
               const isSelected = selectedIds.includes(item.id);
               const isUnpublished = item.status === 'unpublished' || item.status === 'draft';
+              const availabilityLabel = availabilityLabels[item.status ?? ''];
+              const isUnavailable = item.status === 'rented' || item.status === 'sold';
               const isBoosted = item.id.includes('boost') || parseInt(item.id.slice(-1) || '0', 10) % 2 === 0;
 
               const displayTitle = (/^APT[-_]\d+[-_][a-zA-Z0-9]+/i.test(item.title))
@@ -311,21 +281,23 @@ export default function ListingsScreen() {
 
                     <View style={styles.propertyMetaCol}>
                       <View style={styles.statusBadgeRow}>
-                        <View
-                          style={[
-                            styles.statusBadge,
-                            isUnpublished ? styles.statusBadgeUnpublished : styles.statusBadgePublished,
-                          ]}
-                        >
-                          <Text
+                        {availabilityLabel && (
+                          <View
                             style={[
-                              styles.statusBadgeText,
-                              isUnpublished ? styles.statusBadgeTextUnpub : styles.statusBadgeTextPub,
+                              styles.statusBadge,
+                              isUnavailable ? styles.statusBadgeUnavailable : styles.statusBadgeAvailable,
                             ]}
                           >
-                            {isUnpublished ? 'Unpublished' : 'Available / Published'}
-                          </Text>
-                        </View>
+                            <Text
+                              style={[
+                                styles.statusBadgeText,
+                                isUnavailable ? styles.statusBadgeTextUnavailable : styles.statusBadgeTextAvailable,
+                              ]}
+                            >
+                              {availabilityLabel}
+                            </Text>
+                          </View>
+                        )}
 
                         {isBoosted && !isUnpublished && (
                           <View style={styles.boostPill}>
@@ -378,18 +350,6 @@ export default function ListingsScreen() {
                     </View>
 
                     <View style={styles.actionsRightGroup}>
-                      <TouchableOpacity
-                        style={styles.actionIconOnlyBtn}
-                        onPress={() => handleToggleUnpublish(item)}
-                        activeOpacity={0.75}
-                      >
-                        <Ionicons
-                          name={isUnpublished ? 'eye-outline' : 'eye-off-outline'}
-                          size={16}
-                          color="#4B5563"
-                        />
-                      </TouchableOpacity>
-
                       <TouchableOpacity
                         style={[styles.actionIconOnlyBtn, styles.actionIconDelete]}
                         onPress={() => handleDeleteProperty(item)}
@@ -554,20 +514,20 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
   },
-  statusBadgePublished: {
+  statusBadgeAvailable: {
     backgroundColor: '#D1FAE5',
   },
-  statusBadgeUnpublished: {
+  statusBadgeUnavailable: {
     backgroundColor: '#FEE2E2',
   },
   statusBadgeText: {
     fontSize: 10,
     fontFamily: 'P600',
   },
-  statusBadgeTextPub: {
+  statusBadgeTextAvailable: {
     color: '#065F46',
   },
-  statusBadgeTextUnpub: {
+  statusBadgeTextUnavailable: {
     color: '#991B1B',
   },
   propertyTitle: {

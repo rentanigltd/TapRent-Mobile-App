@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(listings): Remove unsupported publication controls from My Listings
+
+- Removed the visibility action, Published/Unpublished filters, and screen-local publish/unpublish modal and mutation usage.
+- Listing badges now show availability from existing status data without publication wording; All and Rented filters and existing management actions remain intact.
+
 ### feat(safety): Complete reporting safeguards, service provider ratings & property inquiry flows (Phase 4)
 
 - **Service Provider Ratings Integration (`message/details.tsx`)**:
