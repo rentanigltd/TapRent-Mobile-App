@@ -27,6 +27,9 @@ export const AppButton: React.FC<AppButtonProps> = ({
     <TouchableOpacity
       activeOpacity={0.85}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel || title}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={[
         styles.button,
         variant === 'outline' && styles.buttonOutline,
@@ -56,7 +59,9 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: Palette.primary.darkGreen,
     width: '100%',
-    height: 44,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: BorderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',

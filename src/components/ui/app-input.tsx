@@ -80,6 +80,9 @@ export const AppInput: React.FC<AppInputProps> = ({
           secureTextEntry={isSecure}
           onFocus={handleFocus}
           onBlur={handleBlur}
+          accessibilityLabel={props.accessibilityLabel || label}
+          accessibilityHint={error || hint}
+          aria-invalid={Boolean(error)}
           {...props}
         />
 
@@ -161,12 +164,14 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...Typography.bodyS,
+    fontFamily: 'P400',
     color: Palette.semantic.error,
     marginTop: SpacingScale['2xs'],
     marginLeft: SpacingScale.xs,
   },
   hintText: {
     ...Typography.bodyS,
+    fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginTop: SpacingScale['2xs'],
     marginLeft: SpacingScale.xs,
