@@ -1754,7 +1754,7 @@ const ChatDetails = () => {
                         ]}
                       >
                         <Ionicons
-                          name="sparkles"
+                          name="information-circle-outline"
                           size={15}
                           color={Palette.primary.darkGreen}
                           style={styles.systemIcon}

@@ -20,6 +20,9 @@ export const WalletHeader: React.FC<WalletHeaderProps> = ({
         onPress={onBack}
         style={styles.headerIconBtn}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
         <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
       </TouchableOpacity>
@@ -30,6 +33,8 @@ export const WalletHeader: React.FC<WalletHeaderProps> = ({
         onPress={onPremiumPress}
         style={styles.premiumBadgeBtn}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel="Prime membership"
       >
         <Ionicons name="diamond" size={16} color={Palette.accent.warmGold} />
         <Text style={styles.premiumBadgeText}>Prime</Text>
@@ -48,6 +53,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
   },
   headerIconBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
     padding: 6,
   },
   headerTitle: {

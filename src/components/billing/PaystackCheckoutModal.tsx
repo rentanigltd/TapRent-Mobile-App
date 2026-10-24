@@ -297,6 +297,9 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
             onPress={handleUserCancel}
             activeOpacity={0.7}
             disabled={paymentState === 'verifying'}
+            accessibilityRole="button"
+            accessibilityLabel="Close checkout"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Ionicons name="close" size={24} color={Palette.neutrals.ink} />
           </TouchableOpacity>
@@ -473,6 +476,10 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.neutrals.white,
   },
   cancelBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
     padding: 6,
     borderRadius: 8,
   },

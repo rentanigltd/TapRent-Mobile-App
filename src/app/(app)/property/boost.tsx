@@ -54,6 +54,9 @@ export default function BoostListingScreen() {
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Ionicons
             name="arrow-back"
@@ -72,9 +75,12 @@ export default function BoostListingScreen() {
           }
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Boost listing information"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Ionicons
-            name="sparkles-outline"
+            name="information-circle-outline"
             size={20}
             color={Palette.neutrals.white}
           />
@@ -141,7 +147,7 @@ export default function BoostListingScreen() {
           <View style={styles.primeCard}>
             <View style={styles.primeHeaderRow}>
               <View style={styles.primeBadge}>
-                <Ionicons name="sparkles" size={13} color="#B45309" />
+                <Ionicons name="flash" size={13} color="#B45309" />
                 <Text style={styles.primeBadgeText}>PRIME BENEFIT</Text>
               </View>
               <Text style={styles.primeFreeTag}>₦0 / 1 Credit</Text>
@@ -309,6 +315,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
     padding: 6,
   },
   headerTitle: {

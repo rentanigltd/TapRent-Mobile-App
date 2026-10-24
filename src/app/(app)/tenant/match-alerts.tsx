@@ -96,8 +96,11 @@ export default function TenantMatchAlertsScreen() {
           style={styles.iconBtn}
           onPress={() => router.back()}
           activeOpacity={0.7}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={24} color={Palette.neutrals.white} />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>Match Alerts</Text>
@@ -112,8 +115,10 @@ export default function TenantMatchAlertsScreen() {
               } as any)
             }
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Upgrade match alerts"
           >
-            <Ionicons name="sparkles" size={12} color={Palette.accent.gold} />
+            <Ionicons name="ribbon-outline" size={13} color={Palette.accent.gold} />
             <Text style={styles.upgradeHeaderBtnText}>Upgrade</Text>
           </TouchableOpacity>
 
@@ -124,6 +129,8 @@ export default function TenantMatchAlertsScreen() {
               setCreateModalVisible(true);
             }}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Create new match alert"
           >
             <Ionicons name="add" size={24} color={Palette.neutrals.white} />
           </TouchableOpacity>
@@ -384,6 +391,10 @@ const styles = StyleSheet.create({
   },
   iconBtn: {
     padding: SpacingScale.xs,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,

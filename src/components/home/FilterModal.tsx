@@ -71,12 +71,18 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   matchingCount = 0,
 }) => {
   const [localFilters, setLocalFilters] = React.useState<FilterState>(filters);
+  const [prevProps, setPrevProps] = React.useState({ filters, visible });
+  if (prevProps.filters !== filters || prevProps.visible !== visible) {
+    setPrevProps({ filters, visible });
+    setLocalFilters(filters);
+  }
+
   const locationPicker = useLocationPicker(filters.state || '');
 
   React.useEffect(() => {
-    setLocalFilters(filters);
     locationPicker.setStateName(filters.state || '');
     locationPicker.setLga(filters.lga || '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, visible]);
 
   const typeOptions: { label: string; value: TypeOption }[] = [
@@ -168,7 +174,13 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
           <View style={styles.headerRow}>
             <Text style={styles.headerTitle}>Filter Properties</Text>
-            <TouchableOpacity onPress={handleReset} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={handleReset}
+              activeOpacity={0.7}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Reset all filters"
+            >
               <Text style={styles.resetText}>Reset All</Text>
             </TouchableOpacity>
           </View>
@@ -194,6 +206,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                       setLocalFilters((prev) => ({ ...prev, state: '', lga: '' }));
                     }}
                     style={{ marginLeft: 'auto' }}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear location filter"
                   >
                     <Text style={styles.resetText}>Clear</Text>
                   </TouchableOpacity>
@@ -287,6 +302,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         setLocalFilters((prev) => ({ ...prev, type: opt.value }))
                       }
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <Text
                         style={[
@@ -326,6 +344,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         }))
                       }
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <Text
                         style={[
@@ -362,6 +383,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         setLocalFilters((prev) => ({ ...prev, price: opt.value }))
                       }
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <Text
                         style={[
@@ -401,6 +425,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         }))
                       }
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <Text
                         style={[
@@ -440,6 +467,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         }))
                       }
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <Text
                         style={[
@@ -483,6 +513,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                         }));
                       }}
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item}${isSelected ? ', selected' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
                       <Text
                         style={[
@@ -505,6 +538,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               style={styles.applyButton}
               onPress={handleApply}
               activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${matchingCount} Properties`}
             >
               <Text style={styles.applyButtonText}>
                 Show {matchingCount} Properties

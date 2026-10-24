@@ -75,7 +75,7 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
       {/* Prime Member Badge */}
       {isPrimeUser && (
         <View style={styles.primeBadge}>
-          <Ionicons name="sparkles" size={11} color="#B45309" />
+          <Ionicons name="shield-checkmark" size={12} color="#B45309" />
           <Text style={styles.primeBadgeText}>PRIME MEMBER</Text>
         </View>
       )}

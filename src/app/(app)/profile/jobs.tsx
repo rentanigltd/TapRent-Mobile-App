@@ -59,7 +59,7 @@ const ARTISAN_STATUS_TABS: { label: string; value: string }[] = [
 
 export default function MyJobsScreen() {
   const router = useRouter();
-  const { modal, toast } = useToast();
+  const { modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
   const isArtisan = accountType === 'Service Provider';
@@ -474,8 +474,10 @@ export default function MyJobsScreen() {
                   style={styles.paywallCtaBtn}
                   activeOpacity={0.85}
                   onPress={() => setPassModalVisible(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Get Job-Plug Pass"
                 >
-                  <Ionicons name="sparkles" size={16} color={Palette.neutrals.white} />
+                  <Ionicons name="key-outline" size={16} color={Palette.neutrals.white} />
                   <Text style={styles.paywallCtaBtnText}>Get Job-Plug Pass</Text>
                 </TouchableOpacity>
               </View>
@@ -527,7 +529,7 @@ export default function MyJobsScreen() {
                   </View>
 
                   <Text style={styles.jobDesc} numberOfLines={4}>
-                    "{req.preview}"
+                    &quot;{req.preview}&quot;
                   </Text>
 
                   <Text style={styles.dateLabel}>Received: {req.dateStr}</Text>
@@ -615,7 +617,7 @@ export default function MyJobsScreen() {
                   </View>
 
                   <Text style={styles.jobDesc} numberOfLines={3}>
-                    "{prop.message}"
+                    &quot;{prop.message}&quot;
                   </Text>
 
                   <View style={styles.actionsRow}>

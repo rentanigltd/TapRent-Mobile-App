@@ -329,7 +329,7 @@ const PropertyDetails = () => {
                 {similarProperties && similarProperties.length > 0 && (
                     <View style={styles.similarSection}>
                         <View style={styles.similarHeaderRow}>
-                            <Ionicons name="sparkles" size={16} color={Palette.primary.forestGreen} />
+                            <Ionicons name="home-outline" size={16} color={Palette.primary.forestGreen} />
                             <Text style={styles.similarSectionTitle}>PROPERTY YOU MAY ALSO LIKE</Text>
                         </View>
                         <ScrollView

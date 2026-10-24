@@ -893,7 +893,7 @@ export function StepTwoFeaturesForm({
         <View style={styles.sectionCard}>
           <View style={styles.cardHeader}>
             <View style={styles.headerIconBg}>
-              <Ionicons name="sparkles" size={18} color={Palette.primary.darkGreen} />
+              <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>Amenities & Security Features</Text>
@@ -969,7 +969,7 @@ export function StepTwoFeaturesForm({
               </View>
 
               <View style={styles.fieldHalf}>
-                <Text style={styles.label}>Boys' Quarters (BQ)</Text>
+                <Text style={styles.label}>Boys&apos; Quarters (BQ)</Text>
                 <SegmentedControl
                   options={[
                     { label: "No", value: false },

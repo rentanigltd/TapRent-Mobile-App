@@ -56,6 +56,9 @@ export const WalletBalanceCard: React.FC<WalletBalanceCardProps> = ({
           onPress={() => setIsBalanceHidden(!isBalanceHidden)}
           style={styles.eyeBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={isBalanceHidden ? 'Show balance' : 'Hide balance'}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Ionicons
             name={isBalanceHidden ? 'eye-off-outline' : 'eye-outline'}
@@ -86,6 +89,8 @@ export const WalletBalanceCard: React.FC<WalletBalanceCardProps> = ({
             style={styles.balanceUnavailableBox}
             onPress={onRefresh}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Retry loading balance"
           >
             <Text style={styles.balanceUnavailableText}>
               {isWalletError ? 'Account Unavailable' : 'Balance Unavailable'}
@@ -151,6 +156,8 @@ export const WalletBalanceCard: React.FC<WalletBalanceCardProps> = ({
           activeOpacity={0.85}
           onPress={onTopUpPress}
           disabled={isFrozen}
+          accessibilityRole="button"
+          accessibilityLabel="Top-Up Balance"
         >
           <Ionicons name="add-circle" size={18} color={Palette.primary.forestGreen} />
           <Text style={styles.primaryActionText}>Top-Up Balance</Text>
@@ -161,6 +168,8 @@ export const WalletBalanceCard: React.FC<WalletBalanceCardProps> = ({
           activeOpacity={0.85}
           onPress={onWithdrawPress}
           disabled={isFrozen}
+          accessibilityRole="button"
+          accessibilityLabel="Withdraw Funds"
         >
           <Ionicons name="arrow-up-circle-outline" size={18} color={Palette.neutrals.white} />
           <Text style={styles.secondaryActionText}>Withdraw Funds</Text>
@@ -210,6 +219,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   eyeBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
     padding: 6,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderRadius: 12,
