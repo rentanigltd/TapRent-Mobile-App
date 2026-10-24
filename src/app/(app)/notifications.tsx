@@ -1,6 +1,7 @@
 import { NotificationList } from "@/components/notifications/NotificationList";
 import { NotificationListSkeleton } from "@/components/ui/notification-skeleton";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { Palette, SpacingScale } from "@/constants/theme";
 import {
   UserNotificationItem,
   useGetNotificationsQuery,
@@ -10,7 +11,7 @@ import { AppNotification } from "@/types/notification";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const NotificationScreen = () => {
@@ -31,8 +32,8 @@ const NotificationScreen = () => {
     apiNotifications = (notificationRes.data as any).notifications;
   }
 
-  const notifications: AppNotification[] = apiNotifications.map((n) => ({
-    id: n.id || Math.random().toString(),
+  const notifications: AppNotification[] = apiNotifications.map((n, index) => ({
+    id: n.id || `notif-${index}`,
     title: n.title || 'Notification',
     description: n.message || '',
     time: n.created_at || 'Recently',
@@ -65,30 +66,22 @@ const NotificationScreen = () => {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* Dark Green Top Header Bar */}
-      <View style={styles.headerBar}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={24}
-            color={Palette.neutrals.white}
-          />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>Notifications</Text>
-
-        <TouchableOpacity
-          style={styles.supportButton}
-          onPress={handleSupportPress}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
-        </TouchableOpacity>
-      </View>
+      {/* Top Header Bar */}
+      <ScreenHeader
+        title="Notifications"
+        onBack={() => router.back()}
+        rightAction={
+          <TouchableOpacity
+            style={styles.supportButton}
+            onPress={handleSupportPress}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Contact Support"
+          >
+            <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
+          </TouchableOpacity>
+        }
+      />
 
       {/* Notifications List */}
       <View style={styles.contentWrapper}>
@@ -111,23 +104,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
-  },
-  headerBar: {
-    height: 54,
-    backgroundColor: Palette.primary.darkGreen,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SpacingScale.md,
-  },
-  backButton: {
-    padding: SpacingScale.xs,
-  },
-  headerTitle: {
-    ...Typography.h3,
-    fontFamily: "P700",
-    fontSize: 18,
-    color: Palette.neutrals.white,
   },
   supportButton: {
     padding: SpacingScale.xs,

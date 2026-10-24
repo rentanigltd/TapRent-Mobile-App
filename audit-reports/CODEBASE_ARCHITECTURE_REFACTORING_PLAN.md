@@ -169,77 +169,75 @@ The repository currently defines 27 custom hooks:
 
 ### Phase A: Low-Risk Reusability & Shared Primitives
 
-#### [REF-01] Eliminate Orphaned Duplicate Components in Wallet Feature
+#### [REF-01] Audit of Wallet Components & Controlled Retention (DO NOT DELETE IN PILOT)
 - **Priority:** Low
 - **Evidence:** [src/components/wallet/AddBankAccountModal.tsx#L1-L600](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/wallet/AddBankAccountModal.tsx#L1-L600) (600 lines) and [src/components/wallet/WithdrawModal.tsx#L1-L683](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/wallet/WithdrawModal.tsx#L1-L683) (683 lines).
-- **Current Implementation:** Both components exist in `src/components/wallet/` and are re-exported by `index.ts`. However, the app routes all bank additions to `src/app/(app)/wallet/add-bank.tsx` (739 lines) and all withdrawals to `src/app/(app)/wallet/withdraw.tsx` (1,396 lines). `AddBankAccountModal` is not referenced by any screen; `WithdrawModal` is only referenced in dead state variables in `useWallet.ts`.
-- **Identified Problem:** Over 1,280 lines of duplicate, unmaintained code exist in the wallet folder, creating confusion regarding which implementation is authoritative.
-- **Proposed Change:** Safely deprecate and remove `AddBankAccountModal.tsx` and `WithdrawModal.tsx` from `src/components/wallet/index.ts` and `src/hooks/useWallet.ts`. Clean up unused modal state from `useWallet`.
-- **Files Affected:** `src/components/wallet/AddBankAccountModal.tsx`, `src/components/wallet/WithdrawModal.tsx`, `src/components/wallet/index.ts`, `src/hooks/useWallet.ts`.
-- **Expected Benefit:** Removes 1,280+ lines of dead code; eliminates developer ambiguity.
-- **Regression Risks:** Zero risk; verified via grep that neither modal is mounted in any screen.
-- **Testing Strategy:** Verify wallet home (`/wallet`), bank account list, withdrawal screen (`/wallet/withdraw`), and add bank screen (`/wallet/add-bank`).
-- **Confidence:** **Verified** (Grep confirmed zero screen references).
+- **Current Implementation:** Both components exist in `src/components/wallet/` and are re-exported by `src/components/wallet/index.ts`. In runtime navigation, dedicated screens `src/app/(app)/wallet/add-bank.tsx` (739 lines) and `src/app/(app)/wallet/withdraw.tsx` (1,396 lines) handle these flows. `WithdrawModal` has lingering state variables in `useWallet.ts`.
+- **Identified Problem:** Over 1,280 lines of duplicate code exist in the wallet folder, creating developer confusion regarding authoritative implementation.
+- **Mandatory Correction & Pilot Constraint:** **Do NOT delete wallet components during Phase A pilot.** Grep analysis alone is insufficient to guarantee safety. Barrel exports, indirect consumers, deep links, test fixtures, and feature flows must be fully verified and mapped. Deletion is deferred pending comprehensive lifecycle verification.
+- **Files Affected:** Deferred.
+- **Expected Benefit:** Clarity on authoritative wallet flows upon eventual resolution.
+- **Regression Risks:** Medium; potential breakage of untracked dynamic imports or barrel consumers if deleted prematurely. Controlled retention completely eliminates this risk during the pilot.
+- **Testing Strategy:** Verify wallet screens (`/wallet`, `/wallet/withdraw`, `/wallet/add-bank`) remain 100% operational.
+- **Confidence:** **Verified** (Files and barrel exports exist; deletion deferred).
 
-#### [REF-02] Extract Universal `ScreenHeader` UI Primitive
+#### [REF-02] Extract Universal `ScreenHeader` UI Primitive (Controlled 2-Screen Pilot)
 - **Priority:** Medium
-- **Evidence:** Manually constructed headers in 29 screens, e.g. [src/app/(app)/property/listings.tsx#L210-L225](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx#L210-L225), [src/app/(app)/directory/index.tsx#L550-L570](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/directory/index.tsx#L550-L570), [src/app/(app)/property/boost.tsx#L110-L125](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/boost.tsx#L110-L125), [src/app/(app)/tenant/match-alerts.tsx#L120-L140](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/tenant/match-alerts.tsx#L120-L140).
-- **Current Implementation:** Each screen implements an identical flex-row with `<TouchableOpacity onPress={() => router.back()}>`, back chevron/arrow, centered title, and a balanced right spacing container or action icon.
-- **Identified Problem:** ~30 lines of boilerplate repeated 29 times (~870 lines of duplicated JSX). Inconsistent touchable hit-slops, varying title font sizes, and redundant insets handling.
-- **Existing Reusable Component:** None currently exists in `src/components/ui/`.
-- **Proposed Change:** Create `src/components/ui/screen-header.tsx`:
+- **Evidence:** Manually constructed headers in 29 screens, e.g. [src/app/(app)/notifications.tsx#L68-L91](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/notifications.tsx#L68-L91), [src/app/(app)/notification/[id].tsx#L164-L176](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/notification/[id].tsx#L164-L176), [src/app/(app)/property/listings.tsx#L210-L225](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx#L210-L225).
+- **Current Implementation:** Each screen implements an inline flex-row with `<TouchableOpacity onPress={() => router.back()}>`, back chevron/arrow, centered title, and a balanced right spacing container or action icon. Existing feature headers (`SettingsHeader`, `ReportHeader`, `ServiceRequestHeader`) are siloed in feature folders.
+- **Identified Problem:** Repetitive boilerplate JSX; inconsistent touchable hit-slops, varying font scales, and redundant insets handling.
+- **Existing Reusable Component:** Feature-level headers exist, but no universal primitive exists in `src/components/ui/`.
+- **Proposed Change:** Create a minimal, robust `src/components/ui/screen-header.tsx` with zero unnecessary props or abstractions:
   ```tsx
   interface ScreenHeaderProps {
     title: string;
-    subtitle?: string;
     onBack?: () => void;
     showBack?: boolean;
     rightAction?: React.ReactNode;
-    containerStyle?: StyleProp<ViewStyle>;
+    style?: StyleProp<ViewStyle>;
   }
   ```
-  Adopt incrementally across non-tab screens.
-- **Files Affected:** `src/components/ui/screen-header.tsx`, `src/components/ui/index.ts`, and 29 screen files.
-- **Expected Benefit:** Eliminates ~700 lines of repetitive JSX; establishes uniform header spacing, hit-slop, and accessibility labels across the app.
-- **Regression Risks:** Minor layout shift if SafeAreaInsets are not passed cleanly.
-- **Testing Strategy:** Verify navigation back stack and header title alignment on Android and iOS.
-- **Confidence:** **Verified** (Directly observed in 29 screens).
+  **Pilot Scope:** Roll out to strictly **one** selected screen in the Phase A pilot. Do not modify additional screens until approved.
+- **Files Affected:** `src/components/ui/screen-header.tsx`, `src/components/ui/index.ts`, and the 1 selected pilot screen.
+- **Expected Benefit:** Estimated reduction of ~25 lines per screen; standardizes navigation hit-slop and title typography.
+- **Regression Risks:** Inferred layout shift or clipping if title length varies or safe-area insets conflict with parent container.
+- **Testing Strategy:** Verify back navigation, title centering, and visual parity before and after.
+- **Confidence:** **Verified** (Absence of generic ScreenHeader in `src/components/ui/` confirmed).
 
-#### [REF-03] Extract Universal `EmptyState` UI Primitive
+#### [REF-03] Extract Universal `EmptyState` UI Primitive (Controlled 2-Screen Pilot)
 - **Priority:** Low
-- **Evidence:** Manually constructed empty state views across 14 screens, e.g. [src/app/(app)/property/listings.tsx#L250-L270](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx#L250-L270), [src/app/(app)/directory/index.tsx#L612-L625](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/directory/index.tsx#L612-L625), [src/app/(app)/(tabs)/favourites.tsx#L40-L60](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/favourites.tsx#L40-L60).
-- **Current Implementation:** Each screen defines an inline `<View style={styles.emptyContainer}>` with an `Ionicons` icon, title, description, and optional retry/action button.
-- **Identified Problem:** Duplicated empty state layout and styling across 14 screens (~400 lines of redundant code).
-- **Existing Reusable Component:** None currently exists.
-- **Proposed Change:** Create `src/components/ui/empty-state.tsx`:
+- **Evidence:** Manually constructed empty state views across 14 screens, e.g. [src/app/(app)/(tabs)/favourites.tsx#L85-L94](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/favourites.tsx#L85-L94), [src/components/notifications/NotificationList.tsx#L32-L46](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/notifications/NotificationList.tsx#L32-L46), [src/app/(app)/property/listings.tsx#L250-L270](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx#L250-L270).
+- **Current Implementation:** Each screen defines an inline `<View style={styles.emptyContainer}>` with an `Ionicons` icon circle, title, description, and optional retry/action button.
+- **Identified Problem:** Duplicated empty state layout and styling (~300 estimated redundant lines).
+- **Existing Reusable Component:** None currently exists in `src/components/ui/`.
+- **Proposed Change:** Create `src/components/ui/empty-state.tsx` focused strictly on presentation:
   ```tsx
   interface EmptyStateProps {
     iconName?: keyof typeof Ionicons.glyphMap;
     title: string;
-    description?: string;
+    subtitle?: string;
     actionLabel?: string;
     onAction?: () => void;
-    containerStyle?: StyleProp<ViewStyle>;
+    style?: StyleProp<ViewStyle>;
   }
   ```
-- **Files Affected:** `src/components/ui/empty-state.tsx`, 14 screen files.
-- **Expected Benefit:** Eliminates 300+ lines; standardizes empty-state presentation and CTA behavior.
-- **Regression Risks:** None.
-- **Testing Strategy:** View empty tabs in Listings, Favourites, Directory, and Jobs.
-- **Confidence:** **Verified** (Directly observed across 14 screens).
+  **Pilot Scope:** Roll out to strictly **one** selected screen in the Phase A pilot. Do not modify additional screens until approved.
+- **Files Affected:** `src/components/ui/empty-state.tsx`, `src/components/ui/index.ts`, and the 1 selected pilot screen.
+- **Expected Benefit:** Estimated reduction of ~20 lines per screen; uniform empty presentation and theme tokens.
+- **Regression Risks:** Inferred vertical centering misalignment if parent `contentContainerStyle` is not `flexGrow: 1`.
+- **Testing Strategy:** Verify empty state rendering, icon sizing, typography, and action triggers.
+- **Confidence:** **Verified** (Absence in `src/components/ui/` confirmed).
 
-#### [REF-04] Standardize `AppButton` & `AppInput` Adoption Across Raw Inputs
+#### [REF-04] Standardize `AppButton` & `AppInput` Adoption (Targeted Only)
 - **Priority:** Medium
-- **Evidence:** Raw `<TouchableOpacity>` buttons in 38 screens; raw `<TextInput>` inputs in 13 screens (e.g. [src/app/(app)/wallet/add-bank.tsx#L180-L220](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/wallet/add-bank.tsx#L180-L220), [src/app/(app)/profile/calendar.tsx#L1250-L1300](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx#L1250-L1300)).
-- **Current Implementation:** Screens manually implement loading indicators inside buttons and manually wire input focus borders, error text, and password toggles.
-- **Identified Problem:** Bypasses existing design system tokens (`AppButton`, `AppInput`) in `src/components/ui/`, leading to inconsistent button heights (44px vs 48px vs 52px) and disparate border colors on focus.
-- **Existing Reusable Component:** `src/components/ui/app-button.tsx` and `src/components/ui/app-input.tsx`.
-- **Proposed Change:** Replace raw `<TouchableOpacity>` submit buttons with `<AppButton title="..." loading={...} />` and raw `<TextInput>` with `<AppInput label="..." error={...} />`.
-- **Files Affected:** `src/app/(app)/wallet/add-bank.tsx`, `src/app/(app)/profile/add-tenant.tsx`, `src/app/(app)/profile/calendar.tsx`.
-- **Expected Benefit:** Consistent component heights, theme tokens, and accessible button/input behavior.
-- **Regression Risks:** Input focus or keyboard return key handler differences.
-- **Testing Strategy:** Form submission and keyboard navigation testing on Android.
-- **Confidence:** **Verified** (38 files use raw TouchableOpacity, 13 use raw TextInput).
+- **Evidence:** Raw `<TouchableOpacity>` buttons in 38 screens; raw `<TextInput>` in 13 screens.
+- **Current Implementation:** Screens manually wire input borders, focus styling, and button loading spinners.
+- **Mandatory Correction & Pilot Constraint:** **Do NOT replace all `TouchableOpacity` or `TextInput` globally.** Specialized interactions (e.g. gesture rows, swipe actions, chips, search debouncers) must be preserved. Adoption is deferred and will only be applied where behavior and styling are demonstrably identical without disturbing custom interactions.
+- **Files Affected:** Deferred (Not part of Phase A 2-screen pilot).
+- **Expected Benefit:** Consistent component heights and accessible button behavior on targeted form screens.
+- **Regression Risks:** High if applied globally; zero in pilot since deferred.
+- **Testing Strategy:** Controlled screen-by-screen testing upon future authorization.
+- **Confidence:** **Verified** (Raw component counts verified).
 
 ---
 
@@ -273,8 +271,9 @@ The repository currently defines 27 custom hooks:
 - **Testing Strategy:** Regression test suite `scripts/test_remediation_defects.mjs` (Suite 2); create all 6 property types in staging.
 - **Confidence:** **Verified** (Directly observed in source code).
 
-#### [REF-06] Deconstruct `src/app/(app)/message/details.tsx` into Modular Chat Components
+#### [REF-06] Deconstruct `src/app/(app)/message/details.tsx` into Modular Chat Components (HIGH RISK — DEFERRED)
 - **Priority:** High
+- **Risk Level:** **CRITICAL / HIGH RISK** (Requires explicit separate approval before execution)
 - **Evidence:** [src/app/(app)/message/details.tsx#L1-L3029](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/message/details.tsx#L1-L3029) (3,029 lines).
 - **Current Implementation:** A single 3,029-line component handling:
   - Inlined 3-dots actions menu modal (lines 1311–1363)
@@ -285,18 +284,21 @@ The repository currently defines 27 custom hooks:
   - Inlined chat input toolbar with reply pill, media button, and text input (lines 2051–2150)
 - **Identified Problem:** The largest file in the entire mobile app. Highly error-prone; any minor update triggers re-evaluation of 3,000 lines of code; UI thread stuttering during message bursts; tight coupling between modal presentations and chat timeline rendering.
 - **Existing Reusable Component:** `src/components/messages/` exists (contains `ConversationList.tsx`, `ConversationRow.tsx`, `SwipeableMessageRow.tsx`).
-- **Proposed Change:** Extract 6 modular components into `src/components/messages/chat/`:
+- **Mandatory Safeguards & Constraints:**
+  - Must strictly preserve: WebSocket delivery semantics, optimistic message queueing, auto-reconnection retries, server reconciliation, read receipt ticks, media upload progress, and swipe-to-reply behavior.
+  - Zero modifications permitted during Phase A pilot.
+- **Proposed Future Change:** Extract 6 modular presentation components into `src/components/messages/chat/`:
   1. `ChatHeader.tsx` (~120 lines): Back button, participant avatar, online presence, and 3-dots action menu.
   2. `ChatMessageList.tsx` (~250 lines): Inverted FlatList with date separators and unread badge.
   3. `ChatMessageBubble.tsx` (~200 lines): Memoized individual message item with media attachment and status ticks.
   4. `ChatInputBar.tsx` (~180 lines): Input text, image picker trigger, reply preview chip, and send button.
   5. `ChatReportModal.tsx` (~150 lines): Standalone report modal.
   6. `ChatRatingModal.tsx` (~160 lines): Standalone 5-star rating & tags modal.
-  `details.tsx` becomes a slim screen orchestrator (~250 lines).
-- **Files Affected:** `src/app/(app)/message/details.tsx`, `src/components/messages/chat/*`.
-- **Expected Benefit:** Reduces file size from 3,029 lines to ~250 lines; isolates re-renders to the input toolbar or individual message items; improves scrolling performance.
-- **Regression Risks:** WebSocket event handling and message delivery tick synchronization.
-- **Testing Strategy:** Verify real-time messaging, media upload, reply preview, reporting, and rating on Android device.
+  `details.tsx` becomes a slim screen orchestrator.
+- **Files Affected:** `src/app/(app)/message/details.tsx`, `src/components/messages/chat/*` (Deferred).
+- **Expected Benefit:** Estimated reduction of ~2,700 lines from screen; isolates re-renders to the input toolbar or individual message items.
+- **Regression Risks:** High; message delivery drops, broken retry queues, desynchronized read receipts.
+- **Testing Strategy:** Multi-device live chat testing, offline optimistic queue delivery, and reconnect reconciliation.
 - **Confidence:** **Verified** (Directly observed in source code).
 
 #### [REF-07] Deconstruct `src/app/(app)/profile/calendar.tsx` into Modular Calendar Components
@@ -416,57 +418,44 @@ The repository currently defines 27 custom hooks:
 
 ### Phase D: State Management & `useReducer` Migration
 
-#### [REF-13] Eliminate Redux `propertiesSlice` & Consolidate Server State in RTK Query
+#### [REF-13] Map Consumers & Plan Incremental RTK Query Migration for `propertiesSlice`
 - **Priority:** High
 - **Evidence:** [src/features/properties/propertiesSlice.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/features/properties/propertiesSlice.ts), [src/hooks/useHome.ts#L121-L126](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useHome.ts#L121-L126), [src/hooks/usePropertyDetails.ts#L39](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts#L39).
 - **Current Implementation:** `useHome` queries properties via RTK Query, then dispatches `setProperties` to write them into Redux `state.properties.items`. Other hooks then read from Redux via `selectAllProperties`.
-- **Identified Problem:** Creates competing sources of truth. Navigating directly to a property without loading home first leaves Redux items empty. Tag invalidations in RTK Query do not synchronize with Redux, causing ghost/stale state.
-- **Proposed Change:** 
-  1. Update `usePropertyDetails.ts`, `useBoostListing.ts`, `useCreateListing.ts`, and `useListings.ts` to consume `propertiesApi.useGetPropertiesQuery()` or `propertiesApi.useGetPropertyByIdQuery(id)` directly.
-  2. Remove the redundant `useEffect` in `useHome.ts#L121-L123` that copies data into Redux.
-  3. Deprecate and remove `propertiesSlice.ts` and `propertiesSelectors.ts`.
-  4. Redux store now contains strictly `auth: authReducer` and `api: api.reducer`.
-- **Files Affected:** `src/store/index.ts`, `src/features/properties/propertiesSlice.ts`, `src/features/properties/propertiesSelectors.ts`, `src/hooks/useHome.ts`, `src/hooks/usePropertyDetails.ts`, `src/hooks/useBoostListing.ts`, `src/hooks/useCreateListing.ts`, `src/hooks/useListings.ts`.
-- **Expected Benefit:** Eliminates data synchronization race conditions; ensures cache invalidation immediately reflects across all screens; removes unnecessary boilerplate.
-- **Regression Risks:** Ensuring queries that previously relied on `selectAllProperties` use cached RTK Query selectors properly without triggering duplicate network requests.
-- **Testing Strategy:** Test offline caching, home search, property detail view, and listing creation/update.
+- **Identified Problem:** Creates competing sources of truth. Navigating directly to a property without loading home first leaves Redux items empty. Tag invalidations in RTK Query do not synchronize with Redux.
+- **Mandatory Safeguards & Constraints:** **Do NOT remove `propertiesSlice` immediately.** Every single consumer, selector (`selectAllProperties`, `selectPropertyById`, `selectFavoriteProperties`), and mutation interaction must be mapped and migrated incrementally to an appropriate RTK Query cache query before considering deprecation or removal.
+- **Proposed Future Incremental Roadmap:**
+  1. Map all direct and indirect consumers of `selectAllProperties` across hooks and screens.
+  2. Migrate downstream read-only consumers to direct RTK Query hooks (`useGetPropertiesQuery`, `useGetPropertyByIdQuery`) screen-by-screen.
+  3. Validate that offline caching and favorites persistence behave identically.
+  4. Only after all consumers are safely migrated, decommission `propertiesSlice`.
+- **Files Affected:** Deferred (Not part of Phase A pilot).
+- **Expected Benefit:** Resolves competing cache sources and stale data upon deep navigation.
+- **Regression Risks:** High if rushed; direct deep-link or favorites state could lose synchronization if RTK Query selectors are not properly memoized.
+- **Testing Strategy:** Verify offline caching, home search, property detail view, and favorites persistence.
 - **Confidence:** **Verified** (Competing data flow observed and mapped directly).
 
-#### [REF-14] Migrate `useCreateListing.ts` to Structured `useReducer`
+#### [REF-14] Decompose Listing Form State into Cohesive Reducers (DO NOT COMBINE BLINDLY)
 - **Priority:** High
-- **Evidence:** [src/hooks/useCreateListing.ts#L72-L130](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts#L72-L130).
-- **Current Implementation:** **66 separate `useState` declarations** in a single hook:
+- **Evidence:** [src/hooks/useCreateListing.ts#L72-L130](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts#L72-L130) (66 individual `useState` declarations).
+- **Current Implementation:** 66 separate `useState` declarations in a single hook:
   - 10 classification states (`listingType`, `category`, `subtype`, `listingStatus`...)
   - 6 location states (`city`, `area`, `street`, `houseNumber`...)
   - 25 residential specification states (`bedrooms`, `bathrooms`, `stories`, `fencing`...)
   - 12 commercial/land/warehouse states (`plotsCount`, `landSizeSqm`, `titleDocument`...)
   - 8 financial pricing states (`annualRent`, `cautionFee`, `legalFee`, `agencyFee`...)
   - 5 upload/lifecycle states (`uploadedImages`, `step`, `isSubmitting`...)
-- **Identified Problem:** Managing 66 distinct setters causes cascading re-renders, makes form resets fragile, and makes edit hydration complex (requiring 66 separate imperative setter invocations).
-- **Proposed Change:** Group form state into a single cohesive reducer:
-  ```ts
-  interface CreateListingState {
-    step: 1 | 2 | 3;
-    classification: PropertyClassification;
-    location: PropertyLocation;
-    specs: PropertySubtypeSpecs;
-    pricing: PropertyPricing;
-    images: PropertyImagesState;
-    isSubmitting: boolean;
-  }
-  ```
-  Implement `createListingReducer` with domain action types:
-  - `SET_STEP`
-  - `UPDATE_CLASSIFICATION` (automatically resets subtype specs cleanly)
-  - `UPDATE_LOCATION`
-  - `UPDATE_SPECS`
-  - `UPDATE_PRICING`
-  - `ADD_IMAGE` / `REMOVE_IMAGE`
-  - `HYDRATE_EDIT_DATA` (single atomic action replaces 66 individual setters!)
-  - `RESET_FORM`
-- **Files Affected:** `src/hooks/useCreateListing.ts`, `src/app/(app)/property/create-listing.tsx`.
-- **Expected Benefit:** Reduces state declarations from 66 to 1; makes edit mode hydration completely atomic in a single action dispatch; eliminates race conditions during property subtype switching; improves render performance.
-- **Regression Risks:** Field mapping regression during edit hydration (`DEF-01`).
+- **Identified Problem:** Managing 66 distinct setters causes cascading re-renders, makes form resets fragile, and makes edit hydration complex.
+- **Mandatory Safeguards & Constraints:** **Do NOT combine all 66 listing-form state variables into one giant reducer automatically.** Identify cohesive, decoupled state groups and justify each reducer independently.
+- **Proposed Future Incremental Roadmap:**
+  - Group 1: `classificationReducer` (manages step, category, subtype transitions, and clean resets).
+  - Group 2: `locationReducer` (state, LGA, street, coordinates).
+  - Group 3: `specsReducer` (subtype-specific parameters).
+  - Group 4: `pricingReducer` (annual rent, caution, service charges).
+  - Group 5: `mediaUploadReducer` (local URIs, remote URLs, upload progress).
+- **Files Affected:** Deferred (Not part of Phase A pilot).
+- **Expected Benefit:** Estimated reduction in render thrashing; atomic edit-mode prefill (`DEF-01`); cohesive state transitions.
+- **Regression Risks:** High; field mapping regression during edit hydration or property creation payload formatting.
 - **Testing Strategy:** Regression test suite `scripts/test_remediation_defects.mjs` (Suite 2); create and edit residential, land, and commercial properties on staging.
 - **Confidence:** **Verified** (66 useStates verified in source code).
 
@@ -474,7 +463,7 @@ The repository currently defines 27 custom hooks:
 
 ### Phase E: Targeted Performance Optimization & TypeScript Hardening
 
-#### [REF-15] Stabilize `keyExtractor` & Memoize List Render Items
+#### [REF-15] Stabilize `keyExtractor` & Apply Justified Memoization Incrementally
 - **Priority:** Medium
 - **Evidence:** 
   - `src/components/home/PropertyGrid.tsx#L36`: `keyExtractor={(item, index) => `${item.id}-${index}`}`
@@ -483,37 +472,29 @@ The repository currently defines 27 custom hooks:
   - `src/components/home/PropertyCard.tsx#L20`: Component is NOT wrapped in `React.memo`.
 - **Identified Problem:** 
   - Including `index` in `keyExtractor` defeats FlatList item recycling, forcing React Native to unmount and remount items on list updates or re-ordering.
-  - Inline `renderItem` functions have unstable function references, causing the entire visible list to re-render whenever parent state changes (e.g. toggling a single checkbox in `listings.tsx`).
-- **Proposed Change:** 
-  1. Fix `keyExtractor` to use stable unique IDs: `keyExtractor={(item) => item.id}`.
-  2. Wrap `PropertyCard` in `React.memo` with custom prop equality check.
-  3. Extract `ListingManagementCard` in `listings.tsx` and memoize with `React.memo`.
-  4. Wrap `renderItem` handlers in `useCallback`.
-- **Files Affected:** `src/components/home/PropertyGrid.tsx`, `src/components/home/PropertyCard.tsx`, `src/app/(app)/property/listings.tsx`, `src/app/(app)/directory/index.tsx`.
-- **Expected Benefit:** Eliminates unnecessary re-renders of off-screen and unchanged list items; smoother 60fps scrolling on lower-end Android devices.
-- **Regression Risks:** Stale selection badges if `React.memo` comparator does not inspect `isSelected`.
-- **Testing Strategy:** Fast scroll testing on Android device; verify checkbox toggle does not trigger re-render of unrelated listing cards.
+  - Unmemoized render functions cause list items to re-render whenever parent state changes.
+- **Mandatory Safeguards & Constraints:** **Apply memoization incrementally.** Do NOT claim performance improvements without profiling or measurements. Do NOT introduce speculative memoization wrappers that add cognitive overhead without measurable benefit.
+- **Proposed Future Incremental Roadmap:**
+  1. Fix unstable `keyExtractor` index suffixes where list item IDs are guaranteed stable.
+  2. Measure render behavior on target lists before and after wrapping in `React.memo` or `useCallback`.
+- **Files Affected:** Deferred (Not part of Phase A pilot).
+- **Expected Benefit:** Estimated reduction in unnecessary re-renders of unchanged list items.
+- **Regression Risks:** Stale selection or badge state if memo comparator fails to inspect changing props.
+- **Testing Strategy:** Device scroll and list item state change testing.
 - **Confidence:** **Verified** (Directly observed in source code).
 
-#### [REF-16] Eliminate 356 `any` Declarations & Standardize API Response Types
+#### [REF-16] Incremental TypeScript Hardening & API Response Types
 - **Priority:** Medium
 - **Evidence:** 356 instances of `any` across core files, primarily in `src/app/(app)/message/details.tsx` (28), `src/hooks/usePropertyDetails.ts` (28), `src/app/(app)/profile/jobs.tsx` (15), `src/hooks/useProfile.ts` (14).
 - **Identified Problem:** Compromises TypeScript's static analysis; runtime errors like `cannot read property of undefined` go undetected during builds.
-- **Proposed Change:** 
-  1. Replace `any` in API endpoints with generic `ApiResponse<T>`:
-     ```ts
-     export interface ApiResponse<T> {
-       success: boolean;
-       message?: string;
-       data: T;
-       error?: string;
-     }
-     ```
+- **Mandatory Safeguards & Constraints:** **Apply TypeScript hardening incrementally.** Do NOT change hundreds of types in a single pass. Migrate domain by domain (e.g., Auth types, then Property types, then Job types) accompanied by strict `tsc --noEmit` validation at each step.
+- **Proposed Future Incremental Roadmap:**
+  1. Define generic `ApiResponse<T>` envelope.
   2. Cast external API responses to explicit domain interfaces (`Property`, `JobListing`, `User`, `InspectionAppointment`) immediately upon receipt.
-- **Files Affected:** `src/types/*`, `src/services/*`, `src/hooks/*`.
-- **Expected Benefit:** Compile-time verification of all object property accesses; zero unexpected runtime null pointer exceptions.
-- **Regression Risks:** None (type-level only).
-- **Testing Strategy:** Run `npx tsc --noEmit` and verify zero errors.
+- **Files Affected:** Deferred (Not part of Phase A pilot).
+- **Expected Benefit:** Compile-time verification of object property accesses.
+- **Regression Risks:** Inferred type assertion mismatches if backend contracts drift.
+- **Testing Strategy:** Run `npx tsc --noEmit` and verify zero errors at each step.
 - **Confidence:** **Verified** (Counted 356 occurrences directly).
 
 ---

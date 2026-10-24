@@ -1,4 +1,5 @@
 import { PropertyGrid } from '@/components/home/PropertyGrid';
+import { EmptyState } from '@/components/ui/empty-state';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectFavoriteProperties } from '@/features/properties/propertiesSelectors';
@@ -9,7 +10,6 @@ import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import {
-    ActivityIndicator,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -49,7 +49,8 @@ const Favourites = () => {
         });
     };
 
-    const handleClearAll = () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const _handleClearAll = () => {
         if (displayProperties.length === 0) return;
         dispatch(clearAllFavorites());
         toast.info('Favorites cleared');
@@ -82,15 +83,11 @@ const Favourites = () => {
                         onToggleFavorite={handleToggleFavorite}
                     />
                 ) : (
-                    <View style={styles.emptyContainer}>
-                        <View style={styles.emptyIconCircle}>
-                            <Ionicons name="heart-dislike-outline" size={48} color={Palette.primary.darkGreen} />
-                        </View>
-                        <Text style={styles.emptyTitle}>No Favorites Yet</Text>
-                        <Text style={styles.emptySubtitle}>
-                            Tap the heart icon on any property to add it to your favorites list.
-                        </Text>
-                    </View>
+                    <EmptyState
+                        iconName="heart-dislike-outline"
+                        title="No Favorites Yet"
+                        subtitle="Tap the heart icon on any property to add it to your favorites list."
+                    />
                 )}
             </View>
         </SafeAreaView>
@@ -130,33 +127,5 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: Palette.neutrals.white,
         paddingTop: SpacingScale.sm,
-    },
-    emptyContainer: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: SpacingScale.xl,
-    },
-    emptyIconCircle: {
-        width: 84,
-        height: 84,
-        borderRadius: 42,
-        backgroundColor: Palette.primary.paleGreen,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: SpacingScale.md,
-    },
-    emptyTitle: {
-        ...Typography.h3,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-        marginBottom: SpacingScale.xs,
-    },
-    emptySubtitle: {
-        ...Typography.bodyS,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-        textAlign: 'center',
-        lineHeight: 18,
     },
 });
