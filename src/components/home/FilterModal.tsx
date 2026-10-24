@@ -70,18 +70,30 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   onResetFilters,
   matchingCount = 0,
 }) => {
-  const [localFilters, setLocalFilters] = React.useState<FilterState>(filters);
+  const normalizedState = filters.state && filters.state !== 'all' ? filters.state : '';
+  const normalizedLga = filters.lga && filters.lga !== 'all' ? filters.lga : '';
+  const [localFilters, setLocalFilters] = React.useState<FilterState>({
+    ...filters,
+    state: normalizedState,
+    lga: normalizedLga,
+  });
   const [prevProps, setPrevProps] = React.useState({ filters, visible });
   if (prevProps.filters !== filters || prevProps.visible !== visible) {
     setPrevProps({ filters, visible });
-    setLocalFilters(filters);
+    setLocalFilters({
+      ...filters,
+      state: normalizedState,
+      lga: normalizedLga,
+    });
   }
 
-  const locationPicker = useLocationPicker(filters.state || '');
+  const locationPicker = useLocationPicker(normalizedState);
 
   React.useEffect(() => {
-    locationPicker.setStateName(filters.state || '');
-    locationPicker.setLga(filters.lga || '');
+    const s = filters.state && filters.state !== 'all' ? filters.state : '';
+    const l = filters.lga && filters.lga !== 'all' ? filters.lga : '';
+    locationPicker.setStateName(s);
+    locationPicker.setLga(l);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, visible]);
 
@@ -198,7 +210,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   color={Palette.primary.darkGreen}
                 />
                 <Text style={styles.sectionTitle}>Location (State & LGA)</Text>
-                {(localFilters.state || localFilters.lga) ? (
+                {(Boolean(localFilters.state && localFilters.state !== 'all') || Boolean(localFilters.lga && localFilters.lga !== 'all')) ? (
                   <TouchableOpacity
                     onPress={() => {
                       locationPicker.setStateName('');
@@ -220,7 +232,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   <LocationPicker
                     label="State"
                     placeholder="All States (Nigeria)"
-                    value={localFilters.state || ''}
+                    value={localFilters.state && localFilters.state !== 'all' ? localFilters.state : ''}
                     options={locationPicker.statesList}
                     isLoading={locationPicker.isLoadingStates}
                     onSelect={(selected) => {
@@ -232,7 +244,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                       }));
                     }}
                   />
-                  {localFilters.state ? (
+                  {localFilters.state && localFilters.state !== 'all' ? (
                     <TouchableOpacity
                       onPress={() => {
                         locationPicker.setStateName('');
@@ -251,11 +263,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   <LocationPicker
                     label="Local Government Area (LGA)"
                     placeholder={
-                      localFilters.state
+                      localFilters.state && localFilters.state !== 'all'
                         ? 'Select LGA'
                         : 'Select a state first'
                     }
-                    value={localFilters.lga || ''}
+                    value={localFilters.lga && localFilters.lga !== 'all' ? localFilters.lga : ''}
                     options={locationPicker.lgasList}
                     isLoading={locationPicker.isLoadingLgas}
                     onSelect={(selected) => {
@@ -266,7 +278,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                       }));
                     }}
                   />
-                  {localFilters.lga ? (
+                  {localFilters.lga && localFilters.lga !== 'all' ? (
                     <TouchableOpacity
                       onPress={() => {
                         locationPicker.setLga('');

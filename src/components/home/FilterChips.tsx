@@ -44,12 +44,17 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   onResetFilters,
 }) => {
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);
+  const hasActiveState = Boolean(filters.state && filters.state !== 'all');
+  const hasActiveLga = Boolean(filters.lga && filters.lga !== 'all');
   const activeCount =
     (filters.type !== 'all' ? 1 : 0) +
     (filters.category !== 'all' ? 1 : 0) +
     (filters.price !== 'all' ? 1 : 0) +
     (filters.bedrooms !== 'all' ? 1 : 0) +
-    (filters.bathrooms !== 'all' ? 1 : 0);
+    (filters.bathrooms !== 'all' ? 1 : 0) +
+    (hasActiveState ? 1 : 0) +
+    (hasActiveLga ? 1 : 0) +
+    ((filters.amenities?.length || 0) > 0 ? 1 : 0);
 
   const getTypeLabel = () => {
     if (filters.type !== 'all') return filters.type;
@@ -59,6 +64,11 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   const getCategoryLabel = () => {
     if (filters.category !== 'all') return filters.category;
     return 'Category';
+  };
+
+  const getStateLabel = () => {
+    if (hasActiveState) return filters.state!;
+    return 'State';
   };
 
   return (
@@ -169,6 +179,37 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             name="chevron-down"
             size={13}
             color={filters.category !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
+          />
+        </TouchableOpacity>
+
+        {/* Location / State Chip */}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[
+            styles.chip,
+            hasActiveState ? styles.chipActive : styles.chipInactive,
+          ]}
+          onPress={onOpenAllFilters}
+          accessibilityRole="button"
+          accessibilityLabel={`State filter, ${hasActiveState ? filters.state : 'empty, tap to select state'}`}
+        >
+          <Ionicons
+            name="location-outline"
+            size={14}
+            color={hasActiveState ? Palette.neutrals.white : Palette.primary.darkGreen}
+          />
+          <Text
+            style={[
+              styles.chipText,
+              hasActiveState ? styles.chipTextActive : styles.chipTextInactive,
+            ]}
+          >
+            {getStateLabel()}
+          </Text>
+          <Ionicons
+            name="chevron-down"
+            size={13}
+            color={hasActiveState ? Palette.neutrals.white : '#9CA3AF'}
           />
         </TouchableOpacity>
 

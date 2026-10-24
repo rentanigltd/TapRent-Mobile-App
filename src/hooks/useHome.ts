@@ -60,8 +60,8 @@ export const DEFAULT_FILTERS: FilterState = {
   category: 'all',
   bedrooms: 'all',
   bathrooms: 'all',
-  state: 'all',
-  lga: 'all',
+  state: '',
+  lga: '',
   amenities: [],
 };
 
