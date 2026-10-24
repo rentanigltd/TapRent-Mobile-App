@@ -64,6 +64,9 @@ Each finding was verified against the active source code, classified by priority
 - **Files Modified:**
   - `src/app/(app)/property/details.tsx`
   - `src/components/home/FilterModal.tsx`
+  - `src/components/home/FilterChips.tsx`
+  - `src/hooks/useHome.ts`
+  - `src/hooks/useLocationPicker.ts`
 - **Changes Applied:**
   - `details.tsx`: Replaced decorative `sparkles` on line 332 in the "PROPERTY YOU MAY ALSO LIKE" recommendations header with canonical `home-outline`. Preserved exact existing recommendation query, layout, and favourite synchronization.
   - `FilterModal.tsx`:
@@ -72,6 +75,13 @@ Each finding was verified against the active source code, classified by priority
     - Added `accessibilityRole="button"`, `accessibilityState={{ selected }}`, and accessible labels across all filter chips (`typeOptions`, `categoryOptions`, `priceOptions`, `bedroomOptions`, `bathroomOptions`, and `AMENITIES_OPTIONS`).
     - Added `accessibilityRole="button"`, `accessibilityLabel="Apply filters and show properties"` to the primary action button.
     - Synchronized `localFilters` during render per React 19 guidelines, eliminating the `react-hooks/set-state-in-effect` warning.
+    - Normalized Location State and LGA to empty string (`''`) by default, so the Location section opens clean with the `"All States (Nigeria)"` placeholder, allowing users to tap and manually choose their state and LGA.
+  - `FilterChips.tsx`:
+    - Added an interactive `State` chip to the horizontal filter bar, displaying `"State"` in neutral styling when empty, and the state name in dark green when selected.
+    - Updated `activeCount` to include active `state`, `lga`, and `amenities`.
+  - `useHome.ts` & `useLocationPicker.ts`:
+    - Updated `DEFAULT_FILTERS` so `state` and `lga` start as empty strings (`''`) rather than `'all'`.
+    - Removed hardcoded `'Oyo'` default in `useLocationPicker(initialState: string = '')`.
 
 ### Batch 3 — Listing and Profile Experience
 - **Files Modified:**

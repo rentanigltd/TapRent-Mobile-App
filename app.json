@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "RENTA-MOBILE-APP",
+    "name": "RENTA",
     "slug": "renta-mobile-app",
     "owner": "rentas-nig-ltd",
     "version": "1.0.0",
@@ -26,10 +26,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.renta.mobileapp",
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.RECORD_AUDIO"
-      ]
+      "permissions": []
     },
     "splash": {
       "image": "./assets/images/splash-logo.png",
@@ -61,7 +58,8 @@
         "expo-image-picker",
         {
           "photosPermission": "This app requires access to your photo library to upload property photos and identity KYC documents.",
-          "cameraPermission": "This app requires access to your camera to take property photos and identity selfie verification."
+          "cameraPermission": "This app requires access to your camera to take property photos and identity selfie verification.",
+          "microphonePermission": false
         }
       ],
       "@react-native-vector-icons/ionicons",

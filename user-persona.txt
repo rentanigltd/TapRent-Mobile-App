@@ -130,3 +130,6 @@ User stories
 
 
 [landlordApi.ts#L8-20](textBlock;file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/landlordApi.ts#L8-20) when migrating a user from tenant to landord. use this endpoint to create a landord profile 
+
+
+eas build -p android --profile preview
