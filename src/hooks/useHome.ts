@@ -4,6 +4,7 @@ import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
 import {
   useAddFavoriteMutation,
+  useGetFavoritesQuery,
   useGetPropertiesQuery,
   useGetSponsoredPropertiesQuery,
   useRemoveFavoriteMutation,
@@ -12,7 +13,7 @@ import { useGetUserProfileQuery } from '@/services/userApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 const parseNumericPrice = (priceStr: string): number => {
@@ -104,12 +105,24 @@ export function useHome() {
     refetch: refetchSponsored,
   } = useGetSponsoredPropertiesQuery();
 
+  const user = useSelector(selectUser);
+  const accountType = useSelector(selectAccountType);
+
+  const {
+    data: favoritesRes,
+    refetch: refetchFavorites,
+  } = useGetFavoritesQuery(undefined, { skip: !user });
+
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored()]);
+      if (user) {
+        await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored(), refetchFavorites()]);
+      } else {
+        await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored()]);
+      }
     } catch {
       // Ignore refresh error
     } finally {
@@ -117,19 +130,25 @@ export function useHome() {
     }
   };
 
+  const allProperties = useSelector(selectAllProperties);
+
   useEffect(() => {
     if (liveProperties && liveProperties.length > 0) {
-      dispatch(setProperties(liveProperties));
+      const serverFavIds = new Set(
+        Array.isArray(favoritesRes?.data?.properties)
+          ? favoritesRes.data.properties.map((p) => p.id)
+          : []
+      );
+      const merged = liveProperties.map((p) => ({
+        ...p,
+        isFavorite: Boolean(p.isFavorite || serverFavIds.has(p.id)),
+      }));
+      dispatch(setProperties(merged));
     }
-  }, [liveProperties, dispatch]);
-
-  const allProperties = useSelector(selectAllProperties);
+  }, [liveProperties, favoritesRes, dispatch]);
 
   const [addFavorite] = useAddFavoriteMutation();
   const [removeFavorite] = useRemoveFavoriteMutation();
-
-  const user = useSelector(selectUser);
-  const accountType = useSelector(selectAccountType);
   const profileData = userProfileRes?.data;
 
   const activeRole = profileData?.active_role || user?.activeRole || accountType;
@@ -157,10 +176,17 @@ export function useHome() {
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [matchAlertModalVisible, setMatchAlertModalVisible] = useState(false);
 
-  // Source property listing data: Listen directly to live API properties if available, falling back to Redux store
-  const sourceProperties = (liveProperties && liveProperties.length > 0) ? liveProperties : allProperties;
+  // Source property listing data: Read from Redux store (which maintains favorite state) falling back to live properties
+  const sourceProperties = (allProperties && allProperties.length > 0) ? allProperties : (liveProperties || []);
 
-  // console.log('sourceProperties', JSON.stringify(sourceProperties, null, 2));
+  const displayedSponsoredProperties = useMemo(() => {
+    if (!sponsoredProperties || sponsoredProperties.length === 0) return [];
+    const favMap = new Map(allProperties.map((p) => [p.id, p.isFavorite]));
+    return sponsoredProperties.map((p) => ({
+      ...p,
+      isFavorite: Boolean(favMap.get(p.id) ?? p.isFavorite ?? false),
+    }));
+  }, [sponsoredProperties, allProperties]);
 
   // Dynamic Filter Engine listening directly to source property listing data
   const filteredProperties = sourceProperties.filter((property) => {
@@ -373,10 +399,10 @@ export function useHome() {
   };
 
   const handleToggleFavorite = async (propertyId: string) => {
-    const item = allProperties.find((p) => p.id === propertyId);
+    const item = sourceProperties.find((p) => p.id === propertyId);
     if (!item) return;
 
-    const wasFavorite = item.isFavorite;
+    const wasFavorite = Boolean(item.isFavorite);
     dispatch(toggleFavorite(propertyId));
 
     try {
@@ -425,7 +451,7 @@ export function useHome() {
     handleNotificationPress,
     handlePropertyPress,
     handleToggleFavorite,
-    sponsoredProperties,
+    sponsoredProperties: displayedSponsoredProperties,
     isFetchingSponsored,
     selectedAgentFilter,
     handleClearAgentFilter,

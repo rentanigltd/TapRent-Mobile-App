@@ -155,7 +155,7 @@ export const normalizeProperty = (item: any): Property => {
     imageCount: imagesList.length > 0 ? imagesList.length : 1,
     imageUrl,
     images: imagesList.length > 0 ? imagesList : [imageUrl],
-    isFavorite: item.isFavorite || false,
+    isFavorite: Boolean(item.isFavorite || item.is_favorited || item.is_favorite || false),
     // Residential & Specifications
     bedrooms: item.bedrooms || details.bedrooms || (listingType === 'apartment' ? 1 : undefined),
     bathrooms: item.bathrooms || details.bathrooms || (listingType === 'apartment' ? 1 : undefined),

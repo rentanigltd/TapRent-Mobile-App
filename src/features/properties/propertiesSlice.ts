@@ -14,7 +14,13 @@ export const propertiesSlice = createSlice({
   initialState,
   reducers: {
     setProperties: (state, action: PayloadAction<Property[]>) => {
-      state.items = action.payload;
+      const existingFavIds = new Set(
+        state.items.filter((p) => p.isFavorite).map((p) => p.id)
+      );
+      state.items = action.payload.map((p) => ({
+        ...p,
+        isFavorite: Boolean(p.isFavorite || existingFavIds.has(p.id)),
+      }));
     },
     toggleFavorite: (state, action: PayloadAction<string>) => {
       const property = state.items.find((p) => p.id === action.payload);
