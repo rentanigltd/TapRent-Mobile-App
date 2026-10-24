@@ -100,6 +100,8 @@ const styles = StyleSheet.create({
     marginTop: SpacingScale.lg,
     paddingHorizontal: SpacingScale.xl,
     paddingVertical: SpacingScale.sm,
+    minHeight: 44,
+    justifyContent: 'center',
     backgroundColor: Palette.primary.darkGreen,
     borderRadius: 8,
   },

@@ -1,7 +1,7 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Typography } from '@/constants/theme';
 import { Property } from '@/types/property';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import {
     Animated,
     Image,
@@ -23,7 +23,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     onToggleFavorite,
 }) => {
     const isFav = Boolean(property.isFavorite);
-    const scaleAnim = useRef(new Animated.Value(1)).current;
+    const [scaleAnim] = useState(() => new Animated.Value(1));
 
     const handleFavPress = (e?: any) => {
         if (e && e.stopPropagation) {
@@ -88,7 +88,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 {/* Top Left Badge: Sponsored / Time Posted */}
                 {property.is_sponsored || property.is_boosted ? (
                     <View style={styles.sponsoredBadge}>
-                        <Ionicons name="sparkles" size={10} color="#FFD700" />
                         <Text style={styles.sponsoredBadgeText}>SPONSORED</Text>
                     </View>
                 ) : (
@@ -102,6 +101,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                     activeOpacity={0.75}
                     style={styles.favoriteButton}
                     onPress={handleFavPress}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        isFav
+                            ? `Remove ${titleDisplay} from favorites`
+                            : `Save ${titleDisplay} to favorites`
+                    }
+                    accessibilityState={{ selected: isFav }}
                 >
                     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
                         <Ionicons
@@ -188,9 +195,9 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 8,
         right: 8,
-        width: 26,
-        height: 26,
-        borderRadius: 13,
+        width: 32,
+        height: 32,
+        borderRadius: 16,
         backgroundColor: 'rgba(255, 255, 255, 0.75)',
         alignItems: 'center',
         justifyContent: 'center',
@@ -282,8 +289,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#78350F',
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 3,
-        paddingHorizontal: 7,
+        paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 12,
         borderWidth: 1,

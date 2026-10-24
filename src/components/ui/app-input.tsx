@@ -38,7 +38,7 @@ export const AppInput: React.FC<AppInputProps> = ({
   inputContainerStyle,
   inputStyle,
   labelStyle,
-  placeholderTextColor = Palette.neutrals.fog,
+  placeholderTextColor = Palette.neutrals.ash,
   onFocus,
   onBlur,
   ...props
@@ -88,7 +88,11 @@ export const AppInput: React.FC<AppInputProps> = ({
             activeOpacity={0.7}
             onPress={() => setIsPasswordVisible(!isPasswordVisible)}
             style={styles.eyeButton}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            hitSlop={{ top: 2, bottom: 2, left: 4, right: 4 }}
+            accessibilityRole="button"
+            accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+            accessibilityHint="Toggles password visibility between plain text and hidden"
+            accessibilityState={{ checked: isPasswordVisible }}
           >
             <Ionicons
               name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}
@@ -150,7 +154,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.xs,
   },
   eyeButton: {
-    padding: SpacingScale.xs,
+    minWidth: 44,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },

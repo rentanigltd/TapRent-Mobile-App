@@ -39,6 +39,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
           style={styles.backButton}
           onPress={onBack}
           activeOpacity={0.7}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel || 'Go back'}
         >
@@ -76,7 +77,8 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: SpacingScale.xs,
-    minWidth: 32,
+    minWidth: 44,
+    minHeight: 44,
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
@@ -85,13 +87,15 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 18,
     textAlign: 'center',
+    flex: 1,
   },
   rightContainer: {
-    minWidth: 32,
+    minWidth: 44,
+    minHeight: 44,
     alignItems: 'flex-end',
     justifyContent: 'center',
   },
   placeholder: {
-    width: 32,
+    width: 44,
   },
 });

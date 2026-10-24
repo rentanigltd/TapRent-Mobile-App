@@ -126,7 +126,7 @@ export const SponsoredSection: React.FC<SponsoredSectionProps> = memo(
         <View style={styles.headerRow}>
           <View style={styles.titleRow}>
             <View style={styles.iconCircle}>
-              <Ionicons name="sparkles" size={14} color="#D97706" />
+              <Ionicons name="megaphone-outline" size={14} color="#D97706" />
             </View>
             <Text style={styles.title}>Sponsored Listings</Text>
           </View>
