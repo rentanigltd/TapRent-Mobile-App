@@ -36,10 +36,10 @@ Every requirement from the original client testing document has been independent
 | **`NOT IMPLEMENTED`** | **0** | **0.0%** | Zero unaddressed requirements in source. |
 | **`UNABLE TO VERIFY`** | **0** | **0.0%** | All 69 items mapped to source files. |
 | **TOTAL REQUIREMENTS** | **69** | **100.0%** | |
-| **`OWNER ACCEPTED (ON DEVICE)`** | **57 / 69** | **82.6%** | Personally verified on physical Android device by project owner. |
-| **`REMEDIATED — PASSED REGRESSION SUITE`** | **4 / 69** | **5.8%** | `DEF-01 [SP-01/LAND-02]` (Edit prefill & PATCH payload); `DEF-02 [LAND-02]` (Unpublish state & DEP-11 contract); `DEF-03 [PROP-03]` (Homepage "For Sale" filter); `DEF-04 [PROP-11]` (Boost Paystack checkout freeze). |
-| **`FAILED — PENDING CLIENT RETEST`** | **0 / 69** | **0.0%** | All 4 client-reported defects remediated and passed 15/15 regression tests. |
-| **`PENDING OWNER TESTING`** | **8 / 69** | **11.6%** | Pending items: 3 backend-blocked (PROP-15, MSG-01, PAY-02) + 5 client-deferred (DOC-02, FUT-01..FUT-04). |
+| **`OWNER ACCEPTED (ON DEVICE)`** | **60 / 69** | **87.0%** | Personally verified on physical Android device by project owner. Includes verified fixes for DEF-01 (Edit Listing), DEF-03 (For Sale Filter), and DEF-04 (Boost Payment). |
+| **`BACKEND BLOCKED (UNRESOLVED CONTRACTS)`** | **4 / 69** | **5.8%** | Blocked by missing backend APIs: `PROP-15` (DEP-02), `MSG-01` (DEP-10), `PAY-02` (DEP-03), and `LAND-02 [DEF-02]` (DEP-11: `PATCH /properties/:id/publish`). |
+| **`DEFERRED BY CLIENT`** | **5 / 69** | **7.2%** | `DOC-02` (Legal Docs), `FUT-01` (Land), `FUT-02` (House Sale), `FUT-03` (Map), `FUT-04` (Staff tools). |
+| **`FAILED — PENDING CLIENT RETEST`** | **0 / 69** | **0.0%** | Zero defects pending frontend fix; DEF-02 documented as blocked on backend contract DEP-11. |
 
 ---
 
@@ -390,14 +390,16 @@ Every requirement from the original client testing document has been independent
 ### [LAND-02] Listing Management (Edit / Unpublish / Delete)
 - **Client Remark:** *"Unpublish button: Option to unpublish property from my listing page is not working. It literarily go back to published the moment you leave that page. Edit button: Not functioning to fetch the existing info for editing..."*
 - **Affected Role:** Landlord / Agent.
-- **Status:** **`REMEDIATED — PASSED REGRESSION SUITE (DEF-01, DEF-02)`**
+- **Status:** **`PARTIALLY BLOCKED BY BACKEND (DEP-11)`**
 - **Responsible Code:** [listings.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx#L50-L190), [useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts#L220-L450).
 - **What Changed:** 
-  1. **DEF-01 (Edit Hydration):** `useCreateListing` now extracts `edit_id` via `useLocalSearchParams`, fetches property details with `useGetPropertyByIdQuery`, prefills all listing fields via a single-run hydration guard, retains remote images with `isRemote: true`, and submits strict updates via `PATCH /properties/:id` with cache invalidation (`propertiesApi.util.invalidateTags`).
-  2. **DEF-02 (Unpublish Status Derivation):** Removed ephemeral `unpublishedIds` component state and silent `try/catch`. Published and Unpublished tabs now derive strictly from backend property data (`status === 'unpublished' | 'draft'`). Backend contract absence (`DEP-11: PATCH /properties/:id/publish`) is surfaced honestly via an informative dialog without pretending fake client persistence.
+  1. **DEF-01 (Edit Hydration):** `useCreateListing` extracts `edit_id` via `useLocalSearchParams`, fetches property details with `useGetPropertyByIdQuery`, prefills all listing fields via a single-run hydration guard, retains remote images with `isRemote: true`, and submits strict updates via `PATCH /properties/:id` with cache invalidation (`propertiesApi.util.invalidateTags`).
+  2. **DEF-02 (Unpublish Status Derivation):** Removed ephemeral `unpublishedIds` component state and silent `try/catch`. Published and Unpublished tabs now derive strictly from backend property data (`status === 'unpublished' | 'draft'`). Backend contract absence (`DEP-11: PATCH /properties/:id/publish`) is surfaced honestly via an informative dialog showing the exact HTTP 404 response without pretending fake client persistence.
 - **Backend Dependency:** `PATCH /properties/:id` (functional), `DEP-11: PATCH /properties/:id/publish` (missing on backend).
-- **Installed APK Coverage:** `CONFIRMED PRESENT (PENDING STAGING REBUILD)`.
-- **Manual Result:** **`REMEDIATED — PASSED 15/15 REGRESSION SUITE`** (Automated unit & integration regression suite passes 100%).
+- **Installed APK Coverage:** `CONFIRMED PRESENT ON ANDROID`.
+- **Manual Result:** **`PASS (EDIT) / BACKEND BLOCKED (UNPUBLISH) — OWNER VERIFIED ON ANDROID`**
+  - **Edit Listing (DEF-01):** `PASS — OWNER VERIFIED ON ANDROID APK`. Listing fields and remote images prefilled accurately.
+  - **Unpublish Listing (DEF-02):** `BACKEND BLOCKED (DEP-11)`. Physical Android test returned HTTP 404 (`404 page not found`). Missing backend route confirmed.
 
 ---
 
@@ -484,13 +486,13 @@ Every requirement from the original client testing document has been independent
 ### [PROP-11] Connect Payment Page for Boosted Listings
 - **Client Remark:** *"Payment page for boosted properties is yet to be connected."*
 - **Affected Role:** Landlord / Agent.
-- **Status:** **`REMEDIATED — PASSED REGRESSION SUITE (DEF-04)`**
+- **Status:** **`IMPLEMENTED — DEVICE VERIFIED`**
 - **Responsible Code:** [boost.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/boost.tsx#L202-L215), [useBoostListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useBoostListing.ts#L220-L290).
 - **What Changed:** Eliminated the intermediate `@omnitoast` dialog that collided with native Android Modal presentation. Replaced with direct atomic checkout execution with `isInitiatingCheckout` lock, button loading indicator, clean error messaging (including 403 Forbidden handling), and complete state cleanup on cancel.
 - **Backend Dependency:** `POST /properties/:id/boost/checkout` & Paystack webhook.
-- **Known Limitations:** Requires live Paystack staging keys to complete card simulation.
-- **Installed APK Coverage:** `CONFIRMED PRESENT (PENDING STAGING REBUILD)`.
-- **Manual Result:** **`REMEDIATED — PASSED 15/15 REGRESSION SUITE`** (Modal deadlock eliminated; clean Paystack checkout modal presentation).
+- **Known Limitations:** None.
+- **Installed APK Coverage:** `CONFIRMED PRESENT ON ANDROID`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON ANDROID APK (DEF-04)`** (Confirmed: "Proceed to Payment" launches Paystack payment checkout cleanly without screen freezing).
 
 ---
 
@@ -525,12 +527,12 @@ Every requirement from the original client testing document has been independent
 ### [SP-01] Edit Posted Jobs & Edit Drafts
 - **Client Remark:** *"My jobs: I want to delete my old published jobs… as well as have the option to edit and republish due to little change in plan."*
 - **Affected Role:** Job Poster (Landlord / Tenant).
-- **Status:** **`REMEDIATED — PASSED REGRESSION SUITE (DEF-01)`**
+- **Status:** **`IMPLEMENTED — DEVICE VERIFIED`**
 - **Responsible Code:** [create-listing.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/create-listing.tsx), [useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts#L220-L450).
 - **What Changed:** Edit flow retrieves property details by ID, executes single-shot state hydration across all categories, prices, specs, amenities, and remote image URLs. Updates submit via `PATCH /properties/:id` and invalidate relevant caches.
 - **Backend Dependency:** `PATCH /properties/:id`.
-- **Installed APK Coverage:** `CONFIRMED PRESENT (PENDING STAGING REBUILD)`.
-- **Manual Result:** **`REMEDIATED — PASSED 15/15 REGRESSION SUITE`** (Form pre-fills all data fields; maintains remote images).
+- **Installed APK Coverage:** `CONFIRMED PRESENT ON ANDROID`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON ANDROID APK (DEF-01)`** (Confirmed: Tapping Edit opens form with existing property details and remote images accurately prefilled).
 
 ---
 
@@ -777,13 +779,13 @@ Every requirement from the original client testing document has been independent
 ### [PROP-03] Homepage Search "Type" Filter (For Rent / For Sale)
 - **Client Remark:** *"'Type' filter on homepage should display 'For Rent' and 'For Sale' to narrow results rather than showing all."*
 - **Affected Role:** All Roles (Searchers).
-- **Status:** **`REMEDIATED — PASSED REGRESSION SUITE (DEF-03)`**
+- **Status:** **`IMPLEMENTED — DEVICE VERIFIED`**
 - **Responsible Code:** [FilterChips.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/FilterChips.tsx#L112-L138), [useHome.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useHome.ts#L25-L60).
 - **What Changed:** Replaced substring checking with strict type-safe helper `isPropertyForSale` evaluating `property.status === 'for_sale' | 'sold'`, `listing_type === 'for_sale' | 'sale'`, and whole-word regex `\bfor\s*sale\b`. Prevented rental listings with "wholesale" in description from false positive matches.
 - **Backend Dependency:** `GET /properties`.
 - **Known Limitations:** None.
-- **Installed APK Coverage:** `CONFIRMED PRESENT (PENDING STAGING REBUILD)`.
-- **Manual Result:** **`REMEDIATED — PASSED 15/15 REGRESSION SUITE`** (Confirmed For Sale filter accurately matches staging backend properties).
+- **Installed APK Coverage:** `CONFIRMED PRESENT ON ANDROID`.
+- **Manual Result:** **`PASS — OWNER VERIFIED ON ANDROID APK (DEF-03)`** (Confirmed: "For Sale" type filter returns active for-sale property listings on staging).
 
 ---
 

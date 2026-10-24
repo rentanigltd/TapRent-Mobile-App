@@ -36,8 +36,7 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **PROP-04**| Tenant | **Category Chips:** Verify "Beds" is replaced with "Category" chip showing all 9 categories (House, Land, etc.). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PROP-01**| Landlord | **`+` Icon on Header:** Verify `+` icon is present beside bell on homepage header, routing to Create Listing. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **INSP-01**| Tenant | **Block Past Dates:** Tap "Book Inspection" -> Verify past calendar dates are disabled and unselectable. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
-| [x] | **AUTH-03**| All Roles | **ID Document Dropdown:** Verify dropdown lists NIN, International Passport, Driver's License, and Voter's Card. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (VERIFICATION IN PROGRESS) |
-| [x] | **LAND-02**| Landlord | **Unpublish Persistence:** Unpublish property -> Navigate away -> Return -> Verify it stays "Unpublished" (Draft). | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`REMEDIATED — PASSED REGRESSION SUITE (DEF-01, DEF-02)`** (Derived authoritatively from backend; missing DEP-11 contract surfaced) |
+| [ ] | **LAND-02**| Landlord | **Unpublish Persistence:** Unpublish property -> Navigate away -> Return -> Verify it stays "Unpublished" (Draft). | `PARTIALLY IMPLEMENTED` | `CONFIRMED` | **`BACKEND BLOCKED (DEP-11)`** (Edit Listing: PASS; Unpublish: Returns HTTP 404 — backend contract missing) |
 | [x] | **MSG-02** | All Roles | **Customer Support Icon:** Tap headset icon in Messages tab -> Verify official Renta Support chat opens. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 
 ---
@@ -90,14 +89,14 @@ Additional notes: [e.g., Works smoothly]
 | [x] | **AUTH-04**| All Roles | **KYC Status Lock:** Verify "VERIFICATION IN PROGRESS" status displayed and resubmission locked. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **AUTH-05**| All Roles | **Referral Policy Card:** Menu > Refer & Earn -> Verify 3-step KYC referral reward activation rules. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **PAY-05** | Landlord/Agent | **Inspection Payouts / Wallet Withdrawal:** Withdraw -> Bank details, live fee calculation, password challenge. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
-| [x] | **PROP-11**| Landlord/Agent | **Boost Checkout Gateway:** Boost Listing -> Proceed to Payment -> Screen freezes without launching Paystack. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`REMEDIATED — PASSED REGRESSION SUITE (DEF-04)`** (Resolved modal deadlock; in-flight locks; handles 403 authorization error cleanly) |
+| [x] | **PROP-11**| Landlord/Agent | **Boost Checkout Gateway:** Boost Listing -> Proceed to Payment -> Screen freezes without launching Paystack. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (DEF-04: Paystack payment gateway launches cleanly) |
 | [x] | **PROP-07**| Tenant/Landlord | **Property Reviews & Ratings:** Details page -> Verify reviews and ratings section for inspected tenants. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **INSP-03**| Landlord/Agent | **Calendar Inspection Actions:** Calendar -> Tap inspection -> Verify options to reschedule, cancel, or edit inspection. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **LAND-04**| Tenant/Landlord | **Directory Messaging & State Filter:** Directory -> Search/message Landlord/Agent -> Verify state filter crash fixed and chat opens. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **AUTH-09**| Corporate Agent | **Corporate KYC Onboarding:** Menu > Verification -> Select Corporate -> Verify CAC, TIN, Status report, and Address fields. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **INSP-02**| Tenant | **Post-Inspection Attendance & Inventory:** Inspection card -> "Post-Inspection Phase" -> Confirm attendance and submit inventory. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
 | [x] | **SP-10**  | All Roles | **Rate Service Provider from Chat:** Chat room 3-dots menu -> "Rate Service Provider" -> Submit review. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** |
-| [x] | **SP-01**  | Job Poster/Landlord | **Edit Listing / Draft:** Tap Edit on draft/listing -> Opens form with toast banner but fails to prefill existing details. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`REMEDIATED — PASSED REGRESSION SUITE (DEF-01)`** (Full property prefill, remote image retention, and PATCH /properties/:id mutation) |
+| [x] | **SP-01**  | Job Poster/Landlord | **Edit Listing / Draft:** Tap Edit on draft/listing -> Opens form with toast banner but fails to prefill existing details. | `IMPLEMENTED IN SOURCE` | `CONFIRMED` | **`PASS — OWNER VERIFIED`** (DEF-01: Edit listing opens with existing details prefilled) |
 
 ---
 

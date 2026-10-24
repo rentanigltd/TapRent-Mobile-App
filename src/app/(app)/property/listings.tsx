@@ -112,19 +112,22 @@ export default function ListingsScreen() {
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         try {
-          await togglePublishApi({ id: property.id, is_published: isCurrentlyUnpublished }).unwrap();
-          toast.success(
-            isCurrentlyUnpublished
-              ? 'Property published to public search!'
-              : 'Property unpublished and removed from public view.',
-          );
+          const response = await togglePublishApi({ id: property.id, is_published: isCurrentlyUnpublished }).unwrap();
+          console.log(response, 'response');
+          modal.success({
+            title: 'Property Published',
+            message: response?.message || 'Property published successfully!',
+            onConfirm: () => {
+              setSelectedIds([]);
+            },
+          });
+
           refetch();
         } catch (err: any) {
           console.warn('[Listing Unpublish Error - Missing Contract DEP-11]:', err);
           modal.error({
-            title: 'Unpublish Unavailable',
-            message:
-              'The backend property service does not currently support unpublishing listings (Missing Backend Contract DEP-11: PATCH /properties/:id/publish). To remove this listing from public search, please use "Delete Listing" (soft-delete) or mark as rented.',
+            title: `Unpublish Unavailable`,
+            message: err?.message || 'Unpublishing unavailable for now',
           });
         }
       },
