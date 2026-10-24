@@ -1,3 +1,4 @@
+import { DirectoryLandlordCard } from "@/components/directory/directory-landlord-card";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import {
   PublicServiceProviderProfile,
@@ -247,124 +248,22 @@ export default function DirectoryScreen() {
     );
   };
 
-  const renderLandlordCard = ({ item }: { item: PublicLandlordProfile }) => {
-    const isVerified =
-      item.verification_status === "verified" ||
-      item.is_email_verified ||
-      item.is_phone_verified;
-    const isSaved = isItemSaved(item.id);
-
-    return (
-      <View style={styles.card}>
-        <TouchableOpacity
-          activeOpacity={0.88}
-          onPress={() =>
-            router.push(`/(app)/directory/landlord/${item.id}` as any)
-          }
-        >
-          <View style={styles.cardHeader}>
-            <View
-              style={[styles.avatarPlaceholder, { backgroundColor: Palette.primary.lightGreen }]}
-            >
-              <Ionicons
-                name="business"
-                size={24}
-                color={Palette.primary.darkGreen}
-              />
-            </View>
-            <View style={styles.cardMainInfo}>
-              <View style={styles.nameRow}>
-                <Text style={styles.cardName}>{item.full_name}</Text>
-                {isVerified && (
-                  <View style={styles.verifiedBadge}>
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={14}
-                      color="#059669"
-                    />
-                    <Text style={styles.verifiedText}>Verified</Text>
-                  </View>
-                )}
-              </View>
-              <Text style={styles.cardSubtitle}>
-                {item.company_name ||
-                  (item.is_corporate
-                    ? "Corporate Landlord"
-                    : "Individual Landlord")}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => toggleSaveToDirectory(item.id, item.full_name)}
-              style={styles.bookmarkBtn}
-            >
-              <Ionicons
-                name={isSaved ? "bookmark" : "bookmark-outline"}
-                size={20}
-                color={isSaved ? Palette.primary.darkGreen : "#9CA3AF"}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Ionicons
-                name="shield-checkmark"
-                size={14}
-                color={Palette.primary.darkGreen}
-              />
-              <Text style={styles.statText}>
-                {item.is_corporate ? "Corporate Entity" : "Individual Owner"}
-              </Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Ionicons
-                name="home"
-                size={14}
-                color={Palette.primary.darkGreen}
-              />
-              <Text style={styles.statText}>
-                {item.active_listings_count || 0} Active Listings
-              </Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-
-        {/* Action Row */}
-        <View style={styles.cardActionButtonsRow}>
-          <TouchableOpacity
-            style={styles.cardSecondaryBtn}
-            activeOpacity={0.8}
-            onPress={() =>
-              router.push({
-                pathname: "/(app)/message/details",
-                params: { id: item.id, userName: item.full_name },
-              })
-            }
-          >
-            <Ionicons
-              name="chatbubble-outline"
-              size={14}
-              color={Palette.primary.darkGreen}
-            />
-            <Text style={styles.cardSecondaryBtnText}>Chat</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.cardPrimaryBtn}
-            activeOpacity={0.85}
-            onPress={() =>
-              router.push(`/(app)/directory/landlord/${item.id}` as any)
-            }
-          >
-            <Ionicons name="home-outline" size={14} color="#FFFFFF" />
-            <Text style={styles.cardPrimaryBtnText}>See Listings</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  };
+  const renderLandlordCard = ({ item }: { item: PublicLandlordProfile }) => (
+    <DirectoryLandlordCard
+      landlord={item}
+      isSaved={isItemSaved(item.id)}
+      onToggleBookmark={() => toggleSaveToDirectory(item.id, item.full_name)}
+      onOpenProfile={() =>
+        router.push(`/(app)/directory/landlord/${item.id}` as any)
+      }
+      onChat={() =>
+        router.push({
+          pathname: "/(app)/message/details",
+          params: { id: item.id, userName: item.full_name },
+        })
+      }
+    />
+  );
 
   const renderServiceProviderCard = ({
     item,

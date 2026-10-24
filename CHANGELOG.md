@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor(directory): Extract landlord card presentation
+
+- Extracted `DirectoryLandlordCard` using `PublicLandlordProfile`, explicit saved state, and bookmark/profile/chat callbacks while preserving existing layout, labels, badges, counts, and nested touchables.
+- Kept queries, navigation routes and parameters, and bookmark handling in their existing owners; other directory cards remain unchanged.
+
 ### fix(listings): Remove unsupported availability validation
 
 - Removed the Validate Availability button, modal-only handler, and unused styles from My Listings because the Postman collection defines no matching endpoint.
