@@ -134,44 +134,90 @@ export default function SubscriptionsAndServicesScreen() {
             {subscriptions && subscriptions.length > 0 && (
               <View style={styles.subscriptionsBlock}>
                 <Text style={styles.subscriptionsBlockTitle}>Recurring Subscriptions</Text>
-                {subscriptions.map((sub) => (
-                  <View key={sub.id} style={styles.subscriptionItemCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.subPlanName}>
-                        {sub.plan?.name || sub.service?.name || sub.service_code}
-                      </Text>
-                      <Text style={styles.subStatusText}>
-                        Status: <Text style={{ textTransform: 'capitalize' }}>{sub.status}</Text>
-                        {sub.current_period_end
-                          ? ` • Renews: ${new Date(sub.current_period_end).toLocaleDateString()}`
-                          : ''}
-                      </Text>
+                {subscriptions.map((sub) => {
+                  const isCancelled = Boolean(
+                    sub.is_cancelled ||
+                    sub.cancel_at_period_end ||
+                    sub.cancelled_at ||
+                    sub.auto_renew === false ||
+                    (sub.status || '').toLowerCase() === 'cancelled'
+                  );
+                  const displayName =
+                    sub.plan_name ||
+                    sub.plan?.name ||
+                    sub.service_name ||
+                    sub.service?.name ||
+                    sub.service_code;
+                  const endDate = sub.valid_until || sub.current_period_end;
+                  const formattedDate = endDate
+                    ? new Date(endDate).toLocaleDateString(undefined, {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })
+                    : null;
+
+                  return (
+                    <View key={sub.id} style={styles.subscriptionItemCard}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.subPlanName}>{displayName}</Text>
+                        <Text style={styles.subStatusText}>
+                          Status:{' '}
+                          <Text
+                            style={{
+                              color: isCancelled
+                                ? Palette.semantic.warning
+                                : Palette.semantic.successGreen,
+                              fontFamily: 'P600',
+                            }}
+                          >
+                            {isCancelled ? 'Cancelled' : 'Active'}
+                          </Text>
+                          {formattedDate && (
+                            <Text style={{ color: Palette.neutrals.ash }}>
+                              {isCancelled
+                                ? ` • Access until ${formattedDate}`
+                                : ` • Renews ${formattedDate}`}
+                            </Text>
+                          )}
+                        </Text>
+                      </View>
+
+                      {!isCancelled && (sub.status || '').toLowerCase() === 'active' ? (
+                        <TouchableOpacity
+                          style={styles.cancelSubBtn}
+                          onPress={() => {
+                            console.log('[Premium] Cancel button clicked for sub:', sub.id, sub);
+                            modal.info({
+                              title: 'Cancel Subscription',
+                              message: 'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
+                              cancelLabel: 'Keep Active',
+                              confirmLabel: 'Yes, Cancel',
+                              onCancel: () => {
+                                console.log('[Premium] Cancel modal dismissed by user');
+                              },
+                              onConfirm: async () => {
+                                console.log('[Premium] Modal onConfirm triggered for sub.id:', sub.id);
+                                await handleCancelSubscription(sub.id);
+                              },
+                            });
+                          }}
+                        >
+                          <Text style={styles.cancelSubBtnText}>Cancel</Text>
+                        </TouchableOpacity>
+                      ) : isCancelled ? (
+                        <View style={styles.cancelledBadge}>
+                          <Ionicons
+                            name="close-circle-outline"
+                            size={13}
+                            color={Palette.neutrals.ash}
+                          />
+                          <Text style={styles.cancelledBadgeText}>Non-Renewing</Text>
+                        </View>
+                      ) : null}
                     </View>
-                    {(sub.status || '').toLowerCase() === 'active' && !sub.cancel_at_period_end && (
-                      <TouchableOpacity
-                        style={styles.cancelSubBtn}
-                        onPress={() => {
-                          console.log('[Premium] Cancel button clicked for sub:', sub.id, sub);
-                          modal.info({
-                            title: 'Cancel Subscription',
-                            message: 'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
-                            cancelLabel: 'Keep Active',
-                            confirmLabel: 'Yes, Cancel',
-                            onCancel: () => {
-                              console.log('[Premium] Cancel modal dismissed by user');
-                            },
-                            onConfirm: async () => {
-                              console.log('[Premium] Modal onConfirm triggered for sub.id:', sub.id);
-                              await handleCancelSubscription(sub.id);
-                            },
-                          });
-                        }}
-                      >
-                        <Text style={styles.cancelSubBtnText}>Cancel</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                ))}
+                  );
+                })}
               </View>
             )}
           </View>
@@ -358,5 +404,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'P600',
     color: '#DC2626',
+  },
+  cancelledBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  cancelledBadgeText: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
   },
 });
