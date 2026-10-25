@@ -14,5 +14,6 @@ export { WalletFeePolicyCard } from './WalletFeePolicyCard';
 export { WalletFrozenBanner } from './WalletFrozenBanner';
 export { WalletHeader } from './WalletHeader';
 export { WalletLedgerSummaryCard } from './WalletLedgerSummaryCard';
+export { RecentTransactionsSection } from './RecentTransactionsSection';
 export { WalletTransactionHistory } from './WalletTransactionHistory';
 export { WalletTransactionItem } from './WalletTransactionItem';

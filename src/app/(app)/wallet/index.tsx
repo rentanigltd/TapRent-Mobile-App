@@ -1,12 +1,12 @@
 import {
   BankAccountsSection,
   EscrowDepositNoticeBanner,
+  RecentTransactionsSection,
   TransactionDetailModal,
   WalletBalanceCard,
   WalletFrozenBanner,
   WalletHeader,
   WalletLedgerSummaryCard,
-  WalletTransactionHistory,
 } from '@/components/wallet';
 import { Palette, SpacingScale } from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
@@ -39,9 +39,6 @@ export default function MyWalletScreen() {
     isWalletError,
     isLedgerLoading,
     isLedgerError,
-    ledgerPage,
-    setLedgerPage,
-    totalLedgerPages,
     totalLedgerCount,
     isRefreshing,
     handleRefresh,
@@ -110,17 +107,15 @@ export default function MyWalletScreen() {
         {/* Settlement Bank Accounts Section */}
         <BankAccountsSection />
 
-        {/* Transaction History & Ledger */}
-        <WalletTransactionHistory
+        {/* Recent Transactions (Last 3) */}
+        <RecentTransactionsSection
           transactions={transactions}
           totalLedgerCount={totalLedgerCount}
           isLoading={isLedgerLoading}
           isError={isLedgerError}
-          ledgerPage={ledgerPage}
-          totalLedgerPages={totalLedgerPages}
-          onPageChange={setLedgerPage}
           onRefresh={handleRefresh}
           onSelectTransaction={handleOpenTxDetail}
+          onViewAllPress={() => router.push('/(app)/wallet/transactions')}
         />
       </ScrollView>
 
