@@ -121,27 +121,44 @@ export function useSubscriptions() {
   };
 
   const handleCancelSubscription = async (id: string, reason?: string) => {
+    console.log('[useSubscriptions] handleCancelSubscription called with id:', id, 'reason:', reason);
     try {
-      const response = await cancelSubscription({ id, reason }).unwrap();
+      const payload = {
+        id,
+        reason: reason || 'User requested cancellation',
+      };
+      console.log('[useSubscriptions] Executing cancelSubscription with payload:', payload);
+      const response = await cancelSubscription(payload).unwrap();
+      console.log('[useSubscriptions] cancel sub response:', response);
       if (response.success) {
-        modal.success({
-          title: "Subscription Cancelled",
-          message: response.message || "Subscription cancelled successfully.",
-        });
+        toast.success(response.message || 'Subscription cancelled successfully.');
+        setTimeout(() => {
+          modal.success({
+            title: 'Subscription Cancelled',
+            message: response.message || 'Subscription cancelled successfully.',
+          });
+        }, 350);
         await handleRefresh();
       } else {
-        modal.error({
-          title: "Subscription Cancelled",
-          message: response.message || "Failed to cancel subscription.",
-        });
+        toast.error(response.message || 'Failed to cancel subscription.');
+        setTimeout(() => {
+          modal.error({
+            title: 'Subscription Cancelled',
+            message: response.message || 'Failed to cancel subscription.',
+          });
+        }, 350);
       }
     } catch (err: any) {
+      console.error('[useSubscriptions] cancel sub error:', err);
       const msg =
-        err?.data?.error || err?.data?.message || "Failed to cancel subscription.";
-      modal.error({
-        title: "Subscription Cancelled",
-        message: msg,
-      });
+        err?.data?.error || err?.data?.message || err?.message || 'Failed to cancel subscription.';
+      toast.error(msg);
+      setTimeout(() => {
+        modal.error({
+          title: 'Subscription Cancelled',
+          message: msg,
+        });
+      }, 350);
     }
   };
 

@@ -96,7 +96,7 @@ export const billingApi = api.injectEndpoints({
       query: ({ id, reason }) => ({
         url: `/billing/subscriptions/${id}/cancel`,
         method: 'POST',
-        body: reason ? { reason } : {},
+        body: { reason: reason || 'User requested cancellation' },
       }),
       invalidatesTags: ['Billing'],
     }),

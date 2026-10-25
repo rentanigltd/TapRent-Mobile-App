@@ -147,17 +147,23 @@ export default function SubscriptionsAndServicesScreen() {
                           : ''}
                       </Text>
                     </View>
-                    {sub.status === 'active' && !sub.cancel_at_period_end && (
+                    {(sub.status || '').toLowerCase() === 'active' && !sub.cancel_at_period_end && (
                       <TouchableOpacity
                         style={styles.cancelSubBtn}
                         onPress={() => {
+                          console.log('[Premium] Cancel button clicked for sub:', sub.id, sub);
                           modal.info({
                             title: 'Cancel Subscription',
                             message: 'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
                             cancelLabel: 'Keep Active',
                             confirmLabel: 'Yes, Cancel',
-                            onCancel: () => { },
-                            onConfirm: () => handleCancelSubscription(sub.id),
+                            onCancel: () => {
+                              console.log('[Premium] Cancel modal dismissed by user');
+                            },
+                            onConfirm: async () => {
+                              console.log('[Premium] Modal onConfirm triggered for sub.id:', sub.id);
+                              await handleCancelSubscription(sub.id);
+                            },
                           });
                         }}
                       >
