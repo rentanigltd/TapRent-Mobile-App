@@ -9,16 +9,14 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
 import {
   ActivityIndicator,
-  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -50,6 +48,7 @@ export default function SubscriptionsAndServicesScreen() {
     handleCheckoutCancel,
     handleCloseCheckoutModal,
     verifyEntitlement,
+    modal
   } = useSubscriptions();
 
   const handleSelectServiceForUpgrade = (serviceCode: string) => {
@@ -152,18 +151,14 @@ export default function SubscriptionsAndServicesScreen() {
                       <TouchableOpacity
                         style={styles.cancelSubBtn}
                         onPress={() => {
-                          Alert.alert(
-                            'Cancel Subscription',
-                            'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
-                            [
-                              { text: 'Keep Active', style: 'cancel' },
-                              {
-                                text: 'Yes, Cancel',
-                                style: 'destructive',
-                                onPress: () => handleCancelSubscription(sub.id),
-                              },
-                            ]
-                          );
+                          modal.info({
+                            title: 'Cancel Subscription',
+                            message: 'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
+                            cancelLabel: 'Keep Active',
+                            confirmLabel: 'Yes, Cancel',
+                            onCancel: () => { },
+                            onConfirm: () => handleCancelSubscription(sub.id),
+                          });
                         }}
                       >
                         <Text style={styles.cancelSubBtnText}>Cancel</Text>
@@ -224,8 +219,8 @@ export default function SubscriptionsAndServicesScreen() {
           selectedPlanForCheckout?.price_ngn
             ? `₦${selectedPlanForCheckout.price_ngn.toLocaleString()}`
             : selectedPlanForCheckout?.price
-            ? `₦${selectedPlanForCheckout.price.toLocaleString()}`
-            : undefined
+              ? `₦${selectedPlanForCheckout.price.toLocaleString()}`
+              : undefined
         }
         onClose={handleCloseCheckoutModal}
         onSuccess={handleCheckoutSuccess}

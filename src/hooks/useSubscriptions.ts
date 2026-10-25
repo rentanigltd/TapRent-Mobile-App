@@ -122,13 +122,26 @@ export function useSubscriptions() {
 
   const handleCancelSubscription = async (id: string, reason?: string) => {
     try {
-      await cancelSubscription({ id, reason }).unwrap();
-      toast.success("Subscription cancelled successfully.");
-      await handleRefresh();
+      const response = await cancelSubscription({ id, reason }).unwrap();
+      if (response.success) {
+        modal.success({
+          title: "Subscription Cancelled",
+          message: response.message || "Subscription cancelled successfully.",
+        });
+        await handleRefresh();
+      } else {
+        modal.error({
+          title: "Subscription Cancelled",
+          message: response.message || "Failed to cancel subscription.",
+        });
+      }
     } catch (err: any) {
       const msg =
         err?.data?.error || err?.data?.message || "Failed to cancel subscription.";
-      toast.error(msg);
+      modal.error({
+        title: "Subscription Cancelled",
+        message: msg,
+      });
     }
   };
 
@@ -308,5 +321,6 @@ export function useSubscriptions() {
     handleCheckoutCancel,
     handleCloseCheckoutModal,
     verifyEntitlement,
+    modal
   };
 }

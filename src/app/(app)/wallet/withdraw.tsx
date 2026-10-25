@@ -56,6 +56,8 @@ export default function WalletWithdrawScreen() {
   const [isAmountFocused, setIsAmountFocused] = useState<boolean>(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState<boolean>(false);
 
+  const scrollViewRef = useRef<ScrollView>(null);
+
   const available = availableCash ?? 0;
   const selectedAccount = useMemo(() => {
     return verifiedAccounts.find((b) => b.id === selectedBankId) || defaultAccount;
@@ -257,13 +259,19 @@ export default function WalletWithdrawScreen() {
       </View>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          ref={scrollViewRef}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: Platform.OS === 'ios' ? 80 : 50 },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
           {/* Frozen Alert */}
           {isFrozen && (
@@ -410,7 +418,13 @@ export default function WalletWithdrawScreen() {
               value={amountStr}
               onChangeText={handleAmountChange}
               editable={!isWithdrawing && !isFrozen}
-              onFocus={() => setIsAmountFocused(true)}
+              returnKeyType="done"
+              onFocus={() => {
+                setIsAmountFocused(true);
+                setTimeout(() => {
+                  scrollViewRef.current?.scrollTo({ y: 150, animated: true });
+                }, 100);
+              }}
               onBlur={() => setIsAmountFocused(false)}
             />
             {amountStr.length > 0 && !isWithdrawing && (
@@ -565,7 +579,13 @@ export default function WalletWithdrawScreen() {
               }}
               editable={!isWithdrawing && !isFrozen}
               autoCapitalize="none"
-              onFocus={() => setIsPasswordFocused(true)}
+              returnKeyType="done"
+              onFocus={() => {
+                setIsPasswordFocused(true);
+                setTimeout(() => {
+                  scrollViewRef.current?.scrollToEnd({ animated: true });
+                }, 150);
+              }}
               onBlur={() => setIsPasswordFocused(false)}
             />
             <TouchableOpacity
