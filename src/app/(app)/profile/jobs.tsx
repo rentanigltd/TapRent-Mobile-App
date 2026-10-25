@@ -1,7 +1,6 @@
 import { JobApplicationsModal } from '@/components/jobs/JobApplicationsModal';
 import { JobAuditEventsModal } from '@/components/jobs/JobAuditEventsModal';
 import { JobPlugPassModal } from '@/components/jobs/JobPlugPassModal';
-import { JobPostModal } from '@/components/jobs/JobPostModal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { useGetEntitlementsQuery } from '@/services/billingApi';
@@ -23,8 +22,8 @@ import {
 import { JobApplication, JobListing, JobStatus } from '@/types/job';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -65,8 +64,6 @@ export default function MyJobsScreen() {
   const isArtisan = accountType === 'Service Provider';
 
   const [activeTab, setActiveTab] = useState<string>('all');
-  const [postModalVisible, setPostModalVisible] = useState(false);
-  const [editingJob, setEditingJob] = useState<JobListing | null>(null);
   const [selectedJobForApps, setSelectedJobForApps] = useState<JobListing | null>(null);
   const [selectedJobForAudit, setSelectedJobForAudit] = useState<JobListing | null>(null);
   const [passModalVisible, setPassModalVisible] = useState(false);
@@ -152,6 +149,17 @@ export default function MyJobsScreen() {
   const isCurrentLoading = isArtisan ? isArtisanLoading : isClientLoading;
   const isCurrentFetching = isArtisan ? isArtisanFetching : isClientFetching;
   const handleRefetch = isArtisan ? refetchArtisanProposals : refetchClientJobs;
+
+  // Auto-refresh when returning from post-job or detail screens
+  useFocusEffect(
+    useCallback(() => {
+      if (!isArtisan) {
+        refetchClientJobs();
+      } else {
+        refetchArtisanProposals();
+      }
+    }, [isArtisan, refetchClientJobs, refetchArtisanProposals])
+  );
 
   // Client Job Handlers
   const handlePublish = async (job: JobListing) => {
@@ -402,7 +410,7 @@ export default function MyJobsScreen() {
         </Text>
         {!isArtisan ? (
           <TouchableOpacity
-            onPress={() => setPostModalVisible(true)}
+            onPress={() => router.push('/(app)/profile/post-job' as any)}
             style={styles.postBtn}
             activeOpacity={0.8}
           >
@@ -664,7 +672,7 @@ export default function MyJobsScreen() {
               <TouchableOpacity
                 style={styles.emptyCta}
                 activeOpacity={0.85}
-                onPress={() => setPostModalVisible(true)}
+                onPress={() => router.push('/(app)/profile/post-job' as any)}
               >
                 <Ionicons name="add-circle-outline" size={18} color={Palette.neutrals.white} />
                 <Text style={styles.emptyCtaText}>Post a Job</Text>
@@ -747,8 +755,13 @@ export default function MyJobsScreen() {
                           style={styles.outlineActionBtn}
                           activeOpacity={0.8}
                           onPress={() => {
-                            setEditingJob(job);
-                            setPostModalVisible(true);
+                            router.push({
+                              pathname: '/(app)/profile/post-job',
+                              params: {
+                                id: job.id,
+                                initialData: JSON.stringify(job),
+                              },
+                            } as any);
                           }}
                         >
                           <Ionicons name="create-outline" size={14} color={Palette.primary.darkGreen} />
@@ -825,20 +838,6 @@ export default function MyJobsScreen() {
           )
         )}
       </ScrollView>
-
-      {/* Post / Edit Job Modal */}
-      <JobPostModal
-        visible={postModalVisible}
-        initialJob={editingJob}
-        onClose={() => {
-          setPostModalVisible(false);
-          setEditingJob(null);
-        }}
-        onSuccess={() => {
-          setEditingJob(null);
-          refetchClientJobs();
-        }}
-      />
 
       {/* Review Proposals Modal */}
       <JobApplicationsModal

@@ -1,0 +1,658 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  useCreateJobMutation,
+  useGetJobByIdQuery,
+  useUpdateJobMutation,
+} from '@/services/jobsApi';
+import { JobCategory, JobListing } from '@/types/job';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+const CATEGORIES: { label: string; value: JobCategory; icon: string }[] = [
+  { label: 'Plumbing', value: 'plumbing', icon: 'water-outline' },
+  { label: 'Electrical', value: 'electrical', icon: 'flash-outline' },
+  { label: 'Carpentry', value: 'carpentry', icon: 'hammer-outline' },
+  { label: 'Painting', value: 'painting', icon: 'color-palette-outline' },
+  { label: 'Cleaning', value: 'cleaning', icon: 'sparkles-outline' },
+  { label: 'Moving', value: 'moving', icon: 'bus-outline' },
+  { label: 'HVAC / AC', value: 'hvac', icon: 'snow-outline' },
+  { label: 'Roofing', value: 'roofing', icon: 'home-outline' },
+  { label: 'Masonry', value: 'masonry', icon: 'construct-outline' },
+  { label: 'Appliance Repair', value: 'appliance_repair', icon: 'build-outline' },
+];
+
+interface PostJobFormProps {
+  initialJob: JobListing | null;
+  isEditing: boolean;
+  jobId?: string;
+}
+
+function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
+  const router = useRouter();
+  const { toast, modal } = useToast();
+  const scrollRef = useRef<ScrollView>(null);
+
+  // Form State initialized from initialJob
+  const [title, setTitle] = useState(() => initialJob?.title || '');
+  const [description, setDescription] = useState(() => initialJob?.description || '');
+  const [category, setCategory] = useState<JobCategory>(
+    () => (initialJob?.category as JobCategory) || 'plumbing'
+  );
+  const [budgetAmount, setBudgetAmount] = useState(() =>
+    initialJob?.budget_amount ? String(initialJob.budget_amount) : ''
+  );
+  const [state, setState] = useState(() => initialJob?.state || 'Lagos');
+  const [city, setCity] = useState(() => initialJob?.city || 'Lekki');
+  const [lga, setLga] = useState(() => initialJob?.lga || 'Eti-Osa');
+  const [address, setAddress] = useState(() => initialJob?.address || '');
+
+  // API Mutations
+  const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
+  const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
+  const isSubmitting = isCreating || isUpdating;
+
+  const handleSubmit = async (publishImmediately: boolean) => {
+    if (!title.trim()) {
+      toast.error('Please enter a descriptive job title.');
+      return;
+    }
+    if (!description.trim()) {
+      toast.error('Please enter details of the work needed.');
+      return;
+    }
+    const cleanBudget = budgetAmount.replace(/[^0-9.]/g, '');
+    const parsedBudget = parseFloat(cleanBudget);
+    if (isNaN(parsedBudget) || parsedBudget <= 0) {
+      toast.error('Please specify a valid budget amount in Naira.');
+      return;
+    }
+
+    try {
+      if (isEditing && jobId) {
+        await updateJob({
+          id: jobId,
+          body: {
+            title: title.trim(),
+            description: description.trim(),
+            category,
+            budget_amount: parsedBudget,
+            state: state.trim() || undefined,
+            city: city.trim() || undefined,
+            lga: lga.trim() || undefined,
+            address: address.trim() || undefined,
+            status: publishImmediately ? 'published' : 'draft',
+          },
+        }).unwrap();
+
+        toast.success(
+          publishImmediately
+            ? 'Job updated and published successfully!'
+            : 'Job draft updated successfully.'
+        );
+      } else {
+        await createJob({
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          budget_amount: parsedBudget,
+          budget_type: 'negotiable',
+          currency: 'NGN',
+          state: state.trim() || undefined,
+          city: city.trim() || undefined,
+          lga: lga.trim() || undefined,
+          address: address.trim() || undefined,
+          status: publishImmediately ? 'published' : 'draft',
+        }).unwrap();
+
+        toast.success(
+          publishImmediately
+            ? 'Job published successfully! Local artisans can now view and submit quotes.'
+            : 'Job saved as draft.'
+        );
+      }
+
+      router.back();
+    } catch (err: any) {
+      const msg = err?.data?.error || err?.data?.message || err?.message || 'Failed to save job listing.';
+      modal.error({
+        title: 'Error',
+        message: msg,
+      });
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Header Bar */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>
+          {isEditing ? 'Edit Job Lead' : 'Post a Job Lead'}
+        </Text>
+        <TouchableOpacity
+          onPress={() =>
+            modal.info({
+              title: 'Artisan Job Marketplace',
+              message:
+                'Posted jobs are broadcast to verified, background-checked artisans in your local government area. Artisans will review your requirements and submit bids directly through the app.',
+            })
+          }
+          style={styles.headerBtn}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="help-circle-outline" size={22} color={Palette.neutrals.white} />
+        </TouchableOpacity>
+      </View>
+
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Hero Banner Card */}
+          <View style={styles.heroCard}>
+            <View style={styles.heroIconCircle}>
+              <Ionicons
+                name={isEditing ? 'create' : 'briefcase'}
+                size={22}
+                color={Palette.primary.darkGreen}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroTitle}>
+                {isEditing ? 'Modify Job Specifications' : 'Broadcast to Local Artisans'}
+              </Text>
+              <Text style={styles.heroSub}>
+                {isEditing
+                  ? 'Update trade scope, target budget, or location for this work.'
+                  : 'Define your repair or project scope to receive fast, verified quotes.'}
+              </Text>
+            </View>
+          </View>
+
+          {/* Section 1: Trade Category Selector */}
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <Ionicons name="construct-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.sectionTitle}>Trade Category *</Text>
+            </View>
+            <Text style={styles.sectionSubtitle}>
+              Select the service trade that matches this repair or job
+            </Text>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryScroll}
+            >
+              {CATEGORIES.map((cat) => {
+                const isSelected = category === cat.value;
+                return (
+                  <TouchableOpacity
+                    key={cat.value}
+                    style={[styles.categoryPill, isSelected && styles.categoryPillSelected]}
+                    onPress={() => setCategory(cat.value)}
+                    activeOpacity={0.75}
+                  >
+                    <Ionicons
+                      name={cat.icon as any}
+                      size={16}
+                      color={isSelected ? Palette.neutrals.white : Palette.primary.darkGreen}
+                    />
+                    <Text
+                      style={[
+                        styles.categoryText,
+                        isSelected && styles.categoryTextSelected,
+                      ]}
+                    >
+                      {cat.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          {/* Section 2: Job Specifications */}
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <Ionicons name="document-text-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.sectionTitle}>Job Specifications</Text>
+            </View>
+
+            {/* Title */}
+            <Text style={styles.label}>Job Title *</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="e.g. Repair leaking kitchen PPR pipe & tap replacement"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={title}
+              onChangeText={setTitle}
+            />
+
+            {/* Description */}
+            <Text style={styles.label}>Detailed Description *</Text>
+            <TextInput
+              style={[styles.textInput, styles.textArea]}
+              placeholder="Describe the issue, work scope, required materials, or special timing constraints..."
+              placeholderTextColor={Palette.neutrals.ash}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              value={description}
+              onChangeText={setDescription}
+            />
+
+            {/* Budget */}
+            <Text style={styles.label}>Estimated Budget (₦) *</Text>
+            <View style={styles.budgetInputRow}>
+              <View style={styles.currencyBadge}>
+                <Text style={styles.currencyBadgeText}>₦</Text>
+              </View>
+              <TextInput
+                style={[styles.textInput, styles.flexInput, { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }]}
+                placeholder="e.g. 25,000"
+                placeholderTextColor={Palette.neutrals.ash}
+                keyboardType="numeric"
+                value={budgetAmount}
+                onChangeText={setBudgetAmount}
+              />
+            </View>
+            <Text style={styles.helperText}>
+              Artisans will bid negotiable or fixed quotes relative to this estimate.
+            </Text>
+          </View>
+
+          {/* Section 3: Job Location */}
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.sectionTitle}>Job Location</Text>
+            </View>
+            <Text style={styles.sectionSubtitle}>
+              Where will the artisan perform the requested work?
+            </Text>
+
+            {/* State & City Grid */}
+            <View style={styles.rowGrid}>
+              <View style={styles.flexInput}>
+                <Text style={styles.label}>State *</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. Lagos"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={state}
+                  onChangeText={setState}
+                />
+              </View>
+              <View style={styles.flexInput}>
+                <Text style={styles.label}>City / Area *</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. Lekki"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={city}
+                  onChangeText={setCity}
+                />
+              </View>
+            </View>
+
+            {/* LGA */}
+            <Text style={styles.label}>L.G.A. (Local Government Area)</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="e.g. Eti-Osa"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={lga}
+              onChangeText={setLga}
+            />
+
+            {/* Street Address */}
+            <Text style={styles.label}>Street Address or Landmark (Optional)</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="e.g. 14 Admiralty Way, Lekki Phase 1"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={address}
+              onChangeText={setAddress}
+            />
+          </View>
+
+          {/* Action Buttons within ScrollView so they are never blocked by the keyboard */}
+          <View style={styles.actionRow}>
+            <TouchableOpacity
+              style={styles.draftBtn}
+              onPress={() => handleSubmit(false)}
+              disabled={isSubmitting}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="save-outline" size={16} color={Palette.neutrals.charcoal} />
+              <Text style={styles.draftBtnText}>Save Draft</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.publishBtn, isSubmitting && styles.btnDisabled]}
+              onPress={() => handleSubmit(true)}
+              disabled={isSubmitting}
+              activeOpacity={0.85}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator color={Palette.neutrals.white} size="small" />
+              ) : (
+                <>
+                  <Ionicons name="paper-plane" size={16} color={Palette.neutrals.white} />
+                  <Text style={styles.publishBtnText}>
+                    {isEditing ? 'Save & Publish' : 'Publish Job'}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+export default function PostJobScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string; initialData?: string }>();
+  const jobId = params.id;
+
+  // If initialData was passed via params, parse it immediately
+  const parsedInitialJob = useMemo<JobListing | null>(() => {
+    if (params.initialData) {
+      try {
+        return JSON.parse(params.initialData);
+      } catch (e) {
+        console.warn('Failed to parse initialData params:', e);
+      }
+    }
+    return null;
+  }, [params.initialData]);
+
+  // Fetch job details by ID if initial data not provided in params
+  const { data: fetchedJob, isLoading: isLoadingJob } = useGetJobByIdQuery(jobId || '', {
+    skip: !jobId || Boolean(parsedInitialJob),
+  });
+
+  const activeJob = parsedInitialJob || fetchedJob || null;
+  const isEditing = Boolean(jobId);
+
+  if (isEditing && isLoadingJob && !activeJob) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.headerBtn}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Edit Job Lead</Text>
+          <View style={{ width: 34 }} />
+        </View>
+        <View style={styles.centerLoading}>
+          <ActivityIndicator size="large" color={Palette.neutrals.white} />
+          <Text style={styles.loadingText}>Loading job specifications...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <PostJobForm
+      key={activeJob?.id || 'new-job'}
+      initialJob={activeJob}
+      isEditing={isEditing}
+      jobId={jobId}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  header: {
+    height: 56,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.md,
+  },
+  headerBtn: {
+    padding: 6,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.white,
+  },
+  centerLoading: {
+    flex: 1,
+    backgroundColor: Palette.neutrals.offWhite,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  loadingText: {
+    fontFamily: 'P600',
+    fontSize: 14,
+    color: Palette.neutrals.ash,
+  },
+  scrollContent: {
+    backgroundColor: Palette.neutrals.offWhite,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.md,
+    gap: SpacingScale.md,
+    paddingBottom: Platform.OS === 'ios' ? 60 : 40,
+  },
+  heroCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.neutrals.white,
+    padding: SpacingScale.md,
+    borderRadius: 16,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.mist,
+  },
+  heroIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Palette.primary.paleGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTitle: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.ink,
+  },
+  heroSub: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  sectionCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.mist,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  sectionTitle: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.ink,
+  },
+  sectionSubtitle: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    marginBottom: 12,
+  },
+  categoryScroll: {
+    paddingVertical: 4,
+    gap: 8,
+  },
+  categoryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: Palette.primary.paleGreen,
+    marginRight: 6,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
+  categoryPillSelected: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  categoryText: {
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.primary.darkGreen,
+  },
+  categoryTextSelected: {
+    color: Palette.neutrals.white,
+  },
+  label: {
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: Palette.neutrals.charcoal,
+    marginTop: SpacingScale.sm,
+    marginBottom: 6,
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.ink,
+    backgroundColor: Palette.neutrals.white,
+  },
+  textArea: {
+    minHeight: 90,
+  },
+  budgetInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  currencyBadge: {
+    width: 44,
+    height: 44,
+    backgroundColor: Palette.neutrals.lightGrey,
+    borderWidth: 1,
+    borderRightWidth: 0,
+    borderColor: Palette.neutrals.border,
+    borderTopLeftRadius: 12,
+    borderBottomLeftRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  currencyBadgeText: {
+    fontFamily: 'P700',
+    fontSize: 16,
+    color: Palette.neutrals.charcoal,
+  },
+  helperText: {
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: Palette.neutrals.ash,
+    marginTop: 4,
+  },
+  rowGrid: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  flexInput: {
+    flex: 1,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.md,
+    marginTop: SpacingScale.xs,
+  },
+  draftBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.border,
+    backgroundColor: Palette.neutrals.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  draftBtnText: {
+    fontFamily: 'P600',
+    fontSize: 14,
+    color: Palette.neutrals.charcoal,
+  },
+  publishBtn: {
+    flex: 2,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  btnDisabled: {
+    opacity: 0.6,
+  },
+  publishBtnText: {
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.white,
+  },
+});

@@ -51,6 +51,8 @@ export default function AppLayout() {
       <Stack.Screen name="profile/tenant-invitations" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/add-tenant" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/referrals" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/jobs" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/post-job" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/premium" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/settings" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/index" options={{ animation: 'slide_from_right' }} />
