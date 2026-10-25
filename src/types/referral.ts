@@ -1,17 +1,29 @@
-export interface ReferralSummary {
-  total_referrals: number;
-  pending_count: number;
-  qualified_count: number;
-  total_reward_disbursed: number;
+export type RewardStatus = 'disbursed' | 'pending' | string;
+export type ReferralStatus = 'qualified' | 'pending' | string;
+
+export interface Referral {
+  id: string;
+  referred_user_name: string;
+  referred_user_avatar: string | null;
+  referral_status: ReferralStatus;
+  joined_at: string;
+  qualified_at: string | null;
+  reward_amount: number;
+  reward_status: RewardStatus;
   currency: string;
+  // Backward compatibility
+  status?: string;
+  created_at?: string;
 }
 
-export interface ReferralItem {
-  id: string;
-  referred_user_name?: string;
-  status: string;
-  reward_amount?: number;
-  created_at?: string;
+export type ReferralItem = Referral;
+
+export interface ReferralSummary {
+  currency: string;
+  pending_count: number;
+  qualified_count: number;
+  total_referrals: number;
+  total_reward_disbursed: number;
 }
 
 export interface ReferralPagination {
@@ -23,7 +35,14 @@ export interface ReferralPagination {
 
 export interface UserReferralsData {
   referral_code: string;
+  referrals: Referral[];
   summary: ReferralSummary;
-  referrals: ReferralItem[];
   pagination?: ReferralPagination;
 }
+
+export interface ReferralResponse {
+  success: boolean;
+  message: string;
+  data: UserReferralsData;
+}
+

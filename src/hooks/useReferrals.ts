@@ -18,8 +18,6 @@ export function useReferrals() {
     refetch,
   } = useGetUserReferralsQuery();
 
-  console.log('referall data', data)
-
   const referralCode =
     data?.data?.referral_code ||
     user?.referralCode ||
@@ -34,8 +32,6 @@ export function useReferrals() {
   const referrals = data?.data?.referrals ?? [];
   const pagination = data?.data?.pagination;
 
-  console.log('referrals', referrals)
-  console.log('summary', summary)
 
 
   const handleCopyCode = () => {

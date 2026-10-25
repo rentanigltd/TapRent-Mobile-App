@@ -1,5 +1,6 @@
 import { Palette, SpacingScale } from '@/constants/theme';
 import { ReferralItem } from '@/types/referral';
+import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -20,6 +21,26 @@ export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
   currency = 'NGN',
 }) => {
   const currencySymbol = currency === 'NGN' ? '₦' : `${currency} `;
+
+  const formatJoinedDate = (isoStr?: string) => {
+    if (!isoStr) return null;
+    try {
+      const d = new Date(isoStr);
+      const datePart = d.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+      const timePart = d.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      });
+      return `Joined: ${datePart}, ${timePart} UTC`;
+    } catch {
+      return `Joined: ${isoStr}`;
+    }
+  };
 
   return (
     <View style={styles.cardContainer}>
@@ -53,7 +74,6 @@ export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
           )}
         </View>
       ) : referrals.length === 0 ? (
-
         <View style={styles.emptyContainer}>
           <View style={styles.emptyIconBox}>
             <Ionicons name="people-outline" size={28} color={Palette.neutrals.ash} />
@@ -66,19 +86,12 @@ export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
       ) : (
         <View style={styles.listContainer}>
           {referrals.map((item, index) => {
-            const isQualified =
-              (item.status || '').toLowerCase() === 'qualified' ||
-              (item.status || '').toLowerCase() === 'completed';
-            const statusColor = isQualified
-              ? Palette.semantic.successGreen
-              : Palette.semantic.warning;
-            const dateStr = item.created_at
-              ? new Date(item.created_at).toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })
-              : null;
+            const statusKey = (item.referral_status || item.status || 'pending').toLowerCase();
+            const isQualified = statusKey === 'qualified' || statusKey === 'completed';
+            const rewardStatusKey = (item.reward_status || 'pending').toLowerCase();
+            const isDisbursed = rewardStatusKey === 'disbursed';
+
+            const joinedDateStr = formatJoinedDate(item.joined_at || item.created_at);
 
             return (
               <View
@@ -88,19 +101,23 @@ export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
                   index < referrals.length - 1 && styles.itemBorder,
                 ]}
               >
-                <View style={styles.userIconBox}>
-                  <Ionicons
-                    name="person-outline"
-                    size={16}
-                    color={Palette.primary.darkGreen}
-                  />
-                </View>
+                <UserAvatar
+                  name={item.referred_user_name || 'Invited Friend'}
+                  avatarUrl={item.referred_user_avatar || undefined}
+                  size={42}
+                />
+
                 <View style={styles.itemInfo}>
-                  <Text style={styles.userName}>
-                    {item.referred_user_name || `Invited Friend`}
+                  <Text style={styles.userName} numberOfLines={1}>
+                    {item.referred_user_name || 'Invited Friend'}
                   </Text>
-                  {dateStr && <Text style={styles.itemDate}>{dateStr}</Text>}
+                  {joinedDateStr && (
+                    <Text style={styles.itemDate} numberOfLines={1}>
+                      {joinedDateStr}
+                    </Text>
+                  )}
                 </View>
+
                 <View style={styles.itemMeta}>
                   <View
                     style={[
@@ -108,14 +125,44 @@ export const ReferralHistoryCard: React.FC<ReferralHistoryCardProps> = ({
                       { backgroundColor: isQualified ? '#E6F4EA' : '#FEF3D6' },
                     ]}
                   >
-                    <Text style={[styles.statusText, { color: statusColor }]}>
-                      {item.status || 'Pending'}
+                    <Ionicons
+                      name={isQualified ? 'checkmark-circle' : 'time-outline'}
+                      size={11}
+                      color={isQualified ? Palette.semantic.successGreen : Palette.semantic.warning}
+                    />
+                    <Text
+                      style={[
+                        styles.statusText,
+                        { color: isQualified ? Palette.semantic.successGreen : Palette.semantic.warning },
+                      ]}
+                    >
+                      {isQualified ? 'Qualified' : 'Pending'}
                     </Text>
                   </View>
+
                   {typeof item.reward_amount === 'number' && item.reward_amount > 0 && (
-                    <Text style={styles.rewardText}>
-                      +{currencySymbol}{item.reward_amount.toLocaleString()}
-                    </Text>
+                    <View style={styles.rewardContainer}>
+                      <Text style={styles.rewardText}>
+                        {currencySymbol}{item.reward_amount.toLocaleString()} reward
+                      </Text>
+                      {item.reward_status && (
+                        <View style={styles.rewardStatusRow}>
+                          <Ionicons
+                            name={isDisbursed ? 'flash' : 'time-outline'}
+                            size={10}
+                            color={isDisbursed ? Palette.semantic.successGreen : Palette.neutrals.ash}
+                          />
+                          <Text
+                            style={[
+                              styles.rewardStatusText,
+                              isDisbursed && styles.rewardStatusDisbursedText,
+                            ]}
+                          >
+                            {isDisbursed ? 'Disbursed' : 'Pending'}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
                   )}
                 </View>
               </View>
@@ -200,28 +247,21 @@ const styles = StyleSheet.create({
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    gap: 10,
+    paddingVertical: 12,
+    gap: 12,
   },
   itemBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.border,
-  },
-  userIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderBottomColor: Palette.neutrals.mist,
   },
   itemInfo: {
     flex: 1,
   },
   userName: {
     fontFamily: 'P700',
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
+    textTransform: 'capitalize',
   },
   itemDate: {
     fontFamily: 'P400',
@@ -231,10 +271,13 @@ const styles = StyleSheet.create({
   },
   itemMeta: {
     alignItems: 'flex-end',
-    gap: 4,
+    gap: 3,
   },
   statusBadge: {
-    paddingHorizontal: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
   },
@@ -243,10 +286,29 @@ const styles = StyleSheet.create({
     fontSize: 11,
     textTransform: 'capitalize',
   },
+  rewardContainer: {
+    alignItems: 'flex-end',
+    marginTop: 2,
+  },
   rewardText: {
     fontFamily: 'P700',
     fontSize: 12,
+    color: Palette.primary.darkGreen,
+  },
+  rewardStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: 1,
+  },
+  rewardStatusText: {
+    fontFamily: 'P500',
+    fontSize: 10,
+    color: Palette.neutrals.ash,
+  },
+  rewardStatusDisbursedText: {
     color: Palette.semantic.successGreen,
+    fontFamily: 'P600',
   },
   retryBtn: {
     backgroundColor: Palette.primary.paleGreen,
@@ -261,4 +323,5 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
 });
+
 
