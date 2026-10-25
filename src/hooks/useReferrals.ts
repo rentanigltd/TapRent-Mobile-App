@@ -32,6 +32,10 @@ export function useReferrals() {
   const referrals = data?.data?.referrals ?? [];
   const pagination = data?.data?.pagination;
 
+  console.log('referrals', referrals)
+  console.log('summary', summary)
+
+
   const handleCopyCode = () => {
     if (!referralCode) {
       toast.info('Referral code is still loading. Please try again shortly.');
