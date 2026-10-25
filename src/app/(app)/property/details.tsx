@@ -1,4 +1,5 @@
 import { PropertySpecsRow } from '@/components/property/details/PropertySpecsRow';
+import { RecommendInspectionModal } from '@/components/property/details/RecommendInspectionModal';
 import { ReviewList } from '@/components/review/ReviewList';
 import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -61,6 +62,10 @@ const PropertyDetails = () => {
         handleInquirePurchase,
         handleReportListing,
         handleOwnerPress,
+        isInspectionModalVisible,
+        handleCloseInspectionModal,
+        handleBookInspectionFromModal,
+        handleProceedApplyFromModal,
         router,
     } = usePropertyDetails();
 
@@ -524,6 +529,15 @@ const PropertyDetails = () => {
                     />
                 </View>
             </Modal>
+
+            {/* Pre-application Recommend Physical Inspection Modal */}
+            <RecommendInspectionModal
+                visible={isInspectionModalVisible}
+                onClose={handleCloseInspectionModal}
+                onBookInspection={handleBookInspectionFromModal}
+                onProceedApply={handleProceedApplyFromModal}
+                isApplying={isApplying}
+            />
         </SafeAreaView>
     );
 };

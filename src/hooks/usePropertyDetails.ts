@@ -245,6 +245,8 @@ export function usePropertyDetails() {
     rawStatus === 'short_let' ||
     (!isForSale && rawStatus !== 'rented');
 
+  const [isInspectionModalVisible, setIsInspectionModalVisible] = useState(false);
+
   const handleApplyRent = () => {
     if (!property) return;
     if (isForSale) {
@@ -265,18 +267,21 @@ export function usePropertyDetails() {
     }
 
     // Pre-application warning recommending physical inspection before committing
-    modal.info({
-      title: "Recommend Physical Inspection",
-      message: "We strongly recommend scheduling and completing an in-person physical inspection before applying for rent. Are you sure you want to proceed directly with your rental application?",
-      confirmLabel: "Proceed with Application",
-      cancelLabel: "Book Inspection First",
-      onConfirm: () => {
-        executeApplyRent();
-      },
-      onCancel: () => {
-        handleBookInspection();
-      },
-    });
+    setIsInspectionModalVisible(true);
+  };
+
+  const handleCloseInspectionModal = () => {
+    setIsInspectionModalVisible(false);
+  };
+
+  const handleBookInspectionFromModal = () => {
+    setIsInspectionModalVisible(false);
+    handleBookInspection();
+  };
+
+  const handleProceedApplyFromModal = () => {
+    setIsInspectionModalVisible(false);
+    executeApplyRent();
   };
 
   const executeApplyRent = async () => {
@@ -404,6 +409,10 @@ export function usePropertyDetails() {
     handleInquirePurchase,
     handleReportListing,
     handleOwnerPress,
+    isInspectionModalVisible,
+    handleCloseInspectionModal,
+    handleBookInspectionFromModal,
+    handleProceedApplyFromModal,
     router,
   };
 }
