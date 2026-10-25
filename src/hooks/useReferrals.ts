@@ -18,6 +18,8 @@ export function useReferrals() {
     refetch,
   } = useGetUserReferralsQuery();
 
+  console.log('referall data', data)
+
   const referralCode =
     data?.data?.referral_code ||
     user?.referralCode ||
