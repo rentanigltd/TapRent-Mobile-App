@@ -254,6 +254,23 @@ export function useWallet() {
   const handleOpenTxDetail = (tx: LedgerTransaction) => {
     setSelectedTransaction(tx);
     setIsTxDetailVisible(true);
+    router.push({
+      pathname: '/(app)/wallet/transaction-detail',
+      params: {
+        id: tx.id,
+        transaction_reference: tx.transaction_reference,
+        entry_type: tx.entry_type,
+        transaction_category: tx.transaction_category,
+        amount: String(tx.amount),
+        fee_amount: String(tx.fee_amount),
+        net_amount: String(tx.net_amount),
+        currency: tx.currency,
+        payment_method: tx.payment_method || '',
+        status: tx.status,
+        narration: tx.narration || '',
+        created_at: tx.created_at,
+      },
+    } as any);
   };
 
   const handleCloseTxDetail = () => {

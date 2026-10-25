@@ -1,5 +1,4 @@
 import {
-  TransactionDetailModal,
   WalletLedgerSummaryCard,
   WalletTransactionHistory,
 } from '@/components/wallet';
@@ -30,10 +29,7 @@ export default function WalletTransactionsScreen() {
     totalLedgerCount,
     isRefreshing,
     handleRefresh,
-    selectedTransaction,
-    isTxDetailVisible,
     handleOpenTxDetail,
-    handleCloseTxDetail,
   } = useWallet();
 
   return (
@@ -98,13 +94,6 @@ export default function WalletTransactionsScreen() {
           onSelectTransaction={handleOpenTxDetail}
         />
       </ScrollView>
-
-      {/* Transaction Detail Audit Modal */}
-      <TransactionDetailModal
-        visible={isTxDetailVisible}
-        onClose={handleCloseTxDetail}
-        transaction={selectedTransaction}
-      />
     </SafeAreaView>
   );
 }

@@ -2,7 +2,6 @@ import {
   BankAccountsSection,
   EscrowDepositNoticeBanner,
   RecentTransactionsSection,
-  TransactionDetailModal,
   WalletBalanceCard,
   WalletFrozenBanner,
   WalletHeader,
@@ -42,10 +41,7 @@ export default function MyWalletScreen() {
     totalLedgerCount,
     isRefreshing,
     handleRefresh,
-    selectedTransaction,
-    isTxDetailVisible,
     handleOpenTxDetail,
-    handleCloseTxDetail,
   } = useWallet();
 
   const isLandlordOrAgent = accountType === 'Landlord' || accountType === 'Agent';
@@ -118,13 +114,6 @@ export default function MyWalletScreen() {
           onViewAllPress={() => router.push('/(app)/wallet/transactions')}
         />
       </ScrollView>
-
-      {/* Transaction Detail Audit Modal */}
-      <TransactionDetailModal
-        visible={isTxDetailVisible}
-        onClose={handleCloseTxDetail}
-        transaction={selectedTransaction}
-      />
     </SafeAreaView>
   );
 }
