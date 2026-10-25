@@ -355,7 +355,7 @@ export default function InspectionBookingScreen() {
                 onPress={() => {
                   setEscrowModalVisible(false);
                   router.push({
-                    pathname: '/(app)/wallet/index',
+                    pathname: '/(app)/wallet',
                     params: {
                       type: 'escrow_deposit',
                       booking_id: createdBookingDetails?.id,

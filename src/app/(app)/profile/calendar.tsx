@@ -578,7 +578,7 @@ export default function CalendarScreen() {
                   activeOpacity={0.85}
                   onPress={() =>
                     router.push({
-                      pathname: '/(app)/wallet/index',
+                      pathname: '/(app)/wallet',
                       params: {
                         type: 'escrow_deposit',
                         booking_id: bookingId,

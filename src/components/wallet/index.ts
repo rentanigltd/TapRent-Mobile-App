@@ -8,7 +8,7 @@ export { TopUpModal } from './TopUpModal';
 export { TransactionDetailModal } from './TransactionDetailModal';
 export { WithdrawModal } from './WithdrawModal';
 
-// Reusable Wallet Feature Components
+export { EscrowDepositNoticeBanner } from './EscrowDepositNoticeBanner';
 export { WalletBalanceCard } from './WalletBalanceCard';
 export { WalletFeePolicyCard } from './WalletFeePolicyCard';
 export { WalletFrozenBanner } from './WalletFrozenBanner';

@@ -1,5 +1,6 @@
 import {
   BankAccountsSection,
+  EscrowDepositNoticeBanner,
   TransactionDetailModal,
   WalletBalanceCard,
   WalletFrozenBanner,
@@ -9,11 +10,21 @@ import {
 } from '@/components/wallet';
 import { Palette, SpacingScale } from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
-import React from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function MyWalletScreen() {
+  const params = useLocalSearchParams<{
+    type?: string;
+    booking_id?: string;
+    amount?: string;
+    title?: string;
+  }>();
+  const [isEscrowDismissed, setIsEscrowDismissed] = useState(false);
+  const showEscrowNotice = params?.type === 'escrow_deposit' && !isEscrowDismissed;
+
   const {
     router,
     accountType,
@@ -64,6 +75,19 @@ export default function MyWalletScreen() {
       >
         {/* Frozen Alert Banner */}
         {isFrozen && <WalletFrozenBanner />}
+
+        {/* Escrow Deposit Notice Banner */}
+        {showEscrowNotice && (
+          <EscrowDepositNoticeBanner
+            title={params.title}
+            amount={params.amount}
+            bookingId={params.booking_id}
+            availableCash={availableCash}
+            onDismiss={() => setIsEscrowDismissed(true)}
+            onTopUpPress={() => router.push('/(app)/wallet/topup')}
+            onCalendarPress={() => router.push('/(app)/profile/calendar')}
+          />
+        )}
 
         {/* Hero Cash Balance Card */}
         <WalletBalanceCard
