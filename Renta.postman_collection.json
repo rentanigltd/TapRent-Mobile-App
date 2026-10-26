@@ -883,7 +883,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\", // john doe\n    \"phone_number\": \"{{phone_number}}\", // format should be in +2348123456789\n    \"email\": \"{{$randomEmail}}\",\n    \"role\": \"{{user_role}}\" // tenant, landlord, service_provider, agent\n    // \"referral_code\": \"{{referral_code}}\" // optional\n}",
+              "raw": "{\n    \"password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\",\n    \"full_name\": \"{{$randomFullName}}\", // john doe\n    \"phone_number\": \"{{phone_number}}\", // format should be in +2348123456789\n    \"email\": \"{{$randomEmail}}\",\n    \"role\": \"{{user_role}}\", // tenant, landlord, service_provider, agent\n    \"referral_code\": \"{{referral_code}}\" // optional\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2878,6 +2878,56 @@
                 }
               },
               "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"amount\": 1000,\n    \"bank_account_id\": \"{{test_bank_account_id}}\", // gotten from the user banks endpoint and it is optional as it would use the default account number set on the backend\n    \"password\": \"{{password}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/user/wallet/withdraw",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "user",
+                        "wallet",
+                        "withdraw"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "dd6ff3e5-7f65-4288-becb-af2955cdb75c"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sun, 25 Oct 2026 16:54:54 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "410"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Withdrawal processed successfully\",\n  \"data\": {\n    \"transaction_id\": \"01a173fc-8a9d-7568-b8c5-1a94ff3dc988\",\n    \"transaction_reference\": \"WTH_20261025_4413F919CD43\",\n    \"gross_amount\": 1000,\n    \"fee_amount\": 500,\n    \"net_amount\": 500,\n    \"currency\": \"NGN\",\n    \"status\": \"pending\",\n    \"bank_name\": \"Zenith Bank\",\n    \"masked_account_number\": \"******9119\",\n    \"new_available_balance\": 0,\n    \"created_at\": \"2026-10-25T17:54:54.393804355+01:00\"\n  }\n}"
+                },
                 {
                   "name": "400 - Bad Request",
                   "originalRequest": {
@@ -6719,6 +6769,47 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"User details retrieved successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"full_name\": \"Jeanne Kovacek\",\n      \"email\": \"Reynold_Grimes@yahoo.com\",\n      \"phone_number\": \"972-834-2043\",\n      \"role\": \"admin\",\n      \"status\": \"active\",\n      \"referral_code\": \"REF-FB84B6E8\",\n      \"referred_by\": \"01a061be-95be-79b5-a7ff-a8caf3dc858a\",\n      \"is_phone_verified\": false,\n      \"created_at\": \"2026-09-02T11:52:15.336998+01:00\",\n      \"updated_at\": \"2026-09-02T11:52:15.336998+01:00\"\n    },\n    \"kyc\": null,\n    \"recent_audit_logs\": []\n  }\n}"
+                },
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/users/{{user_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "users",
+                        "{{user_id}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "52b1f00e-2ac1-4d0d-8019-d18ed648fcf8"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sat, 24 Oct 2026 18:28:18 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "1185"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"User details retrieved successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"01a16f0b-9024-7853-b56c-f960199ece1a\",\n      \"full_name\": \"miss michael heaney\",\n      \"email\": \"helene45@yahoo.com\",\n      \"phone_number\": \"2348005475511\",\n      \"role\": \"tenant\",\n      \"status\": \"active\",\n      \"referral_code\": \"REF-AA990A77\",\n      \"referred_by\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n      \"is_phone_verified\": false,\n      \"is_email_verified\": true,\n      \"created_at\": \"2026-10-24T18:53:11.204547+01:00\",\n      \"updated_at\": \"2026-10-24T19:02:38.625205+01:00\"\n    },\n    \"kyc\": {\n      \"id\": \"01a16f0b-9039-769f-9865-0382a9a0d381\",\n      \"user_id\": \"01a16f0b-9024-7853-b56c-f960199ece1a\",\n      \"country\": \"Nigeria\",\n      \"state\": \"Edo\",\n      \"lga\": \"Ikpoba-okha\",\n      \"id_type\": \"nin\",\n      \"id_number\": \"12345678901\",\n      \"id_image_url\": \"http://placeimg.com/640/480\",\n      \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n      \"verification_status\": \"pending\",\n      \"created_at\": \"2026-10-24T18:53:11.225858+01:00\",\n      \"updated_at\": \"2026-10-24T19:06:31.02354+01:00\"\n    },\n    \"tenant_profile\": {\n      \"created_at\": \"2026-10-24T18:53:11.22974+01:00\",\n      \"employment_status\": \"\",\n      \"id\": \"01a16f0b-903c-764c-9607-de580a867356\",\n      \"monthly_income_range\": \"\",\n      \"updated_at\": \"2026-10-24T18:53:11.22974+01:00\",\n      \"user_id\": \"01a16f0b-9024-7853-b56c-f960199ece1a\"\n    },\n    \"recent_audit_logs\": []\n  }\n}"
                 }
               ]
             },
@@ -6892,6 +6983,63 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"invalid status: must be active, suspended, deactivated, or flagged\"\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"status\": \"active\", // active, suspended, deactivated, flagged\n    // \"reason\": \"{{$randomJobDescriptor}}\",\n    \"reason\": \"verified landlord\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/users/:id/status",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "users",
+                        ":id",
+                        "status"
+                      ],
+                      "variable": [
+                        {
+                          "key": "id",
+                          "value": "01a16f0b-9024-7853-b56c-f960199ece1a"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "content-type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "x-request-id",
+                      "value": "32b84fd3-18d2-4dac-900f-c50d33169071"
+                    },
+                    {
+                      "key": "date",
+                      "value": "Sat, 24 Oct 2026 19:32:46 GMT"
+                    },
+                    {
+                      "key": "content-length",
+                      "value": "62"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"User status updated successfully\"\n}"
                 }
               ]
             }
@@ -9899,7 +10047,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"date\": \"2026-10-05\", // YYYY-MM-DD\n    \"start_time\": \"09:00\",\n    \"end_time\": \"23:00\",\n    \"slot_duration_minutes\": 30,\n    \"break_duration_minutes\": 0\n}",
+                  "raw": "{\n    \"start_date\": \"2026-11-01\",\n    \"end_date\": \"2026-11-07\",\n    \"exclude_weekends\": true,\n    \"start_time\": \"09:00\",\n    \"end_time\": \"17:00\",\n    \"slot_duration_minutes\": 30\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9923,7 +10071,8 @@
                       "value": "{{property_id}}"
                     }
                   ]
-                }
+                },
+                "description": "### `POST` `/api/v1/properties/{{property_id}}/inspection-slots/batch`\n\nGenerates recurring inspection appointment slots across one or multiple days with configurable duration, rest breaks, weekend exclusion, and specific weekday filters.\n\n---\n\n### Request Headers\n\n| Header | Value | Required | Description |\n| --- | --- | --- | --- |\n| `Authorization` | `Bearer {{jwt_token}}` | **Yes** | Bearer JWT token of the Property Owner (`landlord`), Assigned `agent`, or Platform `admin`. |\n| `Content-Type` | `application/json` | **Yes** | Payload format. |\n\n---\n\n### Path Variables\n\n| Variable | Type | Description |\n| --- | --- | --- |\n| `property_id` | `string` | The UUID of the property for which to generate inspection slots. |\n\n---\n\n### Request Body Parameters (JSON)\n\n| Parameter | Type | Required | Default | Description |\n| --- | --- | --- | --- | --- |\n| `start_date` | `string` | **Yes**\\* | — | Start date of schedule range in `YYYY-MM-DD` format (e.g. `\"2026-11-01\"`). Must be today or future. _\\*Required if_ `_date_` _is omitted._ |\n| `end_date` | `string` | No | `start_date` | End date of schedule range in `YYYY-MM-DD` format (e.g. `\"2026-11-07\"`). Must be `>= start_date`. Maximum span: **60 days**. |\n| `date` | `string` | No | — | Legacy single date parameter in `YYYY-MM-DD` format. When passed, automatically sets both `start_date` and `end_date`. |\n| `exclude_weekends` | `boolean` | No | `false` | When set to `true`, automatically skips Saturdays and Sundays across the date range. |\n| `days_of_week` | `array[string]` | No | `[]` | Optional whitelist of allowed days. Case-insensitive (e.g. `[\"monday\", \"wednesday\", \"friday\"]` or `[\"mon\", \"wed\"]`). |\n| `start_time` | `string` | **Yes** | — | Daily availability window start time in 24-hour format `HH:MM` (e.g. `\"09:00\"`). |\n| `end_time` | `string` | **Yes** | — | Daily availability window end time in 24-hour format `HH:MM` (e.g. `\"17:00\"`). Must be after `start_time`. |\n| `slot_duration_minutes` | `integer` | No | `30` | Duration of each individual inspection slot in minutes (Allowed range: `15` to `180`). |\n| `break_duration_minutes` | `integer` | No | `0` | Buffer/rest period between consecutive slots in minutes. |\n\n---\n\n### Example Request Bodies\n\n#### 1\\. Multi-Day Range with Weekend Exclusion (Most Common)\n\n``` json\n{\n  \"start_date\": \"2026-11-01\",\n  \"end_date\": \"2026-11-07\",\n  \"exclude_weekends\": true,\n  \"start_time\": \"09:00\",\n  \"end_time\": \"17:00\",\n  \"slot_duration_minutes\": 30,\n  \"break_duration_minutes\": 0\n}\n\n ```\n\n#### 2\\. Specific Weekdays Filter (e.g. Tuesdays & Thursdays)\n\n``` json\n{\n  \"start_date\": \"2026-11-01\",\n  \"end_date\": \"2026-11-30\",\n  \"days_of_week\": [\"tuesday\", \"thursday\"],\n  \"start_time\": \"10:00\",\n  \"end_time\": \"14:00\",\n  \"slot_duration_minutes\": 45,\n  \"break_duration_minutes\": 15\n}\n\n ```\n\n#### 3\\. Single Day Quick Generation (Legacy Compatible)\n\n``` json\n{\n  \"date\": \"2026-11-05\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"13:00\",\n  \"slot_duration_minutes\": 30\n}\n\n ```\n\n---\n\n### Responses\n\n#### `201 Created` — Slots Generated Successfully\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Inspection slots generated successfully\",\n  \"data\": {\n    \"property_id\": \"01a16f0b-9024-7853-b56c-f960199ece1a\",\n    \"start_date\": \"2026-11-01\",\n    \"end_date\": \"2026-11-07\",\n    \"total_days\": 5,\n    \"count\": 80,\n    \"slots\": [\n      {\n        \"id\": \"e4b2d31c-3e61-4886-bdcb-d87b3e028bfa\",\n        \"property_id\": \"01a16f0b-9024-7853-b56c-f960199ece1a\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-10-26T00:00:00Z\",\n        \"updated_at\": \"2026-10-26T00:00:00Z\"\n      }\n    ]\n  }\n}\n\n ```\n\n#### `400 Bad Request` — Validation Error\n\nReturned when date formats, bounds, or time spans are invalid:\n\n- `\"invalid date format, expected YYYY-MM-DD\"`\n    \n- `\"cannot create or book inspection slots for a past date\"`\n    \n- `\"start_date cannot be after end_date\"`\n    \n- `\"date range cannot exceed 60 days per batch\"`\n    \n- `\"end_time must be later than start_time\"`\n    \n- `\"slot duration must be between 15 and 180 minutes\"`\n    \n- `\"no inspection slots generated: time window too short or all dates excluded by weekend/day filters\"`\n    \n\n```\n{\n  \"success\": false,\n  \"message\": \"start_date cannot be after end_date\"\n}\n\n ```\n\n#### `403 Forbidden` — Unauthorized User\n\nReturned if the authenticated user is neither the owner (`landlord`), assigned `agent`, nor a platform `admin`:\n\n``` json\n{\n  \"success\": false,\n  \"message\": \"you do not have permission to manage inspections for this property\"\n}\n\n ```\n\n#### `404 Not Found` — Property Not Found\n\n``` json\n{\n  \"success\": false,\n  \"message\": \"Property not found\"\n}\n\n ```"
               },
               "response": [
                 {
@@ -9933,7 +10082,7 @@
                     "header": [],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"date\": \"2026-09-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"15:00\",\n  \"slot_duration_minutes\": 30,\n  \"break_duration_minutes\": 0\n}",
+                      "raw": "{\n    \"start_date\": \"2026-11-01\",\n    \"end_date\": \"2026-11-07\",\n    \"exclude_weekends\": true,\n    \"start_time\": \"09:00\",\n    \"end_time\": \"17:00\",\n    \"slot_duration_minutes\": 30\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -9954,7 +10103,7 @@
                       "variable": [
                         {
                           "key": "property_id",
-                          "value": "3078ff0c-9976-4e2f-b13e-7d541fd7177f"
+                          "value": "{{property_id}}"
                         }
                       ]
                     }
@@ -9968,8 +10117,12 @@
                       "value": "application/json"
                     },
                     {
+                      "key": "x-request-id",
+                      "value": "60c90689-2970-4fdd-9b03-96b56ba35001"
+                    },
+                    {
                       "key": "date",
-                      "value": "Tue, 08 Sep 2026 11:22:46 GMT"
+                      "value": "Sun, 25 Oct 2026 23:09:48 GMT"
                     },
                     {
                       "key": "transfer-encoding",
@@ -9977,7 +10130,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection slots generated successfully\",\n  \"data\": {\n    \"count\": 12,\n    \"date\": \"2026-09-15\",\n    \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n    \"slots\": [\n      {\n        \"id\": \"8b6f537e-9171-4bf2-95c9-65868d15f48e\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"c33e3bc5-df2d-4f25-9dca-76ae91a212f5\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"e39e20b4-fe16-4e80-80e3-ae8b8693dadf\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"2feb8fc3-d995-4fea-877c-d1c2a4a91317\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"dd252093-b68c-42d5-8495-8f11100cb764\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"69e0b602-b5cc-44cc-8e5d-207ecf22770f\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"f639a1dd-1246-4b32-8253-582d6e1c5d52\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"86b546fa-e8b5-41e4-a91b-1ee67a1189f6\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"43c4488f-aaa6-42cd-a3d4-a098feaa41e9\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"2b8189f7-694e-465c-a6c0-075ed7e9db69\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"deccafb5-7390-4e71-bf99-656a44a0b134\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"9a555c53-1281-42be-8467-9c8d053ebd12\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      }\n    ]\n  }\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection slots generated successfully\",\n  \"data\": {\n    \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n    \"start_date\": \"2026-11-01\",\n    \"end_date\": \"2026-11-07\",\n    \"total_days\": 5,\n    \"count\": 80,\n    \"slots\": [\n      {\n        \"id\": \"5de1049a-ea1c-4488-b4c6-befc9fa9f1fc\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"6ca9adfd-2ca2-46fa-8965-27f6dbc41365\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"01922a20-d14a-4f79-a966-3b71950289c8\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"82b260a6-0614-40ce-b8a4-c964cd80fd77\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"a94efac0-f893-416a-98d8-9852eb012d33\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"6fad7c46-15bb-464c-b9ac-f15c16f7b8c7\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"0a333598-65be-4b98-9f29-95d63e393a73\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"306b3e7d-5b5d-4b9c-b934-d928643dcc66\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"a1d42caf-0b73-487e-95b6-8fe83127fc4c\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"434a3243-1d35-4fe2-9834-352e6e0b9459\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"aca8e9a8-7156-4b86-800c-f8cc67011c8f\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"753428d9-b11c-48da-a278-16510588ce91\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"73d0ac21-a187-47d9-b839-65d3b3edf369\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"15:00\",\n        \"end_time\": \"15:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"cd6d7073-7e02-4a5b-a9c7-dec776aefd25\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"15:30\",\n        \"end_time\": \"16:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"da3ffc6d-31ca-48d4-8058-7eb78923edb5\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"16:00\",\n        \"end_time\": \"16:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"924aa076-7fa8-42b5-9335-7e1eeba78012\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"16:30\",\n        \"end_time\": \"17:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"d68cb712-5db2-4f9c-a40a-7d6b9150270a\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"27bc9f29-2a60-4f6b-bc1d-0ea06cdd88ff\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"5b603a25-e513-4c6d-b1d0-2cbaa08e7f25\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"82e3db36-7f95-4ee5-b434-8d93044ee4b6\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"d471179b-c878-4e73-a26f-ada9861d55cd\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"9b7e49c3-53fb-4985-84c6-673785778fdc\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"ec26652b-67ad-46e9-93b4-5ac43ee41a1b\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"5069677a-20e0-4ac7-a466-b8f6e757f8db\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"ff772cca-6d70-4f1d-b331-5b26b8edc4fb\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"04c6a77c-b4c4-4ef7-ad0e-0d4771ed57fc\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"ae88939b-e814-4082-afb6-737a18afd164\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"3f959c3c-8a14-48a8-b250-4473d79f49ae\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"a19a1a64-fe81-4fb6-ab8d-ddb37519fe16\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"15:00\",\n        \"end_time\": \"15:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"b3f74b68-4690-458e-9629-203c559936de\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"15:30\",\n        \"end_time\": \"16:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"15632792-62a3-45a0-9f50-54a22f44128b\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"16:00\",\n        \"end_time\": \"16:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"457d7a97-a9a8-4b9d-b05f-800c909c566f\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-03\",\n        \"start_time\": \"16:30\",\n        \"end_time\": \"17:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"c3d92a05-81af-467d-8d46-1e78e6b80dcf\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"20a2a412-ea02-4028-9717-5a73905a3f89\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"75ba8f5a-c47b-423a-b749-1eb1b98385ed\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"7d6f5b64-1527-463e-b807-d0b46e88a2ca\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"0ec8eb6b-ef4d-419a-a8b4-d32c6ec5db69\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"e580b3eb-5ddf-41a2-8617-cd3199564479\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"fb5caa58-baa4-40ec-b891-e0f9a556762b\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"7b93ef7d-c7ac-42a7-893a-689f1b6a3de2\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"824cb524-0b16-4b54-b604-43d8c6c9efe4\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"62a04a63-8fdd-48ff-946a-4f548dcefa0c\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"79134c0b-44bc-4aa7-ab7b-671e7a132e10\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"8edf104a-a1f3-4da2-9305-4900653d5521\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"9a3dc036-98c2-406f-9b72-ee69b30b79cf\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"15:00\",\n        \"end_time\": \"15:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"dbe475a8-b8c9-4701-825c-3ea430c09cf7\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"15:30\",\n        \"end_time\": \"16:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"be14cf5e-9996-473d-9129-5b2c75cd0a83\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"16:00\",\n        \"end_time\": \"16:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"35ad071c-2ad4-4b88-98a4-73f3a176410e\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-04\",\n        \"start_time\": \"16:30\",\n        \"end_time\": \"17:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"45cb5e4f-7384-4ce3-9baf-4ac73476ee26\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"592c33fb-8fc7-40f2-85b6-5b9956f2b6f0\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"b60402f8-87b9-48e3-a684-007f721ab73e\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"d3a70d6c-0afc-410b-a536-a15d3ad83e45\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"cb9cca31-d6bc-4f08-92e6-206c0ee8b017\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"3a6b15fd-c349-472a-8674-8eb31b9cd1f8\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"12e15ea1-600b-4f3c-be45-913ee12bf59c\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"a2da9ecb-4bf5-48c2-91d7-286f2e50a59d\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"6bd18960-dc0e-4d87-aa23-45bd2ec07864\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"4c7988ab-b678-4543-a31d-0948feb206c0\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"9cd378e4-cee5-450a-857e-bef54633168a\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"80464b0f-8559-4618-926e-d650b308cdfc\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"be116d4d-1c75-422f-99ad-8745a0c1f070\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"15:00\",\n        \"end_time\": \"15:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"0d93a13a-ef1e-47c7-aaef-bc694e2f1703\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"15:30\",\n        \"end_time\": \"16:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"e364c7b9-dc27-4a5b-98a4-f34a8c930735\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"16:00\",\n        \"end_time\": \"16:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"25394f72-20f0-4a41-8f52-a81beaf60484\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-05\",\n        \"start_time\": \"16:30\",\n        \"end_time\": \"17:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"c871f4e2-b16f-4065-a97d-0756fd953e6f\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"5c1bfcc5-416f-4e7f-8aed-4b84b84ca75e\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"af83e057-9fc0-459d-b855-8111948d721b\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"e7448dc6-0529-46f8-8936-35f071ffd63d\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"7d22c524-511a-4b23-b3c4-1752f4ae0037\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"a8ba089b-9cf3-47fd-99f8-fb805d0dc300\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"cc2436a9-dc45-489c-87a8-7fade2683d45\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"d2e87c8b-6553-4b63-8269-9964fd3fd5a1\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"931bdf5a-2ccc-41c6-8044-8aebca825f16\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"89619549-1e3a-4339-90f5-95bc9d36d1b0\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"43d13b61-0a2a-45af-9cfc-d4b750dcfec6\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"c62eeed0-545c-43bd-a046-a021a4fc1e08\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"b40d08d2-0ab4-4425-923b-027dfd2514a2\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"15:00\",\n        \"end_time\": \"15:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"26ea7e7d-e71b-46b1-b224-6cd4177a0282\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"15:30\",\n        \"end_time\": \"16:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"fbdbe4e5-3fdc-4d5f-a32a-c92c94770da5\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"16:00\",\n        \"end_time\": \"16:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"f885074d-1148-4284-898e-0eca394d181b\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-06\",\n        \"start_time\": \"16:30\",\n        \"end_time\": \"17:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      }\n    ]\n  }\n}"
                 },
                 {
                   "name": "Error - Property not Found",
@@ -10957,7 +11110,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability",
+                  "raw": "{{apiUrl}}/properties/:property_id/inspection-availability?limit=20",
                   "host": [
                     "{{apiUrl}}"
                   ],
@@ -10972,6 +11125,26 @@
                       "value": "2026-09-24",
                       "description": "Optional filter, format YYYY-MM-DD",
                       "disabled": true
+                    },
+                    {
+                      "key": "start_date",
+                      "value": "2026-08-22",
+                      "disabled": true
+                    },
+                    {
+                      "key": "end_date",
+                      "value": "2026-09-30",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "description": "default is 100"
+                    },
+                    {
+                      "key": "status",
+                      "value": "all",
+                      "disabled": true
                     }
                   ],
                   "variable": [
@@ -10981,7 +11154,7 @@
                     }
                   ]
                 },
-                "description": "## Get Inspection Availability\n\nRetrieves the available inspection time slots for a specific property. Use this endpoint to display bookable slots to tenants before they schedule a property inspection.\n\nIt defaults to the current date if no date is specified for scheduling an inspection for a property.\n\n---\n\n### Path Variables\n\n| Variable | Description |\n| --- | --- |\n| `property_id` | The unique identifier of the property. Supports the `{{property_id}}` collection variable. |\n\n---\n\n### Query Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `date` | `string` | No | Filter slots by a specific date. Format: `YYYY-MM-DD`. If omitted, returns availability for the current date. |\n\n---\n\n### Response\n\nReturns a `200 OK` with the following structure:\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `success` | `boolean` | Indicates whether the request was successful. |\n| `message` | `string` | A human-readable status message. |\n| `data.property_id` | `string` | The UUID of the property. |\n| `data.date` | `string` | The date for which availability is returned (`YYYY-MM-DD`). |\n| `data.total_slots` | `integer` | Total number of inspection slots for the day. |\n| `data.available_slots` | `integer` | Number of slots that are still available for booking. |\n| `data.slots` | `array` | List of individual time slot objects. |\n\n#### Slot Object\n\n| Field | Type | Description |\n| --- | --- | --- |\n| `id` | `string` | Unique identifier for the slot. |\n| `property_id` | `string` | The property this slot belongs to. |\n| `slot_date` | `string` | Date of the slot (`YYYY-MM-DD`). |\n| `start_time` | `string` | Slot start time (`HH:MM`). |\n| `end_time` | `string` | Slot end time (`HH:MM`). |\n| `status` | `string` | Availability status — e.g. `available` or `booked`. |\n| `created_at` | `string` | ISO 8601 timestamp of when the slot was created. |\n| `updated_at` | `string` | ISO 8601 timestamp of the last update. |"
+                "description": "# Query Inspection Availability\n\n### `GET` `/api/v1/properties/{{property_id}}/inspection-availability`\n\nFetches all available inspection dates and appointment slots for a property. When called without query parameters, it automatically retrieves **all upcoming active slots from today onwards** (`slot_date >= CURRENT_DATE` and `status = 'available'`).\n\n---\n\n### Request Headers\n\n| Header | Value | Required | Description |\n| --- | --- | --- | --- |\n| `Authorization` | `Bearer {{jwt_token}}` | Optional | Public or Authenticated (Tenant, Landlord, Agent). |\n\n---\n\n### Path Variables\n\n| Variable | Type | Description |\n| --- | --- | --- |\n| `property_id` | `string` | The UUID of the property to query. |\n\n---\n\n### Query Parameters\n\n| Parameter | Type | Required | Default | Description |\n| --- | --- | --- | --- | --- |\n| `date` | `string` | No | — | Filter by an exact single date in `YYYY-MM-DD` format (e.g. `?date=2026-11-02`). |\n| `start_date` | `string` | No | — | Filter by range start in `YYYY-MM-DD` format (e.g. `?start_date=2026-11-01`). |\n| `end_date` | `string` | No | — | Filter by range end in `YYYY-MM-DD` format (e.g. `?end_date=2026-11-07`). |\n| `status` | `string` | No | `available` | Filter by slot status (`available`, `booked`, or `all`). |\n| `limit` | `integer` | No | `100` | Maximum number of slots to return (1 to 500). Default: `100`. |\n\n---\n\n### Example Requests\n\n#### 1\\. Fetch All Upcoming Available Slots (Default / Calendar Boot)\n\n`GET {{base_url}}/api/v1/properties/{{property_id}}/inspection-availability`\n\n#### 2\\. Filter by Specific Day\n\n`GET {{base_url}}/api/v1/properties/{{property_id}}/inspection-availability?date=2026-11-02`\n\n#### 3\\. Filter by Date Range\n\n`GET {{base_url}}/api/v1/properties/{{property_id}}/inspection-availability?start_date=2026-11-01&end_date=2026-11-15`\n\n#### 4\\. Landlord View (All Slots including Booked)\n\n`GET {{base_url}}/api/v1/properties/{{property_id}}/inspection-availability?status=all&limit=200`\n\n---\n\n### Success Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Inspection availability retrieved successfully\",\n  \"data\": {\n    \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n    \"start_date\": \"2026-11-02\",\n    \"end_date\": \"2026-11-06\",\n    \"total_slots\": 40,\n    \"available_slots\": 40,\n    \"available_dates\": [\n      \"2026-11-02\",\n      \"2026-11-03\",\n      \"2026-11-04\",\n      \"2026-11-05\",\n      \"2026-11-06\"\n    ],\n    \"slots\": [\n      {\n        \"id\": \"e4b2d31c-3e61-4886-bdcb-d87b3e028bfa\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"slot_date\": \"2026-11-02\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"2026-10-26T00:00:00Z\",\n        \"updated_at\": \"2026-10-26T00:00:00Z\"\n      }\n    ]\n  }\n}\n\n ```"
               },
               "response": [
                 {
@@ -22302,6 +22475,46 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Referrals retrieved successfully\",\n  \"data\": {\n    \"referral_code\": \"REF-EA50C308\",\n    \"summary\": {\n      \"total_referrals\": 0,\n      \"pending_count\": 0,\n      \"qualified_count\": 0,\n      \"total_reward_disbursed\": 0,\n      \"currency\": \"NGN\"\n    },\n    \"referrals\": [],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total_items\": 0,\n      \"total_pages\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "200 - SUCCESS (POPULATED)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/user/referrals",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "referrals"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "x-request-id",
+                  "value": "96e52924-9729-4630-9424-491dc84e5981"
+                },
+                {
+                  "key": "date",
+                  "value": "Sat, 24 Oct 2026 17:53:59 GMT"
+                },
+                {
+                  "key": "content-length",
+                  "value": "478"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Referrals retrieved successfully\",\n  \"data\": {\n    \"referral_code\": \"REF-EA50C308\",\n    \"summary\": {\n      \"total_referrals\": 1,\n      \"pending_count\": 1,\n      \"qualified_count\": 0,\n      \"total_reward_disbursed\": 0,\n      \"currency\": \"NGN\"\n    },\n    \"referrals\": [\n      {\n        \"id\": \"01a16f0b-9036-7228-aefe-0a920d0f89d3\",\n        \"referred_user_name\": \"miss michael heaney\",\n        \"joined_at\": \"2026-10-24T18:53:11.222142+01:00\",\n        \"referral_status\": \"pending\",\n        \"currency\": \"NGN\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total_items\": 1,\n      \"total_pages\": 1\n    }\n  }\n}"
             }
           ]
         }
@@ -22892,6 +23105,10 @@
     {
       "key": "bearer_token_0m7a",
       "secret": true
+    },
+    {
+      "key": "avatar_url",
+      "value": ""
     }
   ]
 }
