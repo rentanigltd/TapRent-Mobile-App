@@ -142,6 +142,7 @@ const ChatDetails = () => {
   const [serviceRating, setServiceRating] = useState(5);
   const [selectedRatingTags, setSelectedRatingTags] = useState<string[]>(["Punctual", "Quality Work"]);
   const [ratingReview, setRatingReview] = useState("");
+  const [ratingError, setRatingError] = useState<string | null>(null);
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const [hasSubmittedRating, setHasSubmittedRating] = useState(false);
   const [uncertainModalVisible, setUncertainModalVisible] = useState(false);
@@ -992,6 +993,7 @@ const ChatDetails = () => {
         toast.info(`You have already reviewed ${userName} for this encounter.`);
         return;
       }
+      setRatingError(null);
       setRatingModalVisible(true);
     } else if (
       option === "View Provider Profile" ||
@@ -1089,19 +1091,46 @@ const ChatDetails = () => {
 
   const handleSubmitRating = async () => {
     if (isSubmittingRating) return;
+    setRatingError(null);
+
     if (hasSubmittedRating) {
       toast.info(`You have already reviewed ${userName} for this encounter.`);
       setRatingModalVisible(false);
       return;
     }
 
+    // Resolve target recipient user ID from participants or message history
+    const otherMsg = messages.find(
+      (m) => !m.isSender && m.sender_id && m.sender_id !== "current_user" && m.sender_id !== "usr_demo"
+    );
+    const participantsList = (conversationDetailsData?.data as any)?.participants || [];
+    const otherParticipant = Array.isArray(participantsList)
+      ? participantsList.find((p: any) => {
+          const pid = p.user_id || p.id || p.profile?.user_id;
+          return pid && pid !== currentUser?.id && pid !== (currentUser as any)?.user_id;
+        })
+      : null;
+
     const targetId =
       recipientUserId ||
+      otherParticipant?.user_id ||
+      otherParticipant?.profile?.user_id ||
+      otherParticipant?.id ||
       (conversationDetailsData?.data as any)?.recipient?.user_id ||
+      (conversationDetailsData?.data as any)?.recipient?.id ||
       (conversationDetailsData?.data as any)?.recipient_id ||
-      (conversationId !== "cnv_demo" ? conversationId : "");
+      otherMsg?.sender_id;
 
-    if (!targetId || targetId === "cnv_demo" || conversationId === "cnv_demo") {
+    console.log("[Rate & Review] Submitting encounter review:", {
+      userName,
+      targetId,
+      conversationId,
+      counterpartRole,
+    });
+
+    // If unresolved or demo conversation ID, simulate review success gracefully
+    if (!targetId || targetId === "cnv_demo" || conversationId === "cnv_demo" || targetId.startsWith("cnv_")) {
+      console.log("[Rate & Review] Demo/unresolved encounter target. Simulating success.");
       setHasSubmittedRating(true);
       setRatingModalVisible(false);
       setRatingReview("");
@@ -1141,24 +1170,34 @@ const ChatDetails = () => {
 
     setIsSubmittingRating(true);
     try {
+      console.log("[Rate & Review] Sending payload to POST /reviews:", payload);
       await createReviewMutation(payload).unwrap();
       setHasSubmittedRating(true);
       setRatingModalVisible(false);
       setRatingReview("");
+      setRatingError(null);
       modal.success({
         title: "Review Submitted",
         message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
       });
     } catch (err: any) {
-      const errMsg =
-        err?.data?.message ||
+      console.error("[Rate & Review] API error:", JSON.stringify(err));
+      const rawError =
         err?.data?.error ||
+        err?.data?.message ||
+        err?.error ||
         err?.message ||
-        "Failed to submit review. Please try again.";
-      modal.error({
-        title: "Review Failed",
-        message: errMsg,
-      });
+        "";
+
+      let friendlyError = rawError;
+      if (rawError.toLowerCase().includes("verified interaction")) {
+        friendlyError = `A review can only be submitted after a verified completed service encounter with ${userName}.`;
+      } else if (!friendlyError) {
+        friendlyError = "Failed to submit review. Please try again.";
+      }
+
+      setRatingError(friendlyError);
+      toast.error(friendlyError);
     } finally {
       setIsSubmittingRating(false);
     }
@@ -1590,11 +1629,19 @@ const ChatDetails = () => {
                     numberOfLines={3}
                   />
 
+                  {ratingError ? (
+                    <View style={styles.ratingErrorBox}>
+                      <Ionicons name="alert-circle" size={16} color={Palette.semantic.error} />
+                      <Text style={styles.ratingErrorText}>{ratingError}</Text>
+                    </View>
+                  ) : null}
+
                   <View style={styles.reportModalActions}>
                     <TouchableOpacity
                       style={styles.reportCancelBtn}
                       onPress={() => {
                         Keyboard.dismiss();
+                        setRatingError(null);
                         setRatingModalVisible(false);
                       }}
                       disabled={isSubmittingRating}
@@ -2493,6 +2540,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "P600",
     color: "#FFFFFF",
+  },
+  ratingErrorBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FCA5A5",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    marginBottom: 12,
+  },
+  ratingErrorText: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "P500",
+    color: Palette.semantic.error,
   },
   menuItem: {
     paddingVertical: 10,
