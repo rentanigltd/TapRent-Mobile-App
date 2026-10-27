@@ -220,8 +220,8 @@ export default function ListingsScreen() {
               const isSelected = selectedIds.includes(item.id);
               const isUnpublished = item.status === 'unpublished' || item.status === 'draft';
               const availabilityLabel = availabilityLabels[item.status ?? ''];
-              const isUnavailable = item.status === 'rented' || item.status === 'sold';
-              const isBoosted = item.id.includes('boost') || parseInt(item.id.slice(-1) || '0', 10) % 2 === 0;
+              const isUnavailable = item.status === 'rented' || item.status === 'sold' || item.status === 'deleted';
+              const hasActiveBoost = Boolean(item.is_boosted);
 
               const displayTitle = (/^APT[-_]\d+[-_][a-zA-Z0-9]+/i.test(item.title))
                 ? (item.location ? `Apartment • ${item.location.split(',')[0].trim()}` : 'Residential Apartment')
@@ -266,7 +266,7 @@ export default function ListingsScreen() {
                           </View>
                         )}
 
-                        {isBoosted && !isUnpublished && (
+                        {hasActiveBoost && !isUnpublished && !isUnavailable && (
                           <View style={styles.boostPill}>
                             <Ionicons name="flash" size={10} color="#B45309" />
                             <Text style={styles.boostPillText}>Boosted</Text>

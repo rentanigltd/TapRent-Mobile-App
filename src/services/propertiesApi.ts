@@ -1,5 +1,6 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
+import { PropertyBoostStatus } from '@/types/billing';
 import { FavoritesResponseData, FavoriteStatusResponseData, Property } from '@/types/property';
 
 
@@ -188,7 +189,29 @@ export const normalizeProperty = (item: any): Property => {
     zoning: details.zoning || item.zoning,
     details: details,
     is_sponsored: Boolean(item.is_sponsored || item.isSponsored),
-    is_boosted: Boolean(item.is_boosted || item.isBoosted),
+    boost_expires_at:
+      item.boost_expires_at ||
+      item.boostExpiresAt ||
+      details.boost_expires_at ||
+      details.boostExpiresAt ||
+      undefined,
+    is_boosted: (() => {
+      const isRawBoosted = Boolean(
+        item.is_boosted ||
+        item.isBoosted ||
+        details.is_boosted ||
+        details.isBoosted
+      );
+      const expiresAt =
+        item.boost_expires_at ||
+        item.boostExpiresAt ||
+        details.boost_expires_at ||
+        details.boostExpiresAt;
+      if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
+        return false;
+      }
+      return isRawBoosted;
+    })(),
   };
 };
 
@@ -343,6 +366,16 @@ export const propertiesApi = api.injectEndpoints({
           });
       },
     }),
+
+    // Property Boost Status (GET /properties/:property_id/boost)
+    getPropertyBoostStatus: builder.query<PropertyBoostStatus, string>({
+      query: (propertyId) => `/properties/${propertyId}/boost`,
+      providesTags: (_result, _error, id) => [{ type: 'Properties', id }],
+      transformResponse: (response: any) => {
+        if (response && response.data) return response.data;
+        return response;
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -361,4 +394,5 @@ export const {
   useDeletePropertyMutation,
   useTogglePropertyPublishMutation,
   useGetSponsoredPropertiesQuery,
+  useGetPropertyBoostStatusQuery,
 } = propertiesApi;

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(listings): Replace fabricated Boosted badges with authentic backend boost status (T07)
+
+- Removed fabricated ID-based boost calculations (`item.id.includes('boost') || parseInt(item.id.slice(-1)) % 2 === 0`) in [listings.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx).
+- Mapped and normalized `is_boosted` and `boost_expires_at` in [src/services/propertiesApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/propertiesApi.ts) and [src/types/property.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/property.ts), strictly invalidating expired boosts where `boost_expires_at` is in the past.
+- Added `getPropertyBoostStatus` query (`GET /properties/:property_id/boost`) to `propertiesApi` with automatic `Properties` cache tag reconciliation.
+- Gated Boosted badge display so only available listings with confirmed active, non-expired boosts show the badge (preventing display on draft, unpublished, rented, sold, or deleted listings).
+- Added regression tests `DEF-11.1` through `DEF-11.5` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### feat(tenant): Align Tenancy Application modal and payload with Postman contract (POST /properties/:id/apply)
 
 - Created [TenancyApplicationModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/property/details/TenancyApplicationModal.tsx) to capture `proposed_move_in_date`, `lease_duration_months`, optional `offered_rent`, and optional `notes`.

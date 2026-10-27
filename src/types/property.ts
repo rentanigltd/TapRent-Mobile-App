@@ -521,6 +521,7 @@ export interface Property {
   details?: PropertyDetailsSpec;
   is_sponsored?: boolean;
   is_boosted?: boolean;
+  boost_expires_at?: string;
 }
 
 /**

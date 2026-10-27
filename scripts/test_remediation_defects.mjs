@@ -1186,6 +1186,142 @@ runTest('DEF-10.4: Tenancy application error (e.g. cannot apply to own property)
   assert.strictEqual(capturedError, 'cannot apply to your own property');
 });
 
+// ============================================================================
+// SUITE 11: T07 — AUTHENTIC BACKEND BOOST STATUS & BADGE VALIDATION
+// ============================================================================
+console.log('\n--- SUITE 11: T07 — AUTHENTIC BACKEND BOOST STATUS & BADGE VALIDATION ---');
+
+function normalizePropertyBoost(item) {
+  if (!item) return { is_boosted: false };
+  const details = item.details || {};
+  const expiresAt =
+    item.boost_expires_at ||
+    item.boostExpiresAt ||
+    details.boost_expires_at ||
+    details.boostExpiresAt;
+  const isExpired = expiresAt ? new Date(expiresAt).getTime() <= Date.now() : false;
+  const isRawBoosted = Boolean(
+    item.is_boosted ||
+    item.isBoosted ||
+    details.is_boosted ||
+    details.isBoosted
+  );
+  return {
+    ...item,
+    boost_expires_at: expiresAt,
+    is_boosted: isRawBoosted && !isExpired,
+  };
+}
+
+function shouldDisplayBoostedBadge(item) {
+  const isUnpublished = item.status === 'unpublished' || item.status === 'draft';
+  const isUnavailable = item.status === 'rented' || item.status === 'sold' || item.status === 'deleted';
+  const hasActiveBoost = Boolean(item.is_boosted);
+  return hasActiveBoost && !isUnpublished && !isUnavailable;
+}
+
+runTest('DEF-11.1: Genuinely active, non-expired boost displays Boosted badge on available listing', () => {
+  const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const rawItem = {
+    id: 'prop-odd-111', // odd ending digit
+    status: 'for_rent',
+    is_boosted: true,
+    boost_expires_at: futureDate,
+  };
+
+  const normalized = normalizePropertyBoost(rawItem);
+  assert.strictEqual(normalized.is_boosted, true, 'Active future boost must remain is_boosted = true');
+  assert.strictEqual(shouldDisplayBoostedBadge(normalized), true, 'Active available property must display Boosted badge');
+});
+
+runTest('DEF-11.2: Expired boost is normalized to false and does NOT display Boosted badge', () => {
+  const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const rawItem = {
+    id: 'prop-even-002', // even ending digit
+    status: 'for_rent',
+    is_boosted: true,
+    boost_expires_at: pastDate,
+  };
+
+  const normalized = normalizePropertyBoost(rawItem);
+  assert.strictEqual(normalized.is_boosted, false, 'Expired boost must be normalized to false');
+  assert.strictEqual(shouldDisplayBoostedBadge(normalized), false, 'Expired boost must NOT display badge');
+});
+
+runTest('DEF-11.3: Property with even ending digit or containing "boost" but is_boosted = false does NOT display badge (no ID fabrication)', () => {
+  const rawItem1 = {
+    id: 'boost-property-999', // contains 'boost'
+    status: 'for_rent',
+    is_boosted: false,
+  };
+  const rawItem2 = {
+    id: '81ccbb42-3789-4617-bdb1-d0be28ab6cf2', // ends with '2' (even)
+    status: 'for_rent',
+    is_boosted: false,
+  };
+
+  const normalized1 = normalizePropertyBoost(rawItem1);
+  const normalized2 = normalizePropertyBoost(rawItem2);
+
+  assert.strictEqual(shouldDisplayBoostedBadge(normalized1), false, 'Containing "boost" in ID must not trigger badge');
+  assert.strictEqual(shouldDisplayBoostedBadge(normalized2), false, 'Even ending ID digit must not trigger badge');
+});
+
+runTest('DEF-11.4: Unavailable or unpublished listing does NOT display badge even if is_boosted = true', () => {
+  const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const rentedItem = normalizePropertyBoost({
+    id: 'prop-rented-1',
+    status: 'rented',
+    is_boosted: true,
+    boost_expires_at: futureDate,
+  });
+  const soldItem = normalizePropertyBoost({
+    id: 'prop-sold-1',
+    status: 'sold',
+    is_boosted: true,
+    boost_expires_at: futureDate,
+  });
+  const draftItem = normalizePropertyBoost({
+    id: 'prop-draft-1',
+    status: 'draft',
+    is_boosted: true,
+    boost_expires_at: futureDate,
+  });
+  const unpublishedItem = normalizePropertyBoost({
+    id: 'prop-unpub-1',
+    status: 'unpublished',
+    is_boosted: true,
+    boost_expires_at: futureDate,
+  });
+
+  assert.strictEqual(shouldDisplayBoostedBadge(rentedItem), false, 'Rented listing must NOT display boost badge');
+  assert.strictEqual(shouldDisplayBoostedBadge(soldItem), false, 'Sold listing must NOT display boost badge');
+  assert.strictEqual(shouldDisplayBoostedBadge(draftItem), false, 'Draft listing must NOT display boost badge');
+  assert.strictEqual(shouldDisplayBoostedBadge(unpublishedItem), false, 'Unpublished listing must NOT display boost badge');
+});
+
+runTest('DEF-11.5: GET /properties/:id/boost response shape is properly mapped to boost status object', () => {
+  const mockApiResponse = {
+    success: true,
+    message: 'Property boost status retrieved successfully',
+    data: {
+      property_id: 'ad7f7a69-09fc-44e4-a5e5-15ceccd31701',
+      is_boosted: true,
+      boost_expires_at: '2026-11-03T12:00:00Z',
+      plan_name: '7-Day Prime Boost',
+      days_remaining: 7,
+    },
+  };
+
+  const transformResponse = (res) => (res && res.data ? res.data : res);
+  const transformed = transformResponse(mockApiResponse);
+
+  assert.strictEqual(transformed.property_id, 'ad7f7a69-09fc-44e4-a5e5-15ceccd31701');
+  assert.strictEqual(transformed.is_boosted, true);
+  assert.strictEqual(transformed.days_remaining, 7);
+  assert.strictEqual(transformed.plan_name, '7-Day Prime Boost');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
