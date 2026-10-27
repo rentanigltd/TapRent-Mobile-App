@@ -5,8 +5,7 @@ import {
 } from '@/services/landlordApi';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Share } from 'react-native';
+import { useMemo } from 'react';
 
 export interface ApplicationItem {
   id: string;
@@ -19,9 +18,7 @@ export interface ApplicationItem {
 
 export function useTenantInvitations() {
   const router = useRouter();
-  const { toast, modal } = useToast();
-
-  const [inviteInput, setInviteInput] = useState('');
+  const { modal } = useToast();
 
   const {
     data: applicationsRes,
@@ -61,33 +58,8 @@ export function useTenantInvitations() {
     });
   }, [applicationsRes]);
 
-  const handleSendInvite = async () => {
-    const trimmed = inviteInput.trim();
-    if (!trimmed) {
-      modal.error({
-        title: 'Error',
-        message: 'Please enter a valid email address or phone number.',
-      });
-      return;
-    }
-
-    const inviteLink = `https://renta.ng/apply?invite=${encodeURIComponent(trimmed)}`;
-    try {
-      await Share.share({
-        message: `Hello! Apply to rent with me on Renta Nigeria: ${inviteLink}`,
-      });
-      modal.success({
-        title: 'Success',
-        message: `Tenant invitation link ready! Sent to ${trimmed}`,
-      });
-      setInviteInput('');
-    } catch {
-      modal.success({
-        title: 'Success',
-        message: `Tenant invitation link copied for ${trimmed}`,
-      });
-      setInviteInput('');
-    }
+  const handleNavigateToAssignTenant = () => {
+    router.push('/(app)/profile/add-tenant');
   };
 
   const handleUpdateStatus = async (id: string, newStatus: 'Approved' | 'Declined') => {
@@ -121,13 +93,10 @@ export function useTenantInvitations() {
 
   return {
     router,
-    toast,
-    inviteInput,
-    setInviteInput,
     applications,
     isLoading: isLoading || isFetching,
     isProcessing: isAccepting || isRejecting,
-    handleSendInvite,
+    handleNavigateToAssignTenant,
     handleUpdateStatus,
     refetch,
   };

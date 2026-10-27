@@ -18,12 +18,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function TenantInvitationsScreen() {
   const {
     router,
-    toast,
-    inviteInput,
-    setInviteInput,
     applications,
     isLoading,
-    handleSendInvite,
+    handleNavigateToAssignTenant,
     handleUpdateStatus,
     refetch,
   } = useTenantInvitations();
@@ -37,11 +34,12 @@ export default function TenantInvitationsScreen() {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Tenant Invitations</Text>
         <TouchableOpacity
-          onPress={() => toast.info('Send lease invitations to prospective tenants.')}
+          onPress={handleNavigateToAssignTenant}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityLabel="Assign Tenant"
         >
-          <Ionicons name="mail-outline" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="person-add-outline" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
       </View>
 
@@ -57,11 +55,9 @@ export default function TenantInvitationsScreen() {
           />
         }
       >
-        {/* Send Invitation Card */}
+        {/* Tenant Onboarding Options */}
         <TenantInviteFormCard
-          inviteInput={inviteInput}
-          onInviteInputChange={setInviteInput}
-          onSendInvite={handleSendInvite}
+          onNavigateToAssignTenant={handleNavigateToAssignTenant}
         />
 
         {/* Applications List Header */}

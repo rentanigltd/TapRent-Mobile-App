@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(tenant): Remove fake tenant invitation links and present supported onboarding workflows (T10)
+
+- Removed fabricated invitation URL generation (`https://renta.ng/apply?invite=...`) and unbacked OS share dialogs (`Share.share`) from [useTenantInvitations.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useTenantInvitations.ts).
+- Eliminated misleading success messages claiming an unverified invitation link was generated or sent.
+- Redesigned [TenantInviteFormCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/profile/tenant-invitations/TenantInviteFormCard.tsx) to present supported tenant onboarding workflows:
+  - Direct Property Assignment linking to the verified `POST /landlord/properties/:id/tenants/assign` workflow (`/(app)/profile/add-tenant`).
+  - Listing Applications informing landlords that prospective tenants can apply directly on property listings (`POST /properties/:id/apply`, reviewed via `GET /landlord/applications`).
+- Added informational notice that direct-link token generation is pending backend contract implementation.
+- Added regression tests `DEF-14.1` through `DEF-14.4` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(jobs): Remove fabricated chat_<jobId> conversation IDs and enforce valid conversation creation (T09)
 
 - Removed synthetic `chat_${job.id}` conversation fallback identifiers in [useJobDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useJobDetails.ts).

@@ -1,41 +1,68 @@
 import { Palette, SpacingScale } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface TenantInviteFormCardProps {
-  inviteInput: string;
-  onInviteInputChange: (text: string) => void;
-  onSendInvite: () => void;
+  onNavigateToAssignTenant?: () => void;
 }
 
 export function TenantInviteFormCard({
-  inviteInput,
-  onInviteInputChange,
-  onSendInvite,
+  onNavigateToAssignTenant,
 }: TenantInviteFormCardProps) {
   return (
     <View style={styles.sectionCard}>
-      <Text style={styles.sectionTitle}>Invite Prospective Tenant</Text>
-      <Text style={styles.sectionSub}>
-        Send an invitation link to onboard your tenant, verify identity, and sign lease agreements digitally.
-      </Text>
-
-      <View style={styles.inputGroup}>
-        <Text style={styles.inputLabel}>Tenant Phone Number or Email</Text>
-        <TextInput
-          style={styles.textInput}
-          placeholder="e.g. tenant@example.com or 08012345678"
-          placeholderTextColor={Palette.neutrals.silver}
-          value={inviteInput}
-          onChangeText={onInviteInputChange}
-        />
+      <View style={styles.headerRow}>
+        <View style={styles.iconBadge}>
+          <Ionicons name="person-add-outline" size={20} color={Palette.primary.darkGreen} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.sectionTitle}>Tenant Onboarding</Text>
+          <Text style={styles.sectionSub}>
+            Onboard prospective tenants using verified platform workflows.
+          </Text>
+        </View>
       </View>
 
-      <TouchableOpacity style={styles.sendBtn} activeOpacity={0.85} onPress={onSendInvite}>
-        <Ionicons name="paper-plane-outline" size={18} color={Palette.neutrals.white} />
-        <Text style={styles.sendBtnText}>Send Invitation Link</Text>
-      </TouchableOpacity>
+      {/* Supported Workflow 1: Direct Property Assignment */}
+      <View style={styles.optionBox}>
+        <View style={styles.optionHeader}>
+          <Ionicons name="checkmark-circle" size={16} color="#059669" />
+          <Text style={styles.optionTitle}>Direct Property Assignment</Text>
+        </View>
+        <Text style={styles.optionDescription}>
+          Directly link an existing or offline tenant to one of your listed properties using their registered phone number or email address.
+        </Text>
+        {onNavigateToAssignTenant && (
+          <TouchableOpacity
+            style={styles.assignBtn}
+            activeOpacity={0.85}
+            onPress={onNavigateToAssignTenant}
+          >
+            <Ionicons name="key-outline" size={16} color={Palette.neutrals.white} />
+            <Text style={styles.assignBtnText}>Assign Tenant to Property</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Supported Workflow 2: Listing Applications */}
+      <View style={styles.optionBox}>
+        <View style={styles.optionHeader}>
+          <Ionicons name="document-text-outline" size={16} color={Palette.primary.darkGreen} />
+          <Text style={styles.optionTitle}>Listing Applications</Text>
+        </View>
+        <Text style={styles.optionDescription}>
+          Prospective tenants can apply directly from your active property listings. Submitted applications will automatically appear below for your review, acceptance, or rejection.
+        </Text>
+      </View>
+
+      {/* Notice on External Invitation Links */}
+      <View style={styles.noticeBox}>
+        <Ionicons name="information-circle-outline" size={16} color="#92400E" />
+        <Text style={styles.noticeText}>
+          Direct link invitation token generation is currently unavailable. Please onboard tenants via Direct Property Assignment above or direct them to apply on your listing page.
+        </Text>
+      </View>
     </View>
   );
 }
@@ -47,7 +74,20 @@ const styles = StyleSheet.create({
     padding: SpacingScale.md,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
-    gap: SpacingScale.sm,
+    gap: SpacingScale.md,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  iconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#E8F5E9',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionTitle: {
     fontFamily: 'P700',
@@ -59,40 +99,62 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Palette.neutrals.ash,
     lineHeight: 18,
+    marginTop: 2,
   },
-  inputGroup: {
-    gap: 6,
-    marginTop: 4,
-  },
-  inputLabel: {
-    fontFamily: 'P600',
-    fontSize: 12,
-    color: Palette.neutrals.ink,
-  },
-  textInput: {
-    backgroundColor: Palette.neutrals.lightGrey,
+  optionBox: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 14,
+    padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    borderRadius: 12,
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: 12,
-    fontFamily: 'P400',
+    borderColor: '#E5E7EB',
+    gap: 8,
+  },
+  optionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  optionTitle: {
+    fontFamily: 'P600',
     fontSize: 14,
     color: Palette.neutrals.ink,
   },
-  sendBtn: {
+  optionDescription: {
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    lineHeight: 18,
+  },
+  assignBtn: {
     backgroundColor: Palette.primary.darkGreen,
-    height: 48,
-    borderRadius: 14,
+    height: 44,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginTop: 6,
+    marginTop: 4,
   },
-  sendBtnText: {
+  assignBtnText: {
     fontFamily: 'P700',
-    fontSize: 14,
+    fontSize: 13,
     color: Palette.neutrals.white,
+  },
+  noticeBox: {
+    backgroundColor: '#FEF3C7',
+    borderRadius: 12,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  noticeText: {
+    flex: 1,
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: '#92400E',
+    lineHeight: 16,
   },
 });

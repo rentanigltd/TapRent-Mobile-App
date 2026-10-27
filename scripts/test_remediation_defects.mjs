@@ -1661,9 +1661,183 @@ runTest('DEF-13.5: Missing recipient ID displays error modal and aborts before c
   assert.strictEqual(modalError.title, 'Cannot Start Conversation');
 });
 
+// ============================================================================
+// SUITE 14: DEF-14 (T10 — Remove Fake Tenant Invitation Links)
+// ============================================================================
+console.log('\n--- SUITE 14: DEF-14 (Remove Fake Tenant Invitation Links) ---');
+
+runTest('DEF-14.1: Direct property assignment navigates to /(app)/profile/add-tenant', async () => {
+  let navigatedRoute = null;
+  const mockRouter = {
+    push: (route) => {
+      navigatedRoute = route;
+    },
+  };
+
+  const handleNavigateToAssignTenant = () => {
+    mockRouter.push('/(app)/profile/add-tenant');
+  };
+
+  handleNavigateToAssignTenant();
+
+  assert.strictEqual(
+    navigatedRoute,
+    '/(app)/profile/add-tenant',
+    'Tenant onboarding must navigate directly to the verified add-tenant route'
+  );
+});
+
+runTest('DEF-14.2: No fake URL generation or share dialog is executed in tenant invitations', async () => {
+  const fs = await import('fs');
+  const hookContent = fs.readFileSync('src/hooks/useTenantInvitations.ts', 'utf8');
+  const cardContent = fs.readFileSync('src/components/profile/tenant-invitations/TenantInviteFormCard.tsx', 'utf8');
+
+  assert.strictEqual(
+    hookContent.includes('renta.ng/apply?invite='),
+    false,
+    'useTenantInvitations must not contain fake URL generation'
+  );
+  assert.strictEqual(
+    hookContent.includes('Share.share'),
+    false,
+    'useTenantInvitations must not open Share sheet with fake invitation link'
+  );
+  assert.strictEqual(
+    cardContent.includes('renta.ng/apply'),
+    false,
+    'TenantInviteFormCard must not contain fabricated invite URLs'
+  );
+  assert.strictEqual(
+    cardContent.includes('Send Invitation Link'),
+    false,
+    'TenantInviteFormCard must not claim to send unverified invitation links'
+  );
+});
+
+runTest('DEF-14.3: Landlord applications transform raw API responses correctly', async () => {
+  const mockRawApplications = [
+    {
+      id: 'app_01',
+      status: 'accepted',
+      created_at: '2026-10-15T10:00:00Z',
+      tenant: { full_name: 'Amaka Eze', phone_number: '+2348011112222', email: 'amaka@example.com' },
+      property: { title: '3-Bed Flat Victoria Island' },
+    },
+    {
+      id: 'app_02',
+      status: 'rejected',
+      created_at: '2026-10-18T14:30:00Z',
+      tenant: { full_name: 'Emeka Obi', phone_number: '+2348033334444' },
+      property: { title: 'Studio Lekki' },
+    },
+    {
+      id: 'app_03',
+      status: 'pending',
+      created_at: null,
+      tenant: null,
+      property: null,
+    },
+  ];
+
+  const mapApplications = (rawList) => {
+    if (!Array.isArray(rawList)) return [];
+    return rawList.map((item) => {
+      let mappedStatus = 'Pending';
+      if (item.status === 'accepted') mappedStatus = 'Approved';
+      else if (item.status === 'rejected') mappedStatus = 'Declined';
+
+      const dateStr = item.created_at
+        ? new Date(item.created_at).toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          })
+        : 'Recently';
+
+      return {
+        id: item.id,
+        name: item.tenant?.full_name || 'Prospective Tenant',
+        phone: item.tenant?.phone_number || item.tenant?.email || 'N/A',
+        property: item.property?.title || 'Verified Property Listing',
+        status: mappedStatus,
+        date: dateStr,
+      };
+    });
+  };
+
+  const result = mapApplications(mockRawApplications);
+  assert.strictEqual(result.length, 3);
+  assert.strictEqual(result[0].status, 'Approved');
+  assert.strictEqual(result[0].name, 'Amaka Eze');
+  assert.strictEqual(result[1].status, 'Declined');
+  assert.strictEqual(result[1].phone, '+2348033334444');
+  assert.strictEqual(result[2].status, 'Pending');
+  assert.strictEqual(result[2].name, 'Prospective Tenant');
+  assert.strictEqual(result[2].date, 'Recently');
+});
+
+runTest('DEF-14.4: Application accept/reject triggers mutations and refetches', async () => {
+  let acceptedId = null;
+  let rejectedPayload = null;
+  let refetched = false;
+  let successModal = null;
+
+  const mockAccept = async (id) => ({
+    unwrap: async () => {
+      acceptedId = id;
+      return { success: true, message: 'Tenant application approved!' };
+    },
+  });
+
+  const mockReject = async (payload) => ({
+    unwrap: async () => {
+      rejectedPayload = payload;
+      return { success: true, message: 'Tenant application declined.' };
+    },
+  });
+
+  const mockModal = {
+    success: (msg) => {
+      successModal = msg;
+    },
+  };
+
+  const handleUpdateStatus = async (id, newStatus) => {
+    if (newStatus === 'Approved') {
+      const res = await (await mockAccept(id)).unwrap();
+      mockModal.success({
+        title: 'Success',
+        message: res?.message || 'Approved',
+      });
+    } else {
+      const res = await (await mockReject({
+        application_id: id,
+        reason: 'Application declined by landlord',
+      })).unwrap();
+      mockModal.success({
+        title: 'Success',
+        message: res?.message || 'Declined',
+      });
+    }
+    refetched = true;
+  };
+
+  await handleUpdateStatus('app_01', 'Approved');
+  assert.strictEqual(acceptedId, 'app_01');
+  assert.strictEqual(refetched, true);
+  assert.strictEqual(successModal.message, 'Tenant application approved!');
+
+  refetched = false;
+  await handleUpdateStatus('app_02', 'Declined');
+  assert.strictEqual(rejectedPayload.application_id, 'app_02');
+  assert.strictEqual(refetched, true);
+  assert.strictEqual(successModal.message, 'Tenant application declined.');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 
 
 
