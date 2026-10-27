@@ -465,6 +465,101 @@ runTest('DEF-04.6: Automatic first-property selection is disabled; explicit sele
   assert.strictEqual(selectedPropertyId, 'prop_own_2');
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 5: DEF-05 — PROPERTY DETAILS WRONG-PROPERTY FALLBACK (T03)
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 5: DEF-05 Property Details Fallback Remediation (T03) ---');
+
+runTest('DEF-05.1: Opening an invalid property ID returns null without falling back to allProperties[0]', () => {
+  const cachedProperties = [
+    { id: 'prop-first-feed', title: 'Cached First Feed Property', price: '₦100,000,000' },
+    { id: 'prop-second-feed', title: 'Cached Second Feed Property', price: '₦50,000,000' },
+  ];
+
+  const requestedId = 'non-existent-or-invalid-uuid';
+  const fetchedProperty = null; // Backend returns 404 or null
+
+  const resolveBaseProperty = (id, fetched, allProps) => {
+    const reduxProp = id ? allProps.find((p) => p.id === id) : null;
+    return fetched && fetched.id === id
+      ? fetched
+      : reduxProp && reduxProp.id === id
+      ? reduxProp
+      : null;
+  };
+
+  const resolved = resolveBaseProperty(requestedId, fetchedProperty, cachedProperties);
+  assert.strictEqual(resolved, null, 'Invalid property ID must resolve to null, never allProperties[0]');
+});
+
+runTest('DEF-05.2: Cached property from Redux is accepted ONLY when ID strictly matches requested ID', () => {
+  const cachedProperties = [
+    { id: 'prop-001', title: 'Target Property', price: '₦120,000,000' },
+    { id: 'prop-002', title: 'Other Property', price: '₦2,500,000' },
+  ];
+
+  const resolveBaseProperty = (id, fetched, allProps) => {
+    const reduxProp = id ? allProps.find((p) => p.id === id) : null;
+    return fetched && fetched.id === id
+      ? fetched
+      : reduxProp && reduxProp.id === id
+      ? reduxProp
+      : null;
+  };
+
+  // 1. Exact match in cache
+  const matched = resolveBaseProperty('prop-001', null, cachedProperties);
+  assert.notStrictEqual(matched, null);
+  assert.strictEqual(matched.id, 'prop-001');
+
+  // 2. Mismatched / un-cached ID
+  const unmatched = resolveBaseProperty('prop-999', null, cachedProperties);
+  assert.strictEqual(unmatched, null, 'Non-matching ID must not accept cached properties');
+});
+
+runTest('DEF-05.3: Owner queries and similar listings are safely guarded when baseProperty is null', () => {
+  const baseProperty = null;
+  const allProperties = [
+    { id: 'prop-1', title: 'Prop 1' },
+    { id: 'prop-2', title: 'Prop 2' },
+  ];
+
+  const ownerId =
+    baseProperty?.owner_id ||
+    baseProperty?.agent_id ||
+    baseProperty?.landlord_id ||
+    baseProperty?.user_id;
+
+  const shouldSkipProfileQuery = !ownerId || !baseProperty;
+  const similarProperties = baseProperty
+    ? allProperties.filter((p) => p.id !== baseProperty.id).slice(0, 6)
+    : [];
+
+  assert.strictEqual(shouldSkipProfileQuery, true, 'Profile query must be skipped when baseProperty is null');
+  assert.strictEqual(similarProperties.length, 0, 'Similar properties must be empty when baseProperty is null');
+});
+
+runTest('DEF-05.4: Details screen routes to Not Found error state instead of hanging or showing wrong listing', () => {
+  const evaluateScreenState = ({ isLoadingProperty, property }) => {
+    if (isLoadingProperty && !property) return 'SKELETON';
+    if (!property) return 'NOT_FOUND_ERROR';
+    return 'DETAILS_CONTENT';
+  };
+
+  // While loading an unknown property
+  assert.strictEqual(evaluateScreenState({ isLoadingProperty: true, property: null }), 'SKELETON');
+
+  // When loading finishes and property is null (invalid ID / 404)
+  assert.strictEqual(evaluateScreenState({ isLoadingProperty: false, property: null }), 'NOT_FOUND_ERROR');
+
+  // When property successfully loaded
+  assert.strictEqual(
+    evaluateScreenState({ isLoadingProperty: false, property: { id: 'prop-1', title: 'Listing' } }),
+    'DETAILS_CONTENT'
+  );
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+

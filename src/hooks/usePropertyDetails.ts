@@ -37,15 +37,24 @@ export function usePropertyDetails() {
   });
 
   const allProperties = useSelector(selectAllProperties);
-  const { data: fetchedProperty, isLoading: isFetchingProperty } = useGetPropertyByIdQuery(id!, {
+  const {
+    data: fetchedProperty,
+    isLoading: isFetchingProperty,
+    isError: isPropertyError,
+    error: propertyError,
+    refetch: refetchProperty,
+  } = useGetPropertyByIdQuery(id!, {
     skip: !id,
   });
 
-  // console.log('fetchedProperty', JSON.stringify(fetchedProperty, null, 2));
-
-
-  const reduxProperty = allProperties.find((p) => p.id === id);
-  const baseProperty = fetchedProperty || reduxProperty || allProperties[0];
+  // Accept cached property only when its ID strictly matches the requested ID
+  const reduxProperty = id ? allProperties.find((p) => p.id === id) : null;
+  const baseProperty: Property | null =
+    fetchedProperty && fetchedProperty.id === id
+      ? fetchedProperty
+      : reduxProperty && reduxProperty.id === id
+      ? reduxProperty
+      : null;
 
   const [hasLocallyApplied, setHasLocallyApplied] = useState(false);
 
@@ -57,12 +66,12 @@ export function usePropertyDetails() {
   }, [applicationsRes]);
 
   const existingApplication = useMemo(() => {
-    const targetId = baseProperty?.id || id;
+    const targetId = baseProperty?.id;
     if (!targetId) return null;
     return applications.find(
       (app: any) => app.property_id === targetId || app.property?.id === targetId
     );
-  }, [applications, baseProperty?.id, id]);
+  }, [applications, baseProperty?.id]);
 
   const hasApplied = hasLocallyApplied || !!existingApplication;
   const applicationStatus = existingApplication?.status || (hasLocallyApplied ? 'pending' : undefined);
@@ -76,10 +85,10 @@ export function usePropertyDetails() {
     (baseProperty as any)?.user_id;
 
   const { data: landlordProfileRes } = useGetLandlordPublicProfileQuery(ownerId!, {
-    skip: !ownerId,
+    skip: !ownerId || !baseProperty,
   });
   const { data: agentProfileRes } = useGetAgentPublicProfileQuery(ownerId!, {
-    skip: !ownerId,
+    skip: !ownerId || !baseProperty,
   });
 
   const landlordData = landlordProfileRes?.data;
@@ -382,9 +391,11 @@ export function usePropertyDetails() {
     }
   };
 
-  const similarProperties = allProperties
-    .filter((p) => p.id !== (baseProperty?.id || id))
-    .slice(0, 6);
+  const similarProperties = baseProperty
+    ? allProperties
+      .filter((p) => p.id !== baseProperty.id)
+      .slice(0, 6)
+    : [];
 
   return {
     property,
@@ -393,6 +404,9 @@ export function usePropertyDetails() {
     setActiveImageIndex,
     similarProperties,
     isLoadingProperty: isFetchingProperty,
+    isPropertyError: Boolean(isPropertyError),
+    propertyError,
+    refetchProperty,
     isApplying,
     hasApplied,
     applicationStatus,

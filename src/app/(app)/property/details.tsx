@@ -47,6 +47,8 @@ const PropertyDetails = () => {
         activeImageIndex,
         setActiveImageIndex,
         similarProperties,
+        isLoadingProperty,
+        refetchProperty,
         isApplying,
         hasApplied,
         isRejected,
@@ -91,7 +93,55 @@ const PropertyDetails = () => {
         handleFavToggle();
     };
 
-    if (!property) return <PropertyDetailsSkeleton />;
+    if (isLoadingProperty && !property) {
+        return <PropertyDetailsSkeleton />;
+    }
+
+    if (!property) {
+        return (
+            <SafeAreaView style={styles.safeArea} edges={['top']}>
+                <View style={styles.errorHeaderBar}>
+                    <TouchableOpacity
+                        style={styles.iconCircleButton}
+                        onPress={() => router.back()}
+                        activeOpacity={0.8}
+                        accessibilityLabel="Go back"
+                    >
+                        <Ionicons name="arrow-back" size={20} color={Palette.primary.darkGreen} />
+                    </TouchableOpacity>
+                    <Text style={styles.errorHeaderTitle}>Listing Details</Text>
+                    <View style={{ width: 40 }} />
+                </View>
+                <View style={styles.errorContainer}>
+                    <View style={styles.errorIconCircle}>
+                        <Ionicons name="home-outline" size={44} color={Palette.neutrals.ash} />
+                    </View>
+                    <Text style={styles.errorTitle}>Listing Not Found</Text>
+                    <Text style={styles.errorMessage}>
+                        The property listing you are looking for does not exist, has been removed, or could not be loaded.
+                    </Text>
+                    <View style={styles.errorActionsRow}>
+                        <TouchableOpacity
+                            style={styles.errorRetryBtn}
+                            activeOpacity={0.8}
+                            onPress={() => refetchProperty()}
+                        >
+                            <Ionicons name="refresh-outline" size={18} color={Palette.neutrals.white} />
+                            <Text style={styles.errorRetryBtnText}>Retry</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.errorBackBtn}
+                            activeOpacity={0.8}
+                            onPress={() => router.back()}
+                        >
+                            <Ionicons name="arrow-back-outline" size={18} color={Palette.primary.darkGreen} />
+                            <Text style={styles.errorBackBtnText}>Go Back</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -1112,5 +1162,86 @@ const styles = StyleSheet.create({
     fullscreenImage: {
         width: '100%',
         height: '80%',
+    },
+    errorHeaderBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: SpacingScale.md,
+        paddingVertical: SpacingScale.sm,
+        backgroundColor: Palette.neutrals.offWhite,
+        borderBottomWidth: 1,
+        borderBottomColor: Palette.neutrals.border,
+    },
+    errorHeaderTitle: {
+        ...Typography.h3,
+        fontFamily: 'P700',
+        color: Palette.neutrals.ink,
+    },
+    errorContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: SpacingScale.xl,
+        backgroundColor: Palette.neutrals.offWhite,
+        gap: SpacingScale.sm,
+    },
+    errorIconCircle: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: Palette.neutrals.mist,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: SpacingScale.xs,
+    },
+    errorTitle: {
+        ...Typography.h2,
+        fontFamily: 'P700',
+        color: Palette.neutrals.ink,
+        textAlign: 'center',
+    },
+    errorMessage: {
+        ...Typography.bodyM,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        textAlign: 'center',
+        lineHeight: 20,
+        marginBottom: SpacingScale.md,
+    },
+    errorActionsRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SpacingScale.md,
+    },
+    errorRetryBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: Palette.primary.darkGreen,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: 12,
+        borderRadius: 12,
+    },
+    errorRetryBtnText: {
+        fontFamily: 'P600',
+        fontSize: 14,
+        color: Palette.neutrals.white,
+    },
+    errorBackBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: Palette.neutrals.white,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: Palette.primary.darkGreen,
+    },
+    errorBackBtnText: {
+        fontFamily: 'P600',
+        fontSize: 14,
+        color: Palette.primary.darkGreen,
     },
 });

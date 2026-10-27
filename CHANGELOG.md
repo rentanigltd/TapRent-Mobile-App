@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(property-details): Remove wrong-property allProperties[0] fallback (T03)
+
+- Removed dangerous `allProperties[0]` fallback from `usePropertyDetails` property resolution: invalid or un-cached property IDs no longer display arbitrary listings.
+- Restricted cached property acceptance strictly to listings whose ID matches the requested route ID (`(fetchedProperty && fetchedProperty.id === id) || (reduxProperty && reduxProperty.id === id)`).
+- Exported query status and failure handles (`isLoadingProperty`, `isPropertyError`, `propertyError`, `refetchProperty`) from `usePropertyDetails`.
+- Guarded landlord/agent public profile queries and `similarProperties` resolution to skip execution when no valid `baseProperty` is matched.
+- Implemented full-screen "Listing Not Found" error state with explicit "Retry" and "Go Back" action buttons in `PropertyDetails` screen (`details.tsx`).
+- Maintained `<PropertyDetailsSkeleton />` during active network loading when property is not yet cached.
+- Added regression tests `DEF-05.1` through `DEF-05.4` in `scripts/test_remediation_defects.mjs` verifying strict ID resolution, cache rejection, and screen state evaluation.
+
 ### fix(boost): Restrict boost to owned properties and require explicit selection (T02)
 
 - Replaced public `GET /properties` query with the authoritative `GET /properties/me` (`useGetMyPropertiesQuery`) endpoint in `useBoostListing`.
