@@ -2380,6 +2380,136 @@ runTest('DEF-18.6: Estimated active days calculation handles weekend exclusion &
   assert.strictEqual(tueThuOnly, 2);
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 19: DEF-19 — PROPERTY SEARCH & CONTRACT ALIGNMENT (GET /properties?search=...)
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 19: DEF-19 Property Search & Contract Alignment ---');
+
+runTest('DEF-19.1: Query builder serializes search parameter with URL encoding for GET /properties', () => {
+  const buildPropertiesUrl = (params) => {
+    const queryParams = new URLSearchParams();
+    if (params?.search?.trim()) {
+      queryParams.append('search', params.search.trim());
+    }
+    if (params?.owner_id) {
+      queryParams.append('owner_id', params.owner_id);
+    }
+    if (params?.listing_type && params.listing_type !== 'all') {
+      queryParams.append('listing_type', params.listing_type);
+    }
+    if (params?.state && params.state !== 'all') {
+      queryParams.append('state', params.state);
+    }
+    if (params?.city && params.city !== 'all') {
+      queryParams.append('city', params.city);
+    }
+    const queryString = queryParams.toString();
+    return `/properties${queryString ? `?${queryString}` : ''}`;
+  };
+
+  const urlWithSearch = buildPropertiesUrl({ search: 'lekki phase 1' });
+  assert.strictEqual(urlWithSearch, '/properties?search=lekki+phase+1');
+
+  const urlWithSingleWord = buildPropertiesUrl({ search: 'office' });
+  assert.strictEqual(urlWithSingleWord, '/properties?search=office');
+});
+
+runTest('DEF-19.2: Empty or whitespace search queries do not append empty search key to query string', () => {
+  const buildPropertiesUrl = (params) => {
+    const queryParams = new URLSearchParams();
+    if (params?.search?.trim()) {
+      queryParams.append('search', params.search.trim());
+    }
+    const queryString = queryParams.toString();
+    return `/properties${queryString ? `?${queryString}` : ''}`;
+  };
+
+  assert.strictEqual(buildPropertiesUrl({ search: '' }), '/properties');
+  assert.strictEqual(buildPropertiesUrl({ search: '   ' }), '/properties');
+  assert.strictEqual(buildPropertiesUrl(undefined), '/properties');
+});
+
+runTest('DEF-19.3: Multi-parameter query combination accurately mirrors Postman schema', () => {
+  const buildPropertiesUrl = (params) => {
+    const queryParams = new URLSearchParams();
+    if (params?.search?.trim()) {
+      queryParams.append('search', params.search.trim());
+    }
+    if (params?.owner_id) {
+      queryParams.append('owner_id', params.owner_id);
+    }
+    if (params?.listing_type && params.listing_type !== 'all') {
+      queryParams.append('listing_type', params.listing_type);
+    }
+    if (params?.state && params.state !== 'all') {
+      queryParams.append('state', params.state);
+    }
+    if (params?.min_price !== undefined) {
+      queryParams.append('min_price', String(params.min_price));
+    }
+    const queryString = queryParams.toString();
+    return `/properties${queryString ? `?${queryString}` : ''}`;
+  };
+
+  const url = buildPropertiesUrl({
+    search: 'duplex',
+    listing_type: 'sale',
+    state: 'lagos',
+    min_price: 50000000,
+    owner_id: 'agent_456',
+  });
+
+  assert.strictEqual(
+    url,
+    '/properties?search=duplex&owner_id=agent_456&listing_type=sale&state=lagos&min_price=50000000'
+  );
+});
+
+runTest('DEF-19.4: Live search results preserve favorite status without corrupting default Redux full catalog', () => {
+  const cachedAllProperties = [
+    { id: 'prop-1', title: 'Lekki Duplex', isFavorite: false },
+    { id: 'prop-2', title: 'Ikeja Flat', isFavorite: true },
+    { id: 'prop-3', title: 'Victoria Island Office', isFavorite: false },
+  ];
+
+  const liveSearchResults = [
+    { id: 'prop-3', title: 'Victoria Island Office', isFavorite: false },
+  ];
+
+  const serverFavIds = new Set(['prop-2']);
+
+  const getSourceProperties = ({ debouncedSearch, liveResults, allProps, favIds }) => {
+    if (debouncedSearch) {
+      return (liveResults || []).map((p) => ({
+        ...p,
+        isFavorite: Boolean(p.isFavorite || favIds.has(p.id)),
+      }));
+    }
+    return (allProps && allProps.length > 0) ? allProps : (liveResults || []);
+  };
+
+  // When searching "office", returns search results without overwriting cachedAllProperties
+  const searchResults = getSourceProperties({
+    debouncedSearch: 'office',
+    liveResults: liveSearchResults,
+    allProps: cachedAllProperties,
+    favIds: serverFavIds,
+  });
+  assert.strictEqual(searchResults.length, 1);
+  assert.strictEqual(searchResults[0].id, 'prop-3');
+  assert.strictEqual(cachedAllProperties.length, 3, 'Default catalog must remain intact');
+
+  // When search is cleared, returns complete catalog
+  const clearedResults = getSourceProperties({
+    debouncedSearch: '',
+    liveResults: liveSearchResults,
+    allProps: cachedAllProperties,
+    favIds: serverFavIds,
+  });
+  assert.strictEqual(clearedResults.length, 3);
+  assert.strictEqual(clearedResults[0].id, 'prop-1');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

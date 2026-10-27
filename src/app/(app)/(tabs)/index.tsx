@@ -30,7 +30,10 @@ const Home = () => {
         setFilterModalVisible,
         matchAlertModalVisible,
         setMatchAlertModalVisible,
+        searchQuery,
+        isSearching,
         handleSearchChange,
+        handleClearSearch,
         handleFilterPress,
         handleOpenTypeFilter,
         handleOpenCategoryFilter,
@@ -56,7 +59,10 @@ const Home = () => {
                 isServiceProvider={isServiceProvider}
                 isLandlordOrAgent={isLandlordOrAgent}
                 onCreateListingPress={handleCreateListingPress}
+                searchValue={searchQuery}
                 onSearchChange={handleSearchChange}
+                onClearSearch={handleClearSearch}
+                isSearching={isSearching}
                 onFilterPress={handleFilterPress}
                 onNotificationPress={handleNotificationPress}
                 hasUnreadNotifications={true}

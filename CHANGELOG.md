@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(property): Implement Debounced Server-Side Search Matching Postman Contract
+
+- **TypeScript Definitions ([src/types/property.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/property.ts))**:
+  - Added `GetPropertiesParams` interface defining `search?: string`, `listing_type?: PropertyListingType`, `state?: string`, `city?: string`, `lga?: string`, `min_price?: number`, `max_price?: number`, `bedrooms?: number`, `bathrooms?: number`, `is_serviced?: boolean`, `furnishing?: string`, `page?: number`, and `limit?: number`.
+- **API Client Endpoint ([src/services/propertiesApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/propertiesApi.ts))**:
+  - Upgraded `getProperties` endpoint to accept `GetPropertiesParams | void` and serialize `search` along with all filter parameters using `URLSearchParams`, correctly handling URL encoding and omitting empty/whitespace search strings.
+- **Header Search Bar ([HomeHeader.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/HomeHeader.tsx))**:
+  - Added `searchValue`, `onClearSearch`, and `isSearching` props to `HomeHeader`.
+  - Added an in-input loading spinner when query debounce/network is in-flight and an interactive clear `(X)` button when search text is present.
+- **Home Hook Integration ([useHome.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useHome.ts))**:
+  - Implemented 350ms debounced search query (`debouncedSearchQuery`) to avoid flooding backend endpoints with rapid keystrokes.
+  - Passed `{ search: debouncedSearchQuery.trim() || undefined, owner_id: ... }` to `useGetPropertiesQuery`.
+  - Preserved cached Redux catalog by preventing overwriting of the default catalog when a search is active, and dynamically merging live search results with user favorites.
+  - Exported `searchQuery`, `isSearching`, and `handleClearSearch`.
+- **Screen Binding ([index.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/index.tsx))**:
+  - Bound `searchQuery`, `handleClearSearch`, and `isSearching` directly into `<HomeHeader />`.
+- **Regression Suite ([scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs))**:
+  - Added Suite 19 tests `DEF-19.1` through `DEF-19.4` covering URL encoding of search query parameters, whitespace omission, multi-parameter combination, and Redux cache preservation. All 85 tests passing (100% success).
+
 ### feat(landlord): Align Batch Inspection Slots with Postman Contract
 
 - **TypeScript Definitions ([src/types/landlord.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/landlord.ts))**:

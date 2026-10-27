@@ -547,3 +547,36 @@ export interface FavoriteStatusResponseData {
   is_favorited: boolean;
 }
 
+/**
+ * Query Parameters for GET /properties (Public Property Search)
+ * Matches Postman collection specification (lines 9348–9589)
+ */
+export interface GetPropertiesParams {
+  search?: string;
+  listing_type?: 'rent' | 'sale' | 'land' | 'apartment' | 'house' | string;
+  state?: string;
+  city?: string;
+  lga?: string;
+  area?: string;
+  min_price?: number;
+  max_price?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  is_serviced?: boolean;
+  has_bq?: boolean;
+  has_swimming_pool?: boolean;
+  title_type?: string;
+  min_land_size_sqm?: number;
+  max_land_size_sqm?: number;
+  zoning?: string;
+  sort_by?: string;
+  sort_order?: 'asc' | 'desc';
+  page?: number;
+  limit?: number;
+  owner_id?: string;
+  commercial_type?: string;
+  has_main_road_frontage?: boolean;
+  min_floor_area_sqm?: number;
+  max_floor_area_sqm?: number;
+}
+

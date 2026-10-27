@@ -10,7 +10,7 @@ import {
   useRemoveFavoriteMutation,
 } from '@/services/propertiesApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
-import { Property } from '@/types/property';
+import { GetPropertiesParams, Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -88,11 +88,33 @@ export function useHome() {
     }
   };
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const propertyQueryParams = useMemo<GetPropertiesParams | undefined>(() => {
+    const params: GetPropertiesParams = {};
+    if (selectedAgentFilter?.id) {
+      params.owner_id = selectedAgentFilter.id;
+    }
+    if (debouncedSearchQuery) {
+      params.search = debouncedSearchQuery;
+    }
+    return Object.keys(params).length > 0 ? params : undefined;
+  }, [selectedAgentFilter?.id, debouncedSearchQuery]);
+
   const {
     data: liveProperties,
     isLoading: isFetchingProperties,
+    isFetching: isFetchingPropertiesRaw,
     refetch: refetchProperties,
-  } = useGetPropertiesQuery(selectedAgentFilter?.id ? { owner_id: selectedAgentFilter.id } : undefined);
+  } = useGetPropertiesQuery(propertyQueryParams);
 
   const {
     data: userProfileRes,
@@ -133,7 +155,7 @@ export function useHome() {
   const allProperties = useSelector(selectAllProperties);
 
   useEffect(() => {
-    if (liveProperties && liveProperties.length > 0) {
+    if (!debouncedSearchQuery && !selectedAgentFilter && liveProperties && liveProperties.length > 0) {
       const serverFavIds = new Set(
         Array.isArray(favoritesRes?.data?.properties)
           ? favoritesRes.data.properties.map((p) => p.id)
@@ -145,7 +167,7 @@ export function useHome() {
       }));
       dispatch(setProperties(merged));
     }
-  }, [liveProperties, favoritesRes, dispatch]);
+  }, [liveProperties, favoritesRes, dispatch, debouncedSearchQuery, selectedAgentFilter]);
 
   const [addFavorite] = useAddFavoriteMutation();
   const [removeFavorite] = useRemoveFavoriteMutation();
@@ -171,13 +193,28 @@ export function useHome() {
     return 'Good Evening';
   };
 
-  const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [matchAlertModalVisible, setMatchAlertModalVisible] = useState(false);
 
-  // Source property listing data: Read from Redux store (which maintains favorite state) falling back to live properties
-  const sourceProperties = (allProperties && allProperties.length > 0) ? allProperties : (liveProperties || []);
+  const serverFavIds = useMemo(() => {
+    return new Set(
+      Array.isArray(favoritesRes?.data?.properties)
+        ? favoritesRes.data.properties.map((p) => p.id)
+        : []
+    );
+  }, [favoritesRes]);
+
+  // Source property listing data: Read from live search query results when search/filter active, else fallback to Redux store
+  const sourceProperties = useMemo(() => {
+    if (debouncedSearchQuery || selectedAgentFilter) {
+      return (liveProperties || []).map((p) => ({
+        ...p,
+        isFavorite: Boolean(p.isFavorite || serverFavIds.has(p.id)),
+      }));
+    }
+    return (allProperties && allProperties.length > 0) ? allProperties : (liveProperties || []);
+  }, [debouncedSearchQuery, selectedAgentFilter, liveProperties, allProperties, serverFavIds]);
 
   const displayedSponsoredProperties = useMemo(() => {
     if (!sponsoredProperties || sponsoredProperties.length === 0) return [];
@@ -346,6 +383,13 @@ export function useHome() {
     setSearchQuery(query);
   };
 
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setDebouncedSearchQuery('');
+  };
+
+  const isSearching = isFetchingPropertiesRaw && Boolean(debouncedSearchQuery);
+
   const handleFilterPress = () => {
     setFilterModalVisible(true);
   };
@@ -440,7 +484,10 @@ export function useHome() {
     isLandlordOrAgent,
     handleCreateListingPress,
     setMatchAlertModalVisible,
+    searchQuery,
+    isSearching,
     handleSearchChange,
+    handleClearSearch,
     handleFilterPress,
     handleOpenTypeFilter,
     handleOpenCategoryFilter,

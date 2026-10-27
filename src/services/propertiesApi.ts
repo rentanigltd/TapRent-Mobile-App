@@ -1,7 +1,12 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
 import { PropertyBoostStatus } from '@/types/billing';
-import { FavoritesResponseData, FavoriteStatusResponseData, Property } from '@/types/property';
+import {
+  FavoritesResponseData,
+  FavoriteStatusResponseData,
+  GetPropertiesParams,
+  Property,
+} from '@/types/property';
 
 
 export const normalizeProperty = (item: any): Property => {
@@ -217,12 +222,69 @@ export const normalizeProperty = (item: any): Property => {
 
 export const propertiesApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getProperties: builder.query<Property[], { owner_id?: string } | void>({
+    getProperties: builder.query<Property[], GetPropertiesParams | void>({
       query: (params) => {
-        if (params?.owner_id) {
-          return `/properties?owner_id=${encodeURIComponent(params.owner_id)}`;
+        const queryParams = new URLSearchParams();
+        if (params?.search?.trim()) {
+          queryParams.append('search', params.search.trim());
         }
-        return '/properties';
+        if (params?.owner_id) {
+          queryParams.append('owner_id', params.owner_id);
+        }
+        if (params?.listing_type && params.listing_type !== 'all') {
+          queryParams.append('listing_type', params.listing_type);
+        }
+        if (params?.state && params.state !== 'all') {
+          queryParams.append('state', params.state);
+        }
+        if (params?.city && params.city !== 'all') {
+          queryParams.append('city', params.city);
+        }
+        if (params?.lga && params.lga !== 'all') {
+          queryParams.append('lga', params.lga);
+        }
+        if (params?.area) {
+          queryParams.append('area', params.area);
+        }
+        if (params?.min_price !== undefined) {
+          queryParams.append('min_price', String(params.min_price));
+        }
+        if (params?.max_price !== undefined) {
+          queryParams.append('max_price', String(params.max_price));
+        }
+        if (params?.bedrooms !== undefined) {
+          queryParams.append('bedrooms', String(params.bedrooms));
+        }
+        if (params?.bathrooms !== undefined) {
+          queryParams.append('bathrooms', String(params.bathrooms));
+        }
+        if (params?.is_serviced !== undefined) {
+          queryParams.append('is_serviced', String(params.is_serviced));
+        }
+        if (params?.has_bq !== undefined) {
+          queryParams.append('has_bq', String(params.has_bq));
+        }
+        if (params?.has_swimming_pool !== undefined) {
+          queryParams.append('has_swimming_pool', String(params.has_swimming_pool));
+        }
+        if (params?.title_type) {
+          queryParams.append('title_type', params.title_type);
+        }
+        if (params?.sort_by) {
+          queryParams.append('sort_by', params.sort_by);
+        }
+        if (params?.sort_order) {
+          queryParams.append('sort_order', params.sort_order);
+        }
+        if (params?.page !== undefined) {
+          queryParams.append('page', String(params.page));
+        }
+        if (params?.limit !== undefined) {
+          queryParams.append('limit', String(params.limit));
+        }
+
+        const queryString = queryParams.toString();
+        return `/properties${queryString ? `?${queryString}` : ''}`;
       },
       providesTags: ['Properties'],
       transformResponse: (response: any) => {

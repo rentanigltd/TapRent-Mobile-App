@@ -4,6 +4,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   TextInput,
@@ -18,7 +19,10 @@ interface HomeHeaderProps {
   isServiceProvider?: boolean;
   isLandlordOrAgent?: boolean;
   onCreateListingPress?: () => void;
+  searchValue?: string;
   onSearchChange?: (text: string) => void;
+  onClearSearch?: () => void;
+  isSearching?: boolean;
   onFilterPress?: () => void;
   onNotificationPress?: () => void;
   hasUnreadNotifications?: boolean;
@@ -31,7 +35,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   isServiceProvider = false,
   isLandlordOrAgent = false,
   onCreateListingPress,
+  searchValue = '',
   onSearchChange,
+  onClearSearch,
+  isSearching = false,
   onFilterPress,
   onNotificationPress,
   hasUnreadNotifications = true,
@@ -128,8 +135,25 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             placeholder="Search properties, locations..."
             placeholderTextColor={Palette.neutrals.silver}
             style={styles.searchInput}
+            value={searchValue}
             onChangeText={onSearchChange}
+            returnKeyType="search"
+            autoCapitalize="none"
+            autoCorrect={false}
           />
+          {isSearching && (
+            <ActivityIndicator size="small" color={Palette.primary.darkGreen} style={{ marginRight: 4 }} />
+          )}
+          {Boolean(searchValue && searchValue.length > 0 && onClearSearch) && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onClearSearch}
+              style={styles.clearIconButton}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="close-circle" size={16} color={Palette.neutrals.ash} />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={onFilterPress}
@@ -249,6 +273,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Palette.neutrals.ink,
     paddingVertical: 0,
+  },
+  clearIconButton: {
+    padding: 4,
+    marginRight: 2,
   },
   filterIconButton: {
     padding: 6,
