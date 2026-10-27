@@ -80,36 +80,40 @@ export default function ListingsScreen() {
 
   const handleDeleteProperty = (property: Property) => {
     modal.info({
-      title: 'Delete Listing',
-      message: `Are you sure you want to permanently delete "${property.title}"? This cannot be undone.`,
-      confirmLabel: 'Delete Listing',
+      title: 'Remove Listing',
+      message: `Are you sure you want to remove "${property.title}" from your active listings? This listing will be deactivated and hidden from public search.`,
+      confirmLabel: 'Remove Listing',
       cancelLabel: 'Cancel',
       onConfirm: async () => {
         try {
           const res = await deletePropertyApi(property.id).unwrap();
-          console.log(res, 'res');
-          if (res?.success) {
-            modal.success({
-              title: 'Property Deleted',
-              message: res?.message || 'Property deleted successfully!',
-              onConfirm: () => {
-                setSelectedIds([]);
-              },
+          if ((res as any)?.error || (res as any)?.success === false) {
+            modal.error({
+              title: 'Removal Failed',
+              message: (res as any)?.message || (res as any)?.error || `Failed to remove property "${property.title}".`,
             });
+            return;
           }
+
+          // Confirmed success: hide listing from view, remove from active selections, and refresh server cache
+          setDeletedIds((prev) => [...prev, property.id]);
+          setSelectedIds((prev) => prev.filter((i) => i !== property.id));
+          toast.success((res as any)?.message || 'Listing removed successfully.');
+          refetch();
         } catch (e: any) {
-          console.log(e, 'error');
+          const errorMessage =
+            e?.data?.message ||
+            e?.data?.error ||
+            e?.message ||
+            e?.error ||
+            `Failed to remove property "${property.title}". Please try again.`;
+
           modal.error({
             title: 'Error',
-            message: e?.error || `Failed to delete property "${property.title}".`,
-            onConfirm: () => {
-              setSelectedIds([]);
-            },
+            message: errorMessage,
           });
+          // Card remains visible in visibleProperties and selectedIds are strictly preserved
         }
-        setDeletedIds((prev) => [...prev, property.id]);
-        setSelectedIds((prev) => prev.filter((i) => i !== property.id));
-        toast.success('Property listing deleted successfully.');
       },
     });
   };

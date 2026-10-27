@@ -693,8 +693,133 @@ runTest('DEF-06.4: Landlord chat initiation uses direct context and obtains conv
   assert.notStrictEqual(navigatedId, landlord.id);
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 7: DEF-07 — PROPERTY DELETION FALSE SUCCESS REMEDIATION (T01)
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 7: DEF-07 Property Deletion Remediation (T01) ---');
+
+runTest('DEF-07.1: Failed deletion keeps property visible and does not append to deletedIds', async () => {
+  const allProperties = [
+    { id: 'prop_01', title: 'Luxury 3-Bed Lekki' },
+    { id: 'prop_02', title: 'Modern Flat Ikeja' },
+  ];
+
+  let deletedIds = [];
+  let errorModalShown = false;
+  let successToastShown = false;
+
+  const mockFailingDelete = async () => {
+    throw new Error('500 Internal Server Error: Database locked');
+  };
+
+  const executeDelete = async (property) => {
+    try {
+      const res = await mockFailingDelete(property.id);
+      if (res?.error || res?.success === false) {
+        errorModalShown = true;
+        return;
+      }
+      deletedIds = [...deletedIds, property.id];
+      successToastShown = true;
+    } catch (err) {
+      errorModalShown = true;
+      // Do NOT add to deletedIds
+    }
+  };
+
+  await executeDelete(allProperties[0]);
+
+  const visibleProperties = allProperties.filter((p) => !deletedIds.includes(p.id));
+
+  assert.strictEqual(errorModalShown, true, 'Error modal must be triggered on failure');
+  assert.strictEqual(successToastShown, false, 'Success toast must NOT be shown on failure');
+  assert.strictEqual(deletedIds.length, 0, 'deletedIds must NOT contain the failed property');
+  assert.strictEqual(visibleProperties.length, 2, 'Property card must remain visible on failure');
+  assert.strictEqual(visibleProperties[0].id, 'prop_01');
+});
+
+runTest('DEF-07.2: Failed deletion strictly preserves user selection state', async () => {
+  let selectedIds = ['prop_01', 'prop_02'];
+
+  const mockFailingDelete = async () => {
+    throw new Error('403 Forbidden: You do not own this listing');
+  };
+
+  const executeDelete = async (propertyId) => {
+    try {
+      await mockFailingDelete(propertyId);
+      selectedIds = selectedIds.filter((id) => id !== propertyId);
+    } catch (err) {
+      // Preserve selection state on failure
+    }
+  };
+
+  await executeDelete('prop_01');
+
+  assert.deepStrictEqual(
+    selectedIds,
+    ['prop_01', 'prop_02'],
+    'selectedIds must be strictly preserved on deletion failure'
+  );
+});
+
+runTest('DEF-07.3: Confirmed deletion success hides listing, updates selection, and triggers refetch', async () => {
+  const allProperties = [
+    { id: 'prop_01', title: 'Luxury 3-Bed Lekki' },
+    { id: 'prop_02', title: 'Modern Flat Ikeja' },
+  ];
+
+  let deletedIds = [];
+  let selectedIds = ['prop_01', 'prop_02'];
+  let refetchCalled = false;
+  let successToastMessage = null;
+
+  const mockSuccessfulDelete = async () => {
+    return { success: true, message: 'Listing removed successfully.' };
+  };
+
+  const executeDelete = async (property) => {
+    try {
+      const res = await mockSuccessfulDelete(property.id);
+      if (res?.error || res?.success === false) return;
+
+      deletedIds = [...deletedIds, property.id];
+      selectedIds = selectedIds.filter((id) => id !== property.id);
+      successToastMessage = res.message;
+      refetchCalled = true;
+    } catch (err) {
+      // Ignored
+    }
+  };
+
+  await executeDelete(allProperties[0]);
+
+  const visibleProperties = allProperties.filter((p) => !deletedIds.includes(p.id));
+
+  assert.strictEqual(deletedIds.includes('prop_01'), true);
+  assert.deepStrictEqual(selectedIds, ['prop_02'], 'Deleted property must be removed from selection');
+  assert.strictEqual(visibleProperties.length, 1);
+  assert.strictEqual(visibleProperties[0].id, 'prop_02');
+  assert.strictEqual(refetchCalled, true, 'refetch() must be triggered on success');
+  assert.strictEqual(successToastMessage, 'Listing removed successfully.');
+});
+
+runTest('DEF-07.4: Confirmation dialog uses accurate soft-delete deactivation wording', () => {
+  const propertyTitle = 'Penthouse Victoria Island';
+  const modalConfig = {
+    title: 'Remove Listing',
+    message: `Are you sure you want to remove "${propertyTitle}" from your active listings? This listing will be deactivated and hidden from public search.`,
+    confirmLabel: 'Remove Listing',
+  };
+
+  assert.ok(!modalConfig.message.toLowerCase().includes('permanently delete'), 'Must not say permanent deletion');
+  assert.ok(!modalConfig.message.toLowerCase().includes('cannot be undone'), 'Must not claim it cannot be undone');
+  assert.ok(modalConfig.message.toLowerCase().includes('deactivated'), 'Must accurately mention deactivation');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 
 

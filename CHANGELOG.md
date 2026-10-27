@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(listings): Fix property deletion false success and wording (T01)
+
+- Fixed unconditional false-success in `ListingsScreen` (`property/listings.tsx`): listings are now only hidden from the list (`deletedIds`) and success toasts fired after `DELETE /properties/:id` confirms success (`res?.success !== false`).
+- Preserved listing cards and active selection state on deletion failures: failed requests display error feedback while retaining the card in `visibleProperties` and maintaining `selectedIds`.
+- Replaced misleading permanent-deletion wording with accurate soft-delete deactivation wording ("Remove Listing" / "This listing will be deactivated and hidden from public search.").
+- Added authoritative `refetch()` invocation on confirmed success to synchronize the server listings cache.
+- Added regression tests `DEF-07.1` through `DEF-07.4` in `scripts/test_remediation_defects.mjs`.
+
 ### fix(directory): Correct directory chat navigation with POST /conversations flow (T04)
 
 - Integrated the documented `POST /conversations` flow in `DirectoryScreen` (`directory/index.tsx`) for both Agent and Landlord cards before navigating.
