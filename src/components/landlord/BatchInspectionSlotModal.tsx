@@ -135,6 +135,7 @@ export function BatchInspectionSlotModal({
   // Batch Mode States
   const [startDate, setStartDate] = useState<string>(tomorrowStr);
   const [endDate, setEndDate] = useState<string>(weekLaterStr);
+  const [selectedPresetDays, setSelectedPresetDays] = useState<number | null>(7);
   const [excludeWeekends, setExcludeWeekends] = useState<boolean>(true);
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [slotDuration, setSlotDuration] = useState<number>(30);
@@ -163,6 +164,7 @@ export function BatchInspectionSlotModal({
 
     setStartDate(formatDate(startD));
     setEndDate(formatDate(endD));
+    setSelectedPresetDays(days);
     closeAllPickers();
   };
 
@@ -554,30 +556,57 @@ export function BatchInspectionSlotModal({
                   <Text style={styles.label}>Schedule Range Presets</Text>
                   <View style={styles.presetsRow}>
                     <TouchableOpacity
-                      style={styles.presetChip}
+                      style={[
+                        styles.presetChip,
+                        selectedPresetDays === 7 && styles.presetChipActive,
+                      ]}
                       onPress={() => applyPresetRange(7)}
                       activeOpacity={0.8}
                     >
-                      {/* <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} /> */}
-                      <Text style={styles.presetChipText}>+7 Days</Text>
+                      <Text
+                        style={[
+                          styles.presetChipText,
+                          selectedPresetDays === 7 && styles.presetChipTextActive,
+                        ]}
+                      >
+                        +7 Days
+                      </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      style={styles.presetChip}
+                      style={[
+                        styles.presetChip,
+                        selectedPresetDays === 14 && styles.presetChipActive,
+                      ]}
                       onPress={() => applyPresetRange(14)}
                       activeOpacity={0.8}
                     >
-                      {/* <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} /> */}
-                      <Text style={styles.presetChipText}>+14 Days</Text>
+                      <Text
+                        style={[
+                          styles.presetChipText,
+                          selectedPresetDays === 14 && styles.presetChipTextActive,
+                        ]}
+                      >
+                        +14 Days
+                      </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      style={styles.presetChip}
+                      style={[
+                        styles.presetChip,
+                        selectedPresetDays === 30 && styles.presetChipActive,
+                      ]}
                       onPress={() => applyPresetRange(30)}
                       activeOpacity={0.8}
                     >
-                      {/* <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} /> */}
-                      <Text style={styles.presetChipText}>+30 Days</Text>
+                      <Text
+                        style={[
+                          styles.presetChipText,
+                          selectedPresetDays === 30 && styles.presetChipTextActive,
+                        ]}
+                      >
+                        +30 Days
+                      </Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -640,6 +669,7 @@ export function BatchInspectionSlotModal({
                             style={[styles.dateCard, isActive && styles.dateCardActive]}
                             onPress={() => {
                               setStartDate(item.dateStr);
+                              setSelectedPresetDays(null);
                               closeAllPickers();
                             }}
                           >
@@ -662,7 +692,10 @@ export function BatchInspectionSlotModal({
                       <TextInput
                         style={styles.manualInput}
                         value={startDate}
-                        onChangeText={setStartDate}
+                        onChangeText={(val) => {
+                          setStartDate(val);
+                          setSelectedPresetDays(null);
+                        }}
                         placeholder="YYYY-MM-DD"
                         placeholderTextColor={Palette.neutrals.ash}
                       />
@@ -694,6 +727,7 @@ export function BatchInspectionSlotModal({
                             style={[styles.dateCard, isActive && styles.dateCardActive]}
                             onPress={() => {
                               setEndDate(item.dateStr);
+                              setSelectedPresetDays(null);
                               closeAllPickers();
                             }}
                           >
@@ -716,7 +750,10 @@ export function BatchInspectionSlotModal({
                       <TextInput
                         style={styles.manualInput}
                         value={endDate}
-                        onChangeText={setEndDate}
+                        onChangeText={(val) => {
+                          setEndDate(val);
+                          setSelectedPresetDays(null);
+                        }}
                         placeholder="YYYY-MM-DD"
                         placeholderTextColor={Palette.neutrals.ash}
                       />
@@ -1085,11 +1122,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#A7F3D0',
   },
+  presetChipActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
   presetChipText: {
     ...Typography.caption,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
     fontSize: 11,
+  },
+  presetChipTextActive: {
+    color: '#FFFFFF',
+    fontFamily: 'P700',
   },
   toggleCard: {
     backgroundColor: '#F9FAFB',
