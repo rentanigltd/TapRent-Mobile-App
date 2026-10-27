@@ -213,6 +213,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: Palette.primary.darkGreen,
     lineHeight: 22,
+    textTransform: "capitalize"
   },
   topActionsRow: {
     flexDirection: 'row',
