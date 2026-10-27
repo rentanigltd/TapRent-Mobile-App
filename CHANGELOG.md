@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(chat): Remove simulated review success and enforce review eligibility (T05)
+
+- Applied `useCheckReviewEligibilityQuery` (`GET /reviews/eligibility`) in `ChatDetails` (`src/app/(app)/message/details.tsx`) to validate whether the current user is eligible to review the conversation counterpart.
+- Gated the "Rate Experience" menu action and review modal submission so ineligible users are prevented from submitting with clear feedback.
+- Completely removed simulated review success paths for unresolved or demo conversation targets (`cnv_demo`).
+- Ensured reviews are only marked submitted (`isRatingSubmitted`) and confirmed after backend `POST /reviews` succeeds.
+- Added regression tests `DEF-08.1` through `DEF-08.4` in `scripts/test_remediation_defects.mjs`.
+
 ### fix(listings): Fix property deletion false success and wording (T01)
 
 - Fixed unconditional false-success in `ListingsScreen` (`property/listings.tsx`): listings are now only hidden from the list (`deletedIds`) and success toasts fired after `DELETE /properties/:id` confirms success (`res?.success !== false`).

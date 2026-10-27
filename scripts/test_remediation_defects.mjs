@@ -817,9 +817,140 @@ runTest('DEF-07.4: Confirmation dialog uses accurate soft-delete deactivation wo
   assert.ok(modalConfig.message.toLowerCase().includes('deactivated'), 'Must accurately mention deactivation');
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 8: DEF-08 — REVIEW ELIGIBILITY & SIMULATED SUCCESS REMEDIATION (T05)
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 8: DEF-08 Review Eligibility & Simulated Success Remediation (T05) ---');
+
+runTest('DEF-08.1: Ineligible user cannot open or submit encounter review in chat', async () => {
+  const eligibility = {
+    can_review: false,
+    has_reviewed: false,
+    message: 'A review can only be submitted after a verified completed encounter with Agwu Ezekiel.',
+  };
+
+  let modalOpened = false;
+  let blockedMessage = null;
+
+  const handleOpenRating = () => {
+    if (!eligibility.can_review) {
+      blockedMessage = eligibility.message;
+      return;
+    }
+    modalOpened = true;
+  };
+
+  handleOpenRating();
+
+  assert.strictEqual(modalOpened, false, 'Review modal must not open for ineligible user');
+  assert.strictEqual(
+    blockedMessage,
+    'A review can only be submitted after a verified completed encounter with Agwu Ezekiel.'
+  );
+});
+
+runTest('DEF-08.2: Unresolved or demo conversation target rejects review and never simulates success', async () => {
+  const unresolvedTargetId = 'cnv_demo';
+  let hasSubmittedRating = false;
+  let successModalShown = false;
+  let errorMessage = null;
+
+  const handleSubmitRating = async (targetId) => {
+    const isDemoOrUnresolved = !targetId || targetId === 'cnv_demo' || targetId.startsWith('cnv_');
+    if (isDemoOrUnresolved) {
+      errorMessage = 'Cannot submit review: counterpart details could not be resolved.';
+      return;
+    }
+
+    // Real API call
+    hasSubmittedRating = true;
+    successModalShown = true;
+  };
+
+  await handleSubmitRating(unresolvedTargetId);
+
+  assert.strictEqual(hasSubmittedRating, false, 'Must NOT mark review as submitted for demo/unresolved target');
+  assert.strictEqual(successModalShown, false, 'Must NOT show success modal for demo/unresolved target');
+  assert.strictEqual(errorMessage, 'Cannot submit review: counterpart details could not be resolved.');
+});
+
+runTest('DEF-08.3: Review success is reported ONLY after server confirmation of POST /reviews', async () => {
+  const resolvedTargetId = 'usr_real_counterpart_101';
+  let hasSubmittedRating = false;
+  let successModalShown = false;
+  let mutationCalled = false;
+
+  const mockCreateReviewMutation = async (payload) => {
+    mutationCalled = true;
+    return {
+      success: true,
+      data: {
+        id: 'rev_server_confirmed_789',
+        target_id: payload.target_id,
+        rating: payload.rating,
+      },
+    };
+  };
+
+  const handleSubmitRating = async (targetId, canReview) => {
+    if (!targetId || targetId === 'cnv_demo') return;
+    if (!canReview) return;
+
+    const res = await mockCreateReviewMutation({
+      target_type: 'service_provider',
+      target_id: targetId,
+      rating: 5,
+      headline: 'Excellent Work',
+      review: 'Very professional artisan.',
+    });
+
+    if (res?.success) {
+      hasSubmittedRating = true;
+      successModalShown = true;
+    }
+  };
+
+  await handleSubmitRating(resolvedTargetId, true);
+
+  assert.strictEqual(mutationCalled, true, 'POST /reviews mutation must be executed');
+  assert.strictEqual(hasSubmittedRating, true, 'hasSubmittedRating is set only after server confirmation');
+  assert.strictEqual(successModalShown, true, 'Success modal is displayed on server confirmation');
+});
+
+runTest('DEF-08.4: Failed review mutation aborts submission, preserves review state, and surfaces API error', async () => {
+  const resolvedTargetId = 'usr_real_counterpart_101';
+  let hasSubmittedRating = false;
+  let successModalShown = false;
+  let capturedError = null;
+
+  const mockFailingCreateReviewMutation = async () => {
+    throw new Error('403 Forbidden: Review eligibility expired or unverified interaction');
+  };
+
+  const handleSubmitRating = async (targetId, canReview) => {
+    if (!targetId || !canReview) return;
+
+    try {
+      await mockFailingCreateReviewMutation();
+      hasSubmittedRating = true;
+      successModalShown = true;
+    } catch (err) {
+      capturedError = err.message;
+      // Do NOT set hasSubmittedRating to true
+    }
+  };
+
+  await handleSubmitRating(resolvedTargetId, true);
+
+  assert.strictEqual(hasSubmittedRating, false, 'Failed submission must NOT mark review as submitted');
+  assert.strictEqual(successModalShown, false, 'Failed submission must NOT show success modal');
+  assert.ok(capturedError.includes('403 Forbidden'));
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 
 
 

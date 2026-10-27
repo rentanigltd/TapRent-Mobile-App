@@ -10,7 +10,10 @@ import {
   useSendMessageMutation,
 } from "@/services/chatApi";
 import { useSubmitReportMutation } from "@/services/reportApi";
-import { useCreateReviewMutation } from "@/services/reviewApi";
+import {
+  useCheckReviewEligibilityQuery,
+  useCreateReviewMutation,
+} from "@/services/reviewApi";
 import { ChatMessage, ChatMessageReply } from "@/types/message";
 import { ReportPayload } from "@/types/report";
 import { CreateReviewPayload, ReviewTargetType } from "@/types/review";
@@ -241,6 +244,58 @@ const ChatDetails = () => {
     (conversationDetailsData?.data as any)?.recipient?.role ||
     (conversationDetailsData?.data as any)?.context_type ||
     "";
+
+  const reviewTargetType: ReviewTargetType = (() => {
+    const roleLower = (counterpartRole || "").toLowerCase();
+    if (roleLower === "landlord") return "landlord";
+    if (roleLower === "agent") return "agent";
+    return "service_provider";
+  })();
+
+  const otherMsg = messages.find(
+    (m) => !m.isSender && m.sender_id && m.sender_id !== "current_user" && m.sender_id !== "usr_demo"
+  );
+  const otherParticipant = Array.isArray(participants)
+    ? participants.find((p: any) => {
+        const pid = p.user_id || p.id || p.profile?.user_id;
+        return pid && pid !== currentUser?.id && pid !== (currentUser as any)?.user_id;
+      })
+    : null;
+
+  const resolvedReviewTargetId =
+    recipientUserId ||
+    otherParticipant?.user_id ||
+    otherParticipant?.profile?.user_id ||
+    otherParticipant?.id ||
+    (conversationDetailsData?.data as any)?.recipient?.user_id ||
+    (conversationDetailsData?.data as any)?.recipient?.id ||
+    (conversationDetailsData?.data as any)?.recipient_id ||
+    otherMsg?.sender_id;
+
+  const isDemoOrUnresolvedReviewTarget =
+    !resolvedReviewTargetId ||
+    resolvedReviewTargetId === "cnv_demo" ||
+    resolvedReviewTargetId.startsWith("cnv_") ||
+    conversationId === "cnv_demo";
+
+  const {
+    data: reviewEligibilityRes,
+    refetch: refetchReviewEligibility,
+  } = useCheckReviewEligibilityQuery(
+    {
+      targetType: reviewTargetType,
+      targetId: resolvedReviewTargetId || "",
+    },
+    {
+      skip: isDemoOrUnresolvedReviewTarget,
+    }
+  );
+
+  const reviewEligibility = reviewEligibilityRes?.data;
+  const canReviewCounterpart = reviewEligibility?.can_review ?? false;
+  const hasReviewedCounterpart = reviewEligibility?.has_reviewed ?? false;
+  const reviewEligibilityMessage = reviewEligibility?.message;
+  const isRatingSubmitted = hasSubmittedRating || hasReviewedCounterpart;
 
   const initialRecipientLastRead = recipientParticipant?.last_read_at;
 
@@ -989,8 +1044,19 @@ const ChatDetails = () => {
     if (option === "Report Chat") {
       setReportModalVisible(true);
     } else if (option === "Rate Service Provider" || option === "Rate Experience") {
-      if (hasSubmittedRating) {
+      if (isRatingSubmitted) {
         toast.info(`You have already reviewed ${userName} for this encounter.`);
+        return;
+      }
+      if (isDemoOrUnresolvedReviewTarget) {
+        toast.info("Review is unavailable: encounter counterpart details could not be resolved.");
+        return;
+      }
+      if (!canReviewCounterpart) {
+        toast.info(
+          reviewEligibilityMessage ||
+            `A review can only be submitted after a verified completed encounter with ${userName}.`
+        );
         return;
       }
       setRatingError(null);
@@ -1093,62 +1159,26 @@ const ChatDetails = () => {
     if (isSubmittingRating) return;
     setRatingError(null);
 
-    if (hasSubmittedRating) {
+    if (isRatingSubmitted) {
       toast.info(`You have already reviewed ${userName} for this encounter.`);
       setRatingModalVisible(false);
       return;
     }
 
-    // Resolve target recipient user ID from participants or message history
-    const otherMsg = messages.find(
-      (m) => !m.isSender && m.sender_id && m.sender_id !== "current_user" && m.sender_id !== "usr_demo"
-    );
-    const participantsList = (conversationDetailsData?.data as any)?.participants || [];
-    const otherParticipant = Array.isArray(participantsList)
-      ? participantsList.find((p: any) => {
-          const pid = p.user_id || p.id || p.profile?.user_id;
-          return pid && pid !== currentUser?.id && pid !== (currentUser as any)?.user_id;
-        })
-      : null;
-
-    const targetId =
-      recipientUserId ||
-      otherParticipant?.user_id ||
-      otherParticipant?.profile?.user_id ||
-      otherParticipant?.id ||
-      (conversationDetailsData?.data as any)?.recipient?.user_id ||
-      (conversationDetailsData?.data as any)?.recipient?.id ||
-      (conversationDetailsData?.data as any)?.recipient_id ||
-      otherMsg?.sender_id;
-
-    console.log("[Rate & Review] Submitting encounter review:", {
-      userName,
-      targetId,
-      conversationId,
-      counterpartRole,
-    });
-
-    // If unresolved or demo conversation ID, simulate review success gracefully
-    if (!targetId || targetId === "cnv_demo" || conversationId === "cnv_demo" || targetId.startsWith("cnv_")) {
-      console.log("[Rate & Review] Demo/unresolved encounter target. Simulating success.");
-      setHasSubmittedRating(true);
-      setRatingModalVisible(false);
-      setRatingReview("");
-      modal.success({
-        title: "Review Submitted",
-        message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
-      });
+    if (isDemoOrUnresolvedReviewTarget || !resolvedReviewTargetId) {
+      const err = "Cannot submit review: counterpart details could not be resolved.";
+      setRatingError(err);
+      toast.error(err);
       return;
     }
 
-    let reviewTargetType: ReviewTargetType = "service_provider";
-    const roleLower = (counterpartRole || "").toLowerCase();
-    if (roleLower === "landlord") {
-      reviewTargetType = "landlord";
-    } else if (roleLower === "agent") {
-      reviewTargetType = "agent";
-    } else {
-      reviewTargetType = "service_provider";
+    if (!canReviewCounterpart) {
+      const err =
+        reviewEligibilityMessage ||
+        `A review can only be submitted after a verified completed encounter with ${userName}.`;
+      setRatingError(err);
+      toast.error(err);
+      return;
     }
 
     const headline =
@@ -1162,7 +1192,7 @@ const ChatDetails = () => {
 
     const payload: CreateReviewPayload = {
       target_type: reviewTargetType,
-      target_id: targetId,
+      target_id: resolvedReviewTargetId,
       rating: serviceRating,
       headline,
       review: reviewContent,
@@ -1171,11 +1201,16 @@ const ChatDetails = () => {
     setIsSubmittingRating(true);
     try {
       console.log("[Rate & Review] Sending payload to POST /reviews:", payload);
-      await createReviewMutation(payload).unwrap();
+      const res = await createReviewMutation(payload).unwrap();
+      if ((res as any)?.error || (res as any)?.success === false) {
+        throw new Error((res as any)?.message || (res as any)?.error || "Failed to submit review.");
+      }
+
       setHasSubmittedRating(true);
       setRatingModalVisible(false);
       setRatingReview("");
       setRatingError(null);
+      refetchReviewEligibility();
       modal.success({
         title: "Review Submitted",
         message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
@@ -1364,7 +1399,7 @@ const ChatDetails = () => {
                 onPress={() => handleMenuOption("Rate Experience")}
               >
                 <Text style={styles.menuItemText}>
-                  {hasSubmittedRating
+                  {isRatingSubmitted
                     ? "Review Submitted ✓"
                     : counterpartRole?.toLowerCase() === "landlord"
                       ? "Rate Landlord"
