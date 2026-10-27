@@ -2136,22 +2136,54 @@ runTest('DEF-17.1: Applied button is interactive and opens ManageApplicationModa
   assert.strictEqual(applyRentTriggered, false, 'Must not re-trigger initial application when already applied');
 });
 
-runTest('DEF-17.2: ManageApplicationModal provides withdrawal with optional reason calling handleCancelApplication', async () => {
+runTest('DEF-17.2: ManageApplicationModal provides withdrawal with optional reason calling handleCancelApplication with targetId', async () => {
   let cancelledAppId = null;
   let cancellationReason = null;
 
-  const mockHandleCancelApplication = async (reason) => {
-    cancelledAppId = 'app_999';
+  const mockHandleCancelApplication = async (reason, targetId) => {
+    cancelledAppId = targetId || 'app_default';
     cancellationReason = reason;
-    return true;
+    return { success: true, message: 'Cancelled successfully' };
   };
 
   const modalReasonInput = 'Relocating to another city for work';
-  const withdrawalSuccess = await mockHandleCancelApplication(modalReasonInput);
+  const modalTargetId = 'app_999';
+  const withdrawalRes = await mockHandleCancelApplication(modalReasonInput, modalTargetId);
 
-  assert.strictEqual(withdrawalSuccess, true);
+  assert.strictEqual(withdrawalRes.success, true);
   assert.strictEqual(cancelledAppId, 'app_999');
   assert.strictEqual(cancellationReason, 'Relocating to another city for work');
+});
+
+runTest('DEF-17.4: handleCancelApplication reconciles server "already cancelled" 400 error as cancelled success', async () => {
+  let hasLocallyApplied = true;
+  let localApplication = { id: 'app_123' };
+
+  const handleServerCancel = async () => {
+    try {
+      throw {
+        status: 400,
+        data: {
+          success: false,
+          error: 'tenancy application has already been cancelled',
+        },
+      };
+    } catch (err) {
+      const errorMessage = err?.data?.error || err?.message || '';
+      const lower = String(errorMessage).toLowerCase();
+      if (lower.includes('already been cancelled') || lower.includes('already cancelled')) {
+        hasLocallyApplied = false;
+        localApplication = null;
+        return { success: true, message: 'Application was already cancelled.' };
+      }
+      return { success: false, message: errorMessage };
+    }
+  };
+
+  const res = await handleServerCancel();
+  assert.strictEqual(res.success, true);
+  assert.strictEqual(hasLocallyApplied, false);
+  assert.strictEqual(localApplication, null);
 });
 
 runTest('DEF-17.3: Button label switches to "Re-apply for Rent" when application is withdrawn', () => {

@@ -430,14 +430,23 @@ export function usePropertyDetails() {
     }
   };
 
-  const handleCancelApplication = async (reason?: string) => {
-    const targetApplicationId = existingApplication?.id || localApplication?.id;
+  const handleCancelApplication = async (
+    reason?: string,
+    targetId?: string
+  ): Promise<{ success: boolean; message?: string }> => {
+    const targetApplicationId =
+      targetId ||
+      existingApplication?.id ||
+      (existingApplication as any)?._id ||
+      (existingApplication as any)?.application_id ||
+      (existingApplication as any)?.tenancy_application_id ||
+      localApplication?.id ||
+      (localApplication as any)?._id;
+
     if (!targetApplicationId) {
-      modal.error({
-        title: 'Error',
-        message: 'No active application found to cancel.',
-      });
-      return false;
+      const msg = 'No active application identifier found to cancel.';
+      toast.error(msg);
+      return { success: false, message: msg };
     }
 
     try {
@@ -446,25 +455,50 @@ export function usePropertyDetails() {
         reason: reason?.trim() || undefined,
       }).unwrap();
 
-      modal.success({
-        title: 'Application Cancelled',
-        message: res?.message || 'Your tenancy application has been cancelled.',
-      });
+      if ((res as any)?.error || (res as any)?.success === false) {
+        const errorMsg =
+          (res as any)?.error ||
+          (res as any)?.message ||
+          'Cancellation rejected by server.';
+        toast.error(errorMsg);
+        return { success: false, message: errorMsg };
+      }
+
       setHasLocallyApplied(false);
       setLocalApplication(null);
       refetchApplications();
-      return true;
+      toast.success(res?.message || 'Your tenancy application has been cancelled.');
+      return {
+        success: true,
+        message: res?.message || 'Your tenancy application has been cancelled.',
+      };
     } catch (err: any) {
       const errorMessage =
         err?.data?.error ||
         err?.data?.message ||
+        err?.error ||
         err?.message ||
         'Failed to cancel tenancy application.';
-      modal.error({
-        title: 'Cancellation Failed',
-        message: errorMessage,
-      });
-      return false;
+
+      // Reconcile if server confirms application is already cancelled/withdrawn
+      const lower = String(errorMessage).toLowerCase();
+      if (
+        lower.includes('already been cancelled') ||
+        lower.includes('already cancelled') ||
+        lower.includes('withdrawn')
+      ) {
+        setHasLocallyApplied(false);
+        setLocalApplication(null);
+        refetchApplications();
+        toast.info('Application was already cancelled.');
+        return {
+          success: true,
+          message: 'Application was already cancelled.',
+        };
+      }
+
+      toast.error(errorMessage);
+      return { success: false, message: errorMessage };
     }
   };
 
