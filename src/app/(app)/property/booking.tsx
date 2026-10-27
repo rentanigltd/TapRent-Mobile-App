@@ -60,13 +60,13 @@ export default function InspectionBookingScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Escrow Protection Banner */}
+        {/* Inspection Scheduling Banner */}
         <View style={styles.escrowBanner}>
-          <Ionicons name="lock-closed" size={20} color={Palette.primary.darkGreen} />
+          <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
           <View style={styles.escrowTextContent}>
-            <Text style={styles.escrowTitle}>Inspection Fee in Escrow</Text>
+            <Text style={styles.escrowTitle}>Schedule Inspection</Text>
             <Text style={styles.escrowSubtext}>
-              Your inspection fee is held in escrow until the inspection is completed.
+              Select a date and an available daylight slot to visit and inspect the property.
             </Text>
           </View>
         </View>
@@ -212,12 +212,12 @@ export default function InspectionBookingScreen() {
           {isBooking ? (
             <ActivityIndicator color={Palette.neutrals.white} size="small" />
           ) : (
-            <Text style={styles.confirmBtnText}>Book & Deposit in Escrow</Text>
+            <Text style={styles.confirmBtnText}>Confirm Inspection Booking</Text>
           )}
         </TouchableOpacity>
 
         <Text style={styles.footnoteText}>
-          No Cash Refund Policy: If an inspection falls through, funds are not refunded to cash. Instead, you receive 1–10 Rating Authority based on your inventory inspection log.
+          Inspection Guidelines: Please arrive on time during your daylight appointment. Confirm attendance on your calendar once the host arrives.
         </Text>
       </ScrollView>
 
@@ -297,7 +297,7 @@ export default function InspectionBookingScreen() {
         </TouchableOpacity>
       </Modal>
 
-      {/* Premium Escrow Deposit Confirmation Modal */}
+      {/* Inspection Booking Confirmation Modal */}
       <Modal
         visible={escrowModalVisible}
         transparent
@@ -312,27 +312,27 @@ export default function InspectionBookingScreen() {
           <View style={styles.escrowCardContainer} onStartShouldSetResponder={() => true}>
             <View style={styles.escrowCardHeader}>
               <View style={styles.escrowIconBadge}>
-                <Ionicons name="lock-closed" size={24} color={Palette.primary.darkGreen} />
+                <Ionicons name="calendar-outline" size={24} color={Palette.primary.darkGreen} />
               </View>
               <TouchableOpacity onPress={() => setEscrowModalVisible(false)}>
                 <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.escrowCardTitle}>Deposit Inspection Fee in Escrow</Text>
+            <Text style={styles.escrowCardTitle}>Inspection Scheduled</Text>
 
             <Text style={styles.escrowCardBody}>
               Your inspection for{' '}
               <Text style={{ fontFamily: 'P700', color: Palette.neutrals.ink }}>
                 {createdBookingDetails?.formattedDateStr}
               </Text>{' '}
-              is scheduled. Proceed to Escrow payment (₦5,000) to lock your inspection appointment.
+              has been submitted. The host will review your request.
             </Text>
 
             <View style={styles.escrowProtectionPill}>
-              <Ionicons name="shield-checkmark" size={16} color="#059669" />
+              <Ionicons name="checkmark-circle" size={16} color="#059669" />
               <Text style={styles.escrowProtectionPillText}>
-                ₦5,000 Escrow Fee • 100% Protected
+                Status: Pending Host Confirmation
               </Text>
             </View>
 
@@ -341,12 +341,9 @@ export default function InspectionBookingScreen() {
               <TouchableOpacity
                 style={styles.escrowOutlineBtn}
                 activeOpacity={0.8}
-                onPress={() => {
-                  setEscrowModalVisible(false);
-                  router.push('/(app)/profile/calendar');
-                }}
+                onPress={() => setEscrowModalVisible(false)}
               >
-                <Text style={styles.escrowOutlineBtnText}>View Calendar</Text>
+                <Text style={styles.escrowOutlineBtnText}>Dismiss</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -354,18 +351,10 @@ export default function InspectionBookingScreen() {
                 activeOpacity={0.85}
                 onPress={() => {
                   setEscrowModalVisible(false);
-                  router.push({
-                    pathname: '/(app)/wallet',
-                    params: {
-                      type: 'escrow_deposit',
-                      booking_id: createdBookingDetails?.id,
-                      amount: '5000',
-                      title: `Inspection Escrow Fee (${createdBookingDetails?.formattedDateStr})`,
-                    },
-                  } as any);
+                  router.push('/(app)/profile/calendar');
                 }}
               >
-                <Text style={styles.escrowPrimaryBtnText}>Pay Escrow (₦5,000)</Text>
+                <Text style={styles.escrowPrimaryBtnText}>View in Calendar</Text>
               </TouchableOpacity>
             </View>
           </View>

@@ -15,28 +15,21 @@ interface EscrowDepositNoticeBannerProps {
 
 export const EscrowDepositNoticeBanner: React.FC<EscrowDepositNoticeBannerProps> = ({
   title,
-  amount = 5000,
-  availableCash,
+  availableCash: _availableCash,
   onDismiss,
-  onTopUpPress,
   onCalendarPress,
 }) => {
-  const numericAmount = typeof amount === 'number' ? amount : Number(amount) || 5000;
-  const currentCash = availableCash ?? 0;
-  const isCovered = availableCash !== null && currentCash >= numericAmount;
-  const shortfall = Math.max(0, numericAmount - currentCash);
-
   return (
     <View style={styles.container}>
       {/* Header Row */}
       <View style={styles.headerRow}>
         <View style={styles.iconTitleRow}>
           <View style={styles.iconCircle}>
-            <Ionicons name="lock-closed" size={18} color={Palette.primary.forestGreen} />
+            <Ionicons name="calendar" size={18} color={Palette.primary.forestGreen} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.badgeText}>INSPECTION ESCROW</Text>
-            <Text style={styles.titleText}>Deposit Inspection Fee</Text>
+            <Text style={styles.badgeText}>INSPECTION NOTICE</Text>
+            <Text style={styles.titleText}>Scheduled Property Inspection</Text>
           </View>
         </View>
 
@@ -45,7 +38,7 @@ export const EscrowDepositNoticeBanner: React.FC<EscrowDepositNoticeBannerProps>
           style={styles.closeBtn}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel="Dismiss escrow notice"
+          accessibilityLabel="Dismiss inspection notice"
         >
           <Ionicons name="close" size={18} color={Palette.neutrals.slate} />
         </TouchableOpacity>
@@ -58,48 +51,18 @@ export const EscrowDepositNoticeBanner: React.FC<EscrowDepositNoticeBannerProps>
         </Text>
       )}
 
-      {/* Escrow Protection Guarantee Pill */}
-      <View style={styles.protectionPill}>
-        <Ionicons name="shield-checkmark" size={15} color="#059669" />
-        <Text style={styles.protectionPillText}>
-          ₦{numericAmount.toLocaleString()} Escrow Fee • 100% Protected
+      {/* Status Notice */}
+      <View style={styles.statusBoxCovered}>
+        <Ionicons name="information-circle" size={16} color={Palette.primary.forestGreen} />
+        <Text style={styles.statusBoxCoveredText}>
+          Inspection bookings are tracked directly on your calendar. Direct wallet escrow deposits are not required or supported for this booking.
         </Text>
       </View>
 
-      {/* Balance Assessment Status */}
-      {isCovered ? (
-        <View style={styles.statusBoxCovered}>
-          <Ionicons name="checkmark-circle" size={16} color="#059669" />
-          <Text style={styles.statusBoxCoveredText}>
-            Your available balance (₦{currentCash.toLocaleString()}) covers this fee.
-            Inspection slot is reserved.
-          </Text>
-        </View>
-      ) : (
-        <View style={styles.statusBoxShortfall}>
-          <Ionicons name="alert-circle" size={16} color="#D97706" />
-          <Text style={styles.statusBoxShortfallText}>
-            Available balance: ₦{currentCash.toLocaleString()}. Top up ₦
-            {shortfall.toLocaleString()} to complete escrow funding.
-          </Text>
-        </View>
-      )}
-
       {/* Action Buttons */}
       <View style={styles.actionsRow}>
-        {!isCovered && (
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            activeOpacity={0.85}
-            onPress={onTopUpPress}
-          >
-            <Ionicons name="add-circle-outline" size={16} color={Palette.neutrals.white} />
-            <Text style={styles.primaryBtnText}>Top-Up Wallet</Text>
-          </TouchableOpacity>
-        )}
-
         <TouchableOpacity
-          style={[styles.secondaryBtn, isCovered && styles.secondaryBtnFull]}
+          style={styles.secondaryBtn}
           activeOpacity={0.8}
           onPress={onCalendarPress}
         >

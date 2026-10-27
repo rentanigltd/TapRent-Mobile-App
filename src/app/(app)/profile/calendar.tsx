@@ -529,7 +529,7 @@ export default function CalendarScreen() {
 
         {!isCompleted && !isCancelled ? (
           <View style={styles.cardActionsContainer}>
-            {/* Primary Action Row: Post-Inspection Phase & Escrow Payment */}
+            {/* Primary Action Row: Post-Inspection Phase */}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
               {isTenant && (
                 <TouchableOpacity
@@ -558,39 +558,6 @@ export default function CalendarScreen() {
                   <Ionicons name="clipboard-outline" size={14} color="#FFFFFF" />
                   <Text style={{ fontSize: 12, fontFamily: 'P700', color: '#FFFFFF' }}>
                     Post-Inspection Phase
-                  </Text>
-                </TouchableOpacity>
-              )}
-
-              {isTenant && (
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: Palette.primary.paleGreen,
-                    borderWidth: 1,
-                    borderColor: Palette.primary.darkGreen,
-                    paddingHorizontal: 10,
-                    paddingVertical: 8,
-                    borderRadius: 8,
-                    gap: 4,
-                  }}
-                  activeOpacity={0.85}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/(app)/wallet',
-                      params: {
-                        type: 'escrow_deposit',
-                        booking_id: bookingId,
-                        amount: '5000',
-                        title: `Inspection Escrow Fee (${propertyTitle})`,
-                      },
-                    } as any)
-                  }
-                >
-                  <Ionicons name="card-outline" size={14} color={Palette.primary.darkGreen} />
-                  <Text style={{ fontSize: 12, fontFamily: 'P700', color: Palette.primary.darkGreen }}>
-                    Pay Escrow (₦5,000)
                   </Text>
                 </TouchableOpacity>
               )}

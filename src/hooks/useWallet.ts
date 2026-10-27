@@ -284,7 +284,7 @@ export function useWallet() {
   ) => {
     setIsEscrowModalVisible(false);
     toast.info(
-      'Wallet escrow deposits are currently unavailable. Please use direct booking card payment.'
+      'Escrow payments are currently unavailable. Inspection bookings do not require an upfront wallet deposit.'
     );
     router.push('/(app)/profile/calendar');
   };

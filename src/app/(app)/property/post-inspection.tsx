@@ -171,7 +171,7 @@ export default function PostInspectionScreen() {
       modal.success({
         title: "Inspection Completed 🎉",
         message:
-          "Thank you for logging property inventory accuracy! Your inspection escrow has been processed and +5 Rating Authority points awarded to your profile.",
+          "Thank you for logging property inventory accuracy! Your post-inspection report has been recorded and +5 Rating Authority points awarded to your profile.",
         confirmLabel: "Back to Calendar",
         onConfirm: () => {
           router.push("/(app)/profile/calendar");
@@ -242,7 +242,7 @@ export default function PostInspectionScreen() {
                 size={14}
                 color={Palette.primary.darkGreen}
               />
-              <Text style={styles.escrowBadgeText}>₦5,000 Escrow Protected</Text>
+              <Text style={styles.escrowBadgeText}>Inspection Verified</Text>
             </View>
 
             {isAlreadyReviewed && (
@@ -495,9 +495,9 @@ export default function PostInspectionScreen() {
               color={Palette.primary.darkGreen}
             />
             <Text style={styles.policyText}>
-              By completing this post-inspection report, your Escrow deposit is
-              finalized. If the property failed inspection, you earn +1 to +10
-              Rating Authority points for maintaining listing standards.
+              By completing this post-inspection report, your inspection attendance
+              and inventory log are finalized. If the property failed inspection, you
+              earn +1 to +10 Rating Authority points for maintaining listing standards.
             </Text>
           </View>
 
