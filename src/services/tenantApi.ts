@@ -42,9 +42,12 @@ export const tenantApi = api.injectEndpoints({
       query: ({ application_id, reason }) => ({
         url: `/tenant/applications/${application_id}/cancel`,
         method: 'POST',
-        body: reason ? { reason } : {},
+        body: reason?.trim() ? { reason: reason.trim() } : {},
       }),
-      invalidatesTags: ['Tenant'],
+      invalidatesTags: (_res, _err, { application_id }) => [
+        'Tenant',
+        { type: 'Tenant', id: application_id },
+      ],
     }),
 
     getActiveTenancy: builder.query<ApiResponse<ActiveTenancyData>, void>({

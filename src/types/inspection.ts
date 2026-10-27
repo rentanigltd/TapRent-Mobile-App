@@ -28,11 +28,23 @@ export interface SingleInspectionSlotResponseData {
     updated_at?: string;
 }
 
+export interface GetInspectionAvailabilityParams {
+    property_id: string;
+    date?: string;          // Optional: filter by single date YYYY-MM-DD
+    start_date?: string;    // Optional: filter by range start YYYY-MM-DD
+    end_date?: string;      // Optional: filter by range end YYYY-MM-DD
+    status?: 'available' | 'booked' | 'all'; // Optional: default 'available'
+    limit?: number;         // Optional: default 100
+}
+
 export interface InspectionAvailabilityData {
     property_id: string;
-    date: string;
+    date?: string;
+    start_date?: string;
+    end_date?: string;
     total_slots?: number;
     available_slots?: number;
+    available_dates?: string[];
     slots: InspectionSlot[];
 }
 

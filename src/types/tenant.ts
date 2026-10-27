@@ -56,6 +56,10 @@ export interface RentApplicationPayload {
     additional_notes?: string;
 }
 
+export interface CancelTenantApplicationPayload {
+    reason?: string;
+}
+
 export interface RentApplicationData {
     id: string;
     property_id: string;

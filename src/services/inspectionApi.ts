@@ -3,6 +3,7 @@ import { ApiResponse } from '@/types/authApi';
 import {
   BookInspectionPayload,
   CreateSingleInspectionSlotPayload,
+  GetInspectionAvailabilityParams,
   InspectionAvailabilityData,
   InspectionBooking,
   InspectionBookingItem,
@@ -70,9 +71,16 @@ export const inspectionApi = api.injectEndpoints({
       invalidatesTags: ['Inspections'],
     }),
 
-    getInspectionAvailability: builder.query<ApiResponse<InspectionAvailabilityData>, { property_id: string; date?: string }>({
-      query: ({ property_id, date }) => {
-        const queryStr = date ? `?date=${date}` : '';
+    getInspectionAvailability: builder.query<ApiResponse<InspectionAvailabilityData>, GetInspectionAvailabilityParams>({
+      query: ({ property_id, ...params }) => {
+        const queryParams = new URLSearchParams();
+        if (params.date) queryParams.append('date', params.date);
+        if (params.start_date) queryParams.append('start_date', params.start_date);
+        if (params.end_date) queryParams.append('end_date', params.end_date);
+        if (params.status) queryParams.append('status', params.status);
+        if (params.limit !== undefined) queryParams.append('limit', String(params.limit));
+
+        const queryStr = queryParams.toString() ? `?${queryParams.toString()}` : '';
         return `/properties/${property_id}/inspection-availability${queryStr}`;
       },
       providesTags: ['Inspections'],

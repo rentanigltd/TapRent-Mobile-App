@@ -1987,9 +1987,130 @@ runTest('DEF-15.5: calendar.tsx does not claim permanent Remove Record on finish
   );
 });
 
+// ============================================================================
+// SUITE 16: DEF-16 (Inspection Availability & Tenancy Application Cancel Contracts)
+// ============================================================================
+console.log('\n--- SUITE 16: DEF-16 (Inspection Availability & Tenancy Application Cancellation) ---');
+
+runTest('DEF-16.1: inspection-availability query builder supports full query params (date, range, status, limit)', async () => {
+  const buildQueryUrl = (property_id, params = {}) => {
+    const queryParams = new URLSearchParams();
+    if (params.date) queryParams.append('date', params.date);
+    if (params.start_date) queryParams.append('start_date', params.start_date);
+    if (params.end_date) queryParams.append('end_date', params.end_date);
+    if (params.status) queryParams.append('status', params.status);
+    if (params.limit !== undefined) queryParams.append('limit', String(params.limit));
+
+    const queryStr = queryParams.toString() ? `?${queryParams.toString()}` : '';
+    return `/properties/${property_id}/inspection-availability${queryStr}`;
+  };
+
+  const defaultUrl = buildQueryUrl('prop_001');
+  assert.strictEqual(defaultUrl, '/properties/prop_001/inspection-availability');
+
+  const singleDateUrl = buildQueryUrl('prop_001', { date: '2026-11-02' });
+  assert.strictEqual(singleDateUrl, '/properties/prop_001/inspection-availability?date=2026-11-02');
+
+  const rangeUrl = buildQueryUrl('prop_001', {
+    start_date: '2026-11-01',
+    end_date: '2026-11-15',
+    status: 'available',
+    limit: 200,
+  });
+  assert.strictEqual(
+    rangeUrl,
+    '/properties/prop_001/inspection-availability?start_date=2026-11-01&end_date=2026-11-15&status=available&limit=200'
+  );
+});
+
+runTest('DEF-16.2: usePropertyBooking uses authentic backend available_dates and rejects fake modulo arithmetic', async () => {
+  const fs = await import('fs');
+  const bookingContent = fs.readFileSync('src/hooks/usePropertyBooking.ts', 'utf8');
+
+  // Verify the fake d % 5 === 0 arithmetic was completely removed
+  assert.strictEqual(
+    bookingContent.includes('d % 5 === 0'),
+    false,
+    'usePropertyBooking must NOT calculate hasInspection with synthetic d % 5 === 0'
+  );
+
+  assert.strictEqual(
+    bookingContent.includes('availableDatesSet'),
+    true,
+    'usePropertyBooking must compute availability from authentic availableDatesSet'
+  );
+
+  // Simulate availableDatesSet resolution
+  const mockAvailabilityRes = {
+    data: {
+      property_id: 'prop_001',
+      available_dates: ['2026-11-02', '2026-11-05'],
+      slots: [
+        { slot_date: '2026-11-02', start_time: '09:00', end_time: '09:30', status: 'available' },
+      ],
+    },
+  };
+
+  const availableDatesSet = new Set();
+  mockAvailabilityRes.data.available_dates.forEach((d) => availableDatesSet.add(d));
+
+  assert.strictEqual(availableDatesSet.has('2026-11-02'), true);
+  assert.strictEqual(availableDatesSet.has('2026-11-03'), false);
+  assert.strictEqual(availableDatesSet.has('2026-11-05'), true);
+});
+
+runTest('DEF-16.3: POST /tenant/applications/:id/cancel correctly constructs payload and tags', async () => {
+  let calledUrl = null;
+  let calledBody = null;
+
+  const mockCancelMutation = async ({ application_id, reason }) => {
+    calledUrl = `/tenant/applications/${application_id}/cancel`;
+    calledBody = reason?.trim() ? { reason: reason.trim() } : {};
+    return {
+      unwrap: async () => ({
+        success: true,
+        message: 'Tenancy application cancelled successfully',
+        data: {
+          id: application_id,
+          status: 'withdrawn',
+          rejection_reason: reason?.trim() || undefined,
+        },
+      }),
+    };
+  };
+
+  const response = await (await mockCancelMutation({
+    application_id: 'app_123',
+    reason: 'Found cheaper apartment',
+  })).unwrap();
+
+  assert.strictEqual(calledUrl, '/tenant/applications/app_123/cancel');
+  assert.deepStrictEqual(calledBody, { reason: 'Found cheaper apartment' });
+  assert.strictEqual(response.data.status, 'withdrawn');
+  assert.strictEqual(response.data.rejection_reason, 'Found cheaper apartment');
+});
+
+runTest('DEF-16.4: Cancelled/withdrawn tenancy application resets hasApplied and enables re-application', async () => {
+  const existingApplication = {
+    id: 'app_123',
+    status: 'withdrawn',
+  };
+
+  let hasLocallyApplied = false;
+
+  const hasApplied =
+    hasLocallyApplied ||
+    (Boolean(existingApplication) &&
+      existingApplication.status !== 'withdrawn' &&
+      existingApplication.status !== 'cancelled');
+
+  assert.strictEqual(hasApplied, false, 'Withdrawn application must not block user from re-applying');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 
 
 

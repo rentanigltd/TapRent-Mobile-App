@@ -78,6 +78,34 @@ export function usePropertyBooking() {
     property_id: targetPropertyId,
     date: formattedDate,
   });
+
+  // Query property-wide upcoming inspection availability to highlight authentic available dates
+  const { data: upcomingAvailabilityRes } = useGetInspectionAvailabilityQuery(
+    {
+      property_id: targetPropertyId,
+      status: 'available',
+      limit: 200,
+    },
+    { skip: !targetPropertyId }
+  );
+
+  const availableDatesSet = useMemo(() => {
+    const dates = new Set<string>();
+    const resData = upcomingAvailabilityRes?.data;
+    if (resData?.available_dates && Array.isArray(resData.available_dates)) {
+      resData.available_dates.forEach((d) => dates.add(d));
+    }
+    if (resData?.slots && Array.isArray(resData.slots)) {
+      resData.slots.forEach((s) => {
+        const slotDate = s.slot_date || s.date;
+        if (slotDate && s.status !== 'booked') {
+          dates.add(slotDate);
+        }
+      });
+    }
+    return dates;
+  }, [upcomingAvailabilityRes]);
+
   const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
   const monthTitle = `${MONTH_NAMES[viewDate.getMonth()]} ${viewDate.getFullYear()}`;
@@ -134,8 +162,8 @@ export function usePropertyBooking() {
         month === today.getMonth() &&
         d === today.getDate();
 
-      // Sample inspection indicator on selected days
-      const hasInspection = d % 5 === 0 && !isPast;
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const hasInspection = !isPast && availableDatesSet.has(dateStr);
 
       days.push({
         date: d,
@@ -162,7 +190,7 @@ export function usePropertyBooking() {
     }
 
     return days;
-  }, [viewDate, today]);
+  }, [viewDate, today, availableDatesSet]);
 
   const handleSelectDay = (item: CalendarDayItem) => {
     if (item.isPast) {

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(contracts): Align Inspection Availability (T13) and Tenancy Application Cancellation with Postman contracts
+
+- **Inspection Availability (`GET /properties/:property_id/inspection-availability`)**:
+  - Aligned [src/types/inspection.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/inspection.ts) with Postman contract: made `date?: string` optional and added `start_date?: string`, `end_date?: string`, `available_dates?: string[]`.
+  - Added [GetInspectionAvailabilityParams](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/inspection.ts) supporting `date`, `start_date`, `end_date`, `status`, and `limit`.
+  - Updated `getInspectionAvailability` in [src/services/inspectionApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/inspectionApi.ts) to serialize all optional query parameters.
+  - Eliminated synthetic modulo day indicator (`d % 5 === 0`) in [usePropertyBooking.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyBooking.ts) and replaced it with genuine `available_dates` backend validation (`availableDatesSet.has(dateStr)`).
+- **Tenancy Application Cancellation (`POST /tenant/applications/:id/cancel`)**:
+  - Added [CancelTenantApplicationPayload](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/tenant.ts) with optional `reason?: string`.
+  - Updated `cancelTenantApplication` mutation in [src/services/tenantApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/tenantApi.ts) with cache tag invalidation for both `Tenant` list and individual application IDs.
+  - Exposed `handleCancelApplication` in [usePropertyDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts) and updated `hasApplied` to unblock re-application if an application was cancelled/withdrawn.
+- Added regression tests `DEF-16.1` through `DEF-16.4` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(calendar): Correct calendar Delete and Remove Record actions with genuine cancellation and session dismiss (T11)
 
 - Separated active inspection cancellation from calendar record hiding in [calendar.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx).

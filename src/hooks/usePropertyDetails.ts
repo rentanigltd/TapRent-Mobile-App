@@ -11,6 +11,7 @@ import {
 } from '@/services/propertiesApi';
 import {
   useApplyForRentMutation,
+  useCancelTenantApplicationMutation,
   useGetTenantApplicationsQuery,
 } from '@/services/tenantApi';
 import { Property } from '@/types/property';
@@ -31,6 +32,8 @@ export function usePropertyDetails() {
   const [addFavorite] = useAddFavoriteMutation();
   const [removeFavorite] = useRemoveFavoriteMutation();
   const [applyForRent, { isLoading: isApplying }] = useApplyForRentMutation();
+  const [cancelTenantApplication, { isLoading: isCancellingApplication }] =
+    useCancelTenantApplicationMutation();
   const [createConversation] = useCreateConversationMutation();
 
   const { data: applicationsRes, refetch: refetchApplications } = useGetTenantApplicationsQuery(undefined, {
@@ -74,10 +77,15 @@ export function usePropertyDetails() {
     );
   }, [applications, baseProperty?.id]);
 
-  const hasApplied = hasLocallyApplied || !!existingApplication;
+  const hasApplied =
+    hasLocallyApplied ||
+    (!!existingApplication &&
+      existingApplication.status !== 'withdrawn' &&
+      existingApplication.status !== 'cancelled');
   const applicationStatus = existingApplication?.status || (hasLocallyApplied ? 'pending' : undefined);
   const isRejected = applicationStatus === 'rejected' || (applicationStatus as string) === 'declined';
   const isAccepted = applicationStatus === 'accepted';
+  const isWithdrawn = applicationStatus === 'withdrawn' || applicationStatus === 'cancelled';
 
   const ownerId =
     baseProperty?.owner_id ||
@@ -409,6 +417,42 @@ export function usePropertyDetails() {
     }
   };
 
+  const handleCancelApplication = async (reason?: string) => {
+    if (!existingApplication?.id) {
+      modal.error({
+        title: 'Error',
+        message: 'No active application found to cancel.',
+      });
+      return false;
+    }
+
+    try {
+      const res = await cancelTenantApplication({
+        application_id: existingApplication.id,
+        reason: reason?.trim() || undefined,
+      }).unwrap();
+
+      modal.success({
+        title: 'Application Cancelled',
+        message: res?.message || 'Your tenancy application has been cancelled.',
+      });
+      setHasLocallyApplied(false);
+      refetchApplications();
+      return true;
+    } catch (err: any) {
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        'Failed to cancel tenancy application.';
+      modal.error({
+        title: 'Cancellation Failed',
+        message: errorMessage,
+      });
+      return false;
+    }
+  };
+
   const similarProperties = baseProperty
     ? allProperties
       .filter((p) => p.id !== baseProperty.id)
@@ -430,6 +474,10 @@ export function usePropertyDetails() {
     applicationStatus,
     isRejected,
     isAccepted,
+    isWithdrawn,
+    existingApplication,
+    isCancellingApplication,
+    handleCancelApplication,
     isRental,
     isForSale,
     handleFavToggle,
