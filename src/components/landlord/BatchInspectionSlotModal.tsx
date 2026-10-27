@@ -776,7 +776,7 @@ export function BatchInspectionSlotModal({
                       size={20}
                       color={excludeWeekends ? Palette.primary.darkGreen : Palette.neutrals.ash}
                     />
-                    <View>
+                    <View style={styles.toggleCardTextCol}>
                       <Text style={styles.toggleCardTitle}>Exclude Weekends</Text>
                       <Text style={styles.toggleCardSubtitle}>
                         Automatically skips Saturdays & Sundays across the range
@@ -1141,7 +1141,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    padding: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   toggleCardActive: {
     backgroundColor: '#F0FDF4',
@@ -1150,7 +1151,12 @@ const styles = StyleSheet.create({
   toggleCardLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    flex: 1,
+  },
+  toggleCardTextCol: {
+    flex: 1,
+    paddingRight: 6,
   },
   toggleCardTitle: {
     ...Typography.bodyM,
@@ -1163,7 +1169,8 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     fontSize: 11,
-    marginTop: 1,
+    lineHeight: 16,
+    marginTop: 2,
   },
   weekdaysRow: {
     flexDirection: 'row',
