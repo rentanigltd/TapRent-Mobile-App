@@ -150,12 +150,16 @@ export const inspectionApi = api.injectEndpoints({
       },
     }),
 
-    verifyInspectionPayment: builder.mutation<ApiResponse<VerifyInspectionPaymentData>, { inspection_id: string; body?: VerifyInspectionPaymentPayload }>({
-      query: ({ inspection_id, body }) => ({
-        url: `/inspections/${inspection_id}/verify-payment`,
-        method: 'POST',
-        body: body || {},
-      }),
+    verifyInspectionPayment: builder.mutation<ApiResponse<VerifyInspectionPaymentData>, { inspection_id: string; body?: VerifyInspectionPaymentPayload; reference?: string }>({
+      query: ({ inspection_id, body, reference }) => {
+        const refToUse = body?.reference || reference;
+        const queryStr = refToUse ? `?reference=${encodeURIComponent(refToUse)}` : '';
+        return {
+          url: `/inspections/${inspection_id}/verify-payment${queryStr}`,
+          method: 'POST',
+          body: body || (refToUse ? { reference: refToUse } : {}),
+        };
+      },
       invalidatesTags: ['Inspections'],
     }),
   }),

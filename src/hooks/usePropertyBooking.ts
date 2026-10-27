@@ -1,12 +1,7 @@
-import {
-  useBookInspectionMutation,
-  useGetInspectionAvailabilityQuery,
-  useVerifyInspectionPaymentMutation,
-} from '@/services/inspectionApi';
-import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
+import { useBookInspectionMutation, useGetInspectionAvailabilityQuery } from '@/services/inspectionApi';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export const DAYS_HEADER = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
@@ -66,24 +61,6 @@ export function usePropertyBooking() {
 
   const targetPropertyId = propertyId || '81ccbb42-3789-4617-bdb1-d0be28ab6cf1';
 
-  const { data: propertyDetails, isLoading: isLoadingProperty } = useGetPropertyByIdQuery(targetPropertyId, {
-    skip: !targetPropertyId,
-  });
-
-  const inspectionFeeNum = useMemo(() => {
-    if (!propertyDetails) return 0;
-    return typeof propertyDetails.inspection_fee === 'number'
-      ? propertyDetails.inspection_fee
-      : 0;
-  }, [propertyDetails]);
-
-  const inspectionFeeDisplay = useMemo(() => {
-    if (inspectionFeeNum > 0) {
-      return `₦${inspectionFeeNum.toLocaleString()}`;
-    }
-    return 'Free';
-  }, [inspectionFeeNum]);
-
   const today = useMemo(() => new Date(), []);
   const [viewDate, setViewDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selectedDay, setSelectedDay] = useState(today.getDate());
@@ -91,15 +68,6 @@ export function usePropertyBooking() {
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState('');
-
-  // Paystack checkout state for paid inspections
-  const [paystackModalVisible, setPaystackModalVisible] = useState(false);
-  const [paystackCheckoutUrl, setPaystackCheckoutUrl] = useState<string | null>(null);
-  const [paystackReference, setPaystackReference] = useState<string | null>(null);
-  const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
-  const [pendingFormattedDateStr, setPendingFormattedDateStr] = useState<string>('');
-
-  const [verifyInspectionPaymentApi] = useVerifyInspectionPaymentMutation();
 
   const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`;
   const {
@@ -301,30 +269,14 @@ export function usePropertyBooking() {
         },
       }).unwrap();
 
-      const resData = (res as any)?.data || res;
       const createdBookingId =
-        resData?.booking?.id || resData?.id || (res as any)?.booking?.id || (res as any)?.data?.slot_id || '';
-      const formattedDateStr = `${MONTH_NAMES[selectedMonth]} ${selectedDay}, ${selectedYear} at ${timeNote}`;
+        res?.data?.id || (res as any)?.booking?.id || (res as any)?.data?.slot_id || '';
 
-      const authUrl = resData?.authorization_url || (res as any)?.authorization_url;
-      const paymentStatus = resData?.payment_status || resData?.booking?.payment_status;
-      const paymentRef = resData?.payment_reference || resData?.booking?.payment_reference;
-
-      if (authUrl && (paymentStatus === 'pending_payment' || paymentStatus === 'pending')) {
-        // Paid inspection: launch Paystack verification flow
-        setPendingBookingId(createdBookingId);
-        setPendingFormattedDateStr(formattedDateStr);
-        setPaystackReference(paymentRef || null);
-        setPaystackCheckoutUrl(authUrl);
-        setPaystackModalVisible(true);
-      } else {
-        // Free inspection: immediate confirmation
-        setCreatedBookingDetails({
-          id: createdBookingId,
-          formattedDateStr,
-        });
-        setEscrowModalVisible(true);
-      }
+      setCreatedBookingDetails({
+        id: createdBookingId,
+        formattedDateStr: `${MONTH_NAMES[selectedMonth]} ${selectedDay}, ${selectedYear} at ${timeNote}`,
+      });
+      setEscrowModalVisible(true);
     } catch (err: any) {
       const errorMessage =
         err?.data?.error ||
@@ -338,56 +290,6 @@ export function usePropertyBooking() {
       });
     }
   };
-
-  const handleVerifyInspectionPayment = useCallback(
-    async (reference?: string): Promise<boolean> => {
-      const bookingIdToVerify = pendingBookingId;
-      if (!bookingIdToVerify) return false;
-
-      const refToUse = reference || paystackReference || undefined;
-
-      try {
-        const verifyRes = await verifyInspectionPaymentApi({
-          inspection_id: bookingIdToVerify,
-          body: refToUse ? { reference: refToUse } : {},
-        }).unwrap();
-
-        return verifyRes?.success !== false;
-      } catch {
-        return false;
-      }
-    },
-    [pendingBookingId, paystackReference, verifyInspectionPaymentApi]
-  );
-
-  const handlePaystackSuccess = useCallback(
-    (reference?: string) => {
-      setPaystackModalVisible(false);
-      setPaystackCheckoutUrl(null);
-
-      const bookingId = pendingBookingId;
-      const dateStr = pendingFormattedDateStr;
-
-      if (bookingId) {
-        setCreatedBookingDetails({
-          id: bookingId,
-          formattedDateStr: dateStr,
-        });
-        setEscrowModalVisible(true);
-      }
-
-      setPendingBookingId(null);
-      setPaystackReference(null);
-    },
-    [pendingBookingId, pendingFormattedDateStr]
-  );
-
-  const handlePaystackClose = useCallback(() => {
-    setPaystackModalVisible(false);
-    setPaystackCheckoutUrl(null);
-    setPendingBookingId(null);
-    setPaystackReference(null);
-  }, []);
 
   return {
     router,
@@ -413,16 +315,5 @@ export function usePropertyBooking() {
     escrowModalVisible,
     setEscrowModalVisible,
     createdBookingDetails,
-    // Paid Inspection Paystack Flow
-    propertyDetails,
-    inspectionFeeNum,
-    inspectionFeeDisplay,
-    paystackModalVisible,
-    setPaystackModalVisible,
-    paystackCheckoutUrl,
-    paystackReference,
-    handlePaystackSuccess,
-    handlePaystackClose,
-    handleVerifyInspectionPayment,
   };
 }
