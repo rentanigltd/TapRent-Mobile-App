@@ -3108,7 +3108,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"country\": \"Nigeria\",\n    \"state\": \"Edo\",\n    \"lga\": \"Ikpoba-okha\",\n    \"id_type\": \"nin\", // bvn, nin, international_passport, driver_license\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"{{$randomImageUrl}}\",\n    \"avatar_url\": \"{{$randomAbstractImage}}\"\n}",
+              "raw": "{\n    \"country\": \"Nigeria\",\n    \"state\": \"Edo\",\n    \"lga\": \"Ikpoba-okha\",\n    \"id_type\": \"nin\", // bvn, nin, international_passport, driver_license\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"{{$randomImageUrl}}\",\n    \"avatar_url\": \"{{avatar_url}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4336,7 +4336,18 @@
           "name": "TENANCY",
           "item": [
             {
-              "name": "APPLY FOR RENT",
+              "name": "APPLY FOR RENT / Tenancy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"tenancy_application_id\", pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ],
               "request": {
                 "method": "POST",
                 "header": [],
@@ -4611,6 +4622,232 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Applications retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"01a09bdf-4502-70b3-a5f0-742383fd6ff7\",\n      \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n      \"property_title\": \"LND-2026-fc8c11\",\n      \"property_address\": \"Ogun State, Ibeju-Lekki\",\n      \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"status\": \"pending\",\n      \"proposed_move_in_date\": \"2027-08-21\",\n      \"lease_duration_months\": 6,\n      \"offered_rent\": 34000,\n      \"notes\": \"I am willing to accept the terms as long as i can bring my cat!\",\n      \"created_at\": \"2026-09-13T18:44:55.810299+01:00\",\n      \"updated_at\": \"2026-09-13T18:44:55.810299+01:00\"\n    }\n  ]\n}"
+                }
+              ]
+            },
+            {
+              "name": "Get Tenancy Application By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "tenant",
+                    "applications",
+                    "{{tenancy_application_id}}"
+                  ]
+                },
+                "description": "This retrieves all the tenancy application sent by the tenant. it returns a list of data\n\n``` json\n{\n    \"success\": true,\n    \"message\": \"Application retrieved successfully\",\n    \"data\": {\n        \"id\": \"01a1783e-fffc-756f-bcd1-c95a14223813\",\n        \"property_id\": \"1df73a43-ed3d-4d69-9101-db22379eb15d\",\n        \"property_title\": \"WHS-2026-1df73a\",\n        \"property_address\": \"Lagos, Ikeja\",\n        \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n        \"status\": \"withdrawn\",\n        \"proposed_move_in_date\": \"2027-08-21\",\n        \"lease_duration_months\": 6,\n        \"offered_rent\": 34000,\n        \"notes\": \"I am willing to accept the terms as long as i can bring my cat!\",\n        \"rejection_reason\": \"Cancelled by applicant\",\n        \"created_at\": \"2026-10-26T13:45:57.11711+01:00\",\n        \"updated_at\": \"2026-10-26T13:46:19.661441+01:00\"\n    }\n}\n\n ```"
+              },
+              "response": [
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "applications",
+                        "{{tenancy_application_id}}"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "af7757bb-79fd-40ec-8711-f9bb1202d8bd"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 26 Oct 2026 12:36:54 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "58"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Tenancy application not found\"\n}"
+                },
+                {
+                  "name": "200 - SUccess",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "applications",
+                        "{{tenancy_application_id}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "f7338b5b-394f-4d70-afd8-9c824d79fbf4"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 26 Oct 2026 12:37:57 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "565"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Application retrieved successfully\",\n  \"data\": {\n    \"id\": \"01a17836-fb5c-7cde-af36-7358f41fbd84\",\n    \"property_id\": \"1df73a43-ed3d-4d69-9101-db22379eb15d\",\n    \"property_title\": \"WHS-2026-1df73a\",\n    \"property_address\": \"Lagos, Ikeja\",\n    \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"status\": \"pending\",\n    \"proposed_move_in_date\": \"2027-08-21\",\n    \"lease_duration_months\": 6,\n    \"offered_rent\": 34000,\n    \"notes\": \"I am willing to accept the terms as long as i can bring my cat!\",\n    \"created_at\": \"2026-10-26T13:37:11.645878+01:00\",\n    \"updated_at\": \"2026-10-26T13:37:11.645878+01:00\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Cancel Tenancy Application By ID",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reason\": \"found a different housing to meet my budget\" // optional\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}/cancel",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "tenant",
+                    "applications",
+                    "{{tenancy_application_id}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"reason\": \"found a different housing to meet my budget\" // optional\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}/cancel",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "applications",
+                        "{{tenancy_application_id}}",
+                        "cancel"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "e973cfa2-782d-46ee-a4ac-ea539ea79fc6"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 26 Oct 2026 12:44:15 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "640"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Tenancy application cancelled successfully\",\n  \"data\": {\n    \"id\": \"01a1783d-2b01-7a13-92e0-9709fa525296\",\n    \"property_id\": \"1df73a43-ed3d-4d69-9101-db22379eb15d\",\n    \"property_title\": \"WHS-2026-1df73a\",\n    \"property_address\": \"Lagos, Ikeja\",\n    \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"status\": \"withdrawn\",\n    \"proposed_move_in_date\": \"2027-08-21\",\n    \"lease_duration_months\": 6,\n    \"offered_rent\": 34000,\n    \"notes\": \"I am willing to accept the terms as long as i can bring my cat!\",\n    \"rejection_reason\": \"found a different housing to meet my budget\",\n    \"created_at\": \"2026-10-26T13:43:57.058348+01:00\",\n    \"updated_at\": \"2026-10-26T13:43:57.058348+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "400 - Already Canceled",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}/cancel",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "tenant",
+                        "applications",
+                        "{{tenancy_application_id}}",
+                        "cancel"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "97d5f31f-249e-42a0-b925-42639f8ffcbe"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Mon, 26 Oct 2026 12:40:25 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "75"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"tenancy application has already been cancelled\"\n}"
                 }
               ]
             }
@@ -6596,7 +6833,7 @@
                     },
                     {
                       "key": "search",
-                      "value": "",
+                      "value": "irechu",
                       "description": "this works like basic search for name of the client you are searching for",
                       "disabled": true
                     }
@@ -8546,7 +8783,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"listing_type\": \"land\",\n  \"status\": \"for_sale\",\n  \"price\": 40000000,\n  \"currency\": \"NGN\",\n  \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n  \"address\": {\n    \"street\": \"Lekki-Epe Expressway\",\n    \"area\": \"Alaro City Axis\",\n    \"lga\": \"Epe\",\n    \"city\": \"Epe\",\n    \"state\": \"Lagos State\",\n    \"country\": \"Nigeria\"\n  },\n  \"agent_contact\": {\n    \"name\": \"Bamidele Lawal\",\n    \"phone\": \"+2348037776655\",\n    \"email\": \"lawal@landbrokers.ng\"\n  },\n  \"images\": {\n    \"main\": \"https://assets.renta.ng/land/main.jpg\",\n    \"gallery\": [\"https://assets.renta.ng/land/survey.jpg\"]\n  },\n  \"legal_disclosures\": {\n    \"title_type\": \"governors_consent\",\n    \"title_status\": \"clean\",\n    \"zoning\": \"commercial\"\n  },\n  \"land_specifications\": {\n    \"land_size_sqm\": 600,\n    \"plots_count\": 1,\n    \"acres_count\": 0,\n    \"hectares_count\": 0,\n    \"topography\": \"table_dry\",\n    \"land_condition\": \"fenced_and_gated\",\n    \"zoning\": \"commercial\",\n    \"is_in_estate\": true,\n    \"estate_name\": \"Alaro Commercial Corridor\",\n    \"development_fee\": 2000000,\n    \"survey_fee\": 400000,\n    \"documentation_fee\": 300000,\n    \"road_access\": \"interlocked_tarred_road\",\n    \"electricity_availability\": \"transformer_installed\",\n    \"drainage_system\": \"covered_concrete\",\n    \"is_fenced\": true,\n    \"is_corner_piece\": true,\n    \"title_type\": \"governors_consent\",\n    \"survey_plan_number\": \"LA/EPE/2024/7712\",\n    \"potential_uses\": [\"shopping_plaza\", \"office_complex\", \"fast_food_drive_thru\"]\n  }\n}",
+                  "raw": "{\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"address\": {\n        \"street\": \"Lekki-Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Epe\",\n        \"city\": \"Epe\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"agent_contact\": {\n        \"name\": \"Bamidele Lawal\",\n        \"phone\": \"+2348037776655\",\n        \"email\": \"lawal@landbrokers.ng\"\n    },\n    \"images\": {\n        \"main\": \"https://assets.renta.ng/land/main.jpg\",\n        \"gallery\": [\n            \"https://assets.renta.ng/land/survey.jpg\"\n        ]\n    },\n    \"legal_disclosures\": {\n        \"title_type\": \"governors_consent\",\n        \"title_status\": \"clean\",\n        \"zoning\": \"commercial\"\n    },\n    \"land_specifications\": {\n        \"land_size_sqm\": 600,\n        \"plots_count\": 1,\n        \"acres_count\": 0,\n        \"hectares_count\": 0,\n        \"topography\": \"table_dry\",\n        \"land_condition\": \"fenced_and_gated\",\n        \"zoning\": \"commercial\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Alaro Commercial Corridor\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 400000,\n        \"documentation_fee\": 300000,\n        \"road_access\": \"interlocked_tarred_road\",\n        \"electricity_availability\": \"transformer_installed\",\n        \"drainage_system\": \"covered_concrete\",\n        \"is_fenced\": true,\n        \"is_corner_piece\": true,\n        \"title_type\": \"governors_consent\",\n        \"survey_plan_number\": \"LA/EPE/2024/7712\",\n        \"potential_uses\": [\n            \"shopping_plaza\",\n            \"office_complex\",\n            \"fast_food_drive_thru\"\n        ]\n    }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -8800,7 +9037,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"warehouse_listing\": {\n        \"status\": \"lease\",\n        \"price\": 75000000,\n        \"currency\": \"NGN\",\n        \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n        \"address\": {\n            \"street\": \"14 Commercial Road, Industrial Estate\",\n            \"area\": \"Ikeja Industrial Estate\",\n            \"city\": \"Ikeja\",\n            \"lga\": \"Ikeja\",\n            \"state\": \"Lagos\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.5954,\n            \"longitude\": 3.3441,\n            \"landmark\": \"Near Guinness Nigeria Brewery & Oba Akran Avenue\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Adeola Olanrewaju\",\n            \"phone\": \"+2348039876543\",\n            \"email\": \"adeola.industrial@renta.ng\",\n            \"whatsapp\": \"+2348039876543\"\n        },\n        \"images\": {\n            \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n            \"gallery\": [\n                \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"certificate_of_occupancy\",\n            \"c_of_o_number\": \"IKJ/IND/1992/084\",\n            \"zoning\": \"heavy_industrial\",\n            \"environmental_clearance\": \"LASEPA_EIA_approved\"\n        },\n        \"warehouse_specifications\": {\n            \"warehouse_type\": \"storage_distribution\",\n            \"total_covered_area_sqm\": 2500.0,\n            \"plot_size_sqm\": 4500.0,\n            \"clear_ceiling_height_meters\": 11.5,\n            \"floor_load_capacity_tons\": 15.0,\n            \"office_space_sqm\": 250.0,\n            \"number_of_bays\": 4,\n            \"toilets\": 6,\n            \"loading_docks_count\": 4,\n            \"drive_in_doors_count\": 2,\n            \"truck_turning_radius_meters\": 35.0,\n            \"trailer_parking_spaces\": 10,\n            \"road_access_type\": \"paved_tarred_industrial_road\",\n            \"access_road_width_meters\": 18.0,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"has_three_phase_power\": true,\n            \"dedicated_transformer_capacity_kva\": 500,\n            \"power_backup\": \"dual_diesel_generators\",\n            \"generator_fuel_storage_liters\": 10000,\n            \"meter_type\": \"dedicated_md_meter\",\n            \"water_source\": \"industrial_borehole_treatment\",\n            \"drainage_system\": \"covered_concrete_channels\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 30000,\n            \"service_charge\": 12000000,\n            \"caution_fee\": 7500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 3,\n            \"rent_escalation_rate\": 10.0,\n            \"has_perimeter_fencing\": true,\n            \"has_security_gatehouse\": true,\n            \"has_cctv_coverage\": true,\n            \"environmental_compliance_approved\": true,\n            \"industrial_zoning_approved\": true,\n            \"fire_suppression_system\": {\n                \"system_type\": \"automated_sprinkler_and_hydrant\",\n                \"has_ceiling_sprinklers\": true,\n                \"has_fire_hydrant_ring\": true,\n                \"dedicated_fire_water_storage_liters\": 50000,\n                \"fire_extinguisher_types\": [\"co2\", \"dry_chemical_powder\", \"foam\"]\n            },\n            \"security_features\": [\n                \"24_7_armed_industrial_guards\",\n                \"cctv_perimeter_and_dock_monitoring\",\n                \"automated_boom_barrier\",\n                \"electric_barbed_wire_fencing\"\n            ],\n            \"safety_features\": [\n                \"emergency_assembly_point\",\n                \"industrial_first_aid_station\",\n                \"emergency_eyewash_shower\",\n                \"safety_walkway_line_markings\"\n            ]\n        }\n    }\n}",
+                  "raw": "{\n    \"warehouse_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 75000000,\n        \"currency\": \"NGN\",\n        \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n        \"address\": {\n            \"street\": \"14 Commercial Road, Industrial Estate\",\n            \"area\": \"Ikeja Industrial Estate\",\n            \"city\": \"Ikeja\",\n            \"lga\": \"Ikeja\",\n            \"state\": \"Lagos\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.5954,\n            \"longitude\": 3.3441,\n            \"landmark\": \"Near Guinness Nigeria Brewery & Oba Akran Avenue\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Adeola Olanrewaju\",\n            \"phone\": \"+2348039876543\",\n            \"email\": \"adeola.industrial@renta.ng\",\n            \"whatsapp\": \"+2348039876543\"\n        },\n        \"images\": {\n            \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n            \"gallery\": [\n                \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"certificate_of_occupancy\",\n            \"c_of_o_number\": \"IKJ/IND/1992/084\",\n            \"zoning\": \"heavy_industrial\",\n            \"environmental_clearance\": \"LASEPA_EIA_approved\"\n        },\n        \"warehouse_specifications\": {\n            \"warehouse_type\": \"storage_distribution\",\n            \"total_covered_area_sqm\": 2500.0,\n            \"plot_size_sqm\": 4500.0,\n            \"clear_ceiling_height_meters\": 11.5,\n            \"floor_load_capacity_tons\": 15.0,\n            \"office_space_sqm\": 250.0,\n            \"number_of_bays\": 4,\n            \"toilets\": 6,\n            \"loading_docks_count\": 4,\n            \"drive_in_doors_count\": 2,\n            \"truck_turning_radius_meters\": 35.0,\n            \"trailer_parking_spaces\": 10,\n            \"road_access_type\": \"paved_tarred_industrial_road\",\n            \"access_road_width_meters\": 18.0,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"has_three_phase_power\": true,\n            \"dedicated_transformer_capacity_kva\": 500,\n            \"power_backup\": \"dual_diesel_generators\",\n            \"generator_fuel_storage_liters\": 10000,\n            \"meter_type\": \"dedicated_md_meter\",\n            \"water_source\": \"industrial_borehole_treatment\",\n            \"drainage_system\": \"covered_concrete_channels\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 30000,\n            \"service_charge\": 12000000,\n            \"caution_fee\": 7500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 3,\n            \"rent_escalation_rate\": 10.0,\n            \"has_perimeter_fencing\": true,\n            \"has_security_gatehouse\": true,\n            \"has_cctv_coverage\": true,\n            \"environmental_compliance_approved\": true,\n            \"industrial_zoning_approved\": true,\n            \"fire_suppression_system\": {\n                \"system_type\": \"automated_sprinkler_and_hydrant\",\n                \"has_ceiling_sprinklers\": true,\n                \"has_fire_hydrant_ring\": true,\n                \"dedicated_fire_water_storage_liters\": 50000,\n                \"fire_extinguisher_types\": [\"co2\", \"dry_chemical_powder\", \"foam\"]\n            },\n            \"security_features\": [\n                \"24_7_armed_industrial_guards\",\n                \"cctv_perimeter_and_dock_monitoring\",\n                \"automated_boom_barrier\",\n                \"electric_barbed_wire_fencing\"\n            ],\n            \"safety_features\": [\n                \"emergency_assembly_point\",\n                \"industrial_first_aid_station\",\n                \"emergency_eyewash_shower\",\n                \"safety_walkway_line_markings\"\n            ]\n        }\n    }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9123,17 +9360,6 @@
                   ],
                   "query": [
                     {
-                      "key": "search",
-                      "value": "lekki+phase+1",
-                      "disabled": true
-                    },
-                    {
-                      "key": "listing_type",
-                      "value": "warehouse",
-                      "description": "rent, commercial, office, warehouse",
-                      "disabled": true
-                    },
-                    {
                       "key": "state",
                       "value": "lagos",
                       "disabled": true
@@ -9226,7 +9452,7 @@
                     },
                     {
                       "key": "limit",
-                      "value": "20",
+                      "value": "1",
                       "disabled": true
                     },
                     {
@@ -9252,6 +9478,16 @@
                     {
                       "key": "max_floor_area_sqm",
                       "value": "200",
+                      "disabled": true
+                    },
+                    {
+                      "key": "listing_type",
+                      "value": "land",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "office",
                       "disabled": true
                     }
                   ]
@@ -23108,6 +23344,10 @@
     },
     {
       "key": "avatar_url",
+      "value": ""
+    },
+    {
+      "key": "tenancy_application_id",
       "value": ""
     }
   ]
