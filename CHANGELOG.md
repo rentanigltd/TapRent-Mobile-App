@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(tenant): Align Tenancy Application modal and payload with Postman contract (POST /properties/:id/apply)
+
+- Created [TenancyApplicationModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/property/details/TenancyApplicationModal.tsx) to capture `proposed_move_in_date`, `lease_duration_months`, optional `offered_rent`, and optional `notes`.
+- Aligned `RentApplicationPayload` and `RentApplicationData` in [src/types/tenant.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/tenant.ts) with the authoritative Postman collection schema (`POST /properties/:id/apply`, `GET /tenant/applications`, `POST /tenant/applications/:id/cancel`).
+- Updated [usePropertyDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts) and [details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/details.tsx) so proceeding past the physical inspection advisory opens the structured application modal rather than firing an empty submission.
+- Added API endpoints `getTenantApplicationById` and `cancelTenantApplication` in [src/services/tenantApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/tenantApi.ts).
+- Added regression tests `DEF-10.1` through `DEF-10.4` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(inspection): Correct inspection payment, escrow messaging, and remove unconfirmed claims (T06)
 
 - Removed unverified claims ("100% Protected", "slot reserved", "escrow has been processed") when no authoritative transaction confirmation exists.

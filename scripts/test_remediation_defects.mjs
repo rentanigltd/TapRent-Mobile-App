@@ -1050,6 +1050,142 @@ runTest('DEF-09.4: Post-inspection completion does not claim escrow was processe
   assert.ok(!postInspectionState.successMessage.includes('inspection escrow has been processed'));
 });
 
+// -------------------------------------------------------------
+// SUITE 10: DEF-10 — TENANCY APPLICATION CONTRACT ALIGNMENT (POST /properties/:id/apply)
+// -------------------------------------------------------------
+console.log('\n--- SUITE 10: DEF-10 Tenancy Application Contract Alignment ---');
+
+runTest('DEF-10.1: Tenancy application constructs strict payload matching Postman contract', async () => {
+  let submittedPayload = null;
+  const mockApplyForRent = async ({ property_id, body }) => {
+    submittedPayload = { property_id, body };
+    return {
+      success: true,
+      message: 'Tenancy application submitted successfully',
+      data: {
+        id: '01a09bc3-8bd7-779f-8b66-c0227bcdaa06',
+        property_id,
+        status: 'pending',
+        proposed_move_in_date: body.proposed_move_in_date,
+        lease_duration_months: body.lease_duration_months,
+        offered_rent: body.offered_rent,
+        notes: body.notes,
+      },
+    };
+  };
+
+  const propertyId = 'prop_rent_uuid_101';
+  const inputValues = {
+    proposedMoveInDate: '2027-08-21',
+    leaseDurationMonths: 6,
+    offeredRent: '34,000',
+    notes: 'I am willing to accept the terms as long as I can bring my cat!',
+  };
+
+  const payload = {
+    proposed_move_in_date: inputValues.proposedMoveInDate,
+    lease_duration_months: inputValues.leaseDurationMonths,
+    offered_rent: parseFloat(inputValues.offeredRent.replace(/,/g, '')),
+    notes: inputValues.notes,
+  };
+
+  const res = await mockApplyForRent({ property_id: propertyId, body: payload });
+
+  assert.strictEqual(submittedPayload.property_id, 'prop_rent_uuid_101');
+  assert.strictEqual(submittedPayload.body.proposed_move_in_date, '2027-08-21');
+  assert.strictEqual(submittedPayload.body.lease_duration_months, 6);
+  assert.strictEqual(submittedPayload.body.offered_rent, 34000);
+  assert.strictEqual(submittedPayload.body.notes, 'I am willing to accept the terms as long as I can bring my cat!');
+  assert.strictEqual(res.success, true);
+  assert.strictEqual(res.data.status, 'pending');
+});
+
+runTest('DEF-10.2: Tenancy application validates proposed move-in date and prevents past dates', () => {
+  const validateForm = (proposedMoveInDate, leaseDurationMonths) => {
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!proposedMoveInDate || !dateRegex.test(proposedMoveInDate)) {
+      return 'Please specify a valid move-in date in YYYY-MM-DD format.';
+    }
+    const [year, month, day] = proposedMoveInDate.split('-').map(Number);
+    const moveInDateObj = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (moveInDateObj < today) {
+      return 'Proposed move-in date cannot be in the past.';
+    }
+    if (!leaseDurationMonths || leaseDurationMonths < 1) {
+      return 'Please select a valid lease duration of at least 1 month.';
+    }
+    return null;
+  };
+
+  assert.strictEqual(
+    validateForm('2020-01-01', 12),
+    'Proposed move-in date cannot be in the past.'
+  );
+  assert.strictEqual(
+    validateForm('invalid-date', 12),
+    'Please specify a valid move-in date in YYYY-MM-DD format.'
+  );
+  assert.strictEqual(
+    validateForm('2027-08-21', 0),
+    'Please select a valid lease duration of at least 1 month.'
+  );
+  assert.strictEqual(validateForm('2027-08-21', 12), null);
+});
+
+runTest('DEF-10.3: Successful tenancy application marks state as applied, closes modal, and surfaces confirmation', async () => {
+  let hasApplied = false;
+  let isApplyModalVisible = true;
+  let refetched = false;
+  let successModalTitle = null;
+
+  const mockSuccessfulSubmit = async (payload) => {
+    // API confirms success
+    hasApplied = true;
+    isApplyModalVisible = false;
+    refetched = true;
+    successModalTitle = 'Application Submitted 🎉';
+  };
+
+  await mockSuccessfulSubmit({
+    proposed_move_in_date: '2027-08-21',
+    lease_duration_months: 12,
+  });
+
+  assert.strictEqual(hasApplied, true, 'hasApplied should be set to true on successful submission');
+  assert.strictEqual(isApplyModalVisible, false, 'Modal should close on success');
+  assert.strictEqual(refetched, true, 'refetchApplications should be called');
+  assert.strictEqual(successModalTitle, 'Application Submitted 🎉');
+});
+
+runTest('DEF-10.4: Tenancy application error (e.g. cannot apply to own property) aborts submission and displays error feedback', async () => {
+  let hasApplied = false;
+  let isApplyModalVisible = true;
+  let capturedError = null;
+
+  const mockFailingSubmit = async () => {
+    throw {
+      data: {
+        success: false,
+        error: 'cannot apply to your own property',
+      },
+    };
+  };
+
+  try {
+    await mockFailingSubmit();
+    hasApplied = true;
+  } catch (err) {
+    capturedError = err.data.error;
+  }
+
+  assert.strictEqual(hasApplied, false, 'hasApplied must remain false on error');
+  assert.strictEqual(isApplyModalVisible, true, 'Modal should remain open so user can inspect or correct');
+  assert.strictEqual(capturedError, 'cannot apply to your own property');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

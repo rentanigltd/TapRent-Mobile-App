@@ -1,5 +1,6 @@
 import { PropertySpecsRow } from '@/components/property/details/PropertySpecsRow';
 import { RecommendInspectionModal } from '@/components/property/details/RecommendInspectionModal';
+import { TenancyApplicationModal } from '@/components/property/details/TenancyApplicationModal';
 import { ReviewList } from '@/components/review/ReviewList';
 import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
@@ -68,6 +69,9 @@ const PropertyDetails = () => {
         handleCloseInspectionModal,
         handleBookInspectionFromModal,
         handleProceedApplyFromModal,
+        isApplyModalVisible,
+        handleCloseApplyModal,
+        handleSubmitApplication,
         router,
     } = usePropertyDetails();
 
@@ -587,6 +591,15 @@ const PropertyDetails = () => {
                 onBookInspection={handleBookInspectionFromModal}
                 onProceedApply={handleProceedApplyFromModal}
                 isApplying={isApplying}
+            />
+
+            {/* Tenancy Application Form Modal (POST /properties/:id/apply) */}
+            <TenancyApplicationModal
+                visible={isApplyModalVisible}
+                onClose={handleCloseApplyModal}
+                property={property}
+                onSubmit={handleSubmitApplication}
+                isSubmitting={isApplying}
             />
         </SafeAreaView>
     );

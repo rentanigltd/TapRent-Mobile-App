@@ -14,6 +14,7 @@ import {
   useGetTenantApplicationsQuery,
 } from '@/services/tenantApi';
 import { Property } from '@/types/property';
+import { RentApplicationPayload } from '@/types/tenant';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -279,6 +280,8 @@ export function usePropertyDetails() {
     setIsInspectionModalVisible(true);
   };
 
+  const [isApplyModalVisible, setIsApplyModalVisible] = useState(false);
+
   const handleCloseInspectionModal = () => {
     setIsInspectionModalVisible(false);
   };
@@ -290,34 +293,49 @@ export function usePropertyDetails() {
 
   const handleProceedApplyFromModal = () => {
     setIsInspectionModalVisible(false);
-    executeApplyRent();
+    setIsApplyModalVisible(true);
   };
 
-  const executeApplyRent = async () => {
+  const handleCloseApplyModal = () => {
+    setIsApplyModalVisible(false);
+  };
+
+  const handleSubmitApplication = async (payload: RentApplicationPayload) => {
     if (!property || isApplying) return;
     try {
-      const res = await applyForRent({ property_id: property.id }).unwrap();
+      const res = await applyForRent({
+        property_id: property.id,
+        body: payload,
+      }).unwrap();
+
       if ((res as any)?.error || (res as any)?.success === false) {
         modal.error({
           title: "Application Failed",
-          message: (res as any)?.message || (res as any)?.error || 'Unable to submit rent application.',
+          message:
+            (res as any)?.error ||
+            (res as any)?.message ||
+            'Unable to submit tenancy application.',
         });
         return;
       }
+
       setHasLocallyApplied(true);
+      setIsApplyModalVisible(false);
       modal.success({
         title: "Application Submitted 🎉",
-        message: res.message || 'Rent application submitted successfully! The landlord will review your request.',
+        message:
+          res.message ||
+          'Tenancy application submitted successfully! The landlord will review your request.',
       });
       refetchApplications();
     } catch (err: any) {
       const errorMessage =
-        err?.data?.message ||
         err?.data?.error ||
+        err?.data?.message ||
         err?.message ||
         'Failed to submit rent application. Please try again.';
       modal.error({
-        title: "Error",
+        title: "Application Error",
         message: errorMessage,
       });
     }
@@ -427,6 +445,9 @@ export function usePropertyDetails() {
     handleCloseInspectionModal,
     handleBookInspectionFromModal,
     handleProceedApplyFromModal,
+    isApplyModalVisible,
+    handleCloseApplyModal,
+    handleSubmitApplication,
     router,
   };
 }
