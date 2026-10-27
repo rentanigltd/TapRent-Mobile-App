@@ -12,11 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added `VerifyInspectionPaymentPayload` and `VerifyInspectionPaymentData` interfaces.
   - Expanded `InspectionBooking` and `ApiInspectionItem` with `inspection_fee`, `payment_status`, `payment_reference`, and `authorization_url`.
   - Added `'no_show'` status and `reason?: string` to `UpdateInspectionStatusPayload` matching Postman Item 18.
-- **Paid Inspection Booking Flow ([usePropertyBooking.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyBooking.ts) & [booking.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/booking.tsx))**:
+- **Touchpoint 1 — Immediate Booking Checkout & Verification ([usePropertyBooking.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyBooking.ts) & [booking.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/booking.tsx))**:
   - Added real property query and inspection fee display badges (`Free Inspection` vs `Fee: ₦{amount}`).
   - Dynamic payment handling: when `bookInspection` returns `authorization_url` with `payment_status: "pending_payment"`, `PaystackCheckoutModal` opens automatically.
-  - On Paystack callback/closure, `onVerifyEntitlement` verifies the transaction with `POST /inspections/:id/verify-payment`.
+  - On Paystack callback/closure, `handleVerifyInspectionPayment` verifies the transaction with `POST /api/v1/inspections/:id/verify-payment`.
   - Final confirmed inspection modal is triggered upon successful verification (or immediately for free inspections).
+- **Touchpoint 2 — Calendar In-Card Payment & Verification ([useCalendar.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCalendar.ts) & [calendar.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx))**:
+  - Implemented `isAwaitingPayment` computed flag for inspection items with `pending_payment` status.
+  - Rendered "Awaiting Payment" amber badge and an interactive "Complete Inspection Payment" in-card callout on pending appointments.
+  - Integrated `handlePayInspectionFee` and `PaystackCheckoutModal` within the calendar screen, allowing tenants to pay directly from their schedule.
+  - Added `handleVerifyCalendarPayment` to verify payment with backend and refresh calendar state.
+- **Touchpoint 3 — Push Notification Tap & Deep Link Resumption ([notifications.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/notifications.tsx), [notification/[id].tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/notification/%5Bid%5D.tsx), & [calendar.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx))**:
+  - When the tenant taps a push notification or in-app notification for an inspection reminder/payment request, `notification/[id].tsx` routes to `/(app)/profile/calendar` with `verifyInspectionId` and `reference` query parameters.
+  - On mount, `calendar.tsx` checks `useLocalSearchParams` for `verifyInspectionId` and immediately triggers `handleVerifyCalendarPayment(verifyInspectionId, reference)`, validating the transaction without requiring manual user retry.
 - **Listing Inspection Fee Support ([src/types/property.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/property.ts), [propertiesApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/propertiesApi.ts), [useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts))**:
   - Added `inspection_fee?: number` to `BasePropertyCreationData`, `BackendPropertyApiItem`, and `Property`.
   - Normalized `inspection_fee` in `normalizeProperty` in `propertiesApi.ts`.

@@ -9,9 +9,10 @@ import {
   useGetInspectionAvailabilityQuery,
   useGetInspectionInventoryLogQuery,
 } from '@/services/inspectionApi';
+import { PaystackCheckoutModal } from '@/components/billing';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -200,7 +201,26 @@ export default function CalendarScreen() {
     handleEditScheduleEvent,
     handleDeleteScheduleEvent,
     handleToggleScheduleEventStatus,
+    calendarPaystackModalVisible,
+    calendarPaystackUrl,
+    calendarPaystackRef,
+    calendarPayingPropertyTitle,
+    calendarPayingAmountFormatted,
+    handlePayInspectionFee,
+    handleVerifyCalendarPayment,
+    handleCalendarPaystackVerify,
+    handleCalendarPaystackSuccess,
+    handleCalendarPaystackClose,
   } = useCalendar();
+
+  const searchParams = useLocalSearchParams<{ verifyInspectionId?: string; reference?: string }>();
+
+  // Touchpoint 3: Automatic payment verification on deep link or push notification tap
+  useEffect(() => {
+    if (searchParams.verifyInspectionId) {
+      handleVerifyCalendarPayment(searchParams.verifyInspectionId, searchParams.reference);
+    }
+  }, [searchParams.verifyInspectionId, searchParams.reference, handleVerifyCalendarPayment]);
 
   // Tab switch for users who want to toggle between Inspections and Job Schedule
   const [activeTab, setActiveTab] = useState<'inspections' | 'schedule'>(
@@ -443,6 +463,8 @@ export default function CalendarScreen() {
                 ? styles.statusCompleted
                 : isCancelled
                 ? styles.statusCancelled
+                : item.isAwaitingPayment
+                ? { backgroundColor: '#FEF3C7' }
                 : styles.statusUpcoming,
             ]}
           >
@@ -453,10 +475,12 @@ export default function CalendarScreen() {
                   ? styles.statusTextCompleted
                   : isCancelled
                   ? styles.statusTextCancelled
+                  : item.isAwaitingPayment
+                  ? { color: '#B45309' }
                   : styles.statusTextUpcoming,
               ]}
             >
-              {statusFormatted}
+              {item.isAwaitingPayment ? 'Awaiting Payment' : statusFormatted}
             </Text>
           </View>
         </View>
@@ -524,6 +548,47 @@ export default function CalendarScreen() {
             <Text style={styles.cancellationNoticeText}>
               Reason: {item.cancellationReason}
             </Text>
+          </View>
+        )}
+
+        {/* Touchpoint 2: In-Card Action for Awaiting Payment */}
+        {isTenant && item.isAwaitingPayment && (
+          <View
+            style={{
+              backgroundColor: '#FEF3C7',
+              borderColor: '#FDE68A',
+              borderWidth: 1,
+              borderRadius: 8,
+              padding: 10,
+              marginHorizontal: 16,
+              marginBottom: 10,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ flex: 1, marginRight: 8 }}>
+              <Text style={{ fontSize: 13, fontFamily: 'P700', color: '#92400E' }}>
+                Inspection Fee Required
+              </Text>
+              <Text style={{ fontSize: 12, fontFamily: 'P400', color: '#B45309' }}>
+                {item.inspectionFee ? `₦${Number(item.inspectionFee).toLocaleString()}` : 'Payment required'} to confirm booking
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={{
+                backgroundColor: Palette.primary.darkGreen,
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+                borderRadius: 6,
+              }}
+              activeOpacity={0.85}
+              onPress={() => handlePayInspectionFee(item)}
+            >
+              <Text style={{ color: '#FFFFFF', fontFamily: 'P700', fontSize: 12 }}>
+                Pay & Verify
+              </Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -1538,6 +1603,19 @@ export default function CalendarScreen() {
           </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
+
+      {/* Paystack Checkout Modal for Calendar Payment (Touchpoint 2 & 3) */}
+      <PaystackCheckoutModal
+        visible={calendarPaystackModalVisible}
+        checkoutUrl={calendarPaystackUrl}
+        initialReference={calendarPaystackRef}
+        planName={calendarPayingPropertyTitle}
+        amountFormatted={calendarPayingAmountFormatted}
+        onClose={handleCalendarPaystackClose}
+        onCancel={handleCalendarPaystackClose}
+        onSuccess={handleCalendarPaystackSuccess}
+        onVerifyEntitlement={handleCalendarPaystackVerify}
+      />
     </SafeAreaView>
   );
 }

@@ -28,6 +28,8 @@ export default function NotificationDetailScreen() {
     entityId?: string;
     entityType?: string;
     propertyId?: string;
+    inspectionId?: string;
+    reference?: string;
     isRead?: string;
   }>();
 
@@ -62,6 +64,19 @@ export default function NotificationDetailScreen() {
     (matched as any)?.entity_id ||
     (params.entityType === 'property' ? params.entityId : undefined) ||
     (matched?.data?.entity_type === 'property' ? matched.data.entity_id : undefined);
+
+  // Resolve inspection ID and payment reference for inspection payment touchpoint 3
+  const targetInspectionId =
+    params.inspectionId ||
+    matched?.data?.inspection_id ||
+    matched?.data?.booking_id ||
+    (params.entityType === 'inspection' || params.entityType === 'inspection_booking' ? params.entityId : undefined) ||
+    (matched?.data?.entity_type === 'inspection' || matched?.data?.entity_type === 'inspection_booking' ? matched.data.entity_id : undefined);
+
+  const targetPaymentRef =
+    params.reference ||
+    matched?.data?.payment_reference ||
+    matched?.data?.reference;
 
   const isPropertyMatchAlert =
     Boolean(targetPropertyId) ||
@@ -160,6 +175,16 @@ export default function NotificationDetailScreen() {
       return;
     }
     const lower = `${title} ${description} ${type}`.toLowerCase();
+    if (targetInspectionId || lower.includes('inspection') || lower.includes('calendar')) {
+      router.push({
+        pathname: '/(app)/profile/calendar',
+        params: {
+          ...(targetInspectionId ? { verifyInspectionId: targetInspectionId } : {}),
+          ...(targetPaymentRef ? { reference: targetPaymentRef } : {}),
+        },
+      } as any);
+      return;
+    }
     if (isPropertyMatchAlert || lower.includes('match alert')) {
       router.push('/(app)/tenant/match-alerts');
       return;
@@ -172,10 +197,6 @@ export default function NotificationDetailScreen() {
       router.push('/(app)/property/listings');
       return;
     }
-    if (lower.includes('inspection') || lower.includes('calendar')) {
-      router.push('/(app)/profile/calendar');
-      return;
-    }
     router.back();
   };
 
@@ -184,6 +205,12 @@ export default function NotificationDetailScreen() {
       return 'View Matched Property';
     }
     const lower = `${title} ${description} ${type}`.toLowerCase();
+    if (targetInspectionId) {
+      return targetPaymentRef ? 'Verify Inspection Payment' : 'View Inspection in Calendar';
+    }
+    if (lower.includes('inspection') || lower.includes('calendar')) {
+      return 'View Inspection Calendar';
+    }
     if (isPropertyMatchAlert || lower.includes('match alert')) {
       return 'Manage Match Alerts';
     }
@@ -192,9 +219,6 @@ export default function NotificationDetailScreen() {
     }
     if (lower.includes('boost')) {
       return 'View My Listings';
-    }
-    if (lower.includes('inspection') || lower.includes('calendar')) {
-      return 'View Inspection Calendar';
     }
     return 'Back to Notifications';
   };

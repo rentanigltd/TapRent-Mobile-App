@@ -1,5 +1,6 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { DAYS_HEADER, usePropertyBooking } from '@/hooks/usePropertyBooking';
+import { PaystackCheckoutModal } from '@/components/billing';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
@@ -36,6 +37,15 @@ export default function InspectionBookingScreen() {
     escrowModalVisible,
     setEscrowModalVisible,
     createdBookingDetails,
+    propertyDetails,
+    inspectionFeeNum,
+    inspectionFeeDisplay,
+    paystackModalVisible,
+    paystackCheckoutUrl,
+    paystackReference,
+    handlePaystackSuccess,
+    handlePaystackClose,
+    handleVerifyInspectionPayment,
   } = usePropertyBooking();
 
   return (
@@ -64,9 +74,29 @@ export default function InspectionBookingScreen() {
         <View style={styles.escrowBanner}>
           <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
           <View style={styles.escrowTextContent}>
-            <Text style={styles.escrowTitle}>Schedule Inspection</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
+              <Text style={styles.escrowTitle}>Schedule Inspection</Text>
+              <View
+                style={{
+                  backgroundColor: inspectionFeeNum > 0 ? '#FEF3C7' : '#D1FAE5',
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                  borderRadius: 12,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontFamily: 'P700',
+                    color: inspectionFeeNum > 0 ? '#B45309' : '#047857',
+                  }}
+                >
+                  {inspectionFeeNum > 0 ? `Fee: ${inspectionFeeDisplay}` : 'Free Inspection'}
+                </Text>
+              </View>
+            </View>
             <Text style={styles.escrowSubtext}>
-              Select a date and an available daylight slot to visit and inspect the property.
+              {propertyDetails?.title ? `${propertyDetails.title} • ` : ''}Select a date and an available daylight slot to visit and inspect the property.
             </Text>
           </View>
         </View>
@@ -212,7 +242,11 @@ export default function InspectionBookingScreen() {
           {isBooking ? (
             <ActivityIndicator color={Palette.neutrals.white} size="small" />
           ) : (
-            <Text style={styles.confirmBtnText}>Confirm Inspection Booking</Text>
+            <Text style={styles.confirmBtnText}>
+              {inspectionFeeNum > 0
+                ? `Pay ${inspectionFeeDisplay} & Confirm Booking`
+                : 'Confirm Inspection Booking'}
+            </Text>
           )}
         </TouchableOpacity>
 
@@ -360,6 +394,19 @@ export default function InspectionBookingScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
+
+      {/* Paystack Checkout Modal for Paid Inspections */}
+      <PaystackCheckoutModal
+        visible={paystackModalVisible}
+        checkoutUrl={paystackCheckoutUrl}
+        initialReference={paystackReference}
+        planName={`Inspection Fee: ${propertyDetails?.title || 'Property'}`}
+        amountFormatted={inspectionFeeDisplay}
+        onClose={handlePaystackClose}
+        onCancel={handlePaystackClose}
+        onSuccess={handlePaystackSuccess}
+        onVerifyEntitlement={handleVerifyInspectionPayment}
+      />
     </SafeAreaView>
   );
 }

@@ -50,6 +50,8 @@ const NotificationScreen = () => {
     const entityId = item.data?.entity_id || item.data?.property_id || (item as any)?.entity_id || '';
     const entityType = item.data?.entity_type || (item as any)?.entity_type || item.type || '';
     const propertyId = item.data?.property_id || (entityType === 'property' ? entityId : '');
+    const inspectionId = item.data?.inspection_id || item.data?.booking_id || (entityType === 'inspection' || entityType === 'inspection_booking' ? entityId : '');
+    const reference = item.data?.payment_reference || item.data?.reference || '';
 
     router.push({
       pathname: '/(app)/notification/[id]',
@@ -62,6 +64,8 @@ const NotificationScreen = () => {
         entityId,
         entityType,
         propertyId,
+        inspectionId,
+        reference,
         isRead: 'true',
       },
     });

@@ -12,6 +12,7 @@ import {
   useConfirmTenantInspectionMutation,
   useConfirmHostInspectionMutation,
   useCreateInspectionInventoryLogMutation,
+  useVerifyInspectionPaymentMutation,
 } from '@/services/inspectionApi';
 import {
   InspectionInventoryLogPayload,
@@ -277,12 +278,25 @@ export function useCalendar() {
         const time = item.slot?.start_time || item.start_time;
         const status = cancelledMap[id] ? 'cancelled' : (item.booking?.status || item.status || 'pending');
 
+        const paymentStatus = item.booking?.payment_status || (item as any)?.payment_status;
+        const inspectionFee = item.booking?.inspection_fee ?? (item as any)?.inspection_fee ?? 0;
+        const paymentReference = item.booking?.payment_reference || (item as any)?.payment_reference;
+        const authorizationUrl = item.booking?.authorization_url || (item as any)?.authorization_url;
+        const isAwaitingPayment =
+          paymentStatus === 'pending_payment' ||
+          (status === 'pending' && typeof inspectionFee === 'number' && inspectionFee > 0 && paymentStatus !== 'paid');
+
         return {
           ...item,
           computedId: id,
           computedDate: date,
           computedTime: time,
           computedStatus: status,
+          paymentStatus,
+          inspectionFee,
+          paymentReference,
+          authorizationUrl,
+          isAwaitingPayment,
           tenantConfirmed: item.booking?.tenant_confirmed ?? item.tenant_confirmed,
           hostConfirmed: item.booking?.host_confirmed ?? item.host_confirmed,
           cancellationReason: cancelledMap[id]?.reason,
@@ -601,6 +615,114 @@ export function useCalendar() {
     [accountType, confirmTenantApi, confirmHostApi, modal, refetch]
   );
 
+  // Touchpoint 2: Calendar Inspection Payment & Verification
+  const [verifyInspectionPaymentApi] = useVerifyInspectionPaymentMutation();
+
+  const [calendarPaystackModalVisible, setCalendarPaystackModalVisible] = useState(false);
+  const [calendarPaystackUrl, setCalendarPaystackUrl] = useState<string | null>(null);
+  const [calendarPaystackRef, setCalendarPaystackRef] = useState<string | null>(null);
+  const [calendarPayingBookingId, setCalendarPayingBookingId] = useState<string | null>(null);
+  const [calendarPayingPropertyTitle, setCalendarPayingPropertyTitle] = useState<string>('Property Inspection');
+  const [calendarPayingAmountFormatted, setCalendarPayingAmountFormatted] = useState<string>('₦0');
+
+  const handleVerifyCalendarPayment = useCallback(
+    async (inspectionId: string, reference?: string) => {
+      try {
+        const res = await verifyInspectionPaymentApi({
+          inspection_id: inspectionId,
+          body: reference ? { reference } : {},
+        }).unwrap();
+
+        if (res?.success !== false) {
+          modal.success({
+            title: 'Payment Verified 🎉',
+            message:
+              res?.message ||
+              'Inspection fee payment verified successfully. Your booking is confirmed!',
+          });
+          refetch();
+          return true;
+        } else {
+          modal.error({
+            title: 'Verification Notice',
+            message: (res as any)?.error || 'Payment verification could not be completed.',
+          });
+          return false;
+        }
+      } catch (err: any) {
+        const errorMsg =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to verify payment with gateway.';
+        modal.error({
+          title: 'Verification Failed',
+          message: errorMsg,
+        });
+        return false;
+      }
+    },
+    [verifyInspectionPaymentApi, modal, refetch]
+  );
+
+  const handlePayInspectionFee = useCallback(
+    async (inspectionItem: any) => {
+      const bookingId = inspectionItem.computedId || inspectionItem.booking?.id || inspectionItem.id;
+      const authUrl = inspectionItem.authorizationUrl || inspectionItem.booking?.authorization_url;
+      const ref = inspectionItem.paymentReference || inspectionItem.booking?.payment_reference;
+      const fee = inspectionItem.inspectionFee || inspectionItem.booking?.inspection_fee || 0;
+      const title = inspectionItem.property?.title || 'Property Inspection';
+
+      if (authUrl) {
+        setCalendarPayingBookingId(bookingId);
+        setCalendarPaystackUrl(authUrl);
+        setCalendarPaystackRef(ref || null);
+        setCalendarPayingPropertyTitle(title);
+        setCalendarPayingAmountFormatted(`₦${Number(fee).toLocaleString()}`);
+        setCalendarPaystackModalVisible(true);
+      } else {
+        await handleVerifyCalendarPayment(bookingId, ref);
+      }
+    },
+    [handleVerifyCalendarPayment]
+  );
+
+  const handleCalendarPaystackVerify = useCallback(
+    async (reference?: string): Promise<boolean> => {
+      if (!calendarPayingBookingId) return false;
+      try {
+        const res = await verifyInspectionPaymentApi({
+          inspection_id: calendarPayingBookingId,
+          body: reference ? { reference } : {},
+        }).unwrap();
+        return res?.success !== false;
+      } catch {
+        return false;
+      }
+    },
+    [calendarPayingBookingId, verifyInspectionPaymentApi]
+  );
+
+  const handleCalendarPaystackSuccess = useCallback(
+    () => {
+      setCalendarPaystackModalVisible(false);
+      setCalendarPaystackUrl(null);
+      setCalendarPayingBookingId(null);
+      modal.success({
+        title: 'Inspection Confirmed 🎉',
+        message: 'Your inspection fee has been verified and your booking is confirmed.',
+      });
+      refetch();
+    },
+    [modal, refetch]
+  );
+
+  const handleCalendarPaystackClose = useCallback(() => {
+    setCalendarPaystackModalVisible(false);
+    setCalendarPaystackUrl(null);
+    setCalendarPayingBookingId(null);
+  }, []);
+
   // Action: Complete & Submit Inventory Log (POST /inspections/:id/inventory-log)
   const handleCompleteInventoryLog = useCallback(
     async (inspectionId: string, checklistData: InventoryChecklistData) => {
@@ -806,5 +928,16 @@ export function useCalendar() {
     handleEditScheduleEvent,
     handleDeleteScheduleEvent,
     handleToggleScheduleEventStatus,
+    // Calendar Inspection Payment (Touchpoint 2 & 3)
+    calendarPaystackModalVisible,
+    calendarPaystackUrl,
+    calendarPaystackRef,
+    calendarPayingPropertyTitle,
+    calendarPayingAmountFormatted,
+    handlePayInspectionFee,
+    handleVerifyCalendarPayment,
+    handleCalendarPaystackVerify,
+    handleCalendarPaystackSuccess,
+    handleCalendarPaystackClose,
   };
 }
