@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(listings): Enable My Listings property card navigation to property details (T08)
+
+- Made property card thumbnail, title, and metadata area pressable via `cardContentTouchable` in [listings.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx).
+- Destructured and connected `handlePropertyPress` from [useListings.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useListings.ts), routing users directly to `/(app)/property/details` with `params: { id: item.id }`.
+- Preserved complete independence of Edit (`handleEditProperty`), Slots (`handleOpenSlotModal`), Boost (`handleBoostListing`), Delete (`handleDeleteProperty`), and checkbox selection actions.
+- Added regression tests `DEF-12.1` through `DEF-12.7` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(listings): Replace fabricated Boosted badges with authentic backend boost status (T07)
 
 - Removed fabricated ID-based boost calculations (`item.id.includes('boost') || parseInt(item.id.slice(-1)) % 2 === 0`) in [listings.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx).

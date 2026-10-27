@@ -39,6 +39,7 @@ export default function ListingsScreen() {
     properties: allProperties,
     isLoading,
     refetch,
+    handlePropertyPress,
     handleCreatePress,
     router,
   } = useListings();
@@ -244,45 +245,53 @@ export default function ListingsScreen() {
                       </TouchableOpacity>
                     )}
 
-                    <Image source={{ uri: item.imageUrl }} style={styles.propertyThumb} />
+                    <TouchableOpacity
+                      style={styles.cardContentTouchable}
+                      activeOpacity={0.8}
+                      onPress={() => handlePropertyPress(item)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`View details for ${displayTitle}`}
+                    >
+                      <Image source={{ uri: item.imageUrl }} style={styles.propertyThumb} />
 
-                    <View style={styles.propertyMetaCol}>
-                      <View style={styles.statusBadgeRow}>
-                        {availabilityLabel && (
-                          <View
-                            style={[
-                              styles.statusBadge,
-                              isUnavailable ? styles.statusBadgeUnavailable : styles.statusBadgeAvailable,
-                            ]}
-                          >
-                            <Text
+                      <View style={styles.propertyMetaCol}>
+                        <View style={styles.statusBadgeRow}>
+                          {availabilityLabel && (
+                            <View
                               style={[
-                                styles.statusBadgeText,
-                                isUnavailable ? styles.statusBadgeTextUnavailable : styles.statusBadgeTextAvailable,
+                                styles.statusBadge,
+                                isUnavailable ? styles.statusBadgeUnavailable : styles.statusBadgeAvailable,
                               ]}
                             >
-                              {availabilityLabel}
-                            </Text>
-                          </View>
-                        )}
+                              <Text
+                                style={[
+                                  styles.statusBadgeText,
+                                  isUnavailable ? styles.statusBadgeTextUnavailable : styles.statusBadgeTextAvailable,
+                                ]}
+                              >
+                                {availabilityLabel}
+                              </Text>
+                            </View>
+                          )}
 
-                        {hasActiveBoost && !isUnpublished && !isUnavailable && (
-                          <View style={styles.boostPill}>
-                            <Ionicons name="flash" size={10} color="#B45309" />
-                            <Text style={styles.boostPillText}>Boosted</Text>
-                          </View>
-                        )}
+                          {hasActiveBoost && !isUnpublished && !isUnavailable && (
+                            <View style={styles.boostPill}>
+                              <Ionicons name="flash" size={10} color="#B45309" />
+                              <Text style={styles.boostPillText}>Boosted</Text>
+                            </View>
+                          )}
+                        </View>
+
+                        <Text style={styles.propertyTitle} numberOfLines={1}>
+                          {displayTitle}
+                        </Text>
+                        <Text style={styles.propertyLocation} numberOfLines={1}>
+                          <Ionicons name="location-outline" size={12} color={Palette.neutrals.ash} />{' '}
+                          {item.location}
+                        </Text>
+                        <Text style={styles.propertyPrice}>{item.price}</Text>
                       </View>
-
-                      <Text style={styles.propertyTitle} numberOfLines={1}>
-                        {displayTitle}
-                      </Text>
-                      <Text style={styles.propertyLocation} numberOfLines={1}>
-                        <Ionicons name="location-outline" size={12} color={Palette.neutrals.ash} />{' '}
-                        {item.location}
-                      </Text>
-                      <Text style={styles.propertyPrice}>{item.price}</Text>
-                    </View>
+                    </TouchableOpacity>
                   </View>
 
                   {/* Clean Action Suite */}
@@ -438,6 +447,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0FDF4',
   },
   cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  cardContentTouchable: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,

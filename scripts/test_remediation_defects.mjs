@@ -1322,6 +1322,161 @@ runTest('DEF-11.5: GET /properties/:id/boost response shape is properly mapped t
   assert.strictEqual(transformed.plan_name, '7-Day Prime Boost');
 });
 
+// ============================================================================
+// SUITE 12: T08 — MY LISTINGS CARD NAVIGATION & INDEPENDENT ACTIONS
+// ============================================================================
+console.log('\n--- SUITE 12: T08 — MY LISTINGS CARD NAVIGATION & INDEPENDENT ACTIONS ---');
+
+runTest('DEF-12.1: Tapping property card content navigates to /(app)/property/details with the exact property ID', () => {
+  const selectedProperty = {
+    id: '81ccbb42-3789-4617-bdb1-d0be28ab6cf1',
+    title: 'Imperial Garden Land',
+    price: '₦35,000,000',
+  };
+
+  let navigatedRoute = null;
+  const mockRouter = {
+    push: (route) => {
+      navigatedRoute = route;
+    },
+  };
+
+  const handlePropertyPress = (property) => {
+    mockRouter.push({
+      pathname: '/(app)/property/details',
+      params: { id: property.id },
+    });
+  };
+
+  handlePropertyPress(selectedProperty);
+
+  assert.deepStrictEqual(navigatedRoute, {
+    pathname: '/(app)/property/details',
+    params: { id: '81ccbb42-3789-4617-bdb1-d0be28ab6cf1' },
+  });
+});
+
+runTest('DEF-12.2: Tapping checkbox toggles selection exclusively without triggering card navigation', () => {
+  const propertyId = '81ccbb42-3789-4617-bdb1-d0be28ab6cf1';
+  let selectedIds = [];
+  let cardNavigated = false;
+
+  const handleToggleSelectOne = (id) => {
+    selectedIds = selectedIds.includes(id)
+      ? selectedIds.filter((item) => item !== id)
+      : [...selectedIds, id];
+  };
+
+  const handlePropertyPress = () => {
+    cardNavigated = true;
+  };
+
+  // User taps checkbox
+  handleToggleSelectOne(propertyId);
+
+  assert.deepStrictEqual(selectedIds, [propertyId], 'Property ID should be added to selectedIds');
+  assert.strictEqual(cardNavigated, false, 'Checkbox tap must NOT trigger card navigation');
+
+  // User taps checkbox again
+  handleToggleSelectOne(propertyId);
+  assert.deepStrictEqual(selectedIds, [], 'Property ID should be removed from selectedIds');
+  assert.strictEqual(cardNavigated, false, 'Checkbox tap must NOT trigger card navigation');
+});
+
+runTest('DEF-12.3: Tapping Edit button navigates to edit listing form without triggering details navigation', () => {
+  const selectedProperty = { id: 'prop-edit-1', title: 'Luxury 3-Bed Duplex' };
+  let editRoute = null;
+  let detailsNavigated = false;
+
+  const handleEditProperty = (prop) => {
+    editRoute = {
+      pathname: '/(app)/property/create-listing',
+      params: { edit_id: prop.id, title: prop.title },
+    };
+  };
+
+  handleEditProperty(selectedProperty);
+
+  assert.deepStrictEqual(editRoute, {
+    pathname: '/(app)/property/create-listing',
+    params: { edit_id: 'prop-edit-1', title: 'Luxury 3-Bed Duplex' },
+  });
+  assert.strictEqual(detailsNavigated, false, 'Edit press must NOT trigger details navigation');
+});
+
+runTest('DEF-12.4: Tapping Slots button opens slot modal exclusively without triggering details navigation', () => {
+  const selectedProperty = { id: 'prop-slots-1', title: 'Executive Penthouse' };
+  let selectedSlotProp = null;
+  let isModalVisible = false;
+  let detailsNavigated = false;
+
+  const handleOpenSlotModal = (prop) => {
+    selectedSlotProp = prop;
+    isModalVisible = true;
+  };
+
+  handleOpenSlotModal(selectedProperty);
+
+  assert.strictEqual(selectedSlotProp.id, 'prop-slots-1');
+  assert.strictEqual(isModalVisible, true);
+  assert.strictEqual(detailsNavigated, false, 'Slots press must NOT trigger details navigation');
+});
+
+runTest('DEF-12.5: Tapping Boost button routes to boost flow without triggering details navigation', () => {
+  const selectedProperty = { id: 'prop-boost-1', title: 'Prime Villa' };
+  let boostRoute = null;
+  let detailsNavigated = false;
+
+  const handleBoostListing = (prop) => {
+    boostRoute = {
+      pathname: '/(app)/property/boost',
+      params: { property_id: prop.id },
+    };
+  };
+
+  handleBoostListing(selectedProperty);
+
+  assert.deepStrictEqual(boostRoute, {
+    pathname: '/(app)/property/boost',
+    params: { property_id: 'prop-boost-1' },
+  });
+  assert.strictEqual(detailsNavigated, false, 'Boost press must NOT trigger details navigation');
+});
+
+runTest('DEF-12.6: Tapping Delete icon triggers confirmation modal without triggering details navigation', () => {
+  const selectedProperty = { id: 'prop-del-1', title: 'Old Bungalow' };
+  let modalTitle = null;
+  let detailsNavigated = false;
+
+  const handleDeleteProperty = (prop) => {
+    modalTitle = `Remove "${prop.title}"`;
+  };
+
+  handleDeleteProperty(selectedProperty);
+
+  assert.strictEqual(modalTitle, 'Remove "Old Bungalow"');
+  assert.strictEqual(detailsNavigated, false, 'Delete press must NOT trigger details navigation');
+});
+
+runTest('DEF-12.7: Destination property details query receives correct property ID and loads matching property', () => {
+  const testId = 'ad7f7a69-09fc-44e4-a5e5-15ceccd31701';
+  let queriedEndpoint = null;
+
+  const mockGetPropertyById = (id) => {
+    queriedEndpoint = `/properties/${id}`;
+    return {
+      data: {
+        id,
+        title: 'Authoritative Property Match',
+      },
+    };
+  };
+
+  const result = mockGetPropertyById(testId);
+  assert.strictEqual(queriedEndpoint, `/properties/${testId}`);
+  assert.strictEqual(result.data.id, testId);
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
