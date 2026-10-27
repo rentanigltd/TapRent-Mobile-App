@@ -200,9 +200,9 @@ export function useCalendar() {
     [currentUserId, getScheduleStorageKey]
   );
 
-  // Local overrides map for cancellations and deleted IDs
+  // Local overrides map for cancellations and dismissed IDs
   const [cancelledMap, setCancelledMap] = useState<Record<string, { reason: string }>>({});
-  const [deletedInspectionIds, setDeletedInspectionIds] = useState<string[]>([]);
+  const [dismissedInspectionIds, setDismissedInspectionIds] = useState<string[]>([]);
   const [reviewedInspectionIds, setReviewedInspectionIds] = useState<string[]>([]);
 
   // RTK Query API calls
@@ -266,7 +266,7 @@ export function useCalendar() {
     return sourceInspections
       .filter((item) => {
         const id = item.booking?.id || item.id || '';
-        return !deletedInspectionIds.includes(id);
+        return !dismissedInspectionIds.includes(id);
       })
       .map((item) => {
         const id = item.booking?.id || item.id || '';
@@ -285,7 +285,7 @@ export function useCalendar() {
           cancellationReason: cancelledMap[id]?.reason,
         };
       });
-  }, [rawInspections, deletedInspectionIds, cancelledMap]);
+  }, [rawInspections, dismissedInspectionIds, cancelledMap]);
 
   // Set of dates that have inspections or schedule events
   const eventDatesSet = useMemo(() => {
@@ -417,27 +417,54 @@ export function useCalendar() {
 
   // Action: Cancel Inspection (Backed by real POST /inspections/:id/cancel)
   const handleCancelInspection = useCallback(
-    async (inspectionId: string, reason: string) => {
+    async (inspectionId: string, reason?: string) => {
+      if (!inspectionId || typeof inspectionId !== 'string') {
+        modal.error({
+          title: 'Cancellation Failed',
+          message: 'Invalid inspection appointment identifier.',
+        });
+        return;
+      }
+
+      const trimmedReason = reason?.trim() || 'Schedule conflict';
+
       try {
-        await cancelInspectionApi({
+        const res = await cancelInspectionApi({
           inspection_id: inspectionId,
-          reason,
+          reason: trimmedReason,
         }).unwrap();
+
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Cancellation Failed',
+            message:
+              (res as any)?.message ||
+              (res as any)?.error ||
+              'Unable to cancel inspection on the server.',
+          });
+          return;
+        }
+
         setCancelledMap((prev) => ({
           ...prev,
-          [inspectionId]: { reason },
+          [inspectionId]: { reason: trimmedReason },
         }));
         modal.success({
           title: 'Inspection Cancelled',
           message:
-            'Inspection has been cancelled on the server. The host and tenant have been notified.',
+            res?.message ||
+            'Inspection appointment has been successfully cancelled on the server. The slot has been released.',
         });
         refetch();
       } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to cancel inspection on the server.';
         modal.error({
           title: 'Cancellation Failed',
-          message:
-            err?.data?.message || err?.message || 'Failed to cancel inspection on the server.',
+          message: errorMessage,
         });
       }
     },
@@ -575,11 +602,14 @@ export function useCalendar() {
     setReviewedInspectionIds((prev) => (prev.includes(inspectionId) ? prev : [...prev, inspectionId]));
   }, []);
 
-  // Action: Delete inspection
-  const handleDeleteInspection = useCallback(
+  // Action: Dismiss finished record from current view (server history is preserved)
+  const handleDismissInspection = useCallback(
     (inspectionId: string) => {
-      setDeletedInspectionIds((prev) => [...prev, inspectionId]);
-      toast.info('Inspection removed from your calendar');
+      if (!inspectionId) return;
+      setDismissedInspectionIds((prev) =>
+        prev.includes(inspectionId) ? prev : [...prev, inspectionId]
+      );
+      toast.info('Record dismissed from current view. Server history is preserved.');
     },
     [toast]
   );
@@ -680,7 +710,8 @@ export function useCalendar() {
     handleConfirmAttendance,
     handleCancelInspection,
     handleCompleteInventoryLog,
-    handleDeleteInspection,
+    handleDismissInspection,
+    handleDeleteInspection: handleDismissInspection,
     reviewedInspectionIds,
     markInspectionReviewed,
     handleAddScheduleEvent,

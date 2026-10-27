@@ -193,7 +193,7 @@ export default function CalendarScreen() {
     handleConfirmAttendance,
     handleCancelInspection,
     handleCompleteInventoryLog,
-    handleDeleteInspection,
+    handleDismissInspection,
     reviewedInspectionIds,
     markInspectionReviewed,
     handleAddScheduleEvent,
@@ -621,16 +621,8 @@ export default function CalendarScreen() {
                 onPress={() => openCancelModal(bookingId)}
                 activeOpacity={0.7}
               >
+                <Ionicons name="close-circle-outline" size={14} color="#DC2626" />
                 <Text style={styles.cancelLinkText}>Cancel Inspection</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.deleteLinkBtn}
-                onPress={() => handleDeleteInspection(bookingId)}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="trash-outline" size={14} color="#9CA3AF" />
-                <Text style={styles.deleteLinkText}>Delete</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -646,12 +638,12 @@ export default function CalendarScreen() {
             />
 
             <TouchableOpacity
-              style={styles.deleteLinkBtn}
-              onPress={() => handleDeleteInspection(bookingId)}
+              style={styles.dismissLinkBtn}
+              onPress={() => handleDismissInspection(bookingId)}
               activeOpacity={0.7}
             >
-              <Ionicons name="trash-outline" size={14} color="#9CA3AF" />
-              <Text style={styles.deleteLinkText}>Remove Record</Text>
+              <Ionicons name="eye-off-outline" size={14} color="#9CA3AF" />
+              <Text style={styles.dismissLinkText}>Dismiss from View</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -1858,12 +1850,26 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   cancelLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingVertical: 4,
   },
   cancelLinkText: {
     fontSize: 12,
     fontFamily: 'P600',
     color: '#EF4444',
+  },
+  dismissLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+  },
+  dismissLinkText: {
+    fontSize: 12,
+    fontFamily: 'P500',
+    color: '#9CA3AF',
   },
   deleteLinkBtn: {
     flexDirection: 'row',

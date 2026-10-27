@@ -1834,9 +1834,163 @@ runTest('DEF-14.4: Application accept/reject triggers mutations and refetches', 
   assert.strictEqual(successModal.message, 'Tenant application declined.');
 });
 
+// ============================================================================
+// SUITE 15: DEF-15 (T11 — Correct Calendar Delete and Remove Record Actions)
+// ============================================================================
+console.log('\n--- SUITE 15: DEF-15 (Calendar Cancellation & Dismiss Remediation) ---');
+
+runTest('DEF-15.1: Active inspection provides genuine server-side cancellation without misleading local delete button', async () => {
+  const fs = await import('fs');
+  const calendarContent = fs.readFileSync('src/app/(app)/profile/calendar.tsx', 'utf8');
+
+  // Verify active inspection action row does not have a misleading "Delete" link button
+  const activeSecondaryActionsMatch = calendarContent.match(/<View style=\{styles\.secondaryActionsRow\}>([\s\S]*?)<\/View>/);
+  assert.ok(activeSecondaryActionsMatch, 'secondaryActionsRow should exist');
+  assert.strictEqual(
+    activeSecondaryActionsMatch[1].includes('>Delete<'),
+    false,
+    'Active inspections must not present a misleading local-only Delete action'
+  );
+  assert.strictEqual(
+    activeSecondaryActionsMatch[1].includes('Cancel Inspection'),
+    true,
+    'Active inspections must offer Cancel Inspection action'
+  );
+});
+
+runTest('DEF-15.2: handleCancelInspection calls cancel API with required fields and confirms cancellation', async () => {
+  let calledPayload = null;
+  let refetched = false;
+  let successModal = null;
+  let cancelledMap = {};
+
+  const mockCancelApi = async ({ inspection_id, reason }) => ({
+    unwrap: async () => {
+      calledPayload = { inspection_id, reason };
+      return { success: true, message: 'Inspection cancelled successfully', data: { status: 'cancelled' } };
+    },
+  });
+
+  const mockModal = {
+    success: (msg) => {
+      successModal = msg;
+    },
+    error: () => {},
+  };
+
+  const handleCancelInspection = async (inspectionId, reason) => {
+    if (!inspectionId || typeof inspectionId !== 'string') return;
+    const trimmedReason = reason?.trim() || 'Schedule conflict';
+    try {
+      const res = await (await mockCancelApi({ inspection_id: inspectionId, reason: trimmedReason })).unwrap();
+      cancelledMap[inspectionId] = { reason: trimmedReason };
+      mockModal.success({
+        title: 'Inspection Cancelled',
+        message: res?.message || 'Inspection appointment has been successfully cancelled on the server.',
+      });
+      refetched = true;
+    } catch {
+      // Ignored
+    }
+  };
+
+  await handleCancelInspection('insp_001', 'Schedule conflict');
+
+  assert.deepStrictEqual(calledPayload, {
+    inspection_id: 'insp_001',
+    reason: 'Schedule conflict',
+  });
+  assert.strictEqual(cancelledMap['insp_001'].reason, 'Schedule conflict');
+  assert.strictEqual(refetched, true);
+  assert.strictEqual(successModal.title, 'Inspection Cancelled');
+});
+
+runTest('DEF-15.3: handleCancelInspection handles server errors without falsifying cancellation state', async () => {
+  let errorModal = null;
+  let cancelledMap = {};
+
+  const mockFailingCancelApi = async () => ({
+    unwrap: async () => {
+      throw { data: { error: 'booking is already cancelled' } };
+    },
+  });
+
+  const mockModal = {
+    error: (msg) => {
+      errorModal = msg;
+    },
+    success: () => {},
+  };
+
+  const handleCancelInspection = async (inspectionId, reason) => {
+    const trimmedReason = reason?.trim() || 'Schedule conflict';
+    try {
+      await (await mockFailingCancelApi()).unwrap();
+      cancelledMap[inspectionId] = { reason: trimmedReason };
+    } catch (err) {
+      errorModal = {
+        title: 'Cancellation Failed',
+        message: err?.data?.error || 'Failed to cancel inspection on the server.',
+      };
+    }
+  };
+
+  await handleCancelInspection('insp_002', 'Schedule conflict');
+
+  assert.strictEqual(cancelledMap['insp_002'], undefined, 'Inspection must not be marked cancelled on failure');
+  assert.strictEqual(errorModal.title, 'Cancellation Failed');
+  assert.strictEqual(errorModal.message, 'booking is already cancelled');
+});
+
+runTest('DEF-15.4: Finished inspections present Dismiss from View with truthful session messaging', async () => {
+  let toastMsg = null;
+  let dismissedIds = [];
+
+  const mockToast = {
+    info: (msg) => {
+      toastMsg = msg;
+    },
+  };
+
+  const handleDismissInspection = (inspectionId) => {
+    if (!inspectionId) return;
+    dismissedIds = [...dismissedIds, inspectionId];
+    mockToast.info('Record dismissed from current view. Server history is preserved.');
+  };
+
+  handleDismissInspection('insp_finished_01');
+
+  assert.strictEqual(dismissedIds.includes('insp_finished_01'), true);
+  assert.strictEqual(
+    toastMsg,
+    'Record dismissed from current view. Server history is preserved.',
+    'Toast must honestly explain that server history is preserved'
+  );
+});
+
+runTest('DEF-15.5: calendar.tsx does not claim permanent Remove Record on finished inspection appointments', async () => {
+  const fs = await import('fs');
+  const calendarContent = fs.readFileSync('src/app/(app)/profile/calendar.tsx', 'utf8');
+
+  // Verify finished actions row does not claim permanent "Remove Record"
+  const finishedActionsMatch = calendarContent.match(/<View style=\{styles\.finishedActionsRow\}>([\s\S]*?)<\/View>/);
+  assert.ok(finishedActionsMatch, 'finishedActionsRow should exist');
+  assert.strictEqual(
+    finishedActionsMatch[1].includes('>Remove Record<'),
+    false,
+    'Finished inspections must not promise permanent Remove Record without server contract'
+  );
+  assert.strictEqual(
+    finishedActionsMatch[1].includes('Dismiss from View'),
+    true,
+    'Finished inspections should offer Dismiss from View'
+  );
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 
 
 

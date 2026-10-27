@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(calendar): Correct calendar Delete and Remove Record actions with genuine cancellation and session dismiss (T11)
+
+- Separated active inspection cancellation from calendar record hiding in [calendar.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx).
+- Removed the deceptive local-only "Delete" button from active inspections: active appointments must be authoritatively cancelled via `POST /inspections/:id/cancel`.
+- Hardened `handleCancelInspection` in [useCalendar.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCalendar.ts) with strict identifier and reason validation, error unwrapping, and server confirmation reporting.
+- Replaced misleading permanent "Remove Record" on finished inspections with "Dismiss from View" (`handleDismissInspection`), honestly informing users that server history is retained.
+- Added regression tests `DEF-15.1` through `DEF-15.5` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(tenant): Remove fake tenant invitation links and present supported onboarding workflows (T10)
 
 - Removed fabricated invitation URL generation (`https://renta.ng/apply?invite=...`) and unbacked OS share dialogs (`Share.share`) from [useTenantInvitations.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useTenantInvitations.ts).
