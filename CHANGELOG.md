@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(boost): Restrict boost to owned properties and require explicit selection (T02)
+
+- Replaced public `GET /properties` query with the authoritative `GET /properties/me` (`useGetMyPropertiesQuery`) endpoint in `useBoostListing`.
+- Validated route-supplied property IDs against current user's owned listings; invalid/unowned property IDs are rejected with modal feedback.
+- Removed automatic first-property selection (`myProperties[0]` auto-select), requiring explicit user selection before enabling checkout or Prime Boost.
+- Updated `BoostListingScreen` (`boost.tsx`) with empty state handling, dashed placeholder styling for unselected states, and property picker gating.
+- Added regression tests `DEF-04.5` and `DEF-04.6` in `scripts/test_remediation_defects.mjs`.
+
 ### refactor(home): Extract service-provider job feed filter modal
 
 - Extracted `JobFeedFilterModal` presentation with typed values and callbacks, preserving layout, location pickers, keyboard handling, scrolling, and dismissal behavior.

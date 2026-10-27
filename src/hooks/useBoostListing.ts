@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import {
-  selectAccountType,
   selectIsPrimeUser,
+  selectUser,
 } from "@/features/auth/authSelectors";
 import { selectAllProperties } from "@/features/properties/propertiesSelectors";
 import {
@@ -11,12 +11,12 @@ import {
   useGetPropertyBoostStatusQuery,
   useInitiatePropertyBoostCheckoutMutation,
 } from "@/services/billingApi";
-import { useGetPropertiesQuery } from "@/services/propertiesApi";
+import { useGetMyPropertiesQuery } from "@/services/propertiesApi";
 import { useGetUserProfileQuery } from "@/services/userApi";
 import { Property } from "@/types/property";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 export interface BoostPackage {
@@ -40,33 +40,59 @@ export function useBoostListing() {
     propertyId?: string;
   }>();
 
-  const accountType = useSelector(selectAccountType);
+  const user = useSelector(selectUser);
   const reduxProperties = useSelector(selectAllProperties);
-  const { data: apiProperties } = useGetPropertiesQuery();
+  const {
+    data: myOwnedProperties,
+    isLoading: isPropertiesLoading,
+    refetch: refetchMyProperties,
+  } = useGetMyPropertiesQuery();
 
-  // Combine properties to allow selecting a property if none passed in route
+  // Authoritatively use /properties/me endpoint; fallback to user-filtered Redux properties offline
   const myProperties: Property[] = useMemo(() => {
-    return apiProperties && apiProperties.length > 0
-      ? apiProperties
-      : reduxProperties;
-  }, [apiProperties, reduxProperties]);
+    if (Array.isArray(myOwnedProperties)) {
+      return myOwnedProperties;
+    }
+    if (user?.id) {
+      return reduxProperties.filter((p) => p.owner_id === user.id);
+    }
+    return [];
+  }, [myOwnedProperties, reduxProperties, user]);
 
-  const initialPropertyId =
+  const routePropertyId =
     searchParams.property_id ||
     searchParams.id ||
     searchParams.propertyId ||
-    myProperties[0]?.id ||
     "";
 
-  const [selectedPropertyId, setSelectedPropertyId] =
-    useState<string>(initialPropertyId);
+  // Explicit selection: do NOT auto-select first property
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string>("");
+  const hasValidatedRouteRef = useRef(false);
 
-  // If initialPropertyId was empty but properties loaded later, set it
+  // Validate route-supplied property ID against owned listings once properties are loaded
   useEffect(() => {
-    if (!selectedPropertyId && myProperties.length > 0 && myProperties[0]?.id) {
-      setSelectedPropertyId(myProperties[0].id);
+    if (hasValidatedRouteRef.current) return;
+    if (isPropertiesLoading) return;
+
+    if (routePropertyId) {
+      hasValidatedRouteRef.current = true;
+      const isOwned = myProperties.some((p) => p.id === routePropertyId);
+      if (isOwned) {
+        setSelectedPropertyId(routePropertyId);
+      } else {
+        setSelectedPropertyId("");
+        modal.error({
+          title: "Invalid Property",
+          message:
+            "The requested property listing was not found in your owned properties. You can only boost properties you own.",
+        });
+      }
+    } else {
+      hasValidatedRouteRef.current = true;
+      // No route property ID provided: require explicit selection, do NOT auto-select myProperties[0]
+      setSelectedPropertyId("");
     }
-  }, [selectedPropertyId, myProperties]);
+  }, [routePropertyId, myProperties, isPropertiesLoading, modal]);
 
   const selectedProperty = useMemo(() => {
     return myProperties.find((p) => p.id === selectedPropertyId) || null;
@@ -348,6 +374,8 @@ export function useBoostListing() {
     selectedPropertyId,
     setSelectedPropertyId,
     myProperties,
+    isPropertiesLoading,
+    refetchMyProperties,
     boostStatus,
     isBoostStatusLoading,
     isInitiatingCheckout,

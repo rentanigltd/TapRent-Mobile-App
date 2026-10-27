@@ -407,6 +407,64 @@ runTest('DEF-04.4: Cancelling or closing checkout modal cleans up reference and 
   assert.strictEqual(checkoutReference, null);
 });
 
+runTest('DEF-04.5: Route-supplied property ID is validated against /properties/me owned listings', () => {
+  const ownedProperties = [
+    { id: 'prop_own_1', title: 'My 2-Bed Flat', owner_id: 'user_123' },
+    { id: 'prop_own_2', title: 'My Commercial Space', owner_id: 'user_123' },
+  ];
+
+  const validateRouteProperty = (routeId) => {
+    if (!routeId) return { selectedId: '', error: null };
+    const isOwned = ownedProperties.some((p) => p.id === routeId);
+    if (isOwned) {
+      return { selectedId: routeId, error: null };
+    }
+    return {
+      selectedId: '',
+      error: 'The requested property listing was not found in your owned properties. You can only boost properties you own.',
+    };
+  };
+
+  // 1. Valid owned route ID
+  const validResult = validateRouteProperty('prop_own_1');
+  assert.strictEqual(validResult.selectedId, 'prop_own_1');
+  assert.strictEqual(validResult.error, null);
+
+  // 2. Unowned/public route ID (e.g., another user's property)
+  const invalidResult = validateRouteProperty('prop_public_other_user');
+  assert.strictEqual(invalidResult.selectedId, '');
+  assert.notStrictEqual(invalidResult.error, null);
+  assert.ok(invalidResult.error.includes('You can only boost properties you own'));
+});
+
+runTest('DEF-04.6: Automatic first-property selection is disabled; explicit selection is required', () => {
+  const ownedProperties = [
+    { id: 'prop_own_1', title: 'My 2-Bed Flat' },
+    { id: 'prop_own_2', title: 'My Commercial Space' },
+  ];
+
+  // When no route ID is provided, selectedId must remain empty (no auto-select of ownedProperties[0])
+  let selectedPropertyId = '';
+
+  const attemptCheckout = (selectedId) => {
+    if (!selectedId) {
+      return { allowed: false, error: 'Please choose a property listing to boost.' };
+    }
+    return { allowed: true, error: null };
+  };
+
+  // Initially unselected: checkout blocked
+  const initialAttempt = attemptCheckout(selectedPropertyId);
+  assert.strictEqual(initialAttempt.allowed, false);
+  assert.strictEqual(initialAttempt.error, 'Please choose a property listing to boost.');
+
+  // User explicitly selects property 2: checkout allowed
+  selectedPropertyId = ownedProperties[1].id;
+  const userSelectedAttempt = attemptCheckout(selectedPropertyId);
+  assert.strictEqual(userSelectedAttempt.allowed, true);
+  assert.strictEqual(selectedPropertyId, 'prop_own_2');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

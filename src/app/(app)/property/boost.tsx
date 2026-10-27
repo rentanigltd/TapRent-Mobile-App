@@ -29,6 +29,7 @@ export default function BoostListingScreen() {
     selectedPropertyId,
     setSelectedPropertyId,
     myProperties,
+    isPropertiesLoading,
     boostStatus,
     isInitiatingCheckout,
     isPrimeUser,
@@ -95,30 +96,62 @@ export default function BoostListingScreen() {
         <View style={styles.propertyCardSection}>
           <Text style={styles.propertySectionLabel}>Listing to Boost</Text>
           <TouchableOpacity
-            style={styles.propertySelectorBox}
+            style={[
+              styles.propertySelectorBox,
+              !selectedPropertyId && styles.propertySelectorBoxUnselected,
+            ]}
             activeOpacity={0.8}
             onPress={() => {
-              if (myProperties.length > 1) {
+              if (myProperties.length > 0) {
                 setIsPropertyPickerOpen(true);
+              } else if (!isPropertiesLoading) {
+                modal.info({
+                  title: "No Listings Found",
+                  message:
+                    "You have not published any properties yet. Create a listing first before applying a boost.",
+                });
               }
             }}
           >
-            <View style={styles.propertyIconCircle}>
+            <View
+              style={[
+                styles.propertyIconCircle,
+                !selectedPropertyId && styles.propertyIconCircleUnselected,
+              ]}
+            >
               <Ionicons
                 name="business"
                 size={20}
-                color={Palette.primary.darkGreen}
+                color={
+                  selectedPropertyId
+                    ? Palette.primary.darkGreen
+                    : Palette.neutrals.ash
+                }
               />
             </View>
             <View style={styles.propertyDetailsColumn}>
-              <Text style={styles.propertyTitleText} numberOfLines={1}>
-                {selectedProperty?.title || "No listing selected"}
+              <Text
+                style={[
+                  styles.propertyTitleText,
+                  !selectedPropertyId && styles.propertyTitlePlaceholder,
+                ]}
+                numberOfLines={1}
+              >
+                {selectedProperty?.title ||
+                  (isPropertiesLoading
+                    ? "Loading your properties..."
+                    : "Select a listing to boost")}
               </Text>
               <Text style={styles.propertyLocationText} numberOfLines={1}>
-                {selectedProperty?.location || "Choose from your properties"}
+                {selectedProperty?.location ||
+                  (myProperties.length > 0
+                    ? `Choose from ${myProperties.length} owned listing${myProperties.length > 1 ? "s" : ""}`
+                    : isPropertiesLoading
+                    ? "Please wait..."
+                    : "No properties available to boost")}
               </Text>
             </View>
-            {myProperties.length > 1 ? (
+            {myProperties.length > 0 ? (
               <Ionicons
                 name="chevron-down"
                 size={18}
@@ -159,10 +192,23 @@ export default function BoostListingScreen() {
             <TouchableOpacity
               style={[
                 styles.primeBoostBtn,
-                isApplyingPrimeBoost && styles.primeBoostBtnDisabled,
+                (isApplyingPrimeBoost || !selectedPropertyId) && styles.primeBoostBtnDisabled,
               ]}
               activeOpacity={0.85}
-              onPress={handleApplyPrimeBoost}
+              onPress={() => {
+                if (!selectedPropertyId) {
+                  if (myProperties.length > 0) {
+                    setIsPropertyPickerOpen(true);
+                  } else {
+                    modal.error({
+                      title: "No Property Selected",
+                      message: "Please choose a property listing to boost.",
+                    });
+                  }
+                  return;
+                }
+                handleApplyPrimeBoost();
+              }}
               disabled={isApplyingPrimeBoost}
             >
               {isApplyingPrimeBoost ? (
@@ -171,7 +217,11 @@ export default function BoostListingScreen() {
                 <Ionicons name="flash" size={16} color={Palette.neutrals.white} />
               )}
               <Text style={styles.primeBoostBtnText}>
-                {isApplyingPrimeBoost ? "Applying Boost..." : "Apply Prime Boost (7 Days)"}
+                {isApplyingPrimeBoost
+                  ? "Applying Boost..."
+                  : !selectedPropertyId
+                  ? "Select Listing to Boost"
+                  : "Apply Prime Boost (7 Days)"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -209,8 +259,25 @@ export default function BoostListingScreen() {
         {boostPackages.length > 0 && activePkg && (
           <View style={styles.actionBtnContainer}>
             <AppButton
-              title={`Proceed to Payment (${activePkg.price})`}
-              onPress={handleApplyBoost}
+              title={
+                !selectedPropertyId
+                  ? "Select a Listing to Proceed"
+                  : `Proceed to Payment (${activePkg.price})`
+              }
+              onPress={() => {
+                if (!selectedPropertyId) {
+                  if (myProperties.length > 0) {
+                    setIsPropertyPickerOpen(true);
+                  } else {
+                    modal.error({
+                      title: "No Property Selected",
+                      message: "Please choose a property listing to boost.",
+                    });
+                  }
+                  return;
+                }
+                handleApplyBoost();
+              }}
               loading={isInitiatingCheckout}
             />
           </View>
@@ -240,46 +307,59 @@ export default function BoostListingScreen() {
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 320 }}>
-              {myProperties.map((p) => {
-                const isSelected = p.id === selectedPropertyId;
-                return (
-                  <TouchableOpacity
-                    key={p.id}
-                    style={[
-                      styles.pickerItem,
-                      isSelected && styles.pickerItemSelected,
-                    ]}
-                    onPress={() => {
-                      setSelectedPropertyId(p.id);
-                      setIsPropertyPickerOpen(false);
-                    }}
-                  >
-                    <Ionicons
-                      name={isSelected ? "checkmark-circle" : "ellipse-outline"}
-                      size={20}
-                      color={
-                        isSelected
-                          ? Palette.primary.darkGreen
-                          : Palette.neutrals.ash
-                      }
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={[
-                          styles.pickerItemTitle,
-                          isSelected && styles.pickerItemTitleSelected,
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {p.title}
-                      </Text>
-                      <Text style={styles.pickerItemSub} numberOfLines={1}>
-                        {p.location} • {p.price}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
+              {myProperties.length === 0 ? (
+                <View style={styles.emptyPickerContainer}>
+                  <Ionicons
+                    name="home-outline"
+                    size={32}
+                    color={Palette.neutrals.ash}
+                  />
+                  <Text style={styles.emptyPickerText}>
+                    You have no property listings to boost.
+                  </Text>
+                </View>
+              ) : (
+                myProperties.map((p) => {
+                  const isSelected = p.id === selectedPropertyId;
+                  return (
+                    <TouchableOpacity
+                      key={p.id}
+                      style={[
+                        styles.pickerItem,
+                        isSelected && styles.pickerItemSelected,
+                      ]}
+                      onPress={() => {
+                        setSelectedPropertyId(p.id);
+                        setIsPropertyPickerOpen(false);
+                      }}
+                    >
+                      <Ionicons
+                        name={isSelected ? "checkmark-circle" : "ellipse-outline"}
+                        size={20}
+                        color={
+                          isSelected
+                            ? Palette.primary.darkGreen
+                            : Palette.neutrals.ash
+                        }
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={[
+                            styles.pickerItemTitle,
+                            isSelected && styles.pickerItemTitleSelected,
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {p.title}
+                        </Text>
+                        <Text style={styles.pickerItemSub} numberOfLines={1}>
+                          {p.location} • {p.price}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
             </ScrollView>
           </View>
         </TouchableOpacity>
@@ -353,6 +433,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
   },
+  propertySelectorBoxUnselected: {
+    borderStyle: "dashed",
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: "#F0FDF4",
+  },
   propertyIconCircle: {
     width: 38,
     height: 38,
@@ -361,6 +446,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  propertyIconCircleUnselected: {
+    backgroundColor: Palette.neutrals.mist,
+  },
   propertyDetailsColumn: {
     flex: 1,
   },
@@ -368,6 +456,10 @@ const styles = StyleSheet.create({
     fontFamily: "P700",
     fontSize: 14,
     color: Palette.neutrals.ink,
+  },
+  propertyTitlePlaceholder: {
+    color: Palette.primary.darkGreen,
+    fontFamily: "P600",
   },
   propertyLocationText: {
     fontFamily: "P400",
@@ -540,6 +632,18 @@ const styles = StyleSheet.create({
   },
   emptyPackagesText: {
     fontFamily: "P400",
+    fontSize: 13,
+    color: Palette.neutrals.ash,
+    textAlign: "center",
+  },
+  emptyPickerContainer: {
+    paddingVertical: SpacingScale.xl,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  emptyPickerText: {
+    fontFamily: "P500",
     fontSize: 13,
     color: Palette.neutrals.ash,
     textAlign: "center",
