@@ -1,3 +1,4 @@
+import { ManageApplicationModal } from '@/components/property/details/ManageApplicationModal';
 import { PropertySpecsRow } from '@/components/property/details/PropertySpecsRow';
 import { RecommendInspectionModal } from '@/components/property/details/RecommendInspectionModal';
 import { TenancyApplicationModal } from '@/components/property/details/TenancyApplicationModal';
@@ -54,6 +55,10 @@ const PropertyDetails = () => {
         hasApplied,
         isRejected,
         isAccepted,
+        isWithdrawn,
+        existingApplication,
+        isCancellingApplication,
+        handleCancelApplication,
         isRental,
         isForSale,
         handleFavToggle,
@@ -76,6 +81,7 @@ const PropertyDetails = () => {
     } = usePropertyDetails();
 
     const [isViewerVisible, setIsViewerVisible] = useState(false);
+    const [isManageModalVisible, setIsManageModalVisible] = useState(false);
     const insets = useSafeAreaInsets();
     const topInset = insets.top > 0 ? insets.top + 8 : (Platform.OS === 'ios' ? 52 : 24);
     const [favScaleAnim] = useState(() => new Animated.Value(1));
@@ -444,6 +450,40 @@ const PropertyDetails = () => {
                     </View>
                 )}
 
+                {/* Active Tenancy Application Banner */}
+                {hasApplied && !isRejected && !isAccepted && (
+                    <View style={styles.appliedNoticeBanner}>
+                        <Ionicons name="checkmark-circle-outline" size={20} color={Palette.semantic.successGreen} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.appliedNoticeTitle}>Application Submitted</Text>
+                            <Text style={styles.appliedNoticeText}>
+                                Your tenancy application is under review by the landlord. Tap to view details or withdraw.
+                            </Text>
+                        </View>
+                        <TouchableOpacity
+                            onPress={() => setIsManageModalVisible(true)}
+                            style={styles.appliedNoticeAction}
+                            activeOpacity={0.8}
+                            disabled={isCancellingApplication}
+                        >
+                            <Text style={styles.appliedNoticeActionText}>Manage</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
+
+                {/* Withdrawn Tenancy Application Notice */}
+                {isWithdrawn && !hasApplied && (
+                    <View style={styles.withdrawnNoticeBanner}>
+                        <Ionicons name="information-circle-outline" size={20} color={Palette.neutrals.ash} />
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.withdrawnNoticeTitle}>Application Withdrawn</Text>
+                            <Text style={styles.withdrawnNoticeText}>
+                                You withdrew your tenancy application for this listing. You can submit a new application below if you change your mind.
+                            </Text>
+                        </View>
+                    </View>
+                )}
+
                 {/* Discreet Report Listing Link */}
                 <TouchableOpacity
                     style={styles.reportContainer}
@@ -464,14 +504,14 @@ const PropertyDetails = () => {
                             isRejected
                                 ? styles.declinedButtonDisabled
                                 : hasApplied
-                                ? styles.appliedButtonDisabled
+                                ? styles.appliedButtonActive
                                 : null,
                         ]}
-                        onPress={handleApplyRent}
-                        disabled={isApplying || hasApplied}
+                        onPress={hasApplied ? () => setIsManageModalVisible(true) : handleApplyRent}
+                        disabled={isApplying || isCancellingApplication || isAccepted}
                         activeOpacity={0.85}
                     >
-                        {isApplying ? (
+                        {isApplying || isCancellingApplication ? (
                             <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
                         ) : isRejected ? (
                             <View style={styles.appliedButtonContent}>
@@ -484,9 +524,19 @@ const PropertyDetails = () => {
                                 <Text style={styles.appliedButtonText}>
                                     {isAccepted ? 'Accepted' : 'Applied'}
                                 </Text>
+                                {!isAccepted && (
+                                    <Ionicons
+                                        name="chevron-down"
+                                        size={14}
+                                        color={Palette.semantic.successGreen}
+                                        style={{ marginLeft: 2 }}
+                                    />
+                                )}
                             </View>
                         ) : (
-                            <Text style={styles.applyButtonText}>Apply for Rent</Text>
+                            <Text style={styles.applyButtonText}>
+                                {isWithdrawn ? 'Re-apply for Rent' : 'Apply for Rent'}
+                            </Text>
                         )}
                     </TouchableOpacity>
                 ) : isForSale ? (
@@ -600,6 +650,16 @@ const PropertyDetails = () => {
                 property={property}
                 onSubmit={handleSubmitApplication}
                 isSubmitting={isApplying}
+            />
+
+            {/* Manage / Withdraw Tenancy Application Modal */}
+            <ManageApplicationModal
+                visible={isManageModalVisible}
+                onClose={() => setIsManageModalVisible(false)}
+                property={property}
+                application={existingApplication}
+                onWithdraw={handleCancelApplication}
+                isWithdrawing={isCancellingApplication}
             />
         </SafeAreaView>
     );
@@ -970,6 +1030,11 @@ const styles = StyleSheet.create({
         borderColor: Palette.semantic.successGreen,
         opacity: 0.9,
     },
+    appliedButtonActive: {
+        backgroundColor: '#E8F5E9',
+        borderColor: Palette.semantic.successGreen,
+        opacity: 1,
+    },
     appliedButtonContent: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -1024,6 +1089,65 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P700',
         color: Palette.neutrals.white,
+    },
+    appliedNoticeBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F0FDF4',
+        borderWidth: 1,
+        borderColor: '#BBF7D0',
+        borderRadius: 12,
+        padding: SpacingScale.md,
+        marginHorizontal: SpacingScale.md,
+        marginBottom: SpacingScale.md,
+        gap: 10,
+    },
+    appliedNoticeTitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        color: Palette.primary.forestGreen,
+    },
+    appliedNoticeText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.charcoal,
+        lineHeight: 16,
+        marginTop: 2,
+    },
+    appliedNoticeAction: {
+        backgroundColor: Palette.primary.forestGreen,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8,
+    },
+    appliedNoticeActionText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.neutrals.white,
+    },
+    withdrawnNoticeBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F9FAFB',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        borderRadius: 12,
+        padding: SpacingScale.md,
+        marginHorizontal: SpacingScale.md,
+        marginBottom: SpacingScale.md,
+        gap: 10,
+    },
+    withdrawnNoticeTitle: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        color: Palette.neutrals.ink,
+    },
+    withdrawnNoticeText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        lineHeight: 16,
+        marginTop: 2,
     },
     contactLandlordButton: {
         flex: 1,

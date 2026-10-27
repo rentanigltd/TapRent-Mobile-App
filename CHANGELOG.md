@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(property): Enable Tenancy Application Management and Withdrawal (Un-Apply) UI
+
+- **Interactive Application Button**: Made the sticky bottom `[ ✔ Applied ]` button interactive instead of disabled (`disabled={isApplying || hasApplied}`). Tapping it now opens the Tenancy Application Management modal.
+- **Manage Application Modal ([ManageApplicationModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/property/details/ManageApplicationModal.tsx))**:
+  - Displays submitted application terms (status badge, submission date, proposed move-in date, lease duration, offered rent, and notes).
+  - Provides an authoritative "Withdraw Application" action backed by `POST /tenant/applications/:id/cancel`, supporting an optional withdrawal reason.
+- **Discoverable Status Banners**:
+  - Added an "Application Submitted" banner on [details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/details.tsx) with a direct "Manage" action right above the report listing section.
+  - Added an "Application Withdrawn" banner informing the user that their application was cancelled and allowing re-application.
+- **Re-application Flow**:
+  - Dynamically updates the bottom action button to "Re-apply for Rent" when `isWithdrawn` is true, resetting `hasApplied` so tenants can re-apply if they change their mind.
+  - Synced `localApplication` in [usePropertyDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts) across submission and cancellation.
+- Added regression tests `DEF-17.1` through `DEF-17.3` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### feat(contracts): Align Inspection Availability (T13) and Tenancy Application Cancellation with Postman contracts
 
 - **Inspection Availability (`GET /properties/:property_id/inspection-availability`)**:

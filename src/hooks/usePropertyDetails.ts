@@ -15,7 +15,7 @@ import {
   useGetTenantApplicationsQuery,
 } from '@/services/tenantApi';
 import { Property } from '@/types/property';
-import { RentApplicationPayload } from '@/types/tenant';
+import { RentApplicationData, RentApplicationPayload } from '@/types/tenant';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -61,6 +61,7 @@ export function usePropertyDetails() {
       : null;
 
   const [hasLocallyApplied, setHasLocallyApplied] = useState(false);
+  const [localApplication, setLocalApplication] = useState<RentApplicationData | null>(null);
 
   const applications = useMemo(() => {
     const raw = applicationsRes?.data;
@@ -72,10 +73,19 @@ export function usePropertyDetails() {
   const existingApplication = useMemo(() => {
     const targetId = baseProperty?.id;
     if (!targetId) return null;
-    return applications.find(
+    const serverApp = applications.find(
       (app: any) => app.property_id === targetId || app.property?.id === targetId
     );
-  }, [applications, baseProperty?.id]);
+    if (serverApp) return serverApp;
+    if (
+      localApplication &&
+      (localApplication.property_id === targetId ||
+        (localApplication as any).property?.id === targetId)
+    ) {
+      return localApplication;
+    }
+    return null;
+  }, [applications, baseProperty?.id, localApplication]);
 
   const hasApplied =
     hasLocallyApplied ||
@@ -327,6 +337,9 @@ export function usePropertyDetails() {
         return;
       }
 
+      if ((res as any)?.data) {
+        setLocalApplication((res as any).data);
+      }
       setHasLocallyApplied(true);
       setIsApplyModalVisible(false);
       modal.success({
@@ -418,7 +431,8 @@ export function usePropertyDetails() {
   };
 
   const handleCancelApplication = async (reason?: string) => {
-    if (!existingApplication?.id) {
+    const targetApplicationId = existingApplication?.id || localApplication?.id;
+    if (!targetApplicationId) {
       modal.error({
         title: 'Error',
         message: 'No active application found to cancel.',
@@ -428,7 +442,7 @@ export function usePropertyDetails() {
 
     try {
       const res = await cancelTenantApplication({
-        application_id: existingApplication.id,
+        application_id: targetApplicationId,
         reason: reason?.trim() || undefined,
       }).unwrap();
 
@@ -437,6 +451,7 @@ export function usePropertyDetails() {
         message: res?.message || 'Your tenancy application has been cancelled.',
       });
       setHasLocallyApplied(false);
+      setLocalApplication(null);
       refetchApplications();
       return true;
     } catch (err: any) {

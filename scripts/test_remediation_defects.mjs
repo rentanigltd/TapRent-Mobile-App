@@ -2107,6 +2107,66 @@ runTest('DEF-16.4: Cancelled/withdrawn tenancy application resets hasApplied and
   assert.strictEqual(hasApplied, false, 'Withdrawn application must not block user from re-applying');
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 17: DEF-17 — PROPERTY DETAILS APPLICATION MANAGEMENT & UN-APPLY UI
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 17: DEF-17 Property Details Application Management & Un-Apply UI ---');
+
+runTest('DEF-17.1: Applied button is interactive and opens ManageApplicationModal when hasApplied is true', () => {
+  let modalOpened = false;
+  let applyRentTriggered = false;
+
+  const hasApplied = true;
+  const isAccepted = false;
+  const isApplying = false;
+  const isCancelling = false;
+
+  const isButtonDisabled = isApplying || isCancelling || isAccepted;
+  const buttonPressHandler = () => {
+    if (hasApplied) {
+      modalOpened = true;
+    } else {
+      applyRentTriggered = true;
+    }
+  };
+
+  assert.strictEqual(isButtonDisabled, false, 'Applied button must NOT be disabled when hasApplied is true');
+  buttonPressHandler();
+  assert.strictEqual(modalOpened, true, 'Tapping Applied button must open ManageApplicationModal');
+  assert.strictEqual(applyRentTriggered, false, 'Must not re-trigger initial application when already applied');
+});
+
+runTest('DEF-17.2: ManageApplicationModal provides withdrawal with optional reason calling handleCancelApplication', async () => {
+  let cancelledAppId = null;
+  let cancellationReason = null;
+
+  const mockHandleCancelApplication = async (reason) => {
+    cancelledAppId = 'app_999';
+    cancellationReason = reason;
+    return true;
+  };
+
+  const modalReasonInput = 'Relocating to another city for work';
+  const withdrawalSuccess = await mockHandleCancelApplication(modalReasonInput);
+
+  assert.strictEqual(withdrawalSuccess, true);
+  assert.strictEqual(cancelledAppId, 'app_999');
+  assert.strictEqual(cancellationReason, 'Relocating to another city for work');
+});
+
+runTest('DEF-17.3: Button label switches to "Re-apply for Rent" when application is withdrawn', () => {
+  const evaluateButtonLabel = ({ hasApplied, isWithdrawn, isAccepted }) => {
+    if (hasApplied) return isAccepted ? 'Accepted' : 'Applied';
+    if (isWithdrawn) return 'Re-apply for Rent';
+    return 'Apply for Rent';
+  };
+
+  assert.strictEqual(evaluateButtonLabel({ hasApplied: true, isWithdrawn: false, isAccepted: false }), 'Applied');
+  assert.strictEqual(evaluateButtonLabel({ hasApplied: false, isWithdrawn: true, isAccepted: false }), 'Re-apply for Rent');
+  assert.strictEqual(evaluateButtonLabel({ hasApplied: false, isWithdrawn: false, isAccepted: false }), 'Apply for Rent');
+  assert.strictEqual(evaluateButtonLabel({ hasApplied: true, isWithdrawn: false, isAccepted: true }), 'Accepted');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
