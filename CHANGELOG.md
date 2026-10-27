@@ -5,14 +5,6 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### fix(api): Normalize Non-JSON Server Responses and Prevent Hermes JSON Parse SyntaxErrors
-
-- **Base Query Parser Error Normalization ([src/services/api.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/api.ts))**:
-  - Intercepted RTK Query `PARSING_ERROR` responses (such as plain-text `404 page not found` or HTML proxy errors) and transformed them into clean, structured API error objects.
-  - Eliminated raw Hermes runtime syntax errors (`SyntaxError: JSON Parse error: Unexpected character: p` caused by Hermes parsing plain text responses starting with status code numbers like `404 page not found`).
-- **Property Details Error Handling ([src/hooks/usePropertyDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts))**:
-  - Hardened `handleCancelApplication` catch block to inspect string data responses and status codes (`404` / `PARSING_ERROR`), presenting clear, actionable feedback to users and modal banners.
-
 ### feat(property): Redesign Tenancy Application Modal to Native Bottom Sheet & Fix Cancellation Handling
 
 - **Bottom Sheet Modal Architecture ([ManageApplicationModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/property/details/ManageApplicationModal.tsx))**:

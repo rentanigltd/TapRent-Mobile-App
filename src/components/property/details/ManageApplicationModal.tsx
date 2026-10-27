@@ -71,6 +71,7 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
 
     try {
       const result = await onWithdraw(withdrawalReason, targetId);
+      console.log('Withdrawal result:', result);
       if (result.success) {
         setShowConfirmStep(false);
         setWithdrawalReason('');
@@ -81,6 +82,7 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
         setActionError(result.message || 'Failed to cancel application. Please try again.');
       }
     } catch (err: any) {
+      console.log('Withdrawal error:', err);
       setActionError(err?.message || 'An unexpected error occurred while cancelling.');
     } finally {
       setIsSubmitting(false);

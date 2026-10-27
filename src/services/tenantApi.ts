@@ -40,7 +40,8 @@ export const tenantApi = api.injectEndpoints({
 
     cancelTenantApplication: builder.mutation<ApiResponse<RentApplicationData>, { application_id: string; reason?: string }>({
       query: ({ application_id, reason }) => ({
-        url: `/tenant/applications/${application_id}/cancel`,
+        //url: `/tenant/applications/${application_id}/cancel`,
+        url: `/properties/${application_id}/apply/cancel`,
         method: 'POST',
         body: reason?.trim() ? { reason: reason.trim() } : {},
       }),
