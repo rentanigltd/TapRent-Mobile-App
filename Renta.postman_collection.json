@@ -3413,7 +3413,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    // \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"lesley.marvin@gmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    // \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n    // \"email\": \"omoregbeeolawson@gmail.com\"\n    \"email\": \"agwuezekieldevs@gmail.com\",\n\n     \"password\": \"{{password}}\"\n}",
+              "raw": "{\n    // \"email\": \"Jalyn_Walsh59@gmail.com\",\n    // \"email\": \"Antwon.Hand14@gmail.com\", // tenant\n    // \"email\": \"Cleta_Batz@hotmail.com\",\n    // \"email\": \"Camron13@hotmail.com\",\n    // \"email\": \"allen_prohaska24@hotmail.com\",\n    // \"email\": \"Delbert_Volkman@hotmail.com\", // landlord\n    // \"email\": \"Reynold_Grimes@yahoo.com\", // admin email\n    // \"email\": \"meghan80@hotmail.com\", // agent\n    // \"email\": \"lesley.marvin@gmail.com\", // agent\n    // \"email\": \"{{email}}\",\n    // \"password\": \"{{password}}\"\n    // \"password\": \"Agwu@123\"\n\n\n    // PRODUCTION\n    // \"email\": \"Emmie4@gmail.com\", // tenant\n    // \"email\": \"Rosemary.Blick94@yahoo.com\", // landlord\n    // \"email\": \"Helene9@yahoo.com\", // service provider\n    // \"email\": \"Aisha_Parker@gmail.com\", // agent\n    \"email\": \"omoregbeeolawson@gmail.com\",\n    \"password\": \"{{password}}\"\n    // \"email\": \"agwuezekieldevs@gmail.com\",\n\n    //  \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4743,14 +4743,14 @@
                   }
                 },
                 "url": {
-                  "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}/cancel",
+                  "raw": "{{apiUrl}}/properties/{{tenancy_application_id}}/apply/cancel",
                   "host": [
                     "{{apiUrl}}"
                   ],
                   "path": [
-                    "tenant",
-                    "applications",
+                    "properties",
                     "{{tenancy_application_id}}",
+                    "apply",
                     "cancel"
                   ]
                 }
@@ -4771,14 +4771,14 @@
                       }
                     },
                     "url": {
-                      "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}/cancel",
+                      "raw": "{{apiUrl}}/properties/{{tenancy_application_id}}/apply/cancel",
                       "host": [
                         "{{apiUrl}}"
                       ],
                       "path": [
-                        "tenant",
-                        "applications",
+                        "properties",
                         "{{tenancy_application_id}}",
+                        "apply",
                         "cancel"
                       ]
                     }
@@ -4813,14 +4813,14 @@
                     "method": "POST",
                     "header": [],
                     "url": {
-                      "raw": "{{apiUrl}}/tenant/applications/{{tenancy_application_id}}/cancel",
+                      "raw": "{{apiUrl}}/properties/{{tenancy_application_id}}/apply/cancel",
                       "host": [
                         "{{apiUrl}}"
                       ],
                       "path": [
-                        "tenant",
-                        "applications",
+                        "properties",
                         "{{tenancy_application_id}}",
+                        "apply",
                         "cancel"
                       ]
                     }
@@ -6387,201 +6387,6 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"error\": \"Missing or invalid authorization token\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create Booking Slot - Batch Mode Copy",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"date\": \"2026-09-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"15:00\",\n  \"slot_duration_minutes\": 30,\n  \"break_duration_minutes\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{apiUrl}}/properties/:property_id/inspection-slots/batch",
-              "host": [
-                "{{apiUrl}}"
-              ],
-              "path": [
-                "properties",
-                ":property_id",
-                "inspection-slots",
-                "batch"
-              ],
-              "variable": [
-                {
-                  "key": "property_id",
-                  "value": "3078ff0c-9976-4e2f-b13e-7d541fd7177f"
-                }
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "Success",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"date\": \"2026-09-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"15:00\",\n  \"slot_duration_minutes\": 30,\n  \"break_duration_minutes\": 0\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-slots/batch",
-                  "host": [
-                    "{{apiUrl}}"
-                  ],
-                  "path": [
-                    "properties",
-                    ":property_id",
-                    "inspection-slots",
-                    "batch"
-                  ],
-                  "variable": [
-                    {
-                      "key": "property_id",
-                      "value": "3078ff0c-9976-4e2f-b13e-7d541fd7177f"
-                    }
-                  ]
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "content-type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "date",
-                  "value": "Tue, 08 Sep 2026 11:22:46 GMT"
-                },
-                {
-                  "key": "transfer-encoding",
-                  "value": "chunked"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Inspection slots generated successfully\",\n  \"data\": {\n    \"count\": 12,\n    \"date\": \"2026-09-15\",\n    \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n    \"slots\": [\n      {\n        \"id\": \"8b6f537e-9171-4bf2-95c9-65868d15f48e\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"09:00\",\n        \"end_time\": \"09:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"c33e3bc5-df2d-4f25-9dca-76ae91a212f5\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"09:30\",\n        \"end_time\": \"10:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"e39e20b4-fe16-4e80-80e3-ae8b8693dadf\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"10:00\",\n        \"end_time\": \"10:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"2feb8fc3-d995-4fea-877c-d1c2a4a91317\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"10:30\",\n        \"end_time\": \"11:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"dd252093-b68c-42d5-8495-8f11100cb764\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"11:00\",\n        \"end_time\": \"11:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"69e0b602-b5cc-44cc-8e5d-207ecf22770f\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"11:30\",\n        \"end_time\": \"12:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"f639a1dd-1246-4b32-8253-582d6e1c5d52\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"12:00\",\n        \"end_time\": \"12:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"86b546fa-e8b5-41e4-a91b-1ee67a1189f6\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"12:30\",\n        \"end_time\": \"13:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"43c4488f-aaa6-42cd-a3d4-a098feaa41e9\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"13:00\",\n        \"end_time\": \"13:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"2b8189f7-694e-465c-a6c0-075ed7e9db69\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"13:30\",\n        \"end_time\": \"14:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"deccafb5-7390-4e71-bf99-656a44a0b134\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"14:00\",\n        \"end_time\": \"14:30\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      },\n      {\n        \"id\": \"9a555c53-1281-42be-8467-9c8d053ebd12\",\n        \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n        \"slot_date\": \"2026-09-15\",\n        \"start_time\": \"14:30\",\n        \"end_time\": \"15:00\",\n        \"status\": \"available\",\n        \"created_at\": \"0001-01-01T00:00:00Z\",\n        \"updated_at\": \"0001-01-01T00:00:00Z\"\n      }\n    ]\n  }\n}"
-            },
-            {
-              "name": "Error - Property not Found",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"date\": \"2026-09-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"15:00\",\n  \"slot_duration_minutes\": 30,\n  \"break_duration_minutes\": 0\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-slots/batch",
-                  "host": [
-                    "{{apiUrl}}"
-                  ],
-                  "path": [
-                    "properties",
-                    ":property_id",
-                    "inspection-slots",
-                    "batch"
-                  ],
-                  "variable": [
-                    {
-                      "key": "property_id",
-                      "value": ""
-                    }
-                  ]
-                }
-              },
-              "status": "Bad Request",
-              "code": 400,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "content-type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "date",
-                  "value": "Tue, 08 Sep 2026 11:21:01 GMT"
-                },
-                {
-                  "key": "content-length",
-                  "value": "47"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"success\": false,\n  \"error\": \"property not found\"\n}"
-            },
-            {
-              "name": "Error - Invalid permission to handle inspection",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"date\": \"2026-09-15\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"15:00\",\n  \"slot_duration_minutes\": 30,\n  \"break_duration_minutes\": 0\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{apiUrl}}/properties/:property_id/inspection-slots/batch",
-                  "host": [
-                    "{{apiUrl}}"
-                  ],
-                  "path": [
-                    "properties",
-                    ":property_id",
-                    "inspection-slots",
-                    "batch"
-                  ],
-                  "variable": [
-                    {
-                      "key": "property_id",
-                      "value": "3078ff0c-9976-4e2f-b13e-7d541fd7177f"
-                    }
-                  ]
-                }
-              },
-              "status": "Forbidden",
-              "code": 403,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "content-type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "date",
-                  "value": "Tue, 08 Sep 2026 11:21:52 GMT"
-                },
-                {
-                  "key": "content-length",
-                  "value": "95"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"success\": false,\n  \"error\": \"you do not have permission to manage inspections for this property\"\n}"
             }
           ]
         },
@@ -8619,7 +8424,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"apartment_listing\": {\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"123 Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"neighborhood\": \"Lekki Phase 1\",\n            \"estate_name\": \"Richmond Gate Estate\"\n        },\n        \"agent_contact\": {\n            \"name\": \"John Doe\",\n            \"phone\": \"+234-801-234-5678\",\n            \"email\": \"john.doe@realtor.ng\",\n            \"company\": \"Premier Realty Nigeria\",\n            \"license_number\": \"NG-7890-RE\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n                \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n                \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"c_of_o\",\n            \"c_of_o_number\": \"LO/2024/78912\",\n            \"title_status\": \"freehold\"\n        },\n        \"apartment_specifications\": {\n            \"apartment_type\": \"2_bedroom\",\n            \"bedrooms\": 2,\n            \"bathrooms\": 2,\n            \"toilets\": 3,\n            \"ensuite_bedrooms\": 2,\n            \"square_meters\": 115.5,\n            \"floor_number\": 3,\n            \"total_floors\": 6,\n            \"unit_number\": \"3B\",\n            \"is_serviced\": true,\n            \"service_charge\": 1500000,\n            \"caution_fee\": 300000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"condition\": \"brand_new\",\n            \"furnished\": \"semi_furnished\",\n            \"parking_spaces\": 2,\n            \"has_balcony\": true,\n            \"has_bq\": false,\n            \"power_backup\": \"generator_24_7\",\n            \"water_source\": \"treated_borehole\",\n            \"interior_features\": [\n                \"pop_ceiling\",\n                \"fitted_kitchen\",\n                \"heat_extractor\",\n                \"water_heater\"\n            ]\n        }\n    }\n}\n// {\n//   \"house_listing\": {\n//     \"status\": \"for_sale\",\n//     \"price\": 120000000,\n//     \"currency\": \"NGN\",\n//     \"address\": {\n//       \"street\": \"15 Isaac John Street\",\n//       \"area\": \"Ikeja GRA\",\n//       \"lga\": \"Ikeja\",\n//       \"city\": \"Lagos\",\n//       \"state\": \"Edo State\",\n//       \"country\": \"Nigeria\"\n//     },\n//     \"location\": {\n//       \"latitude\": 6.5882,\n//       \"longitude\": 3.3565,\n//       \"neighborhood\": \"Ikeja GRA\"\n//     },\n//     \"agent_contact\": {\n//       \"name\": \"Jane Smith\",\n//       \"phone\": \"+234-802-987-6543\",\n//       \"email\": \"jane.smith@homesales.ng\",\n//       \"company\": \"Westside Real Estate\"\n//     },\n//     \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n//     \"images\": {\n//       \"main\": \"https://example.com/images/hse002_main.jpg\",\n//       \"gallery\": [\n//         \"https://example.com/images/hse002_1.jpg\",\n//         \"https://example.com/images/hse002_pool.jpg\"\n//       ]\n//     },\n//     \"legal_disclosures\": {\n//       \"title_type\": \"governors_consent\",\n//       \"title_status\": \"clean\"\n//     },\n//     \"house_specifications\": {\n//       \"house_type\": \"fully_detached_duplex\",\n//       \"bedrooms\": 5,\n//       \"bathrooms\": 5,\n//       \"toilets\": 6,\n//       \"ensuite_bedrooms\": 5,\n//       \"plot_size_sqm\": 600,\n//       \"stories\": 2,\n//       \"is_serviced\": false,\n//       \"condition\": \"brand_new\",\n//       \"furnished\": \"unfurnished\",\n//       \"parking_spaces\": 4,\n//       \"has_swimming_pool\": true,\n//       \"has_bq\": true,\n//       \"bq_rooms\": 1,\n//       \"compound_type\": \"stamped_concrete\",\n//       \"fencing\": \"electric_fence\",\n//       \"power_backup\": \"24_7_solar\",\n//       \"water_source\": \"water_treatment_plant\",\n//       \"interior_features\": [\n//         \"pop_ceiling\",\n//         \"fitted_kitchen\",\n//         \"heat_extractor\",\n//         \"jacuzzi\",\n//         \"walk_in_closet\"\n//       ],\n//       \"exterior_features\": [\n//         \"car_port\",\n//         \"security_house\",\n//         \"automated_gate\"\n//       ]\n//     }\n//   }\n// }\n\n// {\n//     \"land_listing\": {\n//         \"status\": \"for_sale\",\n//         \"price\": 172700,\n//         \"currency\": \"NGN\",\n//         \"address\": {\n//             \"street\": \"Epe Expressway\",\n//             \"area\": \"Alaro City Axis\",\n//             \"lga\": \"Ibeju-Lekki\",\n//             \"city\": \"Lekki\",\n//             \"state\": \"Ogun State\",\n//             \"country\": \"Nigeria\"\n//         },\n//         \"location\": {\n//             \"latitude\": 6.5841,\n//             \"longitude\": 3.9833,\n//             \"estate_name\": \"Imperial Garden Estate\"\n//         },\n//         \"agent_contact\": {\n//             \"name\": \"Chinedu Okafor\",\n//             \"phone\": \"+234-809-876-5432\",\n//             \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n//             \"company\": \"Prime Property Consultants Nigeria\"\n//         },\n//         \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n//         \"images\": {\n//             \"main\": \"https://example.com/images/lnd003_main.jpg\",\n//             \"gallery\": [\n//                 \"https://example.com/images/lnd003_layout.jpg\"\n//             ]\n//         },\n//         \"legal_disclosures\": {\n//             \"title_type\": \"c_of_o\",\n//             \"title_status\": \"verified\"\n//         },\n//         \"land_specifications\": {\n//             \"land_size_sqm\": 900,\n//             \"plots_count\": 1.5,\n//             \"topography\": \"dry_land\",\n//             \"land_condition\": \"cleared_and_ready_to_build\",\n//             \"zoning\": \"mixed_use\",\n//             \"is_in_estate\": true,\n//             \"estate_name\": \"Green Valley Estate\",\n//             \"development_fee\": 2000,\n//             \"survey_fee\": 7500,\n//             \"documentation_fee\": 3500,\n//             \"road_access\": \"tarred_road\",\n//             \"electricity_availability\": \"available_nearby\",\n//             \"drainage_system\": \"open_drainage\",\n//             \"is_fenced\": false,\n//             \"is_corner_piece\": true,\n//             \"title_type\": \"governors_consent\",\n//             \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n//             \"potential_uses\": [\n//                 \"residential_duplex\",\n//                 \"commercial_building\",\n//                 \"rental_apartments\"\n//             ]\n//         }\n//     }\n// }",
+                  "raw": "{\n    \"apartment_listing\": {\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"123 Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"neighborhood\": \"Lekki Phase 1\",\n            \"estate_name\": \"Richmond Gate Estate\"\n        },\n        \"agent_contact\": {\n            \"name\": \"John Doe\",\n            \"phone\": \"+234-801-234-5678\",\n            \"email\": \"john.doe@realtor.ng\",\n            \"company\": \"Premier Realty Nigeria\",\n            \"license_number\": \"NG-7890-RE\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n                \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n                \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"c_of_o\",\n            \"c_of_o_number\": \"LO/2024/78912\",\n            \"title_status\": \"freehold\"\n        },\n        \"apartment_specifications\": {\n            \"apartment_type\": \"2_bedroom\",\n            \"bedrooms\": 2,\n            \"bathrooms\": 2,\n            \"toilets\": 3,\n            \"ensuite_bedrooms\": 2,\n            \"square_meters\": 115.5,\n            \"floor_number\": 3,\n            \"total_floors\": 6,\n            \"unit_number\": \"3B\",\n            \"is_serviced\": true,\n            \"service_charge\": 1500000,\n            \"caution_fee\": 300000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"condition\": \"brand_new\",\n            \"furnished\": \"semi_furnished\",\n            \"parking_spaces\": 2,\n            \"has_balcony\": true,\n            \"has_bq\": false,\n            \"power_backup\": \"generator_24_7\",\n            \"water_source\": \"treated_borehole\",\n            \"interior_features\": [\n                \"pop_ceiling\",\n                \"fitted_kitchen\",\n                \"heat_extractor\",\n                \"water_heater\"\n            ]\n        }\n    }\n}\n// {\n//   \"house_listing\": {\n//     \"status\": \"for_sale\",\n//     \"price\": 120000000,\n//     \"currency\": \"NGN\",\n//     \"address\": {\n//       \"street\": \"15 Isaac John Street\",\n//       \"area\": \"Ikeja GRA\",\n//       \"lga\": \"Ikeja\",\n//       \"city\": \"Lagos\",\n//       \"state\": \"Edo State\",\n//       \"country\": \"Nigeria\"\n//     },\n//     \"location\": {\n//       \"latitude\": 6.5882,\n//       \"longitude\": 3.3565,\n//       \"neighborhood\": \"Ikeja GRA\"\n//     },\n//     \"agent_contact\": {\n//       \"name\": \"Jane Smith\",\n//       \"phone\": \"+234-802-987-6543\",\n//       \"email\": \"jane.smith@homesales.ng\",\n//       \"company\": \"Westside Real Estate\"\n//     },\n//     \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n//     \"images\": {\n//       \"main\": \"https://example.com/images/hse002_main.jpg\",\n//       \"gallery\": [\n//         \"https://example.com/images/hse002_1.jpg\",\n//         \"https://example.com/images/hse002_pool.jpg\"\n//       ]\n//     },\n//     \"legal_disclosures\": {\n//       \"title_type\": \"governors_consent\",\n//       \"title_status\": \"clean\"\n//     },\n//     \"house_specifications\": {\n//       \"house_type\": \"fully_detached_duplex\",\n//       \"bedrooms\": 5,\n//       \"bathrooms\": 5,\n//       \"toilets\": 6,\n//       \"ensuite_bedrooms\": 5,\n//       \"plot_size_sqm\": 600,\n//       \"stories\": 2,\n//       \"is_serviced\": false,\n//       \"condition\": \"brand_new\",\n//       \"furnished\": \"unfurnished\",\n//       \"parking_spaces\": 4,\n//       \"has_swimming_pool\": true,\n//       \"has_bq\": true,\n//       \"bq_rooms\": 1,\n//       \"compound_type\": \"stamped_concrete\",\n//       \"fencing\": \"electric_fence\",\n//       \"power_backup\": \"24_7_solar\",\n//       \"water_source\": \"water_treatment_plant\",\n//       \"interior_features\": [\n//         \"pop_ceiling\",\n//         \"fitted_kitchen\",\n//         \"heat_extractor\",\n//         \"jacuzzi\",\n//         \"walk_in_closet\"\n//       ],\n//       \"exterior_features\": [\n//         \"car_port\",\n//         \"security_house\",\n//         \"automated_gate\"\n//       ]\n//     }\n//   }\n// }\n// {\n//     \"land_listing\": {\n//         \"status\": \"for_sale\",\n//         \"price\": 172700,\n//         \"currency\": \"NGN\",\n//         \"address\": {\n//             \"street\": \"Epe Expressway\",\n//             \"area\": \"Alaro City Axis\",\n//             \"lga\": \"Ibeju-Lekki\",\n//             \"city\": \"Lekki\",\n//             \"state\": \"Ogun State\",\n//             \"country\": \"Nigeria\"\n//         },\n//         \"location\": {\n//             \"latitude\": 6.5841,\n//             \"longitude\": 3.9833,\n//             \"estate_name\": \"Imperial Garden Estate\"\n//         },\n//         \"agent_contact\": {\n//             \"name\": \"Chinedu Okafor\",\n//             \"phone\": \"+234-809-876-5432\",\n//             \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n//             \"company\": \"Prime Property Consultants Nigeria\"\n//         },\n//         \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n//         \"images\": {\n//             \"main\": \"https://example.com/images/lnd003_main.jpg\",\n//             \"gallery\": [\n//                 \"https://example.com/images/lnd003_layout.jpg\"\n//             ]\n//         },\n//         \"legal_disclosures\": {\n//             \"title_type\": \"c_of_o\",\n//             \"title_status\": \"verified\"\n//         },\n//         \"land_specifications\": {\n//             \"land_size_sqm\": 900,\n//             \"plots_count\": 1.5,\n//             \"topography\": \"dry_land\",\n//             \"land_condition\": \"cleared_and_ready_to_build\",\n//             \"zoning\": \"mixed_use\",\n//             \"is_in_estate\": true,\n//             \"estate_name\": \"Green Valley Estate\",\n//             \"development_fee\": 2000,\n//             \"survey_fee\": 7500,\n//             \"documentation_fee\": 3500,\n//             \"road_access\": \"tarred_road\",\n//             \"electricity_availability\": \"available_nearby\",\n//             \"drainage_system\": \"open_drainage\",\n//             \"is_fenced\": false,\n//             \"is_corner_piece\": true,\n//             \"title_type\": \"governors_consent\",\n//             \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n//             \"potential_uses\": [\n//                 \"residential_duplex\",\n//                 \"commercial_building\",\n//                 \"rental_apartments\"\n//             ]\n//         }\n//     }\n// }",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -8773,6 +8578,54 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"Account verification required: please verify your email address or phone number to access this feature\"\n}"
+                },
+                {
+                  "name": "403 - reached free tier limit posting",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"apartment_listing\": {\n        \"status\": \"for_sale\",\n        \"price\": 45000000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"123 Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"neighborhood\": \"Lekki Phase 1\",\n            \"estate_name\": \"Richmond Gate Estate\"\n        },\n        \"agent_contact\": {\n            \"name\": \"John Doe\",\n            \"phone\": \"+234-801-234-5678\",\n            \"email\": \"john.doe@realtor.ng\",\n            \"company\": \"Premier Realty Nigeria\",\n            \"license_number\": \"NG-7890-RE\"\n        },\n        \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n                \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n                \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"c_of_o\",\n            \"c_of_o_number\": \"LO/2024/78912\",\n            \"title_status\": \"freehold\"\n        },\n        \"apartment_specifications\": {\n            \"apartment_type\": \"2_bedroom\",\n            \"bedrooms\": 2,\n            \"bathrooms\": 2,\n            \"toilets\": 3,\n            \"ensuite_bedrooms\": 2,\n            \"square_meters\": 115.5,\n            \"floor_number\": 3,\n            \"total_floors\": 6,\n            \"unit_number\": \"3B\",\n            \"is_serviced\": true,\n            \"service_charge\": 1500000,\n            \"caution_fee\": 300000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"condition\": \"brand_new\",\n            \"furnished\": \"semi_furnished\",\n            \"parking_spaces\": 2,\n            \"has_balcony\": true,\n            \"has_bq\": false,\n            \"power_backup\": \"generator_24_7\",\n            \"water_source\": \"treated_borehole\",\n            \"interior_features\": [\n                \"pop_ceiling\",\n                \"fitted_kitchen\",\n                \"heat_extractor\",\n                \"water_heater\"\n            ]\n        }\n    }\n}\n// {\n//   \"house_listing\": {\n//     \"status\": \"for_sale\",\n//     \"price\": 120000000,\n//     \"currency\": \"NGN\",\n//     \"address\": {\n//       \"street\": \"15 Isaac John Street\",\n//       \"area\": \"Ikeja GRA\",\n//       \"lga\": \"Ikeja\",\n//       \"city\": \"Lagos\",\n//       \"state\": \"Edo State\",\n//       \"country\": \"Nigeria\"\n//     },\n//     \"location\": {\n//       \"latitude\": 6.5882,\n//       \"longitude\": 3.3565,\n//       \"neighborhood\": \"Ikeja GRA\"\n//     },\n//     \"agent_contact\": {\n//       \"name\": \"Jane Smith\",\n//       \"phone\": \"+234-802-987-6543\",\n//       \"email\": \"jane.smith@homesales.ng\",\n//       \"company\": \"Westside Real Estate\"\n//     },\n//     \"property_description\": \"Executive 5-bedroom fully detached duplex with 1-room Boys' Quarters (BQ) and swimming pool in Ikeja GRA.\",\n//     \"images\": {\n//       \"main\": \"https://example.com/images/hse002_main.jpg\",\n//       \"gallery\": [\n//         \"https://example.com/images/hse002_1.jpg\",\n//         \"https://example.com/images/hse002_pool.jpg\"\n//       ]\n//     },\n//     \"legal_disclosures\": {\n//       \"title_type\": \"governors_consent\",\n//       \"title_status\": \"clean\"\n//     },\n//     \"house_specifications\": {\n//       \"house_type\": \"fully_detached_duplex\",\n//       \"bedrooms\": 5,\n//       \"bathrooms\": 5,\n//       \"toilets\": 6,\n//       \"ensuite_bedrooms\": 5,\n//       \"plot_size_sqm\": 600,\n//       \"stories\": 2,\n//       \"is_serviced\": false,\n//       \"condition\": \"brand_new\",\n//       \"furnished\": \"unfurnished\",\n//       \"parking_spaces\": 4,\n//       \"has_swimming_pool\": true,\n//       \"has_bq\": true,\n//       \"bq_rooms\": 1,\n//       \"compound_type\": \"stamped_concrete\",\n//       \"fencing\": \"electric_fence\",\n//       \"power_backup\": \"24_7_solar\",\n//       \"water_source\": \"water_treatment_plant\",\n//       \"interior_features\": [\n//         \"pop_ceiling\",\n//         \"fitted_kitchen\",\n//         \"heat_extractor\",\n//         \"jacuzzi\",\n//         \"walk_in_closet\"\n//       ],\n//       \"exterior_features\": [\n//         \"car_port\",\n//         \"security_house\",\n//         \"automated_gate\"\n//       ]\n//     }\n//   }\n// }\n// {\n//     \"land_listing\": {\n//         \"status\": \"for_sale\",\n//         \"price\": 172700,\n//         \"currency\": \"NGN\",\n//         \"address\": {\n//             \"street\": \"Epe Expressway\",\n//             \"area\": \"Alaro City Axis\",\n//             \"lga\": \"Ibeju-Lekki\",\n//             \"city\": \"Lekki\",\n//             \"state\": \"Ogun State\",\n//             \"country\": \"Nigeria\"\n//         },\n//         \"location\": {\n//             \"latitude\": 6.5841,\n//             \"longitude\": 3.9833,\n//             \"estate_name\": \"Imperial Garden Estate\"\n//         },\n//         \"agent_contact\": {\n//             \"name\": \"Chinedu Okafor\",\n//             \"phone\": \"+234-809-876-5432\",\n//             \"email\": \"[chinedu.okafor@primeproperty.ng](mailto:chinedu.okafor@primeproperty.ng)\",\n//             \"company\": \"Prime Property Consultants Nigeria\"\n//         },\n//         \"property_description\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n//         \"images\": {\n//             \"main\": \"https://example.com/images/lnd003_main.jpg\",\n//             \"gallery\": [\n//                 \"https://example.com/images/lnd003_layout.jpg\"\n//             ]\n//         },\n//         \"legal_disclosures\": {\n//             \"title_type\": \"c_of_o\",\n//             \"title_status\": \"verified\"\n//         },\n//         \"land_specifications\": {\n//             \"land_size_sqm\": 900,\n//             \"plots_count\": 1.5,\n//             \"topography\": \"dry_land\",\n//             \"land_condition\": \"cleared_and_ready_to_build\",\n//             \"zoning\": \"mixed_use\",\n//             \"is_in_estate\": true,\n//             \"estate_name\": \"Green Valley Estate\",\n//             \"development_fee\": 2000,\n//             \"survey_fee\": 7500,\n//             \"documentation_fee\": 3500,\n//             \"road_access\": \"tarred_road\",\n//             \"electricity_availability\": \"available_nearby\",\n//             \"drainage_system\": \"open_drainage\",\n//             \"is_fenced\": false,\n//             \"is_corner_piece\": true,\n//             \"title_type\": \"governors_consent\",\n//             \"survey_plan_number\": \"OG/IBJ/2026/4521\",\n//             \"potential_uses\": [\n//                 \"residential_duplex\",\n//                 \"commercial_building\",\n//                 \"rental_apartments\"\n//             ]\n//         }\n//     }\n// }",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "6b8d4cb6-19a7-47b2-be04-d2e4c16faeb8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:36:20 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "126"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"free property listing limit reached; upgrade to a listing subscription to publish more properties\"\n}"
                 }
               ]
             },
@@ -8783,7 +8636,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"address\": {\n        \"street\": \"Lekki-Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Epe\",\n        \"city\": \"Epe\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"agent_contact\": {\n        \"name\": \"Bamidele Lawal\",\n        \"phone\": \"+2348037776655\",\n        \"email\": \"lawal@landbrokers.ng\"\n    },\n    \"images\": {\n        \"main\": \"https://assets.renta.ng/land/main.jpg\",\n        \"gallery\": [\n            \"https://assets.renta.ng/land/survey.jpg\"\n        ]\n    },\n    \"legal_disclosures\": {\n        \"title_type\": \"governors_consent\",\n        \"title_status\": \"clean\",\n        \"zoning\": \"commercial\"\n    },\n    \"land_specifications\": {\n        \"land_size_sqm\": 600,\n        \"plots_count\": 1,\n        \"acres_count\": 0,\n        \"hectares_count\": 0,\n        \"topography\": \"table_dry\",\n        \"land_condition\": \"fenced_and_gated\",\n        \"zoning\": \"commercial\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Alaro Commercial Corridor\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 400000,\n        \"documentation_fee\": 300000,\n        \"road_access\": \"interlocked_tarred_road\",\n        \"electricity_availability\": \"transformer_installed\",\n        \"drainage_system\": \"covered_concrete\",\n        \"is_fenced\": true,\n        \"is_corner_piece\": true,\n        \"title_type\": \"governors_consent\",\n        \"survey_plan_number\": \"LA/EPE/2024/7712\",\n        \"potential_uses\": [\n            \"shopping_plaza\",\n            \"office_complex\",\n            \"fast_food_drive_thru\"\n        ]\n    }\n}",
+                  "raw": "{\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"inspection_fee\": 5000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"address\": {\n        \"street\": \"Lekki-Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Epe\",\n        \"city\": \"Epe\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"agent_contact\": {\n        \"name\": \"Bamidele Lawal\",\n        \"phone\": \"+2348037776655\",\n        \"email\": \"lawal@landbrokers.ng\"\n    },\n    \"images\": {\n        \"main\": \"https://assets.renta.ng/land/main.jpg\",\n        \"gallery\": [\n            \"https://assets.renta.ng/land/survey.jpg\"\n        ]\n    },\n    \"legal_disclosures\": {\n        \"title_type\": \"governors_consent\",\n        \"title_status\": \"clean\",\n        \"zoning\": \"commercial\"\n    },\n    \"land_specifications\": {\n        \"land_size_sqm\": 600,\n        \"plots_count\": 1,\n        \"acres_count\": 0,\n        \"hectares_count\": 0,\n        \"topography\": \"table_dry\",\n        \"land_condition\": \"fenced_and_gated\",\n        \"zoning\": \"commercial\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Alaro Commercial Corridor\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 400000,\n        \"documentation_fee\": 300000,\n        \"road_access\": \"interlocked_tarred_road\",\n        \"electricity_availability\": \"transformer_installed\",\n        \"drainage_system\": \"covered_concrete\",\n        \"is_fenced\": true,\n        \"is_corner_piece\": true,\n        \"title_type\": \"governors_consent\",\n        \"survey_plan_number\": \"LA/EPE/2024/7712\",\n        \"potential_uses\": [\n            \"shopping_plaza\",\n            \"office_complex\",\n            \"fast_food_drive_thru\"\n        ]\n    }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -8848,6 +8701,54 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Property listing created successfully\",\n  \"data\": {\n    \"id\": \"60acae07-af80-4a8c-937a-14d95c8d1278\",\n    \"owner_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n    \"listing_id\": \"LND-2026-60acae\",\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"street\": \"Lekki-Epe Expressway\",\n      \"area\": \"Alaro City Axis\",\n      \"lga\": \"Epe\",\n      \"city\": \"Epe\",\n      \"state\": \"Lagos State\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {},\n    \"listing_date\": \"2026-10-18T22:35:23.698462237+01:00\",\n    \"agent_contact\": {\n      \"name\": \"Bamidele Lawal\",\n      \"phone\": \"+2348037776655\",\n      \"email\": \"lawal@landbrokers.ng\"\n    },\n    \"images\": {\n      \"main\": \"https://assets.renta.ng/land/main.jpg\",\n      \"gallery\": [\n        \"https://assets.renta.ng/land/survey.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"title_type\": \"governors_consent\",\n      \"title_status\": \"clean\",\n      \"zoning\": \"commercial\"\n    },\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"caution_fee\": 0,\n    \"caution_deposit\": 0,\n    \"service_charge\": 0,\n    \"legal_fee\": 0,\n    \"legal_fee_percent\": 0,\n    \"agency_fee\": 0,\n    \"agency_fee_percent\": 0,\n    \"utility_cost\": 0,\n    \"utility_levy_cost\": 0,\n    \"created_at\": \"2026-10-18T22:35:23.698462237+01:00\",\n    \"updated_at\": \"2026-10-18T22:35:23.698462237+01:00\",\n    \"details\": {\n      \"property_id\": \"60acae07-af80-4a8c-937a-14d95c8d1278\",\n      \"land_size_sqm\": 600,\n      \"plots_count\": 1,\n      \"topography\": \"table_dry\",\n      \"land_condition\": \"fenced_and_gated\",\n      \"zoning\": \"commercial\",\n      \"is_in_estate\": true,\n      \"estate_name\": \"Alaro Commercial Corridor\",\n      \"development_fee\": 2000000,\n      \"survey_fee\": 400000,\n      \"documentation_fee\": 300000,\n      \"road_access\": \"interlocked_tarred_road\",\n      \"electricity_availability\": \"transformer_installed\",\n      \"drainage_system\": \"covered_concrete\",\n      \"is_fenced\": true,\n      \"is_corner_piece\": true,\n      \"title_type\": \"governors_consent\",\n      \"survey_plan_number\": \"LA/EPE/2024/7712\",\n      \"potential_uses\": [\n        \"shopping_plaza\",\n        \"office_complex\",\n        \"fast_food_drive_thru\"\n      ]\n    },\n    \"total_package_price\": 40000000,\n    \"price_breakdown\": {\n      \"annual_rent\": 40000000,\n      \"rent\": 40000000,\n      \"caution_deposit\": 0,\n      \"caution_fee\": 0,\n      \"legal_fee\": 0,\n      \"legal_fee_percent\": 0,\n      \"agency_fee\": 0,\n      \"agency_fee_percent\": 0,\n      \"utility_cost\": 0,\n      \"utility_levy_cost\": 0,\n      \"levy_cost\": 0,\n      \"service_charge\": 0,\n      \"total_package_price\": 40000000\n    },\n    \"is_sponsored\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - reached free tier limit posting",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"listing_type\": \"land\",\n    \"status\": \"for_sale\",\n    \"price\": 40000000,\n    \"inspection_fee\": 5000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"1 Full Plot (600sqm) table dry commercial land with Governor's Consent in Alaro City Axis.\",\n    \"address\": {\n        \"street\": \"Lekki-Epe Expressway\",\n        \"area\": \"Alaro City Axis\",\n        \"lga\": \"Epe\",\n        \"city\": \"Epe\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"agent_contact\": {\n        \"name\": \"Bamidele Lawal\",\n        \"phone\": \"+2348037776655\",\n        \"email\": \"lawal@landbrokers.ng\"\n    },\n    \"images\": {\n        \"main\": \"https://assets.renta.ng/land/main.jpg\",\n        \"gallery\": [\n            \"https://assets.renta.ng/land/survey.jpg\"\n        ]\n    },\n    \"legal_disclosures\": {\n        \"title_type\": \"governors_consent\",\n        \"title_status\": \"clean\",\n        \"zoning\": \"commercial\"\n    },\n    \"land_specifications\": {\n        \"land_size_sqm\": 600,\n        \"plots_count\": 1,\n        \"acres_count\": 0,\n        \"hectares_count\": 0,\n        \"topography\": \"table_dry\",\n        \"land_condition\": \"fenced_and_gated\",\n        \"zoning\": \"commercial\",\n        \"is_in_estate\": true,\n        \"estate_name\": \"Alaro Commercial Corridor\",\n        \"development_fee\": 2000000,\n        \"survey_fee\": 400000,\n        \"documentation_fee\": 300000,\n        \"road_access\": \"interlocked_tarred_road\",\n        \"electricity_availability\": \"transformer_installed\",\n        \"drainage_system\": \"covered_concrete\",\n        \"is_fenced\": true,\n        \"is_corner_piece\": true,\n        \"title_type\": \"governors_consent\",\n        \"survey_plan_number\": \"LA/EPE/2024/7712\",\n        \"potential_uses\": [\n            \"shopping_plaza\",\n            \"office_complex\",\n            \"fast_food_drive_thru\"\n        ]\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "a1223a5d-928c-4b33-8907-d01128092fb2"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:37:38 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "126"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"free property listing limit reached; upgrade to a listing subscription to publish more properties\"\n}"
                 }
               ]
             },
@@ -8867,7 +8768,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"commercial_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 8500000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"estate_name\": \"The Palms Commercial Axis\",\n            \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"agent_contact\": { // THIS IS NULLABLE\n            \"name\": \"Adeyemi Johnson\",\n            \"phone\": \"+234-802-123-4567\",\n            \"email\": \"adeyemi.j@commercialrealty.ng\",\n            \"company\": \"Apex Commercial Real Estate Nigeria\"\n        },\n        \"property_description\": \"Prime ground floor retail shop space in a newly constructed commercial plaza along Admiralty Way, Lekki Phase 1. High foot traffic, 24/7 central diesel power, dedicated prepaid meter, and customer parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/com001_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/com001_inside.jpg\",\n                \"https://example.com/images/com001_frontage.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"governors_consent\",\n            \"title_status\": \"clean\"\n        },\n        \"commercial_specifications\": {\n            \"commercial_type\": \"retail_shop\",\n            \"floor_area_sqm\": 120.5,\n            \"floor_number\": 0,\n            \"total_floors\": 4,\n            \"layout_type\": \"open_plan\",\n            \"number_of_rooms\": 1,\n            \"toilets\": 2,\n            \"toilet_type\": \"private_ensuite\",\n            \"ceiling_height_meters\": 3.6,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"power_backup\": \"central_generator_24_7\",\n            \"generator_provision\": \"central_only\",\n            \"meter_type\": \"dedicated_prepaid\",\n            \"has_main_road_frontage\": true,\n            \"foot_traffic_level\": \"high_density\",\n            \"parking_spaces\": 12,\n            \"customer_parking_type\": \"plaza_compound\",\n            \"has_loading_bay\": true,\n            \"has_elevator\": true,\n            \"water_source\": \"treated_industrial_borehole\",\n            \"drainage_system\": \"covered_concrete_drainage\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 70539.42,\n            \"service_charge\": 2500000,\n            \"caution_fee\": 850000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 2,\n            \"rent_escalation_rate\": 10,\n            \"condition\": \"semi_fitted\",\n            \"cooling_system\": \"split_units_installed\",\n            \"signage_branding_allowed\": true,\n            \"permitted_uses\": [\"retail_boutique\", \"pharmacy\", \"supermarket\", \"financial_services\"],\n            \"restricted_uses\": [\"auto_repair\", \"heavy_manufacturing\", \"club_lounge\"],\n            \"security_features\": [\"uniformed_guards_24_7\", \"cctv_surveillance\", \"roller_shutter_doors\"],\n            \"fire_safety_equipment\": [\"smoke_detectors\", \"fire_extinguishers\", \"emergency_exit_stairs\"]\n        }\n    }\n}",
+                  "raw": "{\n    \"commercial_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 8500000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"estate_name\": \"The Palms Commercial Axis\",\n            \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"agent_contact\": { // THIS IS NULLABLE\n            \"name\": \"Adeyemi Johnson\",\n            \"phone\": \"+234-802-123-4567\",\n            \"email\": \"adeyemi.j@commercialrealty.ng\",\n            \"company\": \"Apex Commercial Real Estate Nigeria\"\n        },\n        \"property_description\": \"Prime ground floor retail shop space in a newly constructed commercial plaza along Admiralty Way, Lekki Phase 1. High foot traffic, 24/7 central diesel power, dedicated prepaid meter, and customer parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/com001_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/com001_inside.jpg\",\n                \"https://example.com/images/com001_frontage.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"governors_consent\",\n            \"title_status\": \"clean\"\n        },\n        \"commercial_specifications\": {\n            \"commercial_type\": \"retail_shop\",\n            \"floor_area_sqm\": 120.5,\n            \"floor_number\": 0,\n            \"total_floors\": 4,\n            \"layout_type\": \"open_plan\",\n            \"number_of_rooms\": 1,\n            \"toilets\": 2,\n            \"toilet_type\": \"private_ensuite\",\n            \"ceiling_height_meters\": 3.6,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"power_backup\": \"central_generator_24_7\",\n            \"generator_provision\": \"central_only\",\n            \"meter_type\": \"dedicated_prepaid\",\n            \"has_main_road_frontage\": true,\n            \"foot_traffic_level\": \"high_density\",\n            \"parking_spaces\": 12,\n            \"customer_parking_type\": \"plaza_compound\",\n            \"has_loading_bay\": true,\n            \"has_elevator\": true,\n            \"water_source\": \"treated_industrial_borehole\",\n            \"drainage_system\": \"covered_concrete_drainage\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 70539.42,\n            \"service_charge\": 2500000,\n            \"caution_fee\": 850000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 2,\n            \"rent_escalation_rate\": 10,\n            \"condition\": \"semi_fitted\",\n            \"cooling_system\": \"split_units_installed\",\n            \"signage_branding_allowed\": true,\n            \"permitted_uses\": [\"retail_boutique\", \"pharmacy\", \"supermarket\", \"financial_services\"],\n            \"restricted_uses\": [\"auto_repair\", \"heavy_manufacturing\", \"club_lounge\"],\n            \"security_features\": [\"uniformed_guards_24_7\", \"cctv_surveillance\", \"roller_shutter_doors\"],\n            \"fire_safety_equipment\": [\"smoke_detectors\", \"fire_extinguishers\", \"emergency_exit_stairs\"]\n        }\n    }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -8942,6 +8843,63 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Property listing created successfully\",\n  \"data\": {\n    \"id\": \"2b0b93e1-97bb-4c58-ab6b-75b37386e036\",\n    \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"listing_id\": \"COM-2026-2b0b93\",\n    \"listing_type\": \"commercial\",\n    \"status\": \"for_rent\",\n    \"price\": 8500000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"street\": \"Admiralty Way\",\n      \"area\": \"Lekki Phase 1\",\n      \"lga\": \"Eti-Osa\",\n      \"city\": \"Lagos\",\n      \"state\": \"Lagos State\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"latitude\": 6.4474,\n      \"longitude\": 3.4723,\n      \"estate_name\": \"The Palms Commercial Axis\",\n      \"neighborhood\": \"Lekki Phase 1\"\n    },\n    \"listing_date\": \"2026-10-15T07:38:42.010478837+01:00\",\n    \"agent_contact\": {\n      \"name\": \"Adeyemi Johnson\",\n      \"phone\": \"+234-802-123-4567\",\n      \"email\": \"adeyemi.j@commercialrealty.ng\",\n      \"company\": \"Apex Commercial Real Estate Nigeria\"\n    },\n    \"images\": {\n      \"main\": \"https://example.com/images/com001_main.jpg\",\n      \"gallery\": [\n        \"https://example.com/images/com001_inside.jpg\",\n        \"https://example.com/images/com001_frontage.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"title_type\": \"governors_consent\",\n      \"title_status\": \"clean\"\n    },\n    \"property_description\": \"Prime ground floor retail shop space in a newly constructed commercial plaza along Admiralty Way, Lekki Phase 1. High foot traffic, 24/7 central diesel power, dedicated prepaid meter, and customer parking.\",\n    \"created_at\": \"2026-10-15T07:38:42.010478837+01:00\",\n    \"updated_at\": \"2026-10-15T07:38:42.010478837+01:00\",\n    \"details\": {\n      \"property_id\": \"2b0b93e1-97bb-4c58-ab6b-75b37386e036\",\n      \"commercial_type\": \"retail_shop\",\n      \"floor_area_sqm\": 120.5,\n      \"floor_number\": 0,\n      \"total_floors\": 4,\n      \"layout_type\": \"open_plan\",\n      \"number_of_rooms\": 1,\n      \"toilets\": 2,\n      \"toilet_type\": \"private_ensuite\",\n      \"ceiling_height_meters\": 3.6,\n      \"power_source\": \"dedicated_transformer\",\n      \"disco_band\": \"band_a\",\n      \"power_backup\": \"central_generator_24_7\",\n      \"generator_provision\": \"central_only\",\n      \"meter_type\": \"dedicated_prepaid\",\n      \"has_main_road_frontage\": true,\n      \"foot_traffic_level\": \"high_density\",\n      \"parking_spaces\": 12,\n      \"customer_parking_type\": \"plaza_compound\",\n      \"has_loading_bay\": true,\n      \"has_elevator\": true,\n      \"water_source\": \"treated_industrial_borehole\",\n      \"drainage_system\": \"covered_concrete_drainage\",\n      \"pricing_model\": \"per_annum\",\n      \"price_per_sqm\": 70539.42,\n      \"service_charge\": 2500000,\n      \"caution_fee\": 850000,\n      \"agency_fee_percent\": 10,\n      \"legal_fee_percent\": 10,\n      \"min_lease_period_years\": 2,\n      \"rent_escalation_rate\": 10,\n      \"condition\": \"semi_fitted\",\n      \"cooling_system\": \"split_units_installed\",\n      \"signage_branding_allowed\": true,\n      \"permitted_uses\": [\n        \"retail_boutique\",\n        \"pharmacy\",\n        \"supermarket\",\n        \"financial_services\"\n      ],\n      \"restricted_uses\": [\n        \"auto_repair\",\n        \"heavy_manufacturing\",\n        \"club_lounge\"\n      ],\n      \"security_features\": [\n        \"uniformed_guards_24_7\",\n        \"cctv_surveillance\",\n        \"roller_shutter_doors\"\n      ],\n      \"fire_safety_equipment\": [\n        \"smoke_detectors\",\n        \"fire_extinguishers\",\n        \"emergency_exit_stairs\"\n      ]\n    },\n    \"is_sponsored\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - reached free tier limit posting",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer YOUR_AGENT_OR_LANDLORD_TOKEN"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"commercial_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 8500000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Admiralty Way\",\n            \"area\": \"Lekki Phase 1\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4474,\n            \"longitude\": 3.4723,\n            \"estate_name\": \"The Palms Commercial Axis\",\n            \"neighborhood\": \"Lekki Phase 1\"\n        },\n        \"agent_contact\": { // THIS IS NULLABLE\n            \"name\": \"Adeyemi Johnson\",\n            \"phone\": \"+234-802-123-4567\",\n            \"email\": \"adeyemi.j@commercialrealty.ng\",\n            \"company\": \"Apex Commercial Real Estate Nigeria\"\n        },\n        \"property_description\": \"Prime ground floor retail shop space in a newly constructed commercial plaza along Admiralty Way, Lekki Phase 1. High foot traffic, 24/7 central diesel power, dedicated prepaid meter, and customer parking.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/com001_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/com001_inside.jpg\",\n                \"https://example.com/images/com001_frontage.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"governors_consent\",\n            \"title_status\": \"clean\"\n        },\n        \"commercial_specifications\": {\n            \"commercial_type\": \"retail_shop\",\n            \"floor_area_sqm\": 120.5,\n            \"floor_number\": 0,\n            \"total_floors\": 4,\n            \"layout_type\": \"open_plan\",\n            \"number_of_rooms\": 1,\n            \"toilets\": 2,\n            \"toilet_type\": \"private_ensuite\",\n            \"ceiling_height_meters\": 3.6,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"power_backup\": \"central_generator_24_7\",\n            \"generator_provision\": \"central_only\",\n            \"meter_type\": \"dedicated_prepaid\",\n            \"has_main_road_frontage\": true,\n            \"foot_traffic_level\": \"high_density\",\n            \"parking_spaces\": 12,\n            \"customer_parking_type\": \"plaza_compound\",\n            \"has_loading_bay\": true,\n            \"has_elevator\": true,\n            \"water_source\": \"treated_industrial_borehole\",\n            \"drainage_system\": \"covered_concrete_drainage\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 70539.42,\n            \"service_charge\": 2500000,\n            \"caution_fee\": 850000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 2,\n            \"rent_escalation_rate\": 10,\n            \"condition\": \"semi_fitted\",\n            \"cooling_system\": \"split_units_installed\",\n            \"signage_branding_allowed\": true,\n            \"permitted_uses\": [\"retail_boutique\", \"pharmacy\", \"supermarket\", \"financial_services\"],\n            \"restricted_uses\": [\"auto_repair\", \"heavy_manufacturing\", \"club_lounge\"],\n            \"security_features\": [\"uniformed_guards_24_7\", \"cctv_surveillance\", \"roller_shutter_doors\"],\n            \"fire_safety_equipment\": [\"smoke_detectors\", \"fire_extinguishers\", \"emergency_exit_stairs\"]\n        }\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "a6e859b2-99ed-43dd-a0c7-5ddbbd56500f"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:38:12 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "126"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"free property listing limit reached; upgrade to a listing subscription to publish more properties\"\n}"
                 }
               ]
             },
@@ -8952,7 +8910,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"office_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 45000000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Ahmadu Bello Way\",\n            \"area\": \"Victoria Island\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4281,\n            \"longitude\": 3.4219,\n            \"neighborhood\": \"Victoria Island Financial Core\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Babatunde Alabi\",\n            \"phone\": \"+234-803-555-0192\",\n            \"email\": \"babatunde.alabi@corprealty.ng\",\n            \"company\": \"Sterling Corporate Realty Nigeria\",\n            \"license_number\": \"NG-CORP-8812\"\n        },\n        \"property_description\": \"Grade-A corporate office wing on the 5th floor of a premier tower on Ahmadu Bello Way, Victoria Island. Features panoramic Atlantic views, 24/7 central generator power, dual passenger lifts, dedicated server room, and high-speed fiber internet.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/off_vi_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/off_vi_openplan.jpg\",\n                \"https://example.com/images/off_vi_boardroom.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"governors_consent\",\n            \"title_status\": \"clean\",\n            \"zoning\": \"commercial\",\n            \"commercial_zoning_approval\": true\n        },\n        \"office_specifications\": {\n            \"office_type\": \"open_plan_floor\",\n            \"floor_area_sqm\": 350.0,\n            \"workstation_capacity\": 45,\n            \"floor_number\": 5,\n            \"total_floors\": 10,\n            \"layout_type\": \"open_plan\",\n            \"number_of_rooms\": 4,\n            \"meeting_rooms\": 2,\n            \"toilets\": 4,\n            \"toilet_type\": \"private_ensuite\",\n            \"ceiling_height_meters\": 3.2,\n            \"has_reception_area\": true,\n            \"has_kitchenette\": true,\n            \"has_server_room\": true,\n            \"has_balcony\": true,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"power_backup\": \"central_generator_24_7\",\n            \"generator_provision\": \"central_only\",\n            \"meter_type\": \"dedicated_prepaid\",\n            \"internet_infrastructure\": \"fiber_optic_ready\",\n            \"cooling_system\": \"central_chiller_hvac\",\n            \"has_elevator\": true,\n            \"elevators_count\": 2,\n            \"parking_spaces\": 8,\n            \"parking_ratio\": \"1_per_50_sqm\",\n            \"has_visitor_parking\": true,\n            \"access_control\": \"biometric_turnstiles\",\n            \"pricing_model\": \"per_sqm_per_annum\",\n            \"price_per_sqm\": 128571.43,\n            \"service_charge\": 8500000,\n            \"caution_fee\": 3500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 2,\n            \"rent_escalation_rate\": 10,\n            \"fit_out_condition\": \"semi_fitted\",\n            \"cleaning_service_included\": false,\n            \"signage_branding_allowed\": true,\n            \"security_features\": [\n                \"uniformed_guards_24_7\",\n                \"cctv_surveillance\",\n                \"biometric_access_control\",\n                \"rfid_turnstiles\"\n            ],\n            \"fire_safety_equipment\": [\n                \"smoke_detectors\",\n                \"automatic_water_sprinklers\",\n                \"fire_extinguishers\",\n                \"emergency_exit_stairs\"\n            ]\n        }\n    }\n}",
+                  "raw": "{\n    \"office_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 45000000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Ahmadu Bello Way\",\n            \"area\": \"Victoria Island\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4281,\n            \"longitude\": 3.4219,\n            \"neighborhood\": \"Victoria Island Financial Core\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Babatunde Alabi\",\n            \"phone\": \"+234-803-555-0192\",\n            \"email\": \"babatunde.alabi@corprealty.ng\",\n            \"company\": \"Sterling Corporate Realty Nigeria\",\n            \"license_number\": \"NG-CORP-8812\"\n        },\n        \"property_description\": \"Grade-A corporate office wing on the 5th floor of a premier tower on Ahmadu Bello Way, Victoria Island. Features panoramic Atlantic views, 24/7 central generator power, dual passenger lifts, dedicated server room, and high-speed fiber internet.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/off_vi_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/off_vi_openplan.jpg\",\n                \"https://example.com/images/off_vi_boardroom.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"governors_consent\",\n            \"title_status\": \"clean\",\n            \"zoning\": \"commercial\",\n            \"commercial_zoning_approval\": true\n        },\n        \"office_specifications\": {\n            \"office_type\": \"open_plan_floor\",\n            \"floor_area_sqm\": 350.0,\n            \"workstation_capacity\": 45,\n            \"floor_number\": 5,\n            \"total_floors\": 10,\n            \"layout_type\": \"open_plan\",\n            \"number_of_rooms\": 4,\n            \"meeting_rooms\": 2,\n            \"toilets\": 4,\n            \"toilet_type\": \"private_ensuite\",\n            \"ceiling_height_meters\": 3.2,\n            \"has_reception_area\": true,\n            \"has_kitchenette\": true,\n            \"has_server_room\": true,\n            \"has_balcony\": true,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"power_backup\": \"central_generator_24_7\",\n            \"generator_provision\": \"central_only\",\n            \"meter_type\": \"dedicated_prepaid\",\n            \"internet_infrastructure\": \"fiber_optic_ready\",\n            \"cooling_system\": \"central_chiller_hvac\",\n            \"has_elevator\": true,\n            \"elevators_count\": 2,\n            \"parking_spaces\": 8,\n            \"parking_ratio\": \"1_per_50_sqm\",\n            \"has_visitor_parking\": true,\n            \"access_control\": \"biometric_turnstiles\",\n            \"pricing_model\": \"per_sqm_per_annum\",\n            \"price_per_sqm\": 128571.43,\n            \"service_charge\": 8500000,\n            \"caution_fee\": 3500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 2,\n            \"rent_escalation_rate\": 10,\n            \"fit_out_condition\": \"semi_fitted\",\n            \"cleaning_service_included\": false,\n            \"signage_branding_allowed\": true,\n            \"security_features\": [\n                \"uniformed_guards_24_7\",\n                \"cctv_surveillance\",\n                \"biometric_access_control\",\n                \"rfid_turnstiles\"\n            ],\n            \"fire_safety_equipment\": [\n                \"smoke_detectors\",\n                \"automatic_water_sprinklers\",\n                \"fire_extinguishers\",\n                \"emergency_exit_stairs\"\n            ]\n        }\n    }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9018,6 +8976,54 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Property listing created successfully\",\n  \"data\": {\n    \"id\": \"9c989e6c-d320-4524-aa59-d5e6f44d1ca0\",\n    \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"listing_id\": \"OFF-2026-9c989e\",\n    \"listing_type\": \"office\",\n    \"status\": \"for_rent\",\n    \"price\": 45000000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"street\": \"Ahmadu Bello Way\",\n      \"area\": \"Victoria Island\",\n      \"lga\": \"Eti-Osa\",\n      \"city\": \"Lagos\",\n      \"state\": \"Lagos State\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"latitude\": 6.4281,\n      \"longitude\": 3.4219,\n      \"neighborhood\": \"Victoria Island Financial Core\"\n    },\n    \"listing_date\": \"2026-10-15T07:53:51.501113306+01:00\",\n    \"agent_contact\": {\n      \"name\": \"Babatunde Alabi\",\n      \"phone\": \"+234-803-555-0192\",\n      \"email\": \"babatunde.alabi@corprealty.ng\",\n      \"company\": \"Sterling Corporate Realty Nigeria\",\n      \"license_number\": \"NG-CORP-8812\"\n    },\n    \"images\": {\n      \"main\": \"https://example.com/images/off_vi_main.jpg\",\n      \"gallery\": [\n        \"https://example.com/images/off_vi_openplan.jpg\",\n        \"https://example.com/images/off_vi_boardroom.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"title_type\": \"governors_consent\",\n      \"title_status\": \"clean\",\n      \"zoning\": \"commercial\",\n      \"commercial_zoning_approval\": true\n    },\n    \"property_description\": \"Grade-A corporate office wing on the 5th floor of a premier tower on Ahmadu Bello Way, Victoria Island. Features panoramic Atlantic views, 24/7 central generator power, dual passenger lifts, dedicated server room, and high-speed fiber internet.\",\n    \"created_at\": \"2026-10-15T07:53:51.501113306+01:00\",\n    \"updated_at\": \"2026-10-15T07:53:51.501113306+01:00\",\n    \"details\": {\n      \"property_id\": \"9c989e6c-d320-4524-aa59-d5e6f44d1ca0\",\n      \"office_type\": \"open_plan_floor\",\n      \"floor_area_sqm\": 350,\n      \"workstation_capacity\": 45,\n      \"floor_number\": 5,\n      \"total_floors\": 10,\n      \"layout_type\": \"open_plan\",\n      \"number_of_rooms\": 4,\n      \"meeting_rooms\": 2,\n      \"toilets\": 4,\n      \"toilet_type\": \"private_ensuite\",\n      \"ceiling_height_meters\": 3.2,\n      \"has_reception_area\": true,\n      \"has_kitchenette\": true,\n      \"has_server_room\": true,\n      \"has_balcony\": true,\n      \"power_source\": \"dedicated_transformer\",\n      \"disco_band\": \"band_a\",\n      \"power_backup\": \"central_generator_24_7\",\n      \"generator_provision\": \"central_only\",\n      \"meter_type\": \"dedicated_prepaid\",\n      \"internet_infrastructure\": \"fiber_optic_ready\",\n      \"cooling_system\": \"central_chiller_hvac\",\n      \"has_elevator\": true,\n      \"elevators_count\": 2,\n      \"parking_spaces\": 8,\n      \"parking_ratio\": \"1_per_50_sqm\",\n      \"has_visitor_parking\": true,\n      \"access_control\": \"biometric_turnstiles\",\n      \"pricing_model\": \"per_sqm_per_annum\",\n      \"price_per_sqm\": 128571.43,\n      \"service_charge\": 8500000,\n      \"caution_fee\": 3500000,\n      \"agency_fee_percent\": 10,\n      \"legal_fee_percent\": 10,\n      \"min_lease_period_years\": 2,\n      \"rent_escalation_rate\": 10,\n      \"fit_out_condition\": \"semi_fitted\",\n      \"cleaning_service_included\": false,\n      \"signage_branding_allowed\": true,\n      \"security_features\": [\n        \"uniformed_guards_24_7\",\n        \"cctv_surveillance\",\n        \"biometric_access_control\",\n        \"rfid_turnstiles\"\n      ],\n      \"fire_safety_equipment\": [\n        \"smoke_detectors\",\n        \"automatic_water_sprinklers\",\n        \"fire_extinguishers\",\n        \"emergency_exit_stairs\"\n      ]\n    },\n    \"is_sponsored\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - reached free tier limit posting",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"office_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 45000000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"address\": {\n            \"street\": \"Ahmadu Bello Way\",\n            \"area\": \"Victoria Island\",\n            \"lga\": \"Eti-Osa\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.4281,\n            \"longitude\": 3.4219,\n            \"neighborhood\": \"Victoria Island Financial Core\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Babatunde Alabi\",\n            \"phone\": \"+234-803-555-0192\",\n            \"email\": \"babatunde.alabi@corprealty.ng\",\n            \"company\": \"Sterling Corporate Realty Nigeria\",\n            \"license_number\": \"NG-CORP-8812\"\n        },\n        \"property_description\": \"Grade-A corporate office wing on the 5th floor of a premier tower on Ahmadu Bello Way, Victoria Island. Features panoramic Atlantic views, 24/7 central generator power, dual passenger lifts, dedicated server room, and high-speed fiber internet.\",\n        \"images\": {\n            \"main\": \"https://example.com/images/off_vi_main.jpg\",\n            \"gallery\": [\n                \"https://example.com/images/off_vi_openplan.jpg\",\n                \"https://example.com/images/off_vi_boardroom.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"governors_consent\",\n            \"title_status\": \"clean\",\n            \"zoning\": \"commercial\",\n            \"commercial_zoning_approval\": true\n        },\n        \"office_specifications\": {\n            \"office_type\": \"open_plan_floor\",\n            \"floor_area_sqm\": 350.0,\n            \"workstation_capacity\": 45,\n            \"floor_number\": 5,\n            \"total_floors\": 10,\n            \"layout_type\": \"open_plan\",\n            \"number_of_rooms\": 4,\n            \"meeting_rooms\": 2,\n            \"toilets\": 4,\n            \"toilet_type\": \"private_ensuite\",\n            \"ceiling_height_meters\": 3.2,\n            \"has_reception_area\": true,\n            \"has_kitchenette\": true,\n            \"has_server_room\": true,\n            \"has_balcony\": true,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"power_backup\": \"central_generator_24_7\",\n            \"generator_provision\": \"central_only\",\n            \"meter_type\": \"dedicated_prepaid\",\n            \"internet_infrastructure\": \"fiber_optic_ready\",\n            \"cooling_system\": \"central_chiller_hvac\",\n            \"has_elevator\": true,\n            \"elevators_count\": 2,\n            \"parking_spaces\": 8,\n            \"parking_ratio\": \"1_per_50_sqm\",\n            \"has_visitor_parking\": true,\n            \"access_control\": \"biometric_turnstiles\",\n            \"pricing_model\": \"per_sqm_per_annum\",\n            \"price_per_sqm\": 128571.43,\n            \"service_charge\": 8500000,\n            \"caution_fee\": 3500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 2,\n            \"rent_escalation_rate\": 10,\n            \"fit_out_condition\": \"semi_fitted\",\n            \"cleaning_service_included\": false,\n            \"signage_branding_allowed\": true,\n            \"security_features\": [\n                \"uniformed_guards_24_7\",\n                \"cctv_surveillance\",\n                \"biometric_access_control\",\n                \"rfid_turnstiles\"\n            ],\n            \"fire_safety_equipment\": [\n                \"smoke_detectors\",\n                \"automatic_water_sprinklers\",\n                \"fire_extinguishers\",\n                \"emergency_exit_stairs\"\n            ]\n        }\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "6d492676-84cb-4f08-a245-2d17a060b038"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:38:28 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "126"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"free property listing limit reached; upgrade to a listing subscription to publish more properties\"\n}"
                 }
               ]
             },
@@ -9037,7 +9043,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"warehouse_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 75000000,\n        \"currency\": \"NGN\",\n        \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n        \"address\": {\n            \"street\": \"14 Commercial Road, Industrial Estate\",\n            \"area\": \"Ikeja Industrial Estate\",\n            \"city\": \"Ikeja\",\n            \"lga\": \"Ikeja\",\n            \"state\": \"Lagos\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.5954,\n            \"longitude\": 3.3441,\n            \"landmark\": \"Near Guinness Nigeria Brewery & Oba Akran Avenue\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Adeola Olanrewaju\",\n            \"phone\": \"+2348039876543\",\n            \"email\": \"adeola.industrial@renta.ng\",\n            \"whatsapp\": \"+2348039876543\"\n        },\n        \"images\": {\n            \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n            \"gallery\": [\n                \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"certificate_of_occupancy\",\n            \"c_of_o_number\": \"IKJ/IND/1992/084\",\n            \"zoning\": \"heavy_industrial\",\n            \"environmental_clearance\": \"LASEPA_EIA_approved\"\n        },\n        \"warehouse_specifications\": {\n            \"warehouse_type\": \"storage_distribution\",\n            \"total_covered_area_sqm\": 2500.0,\n            \"plot_size_sqm\": 4500.0,\n            \"clear_ceiling_height_meters\": 11.5,\n            \"floor_load_capacity_tons\": 15.0,\n            \"office_space_sqm\": 250.0,\n            \"number_of_bays\": 4,\n            \"toilets\": 6,\n            \"loading_docks_count\": 4,\n            \"drive_in_doors_count\": 2,\n            \"truck_turning_radius_meters\": 35.0,\n            \"trailer_parking_spaces\": 10,\n            \"road_access_type\": \"paved_tarred_industrial_road\",\n            \"access_road_width_meters\": 18.0,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"has_three_phase_power\": true,\n            \"dedicated_transformer_capacity_kva\": 500,\n            \"power_backup\": \"dual_diesel_generators\",\n            \"generator_fuel_storage_liters\": 10000,\n            \"meter_type\": \"dedicated_md_meter\",\n            \"water_source\": \"industrial_borehole_treatment\",\n            \"drainage_system\": \"covered_concrete_channels\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 30000,\n            \"service_charge\": 12000000,\n            \"caution_fee\": 7500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 3,\n            \"rent_escalation_rate\": 10.0,\n            \"has_perimeter_fencing\": true,\n            \"has_security_gatehouse\": true,\n            \"has_cctv_coverage\": true,\n            \"environmental_compliance_approved\": true,\n            \"industrial_zoning_approved\": true,\n            \"fire_suppression_system\": {\n                \"system_type\": \"automated_sprinkler_and_hydrant\",\n                \"has_ceiling_sprinklers\": true,\n                \"has_fire_hydrant_ring\": true,\n                \"dedicated_fire_water_storage_liters\": 50000,\n                \"fire_extinguisher_types\": [\"co2\", \"dry_chemical_powder\", \"foam\"]\n            },\n            \"security_features\": [\n                \"24_7_armed_industrial_guards\",\n                \"cctv_perimeter_and_dock_monitoring\",\n                \"automated_boom_barrier\",\n                \"electric_barbed_wire_fencing\"\n            ],\n            \"safety_features\": [\n                \"emergency_assembly_point\",\n                \"industrial_first_aid_station\",\n                \"emergency_eyewash_shower\",\n                \"safety_walkway_line_markings\"\n            ]\n        }\n    }\n}",
+                  "raw": "{\n    \"warehouse_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 75000000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n        \"address\": {\n            \"street\": \"14 Commercial Road, Industrial Estate\",\n            \"area\": \"Ikeja Industrial Estate\",\n            \"city\": \"Ikeja\",\n            \"lga\": \"Ikeja\",\n            \"state\": \"Lagos\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.5954,\n            \"longitude\": 3.3441,\n            \"landmark\": \"Near Guinness Nigeria Brewery & Oba Akran Avenue\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Adeola Olanrewaju\",\n            \"phone\": \"+2348039876543\",\n            \"email\": \"adeola.industrial@renta.ng\",\n            \"whatsapp\": \"+2348039876543\"\n        },\n        \"images\": {\n            \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n            \"gallery\": [\n                \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"certificate_of_occupancy\",\n            \"c_of_o_number\": \"IKJ/IND/1992/084\",\n            \"zoning\": \"heavy_industrial\",\n            \"environmental_clearance\": \"LASEPA_EIA_approved\"\n        },\n        \"warehouse_specifications\": {\n            \"warehouse_type\": \"storage_distribution\",\n            \"total_covered_area_sqm\": 2500.0,\n            \"plot_size_sqm\": 4500.0,\n            \"clear_ceiling_height_meters\": 11.5,\n            \"floor_load_capacity_tons\": 15.0,\n            \"office_space_sqm\": 250.0,\n            \"number_of_bays\": 4,\n            \"toilets\": 6,\n            \"loading_docks_count\": 4,\n            \"drive_in_doors_count\": 2,\n            \"truck_turning_radius_meters\": 35.0,\n            \"trailer_parking_spaces\": 10,\n            \"road_access_type\": \"paved_tarred_industrial_road\",\n            \"access_road_width_meters\": 18.0,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"has_three_phase_power\": true,\n            \"dedicated_transformer_capacity_kva\": 500,\n            \"power_backup\": \"dual_diesel_generators\",\n            \"generator_fuel_storage_liters\": 10000,\n            \"meter_type\": \"dedicated_md_meter\",\n            \"water_source\": \"industrial_borehole_treatment\",\n            \"drainage_system\": \"covered_concrete_channels\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 30000,\n            \"service_charge\": 12000000,\n            \"caution_fee\": 7500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 3,\n            \"rent_escalation_rate\": 10.0,\n            \"has_perimeter_fencing\": true,\n            \"has_security_gatehouse\": true,\n            \"has_cctv_coverage\": true,\n            \"environmental_compliance_approved\": true,\n            \"industrial_zoning_approved\": true,\n            \"fire_suppression_system\": {\n                \"system_type\": \"automated_sprinkler_and_hydrant\",\n                \"has_ceiling_sprinklers\": true,\n                \"has_fire_hydrant_ring\": true,\n                \"dedicated_fire_water_storage_liters\": 50000,\n                \"fire_extinguisher_types\": [\"co2\", \"dry_chemical_powder\", \"foam\"]\n            },\n            \"security_features\": [\n                \"24_7_armed_industrial_guards\",\n                \"cctv_perimeter_and_dock_monitoring\",\n                \"automated_boom_barrier\",\n                \"electric_barbed_wire_fencing\"\n            ],\n            \"safety_features\": [\n                \"emergency_assembly_point\",\n                \"industrial_first_aid_station\",\n                \"emergency_eyewash_shower\",\n                \"safety_walkway_line_markings\"\n            ]\n        }\n    }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -9112,6 +9118,63 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": true,\n  \"message\": \"Property listing created successfully\",\n  \"data\": {\n    \"id\": \"49f41651-290e-4c8d-90bd-fb867f812977\",\n    \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"listing_id\": \"WHS-2026-49f416\",\n    \"listing_type\": \"warehouse\",\n    \"status\": \"lease\",\n    \"price\": 75000000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"street\": \"14 Commercial Road, Industrial Estate\",\n      \"area\": \"Ikeja Industrial Estate\",\n      \"city\": \"Ikeja\",\n      \"lga\": \"Ikeja\",\n      \"state\": \"Lagos\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"latitude\": 6.5954,\n      \"longitude\": 3.3441,\n      \"landmark\": \"Near Guinness Nigeria Brewery & Oba Akran Avenue\"\n    },\n    \"listing_date\": \"2026-10-15T08:38:36.354459383+01:00\",\n    \"agent_contact\": {\n      \"name\": \"Adeola Olanrewaju\",\n      \"phone\": \"+2348039876543\",\n      \"email\": \"adeola.industrial@renta.ng\",\n      \"whatsapp\": \"+2348039876543\"\n    },\n    \"images\": {\n      \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n      \"gallery\": [\n        \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n        \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n        \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n      ]\n    },\n    \"amenities\": {},\n    \"nearby_places\": {},\n    \"legal_disclosures\": {\n      \"title_type\": \"certificate_of_occupancy\",\n      \"c_of_o_number\": \"IKJ/IND/1992/084\",\n      \"zoning\": \"heavy_industrial\",\n      \"environmental_clearance\": \"LASEPA_EIA_approved\"\n    },\n    \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n    \"created_at\": \"2026-10-15T08:38:36.354459383+01:00\",\n    \"updated_at\": \"2026-10-15T08:38:36.354459383+01:00\",\n    \"details\": {\n      \"property_id\": \"49f41651-290e-4c8d-90bd-fb867f812977\",\n      \"warehouse_type\": \"storage_distribution\",\n      \"total_covered_area_sqm\": 2500,\n      \"plot_size_sqm\": 4500,\n      \"clear_ceiling_height_meters\": 11.5,\n      \"floor_load_capacity_tons\": 15,\n      \"office_space_sqm\": 250,\n      \"number_of_bays\": 4,\n      \"toilets\": 6,\n      \"loading_docks_count\": 4,\n      \"drive_in_doors_count\": 2,\n      \"truck_turning_radius_meters\": 35,\n      \"trailer_parking_spaces\": 10,\n      \"road_access_type\": \"paved_tarred_industrial_road\",\n      \"access_road_width_meters\": 18,\n      \"power_source\": \"dedicated_transformer\",\n      \"disco_band\": \"band_a\",\n      \"has_three_phase_power\": true,\n      \"dedicated_transformer_capacity_kva\": 500,\n      \"power_backup\": \"dual_diesel_generators\",\n      \"generator_fuel_storage_liters\": 10000,\n      \"meter_type\": \"dedicated_md_meter\",\n      \"water_source\": \"industrial_borehole_treatment\",\n      \"drainage_system\": \"covered_concrete_channels\",\n      \"pricing_model\": \"per_annum\",\n      \"price_per_sqm\": 30000,\n      \"service_charge\": 12000000,\n      \"caution_fee\": 7500000,\n      \"agency_fee_percent\": 10,\n      \"legal_fee_percent\": 10,\n      \"min_lease_period_years\": 3,\n      \"rent_escalation_rate\": 10,\n      \"has_perimeter_fencing\": true,\n      \"has_security_gatehouse\": true,\n      \"has_cctv_coverage\": true,\n      \"fire_suppression_system\": {\n        \"system_type\": \"automated_sprinkler_and_hydrant\",\n        \"has_ceiling_sprinklers\": true,\n        \"has_fire_hydrant_ring\": true,\n        \"dedicated_fire_water_storage_liters\": 50000,\n        \"fire_extinguisher_types\": [\n          \"co2\",\n          \"dry_chemical_powder\",\n          \"foam\"\n        ]\n      },\n      \"environmental_compliance_approved\": true,\n      \"industrial_zoning_approved\": true,\n      \"security_features\": [\n        \"24_7_armed_industrial_guards\",\n        \"cctv_perimeter_and_dock_monitoring\",\n        \"automated_boom_barrier\",\n        \"electric_barbed_wire_fencing\"\n      ],\n      \"safety_features\": [\n        \"emergency_assembly_point\",\n        \"industrial_first_aid_station\",\n        \"emergency_eyewash_shower\",\n        \"safety_walkway_line_markings\"\n      ]\n    },\n    \"is_sponsored\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - reached free tier limit posting",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"warehouse_listing\": {\n        \"status\": \"for_rent\",\n        \"price\": 75000000,\n        \"inspection_fee\": 5000,\n        \"currency\": \"NGN\",\n        \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n        \"address\": {\n            \"street\": \"14 Commercial Road, Industrial Estate\",\n            \"area\": \"Ikeja Industrial Estate\",\n            \"city\": \"Ikeja\",\n            \"lga\": \"Ikeja\",\n            \"state\": \"Lagos\",\n            \"country\": \"Nigeria\"\n        },\n        \"location\": {\n            \"latitude\": 6.5954,\n            \"longitude\": 3.3441,\n            \"landmark\": \"Near Guinness Nigeria Brewery & Oba Akran Avenue\"\n        },\n        \"agent_contact\": {\n            \"name\": \"Adeola Olanrewaju\",\n            \"phone\": \"+2348039876543\",\n            \"email\": \"adeola.industrial@renta.ng\",\n            \"whatsapp\": \"+2348039876543\"\n        },\n        \"images\": {\n            \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n            \"gallery\": [\n                \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n                \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n            ]\n        },\n        \"legal_disclosures\": {\n            \"title_type\": \"certificate_of_occupancy\",\n            \"c_of_o_number\": \"IKJ/IND/1992/084\",\n            \"zoning\": \"heavy_industrial\",\n            \"environmental_clearance\": \"LASEPA_EIA_approved\"\n        },\n        \"warehouse_specifications\": {\n            \"warehouse_type\": \"storage_distribution\",\n            \"total_covered_area_sqm\": 2500.0,\n            \"plot_size_sqm\": 4500.0,\n            \"clear_ceiling_height_meters\": 11.5,\n            \"floor_load_capacity_tons\": 15.0,\n            \"office_space_sqm\": 250.0,\n            \"number_of_bays\": 4,\n            \"toilets\": 6,\n            \"loading_docks_count\": 4,\n            \"drive_in_doors_count\": 2,\n            \"truck_turning_radius_meters\": 35.0,\n            \"trailer_parking_spaces\": 10,\n            \"road_access_type\": \"paved_tarred_industrial_road\",\n            \"access_road_width_meters\": 18.0,\n            \"power_source\": \"dedicated_transformer\",\n            \"disco_band\": \"band_a\",\n            \"has_three_phase_power\": true,\n            \"dedicated_transformer_capacity_kva\": 500,\n            \"power_backup\": \"dual_diesel_generators\",\n            \"generator_fuel_storage_liters\": 10000,\n            \"meter_type\": \"dedicated_md_meter\",\n            \"water_source\": \"industrial_borehole_treatment\",\n            \"drainage_system\": \"covered_concrete_channels\",\n            \"pricing_model\": \"per_annum\",\n            \"price_per_sqm\": 30000,\n            \"service_charge\": 12000000,\n            \"caution_fee\": 7500000,\n            \"agency_fee_percent\": 10,\n            \"legal_fee_percent\": 10,\n            \"min_lease_period_years\": 3,\n            \"rent_escalation_rate\": 10.0,\n            \"has_perimeter_fencing\": true,\n            \"has_security_gatehouse\": true,\n            \"has_cctv_coverage\": true,\n            \"environmental_compliance_approved\": true,\n            \"industrial_zoning_approved\": true,\n            \"fire_suppression_system\": {\n                \"system_type\": \"automated_sprinkler_and_hydrant\",\n                \"has_ceiling_sprinklers\": true,\n                \"has_fire_hydrant_ring\": true,\n                \"dedicated_fire_water_storage_liters\": 50000,\n                \"fire_extinguisher_types\": [\"co2\", \"dry_chemical_powder\", \"foam\"]\n            },\n            \"security_features\": [\n                \"24_7_armed_industrial_guards\",\n                \"cctv_perimeter_and_dock_monitoring\",\n                \"automated_boom_barrier\",\n                \"electric_barbed_wire_fencing\"\n            ],\n            \"safety_features\": [\n                \"emergency_assembly_point\",\n                \"industrial_first_aid_station\",\n                \"emergency_eyewash_shower\",\n                \"safety_walkway_line_markings\"\n            ]\n        }\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "e596a38e-a0e2-4083-96a8-275389b48f20"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:38:44 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "126"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"free property listing limit reached; upgrade to a listing subscription to publish more properties\"\n}"
                 }
               ]
             },
@@ -10283,7 +10346,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"start_date\": \"2026-11-01\",\n    \"end_date\": \"2026-11-07\",\n    \"exclude_weekends\": true,\n    \"start_time\": \"09:00\",\n    \"end_time\": \"17:00\",\n    \"slot_duration_minutes\": 30\n}",
+                  "raw": "{\n    \"start_date\": \"2026-10-27\",\n    \"end_date\": \"2026-11-07\",\n    \"exclude_weekends\": true,\n    \"start_time\": \"09:00\",\n    \"end_time\": \"17:00\",\n    \"slot_duration_minutes\": 30\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -11155,7 +11218,7 @@
                   "variable": [
                     {
                       "key": "property_id",
-                      "value": "ad7f7a69-09fc-44e4-a5e5-15ceccd31701"
+                      "value": "8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9"
                     },
                     {
                       "key": "proid",
@@ -11167,7 +11230,7 @@
               },
               "response": [
                 {
-                  "name": "200 - SUCCESS",
+                  "name": "200 - Success",
                   "originalRequest": {
                     "method": "POST",
                     "header": [],
@@ -11193,7 +11256,7 @@
                       "variable": [
                         {
                           "key": "property_id",
-                          "value": "3078ff0c-9976-4e2f-b13e-7d541fd7177f"
+                          "value": "8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9"
                         },
                         {
                           "key": "proid",
@@ -11207,20 +11270,24 @@
                   "_postman_previewlanguage": "json",
                   "header": [
                     {
-                      "key": "content-type",
+                      "key": "Content-Type",
                       "value": "application/json"
                     },
                     {
-                      "key": "date",
-                      "value": "Tue, 08 Sep 2026 14:27:03 GMT"
+                      "key": "X-Request-Id",
+                      "value": "bbf9b105-a957-4d92-a24d-10fbeb28ecba"
                     },
                     {
-                      "key": "content-length",
-                      "value": "1636"
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:33:48 GMT"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection scheduled successfully\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"5a95c109-41f9-4b8a-9d3c-505808fd9627\",\n      \"slot_id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n      \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n      \"tenant_id\": \"usr_20260901233234\",\n      \"host_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"status\": \"confirmed\",\n      \"notes\": \"I want it to be as seeamless as possible\",\n      \"created_at\": \"2026-09-08T15:27:03.658951+01:00\",\n      \"updated_at\": \"2026-09-08T15:27:03.658951+01:00\"\n    },\n    \"slot\": {\n      \"id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n      \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n      \"slot_date\": \"2026-09-08\",\n      \"start_time\": \"09:30\",\n      \"end_time\": \"10:00\",\n      \"status\": \"booked\",\n      \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n      \"updated_at\": \"2026-09-08T15:27:03.658951+01:00\"\n    },\n    \"property\": {\n      \"id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n      \"listing_id\": \"APT-2026-3078ff\",\n      \"listing_type\": \"apartment\",\n      \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n      \"address\": {\n        \"lga\": \"Eti-Osa\",\n        \"area\": \"Lekki Phase 1\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"street\": \"123 Admiralty Way\",\n        \"country\": \"Nigeria\"\n      },\n      \"images\": {\n        \"main\": \"https://example.com/images/apt001_main.jpg\",\n        \"gallery\": [\n          \"https://example.com/images/apt001_1.jpg\",\n          \"https://example.com/images/apt001_2.jpg\"\n        ]\n      }\n    },\n    \"tenant\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"Douglas Hammes\",\n      \"email\": \"Jalyn_Walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\"\n    },\n    \"host\": {\n      \"id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"full_name\": \"Jeanne Kovacek\",\n      \"email\": \"Reynold_Grimes@yahoo.com\",\n      \"phone_number\": \"972-834-2043\"\n    }\n  }\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection scheduled successfully\",\n  \"data\": {\n    \"booking\": {\n      \"id\": \"2d21d571-f5c0-4f1c-88f5-738548221e68\",\n      \"slot_id\": \"7868b1db-921a-404a-96d2-49230b40ebee\",\n      \"property_id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n      \"tenant_id\": \"usr_20260901233234\",\n      \"host_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n      \"status\": \"pending\",\n      \"inspection_fee\": 5000,\n      \"payment_status\": \"pending_payment\",\n      \"payment_reference\": \"INS_20261027_B25FE0A963\",\n      \"notes\": \"I want it to be as seeamless as possible\",\n      \"tenant_confirmed\": false,\n      \"host_confirmed\": false,\n      \"rescheduled_count\": 0,\n      \"created_at\": \"2026-10-27T16:33:47.396645+01:00\",\n      \"updated_at\": \"2026-10-27T16:33:47.396645+01:00\"\n    },\n    \"slot\": {\n      \"id\": \"7868b1db-921a-404a-96d2-49230b40ebee\",\n      \"property_id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n      \"slot_date\": \"2026-10-27\",\n      \"start_time\": \"09:00\",\n      \"end_time\": \"09:30\",\n      \"status\": \"booked\",\n      \"created_at\": \"2026-10-27T16:32:05.178898+01:00\",\n      \"updated_at\": \"2026-10-27T16:33:47.396645+01:00\"\n    },\n    \"property\": {\n      \"id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n      \"listing_id\": \"APT-2026-8e31f0\",\n      \"listing_type\": \"apartment\",\n      \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n      \"address\": {\n        \"lga\": \"Eti-Osa\",\n        \"area\": \"Lekki Phase 1\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"street\": \"123 Admiralty Way\",\n        \"country\": \"Nigeria\"\n      },\n      \"images\": {\n        \"main\": \"https://example.com/images/apt001_main.jpg\",\n        \"gallery\": [\n          \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n          \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n        ]\n      }\n    },\n    \"tenant\": {\n      \"id\": \"usr_20260901233234\",\n      \"full_name\": \"douglas hammes\",\n      \"email\": \"jalyn_walsh59@gmail.com\",\n      \"phone_number\": \"494-402-8781\"\n    },\n    \"host\": {\n      \"id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n      \"full_name\": \"carol kirlin\",\n      \"email\": \"opal94@yahoo.com\",\n      \"phone_number\": \"2348115475531\"\n    },\n    \"inspection_fee\": 5000,\n    \"payment_status\": \"pending_payment\",\n    \"payment_reference\": \"INS_20261027_B25FE0A963\",\n    \"authorization_url\": \"https://checkout.paystack.com/vkp8bs9106mnljn\"\n  }\n}"
                 },
                 {
                   "name": "400 - bad request",
@@ -12196,6 +12263,140 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"inspection booking not found\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Verify Booking Payment",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reference\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/inspections/{{booking_id}}/verify-payment",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections",
+                    "{{booking_id}}",
+                    "verify-payment"
+                  ]
+                },
+                "description": "## Verify Inspection Fee Payment\n\nVerifies the Paystack transaction after the tenant completes payment in the mobile webview or Paystack popup.\n\n- **Endpoint**: `POST /api/v1/inspections/{id}/verify-payment`\n    \n- **Authentication**: `Bearer`  (Tenant only)\n    \n- **Path Parameter**:\n    \n    - `id` _(required, UUID)_: The inspection booking ID.\n        \n\n### Request Body _(Optional)_\n\nThe request body is **completely optional**. If omitted or `{}` is passed, the backend automatically looks up the stored `payment_reference` for that booking:\n\n```\njson{}\n\n ```\n\n_(Optional fallback if passing an explicit reference)_:\n\n```\njson{  \"reference\": \"INS_20261027_B25FE0A963\"}\n\n ```\n\n_Note: You can also append_ `_?reference=INS_..._` _as a URL query param._\n\n---\n\n### Behavior Matrix\n\n| Booking Type | Status Before Verify | Request Body | Result |\n| --- | --- | --- | --- |\n| **Free Inspection** (`fee = 0`) | `confirmed` / `free` | `{}` | Returns `200 OK` immediately (no gateway call needed). |\n| **Paid Inspection** (`fee > 0`) | `pending` / `pending_payment` | `{}` | Backend pulls stored reference, verifies with Paystack, updates status to `paid` and `confirmed`. |\n| **Paid Inspection** | `pending` / `pending_payment` | `{\"reference\": \"...\"}` | Uses explicitly supplied Paystack reference. |\n\n---\n\n### Example Responses\n\n#### 1\\. Success (`200 OK`)\n\n```\njson{  \"success\": true,  \"message\": \"Inspection fee payment verified successfully\",  \"data\": {    \"booking\": {      \"id\": \"2d21d571-f5c0-4f1c-88f5-738548221e68\",      \"status\": \"confirmed\",      \"inspection_fee\": 5000.0,      \"payment_status\": \"paid\",      \"payment_reference\": \"INS_20261027_B25FE0A963\",      \"tenant_confirmed\": false,      \"host_confirmed\": false    },    \"payment_status\": \"paid\",    \"inspection_fee\": 5000.0  }}\n\n ```\n\n#### 2\\. Payment Abandoned / Unsuccessful (`400 Bad Request`)\n\n```\njson{  \"success\": false,  \"error\": \"transaction verification failed: payment status is 'abandoned'\"}\n\n ```\n\n#### 3\\. Unauthorized Tenant (`403 Forbidden`)\n\n```\njson{  \"success\": false,  \"error\": \"unauthorized: you can only verify your own inspection bookings\"}\n\n ```"
+              },
+              "response": [
+                {
+                  "name": "400 - payment abandonded",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections/{{booking_id}}/verify-payment?reference=INS_20261027_B25FE0A963",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections",
+                        "{{booking_id}}",
+                        "verify-payment"
+                      ],
+                      "query": [
+                        {
+                          "key": "reference",
+                          "value": "INS_20261027_B25FE0A963"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "94d353ca-7095-4316-a2b5-9bb491ecff0d"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:58:43 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "91"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"transaction verification failed: payment status is 'abandoned'\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Get All Booked Inspections",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/inspections",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "inspections"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/inspections",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "inspections"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "f8bd3ecf-795f-4b49-8c15-3eae58681786"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Tue, 27 Oct 2026 15:50:50 GMT"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspections retrieved successfully\",\n  \"data\": {\n    \"inspections\": [\n      {\n        \"booking\": {\n          \"id\": \"a4acd905-e2b5-463b-9815-8bf09184d6ad\",\n          \"slot_id\": \"5a15a147-4586-43e7-9ee6-d0cd200b21b2\",\n          \"property_id\": \"1df73a43-ed3d-4d69-9101-db22379eb15d\",\n          \"tenant_id\": \"usr_20260901233234\",\n          \"host_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n          \"status\": \"confirmed\",\n          \"inspection_fee\": 0,\n          \"payment_status\": \"free\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"tenant_confirmed\": false,\n          \"host_confirmed\": false,\n          \"rescheduled_count\": 0,\n          \"created_at\": \"2026-10-27T16:11:04.646207+01:00\",\n          \"updated_at\": \"2026-10-27T16:11:04.646207+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"5a15a147-4586-43e7-9ee6-d0cd200b21b2\",\n          \"property_id\": \"1df73a43-ed3d-4d69-9101-db22379eb15d\",\n          \"slot_date\": \"2026-10-27\",\n          \"start_time\": \"09:00\",\n          \"end_time\": \"09:30\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-10-27T16:07:51.696013+01:00\",\n          \"updated_at\": \"2026-10-27T16:11:04.646207+01:00\"\n        },\n        \"property\": {\n          \"id\": \"1df73a43-ed3d-4d69-9101-db22379eb15d\",\n          \"listing_id\": \"WHS-2026-1df73a\",\n          \"listing_type\": \"warehouse\",\n          \"property_description\": \"Prime 2,500 SQM High-Bay Distribution Facility with 4 Loading Docks & 500KVA Transformer in Ikeja Industrial Estate\",\n          \"address\": {\n            \"lga\": \"Ikeja\",\n            \"area\": \"Ikeja Industrial Estate\",\n            \"city\": \"Ikeja\",\n            \"state\": \"Lagos\",\n            \"street\": \"14 Commercial Road, Industrial Estate\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"cover\": \"https://images.renta.ng/warehouses/ikeja-hub-01.jpg\",\n            \"gallery\": [\n              \"https://images.renta.ng/warehouses/ikeja-hub-exterior.jpg\",\n              \"https://images.renta.ng/warehouses/ikeja-hub-bays.jpg\",\n              \"https://images.renta.ng/warehouses/ikeja-hub-docks.jpg\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"usr_20260901233234\",\n          \"full_name\": \"douglas hammes\",\n          \"email\": \"jalyn_walsh59@gmail.com\",\n          \"phone_number\": \"494-402-8781\"\n        },\n        \"host\": {\n          \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n          \"full_name\": \"josh hoppe\",\n          \"email\": \"delbert_volkman@hotmail.com\",\n          \"phone_number\": \"483-824-8808\"\n        },\n        \"inspection_fee\": 0,\n        \"payment_status\": \"free\"\n      },\n      {\n        \"booking\": {\n          \"id\": \"2d21d571-f5c0-4f1c-88f5-738548221e68\",\n          \"slot_id\": \"7868b1db-921a-404a-96d2-49230b40ebee\",\n          \"property_id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n          \"tenant_id\": \"usr_20260901233234\",\n          \"host_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n          \"status\": \"pending\",\n          \"inspection_fee\": 5000,\n          \"payment_status\": \"pending_payment\",\n          \"payment_reference\": \"INS_20261027_B25FE0A963\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"tenant_confirmed\": false,\n          \"host_confirmed\": false,\n          \"rescheduled_count\": 0,\n          \"created_at\": \"2026-10-27T16:33:47.396645+01:00\",\n          \"updated_at\": \"2026-10-27T16:33:47.396645+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"7868b1db-921a-404a-96d2-49230b40ebee\",\n          \"property_id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n          \"slot_date\": \"2026-10-27\",\n          \"start_time\": \"09:00\",\n          \"end_time\": \"09:30\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-10-27T16:32:05.178898+01:00\",\n          \"updated_at\": \"2026-10-27T16:33:47.396645+01:00\"\n        },\n        \"property\": {\n          \"id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n          \"listing_id\": \"APT-2026-8e31f0\",\n          \"listing_type\": \"apartment\",\n          \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n          \"address\": {\n            \"lga\": \"Eti-Osa\",\n            \"area\": \"Lekki Phase 1\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"street\": \"123 Admiralty Way\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n              \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n              \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"usr_20260901233234\",\n          \"full_name\": \"douglas hammes\",\n          \"email\": \"jalyn_walsh59@gmail.com\",\n          \"phone_number\": \"494-402-8781\"\n        },\n        \"host\": {\n          \"id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n          \"full_name\": \"carol kirlin\",\n          \"email\": \"opal94@yahoo.com\",\n          \"phone_number\": \"2348115475531\"\n        },\n        \"inspection_fee\": 5000,\n        \"payment_status\": \"pending_payment\",\n        \"payment_reference\": \"INS_20261027_B25FE0A963\"\n      },\n      {\n        \"booking\": {\n          \"id\": \"ce92f5d5-e98b-4ce7-b73f-4b928cdc2b19\",\n          \"slot_id\": \"23536d91-c92f-4d9f-90f3-d04c3324d306\",\n          \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n          \"tenant_id\": \"usr_20260901233234\",\n          \"host_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n          \"status\": \"confirmed\",\n          \"inspection_fee\": 0,\n          \"payment_status\": \"free\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"tenant_confirmed\": true,\n          \"host_confirmed\": false,\n          \"tenant_confirmed_at\": \"2026-10-05T14:06:20.329929+01:00\",\n          \"rescheduled_count\": 1,\n          \"reschedule_reason\": \"States real-time\",\n          \"created_at\": \"2026-10-05T13:42:18.532922+01:00\",\n          \"updated_at\": \"2026-10-05T14:06:20.329929+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"23536d91-c92f-4d9f-90f3-d04c3324d306\",\n          \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n          \"slot_date\": \"2026-10-05\",\n          \"start_time\": \"10:30\",\n          \"end_time\": \"11:00\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-10-05T12:20:27.614825+01:00\",\n          \"updated_at\": \"2026-10-05T13:45:24.116716+01:00\"\n        },\n        \"property\": {\n          \"id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n          \"listing_id\": \"APT-2026-ad7f7a\",\n          \"listing_type\": \"apartment\",\n          \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n          \"address\": {\n            \"lga\": \"Eti-Osa\",\n            \"area\": \"Lekki Phase 1\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"street\": \"123 Admiralty Way\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n              \"https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fprivateproperty.ng%2Flistings%2F5-bedroom-house-for-rent-lekki-phase-1-lagos-8PBCBS&ved=0CBYQjRxqGAoTCMjt2pfB9ZYDFQAAAAAdAAAAABCGAQ&opi=89978449\",\n              \"https://www.google.com/imgres?q=houses%20for%20rent&imgurl=https%3A%2F%2Fimages.nigeriapropertycentre.com%2Fproperties%2Fimages%2Fthumbs%2F3666784%2F06aa1e24e17f22-1-bedroom-terraced-duplex-terraced-duplexes-for-rent-lekki-phase-1-lekki-lagos.webp&imgrefurl=https%3A%2F%2Fnigeriapropertycentre.com%2Ffor-rent%2Fhouses%2Flagos%2Fshowtype%3Fbedrooms%3D1&docid=uVuALVPdrpzFNM&tbnid=D0YXp3ujuXfbNM&vet=12ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA..i&w=400&h=300&hcb=2&ved=2ahUKEwiO6uuVwfWWAxXRQkEAHUg5L1AQnPAOegUI2gMQAA\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"usr_20260901233234\",\n          \"full_name\": \"douglas hammes\",\n          \"email\": \"jalyn_walsh59@gmail.com\",\n          \"phone_number\": \"494-402-8781\"\n        },\n        \"host\": {\n          \"id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n          \"full_name\": \"josh hoppe\",\n          \"email\": \"delbert_volkman@hotmail.com\",\n          \"phone_number\": \"483-824-8808\"\n        },\n        \"inspection_fee\": 0,\n        \"payment_status\": \"free\"\n      },\n      {\n        \"booking\": {\n          \"id\": \"5a95c109-41f9-4b8a-9d3c-505808fd9627\",\n          \"slot_id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"tenant_id\": \"usr_20260901233234\",\n          \"host_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n          \"status\": \"cancelled\",\n          \"inspection_fee\": 0,\n          \"payment_status\": \"free\",\n          \"notes\": \"I want it to be as seeamless as possible\",\n          \"tenant_confirmed\": false,\n          \"host_confirmed\": false,\n          \"rescheduled_count\": 0,\n          \"created_at\": \"2026-09-08T15:27:03.658951+01:00\",\n          \"updated_at\": \"2026-09-08T15:45:14.125973+01:00\"\n        },\n        \"slot\": {\n          \"id\": \"96b889fd-576b-4737-92b4-23977d52ff5f\",\n          \"property_id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"slot_date\": \"2026-09-08\",\n          \"start_time\": \"09:30\",\n          \"end_time\": \"10:00\",\n          \"status\": \"booked\",\n          \"created_at\": \"2026-09-08T13:04:26.991316+01:00\",\n          \"updated_at\": \"2026-09-23T20:12:31.303908+01:00\"\n        },\n        \"property\": {\n          \"id\": \"3078ff0c-9976-4e2f-b13e-7d541fd7177f\",\n          \"listing_id\": \"APT-2026-3078ff\",\n          \"listing_type\": \"apartment\",\n          \"property_description\": \"Stunning luxury 2-bedroom serviced apartment located in Lekki Phase 1, Lagos. Features POP ceiling, fitted kitchen, 24/7 power backup, and dedicated parking.\",\n          \"address\": {\n            \"lga\": \"Eti-Osa\",\n            \"area\": \"Lekki Phase 1\",\n            \"city\": \"Lagos\",\n            \"state\": \"Lagos State\",\n            \"street\": \"123 Admiralty Way\",\n            \"country\": \"Nigeria\"\n          },\n          \"images\": {\n            \"main\": \"https://example.com/images/apt001_main.jpg\",\n            \"gallery\": [\n              \"https://example.com/images/apt001_1.jpg\",\n              \"https://example.com/images/apt001_2.jpg\"\n            ]\n          }\n        },\n        \"tenant\": {\n          \"id\": \"usr_20260901233234\",\n          \"full_name\": \"douglas hammes\",\n          \"email\": \"jalyn_walsh59@gmail.com\",\n          \"phone_number\": \"494-402-8781\"\n        },\n        \"host\": {\n          \"id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n          \"full_name\": \"jeanne kovacek\",\n          \"email\": \"reynold_grimes@yahoo.com\",\n          \"phone_number\": \"972-834-2043\"\n        },\n        \"inspection_fee\": 0,\n        \"payment_status\": \"free\"\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"has_next\": false,\n      \"has_prev\": false,\n      \"per_page\": 20,\n      \"total_pages\": 1,\n      \"total_records\": 4\n    }\n  }\n}"
                 }
               ]
             }
