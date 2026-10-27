@@ -1,4 +1,13 @@
-import React, { useState } from 'react';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import {
+  useCreateInspectionSlotMutation,
+  useCreateInspectionSlotsBatchMutation,
+} from '@/services/landlordApi';
+import { CreateBatchSlotsPayload } from '@/types/landlord';
+import { useToast } from '@omnitoast/native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -11,15 +20,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import {
-  useCreateInspectionSlotMutation,
-  useCreateInspectionSlotsBatchMutation,
-} from '@/services/landlordApi';
-import { CreateBatchSlotsPayload } from '@/types/landlord';
-import { useToast } from '@omnitoast/native';
 import { useSelector } from 'react-redux';
 
 interface BatchInspectionSlotModalProps {
@@ -558,7 +558,7 @@ export function BatchInspectionSlotModal({
                       onPress={() => applyPresetRange(7)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} />
+                      {/* <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} /> */}
                       <Text style={styles.presetChipText}>+7 Days</Text>
                     </TouchableOpacity>
 
@@ -567,7 +567,7 @@ export function BatchInspectionSlotModal({
                       onPress={() => applyPresetRange(14)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} />
+                      {/* <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} /> */}
                       <Text style={styles.presetChipText}>+14 Days</Text>
                     </TouchableOpacity>
 
@@ -576,7 +576,7 @@ export function BatchInspectionSlotModal({
                       onPress={() => applyPresetRange(30)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} />
+                      {/* <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} /> */}
                       <Text style={styles.presetChipText}>+30 Days</Text>
                     </TouchableOpacity>
                   </View>
