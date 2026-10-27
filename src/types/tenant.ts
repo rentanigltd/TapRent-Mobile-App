@@ -46,6 +46,11 @@ export interface UpdateTenantProfilePayload {
 }
 
 export interface RentApplicationPayload {
+    proposed_move_in_date?: string; // YYYY-MM-DD
+    lease_duration_months?: number; // Integer e.g. 6, 12, 24
+    offered_rent?: number;          // Optional negotiated amount
+    notes?: string;                 // Optional tenant notes / terms
+    // Backward compatibility aliases
     move_in_date?: string;
     lease_term_months?: number;
     additional_notes?: string;
@@ -54,13 +59,22 @@ export interface RentApplicationPayload {
 export interface RentApplicationData {
     id: string;
     property_id: string;
-    tenant_id: string;
-    status: 'pending' | 'accepted' | 'rejected';
+    property_title?: string;
+    property_address?: string;
+    landlord_id?: string;
+    tenant_id?: string;
+    status: 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'cancelled';
+    proposed_move_in_date?: string;
+    lease_duration_months?: number;
+    offered_rent?: number;
+    notes?: string;
+    rejection_reason?: string;
+    created_at: string;
+    updated_at: string;
+    // Backward compatibility aliases
     move_in_date?: string;
     lease_term_months?: number;
     additional_notes?: string;
-    created_at: string;
-    updated_at: string;
     property?: {
         id: string;
         title: string;

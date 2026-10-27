@@ -33,6 +33,20 @@ export const tenantApi = api.injectEndpoints({
       providesTags: ['Tenant'],
     }),
 
+    getTenantApplicationById: builder.query<ApiResponse<RentApplicationData>, string>({
+      query: (application_id) => `/tenant/applications/${application_id}`,
+      providesTags: (_res, _err, id) => [{ type: 'Tenant', id }],
+    }),
+
+    cancelTenantApplication: builder.mutation<ApiResponse<RentApplicationData>, { application_id: string; reason?: string }>({
+      query: ({ application_id, reason }) => ({
+        url: `/tenant/applications/${application_id}/cancel`,
+        method: 'POST',
+        body: reason ? { reason } : {},
+      }),
+      invalidatesTags: ['Tenant'],
+    }),
+
     getActiveTenancy: builder.query<ApiResponse<ActiveTenancyData>, void>({
       query: () => '/tenant/tenancies/active',
       providesTags: ['Tenant'],
@@ -46,5 +60,7 @@ export const {
   useUpdateTenantProfileMutation,
   useApplyForRentMutation,
   useGetTenantApplicationsQuery,
+  useGetTenantApplicationByIdQuery,
+  useCancelTenantApplicationMutation,
   useGetActiveTenancyQuery,
 } = tenantApi;

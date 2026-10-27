@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(inspection): Correct inspection payment, escrow messaging, and remove unconfirmed claims (T06)
+
+- Removed unverified claims ("100% Protected", "slot reserved", "escrow has been processed") when no authoritative transaction confirmation exists.
+- Removed hardcoded default ₦5,000 fee and arbitrary escrow claims from inspection booking ([booking.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/booking.tsx)), wallet notice ([EscrowDepositNoticeBanner.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/wallet/EscrowDepositNoticeBanner.tsx)), and post-inspection summary ([post-inspection.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/post-inspection.tsx)).
+- Removed unsupported "Pay Escrow (₦5,000)" button from calendar inspection cards ([calendar.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx)) and booking confirmation modal to eliminate dead-end wallet routing.
+- Clarified wallet notice and hook messaging ([useWallet.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useWallet.ts)) to reflect that upfront wallet escrow deposits are neither required nor supported for inspection appointments.
+- Added regression tests `DEF-09.1` through `DEF-09.4` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(chat): Remove simulated review success and enforce review eligibility (T05)
 
 - Applied `useCheckReviewEligibilityQuery` (`GET /reviews/eligibility`) in `ChatDetails` (`src/app/(app)/message/details.tsx`) to validate whether the current user is eligible to review the conversation counterpart.
