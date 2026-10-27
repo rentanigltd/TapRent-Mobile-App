@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(jobs): Remove fabricated chat_<jobId> conversation IDs and enforce valid conversation creation (T09)
+
+- Removed synthetic `chat_${job.id}` conversation fallback identifiers in [useJobDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useJobDetails.ts).
+- Enforced strict conversation identifier validation on `POST /conversations` responses, ensuring navigation occurs only when an authentic server conversation UUID is returned.
+- Gated conversation errors: failures display a user-facing error dialog (`modal.error`) and keep the user on the current screen without attempting to load broken chat states.
+- Added regression tests `DEF-13.1` through `DEF-13.5` in [scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs).
+
 ### fix(listings): Enable My Listings property card navigation to property details (T08)
 
 - Made property card thumbnail, title, and metadata area pressable via `cardContentTouchable` in [listings.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx).

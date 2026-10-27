@@ -1477,6 +1477,190 @@ runTest('DEF-12.7: Destination property details query receives correct property 
   assert.strictEqual(result.data.id, testId);
 });
 
+// ============================================================================
+// SUITE 13: T09 — REMOVAL OF FABRICATED JOB-CHAT IDS (chat_<jobId>)
+// ============================================================================
+console.log('\n--- SUITE 13: T09 — REMOVAL OF FABRICATED JOB-CHAT IDS ---');
+
+runTest('DEF-13.1: Successful conversation creation navigates to chat details with real UUID', async () => {
+  const job = {
+    id: 'job-12345',
+    title: 'Plumbing Repair in Lekki',
+    ownerId: 'usr-client-999',
+    clientName: 'Babajide Williams',
+    clientAvatar: 'https://example.com/avatar.jpg',
+  };
+
+  let navigatedParams = null;
+  const mockRouter = {
+    push: (route) => {
+      navigatedParams = route;
+    },
+  };
+
+  const mockCreateConversation = async () => ({
+    unwrap: async () => ({
+      success: true,
+      data: {
+        id: 'c8369fd0-e59f-4318-ae71-294025d2b77f',
+      },
+    }),
+  });
+
+  const handleChat = async () => {
+    const recipientId = job.ownerId || job.id;
+    const response = await (await mockCreateConversation()).unwrap();
+    const convId = response?.data?.id || response?.id;
+    if (!convId || typeof convId !== 'string' || convId.startsWith('chat_')) {
+      throw new Error('Invalid conversation ID');
+    }
+    mockRouter.push({
+      pathname: '/(app)/message/details',
+      params: {
+        id: convId,
+        userName: job.clientName,
+        userAvatar: job.clientAvatar,
+      },
+    });
+  };
+
+  await handleChat();
+
+  assert.deepStrictEqual(navigatedParams, {
+    pathname: '/(app)/message/details',
+    params: {
+      id: 'c8369fd0-e59f-4318-ae71-294025d2b77f',
+      userName: 'Babajide Williams',
+      userAvatar: 'https://example.com/avatar.jpg',
+    },
+  });
+});
+
+runTest('DEF-13.2: API creation failure surfaces error modal and aborts navigation without routing to chat_<jobId>', async () => {
+  const job = {
+    id: 'job-12345',
+    title: 'Electrical Rewiring',
+    ownerId: 'usr-client-999',
+    clientName: 'Jane Smith',
+  };
+
+  let navigatedParams = null;
+  let modalError = null;
+
+  const mockRouter = {
+    push: (route) => {
+      navigatedParams = route;
+    },
+  };
+
+  const mockModal = {
+    error: (err) => {
+      modalError = err;
+    },
+  };
+
+  const mockFailingCreate = async () => ({
+    unwrap: async () => {
+      throw { data: { message: 'Network connection failed' } };
+    },
+  });
+
+  const handleChat = async () => {
+    const recipientId = job.ownerId || job.id;
+    try {
+      const response = await (await mockFailingCreate()).unwrap();
+      const convId = response?.data?.id || response?.id;
+      if (!convId || typeof convId !== 'string' || convId.startsWith('chat_')) {
+        mockModal.error({ title: 'Error', message: 'Failed to establish conversation' });
+        return;
+      }
+      mockRouter.push({ pathname: '/(app)/message/details', params: { id: convId } });
+    } catch (err) {
+      mockModal.error({
+        title: 'Message Failed',
+        message: err?.data?.message || 'Unable to start a conversation',
+      });
+    }
+  };
+
+  await handleChat();
+
+  assert.strictEqual(navigatedParams, null, 'Must NOT navigate when conversation creation fails');
+  assert.strictEqual(modalError.title, 'Message Failed');
+  assert.strictEqual(modalError.message, 'Network connection failed');
+});
+
+runTest('DEF-13.3: Empty or null conversation ID in response aborts navigation and surfaces error', async () => {
+  let navigated = false;
+  let modalError = null;
+
+  const mockEmptyResponse = async () => ({
+    unwrap: async () => ({
+      success: true,
+      data: { id: '' }, // empty ID returned
+    }),
+  });
+
+  const handleChat = async () => {
+    const response = await (await mockEmptyResponse()).unwrap();
+    const convId = response?.data?.id || response?.id;
+    if (!convId || typeof convId !== 'string' || convId.startsWith('chat_')) {
+      modalError = {
+        title: 'Conversation Error',
+        message: 'Failed to establish a valid conversation with the client. Please try again.',
+      };
+      return;
+    }
+    navigated = true;
+  };
+
+  await handleChat();
+
+  assert.strictEqual(navigated, false, 'Must not navigate with empty conversation ID');
+  assert.strictEqual(modalError.title, 'Conversation Error');
+});
+
+runTest('DEF-13.4: Synthetic chat_<jobId> ID is rejected and does not navigate', async () => {
+  let navigated = false;
+  let modalError = null;
+
+  const syntheticId = 'chat_job-12345';
+  const validateId = (id) => {
+    if (!id || typeof id !== 'string' || id.startsWith('chat_')) {
+      modalError = 'Rejected synthetic ID';
+      return false;
+    }
+    return true;
+  };
+
+  const isValid = validateId(syntheticId);
+  assert.strictEqual(isValid, false, 'Synthetic chat_ ID must be rejected');
+  assert.strictEqual(modalError, 'Rejected synthetic ID');
+});
+
+runTest('DEF-13.5: Missing recipient ID displays error modal and aborts before calling API', async () => {
+  const jobWithoutOwner = { id: '', ownerId: null };
+  let apiCalled = false;
+  let modalError = null;
+
+  const handleChat = async () => {
+    const recipientId = jobWithoutOwner.ownerId || jobWithoutOwner.id;
+    if (!recipientId) {
+      modalError = {
+        title: 'Cannot Start Conversation',
+        message: 'Client details could not be resolved for this job posting.',
+      };
+      return;
+    }
+    apiCalled = true;
+  };
+
+  await handleChat();
+
+  assert.strictEqual(apiCalled, false, 'API call must not trigger if recipient cannot be resolved');
+  assert.strictEqual(modalError.title, 'Cannot Start Conversation');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

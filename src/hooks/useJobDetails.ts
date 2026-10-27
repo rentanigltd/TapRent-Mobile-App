@@ -56,7 +56,7 @@ export function useJobDetails() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const jobId = params.id || "";
-  const { toast, modal } = useToast();
+  const { modal } = useToast();
 
   const {
     data: jobData,
@@ -78,7 +78,8 @@ export function useJobDetails() {
     useWithdrawProposalMutation();
   const [claimTrialMutation, { isLoading: isClaimingTrial }] =
     useClaimFreeTrialMutation();
-  const [createConversation] = useCreateConversationMutation();
+  const [createConversation, { isLoading: isCreatingConversation }] =
+    useCreateConversationMutation();
 
   // Find active application for this job
   const existingApplication: JobApplication | undefined = useMemo(() => {
@@ -306,6 +307,14 @@ export function useJobDetails() {
 
   const handleChatWithClient = async () => {
     const recipientId = job.ownerId || job.id;
+    if (!recipientId) {
+      modal.error({
+        title: "Cannot Start Conversation",
+        message: "Client details could not be resolved for this job posting.",
+      });
+      return;
+    }
+
     try {
       const response = await createConversation({
         recipient_id: recipientId,
@@ -314,7 +323,15 @@ export function useJobDetails() {
         initial_message: `Hello ${job.clientName}, I am contacting you regarding your job "${job.title}".`,
       }).unwrap();
 
-      const convId = response?.data?.id || `chat_${job.id}`;
+      const convId = response?.data?.id || (response as any)?.id;
+      if (!convId || typeof convId !== "string" || convId.startsWith("chat_")) {
+        modal.error({
+          title: "Conversation Error",
+          message: "Failed to establish a valid conversation with the client. Please try again.",
+        });
+        return;
+      }
+
       router.push({
         pathname: "/(app)/message/details",
         params: {
@@ -323,14 +340,15 @@ export function useJobDetails() {
           userAvatar: job.clientAvatar,
         },
       });
-    } catch {
-      router.push({
-        pathname: "/(app)/message/details",
-        params: {
-          id: `chat_${job.id}`,
-          userName: job.clientName,
-          userAvatar: job.clientAvatar,
-        },
+    } catch (err: any) {
+      const errorMessage =
+        err?.data?.message ||
+        err?.data?.error ||
+        err?.message ||
+        "Unable to start a conversation with the client. Please check your connection and try again.";
+      modal.error({
+        title: "Message Failed",
+        message: errorMessage,
       });
     }
   };
@@ -351,6 +369,7 @@ export function useJobDetails() {
     isSubmitting,
     isWithdrawing,
     isClaimingTrial,
+    isCreatingConversation,
     handleApplySubmit,
     handleRevokeApplication,
     handleClaimTrial,
