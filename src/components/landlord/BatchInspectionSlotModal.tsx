@@ -18,6 +18,7 @@ import {
   useCreateInspectionSlotMutation,
   useCreateInspectionSlotsBatchMutation,
 } from '@/services/landlordApi';
+import { CreateBatchSlotsPayload } from '@/types/landlord';
 import { useToast } from '@omnitoast/native';
 import { useSelector } from 'react-redux';
 
@@ -30,7 +31,23 @@ interface BatchInspectionSlotModalProps {
   onSuccess?: () => void;
 }
 
-const DURATION_OPTIONS = [15, 30, 45, 60];
+const DURATION_OPTIONS = [15, 30, 45, 60, 90];
+const BREAK_OPTIONS = [
+  { label: 'None (0m)', value: 0 },
+  { label: '5 mins', value: 5 },
+  { label: '10 mins', value: 10 },
+  { label: '15 mins', value: 15 },
+];
+
+const WEEKDAY_OPTIONS = [
+  { key: 'monday', label: 'Mon', isWeekend: false },
+  { key: 'tuesday', label: 'Tue', isWeekend: false },
+  { key: 'wednesday', label: 'Wed', isWeekend: false },
+  { key: 'thursday', label: 'Thu', isWeekend: false },
+  { key: 'friday', label: 'Fri', isWeekend: false },
+  { key: 'saturday', label: 'Sat', isWeekend: true },
+  { key: 'sunday', label: 'Sun', isWeekend: true },
+];
 
 const TIME_OPTIONS = [
   { label: '07:00 AM', value: '07:00' },
@@ -62,7 +79,14 @@ const TIME_OPTIONS = [
   { label: '08:00 PM', value: '20:00' },
 ];
 
-function getUpcomingDays(count = 14): { dateStr: string; displayStr: string; dateObj: Date }[] {
+function formatDate(d: Date): string {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getUpcomingDays(count = 21): { dateStr: string; displayStr: string; dateObj: Date }[] {
   const days: { dateStr: string; displayStr: string; dateObj: Date }[] = [];
   const start = new Date();
   start.setDate(start.getDate() + 1); // start tomorrow
@@ -71,11 +95,7 @@ function getUpcomingDays(count = 14): { dateStr: string; displayStr: string; dat
     const d = new Date(start);
     d.setDate(start.getDate() + i);
 
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    const dateStr = `${yyyy}-${mm}-${dd}`;
-
+    const dateStr = formatDate(d);
     const weekday = d.toLocaleDateString(undefined, { weekday: 'short' });
     const month = d.toLocaleDateString(undefined, { month: 'short' });
     const displayStr = `${weekday}, ${d.getDate()} ${month}`;
@@ -85,6 +105,8 @@ function getUpcomingDays(count = 14): { dateStr: string; displayStr: string; dat
 
   return days;
 }
+
+type PickerType = 'none' | 'singleDate' | 'startDate' | 'endDate' | 'start' | 'end';
 
 export function BatchInspectionSlotModal({
   visible,
@@ -103,33 +125,52 @@ export function BatchInspectionSlotModal({
   const [createBatchSlots, { isLoading: isCreatingBatch }] = useCreateInspectionSlotsBatchMutation();
   const isLoading = isCreatingSingle || isCreatingBatch;
 
-  const upcomingDays = getUpcomingDays(14);
+  const upcomingDays = getUpcomingDays(21);
+  const tomorrowStr = upcomingDays[0]?.dateStr || formatDate(new Date(Date.now() + 86400000));
+  const weekLaterStr = upcomingDays[6]?.dateStr || formatDate(new Date(Date.now() + 7 * 86400000));
 
-  const [date, setDate] = useState<string>(upcomingDays[0].dateStr);
+  // Single Slot State
+  const [date, setDate] = useState<string>(tomorrowStr);
+
+  // Batch Mode States
+  const [startDate, setStartDate] = useState<string>(tomorrowStr);
+  const [endDate, setEndDate] = useState<string>(weekLaterStr);
+  const [excludeWeekends, setExcludeWeekends] = useState<boolean>(true);
+  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const [slotDuration, setSlotDuration] = useState<number>(30);
+  const [breakDuration, setBreakDuration] = useState<number>(0);
+
+  // Time Window (Shared)
   const [startTime, setStartTime] = useState<string>('09:00');
   const [endTime, setEndTime] = useState<string>('17:00');
-  const [slotDuration, setSlotDuration] = useState(30);
 
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
-  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
+  // Active expanded picker
+  const [activePicker, setActivePicker] = useState<PickerType>('none');
 
-  const openPicker = (picker: 'date' | 'start' | 'end') => {
-    setShowDatePicker((prev) => (picker === 'date' ? !prev : false));
-    setShowStartTimePicker((prev) => (picker === 'start' ? !prev : false));
-    setShowEndTimePicker((prev) => (picker === 'end' ? !prev : false));
+  const togglePicker = (picker: PickerType) => {
+    setActivePicker((prev) => (prev === picker ? 'none' : picker));
   };
 
   const closeAllPickers = () => {
-    setShowDatePicker(false);
-    setShowStartTimePicker(false);
-    setShowEndTimePicker(false);
+    setActivePicker('none');
   };
 
-  const selectedDayItem = upcomingDays.find((d) => d.dateStr === date);
-  const selectedDateLabel = selectedDayItem
-    ? `${selectedDayItem.dateStr} (${selectedDayItem.displayStr})`
-    : date;
+  const applyPresetRange = (days: number) => {
+    const startD = new Date();
+    startD.setDate(startD.getDate() + 1); // tomorrow
+    const endD = new Date(startD);
+    endD.setDate(startD.getDate() + (days - 1));
+
+    setStartDate(formatDate(startD));
+    setEndDate(formatDate(endD));
+    closeAllPickers();
+  };
+
+  const toggleDayFilter = (dayKey: string) => {
+    setSelectedDays((prev) =>
+      prev.includes(dayKey) ? prev.filter((d) => d !== dayKey) : [...prev, dayKey]
+    );
+  };
 
   const getStartTimeLabel = () => {
     const found = TIME_OPTIONS.find((t) => t.value === startTime);
@@ -139,6 +180,31 @@ export function BatchInspectionSlotModal({
   const getEndTimeLabel = () => {
     const found = TIME_OPTIONS.find((t) => t.value === endTime);
     return found ? found.label : endTime;
+  };
+
+  // Estimate active days in range
+  const calculateEstimatedDays = () => {
+    const s = new Date(startDate);
+    const e = new Date(endDate);
+    if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return 0;
+
+    let count = 0;
+    const cur = new Date(s);
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    while (cur <= e) {
+      const dayOfWeek = cur.getDay();
+      const dayName = dayNames[dayOfWeek];
+      let included = true;
+      if (excludeWeekends && (dayOfWeek === 0 || dayOfWeek === 6)) {
+        included = false;
+      }
+      if (included && selectedDays.length > 0 && !selectedDays.includes(dayName)) {
+        included = false;
+      }
+      if (included) count++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    return count;
   };
 
   const handleSubmit = async () => {
@@ -163,24 +229,9 @@ export function BatchInspectionSlotModal({
       return;
     }
 
-    // 2. Date Format & Future Check
-    const trimmedDate = date.trim();
-    if (!trimmedDate) {
-      toast.error('Please select an inspection date');
-      return;
-    }
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-    if (!datePattern.test(trimmedDate)) {
-      toast.error('Date must be in YYYY-MM-DD format');
-      return;
-    }
-    const todayStr = new Date().toISOString().split('T')[0];
-    if (trimmedDate < todayStr) {
-      toast.error('Inspection date cannot be in the past');
-      return;
-    }
+    const todayStr = formatDate(new Date());
 
-    // 3. Time Window Validation
+    // 2. Validate Time Window (Shared)
     const trimmedStart = startTime.trim();
     const trimmedEnd = endTime.trim();
     if (!trimmedStart || !trimmedEnd) {
@@ -193,6 +244,22 @@ export function BatchInspectionSlotModal({
     }
 
     if (scheduleMode === 'single') {
+      // Single Mode Validations
+      const trimmedDate = date.trim();
+      if (!trimmedDate) {
+        toast.error('Please select an inspection date');
+        return;
+      }
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+      if (!datePattern.test(trimmedDate)) {
+        toast.error('Date must be in YYYY-MM-DD format');
+        return;
+      }
+      if (trimmedDate < todayStr) {
+        toast.error('Inspection date cannot be in the past');
+        return;
+      }
+
       try {
         const res = await createSingleSlot({
           property_id: propertyId,
@@ -226,32 +293,97 @@ export function BatchInspectionSlotModal({
         }
       }
     } else {
+      // Batch Mode Validations
+      const trimmedStartDt = startDate.trim();
+      const trimmedEndDt = endDate.trim();
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+      if (!trimmedStartDt || !datePattern.test(trimmedStartDt)) {
+        toast.error('Start date must be in YYYY-MM-DD format');
+        return;
+      }
+      if (!trimmedEndDt || !datePattern.test(trimmedEndDt)) {
+        toast.error('End date must be in YYYY-MM-DD format');
+        return;
+      }
+      if (trimmedStartDt < todayStr) {
+        toast.error('Inspection start date cannot be in the past');
+        return;
+      }
+      if (trimmedEndDt < trimmedStartDt) {
+        toast.error('End date must be the same or later than start date');
+        return;
+      }
+
+      // Check max span: 60 days
+      const sMs = new Date(trimmedStartDt).getTime();
+      const eMs = new Date(trimmedEndDt).getTime();
+      const spanDays = Math.round((eMs - sMs) / (1000 * 3600 * 24));
+      if (spanDays > 60) {
+        modal.error({
+          title: 'Range Too Large',
+          message: 'Date range cannot exceed 60 days per batch as per platform policy.',
+        });
+        return;
+      }
+
+      // Check window duration vs slot duration
+      const [sh, sm] = trimmedStart.split(':').map(Number);
+      const [eh, em] = trimmedEnd.split(':').map(Number);
+      const windowMinutes = (eh * 60 + em) - (sh * 60 + sm);
+      if (slotDuration > windowMinutes) {
+        toast.error('Slot duration cannot be longer than the daily time window');
+        return;
+      }
+
+      const payload: CreateBatchSlotsPayload = {
+        start_date: trimmedStartDt,
+        end_date: trimmedEndDt,
+        exclude_weekends: excludeWeekends,
+        ...(selectedDays.length > 0 ? { days_of_week: selectedDays } : {}),
+        start_time: trimmedStart,
+        end_time: trimmedEnd,
+        slot_duration_minutes: slotDuration,
+        break_duration_minutes: breakDuration,
+      };
+
       try {
         const res = await createBatchSlots({
           property_id: propertyId,
-          body: {
-            date: trimmedDate,
-            start_time: trimmedStart,
-            end_time: trimmedEnd,
-            slot_duration_minutes: slotDuration,
-            break_duration_minutes: 0,
-          },
+          body: payload,
         }).unwrap();
 
+        const count = res?.data?.count ?? res?.data?.slots?.length;
+        const totalDays = res?.data?.total_days;
+
         modal.success({
-          title: 'Success',
-          message: res?.message || 'Inspection slots generated successfully!',
+          title: 'Batch Slots Created',
+          message:
+            res?.message ||
+            `Successfully generated ${count ?? ''} inspection slot${count === 1 ? '' : 's'} across ${totalDays ?? ''} active day${totalDays === 1 ? '' : 's'}.`,
         });
         if (onSuccess) onSuccess();
         onClose();
       } catch (err: any) {
-        modal.error({
-          title: 'Error',
-          message: err?.data?.message || err?.data?.error || 'Failed to generate inspection slots',
-        });
+        const errorMsg =
+          err?.data?.message || err?.data?.error || err?.message || 'Failed to generate inspection slots';
+        if (/overlap|conflict|already exists|already booked/i.test(errorMsg)) {
+          modal.error({
+            title: 'Schedule Conflict',
+            message:
+              'One or more generated slots overlap with existing inspection bookings. Please choose a different range or time window.',
+          });
+        } else {
+          modal.error({
+            title: 'Batch Generation Failed',
+            message: errorMsg,
+          });
+        }
       }
     }
   };
+
+  const estimatedDays = calculateEstimatedDays();
 
   return (
     <Modal
@@ -289,7 +421,10 @@ export function BatchInspectionSlotModal({
           <View style={styles.modeToggleContainer}>
             <TouchableOpacity
               style={[styles.modeTab, scheduleMode === 'single' && styles.modeTabActive]}
-              onPress={() => setScheduleMode('single')}
+              onPress={() => {
+                setScheduleMode('single');
+                closeAllPickers();
+              }}
               activeOpacity={0.8}
             >
               <Ionicons
@@ -309,7 +444,10 @@ export function BatchInspectionSlotModal({
 
             <TouchableOpacity
               style={[styles.modeTab, scheduleMode === 'batch' && styles.modeTabActive]}
-              onPress={() => setScheduleMode('batch')}
+              onPress={() => {
+                setScheduleMode('batch');
+                closeAllPickers();
+              }}
               activeOpacity={0.8}
             >
               <Ionicons
@@ -333,79 +471,326 @@ export function BatchInspectionSlotModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            {/* Inspection Date Field */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Inspection Date</Text>
-              <TouchableOpacity
-                style={styles.inputWrapper}
-                onPress={() => openPicker('date')}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="today-outline" size={18} color={Palette.primary.darkGreen} />
-                <Text style={styles.inputText}>{selectedDateLabel}</Text>
-                <Ionicons
-                  name={showDatePicker ? 'chevron-up' : 'chevron-down'}
-                  size={16}
-                  color={Palette.neutrals.ash}
-                />
-              </TouchableOpacity>
+            {/* SINGLE MODE: Single Date Field */}
+            {scheduleMode === 'single' && (
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Inspection Date</Text>
+                <TouchableOpacity
+                  style={styles.inputWrapper}
+                  onPress={() => togglePicker('singleDate')}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="today-outline" size={18} color={Palette.primary.darkGreen} />
+                  <Text style={styles.inputText}>{date}</Text>
+                  <Ionicons
+                    name={activePicker === 'singleDate' ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color={Palette.neutrals.ash}
+                  />
+                </TouchableOpacity>
 
-              {/* Date Chips Selector */}
-              {showDatePicker && (
-                <View style={styles.pickerBox}>
-                  <Text style={styles.pickerBoxHeader}>Select Inspection Date</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.dateChipsContainer}
-                  >
-                    {upcomingDays.map((item) => {
-                      const isActive = item.dateStr === date;
-                      const weekday = item.dateObj.toLocaleDateString(undefined, { weekday: 'short' });
-                      const dayNum = item.dateObj.getDate();
-                      const month = item.dateObj.toLocaleDateString(undefined, { month: 'short' });
+                {/* Single Date Picker Box */}
+                {activePicker === 'singleDate' && (
+                  <View style={styles.pickerBox}>
+                    <Text style={styles.pickerBoxHeader}>Select Inspection Date</Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.dateChipsContainer}
+                    >
+                      {upcomingDays.map((item) => {
+                        const isActive = item.dateStr === date;
+                        const weekday = item.dateObj.toLocaleDateString(undefined, { weekday: 'short' });
+                        const dayNum = item.dateObj.getDate();
+                        const month = item.dateObj.toLocaleDateString(undefined, { month: 'short' });
+
+                        return (
+                          <TouchableOpacity
+                            key={item.dateStr}
+                            style={[styles.dateCard, isActive && styles.dateCardActive]}
+                            onPress={() => {
+                              setDate(item.dateStr);
+                              closeAllPickers();
+                            }}
+                          >
+                            <Text style={[styles.dateCardWeekday, isActive && styles.dateCardTextActive]}>
+                              {weekday}
+                            </Text>
+                            <Text style={[styles.dateCardDay, isActive && styles.dateCardTextActive]}>
+                              {dayNum}
+                            </Text>
+                            <Text style={[styles.dateCardMonth, isActive && styles.dateCardTextActive]}>
+                              {month}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+
+                    <View style={styles.manualInputRow}>
+                      <Text style={styles.manualInputLabel}>Or enter date:</Text>
+                      <TextInput
+                        style={styles.manualInput}
+                        value={date}
+                        onChangeText={setDate}
+                        placeholder="YYYY-MM-DD"
+                        placeholderTextColor={Palette.neutrals.ash}
+                      />
+                    </View>
+
+                    <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
+                      <Text style={styles.doneBtnText}>Done</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            )}
+
+            {/* BATCH MODE: Date Range & Controls */}
+            {scheduleMode === 'batch' && (
+              <>
+                {/* Quick Presets */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Schedule Range Presets</Text>
+                  <View style={styles.presetsRow}>
+                    <TouchableOpacity
+                      style={styles.presetChip}
+                      onPress={() => applyPresetRange(7)}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={styles.presetChipText}>+7 Days</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.presetChip}
+                      onPress={() => applyPresetRange(14)}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={styles.presetChipText}>+14 Days</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.presetChip}
+                      onPress={() => applyPresetRange(30)}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="flash-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={styles.presetChipText}>+30 Days</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {/* Start Date & End Date Row */}
+                <View style={styles.row}>
+                  <View style={styles.fieldHalf}>
+                    <Text style={styles.label}>Start Date</Text>
+                    <TouchableOpacity
+                      style={styles.inputWrapper}
+                      onPress={() => togglePicker('startDate')}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="calendar-outline" size={16} color={Palette.primary.darkGreen} />
+                      <Text style={styles.inputText}>{startDate}</Text>
+                      <Ionicons
+                        name={activePicker === 'startDate' ? 'chevron-up' : 'chevron-down'}
+                        size={14}
+                        color={Palette.neutrals.ash}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.fieldHalf}>
+                    <Text style={styles.label}>End Date (Max 60D)</Text>
+                    <TouchableOpacity
+                      style={styles.inputWrapper}
+                      onPress={() => togglePicker('endDate')}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="calendar-outline" size={16} color={Palette.primary.darkGreen} />
+                      <Text style={styles.inputText}>{endDate}</Text>
+                      <Ionicons
+                        name={activePicker === 'endDate' ? 'chevron-up' : 'chevron-down'}
+                        size={14}
+                        color={Palette.neutrals.ash}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {/* Start Date Picker Box */}
+                {activePicker === 'startDate' && (
+                  <View style={styles.pickerBox}>
+                    <Text style={styles.pickerBoxHeader}>Select Start Date</Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.dateChipsContainer}
+                    >
+                      {upcomingDays.map((item) => {
+                        const isActive = item.dateStr === startDate;
+                        const weekday = item.dateObj.toLocaleDateString(undefined, { weekday: 'short' });
+                        const dayNum = item.dateObj.getDate();
+                        const month = item.dateObj.toLocaleDateString(undefined, { month: 'short' });
+
+                        return (
+                          <TouchableOpacity
+                            key={`start-${item.dateStr}`}
+                            style={[styles.dateCard, isActive && styles.dateCardActive]}
+                            onPress={() => {
+                              setStartDate(item.dateStr);
+                              closeAllPickers();
+                            }}
+                          >
+                            <Text style={[styles.dateCardWeekday, isActive && styles.dateCardTextActive]}>
+                              {weekday}
+                            </Text>
+                            <Text style={[styles.dateCardDay, isActive && styles.dateCardTextActive]}>
+                              {dayNum}
+                            </Text>
+                            <Text style={[styles.dateCardMonth, isActive && styles.dateCardTextActive]}>
+                              {month}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+
+                    <View style={styles.manualInputRow}>
+                      <Text style={styles.manualInputLabel}>Or enter start date:</Text>
+                      <TextInput
+                        style={styles.manualInput}
+                        value={startDate}
+                        onChangeText={setStartDate}
+                        placeholder="YYYY-MM-DD"
+                        placeholderTextColor={Palette.neutrals.ash}
+                      />
+                    </View>
+                    <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
+                      <Text style={styles.doneBtnText}>Done</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {/* End Date Picker Box */}
+                {activePicker === 'endDate' && (
+                  <View style={styles.pickerBox}>
+                    <Text style={styles.pickerBoxHeader}>Select End Date</Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.dateChipsContainer}
+                    >
+                      {upcomingDays.map((item) => {
+                        const isActive = item.dateStr === endDate;
+                        const weekday = item.dateObj.toLocaleDateString(undefined, { weekday: 'short' });
+                        const dayNum = item.dateObj.getDate();
+                        const month = item.dateObj.toLocaleDateString(undefined, { month: 'short' });
+
+                        return (
+                          <TouchableOpacity
+                            key={`end-${item.dateStr}`}
+                            style={[styles.dateCard, isActive && styles.dateCardActive]}
+                            onPress={() => {
+                              setEndDate(item.dateStr);
+                              closeAllPickers();
+                            }}
+                          >
+                            <Text style={[styles.dateCardWeekday, isActive && styles.dateCardTextActive]}>
+                              {weekday}
+                            </Text>
+                            <Text style={[styles.dateCardDay, isActive && styles.dateCardTextActive]}>
+                              {dayNum}
+                            </Text>
+                            <Text style={[styles.dateCardMonth, isActive && styles.dateCardTextActive]}>
+                              {month}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+
+                    <View style={styles.manualInputRow}>
+                      <Text style={styles.manualInputLabel}>Or enter end date:</Text>
+                      <TextInput
+                        style={styles.manualInput}
+                        value={endDate}
+                        onChangeText={setEndDate}
+                        placeholder="YYYY-MM-DD"
+                        placeholderTextColor={Palette.neutrals.ash}
+                      />
+                    </View>
+                    <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
+                      <Text style={styles.doneBtnText}>Done</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {/* Weekend Exclusion Toggle Card */}
+                <TouchableOpacity
+                  style={[styles.toggleCard, excludeWeekends && styles.toggleCardActive]}
+                  onPress={() => setExcludeWeekends(!excludeWeekends)}
+                  activeOpacity={0.8}
+                >
+                  <View style={styles.toggleCardLeft}>
+                    <Ionicons
+                      name={excludeWeekends ? 'checkbox' : 'square-outline'}
+                      size={20}
+                      color={excludeWeekends ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                    />
+                    <View>
+                      <Text style={styles.toggleCardTitle}>Exclude Weekends</Text>
+                      <Text style={styles.toggleCardSubtitle}>
+                        Automatically skips Saturdays & Sundays across the range
+                      </Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+
+                {/* Specific Weekdays Filter */}
+                <View style={styles.fieldGroup}>
+                  <View style={styles.sectionHeaderRow}>
+                    <Text style={styles.label}>Days of Week Filter</Text>
+                    {selectedDays.length > 0 && (
+                      <TouchableOpacity onPress={() => setSelectedDays([])}>
+                        <Text style={styles.clearFilterText}>Reset (All Days)</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                  <View style={styles.weekdaysRow}>
+                    {WEEKDAY_OPTIONS.map((day) => {
+                      const isSelected = selectedDays.includes(day.key);
+                      const isWeekendExcluded = excludeWeekends && day.isWeekend;
 
                       return (
                         <TouchableOpacity
-                          key={item.dateStr}
-                          style={[styles.dateCard, isActive && styles.dateCardActive]}
-                          onPress={() => {
-                            setDate(item.dateStr);
-                            setShowDatePicker(false);
-                          }}
+                          key={day.key}
+                          style={[
+                            styles.weekdayChip,
+                            isSelected && styles.weekdayChipActive,
+                            isWeekendExcluded && styles.weekdayChipDisabled,
+                          ]}
+                          disabled={isWeekendExcluded}
+                          onPress={() => toggleDayFilter(day.key)}
+                          activeOpacity={0.7}
                         >
-                          <Text style={[styles.dateCardWeekday, isActive && styles.dateCardTextActive]}>
-                            {weekday}
-                          </Text>
-                          <Text style={[styles.dateCardDay, isActive && styles.dateCardTextActive]}>
-                            {dayNum}
-                          </Text>
-                          <Text style={[styles.dateCardMonth, isActive && styles.dateCardTextActive]}>
-                            {month}
+                          <Text
+                            style={[
+                              styles.weekdayChipText,
+                              isSelected && styles.weekdayChipTextActive,
+                              isWeekendExcluded && styles.weekdayChipTextDisabled,
+                            ]}
+                          >
+                            {day.label}
                           </Text>
                         </TouchableOpacity>
                       );
                     })}
-                  </ScrollView>
-
-                  {/* Manual Date Input Option */}
-                  <View style={styles.manualInputRow}>
-                    <Text style={styles.manualInputLabel}>Or enter date:</Text>
-                    <TextInput
-                      style={styles.manualInput}
-                      value={date}
-                      onChangeText={setDate}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor={Palette.neutrals.ash}
-                    />
                   </View>
-
-                  <TouchableOpacity style={styles.doneBtn} onPress={closeAllPickers}>
-                    <Text style={styles.doneBtnText}>Done</Text>
-                  </TouchableOpacity>
                 </View>
-              )}
-            </View>
+              </>
+            )}
 
             {/* Time Window (Start & End Time) */}
             <View style={styles.row}>
@@ -414,13 +799,13 @@ export function BatchInspectionSlotModal({
                 <Text style={styles.label}>Start Time</Text>
                 <TouchableOpacity
                   style={styles.inputWrapper}
-                  onPress={() => openPicker('start')}
+                  onPress={() => togglePicker('start')}
                   activeOpacity={0.8}
                 >
                   <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
                   <Text style={styles.inputText}>{getStartTimeLabel()}</Text>
                   <Ionicons
-                    name={showStartTimePicker ? 'chevron-up' : 'chevron-down'}
+                    name={activePicker === 'start' ? 'chevron-up' : 'chevron-down'}
                     size={14}
                     color={Palette.neutrals.ash}
                   />
@@ -432,13 +817,13 @@ export function BatchInspectionSlotModal({
                 <Text style={styles.label}>End Time</Text>
                 <TouchableOpacity
                   style={styles.inputWrapper}
-                  onPress={() => openPicker('end')}
+                  onPress={() => togglePicker('end')}
                   activeOpacity={0.8}
                 >
                   <Ionicons name="time-outline" size={18} color={Palette.primary.darkGreen} />
                   <Text style={styles.inputText}>{getEndTimeLabel()}</Text>
                   <Ionicons
-                    name={showEndTimePicker ? 'chevron-up' : 'chevron-down'}
+                    name={activePicker === 'end' ? 'chevron-up' : 'chevron-down'}
                     size={14}
                     color={Palette.neutrals.ash}
                   />
@@ -447,9 +832,9 @@ export function BatchInspectionSlotModal({
             </View>
 
             {/* Expanded Start Time Selector Grid */}
-            {showStartTimePicker && (
+            {activePicker === 'start' && (
               <View style={styles.pickerBox}>
-                <Text style={styles.pickerBoxHeader}>Select Start Time</Text>
+                <Text style={styles.pickerBoxHeader}>Select Daily Start Time</Text>
                 <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
                   <View style={styles.timeGrid}>
                     {TIME_OPTIONS.map((t) => {
@@ -460,7 +845,7 @@ export function BatchInspectionSlotModal({
                           style={[styles.timeChip, isActive && styles.timeChipActive]}
                           onPress={() => {
                             setStartTime(t.value);
-                            setShowStartTimePicker(false);
+                            closeAllPickers();
                           }}
                         >
                           <Text style={[styles.timeChipText, isActive && styles.timeChipTextActive]}>
@@ -478,9 +863,9 @@ export function BatchInspectionSlotModal({
             )}
 
             {/* Expanded End Time Selector Grid */}
-            {showEndTimePicker && (
+            {activePicker === 'end' && (
               <View style={styles.pickerBox}>
-                <Text style={styles.pickerBoxHeader}>Select End Time</Text>
+                <Text style={styles.pickerBoxHeader}>Select Daily End Time</Text>
                 <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }}>
                   <View style={styles.timeGrid}>
                     {TIME_OPTIONS.map((t) => {
@@ -491,7 +876,7 @@ export function BatchInspectionSlotModal({
                           style={[styles.timeChip, isActive && styles.timeChipActive]}
                           onPress={() => {
                             setEndTime(t.value);
-                            setShowEndTimePicker(false);
+                            closeAllPickers();
                           }}
                         >
                           <Text style={[styles.timeChipText, isActive && styles.timeChipTextActive]}>
@@ -508,41 +893,70 @@ export function BatchInspectionSlotModal({
               </View>
             )}
 
-            {/* Slot Duration Selector (batch mode only) */}
+            {/* Batch Mode: Slot Duration & Break Duration */}
             {scheduleMode === 'batch' && (
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Slot Duration</Text>
-                <View style={styles.optionsRow}>
-                  {DURATION_OPTIONS.map((mins) => (
-                    <TouchableOpacity
-                      key={mins}
-                      style={[
-                        styles.optionChip,
-                        slotDuration === mins && styles.optionChipActive,
-                      ]}
-                      onPress={() => setSlotDuration(mins)}
-                    >
-                      <Text
+              <>
+                {/* Slot Duration */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Slot Duration (Minutes)</Text>
+                  <View style={styles.optionsRow}>
+                    {DURATION_OPTIONS.map((mins) => (
+                      <TouchableOpacity
+                        key={mins}
                         style={[
-                          styles.chipText,
-                          slotDuration === mins && styles.chipTextActive,
+                          styles.optionChip,
+                          slotDuration === mins && styles.optionChipActive,
                         ]}
+                        onPress={() => setSlotDuration(mins)}
                       >
-                        {mins} mins
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+                        <Text
+                          style={[
+                            styles.chipText,
+                            slotDuration === mins && styles.chipTextActive,
+                          ]}
+                        >
+                          {mins}m
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
                 </View>
-              </View>
+
+                {/* Break Duration Buffer */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Rest Break Buffer Between Slots</Text>
+                  <View style={styles.optionsRow}>
+                    {BREAK_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt.value}
+                        style={[
+                          styles.optionChip,
+                          breakDuration === opt.value && styles.optionChipActive,
+                        ]}
+                        onPress={() => setBreakDuration(opt.value)}
+                      >
+                        <Text
+                          style={[
+                            styles.chipText,
+                            breakDuration === opt.value && styles.chipTextActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              </>
             )}
 
-            {/* Information Banner */}
+            {/* Information Banner & Summary */}
             <View style={styles.infoBanner}>
               <Ionicons name="information-circle-outline" size={18} color={Palette.primary.darkGreen} />
               <Text style={styles.infoBannerText}>
                 {scheduleMode === 'single'
-                  ? `Creates a single inspection window from ${getStartTimeLabel()} to ${getEndTimeLabel()} on ${selectedDateLabel}.`
-                  : `Generates repeating time slots between ${getStartTimeLabel()} and ${getEndTimeLabel()} for prospective tenant bookings.`}
+                  ? `Creates a single inspection window from ${getStartTimeLabel()} to ${getEndTimeLabel()} on ${date}.`
+                  : `Generates ${slotDuration}m slots (+${breakDuration}m break) between ${getStartTimeLabel()} and ${getEndTimeLabel()} from ${startDate} to ${endDate} (${estimatedDays} active day${estimatedDays === 1 ? '' : 's'}).`}
               </Text>
             </View>
           </ScrollView>
@@ -585,7 +999,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: SpacingScale.lg,
-    maxHeight: '88%',
+    maxHeight: '90%',
     gap: SpacingScale.md,
   },
   modalHeader: {
@@ -616,9 +1030,21 @@ const styles = StyleSheet.create({
   scrollBody: {
     flexGrow: 1,
     gap: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
   },
   fieldGroup: {
     gap: 6,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  clearFilterText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+    fontSize: 11,
   },
   label: {
     ...Typography.caption,
@@ -642,6 +1068,93 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
     fontSize: 13,
+  },
+  presetsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  presetChip: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  presetChipText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 11,
+  },
+  toggleCard: {
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    padding: 12,
+  },
+  toggleCardActive: {
+    backgroundColor: '#F0FDF4',
+    borderColor: '#86EFAC',
+  },
+  toggleCardLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  toggleCardTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 13,
+  },
+  toggleCardSubtitle: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+    marginTop: 1,
+  },
+  weekdaysRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  weekdayChip: {
+    flex: 1,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  weekdayChipActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  weekdayChipDisabled: {
+    opacity: 0.35,
+    backgroundColor: '#E5E7EB',
+  },
+  weekdayChipText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    fontSize: 11,
+  },
+  weekdayChipTextActive: {
+    color: '#FFFFFF',
+    fontFamily: 'P700',
+  },
+  weekdayChipTextDisabled: {
+    color: Palette.neutrals.ash,
+    textDecorationLine: 'line-through',
   },
   pickerBox: {
     backgroundColor: '#F9FAFB',
@@ -884,4 +1397,5 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
   },
 });
+
 

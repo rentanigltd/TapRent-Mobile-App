@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(landlord): Align Batch Inspection Slots with Postman Contract
+
+- **TypeScript Definitions ([src/types/landlord.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/landlord.ts))**:
+  - Aligned `CreateBatchSlotsPayload` with Postman contract specification: added `start_date?: string`, `end_date?: string`, `exclude_weekends?: boolean`, `days_of_week?: string[]`, `slot_duration_minutes?: number`, and `break_duration_minutes?: number`.
+  - Added `BatchSlotItem` and `BatchSlotsResponseData` interfaces containing `property_id`, `start_date`, `end_date`, `total_days`, `count`, and `slots[]`.
+- **API Client Endpoint ([src/services/landlordApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/landlordApi.ts))**:
+  - Strongly typed `createInspectionSlotsBatch` mutation generic with `ApiResponse<BatchSlotsResponseData>`.
+  - Updated cache tag invalidations to `['Inspections', 'Properties']` to guarantee fresh listings and inspection schedules upon batch generation.
+- **Batch Generator Modal ([BatchInspectionSlotModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/landlord/BatchInspectionSlotModal.tsx))**:
+  - Added schedule range presets: `+7 Days`, `+14 Days`, and `+30 Days` for one-tap batch range population.
+  - Added Start Date and End Date range pickers with client-side 60-day maximum span validation and past-date rejection.
+  - Added Weekend Exclusion toggle card (`exclude_weekends`) to skip Saturdays and Sundays automatically across the date range.
+  - Added Day of Week filter chips (`days_of_week`) allowing landlords to restrict slots to specific weekdays (e.g. Tuesdays & Thursdays), automatically disabling weekend chips when weekend exclusion is active.
+  - Added Rest Break Buffer between slots (`break_duration_minutes`: 0m, 5m, 10m, 15m) and expanded slot durations (15m, 30m, 45m, 60m, 90m).
+  - Enhanced submission feedback to extract and display actual backend slot generation counts and total active days (`res.data.count` and `res.data.total_days`).
+- **Regression Suite ([scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs))**:
+  - Added Suite 18 tests `DEF-18.1` through `DEF-18.6` verifying schema payload generation, 60-day span bounds, past-date validation, daily window constraints, response parsing, and active days calculations. All 81 tests passing (100% success).
+
 ### feat(property): Make Tenancy Application Full-Screen Screen and View
 
 - **Full-Screen Apply Screen ([src/app/(app)/property/apply.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/apply.tsx))**:

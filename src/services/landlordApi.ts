@@ -3,6 +3,7 @@ import { ApiResponse } from '@/types/authApi';
 import { DirectoryPaginatedResponse, LandlordSearchQuery, PublicLandlordProfile } from '@/types/directory';
 import {
   AssignOfflineTenantPayload,
+  BatchSlotsResponseData,
   CreateBatchSlotsPayload,
   CreateSingleSlotPayload,
   LandlordApplicationItem,
@@ -123,13 +124,13 @@ export const landlordApi = api.injectEndpoints({
       invalidatesTags: ['Inspections'],
     }),
 
-    createInspectionSlotsBatch: builder.mutation<ApiResponse<void>, { property_id: string; body: CreateBatchSlotsPayload }>({
+    createInspectionSlotsBatch: builder.mutation<ApiResponse<BatchSlotsResponseData>, { property_id: string; body: CreateBatchSlotsPayload }>({
       query: ({ property_id, body }) => ({
         url: `/properties/${property_id}/inspection-slots/batch`,
         method: 'POST',
         body,
       }),
-      invalidatesTags: ['Inspections'],
+      invalidatesTags: ['Inspections', 'Properties'],
     }),
 
     searchLandlords: builder.query<ApiResponse<DirectoryPaginatedResponse<PublicLandlordProfile>>, LandlordSearchQuery | void>({

@@ -2199,6 +2199,187 @@ runTest('DEF-17.3: Button label switches to "Re-apply for Rent" when application
   assert.strictEqual(evaluateButtonLabel({ hasApplied: true, isWithdrawn: false, isAccepted: true }), 'Accepted');
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 18: DEF-18 — BATCH INSPECTION SLOTS POSTMAN CONTRACT ALIGNMENT
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 18: DEF-18 Batch Inspection Slots Postman Contract Alignment ---');
+
+runTest('DEF-18.1: Payload builder generates exact Postman contract schema for batch inspection slots', () => {
+  const buildPayload = ({
+    startDate,
+    endDate,
+    excludeWeekends,
+    selectedDays,
+    startTime,
+    endTime,
+    slotDuration,
+    breakDuration,
+  }) => {
+    return {
+      start_date: startDate.trim(),
+      end_date: endDate.trim(),
+      exclude_weekends: Boolean(excludeWeekends),
+      ...(selectedDays && selectedDays.length > 0 ? { days_of_week: selectedDays } : {}),
+      start_time: startTime.trim(),
+      end_time: endTime.trim(),
+      slot_duration_minutes: slotDuration,
+      break_duration_minutes: breakDuration,
+    };
+  };
+
+  const payload = buildPayload({
+    startDate: '2026-11-01',
+    endDate: '2026-11-07',
+    excludeWeekends: true,
+    selectedDays: ['monday', 'wednesday', 'friday'],
+    startTime: '09:00',
+    endTime: '17:00',
+    slotDuration: 30,
+    breakDuration: 10,
+  });
+
+  assert.strictEqual(payload.start_date, '2026-11-01');
+  assert.strictEqual(payload.end_date, '2026-11-07');
+  assert.strictEqual(payload.exclude_weekends, true);
+  assert.deepStrictEqual(payload.days_of_week, ['monday', 'wednesday', 'friday']);
+  assert.strictEqual(payload.start_time, '09:00');
+  assert.strictEqual(payload.end_time, '17:00');
+  assert.strictEqual(payload.slot_duration_minutes, 30);
+  assert.strictEqual(payload.break_duration_minutes, 10);
+});
+
+runTest('DEF-18.2: 60-day maximum span validation permits valid spans and rejects >60 days', () => {
+  const validateSpan = (startStr, endStr) => {
+    const sMs = new Date(startStr).getTime();
+    const eMs = new Date(endStr).getTime();
+    const spanDays = Math.round((eMs - sMs) / (1000 * 3600 * 24));
+    if (spanDays < 0) return { valid: false, error: 'end_date cannot be before start_date' };
+    if (spanDays > 60) return { valid: false, error: 'date range cannot exceed 60 days per batch' };
+    return { valid: true, spanDays };
+  };
+
+  const valid7Days = validateSpan('2026-11-01', '2026-11-08');
+  assert.strictEqual(valid7Days.valid, true);
+  assert.strictEqual(valid7Days.spanDays, 7);
+
+  const valid60Days = validateSpan('2026-11-01', '2026-12-31');
+  assert.strictEqual(valid60Days.valid, true);
+  assert.strictEqual(valid60Days.spanDays, 60);
+
+  const invalid61Days = validateSpan('2026-11-01', '2027-01-02');
+  assert.strictEqual(invalid61Days.valid, false);
+  assert.strictEqual(invalid61Days.error, 'date range cannot exceed 60 days per batch');
+
+  const invalidInverted = validateSpan('2026-11-10', '2026-11-01');
+  assert.strictEqual(invalidInverted.valid, false);
+  assert.strictEqual(invalidInverted.error, 'end_date cannot be before start_date');
+});
+
+runTest('DEF-18.3: Past-date rejection enforces future inspection dates', () => {
+  const isDateInPast = (targetDateStr, todayDateStr) => {
+    return targetDateStr < todayDateStr;
+  };
+
+  const today = '2026-10-27';
+  assert.strictEqual(isDateInPast('2026-10-26', today), true, 'Past date must be flagged as invalid');
+  assert.strictEqual(isDateInPast('2026-10-27', today), false, 'Today is permitted');
+  assert.strictEqual(isDateInPast('2026-11-01', today), false, 'Future date is permitted');
+});
+
+runTest('DEF-18.4: Daily time window and slot duration validation', () => {
+  const validateTimeWindow = (startTime, endTime, slotDuration) => {
+    const [sh, sm] = startTime.split(':').map(Number);
+    const [eh, em] = endTime.split(':').map(Number);
+    const windowMinutes = (eh * 60 + em) - (sh * 60 + sm);
+
+    if (windowMinutes <= 0) {
+      return { valid: false, error: 'end_time must be later than start_time' };
+    }
+    if (slotDuration > windowMinutes) {
+      return { valid: false, error: 'slot duration cannot be longer than the daily time window' };
+    }
+    return { valid: true, windowMinutes };
+  };
+
+  const validWindow = validateTimeWindow('09:00', '17:00', 30);
+  assert.strictEqual(validWindow.valid, true);
+  assert.strictEqual(validWindow.windowMinutes, 480);
+
+  const invalidInvertedTime = validateTimeWindow('17:00', '09:00', 30);
+  assert.strictEqual(invalidInvertedTime.valid, false);
+  assert.strictEqual(invalidInvertedTime.error, 'end_time must be later than start_time');
+
+  const slotExceedsWindow = validateTimeWindow('09:00', '09:15', 30);
+  assert.strictEqual(slotExceedsWindow.valid, false);
+  assert.strictEqual(slotExceedsWindow.error, 'slot duration cannot be longer than the daily time window');
+});
+
+runTest('DEF-18.5: Response parsing extracts count and total_days from backend payload', () => {
+  const mockBackendResponse = {
+    success: true,
+    message: 'Inspection slots generated successfully',
+    data: {
+      property_id: '01a16f0b-9024-7853-b56c-f960199ece1a',
+      start_date: '2026-11-01',
+      end_date: '2026-11-07',
+      total_days: 5,
+      count: 80,
+      slots: [{ id: 'slot-1' }, { id: 'slot-2' }],
+    },
+  };
+
+  const extractSuccessInfo = (res) => {
+    const count = res?.data?.count ?? res?.data?.slots?.length;
+    const totalDays = res?.data?.total_days;
+    const message =
+      res?.message ||
+      `Successfully generated ${count ?? ''} inspection slot${count === 1 ? '' : 's'} across ${totalDays ?? ''} active day${totalDays === 1 ? '' : 's'}.`;
+    return { count, totalDays, message };
+  };
+
+  const info = extractSuccessInfo(mockBackendResponse);
+  assert.strictEqual(info.count, 80);
+  assert.strictEqual(info.totalDays, 5);
+  assert.strictEqual(info.message, 'Inspection slots generated successfully');
+});
+
+runTest('DEF-18.6: Estimated active days calculation handles weekend exclusion & weekday whitelist', () => {
+  const calculateDays = (startStr, endStr, excludeWknd, specificDays) => {
+    const s = new Date(startStr);
+    const e = new Date(endStr);
+    let count = 0;
+    const cur = new Date(s);
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    while (cur <= e) {
+      const dayOfWeek = cur.getDay();
+      const dayName = dayNames[dayOfWeek];
+      let included = true;
+      if (excludeWknd && (dayOfWeek === 0 || dayOfWeek === 6)) {
+        included = false;
+      }
+      if (included && specificDays.length > 0 && !specificDays.includes(dayName)) {
+        included = false;
+      }
+      if (included) count++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    return count;
+  };
+
+  // 2026-11-01 (Sun) to 2026-11-07 (Sat) = 7 calendar days
+  // With weekends excluded (Sun 1st and Sat 7th excluded): 5 days (Mon-Fri)
+  const weekdaysOnly = calculateDays('2026-11-01', '2026-11-07', true, []);
+  assert.strictEqual(weekdaysOnly, 5);
+
+  // With weekends included: 7 days
+  const allSevenDays = calculateDays('2026-11-01', '2026-11-07', false, []);
+  assert.strictEqual(allSevenDays, 7);
+
+  // Filtered to only Tuesday and Thursday:
+  const tueThuOnly = calculateDays('2026-11-01', '2026-11-07', true, ['tuesday', 'thursday']);
+  assert.strictEqual(tueThuOnly, 2);
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

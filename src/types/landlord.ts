@@ -85,11 +85,35 @@ export interface AssignOfflineTenantPayload {
 }
 
 export interface CreateBatchSlotsPayload {
-    date: string;
+    start_date?: string;
+    end_date?: string;
+    date?: string;
+    exclude_weekends?: boolean;
+    days_of_week?: string[];
     start_time: string;
     end_time: string;
     slot_duration_minutes?: number;
     break_duration_minutes?: number;
+}
+
+export interface BatchSlotItem {
+    id: string;
+    property_id: string;
+    slot_date: string;
+    start_time: string;
+    end_time: string;
+    status: string;
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface BatchSlotsResponseData {
+    property_id: string;
+    start_date: string;
+    end_date: string;
+    total_days: number;
+    count: number;
+    slots: BatchSlotItem[];
 }
 
 export interface CreateSingleSlotPayload {
