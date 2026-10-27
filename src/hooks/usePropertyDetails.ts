@@ -294,6 +294,16 @@ export function usePropertyDetails() {
       return;
     }
 
+    if (isWithdrawn) {
+      if (property?.id) {
+        router.push({
+          pathname: '/(app)/property/apply',
+          params: { propertyId: property.id },
+        });
+        return;
+      }
+    }
+
     // Pre-application warning recommending physical inspection before committing
     setIsInspectionModalVisible(true);
   };
@@ -311,7 +321,14 @@ export function usePropertyDetails() {
 
   const handleProceedApplyFromModal = () => {
     setIsInspectionModalVisible(false);
-    setIsApplyModalVisible(true);
+    if (property?.id) {
+      router.push({
+        pathname: '/(app)/property/apply',
+        params: { propertyId: property.id },
+      });
+    } else {
+      setIsApplyModalVisible(true);
+    }
   };
 
   const handleCloseApplyModal = () => {

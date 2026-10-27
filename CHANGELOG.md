@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(property): Make Tenancy Application Full-Screen Screen and View
+
+- **Full-Screen Apply Screen ([src/app/(app)/property/apply.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/apply.tsx))**:
+  - Implemented a dedicated full-screen screen for applying for rent, registered in stack navigation with `animation: 'slide_from_right'`.
+  - Replaced the cramped popup dialog card with a native full-screen form featuring property thumbnail summary, listed rent indicator, move-in date picker, lease duration pills, optional offered rent input, and notes textarea.
+  - Added sticky bottom action bar with safe-area insets, loading indicator, and server mutation submission via `POST /properties/:id/apply`.
+- **Navigation Flow Alignment ([usePropertyDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts))**:
+  - Updated `handleProceedApplyFromModal` and `handleApplyRent` (on re-apply) to route directly to `/(app)/property/apply?propertyId=<id>`.
+- **Full-Screen Modal Presentation ([TenancyApplicationModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/property/details/TenancyApplicationModal.tsx))**:
+  - Updated `TenancyApplicationModal` presentation style to full screen (`presentationStyle="fullScreen"`), eliminating the floating card overlay.
+
 ### feat(property): Redesign Tenancy Application Modal to Native Bottom Sheet & Fix Cancellation Handling
 
 - **Bottom Sheet Modal Architecture ([ManageApplicationModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/property/details/ManageApplicationModal.tsx))**:
