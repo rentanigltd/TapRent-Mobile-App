@@ -1,7 +1,7 @@
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import type { PublicLandlordProfile } from "@/types/directory";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 
 interface DirectoryLandlordCardProps {
   landlord: PublicLandlordProfile;
@@ -9,6 +9,7 @@ interface DirectoryLandlordCardProps {
   onToggleBookmark: () => void;
   onOpenProfile: () => void;
   onChat: () => void;
+  isChatting?: boolean;
 }
 
 export function DirectoryLandlordCard({
@@ -17,6 +18,7 @@ export function DirectoryLandlordCard({
   onToggleBookmark,
   onOpenProfile,
   onChat,
+  isChatting = false,
 }: DirectoryLandlordCardProps) {
   const isVerified =
     landlord.verification_status === "verified" ||
@@ -101,16 +103,23 @@ export function DirectoryLandlordCard({
       {/* Action Row */}
       <View style={styles.cardActionButtonsRow}>
         <TouchableOpacity
-          style={styles.cardSecondaryBtn}
+          style={[styles.cardSecondaryBtn, isChatting && { opacity: 0.65 }]}
           activeOpacity={0.8}
+          disabled={isChatting}
           onPress={onChat}
         >
-          <Ionicons
-            name="chatbubble-outline"
-            size={14}
-            color={Palette.primary.darkGreen}
-          />
-          <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+          {isChatting ? (
+            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+          ) : (
+            <>
+              <Ionicons
+                name="chatbubble-outline"
+                size={14}
+                color={Palette.primary.darkGreen}
+              />
+              <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+            </>
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity

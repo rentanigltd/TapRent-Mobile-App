@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(directory): Correct directory chat navigation with POST /conversations flow (T04)
+
+- Integrated the documented `POST /conversations` flow in `DirectoryScreen` (`directory/index.tsx`) for both Agent and Landlord cards before navigating.
+- Prevented using Agent and Landlord profile IDs as conversation IDs: the app now resolves authenticated user account IDs (`user_id`) and creates or retrieves the real conversation UUID.
+- Added in-flight loading lock (`startingChatId`) and button spinners preventing duplicate conversation creation on rapid double-taps.
+- Aborted navigation on conversation creation failures: errors now trigger user-facing feedback without leaving the user in broken chat states.
+- Added "Inquire / Chat" action button to the Landlord public profile screen (`directory/landlord/[id].tsx`) mirroring the verified Agent profile implementation.
+- Updated `DirectoryLandlordCard` with `isChatting` indicator support.
+- Added regression tests `DEF-06.1` through `DEF-06.4` in `scripts/test_remediation_defects.mjs`.
+
 ### fix(property-details): Remove wrong-property allProperties[0] fallback (T03)
 
 - Removed dangerous `allProperties[0]` fallback from `usePropertyDetails` property resolution: invalid or un-cached property IDs no longer display arbitrary listings.

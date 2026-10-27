@@ -4,10 +4,8 @@ import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  ActivityIndicator,
-  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -31,27 +29,7 @@ export default function PublicServiceProviderProfileScreen() {
   const providerName = params.name || 'Verified Service Provider';
   const providerAvatar = params.avatar || '';
   const providerTrade = params.trade || 'Professional Artisan & Specialist';
-  const providerPhone = params.phone || '+234 800 000 0000';
   const providerRating = params.rating ? parseFloat(params.rating) : 4.9;
-
-  const handleCall = () => {
-    if (params.phone) {
-      Linking.openURL(`tel:${params.phone}`);
-    } else {
-      toast.info(`Calling ${providerName}...`);
-    }
-  };
-
-  const handleMessage = () => {
-    router.push({
-      pathname: '/(app)/message/details',
-      params: {
-        id: params.id || 'chat_sp',
-        userName: providerName,
-        userAvatar: providerAvatar,
-      },
-    });
-  };
 
   const handleRequestService = () => {
     router.push({

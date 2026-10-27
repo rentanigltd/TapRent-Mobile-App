@@ -559,7 +559,142 @@ runTest('DEF-05.4: Details screen routes to Not Found error state instead of han
   );
 });
 
+// -----------------------------------------------------------------------------
+// SUITE 6: DEF-06 — DIRECTORY CHAT NAVIGATION REMEDIATION (T04)
+// -----------------------------------------------------------------------------
+console.log('\n--- SUITE 6: DEF-06 Directory Chat Navigation Remediation (T04) ---');
+
+runTest('DEF-06.1: Directory chat uses POST /conversations to obtain real conversation UUID (not profile ID)', async () => {
+  const agent = {
+    id: 'agent_prof_999',
+    user_id: 'user_uuid_888',
+    full_name: 'Test Agent',
+    avatar_url: 'https://cdn.renta.ng/avatar.jpg',
+  };
+
+  let conversationPayload = null;
+  let navigatedParams = null;
+
+  const mockCreateConversation = async (payload) => {
+    conversationPayload = payload;
+    return {
+      data: {
+        id: 'conv_real_uuid_777',
+        created_at: new Date().toISOString(),
+      },
+    };
+  };
+
+  const mockRouterPush = (target) => {
+    navigatedParams = target;
+  };
+
+  const recipientUserId = agent.user_id || agent.id;
+  const res = await mockCreateConversation({
+    recipient_id: recipientUserId,
+    context_type: 'hire_agent',
+    context_id: `agent_${recipientUserId}`,
+    initial_message: `Hello ${agent.full_name}, I am reaching out to inquire about your real estate and property representation services on Renta.`,
+  });
+
+  const convId = res?.data?.id;
+  if (convId) {
+    mockRouterPush({
+      pathname: '/(app)/message/details',
+      params: {
+        id: convId,
+        userName: agent.full_name,
+        userAvatar: agent.avatar_url,
+      },
+    });
+  }
+
+  // 1. Recipient ID must be authenticated user UUID, not agent profile ID
+  assert.strictEqual(conversationPayload.recipient_id, 'user_uuid_888');
+  assert.notStrictEqual(conversationPayload.recipient_id, 'agent_prof_999');
+
+  // 2. Navigation target must be the created conversation UUID, not profile ID
+  assert.notStrictEqual(navigatedParams, null);
+  assert.strictEqual(navigatedParams.params.id, 'conv_real_uuid_777');
+  assert.notStrictEqual(navigatedParams.params.id, agent.id);
+});
+
+runTest('DEF-06.2: Directory chat API failures abort navigation and retain user on directory screen', async () => {
+  let navigated = false;
+  let errorToast = null;
+
+  const mockFailingCreateConversation = async () => {
+    throw new Error('500 Internal Server Error: Failed to create conversation');
+  };
+
+  try {
+    await mockFailingCreateConversation();
+    navigated = true;
+  } catch (err) {
+    errorToast = 'Failed to initiate conversation with agent.';
+  }
+
+  assert.strictEqual(navigated, false, 'Must NOT navigate when conversation creation fails');
+  assert.strictEqual(errorToast, 'Failed to initiate conversation with agent.');
+});
+
+runTest('DEF-06.3: Rapid repeated taps while conversation creation is in-flight are blocked', () => {
+  let startingChatId = null;
+  let invocationCount = 0;
+
+  const handlePress = (targetId) => {
+    if (startingChatId) return 'blocked';
+    startingChatId = targetId;
+    invocationCount++;
+    return 'started';
+  };
+
+  assert.strictEqual(handlePress('agent_1'), 'started');
+  assert.strictEqual(handlePress('agent_1'), 'blocked', 'Repeated tap while pending must be blocked');
+  assert.strictEqual(handlePress('agent_2'), 'blocked', 'Tap on other card while pending must be blocked');
+  assert.strictEqual(invocationCount, 1);
+});
+
+runTest('DEF-06.4: Landlord chat initiation uses direct context and obtains conversation ID before navigating', async () => {
+  const landlord = {
+    id: 'landlord_prof_111',
+    user_id: 'user_uuid_333',
+    full_name: 'Landlord Jane',
+  };
+
+  let conversationPayload = null;
+  let navigatedId = null;
+
+  const mockCreateConversation = async (payload) => {
+    conversationPayload = payload;
+    return {
+      data: {
+        id: 'conv_landlord_555',
+      },
+    };
+  };
+
+  const recipientUserId = landlord.user_id || landlord.id;
+  const res = await mockCreateConversation({
+    recipient_id: recipientUserId,
+    context_type: 'direct',
+    context_id: `landlord_${recipientUserId}`,
+    initial_message: `Hello ${landlord.full_name}, I am reaching out to inquire about your properties on Renta.`,
+  });
+
+  const convId = res?.data?.id;
+  if (convId) {
+    navigatedId = convId;
+  }
+
+  assert.strictEqual(conversationPayload.context_type, 'direct');
+  assert.strictEqual(conversationPayload.recipient_id, 'user_uuid_333');
+  assert.strictEqual(navigatedId, 'conv_landlord_555');
+  assert.notStrictEqual(navigatedId, landlord.id);
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 

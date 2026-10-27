@@ -1,5 +1,6 @@
 import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useCreateConversationMutation } from '@/services/chatApi';
 import { useGetLandlordPublicProfileQuery } from '@/services/landlordApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
@@ -25,6 +26,7 @@ export default function PublicLandlordProfileScreen() {
     company?: string;
   }>();
   const { toast } = useToast();
+  const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
 
   const { data: res, isLoading, error, refetch } = useGetLandlordPublicProfileQuery(
     id || '',
@@ -151,18 +153,69 @@ export default function PublicLandlordProfileScreen() {
               <ReviewList targetType="landlord" targetId={id} />
             </View>
 
-            {/* Primary Action */}
-            <TouchableOpacity
-              style={styles.actionBtn}
-              activeOpacity={0.85}
-              onPress={() => {
-                toast.info(`Inquiring properties listed by ${profile.full_name}`);
-                router.push('/(app)/(tabs)' as any);
-              }}
-            >
-              <Ionicons name="search" size={18} color={Palette.neutrals.white} />
-              <Text style={styles.actionBtnText}>Browse Properties By Owner</Text>
-            </TouchableOpacity>
+            {/* Direct Action Buttons */}
+            <View style={styles.actionRow}>
+              <TouchableOpacity
+                style={[styles.secondaryActionBtn, isCreatingChat && { opacity: 0.65 }]}
+                activeOpacity={0.85}
+                disabled={isCreatingChat}
+                onPress={async () => {
+                  if (isCreatingChat) return;
+
+                  const recipientUserId = profile?.user_id;
+                  if (!recipientUserId) {
+                    toast.error('Landlord user account is unavailable for direct inquiry. Please try again later.');
+                    return;
+                  }
+
+                  try {
+                    const res = await createConversation({
+                      recipient_id: recipientUserId,
+                      context_type: 'direct',
+                      context_id: `landlord_${recipientUserId}`,
+                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your properties on Renta.`,
+                      media_urls: [],
+                    }).unwrap();
+
+                    const convId = res?.data?.id || (res as any)?.id;
+                    if (convId) {
+                      router.push({
+                        pathname: '/(app)/message/details',
+                        params: {
+                          id: convId,
+                          userName: profile.full_name,
+                          userAvatar: profile.avatar_url,
+                        },
+                      });
+                    } else {
+                      toast.error('Failed to open conversation with landlord.');
+                    }
+                  } catch (err: any) {
+                    const msg =
+                      err?.data?.error ||
+                      err?.data?.message ||
+                      err?.message ||
+                      'Failed to initiate conversation with landlord.';
+                    toast.error(msg);
+                  }
+                }}
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={18} color={Palette.primary.darkGreen} />
+                <Text style={styles.secondaryActionText}>Inquire / Chat</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.primaryActionBtn}
+                activeOpacity={0.85}
+                onPress={() => {
+                  toast.info(`Viewing properties listed by ${profile.full_name}`);
+                  router.push('/(app)/(tabs)' as any);
+                }}
+              >
+                <Ionicons name="home-outline" size={18} color={Palette.neutrals.white} />
+                <Text style={styles.primaryActionText}>View Listings</Text>
+              </TouchableOpacity>
+            </View>
           </>
         )}
       </ScrollView>
@@ -351,20 +404,44 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
     fontSize: 11,
   },
-  actionBtn: {
-    height: 50,
+  actionRow: {
+    flexDirection: 'row',
+    gap: SpacingScale.sm,
+    marginTop: SpacingScale.sm,
+  },
+  secondaryActionBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: Palette.neutrals.white,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  secondaryActionText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    fontSize: 12,
+  },
+  primaryActionBtn: {
+    flex: 1,
+    height: 48,
     borderRadius: 14,
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    marginTop: SpacingScale.sm,
+    gap: 6,
   },
-  actionBtnText: {
-    ...Typography.bodyM,
+  primaryActionText: {
+    ...Typography.caption,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+    fontSize: 12,
   },
   reviewsSection: {
     marginTop: SpacingScale.md,

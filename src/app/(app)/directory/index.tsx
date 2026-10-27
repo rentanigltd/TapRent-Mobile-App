@@ -4,7 +4,6 @@ import {
   PublicServiceProviderProfile,
   useDirectories,
 } from "@/hooks/useDirectories";
-import { useGetEntitlementsQuery } from "@/services/billingApi";
 import { useCreateConversationMutation } from "@/services/chatApi";
 import { PublicAgentProfile, PublicLandlordProfile } from "@/types/directory";
 import { useToast } from "@omnitoast/native";
@@ -44,18 +43,7 @@ export default function DirectoryScreen() {
     autoAddToDirectoryOnEngagement,
   } = useDirectories();
 
-  const { data: entitlements } = useGetEntitlementsQuery();
   const [createConversation] = useCreateConversationMutation();
-
-  const hasJobPlugAccess = React.useMemo(() => {
-    return Boolean(
-      entitlements?.some(
-        (e) =>
-          e.service_code === "job_plug" &&
-          (e.has_access || e.status === "active"),
-      ),
-    );
-  }, [entitlements]);
 
   // Service Request Modal State
   const [requestModalVisible, setRequestModalVisible] = useState(false);
@@ -139,6 +127,106 @@ export default function DirectoryScreen() {
     }
   };
 
+  const [startingChatId, setStartingChatId] = useState<string | null>(null);
+
+  const handleChatWithAgent = async (agent: PublicAgentProfile) => {
+    if (startingChatId) return;
+
+    const recipientUserId = agent.user_id || agent.id;
+    if (!recipientUserId) {
+      toast.error("Agent user account is unavailable for direct inquiry.");
+      return;
+    }
+
+    try {
+      setStartingChatId(agent.id);
+      const res = await createConversation({
+        recipient_id: recipientUserId,
+        context_type: "hire_agent",
+        context_id: `agent_${recipientUserId}`,
+        initial_message: `Hello ${agent.full_name}, I am reaching out to inquire about your real estate and property representation services on Renta.`,
+        media_urls: [],
+      }).unwrap();
+
+      if ((res as any)?.error || (res as any)?.success === false) {
+        toast.error((res as any)?.message || "Failed to start conversation with agent.");
+        return;
+      }
+
+      const convId = res?.data?.id || (res as any)?.id;
+      if (convId) {
+        router.push({
+          pathname: "/(app)/message/details",
+          params: {
+            id: convId,
+            userName: agent.full_name,
+            userAvatar: agent.avatar_url || "",
+          },
+        });
+      } else {
+        toast.error("Failed to open conversation with agent.");
+      }
+    } catch (err: any) {
+      const msg =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Failed to initiate conversation with agent.";
+      toast.error(msg);
+    } finally {
+      setStartingChatId(null);
+    }
+  };
+
+  const handleChatWithLandlord = async (landlord: PublicLandlordProfile) => {
+    if (startingChatId) return;
+
+    const recipientUserId = landlord.user_id || landlord.id;
+    if (!recipientUserId) {
+      toast.error("Landlord user account is unavailable for direct inquiry.");
+      return;
+    }
+
+    try {
+      setStartingChatId(landlord.id);
+      const res = await createConversation({
+        recipient_id: recipientUserId,
+        context_type: "direct",
+        context_id: `landlord_${recipientUserId}`,
+        initial_message: `Hello ${landlord.full_name}, I am reaching out to inquire about your properties on Renta.`,
+        media_urls: [],
+      }).unwrap();
+
+      if ((res as any)?.error || (res as any)?.success === false) {
+        toast.error((res as any)?.message || "Failed to start conversation with landlord.");
+        return;
+      }
+
+      const convId = res?.data?.id || (res as any)?.id;
+      if (convId) {
+        router.push({
+          pathname: "/(app)/message/details",
+          params: {
+            id: convId,
+            userName: landlord.full_name,
+            userAvatar: landlord.avatar_url || "",
+          },
+        });
+      } else {
+        toast.error("Failed to open conversation with landlord.");
+      }
+    } catch (err: any) {
+      const msg =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Failed to initiate conversation with landlord.";
+      toast.error(msg);
+    } finally {
+      setStartingChatId(null);
+    }
+  };
+
   const renderAgentCard = ({ item }: { item: PublicAgentProfile }) => {
     const isVerified =
       item.verification_status === "verified" ||
@@ -216,21 +304,26 @@ export default function DirectoryScreen() {
         {/* Action Row */}
         <View style={styles.cardActionButtonsRow}>
           <TouchableOpacity
-            style={styles.cardSecondaryBtn}
+            style={[
+              styles.cardSecondaryBtn,
+              startingChatId === item.id && { opacity: 0.65 },
+            ]}
             activeOpacity={0.8}
-            onPress={() =>
-              router.push({
-                pathname: "/(app)/message/details",
-                params: { id: item.id, userName: item.full_name },
-              })
-            }
+            disabled={startingChatId === item.id}
+            onPress={() => handleChatWithAgent(item)}
           >
-            <Ionicons
-              name="chatbubble-outline"
-              size={14}
-              color={Palette.primary.darkGreen}
-            />
-            <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+            {startingChatId === item.id ? (
+              <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+            ) : (
+              <>
+                <Ionicons
+                  name="chatbubble-outline"
+                  size={14}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.cardSecondaryBtnText}>Chat</Text>
+              </>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -252,16 +345,12 @@ export default function DirectoryScreen() {
     <DirectoryLandlordCard
       landlord={item}
       isSaved={isItemSaved(item.id)}
+      isChatting={startingChatId === item.id}
       onToggleBookmark={() => toggleSaveToDirectory(item.id, item.full_name)}
       onOpenProfile={() =>
         router.push(`/(app)/directory/landlord/${item.id}` as any)
       }
-      onChat={() =>
-        router.push({
-          pathname: "/(app)/message/details",
-          params: { id: item.id, userName: item.full_name },
-        })
-      }
+      onChat={() => handleChatWithLandlord(item)}
     />
   );
 
