@@ -55,7 +55,11 @@ export interface InspectionBooking {
     tenant_id: string;
     host_id?: string;
     agent_id?: string;
-    status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+    status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+    inspection_fee?: number;
+    payment_status?: 'free' | 'pending_payment' | 'paid' | 'failed' | string;
+    payment_reference?: string;
+    authorization_url?: string;
     tenant_confirmed?: boolean;
     host_confirmed?: boolean;
     rescheduled_count?: number;
@@ -75,7 +79,11 @@ export interface ApiInspectionItem {
     host_id?: string;
     agent_id?: string;
     slot_id?: string;
-    status?: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'Upcoming' | 'Incomplete';
+    status?: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show' | 'Upcoming' | 'Incomplete';
+    inspection_fee?: number;
+    payment_status?: 'free' | 'pending_payment' | 'paid' | 'failed' | string;
+    payment_reference?: string;
+    authorization_url?: string;
     tenant_confirmed?: boolean;
     host_confirmed?: boolean;
     rescheduled_count?: number;
@@ -129,8 +137,19 @@ export interface BookInspectionPayload {
 }
 
 export interface UpdateInspectionStatusPayload {
-    status: 'confirmed' | 'completed' | 'cancelled';
+    status: 'confirmed' | 'completed' | 'cancelled' | 'no_show';
     notes?: string;
+    reason?: string;
+}
+
+export interface VerifyInspectionPaymentPayload {
+    reference?: string;
+}
+
+export interface VerifyInspectionPaymentData {
+    booking?: InspectionBooking;
+    payment_status?: string;
+    inspection_fee?: number;
 }
 
 export interface RescheduleInspectionPayload {

@@ -12,6 +12,8 @@ import {
   RescheduleInspectionPayload,
   SingleInspectionSlotResponseData,
   UpdateInspectionStatusPayload,
+  VerifyInspectionPaymentData,
+  VerifyInspectionPaymentPayload,
 } from '@/types/inspection';
 
 export const inspectionApi = api.injectEndpoints({
@@ -147,6 +149,15 @@ export const inspectionApi = api.injectEndpoints({
         }
       },
     }),
+
+    verifyInspectionPayment: builder.mutation<ApiResponse<VerifyInspectionPaymentData>, { inspection_id: string; body?: VerifyInspectionPaymentPayload }>({
+      query: ({ inspection_id, body }) => ({
+        url: `/inspections/${inspection_id}/verify-payment`,
+        method: 'POST',
+        body: body || {},
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -160,6 +171,7 @@ export const {
   useDeleteInspectionSlotMutation,
   useGetInspectionAvailabilityQuery,
   useBookInspectionMutation,
+  useVerifyInspectionPaymentMutation,
   useRescheduleInspectionMutation,
   useConfirmTenantInspectionMutation,
   useConfirmHostInspectionMutation,

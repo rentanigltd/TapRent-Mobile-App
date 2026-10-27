@@ -366,6 +366,7 @@ export interface BackendPropertyApiItem {
   listing_type?: ListingType | string;
   status?: ListingStatus | string;
   price?: number | string;
+  inspection_fee?: number;
   currency?: string;
   address?: PropertyAddress;
   location?: Record<string, any> | string;
@@ -388,6 +389,7 @@ export interface BackendPropertyApiItem {
 export interface BasePropertyCreationData {
   status?: ListingStatus;
   price: number;
+  inspection_fee?: number;
   currency?: string;
   property_description: string;
   available_from?: string;
@@ -468,6 +470,7 @@ export interface Property {
   title: string;
   price: string;
   raw_price?: number;
+  inspection_fee?: number;
   currency?: string;
   description: string;
   location: string;

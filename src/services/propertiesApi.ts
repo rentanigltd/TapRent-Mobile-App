@@ -44,6 +44,15 @@ export const normalizeProperty = (item: any): Property => {
       ? parseInt(item.price.replace(/[^0-9]/g, ''), 10) || 0
       : 0;
 
+  const rawInspectionFee =
+    typeof item.inspection_fee === 'number'
+      ? item.inspection_fee
+      : typeof item.details?.inspection_fee === 'number'
+      ? item.details.inspection_fee
+      : typeof item.inspection_fee === 'string'
+      ? parseInt(item.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
+      : 0;
+
   const priceStr =
     typeof item.price === 'number'
       ? `₦${item.price.toLocaleString()}`
@@ -150,6 +159,7 @@ export const normalizeProperty = (item: any): Property => {
     title: titleStr,
     price: priceStr,
     raw_price: rawPrice,
+    inspection_fee: rawInspectionFee,
     currency: item.currency || 'NGN',
     description: item.description || item.property_description || 'Property listing',
     location: locationStr,

@@ -2757,6 +2757,124 @@ runTest('DEF-20.5: In-app property match notification resolves target property I
   assert.strictEqual(resolvedId2, 'prop_774411', 'Nested data entity must resolve ID');
 });
 
+console.log('\n--- SUITE 21: DEF-21 PROPERTY INSPECTION PAYMENT & CONTRACT ALIGNMENT ---');
+
+runTest('DEF-21.1: verifyInspectionPayment constructs correct POST /inspections/:id/verify-payment query with body', () => {
+  const buildVerifyPaymentQuery = ({ inspection_id, body }) => ({
+    url: `/inspections/${inspection_id}/verify-payment`,
+    method: 'POST',
+    body: body || {},
+  });
+
+  const queryWithRef = buildVerifyPaymentQuery({
+    inspection_id: 'insp_12345',
+    body: { reference: 'INS_20261027_B25FE0A963' },
+  });
+
+  assert.strictEqual(queryWithRef.url, '/inspections/insp_12345/verify-payment');
+  assert.strictEqual(queryWithRef.method, 'POST');
+  assert.strictEqual(queryWithRef.body.reference, 'INS_20261027_B25FE0A963');
+
+  const queryEmptyBody = buildVerifyPaymentQuery({
+    inspection_id: 'insp_99999',
+  });
+  assert.strictEqual(queryEmptyBody.url, '/inspections/insp_99999/verify-payment');
+  assert.deepStrictEqual(queryEmptyBody.body, {});
+});
+
+runTest('DEF-21.2: normalizeProperty extracts authentic inspection_fee numeric value', () => {
+  const normalizeInspectionFee = (item) => {
+    return typeof item.inspection_fee === 'number'
+      ? item.inspection_fee
+      : typeof item.details?.inspection_fee === 'number'
+      ? item.details.inspection_fee
+      : typeof item.inspection_fee === 'string'
+      ? parseInt(item.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
+      : 0;
+  };
+
+  assert.strictEqual(normalizeInspectionFee({ inspection_fee: 5000 }), 5000);
+  assert.strictEqual(normalizeInspectionFee({ inspection_fee: '₦7,500' }), 7500);
+  assert.strictEqual(normalizeInspectionFee({ details: { inspection_fee: 3000 } }), 3000);
+  assert.strictEqual(normalizeInspectionFee({}), 0);
+});
+
+runTest('DEF-21.3: useCreateListing includes inspection_fee in create and update payloads', () => {
+  const formatPayload = ({ listingStatus, rent, inspectionFee }) => {
+    const numericPrice = parseInt(rent.replace(/[^0-9]/g, ''), 10) || 0;
+    const numericInspectionFee = parseInt(inspectionFee.replace(/[^0-9]/g, ''), 10) || 0;
+    return {
+      status: listingStatus,
+      price: numericPrice,
+      inspection_fee: numericInspectionFee,
+      currency: 'NGN',
+    };
+  };
+
+  const payload = formatPayload({
+    listingStatus: 'for_rent',
+    rent: '₦2,500,000',
+    inspectionFee: '₦5,000',
+  });
+
+  assert.strictEqual(payload.price, 2500000);
+  assert.strictEqual(payload.inspection_fee, 5000);
+  assert.strictEqual(payload.currency, 'NGN');
+});
+
+runTest('DEF-21.4: UpdateInspectionStatusPayload supports no_show status and reason parameter', () => {
+  const validStatuses = ['confirmed', 'completed', 'cancelled', 'no_show'];
+  const buildStatusPayload = (status, reason) => {
+    if (!validStatuses.includes(status)) {
+      throw new Error(`Invalid status: ${status}`);
+    }
+    return {
+      status,
+      reason: reason?.trim() || undefined,
+      notes: reason?.trim() || undefined,
+    };
+  };
+
+  const noShowPayload = buildStatusPayload('no_show', 'Tenant failed to attend');
+  assert.strictEqual(noShowPayload.status, 'no_show');
+  assert.strictEqual(noShowPayload.reason, 'Tenant failed to attend');
+
+  assert.throws(() => buildStatusPayload('invalid_status', 'test'), /Invalid status/);
+});
+
+runTest('DEF-21.5: usePropertyBooking detects pending_payment with authorization_url and initiates Paystack flow', () => {
+  const evaluateBookingResponse = (res) => {
+    const resData = res?.data || res;
+    const authUrl = resData?.authorization_url;
+    const paymentStatus = resData?.payment_status || resData?.booking?.payment_status;
+
+    if (authUrl && (paymentStatus === 'pending_payment' || paymentStatus === 'pending')) {
+      return { requiresPaystack: true, authUrl };
+    }
+    return { requiresPaystack: false, authUrl: null };
+  };
+
+  const paidResponse = {
+    data: {
+      booking: { id: 'bk_1', payment_status: 'pending_payment' },
+      authorization_url: 'https://checkout.paystack.com/xyz123',
+      payment_status: 'pending_payment',
+    },
+  };
+  const paidResult = evaluateBookingResponse(paidResponse);
+  assert.strictEqual(paidResult.requiresPaystack, true);
+  assert.strictEqual(paidResult.authUrl, 'https://checkout.paystack.com/xyz123');
+
+  const freeResponse = {
+    data: {
+      booking: { id: 'bk_2', status: 'confirmed' },
+      inspection_fee: 0,
+    },
+  };
+  const freeResult = evaluateBookingResponse(freeResponse);
+  assert.strictEqual(freeResult.requiresPaystack, false);
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

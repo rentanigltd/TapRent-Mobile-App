@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(inspection): Align Property Inspections & Bookings with Postman Contract
+
+- **Payment Verification Contract ([src/services/inspectionApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/inspectionApi.ts) & [src/types/inspection.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/inspection.ts))**:
+  - Implemented missing `verifyInspectionPayment` mutation targeting `POST /api/v1/inspections/:id/verify-payment` accepting optional body `{ reference?: string }` matching Postman Item 30.
+  - Added `VerifyInspectionPaymentPayload` and `VerifyInspectionPaymentData` interfaces.
+  - Expanded `InspectionBooking` and `ApiInspectionItem` with `inspection_fee`, `payment_status`, `payment_reference`, and `authorization_url`.
+  - Added `'no_show'` status and `reason?: string` to `UpdateInspectionStatusPayload` matching Postman Item 18.
+- **Paid Inspection Booking Flow ([usePropertyBooking.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyBooking.ts) & [booking.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/booking.tsx))**:
+  - Added real property query and inspection fee display badges (`Free Inspection` vs `Fee: ₦{amount}`).
+  - Dynamic payment handling: when `bookInspection` returns `authorization_url` with `payment_status: "pending_payment"`, `PaystackCheckoutModal` opens automatically.
+  - On Paystack callback/closure, `onVerifyEntitlement` verifies the transaction with `POST /inspections/:id/verify-payment`.
+  - Final confirmed inspection modal is triggered upon successful verification (or immediately for free inspections).
+- **Listing Inspection Fee Support ([src/types/property.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/property.ts), [propertiesApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/propertiesApi.ts), [useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts))**:
+  - Added `inspection_fee?: number` to `BasePropertyCreationData`, `BackendPropertyApiItem`, and `Property`.
+  - Normalized `inspection_fee` in `normalizeProperty` in `propertiesApi.ts`.
+  - Connected `inspectionFee` state in `useCreateListing.ts` to hydrate, parse, and send in both `basePayload` (creation) and `updatePayload` (edit mode).
+- **Calendar Management ([useCalendar.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCalendar.ts))**:
+  - Wired `updateInspectionStatusApi` with `handleUpdateInspectionStatus` supporting `'confirmed' | 'completed' | 'cancelled' | 'no_show'` and reason notes.
+  - Wired `deleteInspectionSlotApi` with `handleDeleteInspectionSlot` for slot deletion matching Postman Item 21.
+- **Regression Suite ([scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs))**:
+  - Added Suite 21 tests `DEF-21.1` through `DEF-21.5` covering payment verification query building, fee normalization, listing payload inclusion, status payload validation, and booking response evaluation. All 95 tests passing (100% success).
+
 ### feat(tenant): Align Match Alerts Subsystem with Postman Contract
 
 - **TypeScript Definitions ([src/types/matchAlert.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/matchAlert.ts))**:

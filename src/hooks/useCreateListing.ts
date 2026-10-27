@@ -234,6 +234,9 @@ export function useCreateListing() {
       if (propertyToEdit.utility_cost !== undefined) {
         setUtilityCost(String(propertyToEdit.utility_cost).replace(/[^\d]/g, ""));
       }
+      if (propertyToEdit.inspection_fee !== undefined) {
+        setInspectionFee(String(propertyToEdit.inspection_fee).replace(/[^\d]/g, ""));
+      }
 
       // Specifications
       if (propertyToEdit.bedrooms !== undefined) setBedrooms(String(propertyToEdit.bedrooms));
@@ -433,6 +436,7 @@ export function useCreateListing() {
     const numericAgencyFee =
       parseInt(agencyFee.replace(/[^0-9]/g, ""), 10) || 0;
     const numericLegalFee = parseInt(legalFee.replace(/[^0-9]/g, ""), 10) || 0;
+    const numericInspectionFee = parseInt(inspectionFee.replace(/[^0-9]/g, ""), 10) || 0;
 
     // Calculate percentages
     let agencyFeePercent = 0;
@@ -455,6 +459,7 @@ export function useCreateListing() {
     const basePayload = {
       status: listingStatus,
       price: numericPrice,
+      inspection_fee: numericInspectionFee,
       currency: "NGN",
       address: {
         street: street || "Main Street",
@@ -629,6 +634,7 @@ export function useCreateListing() {
       const updatePayload: Record<string, any> = {
         status: listingStatus,
         price: numericPrice,
+        inspection_fee: numericInspectionFee,
         currency: "NGN",
         property_description:
           basePayload.property_description ||

@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useGetInspectionsQuery,
   useUpdateInspectionStatusMutation,
+  useDeleteInspectionSlotMutation,
   useCancelInspectionMutation,
   useRescheduleInspectionMutation,
   useConfirmTenantInspectionMutation,
@@ -215,8 +216,10 @@ export function useCalendar() {
     refetchOnMountOrArgChange: true,
   });
 
-  const [, { isLoading: isUpdatingStatus }] =
+  const [updateInspectionStatusApi, { isLoading: isUpdatingStatus }] =
     useUpdateInspectionStatusMutation();
+  const [deleteInspectionSlotApi, { isLoading: isDeletingSlot }] =
+    useDeleteInspectionSlotMutation();
   const [cancelInspectionApi, { isLoading: isCancelling }] =
     useCancelInspectionMutation();
   const [rescheduleInspectionApi, { isLoading: isRescheduling }] =
@@ -471,6 +474,89 @@ export function useCalendar() {
     [cancelInspectionApi, modal, refetch]
   );
 
+  // Action: Update Inspection Status (PATCH /inspections/:id/status)
+  const handleUpdateInspectionStatus = useCallback(
+    async (
+      inspectionId: string,
+      status: 'confirmed' | 'completed' | 'cancelled' | 'no_show',
+      reason?: string
+    ) => {
+      try {
+        const res = await updateInspectionStatusApi({
+          inspection_id: inspectionId,
+          body: {
+            status,
+            reason: reason?.trim() || undefined,
+            notes: reason?.trim() || undefined,
+          },
+        }).unwrap();
+
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Status Update Failed',
+            message:
+              (res as any)?.message ||
+              (res as any)?.error ||
+              'Unable to update inspection status.',
+          });
+          return;
+        }
+
+        modal.success({
+          title: 'Status Updated',
+          message:
+            res?.message ||
+            `Inspection has been marked as ${status.replace('_', ' ')}.`,
+        });
+        refetch();
+      } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to update inspection status on the server.';
+        modal.error({
+          title: 'Status Update Failed',
+          message: errorMessage,
+        });
+      }
+    },
+    [updateInspectionStatusApi, modal, refetch]
+  );
+
+  // Action: Delete Inspection Slot (DELETE /inspection-slots/:id)
+  const handleDeleteInspectionSlot = useCallback(
+    async (slotId: string) => {
+      try {
+        const res = await deleteInspectionSlotApi(slotId).unwrap();
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Delete Failed',
+            message:
+              (res as any)?.message ||
+              (res as any)?.error ||
+              'Unable to delete inspection slot.',
+          });
+          return;
+        }
+        modal.success({
+          title: 'Slot Deleted',
+          message: res?.message || 'Inspection slot has been deleted.',
+        });
+        refetch();
+      } catch (err: any) {
+        modal.error({
+          title: 'Delete Failed',
+          message:
+            err?.data?.error ||
+            err?.message ||
+            'Failed to delete inspection slot.',
+        });
+      }
+    },
+    [deleteInspectionSlotApi, modal, refetch]
+  );
+
   // Action: Dual Attendance Confirmation (POST /confirm-tenant or POST /confirm-host)
   const handleConfirmAttendance = useCallback(
     async (inspectionId: string) => {
@@ -709,6 +795,8 @@ export function useCalendar() {
     handleRescheduleInspection,
     handleConfirmAttendance,
     handleCancelInspection,
+    handleUpdateInspectionStatus,
+    handleDeleteInspectionSlot,
     handleCompleteInventoryLog,
     handleDismissInspection,
     handleDeleteInspection: handleDismissInspection,
