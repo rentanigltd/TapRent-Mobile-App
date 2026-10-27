@@ -213,6 +213,12 @@ export default function TenantMatchAlertsScreen() {
                       <Text style={styles.alertTitle} numberOfLines={1}>
                         {summaryTitle}
                       </Text>
+                      {item.is_subscribed_tier && (
+                        <View style={styles.cardPremiumBadge}>
+                          <Ionicons name="ribbon-outline" size={10} color={Palette.accent.darkGold} />
+                          <Text style={styles.cardPremiumBadgeText}>Premium</Text>
+                        </View>
+                      )}
                     </View>
 
                     {/* 3-Dots Options Menu Button ⋮ */}
@@ -240,17 +246,50 @@ export default function TenantMatchAlertsScreen() {
                       <Text style={styles.chipText}>{item.listing_type}</Text>
                     </View>
 
-                    {Boolean(item.max_price) && (
+                    {Boolean(item.min_price && item.max_price) ? (
+                      <View style={styles.chip}>
+                        <Ionicons name="pricetag-outline" size={12} color={Palette.primary.darkGreen} />
+                        <Text style={styles.chipText}>
+                          ₦{item.min_price?.toLocaleString()} - ₦{item.max_price?.toLocaleString()}
+                        </Text>
+                      </View>
+                    ) : Boolean(item.max_price) ? (
                       <View style={styles.chip}>
                         <Ionicons name="pricetag-outline" size={12} color={Palette.primary.darkGreen} />
                         <Text style={styles.chipText}>Max ₦{item.max_price?.toLocaleString()}</Text>
                       </View>
-                    )}
+                    ) : null}
 
                     {Boolean(item.neighborhood) && (
                       <View style={styles.chip}>
                         <Ionicons name="navigate-outline" size={12} color={Palette.primary.darkGreen} />
                         <Text style={styles.chipText}>{item.neighborhood}</Text>
+                      </View>
+                    )}
+
+                    {Boolean(item.property_features?.min_bedrooms) && (
+                      <View style={styles.chip}>
+                        <Ionicons name="bed-outline" size={12} color={Palette.primary.darkGreen} />
+                        <Text style={styles.chipText}>
+                          {item.property_features?.min_bedrooms} {item.property_features?.min_bedrooms === 1 ? 'Bed' : 'Beds'}
+                        </Text>
+                      </View>
+                    )}
+
+                    {Boolean(item.property_features?.furnishing) && (
+                      <View style={styles.chip}>
+                        <Ionicons name="sparkles-outline" size={12} color={Palette.primary.darkGreen} />
+                        <Text style={styles.chipText}>{item.property_features?.furnishing}</Text>
+                      </View>
+                    )}
+
+                    {Boolean(item.amenities && item.amenities.length > 0) && (
+                      <View style={styles.chip}>
+                        <Ionicons name="checkmark-done-outline" size={12} color={Palette.primary.darkGreen} />
+                        <Text style={styles.chipText}>
+                          {item.amenities![0]}
+                          {item.amenities!.length > 1 ? ` +${item.amenities!.length - 1}` : ''}
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -534,6 +573,22 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
     fontSize: 14,
     flexShrink: 1,
+  },
+  cardPremiumBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: Palette.accent.paleGold,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    borderWidth: 0.8,
+    borderColor: Palette.accent.gold,
+  },
+  cardPremiumBadgeText: {
+    fontSize: 9.5,
+    fontFamily: 'P700',
+    color: Palette.accent.darkGold,
   },
   moreOptionsBtn: {
     padding: 6,

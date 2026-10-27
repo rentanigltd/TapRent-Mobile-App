@@ -1,11 +1,30 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { CreateMatchAlertPayload, MatchAlert } from '@/types/matchAlert';
+import {
+  CreateMatchAlertPayload,
+  MatchAlert,
+  MatchAlertFilterOptions,
+} from '@/types/matchAlert';
 
 export const matchAlertApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getMatchAlerts: builder.query<ApiResponse<MatchAlert[]>, void>({
       query: () => '/tenant/match-alerts',
+      providesTags: ['MatchAlerts' as any],
+    }),
+
+    getMatchAlertFilterOptions: builder.query<
+      ApiResponse<MatchAlertFilterOptions>,
+      { listing_type?: string } | void
+    >({
+      query: (params) => {
+        const listingType = params && typeof params === 'object' ? params.listing_type : undefined;
+        return {
+          url: listingType
+            ? `/tenant/match-alerts/filter-options?listing_type=${encodeURIComponent(listingType)}`
+            : '/tenant/match-alerts/filter-options',
+        };
+      },
       providesTags: ['MatchAlerts' as any],
     }),
 
@@ -39,7 +58,9 @@ export const matchAlertApi = api.injectEndpoints({
 
 export const {
   useGetMatchAlertsQuery,
+  useGetMatchAlertFilterOptionsQuery,
   useCreateMatchAlertMutation,
   useToggleMatchAlertMutation,
   useDeleteMatchAlertMutation,
 } = matchAlertApi;
+

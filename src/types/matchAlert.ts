@@ -1,7 +1,37 @@
 export interface PropertyFeaturesCriteria {
   min_bedrooms?: number;
   max_bedrooms?: number;
-  furnishing?: 'unfurnished' | 'semi_furnished' | 'fully_furnished' | string;
+  furnishing?: 'unfurnished' | 'semi_furnished' | 'furnished' | 'fully_furnished' | string;
+  min_bathrooms?: number;
+  min_toilets?: number;
+  is_serviced?: boolean;
+  has_bq?: boolean;
+  has_swimming_pool?: boolean;
+  power_backup?: string;
+  water_source?: string;
+  [key: string]: any;
+}
+
+export interface MatchAlertFilterFeatureOption {
+  value: string;
+  label: string;
+}
+
+export interface MatchAlertFilterFeature {
+  key: string;
+  label: string;
+  type: 'boolean' | 'select' | 'number';
+  description?: string;
+  options?: MatchAlertFilterFeatureOption[];
+  min?: number;
+  max?: number;
+}
+
+export interface MatchAlertFilterOptions {
+  listing_type: string;
+  supported_listing_types: string[];
+  amenities: string[];
+  features: MatchAlertFilterFeature[];
 }
 
 export interface MatchAlert {
@@ -33,3 +63,4 @@ export interface CreateMatchAlertPayload {
   amenities?: string[];
   property_features?: PropertyFeaturesCriteria;
 }
+

@@ -25,6 +25,9 @@ export default function NotificationDetailScreen() {
     description?: string;
     time?: string;
     type?: string;
+    entityId?: string;
+    entityType?: string;
+    propertyId?: string;
     isRead?: string;
   }>();
 
@@ -51,6 +54,24 @@ export default function NotificationDetailScreen() {
   const rawTime = matched?.created_at || params.time || '';
   const type = matched?.type || params.type || '';
 
+  // Resolve property ID for match alerts and property events
+  const targetPropertyId =
+    params.propertyId ||
+    matched?.data?.property_id ||
+    matched?.data?.entity_id ||
+    (matched as any)?.entity_id ||
+    (params.entityType === 'property' ? params.entityId : undefined) ||
+    (matched?.data?.entity_type === 'property' ? matched.data.entity_id : undefined);
+
+  const isPropertyMatchAlert =
+    Boolean(targetPropertyId) ||
+    params.entityType === 'property' ||
+    (matched as any)?.entity_type === 'property' ||
+    matched?.data?.entity_type === 'property' ||
+    type === 'match_alert' ||
+    title.toLowerCase().includes('matching property') ||
+    description.toLowerCase().includes('matching your alert');
+
   // Mark notification as read immediately upon opening
   useEffect(() => {
     if (params.id) {
@@ -61,6 +82,14 @@ export default function NotificationDetailScreen() {
   // Determine category icon and branding
   const getCategoryMeta = () => {
     const lower = `${title} ${description} ${type}`.toLowerCase();
+    if (isPropertyMatchAlert || lower.includes('matching property') || lower.includes('match alert')) {
+      return {
+        icon: 'home-outline' as const,
+        label: 'Property Match Alert',
+        color: Palette.primary.forestGreen,
+        bg: Palette.primary.paleGreen,
+      };
+    }
     if (lower.includes('boost')) {
       return {
         icon: 'rocket-outline' as const,
@@ -123,7 +152,18 @@ export default function NotificationDetailScreen() {
   })();
 
   const handleActionPress = () => {
+    if (targetPropertyId) {
+      router.push({
+        pathname: '/(app)/property/details',
+        params: { id: targetPropertyId },
+      } as any);
+      return;
+    }
     const lower = `${title} ${description} ${type}`.toLowerCase();
+    if (isPropertyMatchAlert || lower.includes('match alert')) {
+      router.push('/(app)/tenant/match-alerts');
+      return;
+    }
     if (lower.includes('message') || lower.includes('chat') || lower.includes('photo')) {
       router.push('/(app)/(tabs)/message' as any);
       return;
@@ -140,7 +180,13 @@ export default function NotificationDetailScreen() {
   };
 
   const getActionLabel = () => {
+    if (targetPropertyId) {
+      return 'View Matched Property';
+    }
     const lower = `${title} ${description} ${type}`.toLowerCase();
+    if (isPropertyMatchAlert || lower.includes('match alert')) {
+      return 'Manage Match Alerts';
+    }
     if (lower.includes('message') || lower.includes('chat') || lower.includes('photo')) {
       return 'Open Chat Conversation';
     }

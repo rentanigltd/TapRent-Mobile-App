@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(tenant): Align Match Alerts Subsystem with Postman Contract
+
+- **TypeScript Definitions ([src/types/matchAlert.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/matchAlert.ts))**:
+  - Added `MatchAlertFilterFeatureOption`, `MatchAlertFilterFeature`, and `MatchAlertFilterOptions` interfaces matching Postman Item 6 (`GET /tenant/match-alerts/filter-options`).
+  - Expanded `PropertyFeaturesCriteria` with `min_bedrooms`, `max_bedrooms`, `furnishing`, `min_bathrooms`, `min_toilets`, `is_serviced`, `has_bq`, `has_swimming_pool`, `power_backup`, and `water_source`.
+- **API Client Endpoint ([src/services/matchAlertApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/matchAlertApi.ts))**:
+  - Added `getMatchAlertFilterOptions` query endpoint and `useGetMatchAlertFilterOptionsQuery` hook supporting dynamic `?listing_type={type}` query serialization.
+- **Entitlement-Aware Match Alert Modal ([MatchAlertModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/MatchAlertModal.tsx))**:
+  - Checked `match_alerts` entitlement via `useGetEntitlementsQuery` to authoritatively distinguish Free Tier from Renta Premium Subscriber Tier.
+  - **Free Tier Protection**: Strictly sanitized outgoing payload to include only `state`, `lga`, `listing_type`, and `title`, completely eliminating false 403 Forbidden errors when free users type into optional fields.
+  - **Subscriber Tier Controls**: Dynamically fetched amenities from `/tenant/match-alerts/filter-options` and exposed interactive price range bounds (`min_price` and `max_price`), neighborhood input, bedroom pill pickers, and furnishing selectors.
+  - **Safe Non-Destructive Edit**: Replaced destructive pre-delete with create-first validation and rollback safeguarding, preventing alert loss if server mutations fail.
+  - **Differentiated 403 Feedback**: Distinctly diagnosed advanced filter 403 errors ("Premium Feature Required") from 1-alert count limit errors ("Match Alert Limit Reached").
+- **Card Enhancements ([tenant/match-alerts.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/tenant/match-alerts.tsx))**:
+  - Added "Premium" ribbon badge for `is_subscribed_tier` alerts, price range formatting (`₦min - ₦max`), bedroom count chip, furnishing chip, and amenities summary chip.
+- **Matched Property Notification Deep-Linking ([notifications.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/notifications.tsx) & [notification/[id].tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/notification/%5Bid%5D.tsx))**:
+  - Forwarded `entity_id` and `property_id` from incoming notification items.
+  - Enabled direct one-tap routing to `/(app)/property/details?id={entity_id}` for matched property alert notifications.
+- **Regression Suite ([scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs))**:
+  - Added Suite 20 tests `DEF-20.1` through `DEF-20.5` covering free payload sanitization, subscriber payload serialization, filter options URL building, safe edit non-destructive guarantees, and notification entity resolution. All 90 tests passing (100% success).
+
 ### feat(property): Implement Debounced Server-Side Search Matching Postman Contract
 
 - **TypeScript Definitions ([src/types/property.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/property.ts))**:

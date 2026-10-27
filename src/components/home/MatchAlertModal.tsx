@@ -1,11 +1,17 @@
 import { LocationPicker } from "@/components/ui/location-picker";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useLocationPicker } from "@/hooks/useLocationPicker";
+import { useGetEntitlementsQuery } from "@/services/billingApi";
 import {
   useCreateMatchAlertMutation,
   useDeleteMatchAlertMutation,
+  useGetMatchAlertFilterOptionsQuery,
 } from "@/services/matchAlertApi";
-import { MatchAlert } from "@/types/matchAlert";
+import {
+  CreateMatchAlertPayload,
+  MatchAlert,
+  PropertyFeaturesCriteria,
+} from "@/types/matchAlert";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
@@ -43,6 +49,29 @@ const CATEGORY_OPTIONS = [
   "Others",
 ];
 
+const DEFAULT_AMENITIES = [
+  "24/7 Security",
+  "Borehole Water",
+  "Swimming Pool",
+  "Gym / Fitness Center",
+  "CCTV Surveillance",
+  "Dedicated Parking",
+  "Fibre Optic Internet",
+  "Prepaid Electricity Meter",
+  "Estate Security Patrol",
+  "Children Playground",
+  "Elevator",
+];
+
+const FURNISHING_OPTIONS = [
+  { label: "Any", value: "" },
+  { label: "Unfurnished", value: "unfurnished" },
+  { label: "Semi-Furnished", value: "semi_furnished" },
+  { label: "Fully Furnished", value: "furnished" },
+];
+
+const BEDROOM_OPTIONS = [1, 2, 3, 4, 5];
+
 const mapCategoryToListingType = (cat: string): string => {
   const lower = cat.toLowerCase();
   if (lower === "house") return "house";
@@ -67,6 +96,22 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     useCreateMatchAlertMutation();
   const [deleteMatchAlert] = useDeleteMatchAlertMutation();
 
+  // Entitlement checking: determine whether user has Renta Premium for match alerts
+  const { data: entitlementsRes } = useGetEntitlementsQuery();
+  const entitlements: any[] = Array.isArray(entitlementsRes)
+    ? entitlementsRes
+    : Array.isArray((entitlementsRes as any)?.data)
+    ? (entitlementsRes as any).data
+    : [];
+  const matchAlertEntitlement = entitlements.find(
+    (e: any) => e.service_code === "match_alerts"
+  );
+  const isSubscriberTier = Boolean(
+    matchAlertEntitlement?.has_access ||
+      matchAlertEntitlement?.status === "active" ||
+      alertToEdit?.is_subscribed_tier
+  );
+
   const {
     stateName: preferredState,
     lga: preferredLga,
@@ -78,12 +123,30 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     setLga: setPreferredLga,
   } = useLocationPicker("");
 
+  const [selectedCategory, setSelectedCategory] = useState("Apartment");
   const [city, setCity] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("House");
+  const [minBudget, setMinBudget] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+  const [selectedBedrooms, setSelectedBedrooms] = useState<number | null>(null);
+  const [selectedFurnishing, setSelectedFurnishing] = useState<string>("");
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+
   const scrollViewRef = useRef<ScrollView>(null);
   const { height: windowHeight } = useWindowDimensions();
+
+  // Dynamic filter options from server matching listing_type
+  const activeListingType = mapCategoryToListingType(selectedCategory);
+  const { data: filterOptionsRes } = useGetMatchAlertFilterOptionsQuery(
+    { listing_type: activeListingType },
+    { skip: !visible }
+  );
+
+  const filterOptions = filterOptionsRes?.data;
+  const availableAmenities =
+    filterOptions?.amenities && filterOptions.amenities.length > 0
+      ? filterOptions.amenities
+      : DEFAULT_AMENITIES;
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -117,7 +180,27 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         setSelectedCategory(catFormatted);
       }
       setCity(alertToEdit.neighborhood || "");
+      setMinBudget(alertToEdit.min_price ? String(alertToEdit.min_price) : "");
       setMaxBudget(alertToEdit.max_price ? String(alertToEdit.max_price) : "");
+      setSelectedAmenities(alertToEdit.amenities || []);
+      if (alertToEdit.property_features?.min_bedrooms) {
+        setSelectedBedrooms(alertToEdit.property_features.min_bedrooms);
+      } else {
+        setSelectedBedrooms(null);
+      }
+      if (alertToEdit.property_features?.furnishing) {
+        setSelectedFurnishing(alertToEdit.property_features.furnishing);
+      } else {
+        setSelectedFurnishing("");
+      }
+    } else {
+      // Reset form on clean open
+      setCity("");
+      setMinBudget("");
+      setMaxBudget("");
+      setSelectedAmenities([]);
+      setSelectedBedrooms(null);
+      setSelectedFurnishing("");
     }
   }, [visible, alertToEdit]);
 
@@ -129,7 +212,32 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
             (Platform.OS === "android" ? 24 : 44),
           260
         )
-      : windowHeight * 0.85;
+      : windowHeight * 0.88;
+
+  const toggleAmenity = (amenity: string) => {
+    setSelectedAmenities((prev) =>
+      prev.includes(amenity)
+        ? prev.filter((a) => a !== amenity)
+        : [...prev, amenity]
+    );
+  };
+
+  const handlePromptUpgrade = () => {
+    modal.info({
+      title: "Renta Premium Feature",
+      message:
+        "Granular filters including price range bounds (Min & Max), neighborhood search, bedroom count, furnishing, and amenities require a Renta Premium subscription.",
+      confirmLabel: "Upgrade to Premium",
+      cancelLabel: "Not Now",
+      onConfirm: () => {
+        onClose();
+        router.push({
+          pathname: "/(app)/profile/premium",
+          params: { serviceCode: "match_alerts" },
+        } as any);
+      },
+    });
+  };
 
   const handleSaveAlert = async () => {
     if (!preferredState || !preferredLga) {
@@ -138,37 +246,104 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     }
 
     const listingType = mapCategoryToListingType(selectedCategory);
-    const locationSuffix = city.trim()
-      ? `${city.trim()}, ${preferredLga}, ${preferredState}`
-      : `${preferredLga}, ${preferredState}`;
+    const locationSuffix =
+      isSubscriberTier && city.trim()
+        ? `${city.trim()}, ${preferredLga}, ${preferredState}`
+        : `${preferredLga}, ${preferredState}`;
     const title = `${selectedCategory} in ${locationSuffix}`;
-    const cleanBudget = maxBudget.replace(/[^0-9]/g, "");
-    const maxPriceNum = cleanBudget ? Number(cleanBudget) : undefined;
 
-    // Free tier payload only includes basic fields to avoid 403 Forbidden advanced filter errors
-    const payload: any = {
+    // Clean numeric price inputs
+    const cleanMin = minBudget.replace(/[^0-9]/g, "");
+    const cleanMax = maxBudget.replace(/[^0-9]/g, "");
+    const minPriceNum = cleanMin ? Number(cleanMin) : undefined;
+    const maxPriceNum = cleanMax ? Number(cleanMax) : undefined;
+
+    if (minPriceNum && maxPriceNum && minPriceNum > maxPriceNum) {
+      toast.error("Minimum budget cannot be greater than maximum budget.");
+      return;
+    }
+
+    // Build payload according to Postman specification:
+    // Free Tier: strictly state, lga, listing_type, title.
+    // Subscriber Tier: adds neighborhood, min_price, max_price, amenities, property_features.
+    const payload: CreateMatchAlertPayload = {
       title,
       state: preferredState,
       lga: preferredLga,
       listing_type: listingType,
     };
 
-    if (city.trim()) {
-      payload.neighborhood = city.trim();
-    }
-    if (maxPriceNum) {
-      payload.max_price = maxPriceNum;
+    if (isSubscriberTier) {
+      if (city.trim()) {
+        payload.neighborhood = city.trim();
+      }
+      if (minPriceNum !== undefined) {
+        payload.min_price = minPriceNum;
+      }
+      if (maxPriceNum !== undefined) {
+        payload.max_price = maxPriceNum;
+      }
+      if (selectedAmenities.length > 0) {
+        payload.amenities = selectedAmenities;
+      }
+      const features: PropertyFeaturesCriteria = {};
+      if (selectedBedrooms !== null) {
+        features.min_bedrooms = selectedBedrooms;
+      }
+      if (selectedFurnishing) {
+        features.furnishing = selectedFurnishing;
+      }
+      if (Object.keys(features).length > 0) {
+        payload.property_features = features;
+      }
     }
 
     try {
       if (alertToEdit) {
+        // Safe non-destructive update: create replacement first, clean up old alert upon success
         try {
-          await deleteMatchAlert(alertToEdit.id).unwrap();
-        } catch (delErr) {
-          console.warn("Could not remove old alert during edit:", delErr);
+          await createMatchAlert(payload).unwrap();
+          await deleteMatchAlert(alertToEdit.id).unwrap().catch(() => {});
+        } catch (createErr: any) {
+          const errMsg = (
+            createErr?.data?.message ||
+            createErr?.data?.error ||
+            ""
+          ).toLowerCase();
+          const isLimitErr =
+            createErr?.status === 403 &&
+            (errMsg.includes("limit") || errMsg.includes("free accounts"));
+
+          if (isLimitErr) {
+            // Free account limit (1 active alert): perform atomic replacement with fallback restoration
+            await deleteMatchAlert(alertToEdit.id).unwrap();
+            try {
+              await createMatchAlert(payload).unwrap();
+            } catch (secondErr) {
+              // Restore old alert if second creation fails
+              const rollbackPayload: CreateMatchAlertPayload = {
+                title: alertToEdit.title,
+                state: alertToEdit.state,
+                lga: alertToEdit.lga,
+                listing_type: alertToEdit.listing_type,
+                neighborhood: alertToEdit.neighborhood,
+                min_price: alertToEdit.min_price,
+                max_price: alertToEdit.max_price,
+                amenities: alertToEdit.amenities,
+                property_features: alertToEdit.property_features,
+              };
+              await createMatchAlert(rollbackPayload)
+                .unwrap()
+                .catch(() => {});
+              throw secondErr;
+            }
+          } else {
+            throw createErr;
+          }
         }
+      } else {
+        await createMatchAlert(payload).unwrap();
       }
-      await createMatchAlert(payload).unwrap();
 
       modal.success({
         title: "Success",
@@ -183,32 +358,53 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         err?.data?.message ||
         err?.data?.error ||
         "Failed to save match alert";
-
+      const lowerMsg = errorMsg.toLowerCase();
 
       if (
         status === 403 ||
-        errorMsg.includes("free accounts") ||
-        errorMsg.includes("Premium") ||
-        errorMsg.includes("limit")
+        lowerMsg.includes("free accounts") ||
+        lowerMsg.includes("limit") ||
+        lowerMsg.includes("premium")
       ) {
-        modal.info({
-          title: "Match Alert Limit Reached",
-          message:
-            "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to Premium for up to 10 alerts.",
-          confirmLabel: "View My Alerts",
-          cancelLabel: "Upgrade Now",
-          onConfirm: () => {
-            onClose();
-            router.push("/(app)/tenant/match-alerts");
-          },
-          onCancel: () => {
-            onClose();
-            router.push({
-              pathname: "/(app)/profile/premium",
-              params: { serviceCode: "match_alerts" },
-            } as any);
-          },
-        });
+        if (
+          lowerMsg.includes("advanced") ||
+          lowerMsg.includes("filter") ||
+          lowerMsg.includes("price bounds")
+        ) {
+          modal.info({
+            title: "Premium Feature Required",
+            message:
+              "Advanced filters (price bounds, amenities, detailed features, neighborhood) require a Renta Premium subscription.",
+            confirmLabel: "Upgrade to Premium",
+            cancelLabel: "Dismiss",
+            onConfirm: () => {
+              onClose();
+              router.push({
+                pathname: "/(app)/profile/premium",
+                params: { serviceCode: "match_alerts" },
+              } as any);
+            },
+          });
+        } else {
+          modal.info({
+            title: "Match Alert Limit Reached",
+            message:
+              "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to Renta Premium for up to 10 alerts.",
+            confirmLabel: "View My Alerts",
+            cancelLabel: "Upgrade Now",
+            onConfirm: () => {
+              onClose();
+              router.push("/(app)/tenant/match-alerts");
+            },
+            onCancel: () => {
+              onClose();
+              router.push({
+                pathname: "/(app)/profile/premium",
+                params: { serviceCode: "match_alerts" },
+              } as any);
+            },
+          });
+        }
       } else {
         modal.error({
           title: "Error",
@@ -249,161 +445,368 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
             style={[styles.modalSheet, { maxHeight: maxSheetHeight }]}
             onPress={(e) => e.stopPropagation()}
           >
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <Ionicons
-                name="notifications-outline"
-                size={22}
-                color={Palette.primary.darkGreen}
-              />
-              <Text style={styles.title}>
-                {alertToEdit ? "Edit Match Alert" : "Create Match Alert"}
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.titleRow}>
+                <Ionicons
+                  name="notifications-outline"
+                  size={22}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.title}>
+                  {alertToEdit ? "Edit Match Alert" : "Create Match Alert"}
+                </Text>
+              </View>
+
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    onClose();
+                    router.push("/(app)/tenant/match-alerts");
+                  }}
+                  style={styles.manageAlertsBtn}
+                  activeOpacity={0.75}
+                >
+                  <Ionicons
+                    name="list-outline"
+                    size={15}
+                    color={Palette.primary.darkGreen}
+                  />
+                  <Text style={styles.manageAlertsBtnText}>My Alerts</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    onClose();
+                  }}
+                  style={styles.closeBtn}
+                >
+                  <Ionicons
+                    name="close"
+                    size={22}
+                    color={Palette.neutrals.ink}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Info Banner Tooltip */}
+            <View style={styles.infoBox}>
+              <Text style={styles.infoText}>
+                <Text style={{ fontFamily: "P700" }}>How it works: </Text>
+                Save your location and preferences. Renta will automatically
+                send instant push and email alerts the moment a matching
+                property is listed!
               </Text>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <TouchableOpacity
-                onPress={() => {
-                  Keyboard.dismiss();
-                  onClose();
-                  router.push("/(app)/tenant/match-alerts");
-                }}
-                style={styles.manageAlertsBtn}
-                activeOpacity={0.75}
-              >
-                <Ionicons name="list-outline" size={15} color={Palette.primary.darkGreen} />
-                <Text style={styles.manageAlertsBtnText}>My Alerts</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  Keyboard.dismiss();
-                  onClose();
-                }}
-                style={styles.closeBtn}
-              >
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Info Banner Tooltip */}
-          <View style={styles.infoBox}>
-            <Text style={styles.infoText}>
-              <Text style={{ fontFamily: "P700" }}>How it works: </Text>
-              Save your location and preferences. Renta will automatically send
-              instant push and SMS alerts the moment a matching property is
-              listed!
-            </Text>
-          </View>
-
-          <ScrollView
-            ref={scrollViewRef}
-            style={styles.formScroll}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            {/* Preferred State & LGA */}
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <LocationPicker
-                  label="State"
-                  placeholder="Select State"
-                  value={preferredState}
-                  options={statesList}
-                  isLoading={isLoadingStates}
-                  onSelect={handleStateSelect}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <LocationPicker
-                  label="LGA"
-                  placeholder="Select LGA"
-                  value={preferredLga}
-                  options={lgasList}
-                  isLoading={isLoadingLgas}
-                  onSelect={setPreferredLga}
-                />
-              </View>
-            </View>
-
-            {/* City / Neighborhood for advanced accuracy */}
-            <Text style={styles.fieldLabel}>City / Neighborhood</Text>
-            <TextInput
-              style={styles.input}
-              value={city}
-              onChangeText={setCity}
-              placeholder="e.g. Ikeja, Lekki Phase 1, Victoria Island"
-              placeholderTextColor="#9CA3AF"
-              onFocus={() => {
-                setTimeout(() => {
-                  scrollViewRef.current?.scrollTo({ y: 70, animated: true });
-                }, 150);
-              }}
-            />
-
-            {/* Target Category */}
-            <Text style={styles.fieldLabel}>Property Category</Text>
             <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoryWrap}
+              ref={scrollViewRef}
+              style={styles.formScroll}
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
             >
-              {CATEGORY_OPTIONS.map((cat) => {
-                const isSelected = selectedCategory === cat;
-                return (
-                  <TouchableOpacity
-                    key={cat}
-                    style={[styles.catChip, isSelected && styles.catChipActive]}
-                    onPress={() => setSelectedCategory(cat)}
-                  >
-                    <Text
+              {/* Preferred State & LGA */}
+              <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <LocationPicker
+                    label="State"
+                    placeholder="Select State"
+                    value={preferredState}
+                    options={statesList}
+                    isLoading={isLoadingStates}
+                    onSelect={handleStateSelect}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <LocationPicker
+                    label="LGA"
+                    placeholder="Select LGA"
+                    value={preferredLga}
+                    options={lgasList}
+                    isLoading={isLoadingLgas}
+                    onSelect={setPreferredLga}
+                  />
+                </View>
+              </View>
+
+              {/* Target Category */}
+              <Text style={styles.fieldLabel}>Property Category</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoryWrap}
+              >
+                {CATEGORY_OPTIONS.map((cat) => {
+                  const isSelected = selectedCategory === cat;
+                  return (
+                    <TouchableOpacity
+                      key={cat}
                       style={[
-                        styles.catChipText,
-                        isSelected && styles.catChipTextActive,
+                        styles.catChip,
+                        isSelected && styles.catChipActive,
                       ]}
+                      onPress={() => setSelectedCategory(cat)}
                     >
-                      {cat}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
+                      <Text
+                        style={[
+                          styles.catChipText,
+                          isSelected && styles.catChipTextActive,
+                        ]}
+                      >
+                        {cat}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
 
-            {/* Maximum Budget */}
-            <Text style={styles.fieldLabel}>Maximum Annual Budget (Optional)</Text>
-            <TextInput
-              style={styles.input}
-              value={maxBudget}
-              onChangeText={setMaxBudget}
-              placeholder="e.g. ₦300,000"
-              placeholderTextColor="#9CA3AF"
-              keyboardType="numeric"
-              onFocus={() => {
-                setTimeout(() => {
-                  scrollViewRef.current?.scrollToEnd({ animated: true });
-                }, 150);
-              }}
-            />
+              {/* Advanced Filters Section */}
+              <View style={styles.sectionDivider} />
 
-            {/* Save Button */}
-            <TouchableOpacity
-              style={styles.saveBtn}
-              activeOpacity={0.85}
-              onPress={handleSaveAlert}
-              disabled={isSaving}
-            >
-              {isSaving ? (
-                <ActivityIndicator color="#FFF" />
+              <View style={styles.advancedSectionHeader}>
+                <View style={styles.advancedTitleRow}>
+                  <Text style={styles.sectionTitle}>Advanced Filters</Text>
+                  {isSubscriberTier ? (
+                    <View style={styles.unlockedBadge}>
+                      <Ionicons
+                        name="ribbon-outline"
+                        size={12}
+                        color={Palette.accent.darkGold}
+                      />
+                      <Text style={styles.unlockedBadgeText}>
+                        Premium Unlocked
+                      </Text>
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      style={styles.lockedBadge}
+                      onPress={handlePromptUpgrade}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons
+                        name="lock-closed"
+                        size={11}
+                        color={Palette.accent.gold}
+                      />
+                      <Text style={styles.lockedBadgeText}>Renta Premium</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+
+              {isSubscriberTier ? (
+                // Subscriber Active Advanced Controls
+                <View style={styles.advancedControlsWrap}>
+                  {/* City / Neighborhood */}
+                  <Text style={styles.fieldLabel}>City / Neighborhood</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={city}
+                    onChangeText={setCity}
+                    placeholder="e.g. Lekki Phase 1, Ikeja GRA, Victoria Island"
+                    placeholderTextColor="#9CA3AF"
+                  />
+
+                  {/* Price Bounds: Min & Max Annual Budget */}
+                  <Text style={styles.fieldLabel}>Annual Budget Range (₦)</Text>
+                  <View style={styles.row}>
+                    <View style={{ flex: 1 }}>
+                      <TextInput
+                        style={styles.input}
+                        value={minBudget}
+                        onChangeText={setMinBudget}
+                        placeholder="Min (e.g. 1,000,000)"
+                        placeholderTextColor="#9CA3AF"
+                        keyboardType="numeric"
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <TextInput
+                        style={styles.input}
+                        value={maxBudget}
+                        onChangeText={setMaxBudget}
+                        placeholder="Max (e.g. 4,500,000)"
+                        placeholderTextColor="#9CA3AF"
+                        keyboardType="numeric"
+                      />
+                    </View>
+                  </View>
+
+                  {/* Bedrooms */}
+                  <Text style={styles.fieldLabel}>Bedrooms</Text>
+                  <View style={styles.pillRow}>
+                    <TouchableOpacity
+                      style={[
+                        styles.bedroomPill,
+                        selectedBedrooms === null && styles.bedroomPillActive,
+                      ]}
+                      onPress={() => setSelectedBedrooms(null)}
+                    >
+                      <Text
+                        style={[
+                          styles.bedroomPillText,
+                          selectedBedrooms === null &&
+                            styles.bedroomPillTextActive,
+                        ]}
+                      >
+                        Any
+                      </Text>
+                    </TouchableOpacity>
+                    {BEDROOM_OPTIONS.map((num) => {
+                      const isBedActive = selectedBedrooms === num;
+                      return (
+                        <TouchableOpacity
+                          key={num}
+                          style={[
+                            styles.bedroomPill,
+                            isBedActive && styles.bedroomPillActive,
+                          ]}
+                          onPress={() =>
+                            setSelectedBedrooms(isBedActive ? null : num)
+                          }
+                        >
+                          <Text
+                            style={[
+                              styles.bedroomPillText,
+                              isBedActive && styles.bedroomPillTextActive,
+                            ]}
+                          >
+                            {num}
+                            {num === 5 ? "+" : ""}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  {/* Furnishing Status */}
+                  <Text style={styles.fieldLabel}>Furnishing</Text>
+                  <View style={styles.pillRow}>
+                    {FURNISHING_OPTIONS.map((f) => {
+                      const isFurnActive = selectedFurnishing === f.value;
+                      return (
+                        <TouchableOpacity
+                          key={f.value}
+                          style={[
+                            styles.bedroomPill,
+                            isFurnActive && styles.bedroomPillActive,
+                          ]}
+                          onPress={() => setSelectedFurnishing(f.value)}
+                        >
+                          <Text
+                            style={[
+                              styles.bedroomPillText,
+                              isFurnActive && styles.bedroomPillTextActive,
+                            ]}
+                          >
+                            {f.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  {/* Amenities */}
+                  <Text style={styles.fieldLabel}>Amenities & Features</Text>
+                  <View style={styles.amenityWrap}>
+                    {availableAmenities.map((amenity) => {
+                      const isAmenityActive =
+                        selectedAmenities.includes(amenity);
+                      return (
+                        <TouchableOpacity
+                          key={amenity}
+                          style={[
+                            styles.amenityChip,
+                            isAmenityActive && styles.amenityChipActive,
+                          ]}
+                          onPress={() => toggleAmenity(amenity)}
+                        >
+                          <Ionicons
+                            name={
+                              isAmenityActive
+                                ? "checkmark-circle"
+                                : "add-circle-outline"
+                            }
+                            size={14}
+                            color={
+                              isAmenityActive
+                                ? Palette.neutrals.white
+                                : Palette.neutrals.charcoal
+                            }
+                          />
+                          <Text
+                            style={[
+                              styles.amenityChipText,
+                              isAmenityActive && styles.amenityChipTextActive,
+                            ]}
+                          >
+                            {amenity}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
               ) : (
-                <Text style={styles.saveBtnText}>Save Match Preference</Text>
+                // Free Tier Teaser Card
+                <TouchableOpacity
+                  style={styles.premiumTeaserCard}
+                  activeOpacity={0.85}
+                  onPress={handlePromptUpgrade}
+                >
+                  <View style={styles.teaserLeft}>
+                    <View style={styles.teaserIconCircle}>
+                      <Ionicons
+                        name="sparkles"
+                        size={18}
+                        color={Palette.accent.gold}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.teaserTitle}>
+                        Unlock Granular Matching Filters
+                      </Text>
+                      <Text style={styles.teaserSubtitle}>
+                        Price bounds (Min/Max), Neighborhoods, Bedrooms,
+                        Furnishing, and Amenities (24/7 Power, Borehole, Pool)
+                        require Renta Premium.
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.teaserBtn}>
+                    <Text style={styles.teaserBtnText}>Upgrade</Text>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={14}
+                      color={Palette.accent.darkGold}
+                    />
+                  </View>
+                </TouchableOpacity>
               )}
-            </TouchableOpacity>
-          </ScrollView>
-        </TouchableOpacity>
-      </KeyboardAvoidingView>
+
+              {/* Save Button */}
+              <TouchableOpacity
+                style={styles.saveBtn}
+                activeOpacity={0.85}
+                onPress={handleSaveAlert}
+                disabled={isSaving}
+              >
+                {isSaving ? (
+                  <ActivityIndicator color="#FFF" />
+                ) : (
+                  <Text style={styles.saveBtnText}>Save Match Preference</Text>
+                )}
+              </TouchableOpacity>
+            </ScrollView>
+          </TouchableOpacity>
+        </KeyboardAvoidingView>
       </TouchableOpacity>
     </Modal>
   );
@@ -465,7 +868,7 @@ const styles = StyleSheet.create({
     padding: SpacingScale.md,
     flexDirection: "row",
     gap: 10,
-    marginBottom: SpacingScale.lg,
+    marginBottom: SpacingScale.md,
     borderWidth: 1,
     borderColor: "#FDE68A",
   },
@@ -530,6 +933,168 @@ const styles = StyleSheet.create({
   },
   catChipTextActive: {
     color: Palette.neutrals.white,
+  },
+  sectionDivider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+    marginVertical: 14,
+  },
+  advancedSectionHeader: {
+    marginBottom: 8,
+  },
+  advancedTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: {
+    ...Typography.bodyM,
+    fontFamily: "P700",
+    color: Palette.neutrals.ink,
+  },
+  unlockedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Palette.accent.paleGold,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.accent.gold,
+  },
+  unlockedBadgeText: {
+    fontSize: 11,
+    fontFamily: "P700",
+    color: Palette.accent.darkGold,
+  },
+  lockedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#FEF3C7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#FDE68A",
+  },
+  lockedBadgeText: {
+    fontSize: 11,
+    fontFamily: "P700",
+    color: "#B45309",
+  },
+  advancedControlsWrap: {
+    gap: 2,
+  },
+  pillRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginVertical: 4,
+  },
+  bedroomPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: "#F3F4F6",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  bedroomPillActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  bedroomPillText: {
+    ...Typography.caption,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+  },
+  bedroomPillTextActive: {
+    color: Palette.neutrals.white,
+  },
+  amenityWrap: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginVertical: 4,
+  },
+  amenityChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  amenityChipActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  amenityChipText: {
+    fontSize: 11.5,
+    fontFamily: "P500",
+    color: Palette.neutrals.ink,
+  },
+  amenityChipTextActive: {
+    color: Palette.neutrals.white,
+    fontFamily: "P600",
+  },
+  premiumTeaserCard: {
+    backgroundColor: "#FFFBEB",
+    borderRadius: 12,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: "#FDE68A",
+    marginVertical: 8,
+    gap: 10,
+  },
+  teaserLeft: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  teaserIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#FEF3C7",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  teaserTitle: {
+    ...Typography.caption,
+    fontFamily: "P700",
+    color: "#92400E",
+    fontSize: 13,
+    marginBottom: 2,
+  },
+  teaserSubtitle: {
+    ...Typography.caption,
+    fontFamily: "P400",
+    color: "#B45309",
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  teaserBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-end",
+    gap: 4,
+    backgroundColor: Palette.accent.paleGold,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Palette.accent.gold,
+  },
+  teaserBtnText: {
+    fontSize: 11.5,
+    fontFamily: "P700",
+    color: Palette.accent.darkGold,
   },
   saveBtn: {
     marginTop: SpacingScale.xl,

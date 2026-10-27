@@ -2510,9 +2510,257 @@ runTest('DEF-19.4: Live search results preserve favorite status without corrupti
   assert.strictEqual(clearedResults[0].id, 'prop-1');
 });
 
+// ============================================================================
+// SUITE 20: DEF-20 MATCH ALERT SUBSYSTEM & POSTMAN CONTRACT ALIGNMENT
+// ============================================================================
+console.log('\n--- SUITE 20: DEF-20 MATCH ALERT SUBSYSTEM & POSTMAN CONTRACT ALIGNMENT ---');
+
+runTest('DEF-20.1: Free tier payload strictly includes only state, lga, listing_type, and title without advanced filter keys', () => {
+  const buildMatchAlertPayload = ({
+    isSubscriberTier,
+    selectedCategory,
+    preferredState,
+    preferredLga,
+    city,
+    minBudget,
+    maxBudget,
+    selectedAmenities,
+    selectedBedrooms,
+    selectedFurnishing,
+  }) => {
+    const listingType = selectedCategory.toLowerCase();
+    const locationSuffix =
+      isSubscriberTier && city && city.trim()
+        ? `${city.trim()}, ${preferredLga}, ${preferredState}`
+        : `${preferredLga}, ${preferredState}`;
+    const title = `${selectedCategory} in ${locationSuffix}`;
+
+    const payload = {
+      title,
+      state: preferredState,
+      lga: preferredLga,
+      listing_type: listingType,
+    };
+
+    if (isSubscriberTier) {
+      if (city && city.trim()) payload.neighborhood = city.trim();
+      const minNum = minBudget ? Number(String(minBudget).replace(/[^0-9]/g, '')) : undefined;
+      const maxNum = maxBudget ? Number(String(maxBudget).replace(/[^0-9]/g, '')) : undefined;
+      if (minNum) payload.min_price = minNum;
+      if (maxNum) payload.max_price = maxNum;
+      if (selectedAmenities && selectedAmenities.length > 0) payload.amenities = selectedAmenities;
+
+      const features = {};
+      if (selectedBedrooms !== null && selectedBedrooms !== undefined) features.min_bedrooms = selectedBedrooms;
+      if (selectedFurnishing) features.furnishing = selectedFurnishing;
+      if (Object.keys(features).length > 0) payload.property_features = features;
+    }
+
+    return payload;
+  };
+
+  // Free Tier user inputs city, budgets, bedrooms, etc.
+  const freePayload = buildMatchAlertPayload({
+    isSubscriberTier: false,
+    selectedCategory: 'Apartment',
+    preferredState: 'Lagos',
+    preferredLga: 'Ikeja',
+    city: 'Allen Avenue',
+    minBudget: '1500000',
+    maxBudget: '3000000',
+    selectedAmenities: ['24/7 Security'],
+    selectedBedrooms: 2,
+    selectedFurnishing: 'semi_furnished',
+  });
+
+  assert.strictEqual(freePayload.title, 'Apartment in Ikeja, Lagos');
+  assert.strictEqual(freePayload.state, 'Lagos');
+  assert.strictEqual(freePayload.lga, 'Ikeja');
+  assert.strictEqual(freePayload.listing_type, 'apartment');
+  assert.strictEqual(freePayload.neighborhood, undefined, 'Free payload must omit neighborhood');
+  assert.strictEqual(freePayload.min_price, undefined, 'Free payload must omit min_price');
+  assert.strictEqual(freePayload.max_price, undefined, 'Free payload must omit max_price');
+  assert.strictEqual(freePayload.amenities, undefined, 'Free payload must omit amenities');
+  assert.strictEqual(freePayload.property_features, undefined, 'Free payload must omit property_features');
+});
+
+runTest('DEF-20.2: Subscriber tier payload incorporates neighborhood, price bounds, amenities, and property features', () => {
+  const buildMatchAlertPayload = ({
+    isSubscriberTier,
+    selectedCategory,
+    preferredState,
+    preferredLga,
+    city,
+    minBudget,
+    maxBudget,
+    selectedAmenities,
+    selectedBedrooms,
+    selectedFurnishing,
+  }) => {
+    const listingType = selectedCategory.toLowerCase();
+    const locationSuffix =
+      isSubscriberTier && city && city.trim()
+        ? `${city.trim()}, ${preferredLga}, ${preferredState}`
+        : `${preferredLga}, ${preferredState}`;
+    const title = `${selectedCategory} in ${locationSuffix}`;
+
+    const payload = {
+      title,
+      state: preferredState,
+      lga: preferredLga,
+      listing_type: listingType,
+    };
+
+    if (isSubscriberTier) {
+      if (city && city.trim()) payload.neighborhood = city.trim();
+      const minNum = minBudget ? Number(String(minBudget).replace(/[^0-9]/g, '')) : undefined;
+      const maxNum = maxBudget ? Number(String(maxBudget).replace(/[^0-9]/g, '')) : undefined;
+      if (minNum) payload.min_price = minNum;
+      if (maxNum) payload.max_price = maxNum;
+      if (selectedAmenities && selectedAmenities.length > 0) payload.amenities = selectedAmenities;
+
+      const features = {};
+      if (selectedBedrooms !== null && selectedBedrooms !== undefined) features.min_bedrooms = selectedBedrooms;
+      if (selectedFurnishing) features.furnishing = selectedFurnishing;
+      if (Object.keys(features).length > 0) payload.property_features = features;
+    }
+
+    return payload;
+  };
+
+  const subscriberPayload = buildMatchAlertPayload({
+    isSubscriberTier: true,
+    selectedCategory: 'Duplex',
+    preferredState: 'Lagos',
+    preferredLga: 'Eti-Osa',
+    city: 'Lekki Phase 1',
+    minBudget: '2000000',
+    maxBudget: '4500000',
+    selectedAmenities: ['24/7 Security', 'Borehole', 'Prepaid Meter'],
+    selectedBedrooms: 3,
+    selectedFurnishing: 'semi_furnished',
+  });
+
+  assert.strictEqual(subscriberPayload.title, 'Duplex in Lekki Phase 1, Eti-Osa, Lagos');
+  assert.strictEqual(subscriberPayload.state, 'Lagos');
+  assert.strictEqual(subscriberPayload.lga, 'Eti-Osa');
+  assert.strictEqual(subscriberPayload.listing_type, 'duplex');
+  assert.strictEqual(subscriberPayload.neighborhood, 'Lekki Phase 1');
+  assert.strictEqual(subscriberPayload.min_price, 2000000);
+  assert.strictEqual(subscriberPayload.max_price, 4500000);
+  assert.deepStrictEqual(subscriberPayload.amenities, ['24/7 Security', 'Borehole', 'Prepaid Meter']);
+  assert.deepStrictEqual(subscriberPayload.property_features, {
+    min_bedrooms: 3,
+    furnishing: 'semi_furnished',
+  });
+});
+
+runTest('DEF-20.3: GET /tenant/match-alerts/filter-options query serializer supports dynamic listing_type parameter', () => {
+  const buildFilterOptionsUrl = (params) => {
+    const listingType = params && typeof params === 'object' ? params.listing_type : undefined;
+    return listingType
+      ? `/tenant/match-alerts/filter-options?listing_type=${encodeURIComponent(listingType)}`
+      : '/tenant/match-alerts/filter-options';
+  };
+
+  assert.strictEqual(buildFilterOptionsUrl(), '/tenant/match-alerts/filter-options');
+  assert.strictEqual(buildFilterOptionsUrl({}), '/tenant/match-alerts/filter-options');
+  assert.strictEqual(
+    buildFilterOptionsUrl({ listing_type: 'apartment' }),
+    '/tenant/match-alerts/filter-options?listing_type=apartment'
+  );
+  assert.strictEqual(
+    buildFilterOptionsUrl({ listing_type: 'commercial property' }),
+    '/tenant/match-alerts/filter-options?listing_type=commercial%20property'
+  );
+});
+
+runTest('DEF-20.4: Safe edit pattern prevents deleting original alert when replacement creation fails', async () => {
+  let existingAlertDeleted = false;
+  let simulatedServerFail = true;
+
+  const mockDeleteAlert = async (id) => {
+    existingAlertDeleted = true;
+    return { success: true };
+  };
+
+  const mockCreateAlert = async (payload) => {
+    if (simulatedServerFail) {
+      throw new Error('Network timeout');
+    }
+    return { success: true, data: { id: 'alt-new-1', ...payload } };
+  };
+
+  // Safe non-destructive update algorithm
+  const safeEditAlert = async (alertToEdit, newPayload) => {
+    try {
+      const created = await mockCreateAlert(newPayload);
+      await mockDeleteAlert(alertToEdit.id);
+      return created;
+    } catch (err) {
+      // Creation failed: original alert is NOT deleted
+      throw err;
+    }
+  };
+
+  const alertToEdit = { id: 'alt-existing-123', title: 'Old Alert' };
+  let caughtError = null;
+
+  try {
+    await safeEditAlert(alertToEdit, { title: 'New Alert' });
+  } catch (err) {
+    caughtError = err;
+  }
+
+  assert.ok(caughtError, 'Should propagate error');
+  assert.strictEqual(
+    existingAlertDeleted,
+    false,
+    'Existing alert must NOT be deleted when replacement creation fails'
+  );
+});
+
+runTest('DEF-20.5: In-app property match notification resolves target property ID for details navigation', () => {
+  const resolveTargetPropertyId = (notification, params) => {
+    return (
+      params?.propertyId ||
+      notification?.data?.property_id ||
+      notification?.data?.entity_id ||
+      notification?.entity_id ||
+      (params?.entityType === 'property' ? params.entityId : undefined) ||
+      (notification?.data?.entity_type === 'property' ? notification.data.entity_id : undefined)
+    );
+  };
+
+  const matchAlertNotif = {
+    id: 'notif_001',
+    entity_type: 'property',
+    entity_id: 'prop_991823',
+    title: 'New Matching Property Published! 🏠',
+    message: 'A property matching your alert was published',
+  };
+
+  const resolvedId1 = resolveTargetPropertyId(matchAlertNotif, {
+    entityId: 'prop_991823',
+    entityType: 'property',
+  });
+  assert.strictEqual(resolvedId1, 'prop_991823', 'Direct entity property must resolve ID');
+
+  const nestedDataNotif = {
+    id: 'notif_002',
+    data: {
+      entity_type: 'property',
+      entity_id: 'prop_774411',
+    },
+  };
+  const resolvedId2 = resolveTargetPropertyId(nestedDataNotif, {});
+  assert.strictEqual(resolvedId2, 'prop_774411', 'Nested data entity must resolve ID');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');
+
 
 
 

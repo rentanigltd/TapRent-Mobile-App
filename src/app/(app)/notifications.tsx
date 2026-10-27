@@ -47,6 +47,10 @@ const NotificationScreen = () => {
       markRead(item.id).unwrap().catch(() => {});
     }
 
+    const entityId = item.data?.entity_id || item.data?.property_id || (item as any)?.entity_id || '';
+    const entityType = item.data?.entity_type || (item as any)?.entity_type || item.type || '';
+    const propertyId = item.data?.property_id || (entityType === 'property' ? entityId : '');
+
     router.push({
       pathname: '/(app)/notification/[id]',
       params: {
@@ -55,6 +59,9 @@ const NotificationScreen = () => {
         description: item.description,
         time: item.time,
         type: item.type || '',
+        entityId,
+        entityType,
+        propertyId,
         isRead: 'true',
       },
     });
