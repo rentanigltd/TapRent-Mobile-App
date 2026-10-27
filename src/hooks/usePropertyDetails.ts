@@ -445,7 +445,9 @@ export function usePropertyDetails() {
 
     if (!targetApplicationId) {
       const msg = 'No active application identifier found to cancel.';
-      toast.error(msg);
+      modal.error({
+        message: msg,
+      });
       return { success: false, message: msg };
     }
 
@@ -467,7 +469,9 @@ export function usePropertyDetails() {
       setHasLocallyApplied(false);
       setLocalApplication(null);
       refetchApplications();
-      toast.success(res?.message || 'Your tenancy application has been cancelled.');
+      modal.success({
+        message: res?.message || 'Your tenancy application has been cancelled.',
+      })
       return {
         success: true,
         message: res?.message || 'Your tenancy application has been cancelled.',
@@ -496,8 +500,9 @@ export function usePropertyDetails() {
           message: 'Application was already cancelled.',
         };
       }
-
-      toast.error(errorMessage);
+      modal.error({
+        message: errorMessage,
+      });
       return { success: false, message: errorMessage };
     }
   };
