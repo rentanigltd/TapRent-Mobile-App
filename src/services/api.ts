@@ -81,6 +81,31 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
     }
   }
 
+  if (result.error && result.error.status === 'PARSING_ERROR') {
+    const rawData = typeof result.error.data === 'string' ? result.error.data.trim() : '';
+    const originalStatus = result.error.originalStatus;
+    const is404 = originalStatus === 404 || rawData.toLowerCase().includes('page not found');
+
+    const cleanMessage = is404
+      ? 'The requested endpoint is not available on the server (404 Not Found).'
+      : rawData && rawData.length < 120 && !rawData.includes('<html')
+      ? rawData
+      : `Server returned an unexpected response (${originalStatus || 'Non-JSON'}).`;
+
+    result = {
+      error: {
+        status: result.error.status,
+        originalStatus,
+        data: {
+          success: false,
+          error: cleanMessage,
+          message: cleanMessage,
+        },
+        error: cleanMessage,
+      } as any,
+    };
+  }
+
   return result;
 };
 

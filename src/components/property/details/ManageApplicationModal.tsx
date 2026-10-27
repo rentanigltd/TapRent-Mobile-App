@@ -98,10 +98,10 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
 
   const formattedDate = application?.created_at
     ? new Date(application.created_at).toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
     : 'Recent';
 
   return (
@@ -188,10 +188,10 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
                       isPending
                         ? styles.statusBadgePending
                         : isAccepted
-                        ? styles.statusBadgeAccepted
-                        : isDeclined
-                        ? styles.statusBadgeDeclined
-                        : styles.statusBadgeWithdrawn,
+                          ? styles.statusBadgeAccepted
+                          : isDeclined
+                            ? styles.statusBadgeDeclined
+                            : styles.statusBadgeWithdrawn,
                     ]}
                   >
                     <Ionicons
@@ -199,20 +199,20 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
                         isPending
                           ? 'time-outline'
                           : isAccepted
-                          ? 'checkmark-circle-outline'
-                          : isDeclined
-                          ? 'close-circle-outline'
-                          : 'alert-circle-outline'
+                            ? 'checkmark-circle-outline'
+                            : isDeclined
+                              ? 'close-circle-outline'
+                              : 'alert-circle-outline'
                       }
                       size={14}
                       color={
                         isPending
                           ? '#D97706'
                           : isAccepted
-                          ? Palette.semantic.successGreen
-                          : isDeclined
-                          ? Palette.semantic.error
-                          : Palette.neutrals.ash
+                            ? Palette.semantic.successGreen
+                            : isDeclined
+                              ? Palette.semantic.error
+                              : Palette.neutrals.ash
                       }
                     />
                     <Text
@@ -221,19 +221,19 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
                         isPending
                           ? styles.statusBadgeTextPending
                           : isAccepted
-                          ? styles.statusBadgeTextAccepted
-                          : isDeclined
-                          ? styles.statusBadgeTextDeclined
-                          : styles.statusBadgeTextWithdrawn,
+                            ? styles.statusBadgeTextAccepted
+                            : isDeclined
+                              ? styles.statusBadgeTextDeclined
+                              : styles.statusBadgeTextWithdrawn,
                       ]}
                     >
                       {isPending
                         ? 'Pending Review'
                         : isAccepted
-                        ? 'Application Accepted'
-                        : isDeclined
-                        ? 'Declined by Landlord'
-                        : 'Withdrawn'}
+                          ? 'Application Accepted'
+                          : isDeclined
+                            ? 'Declined by Landlord'
+                            : 'Withdrawn'}
                     </Text>
                   </View>
                   <Text style={styles.submissionDate}>
@@ -359,9 +359,9 @@ export const ManageApplicationModal: React.FC<ManageApplicationModalProps> = ({
                     onPress={
                       showConfirmStep
                         ? () => {
-                            setActionError(null);
-                            setShowConfirmStep(false);
-                          }
+                          setActionError(null);
+                          setShowConfirmStep(false);
+                        }
                         : handleModalClose
                     }
                     disabled={busy}

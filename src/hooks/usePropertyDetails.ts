@@ -473,12 +473,26 @@ export function usePropertyDetails() {
         message: res?.message || 'Your tenancy application has been cancelled.',
       };
     } catch (err: any) {
-      const errorMessage =
-        err?.data?.error ||
-        err?.data?.message ||
-        err?.error ||
-        err?.message ||
-        'Failed to cancel tenancy application.';
+      let errorMessage = 'Failed to cancel tenancy application.';
+
+      if (typeof err?.data === 'string' && err.data.trim()) {
+        const text = err.data.trim();
+        if (text.toLowerCase().includes('page not found') || err.status === 404 || err.originalStatus === 404) {
+          errorMessage = 'The cancellation service is currently unavailable on the server (404 Not Found).';
+        } else {
+          errorMessage = text;
+        }
+      } else if (err?.data?.error && typeof err.data.error === 'string') {
+        errorMessage = err.data.error;
+      } else if (err?.data?.message && typeof err.data.message === 'string') {
+        errorMessage = err.data.message;
+      } else if (err?.status === 'PARSING_ERROR' || err?.originalStatus === 404) {
+        errorMessage = 'The cancellation service is currently unavailable on the server (404 Not Found).';
+      } else if (err?.message && !err.message.includes('SyntaxError') && !err.message.includes('JSON Parse')) {
+        errorMessage = err.message;
+      } else if (err?.error && typeof err.error === 'string' && !err.error.includes('SyntaxError') && !err.error.includes('JSON Parse')) {
+        errorMessage = err.error;
+      }
 
       // Reconcile if server confirms application is already cancelled/withdrawn
       const lower = String(errorMessage).toLowerCase();
