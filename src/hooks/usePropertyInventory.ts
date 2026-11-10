@@ -399,3 +399,4 @@ export function usePropertyInventory(visible: boolean) {
     resetForAnother,
   };
 }
+

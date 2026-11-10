@@ -154,3 +154,4 @@ export function PropertyInventoryFormView({ onDone }: PropertyInventoryFormViewP
     </View>
   );
 }
+
