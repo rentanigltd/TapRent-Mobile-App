@@ -1,9 +1,3 @@
-/**
- * Location API Service for Nigerian States, Cities, and LGAs
- * Provides full offline coverage for all 36 Nigerian States & FCT
- * with fast network timeout resilience.
- */
-
 const STATES_API_URL = 'https://nga-states-lga.onrender.com/fetch';
 const LGA_API_URL = 'https://nga-states-lga.onrender.com/?state=';
 
