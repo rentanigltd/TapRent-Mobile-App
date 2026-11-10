@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(portal): Connect Rent Receipt Generator to Document Vault API (T18)
+
+- **Rent Receipt Validation & Payload Helpers ([src/utils/rentReceiptForm.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/utils/rentReceiptForm.ts))**:
+  - Added strict validation, payment method normalization (`"Cheque"` → `'check'`, `"Bank Transfer"` → `'bank_transfer'`, etc.), strict calendar date validation (`YYYY-MM-DD`, rejecting invalid dates and reversed rent periods), safe currency parsing, non-overlapping Mode A (tenancy-linked) and Mode B (manual/offline) payload builders, role eligibility guard (`Landlord` / `Agent`), and confirmed `'issued'` response verification.
+- **Rent Receipt State & Mutation Hook ([src/hooks/useRentReceipt.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useRentReceipt.ts))**:
+  - Connected `useGenerateRentReceiptMutation`, `useGetLandlordTenantsQuery` (Landlord-scoped active tenancies), `useGetMyPropertiesQuery`, and `useGetLandlordApplicationsQuery` with synchronous duplicate-submission lock, error extraction, and form preservation on failure.
+- **Rent Receipt Modal & Portal Wiring ([src/components/portal/RentReceiptModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/portal/RentReceiptModal.tsx), [src/app/(app)/profile/portal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/portal.tsx), [src/types/landlord.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/landlord.ts))**:
+  - Wired template `id: '2'` (`Rent Payment Receipt`) in `portal.tsx` to `RentReceiptModal` with Landlord/Agent role restriction while preserving the existing pending modal flow for all other templates (`id: '1'`, `'3'`–`'8'`).
+  - Expanded `LandlordTenantItem` with optional Postman response fields (`tenant_id`, `tenant_email`, `tenant_phone`, `property_address`, `days_remaining`).
+- **Regression Suite ([scripts/test_rent_receipt.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_rent_receipt.mjs))**:
+  - Added 16 automated tests (`T18.1`–`T18.16`) covering mode isolation, `"Cheque"` → `'check'`, `YYYY-MM-DD` & currency validation, role restriction, duplicate submission prevention, `400`/`401`/`403`/network error handling, form preservation, cache invalidation, and unchanged portal templates.
+
 ### feat(documents): Create Document Vault API Services and TypeScript Models (T17)
 
 - **TypeScript Models ([src/types/documents.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/documents.ts))**:

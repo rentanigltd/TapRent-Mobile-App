@@ -61,14 +61,19 @@ export interface LandlordTenantItem {
     id: string;
     tenancy_id: string;
     property_id: string;
+    tenant_id?: string;
     tenant_name: string;
-    email: string;
-    phone_number: string;
-    rent_amount: string;
+    tenant_email?: string;
+    tenant_phone?: string;
+    email?: string;
+    phone_number?: string;
+    rent_amount: string | number;
     start_date: string;
     end_date: string;
+    days_remaining?: number;
     status: 'active' | 'terminated' | 'expired';
     property_title: string;
+    property_address?: string;
 }
 
 export interface AssignOfflineTenantPayload {

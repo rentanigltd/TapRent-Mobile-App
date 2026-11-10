@@ -1,12 +1,16 @@
+import { RentReceiptModal } from '@/components/portal/RentReceiptModal';
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
 import { LocationPicker } from '@/components/ui/location-picker';
+import { selectAccountType } from '@/features/auth/authSelectors';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { isEligibleForRentReceiptRole } from '@/utils/rentReceiptForm';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -93,9 +97,12 @@ export default function GenerateLegalDocumentScreen() {
   const params = useLocalSearchParams<{ isExternal?: string }>();
   const isExternal = params.isExternal === 'true';
   const { toast, modal } = useToast();
+  const accountType = useSelector(selectAccountType);
+  const isEligibleForRentReceipt = isEligibleForRentReceiptRole(accountType);
 
   const [selectedDoc, setSelectedDoc] = useState<LegalDocDef | null>(null);
   const [formModalVisible, setFormModalVisible] = useState(false);
+  const [rentReceiptModalVisible, setRentReceiptModalVisible] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   const { height: windowHeight } = useWindowDimensions();
@@ -203,6 +210,17 @@ export default function GenerateLegalDocumentScreen() {
   const [forwardingAddress, setForwardingAddress] = useState('');
 
   const handleOpenDocForm = (doc: LegalDocDef) => {
+    if (doc.id === '2') {
+      if (!isEligibleForRentReceipt) {
+        modal.error({
+          title: 'Access Restricted',
+          message: 'Rent payment receipts can only be issued by Landlord or Agent accounts.',
+        });
+        return;
+      }
+      setRentReceiptModalVisible(true);
+      return;
+    }
     setSelectedDoc(doc);
     setFormModalVisible(true);
   };
@@ -294,7 +312,13 @@ export default function GenerateLegalDocumentScreen() {
         </View>
       </ScrollView>
 
-      {/* Interactive Form Modal for Document Generation */}
+      {/* Real Rent Payment Receipt Modal (T18) */}
+      <RentReceiptModal
+        visible={rentReceiptModalVisible}
+        onClose={() => setRentReceiptModalVisible(false)}
+      />
+
+      {/* Interactive Form Modal for Remaining Document Templates */}
       <Modal
         visible={formModalVisible}
         transparent
