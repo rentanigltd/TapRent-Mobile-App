@@ -1,40 +1,16 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { ChatMessage, Conversation, ConversationsResponse, GetConversationsParams } from '@/types/message';
-
-export interface CreateConversationPayload {
-  recipient_id: string;
-  context_type?: 'direct' | 'property' | 'service_request' | 'tenancy' | 'hire_agent' | string;
-  context_id?: string;
-  initial_message?: string;
-  media_urls?: string[];
-}
-
-export interface GetMessagesParams {
-  conversationId: string;
-  page?: number;
-  limit?: number;
-  after_id?: string;
-  before_id?: string;
-}
-
-export interface SendChatMessagePayload {
-  conversationId: string;
-  content: string;
-  message_type?: 'text' | 'image' | 'document' | string;
-  media_urls?: string[];
-}
-
-export interface EditMessagePayload {
-  conversationId: string;
-  messageId: string;
-  content: string;
-}
-
-export interface DeleteMessagePayload {
-  conversationId: string;
-  messageId: string;
-}
+import {
+  ChatMessage,
+  Conversation,
+  ConversationsResponse,
+  CreateConversationPayload,
+  DeleteMessagePayload,
+  EditMessagePayload,
+  GetConversationsParams,
+  GetMessagesParams,
+  SendChatMessagePayload,
+} from '@/types/message';
 
 export const chatApi = api.injectEndpoints({
   endpoints: (builder) => ({

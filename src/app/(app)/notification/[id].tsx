@@ -1,9 +1,9 @@
 import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
 import {
-  UserNotificationItem,
   useGetNotificationsQuery,
   useMarkNotificationReadMutation,
 } from '@/services/notificationApi';
+import { UserNotificationItem } from '@/types/notification';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect } from 'react';

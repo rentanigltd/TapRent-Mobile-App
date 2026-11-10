@@ -3,11 +3,10 @@ import { NotificationListSkeleton } from "@/components/ui/notification-skeleton"
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { Palette, SpacingScale } from "@/constants/theme";
 import {
-  UserNotificationItem,
   useGetNotificationsQuery,
   useMarkNotificationReadMutation,
 } from "@/services/notificationApi";
-import { AppNotification } from "@/types/notification";
+import { AppNotification, UserNotificationItem } from "@/types/notification";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";

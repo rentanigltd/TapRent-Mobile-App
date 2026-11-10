@@ -1,16 +1,6 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-
-export interface UserNotificationItem {
-  id: string;
-  user_id: string;
-  title: string;
-  message: string;
-  type: string;
-  is_read: boolean;
-  data?: any;
-  created_at: string;
-}
+import { UserNotificationItem } from '@/types/notification';
 
 export const notificationApi = api.injectEndpoints({
   endpoints: (builder) => ({

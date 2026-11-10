@@ -164,6 +164,12 @@ export interface JobAuditEvent {
   created_at: string;
 }
 
+export interface JobApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data: T;
+}
+
 export interface JobsListResponse {
   jobs: JobListing[];
   total?: number;

@@ -1,4 +1,5 @@
 import {
+  JobApiResponse,
   JobApplication,
   JobAuditEvent,
   JobCancelPayload,
@@ -13,12 +14,6 @@ import {
 } from '@/types/job';
 import { api } from './api';
 
-interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data: T;
-}
-
 export const jobsApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // Create Job
@@ -28,7 +23,7 @@ export const jobsApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: ['Jobs'],
     }),
 
@@ -38,7 +33,7 @@ export const jobsApi = api.injectEndpoints({
         url: '/jobs',
         params: params || undefined,
       }),
-      transformResponse: (res: ApiResponse<JobsListResponse | JobListing[]>) => {
+      transformResponse: (res: JobApiResponse<JobsListResponse | JobListing[]>) => {
         if (Array.isArray(res.data)) return res.data;
         return res.data?.jobs || [];
       },
@@ -48,7 +43,7 @@ export const jobsApi = api.injectEndpoints({
     // Get Job Details
     getJobById: builder.query<JobListing, string>({
       query: (id) => `/jobs/${id}`,
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       providesTags: (_res, _err, id) => [{ type: 'Jobs', id }],
     }),
 
@@ -59,7 +54,7 @@ export const jobsApi = api.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, { id }) => [{ type: 'Jobs', id }, 'Jobs'],
     }),
 
@@ -69,7 +64,7 @@ export const jobsApi = api.injectEndpoints({
         url: '/user/jobs',
         params: params || undefined,
       }),
-      transformResponse: (res: ApiResponse<JobsListResponse | JobListing[]>) => {
+      transformResponse: (res: JobApiResponse<JobsListResponse | JobListing[]>) => {
         if (Array.isArray(res.data)) return res.data;
         return res.data?.jobs || [];
       },
@@ -91,7 +86,7 @@ export const jobsApi = api.injectEndpoints({
         url: `/jobs/${id}/publish`,
         method: 'POST',
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, id) => [{ type: 'Jobs', id }, 'Jobs'],
     }),
 
@@ -100,7 +95,7 @@ export const jobsApi = api.injectEndpoints({
         url: `/jobs/${id}/close-applications`,
         method: 'POST',
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, id) => [{ type: 'Jobs', id }, 'Jobs'],
     }),
 
@@ -109,7 +104,7 @@ export const jobsApi = api.injectEndpoints({
         url: `/jobs/${id}/start`,
         method: 'POST',
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, id) => [{ type: 'Jobs', id }, 'Jobs'],
     }),
 
@@ -119,7 +114,7 @@ export const jobsApi = api.injectEndpoints({
         method: 'POST',
         body: body || {},
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, { id }) => [{ type: 'Jobs', id }, 'Jobs'],
     }),
 
@@ -129,13 +124,13 @@ export const jobsApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, { id }) => [{ type: 'Jobs', id }, 'Jobs'],
     }),
 
     getJobEvents: builder.query<JobAuditEvent[], string>({
       query: (id) => `/jobs/${id}/events`,
-      transformResponse: (res: ApiResponse<JobAuditEvent[]>) => res.data || [],
+      transformResponse: (res: JobApiResponse<JobAuditEvent[]>) => res.data || [],
       providesTags: (_res, _err, id) => [{ type: 'Jobs', id }],
     }),
 
@@ -146,25 +141,25 @@ export const jobsApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      transformResponse: (res: ApiResponse<JobApplication>) => res.data,
+      transformResponse: (res: JobApiResponse<JobApplication>) => res.data,
       invalidatesTags: (_res, _err, { jobId }) => [{ type: 'Jobs', id: jobId }, 'Jobs'],
     }),
 
     getJobApplications: builder.query<JobApplication[], string>({
       query: (jobId) => `/jobs/${jobId}/applications`,
-      transformResponse: (res: ApiResponse<JobApplication[]>) => res.data || [],
+      transformResponse: (res: JobApiResponse<JobApplication[]>) => res.data || [],
       providesTags: (_res, _err, jobId) => [{ type: 'Jobs', id: jobId }],
     }),
 
     getApplicationDetails: builder.query<JobApplication, { jobId: string; appId: string }>({
       query: ({ jobId, appId }) => `/jobs/${jobId}/applications/${appId}`,
-      transformResponse: (res: ApiResponse<JobApplication>) => res.data,
+      transformResponse: (res: JobApiResponse<JobApplication>) => res.data,
       providesTags: (_res, _err, { appId }) => [{ type: 'Jobs', id: appId }],
     }),
 
     getMySubmittedProposals: builder.query<JobApplication[], void>({
       query: () => '/user/job-applications',
-      transformResponse: (res: ApiResponse<JobApplication[]>) => res.data || [],
+      transformResponse: (res: JobApiResponse<JobApplication[]>) => res.data || [],
       providesTags: ['Jobs'],
     }),
 
@@ -173,7 +168,7 @@ export const jobsApi = api.injectEndpoints({
         url: `/jobs/${jobId}/applications/${appId}/accept`,
         method: 'POST',
       }),
-      transformResponse: (res: ApiResponse<JobListing>) => res.data,
+      transformResponse: (res: JobApiResponse<JobListing>) => res.data,
       invalidatesTags: (_res, _err, { jobId }) => [{ type: 'Jobs', id: jobId }, 'Jobs'],
     }),
 
@@ -183,7 +178,7 @@ export const jobsApi = api.injectEndpoints({
         method: 'POST',
         body: body || {},
       }),
-      transformResponse: (res: ApiResponse<JobApplication>) => res.data,
+      transformResponse: (res: JobApiResponse<JobApplication>) => res.data,
       invalidatesTags: (_res, _err, { jobId }) => [{ type: 'Jobs', id: jobId }, 'Jobs'],
     }),
 
@@ -192,7 +187,7 @@ export const jobsApi = api.injectEndpoints({
         url: `/jobs/${jobId}/applications/${appId}/withdraw`,
         method: 'POST',
       }),
-      transformResponse: (res: ApiResponse<JobApplication>) => res.data,
+      transformResponse: (res: JobApiResponse<JobApplication>) => res.data,
       invalidatesTags: (_res, _err, { jobId }) => [{ type: 'Jobs', id: jobId }, 'Jobs'],
     }),
   }),
