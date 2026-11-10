@@ -804,8 +804,8 @@ await runTest('T18.16: Other portal templates route to individual template pages
     'portal.tsx must route remaining templates to /(app)/profile/legal-doc/[id]'
   );
   assert.ok(
-    templatePageSrc.includes("title: 'Document Generation Pending'"),
-    'Remaining template pages must retain their existing Document Generation Pending modal'
+    templatePageSrc.includes("title: 'Document generation unavailable'"),
+    'Remaining template pages must retain their existing pending generation modal'
   );
   for (const id of ['1', '3', '4', '5', '6', '7', '8']) {
     assert.ok(docsSrc.includes(`id: '${id}'`), `Template id='${id}' must remain in LEGAL_DOCUMENTS`);

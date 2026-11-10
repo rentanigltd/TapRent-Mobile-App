@@ -1,7 +1,14 @@
+import {
+  LegalDocFooter,
+  LegalDocFormSection,
+  LegalDocHalf,
+  LegalDocHalfRow,
+  LegalDocIntro,
+} from '@/components/portal/legal-doc/LegalDocLayout';
+import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
 import { DatePickerField, parseIsoDateToLocal } from '@/components/ui/date-picker-field';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useRentReceipt } from '@/hooks/useRentReceipt';
 import {
   formatTenancyOptionLabel,
@@ -66,12 +73,12 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
   if (!isEligibleRole) {
     return (
       <View style={styles.ineligibleContainer}>
-        <Ionicons name="lock-closed-outline" size={42} color={Palette.semantic.error} />
-        <Text style={styles.ineligibleTitle}>Landlord or Agent Access Required</Text>
+        <Ionicons name="lock-closed-outline" size={38} color={C.error} />
+        <Text style={styles.ineligibleTitle}>Landlord or Agent access required</Text>
         <Text style={styles.ineligibleText}>
           Your current role ({accountType}) cannot issue rent receipts. Switch to a Landlord or Agent account to generate rent payment receipts.
         </Text>
-        <AppButton title="Go Back" onPress={handleDone} />
+        <AppButton title="Back to documents" onPress={handleDone} />
       </View>
     );
   }
@@ -80,20 +87,21 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
     const content = issuedDocument.content;
     return (
       <ScrollView
+        style={styles.flex}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.successContainer}
       >
         <View style={styles.successIconCircle}>
-          <Ionicons name="checkmark-circle" size={46} color={Palette.primary.forestGreen} />
+          <Ionicons name="checkmark-circle" size={44} color={C.green} />
         </View>
-        <Text style={styles.successTitle}>Rent Receipt Issued</Text>
+        <Text style={styles.successTitle}>Rent receipt issued</Text>
         <Text style={styles.successSubtitle}>
           Your official rent payment receipt has been issued and saved to the backend Document Vault.
         </Text>
 
         {emailRequestedOnSuccess && (
           <View style={styles.infoNoteBanner}>
-            <Ionicons name="mail-outline" size={16} color={Palette.primary.darkGreen} />
+            <Ionicons name="mail-outline" size={16} color={C.green} />
             <Text style={styles.infoNoteText}>
               An email copy request was submitted to the backend for the tenant.
             </Text>
@@ -102,7 +110,7 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
 
         <View style={styles.receiptSummaryCard}>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Receipt Number</Text>
+            <Text style={styles.summaryLabel}>Receipt number</Text>
             <Text style={styles.summaryValueHighlight}>{issuedDocument.document_number}</Text>
           </View>
           <View style={styles.summaryRow}>
@@ -117,7 +125,7 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
           </View>
           {typeof content?.amount_paid === 'number' && (
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Amount Paid</Text>
+              <Text style={styles.summaryLabel}>Amount paid</Text>
               <Text style={styles.summaryValue}>
                 ₦{content.amount_paid.toLocaleString()}
               </Text>
@@ -125,7 +133,7 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
           )}
           {Boolean(content?.amount_in_words) && (
             <View style={styles.summaryColumnRow}>
-              <Text style={styles.summaryLabel}>Amount in Words</Text>
+              <Text style={styles.summaryLabel}>Amount in words</Text>
               <Text style={styles.summaryValue}>{content?.amount_in_words}</Text>
             </View>
           )}
@@ -137,7 +145,7 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
           )}
           {Boolean(issuedDocument.verification_hash) && (
             <View style={styles.summaryColumnRow}>
-              <Text style={styles.summaryLabel}>Verification Hash</Text>
+              <Text style={styles.summaryLabel}>Verification hash</Text>
               <Text style={styles.summaryValueMono} numberOfLines={2}>
                 {issuedDocument.verification_hash}
               </Text>
@@ -148,7 +156,7 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
         <View style={styles.successActions}>
           <AppButton title="Done" onPress={handleDone} />
           <AppButton
-            title="Issue Another Receipt"
+            title="Issue another receipt"
             variant="outline"
             onPress={resetForAnother}
           />
@@ -158,660 +166,694 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
   }
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.formScroll}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-    >
-      {/* Mode Selector */}
-      <Text style={styles.sectionHeader}>Receipt Generation Mode</Text>
-      <View style={styles.modeSwitchRow}>
-        <TouchableOpacity
-          style={[styles.modeTab, values.mode === 'tenancy' && styles.modeTabActive]}
-          onPress={() => setMode('tenancy')}
-          activeOpacity={0.8}
+    <View style={styles.flex}>
+      <ScrollView
+        style={styles.flex}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        <LegalDocIntro
+          eyebrow="Financial proof"
+          title="Rent Payment Receipt"
+          description="Issue an official, sequentially numbered rent receipt stored in the Document Vault."
+        />
+
+        {Boolean(submitError) && (
+          <View style={styles.errorBanner}>
+            <Ionicons name="alert-circle" size={18} color={C.error} />
+            <Text style={styles.errorBannerText}>{submitError}</Text>
+          </View>
+        )}
+
+        {/* Section 01: Receipt Mode & Tenancy / Property & Tenant */}
+        <LegalDocFormSection
+          number="01"
+          title={values.mode === 'tenancy' ? 'Tenancy selection' : 'Property & tenant details'}
+          description="Link to an active tenancy or enter offline details manually"
         >
-          <Ionicons
-            name="link-outline"
-            size={16}
-            color={
-              values.mode === 'tenancy'
-                ? Palette.primary.darkGreen
-                : Palette.neutrals.ash
-            }
-          />
-          <Text
-            style={[
-              styles.modeTabText,
-              values.mode === 'tenancy' && styles.modeTabTextActive,
-            ]}
-          >
-            Tenancy-Linked
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.modeTab, values.mode === 'manual' && styles.modeTabActive]}
-          onPress={() => setMode('manual')}
-          activeOpacity={0.8}
-        >
-          <Ionicons
-            name="create-outline"
-            size={16}
-            color={
-              values.mode === 'manual'
-                ? Palette.primary.darkGreen
-                : Palette.neutrals.ash
-            }
-          />
-          <Text
-            style={[
-              styles.modeTabText,
-              values.mode === 'manual' && styles.modeTabTextActive,
-            ]}
-          >
-            Manual / Offline
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Error Banner */}
-      {Boolean(submitError) && (
-        <View style={styles.errorBanner}>
-          <Ionicons name="alert-circle" size={18} color={Palette.semantic.error} />
-          <Text style={styles.errorBannerText}>{submitError}</Text>
-        </View>
-      )}
-
-      {/* MODE A: Tenancy-linked */}
-      {values.mode === 'tenancy' ? (
-        <View style={styles.modeSection}>
-          <Text style={styles.sectionHeader}>Select Active Tenancy *</Text>
-
-          {!isLandlord ? (
-            <View style={styles.stateBox}>
-              <Text style={styles.stateBoxTitle}>
-                Active Tenancy Roster Unavailable for Agent Role
-              </Text>
-              <Text style={styles.stateBoxText}>
-                The current backend API exposes active tenancies (`GET /landlord/tenants`) for Landlord accounts only. Switch to Manual / Offline mode to enter the property, tenant, and rent period details directly.
-              </Text>
-              <TouchableOpacity
-                style={styles.inlineLinkBtn}
-                onPress={() => setMode('manual')}
-              >
-                <Text style={styles.inlineLinkText}>
-                  Switch to Manual / Offline Mode →
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : isLoadingTenancies ? (
-            <View style={styles.loadingRow}>
-              <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-              <Text style={styles.loadingText}>Loading active tenancies...</Text>
-            </View>
-          ) : isTenanciesError ? (
-            <View style={styles.stateBox}>
-              <Text style={styles.stateBoxTitle}>Unable to Load Tenancies</Text>
-              <Text style={styles.stateBoxText}>
-                {tenanciesErrorMessage || 'Failed to fetch active tenancies.'}
-              </Text>
-              <View style={styles.stateActionsRow}>
-                <TouchableOpacity
-                  style={styles.inlineLinkBtn}
-                  onPress={() => refetchTenancies()}
-                >
-                  <Text style={styles.inlineLinkText}>Retry</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.inlineLinkBtn}
-                  onPress={() => setMode('manual')}
-                >
-                  <Text style={styles.inlineLinkText}>Use Manual / Offline</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ) : activeTenancies.length === 0 ? (
-            <View style={styles.stateBox}>
-              <Text style={styles.stateBoxTitle}>No Active Tenancies Found</Text>
-              <Text style={styles.stateBoxText}>
-                You do not have any active platform tenancies yet. Use Manual / Offline mode for off-platform tenants.
-              </Text>
-              <TouchableOpacity
-                style={styles.inlineLinkBtn}
-                onPress={() => setMode('manual')}
-              >
-                <Text style={styles.inlineLinkText}>
-                  Switch to Manual / Offline Mode →
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.tenancyList}>
-              {activeTenancies.map((item) => {
-                const id = item.tenancy_id || item.id;
-                const isSelected = values.tenancyId === id;
-                return (
-                  <TouchableOpacity
-                    key={id}
-                    style={[
-                      styles.tenancyOptionCard,
-                      isSelected && styles.tenancyOptionCardActive,
-                    ]}
-                    onPress={() => selectTenancy(item)}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons
-                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                      size={20}
-                      color={
-                        isSelected
-                          ? Palette.primary.darkGreen
-                          : Palette.neutrals.ash
-                      }
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.tenancyOptionTitle}>
-                        {formatTenancyOptionLabel(item)}
-                      </Text>
-                      <Text style={styles.tenancyOptionMeta}>Tenancy ID: {id}</Text>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
-
-          {Boolean(fieldErrors.tenancyId) && (
-            <Text style={styles.inlineFieldError}>{fieldErrors.tenancyId}</Text>
-          )}
-
-          {selectedTenancy && (
-            <View style={styles.selectedPreviewBox}>
-              <Text style={styles.selectedPreviewText}>
-                Backend will auto-fill property, landlord, tenant ({selectedTenancy.tenant_name}), and rent period details from tenancy {selectedTenancy.tenancy_id || selectedTenancy.id}.
-              </Text>
-            </View>
-          )}
-        </View>
-      ) : (
-        /* MODE B: Manual / Offline */
-        <View style={styles.modeSection}>
-          <Text style={styles.sectionHeader}>Property & Tenant Details</Text>
-
-          {isLoadingProperties ? (
-            <View style={styles.loadingRow}>
-              <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-              <Text style={styles.loadingText}>Loading your properties...</Text>
-            </View>
-          ) : availableProperties.length > 0 ? (
-            <View style={{ marginBottom: 8 }}>
-              <Text style={styles.subFieldLabel}>
-                Quick-fill from Your Properties (Optional)
-              </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipsScroll}
-              >
-                {availableProperties.map((prop) => {
-                  const selected = values.propertyId === prop.id;
-                  return (
-                    <TouchableOpacity
-                      key={prop.id}
-                      style={[
-                        styles.quickPickChip,
-                        selected && styles.quickPickChipActive,
-                      ]}
-                      onPress={() => selectPropertyForManual(prop)}
-                    >
-                      <Text
-                        style={[
-                          styles.quickPickChipText,
-                          selected && styles.quickPickChipTextActive,
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {prop.title || prop.location || prop.id}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          ) : null}
-
-          <AppInput
-            label="Property ID *"
-            value={values.propertyId}
-            onChangeText={(t) => setField('propertyId', t)}
-            placeholder="Select a property above or enter property ID"
-            error={fieldErrors.propertyId}
-            autoCapitalize="none"
-          />
-          <AppInput
-            label="Rental Property Address *"
-            value={values.rentalPropertyAddress}
-            onChangeText={(t) => setField('rentalPropertyAddress', t)}
-            placeholder="e.g. 12 Admiralty Way, Lekki Phase 1, Lagos"
-            error={fieldErrors.rentalPropertyAddress}
-          />
-
-          {knownRecipients.length > 0 && (
-            <View style={{ marginBottom: 8 }}>
-              <Text style={styles.subFieldLabel}>
-                Quick-fill Known Tenant (Optional)
-              </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipsScroll}
-              >
-                {knownRecipients.map((opt) => {
-                  const selected = values.recipientTenantId === opt.tenantId;
-                  return (
-                    <TouchableOpacity
-                      key={opt.tenantId}
-                      style={[
-                        styles.quickPickChip,
-                        selected && styles.quickPickChipActive,
-                      ]}
-                      onPress={() => selectRecipientForManual(opt)}
-                    >
-                      <Text
-                        style={[
-                          styles.quickPickChipText,
-                          selected && styles.quickPickChipTextActive,
-                        ]}
-                      >
-                        {opt.tenantName} ({opt.sourceLabel})
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          )}
-
-          <AppInput
-            label="Recipient Tenant ID *"
-            value={values.recipientTenantId}
-            onChangeText={(t) => setField('recipientTenantId', t)}
-            placeholder="Enter tenant user ID (e.g. usr_... or UUID)"
-            error={fieldErrors.recipientTenantId}
-            autoCapitalize="none"
-          />
-          <AppInput
-            label="Tenant Full Name *"
-            value={values.tenantName}
-            onChangeText={(t) => setField('tenantName', t)}
-            placeholder="e.g. John Doe"
-            error={fieldErrors.tenantName}
-          />
-          <AppInput
-            label="Landlord Full Name *"
-            value={values.landlordName}
-            onChangeText={(t) => setField('landlordName', t)}
-            placeholder="e.g. Jane Smith"
-            error={fieldErrors.landlordName}
-          />
-
-          <Text style={styles.sectionHeader}>Rent Period *</Text>
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <DatePickerField
-                label="Period Start *"
-                value={values.periodStart}
-                onChange={(d) => setField('periodStart', d)}
-                placeholder="YYYY-MM-DD"
-                error={fieldErrors.periodStart}
+          <View style={styles.segmentWrap}>
+            <TouchableOpacity
+              style={[styles.segment, values.mode === 'tenancy' && styles.segmentSelected]}
+              onPress={() => setMode('tenancy')}
+              activeOpacity={0.8}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: values.mode === 'tenancy' }}
+            >
+              <Ionicons
+                name="link-outline"
+                size={15}
+                color={values.mode === 'tenancy' ? C.green : C.muted}
               />
-            </View>
-            <View style={{ flex: 1 }}>
-              <DatePickerField
-                label="Period End *"
-                value={values.periodEnd}
-                onChange={(d) => setField('periodEnd', d)}
-                placeholder="YYYY-MM-DD"
-                minimumDate={parseIsoDateToLocal(values.periodStart)}
-                error={fieldErrors.periodEnd}
+              <Text
+                style={[
+                  styles.segmentText,
+                  values.mode === 'tenancy' && styles.segmentTextSelected,
+                ]}
+              >
+                Tenancy-linked
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.segment, values.mode === 'manual' && styles.segmentSelected]}
+              onPress={() => setMode('manual')}
+              activeOpacity={0.8}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: values.mode === 'manual' }}
+            >
+              <Ionicons
+                name="create-outline"
+                size={15}
+                color={values.mode === 'manual' ? C.green : C.muted}
               />
-            </View>
+              <Text
+                style={[
+                  styles.segmentText,
+                  values.mode === 'manual' && styles.segmentTextSelected,
+                ]}
+              >
+                Manual / offline
+              </Text>
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.expandOptionalBtn}
-            onPress={() => setShowOptionalPartyFields((v) => !v)}
-          >
-            <Text style={styles.expandOptionalText}>
-              {showOptionalPartyFields
-                ? 'Hide Optional Party & Contact Fields'
-                : 'Add Optional Tenant / Landlord Contact Fields'}
-            </Text>
-            <Ionicons
-              name={showOptionalPartyFields ? 'chevron-up' : 'chevron-down'}
-              size={16}
-              color={Palette.primary.darkGreen}
-            />
-          </TouchableOpacity>
+          {values.mode === 'tenancy' ? (
+            <>
+              <Text style={styles.fieldCaption}>Active tenancy *</Text>
 
-          {showOptionalPartyFields && (
-            <View>
+              {!isLandlord ? (
+                <View style={styles.stateBox}>
+                  <Text style={styles.stateBoxTitle}>
+                    Active tenancy roster unavailable for Agent role
+                  </Text>
+                  <Text style={styles.stateBoxText}>
+                    The current backend API exposes active tenancies (`GET /landlord/tenants`) for Landlord accounts only. Switch to Manual / offline mode to enter property, tenant, and rent period details directly.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.inlineLinkBtn}
+                    onPress={() => setMode('manual')}
+                  >
+                    <Text style={styles.inlineLinkText}>
+                      Switch to manual / offline mode →
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : isLoadingTenancies ? (
+                <View style={styles.loadingRow}>
+                  <ActivityIndicator size="small" color={C.green} />
+                  <Text style={styles.loadingText}>Loading active tenancies...</Text>
+                </View>
+              ) : isTenanciesError ? (
+                <View style={styles.stateBox}>
+                  <Text style={styles.stateBoxTitle}>Unable to load tenancies</Text>
+                  <Text style={styles.stateBoxText}>
+                    {tenanciesErrorMessage || 'Failed to fetch active tenancies.'}
+                  </Text>
+                  <View style={styles.stateActionsRow}>
+                    <TouchableOpacity
+                      style={styles.inlineLinkBtn}
+                      onPress={() => refetchTenancies()}
+                    >
+                      <Text style={styles.inlineLinkText}>Retry</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.inlineLinkBtn}
+                      onPress={() => setMode('manual')}
+                    >
+                      <Text style={styles.inlineLinkText}>Use manual / offline</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : activeTenancies.length === 0 ? (
+                <View style={styles.stateBox}>
+                  <Text style={styles.stateBoxTitle}>No active tenancies found</Text>
+                  <Text style={styles.stateBoxText}>
+                    You do not have any active platform tenancies yet. Use Manual / offline mode for off-platform tenants.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.inlineLinkBtn}
+                    onPress={() => setMode('manual')}
+                  >
+                    <Text style={styles.inlineLinkText}>
+                      Switch to manual / offline mode →
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <View style={styles.tenancyList}>
+                  {activeTenancies.map((item) => {
+                    const id = item.tenancy_id || item.id;
+                    const isSelected = values.tenancyId === id;
+                    return (
+                      <TouchableOpacity
+                        key={id}
+                        style={[
+                          styles.tenancyOptionCard,
+                          isSelected && styles.tenancyOptionCardActive,
+                        ]}
+                        onPress={() => selectTenancy(item)}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons
+                          name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                          size={19}
+                          color={isSelected ? C.green : C.subtle}
+                        />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.tenancyOptionTitle}>
+                            {formatTenancyOptionLabel(item)}
+                          </Text>
+                          <Text style={styles.tenancyOptionMeta}>Tenancy ID: {id}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+
+              {Boolean(fieldErrors.tenancyId) && (
+                <Text style={styles.inlineFieldError}>{fieldErrors.tenancyId}</Text>
+              )}
+
+              {selectedTenancy && (
+                <View style={styles.selectedPreviewBox}>
+                  <Text style={styles.selectedPreviewText}>
+                    Backend will auto-fill property, landlord, tenant ({selectedTenancy.tenant_name}), and rent period from tenancy {selectedTenancy.tenancy_id || selectedTenancy.id}.
+                  </Text>
+                </View>
+              )}
+            </>
+          ) : (
+            <>
+              {isLoadingProperties ? (
+                <View style={styles.loadingRow}>
+                  <ActivityIndicator size="small" color={C.green} />
+                  <Text style={styles.loadingText}>Loading your properties...</Text>
+                </View>
+              ) : availableProperties.length > 0 ? (
+                <View>
+                  <Text style={styles.fieldCaption}>
+                    Quick-fill from your properties (optional)
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.chipsScroll}
+                  >
+                    {availableProperties.map((prop) => {
+                      const selected = values.propertyId === prop.id;
+                      return (
+                        <TouchableOpacity
+                          key={prop.id}
+                          style={[
+                            styles.quickPickChip,
+                            selected && styles.quickPickChipActive,
+                          ]}
+                          onPress={() => selectPropertyForManual(prop)}
+                        >
+                          <Text
+                            style={[
+                              styles.quickPickChipText,
+                              selected && styles.quickPickChipTextActive,
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {prop.title || prop.location || prop.id}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              ) : null}
+
               <AppInput
-                label="Tenant Email (Optional)"
-                value={values.tenantEmail}
-                onChangeText={(t) => setField('tenantEmail', t)}
-                placeholder="tenant@example.com"
-                keyboardType="email-address"
+                label="Property ID *"
+                value={values.propertyId}
+                onChangeText={(t) => setField('propertyId', t)}
+                placeholder="Select a property above or enter property ID"
+                error={fieldErrors.propertyId}
                 autoCapitalize="none"
               />
               <AppInput
-                label="Tenant Phone (Optional)"
-                value={values.tenantPhone}
-                onChangeText={(t) => setField('tenantPhone', t)}
-                placeholder="+2348012345678"
-                keyboardType="phone-pad"
+                label="Rental property address *"
+                value={values.rentalPropertyAddress}
+                onChangeText={(t) => setField('rentalPropertyAddress', t)}
+                placeholder="12 Admiralty Way, Lekki Phase 1, Lagos"
+                error={fieldErrors.rentalPropertyAddress}
               />
+
+              {knownRecipients.length > 0 && (
+                <View>
+                  <Text style={styles.fieldCaption}>
+                    Quick-fill known tenant (optional)
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.chipsScroll}
+                  >
+                    {knownRecipients.map((opt) => {
+                      const selected = values.recipientTenantId === opt.tenantId;
+                      return (
+                        <TouchableOpacity
+                          key={opt.tenantId}
+                          style={[
+                            styles.quickPickChip,
+                            selected && styles.quickPickChipActive,
+                          ]}
+                          onPress={() => selectRecipientForManual(opt)}
+                        >
+                          <Text
+                            style={[
+                              styles.quickPickChipText,
+                              selected && styles.quickPickChipTextActive,
+                            ]}
+                          >
+                            {opt.tenantName} ({opt.sourceLabel})
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              )}
+
               <AppInput
-                label="Landlord Address (Optional)"
-                value={values.landlordAddress}
-                onChangeText={(t) => setField('landlordAddress', t)}
-                placeholder="e.g. 15 Victoria Island, Lagos"
-              />
-              <AppInput
-                label="Landlord Phone (Optional)"
-                value={values.landlordPhone}
-                onChangeText={(t) => setField('landlordPhone', t)}
-                placeholder="+2348098765432"
-                keyboardType="phone-pad"
-              />
-              <AppInput
-                label="Landlord Email (Optional)"
-                value={values.landlordEmail}
-                onChangeText={(t) => setField('landlordEmail', t)}
-                placeholder="landlord@example.com"
-                keyboardType="email-address"
+                label="Recipient tenant ID *"
+                value={values.recipientTenantId}
+                onChangeText={(t) => setField('recipientTenantId', t)}
+                placeholder="usr_... or UUID"
+                error={fieldErrors.recipientTenantId}
                 autoCapitalize="none"
               />
-            </View>
+              <AppInput
+                label="Tenant full name *"
+                value={values.tenantName}
+                onChangeText={(t) => setField('tenantName', t)}
+                placeholder="Recipient’s full name"
+                error={fieldErrors.tenantName}
+              />
+              <AppInput
+                label="Landlord full name *"
+                value={values.landlordName}
+                onChangeText={(t) => setField('landlordName', t)}
+                placeholder="Landlord’s full name"
+                error={fieldErrors.landlordName}
+              />
+
+              <LegalDocHalfRow>
+                <LegalDocHalf>
+                  <DatePickerField
+                    label="Period start *"
+                    value={values.periodStart}
+                    onChange={(d) => setField('periodStart', d)}
+                    placeholder="Select date"
+                    error={fieldErrors.periodStart}
+                  />
+                </LegalDocHalf>
+                <LegalDocHalf>
+                  <DatePickerField
+                    label="Period end *"
+                    value={values.periodEnd}
+                    onChange={(d) => setField('periodEnd', d)}
+                    minimumDate={parseIsoDateToLocal(values.periodStart)}
+                    placeholder="Select date"
+                    error={fieldErrors.periodEnd}
+                  />
+                </LegalDocHalf>
+              </LegalDocHalfRow>
+
+              <TouchableOpacity
+                style={styles.expandOptionalBtn}
+                onPress={() => setShowOptionalPartyFields((v) => !v)}
+              >
+                <Text style={styles.expandOptionalText}>
+                  {showOptionalPartyFields
+                    ? 'Hide optional party & contact fields'
+                    : 'Add optional tenant / landlord contact fields'}
+                </Text>
+                <Ionicons
+                  name={showOptionalPartyFields ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={C.green}
+                />
+              </TouchableOpacity>
+
+              {showOptionalPartyFields && (
+                <View style={styles.optionalGroup}>
+                  <AppInput
+                    label="Tenant email (optional)"
+                    value={values.tenantEmail}
+                    onChangeText={(t) => setField('tenantEmail', t)}
+                    placeholder="tenant@example.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                  <AppInput
+                    label="Tenant phone (optional)"
+                    value={values.tenantPhone}
+                    onChangeText={(t) => setField('tenantPhone', t)}
+                    placeholder="+234"
+                    keyboardType="phone-pad"
+                  />
+                  <AppInput
+                    label="Landlord address (optional)"
+                    value={values.landlordAddress}
+                    onChangeText={(t) => setField('landlordAddress', t)}
+                    placeholder="Business or contact address"
+                  />
+                  <AppInput
+                    label="Landlord phone (optional)"
+                    value={values.landlordPhone}
+                    onChangeText={(t) => setField('landlordPhone', t)}
+                    placeholder="+234"
+                    keyboardType="phone-pad"
+                  />
+                  <AppInput
+                    label="Landlord email (optional)"
+                    value={values.landlordEmail}
+                    onChangeText={(t) => setField('landlordEmail', t)}
+                    placeholder="landlord@example.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
+              )}
+            </>
           )}
-        </View>
-      )}
+        </LegalDocFormSection>
 
-      {/* Shared Payment Details */}
-      <Text style={styles.sectionHeader}>Payment Details</Text>
-      <AppInput
-        label={
-          values.mode === 'manual'
-            ? 'Amount Paid (₦) *'
-            : 'Amount Paid (₦ Optional — defaults to tenancy rent)'
-        }
-        value={values.amountPaid}
-        onChangeText={(t) => setField('amountPaid', t)}
-        placeholder="e.g. 2500000"
-        keyboardType="numeric"
-        error={fieldErrors.amountPaid}
-      />
-
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}>
-          <DatePickerField
-            label="Payment Date *"
-            value={values.paymentDate}
-            onChange={(d) => setField('paymentDate', d)}
-            placeholder="YYYY-MM-DD"
-            error={fieldErrors.paymentDate}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <DatePickerField
-            label="Due Date (Optional)"
-            value={values.dueDate}
-            onChange={(d) => setField('dueDate', d)}
-            placeholder="YYYY-MM-DD"
-            allowClear
-            error={fieldErrors.dueDate}
-          />
-        </View>
-      </View>
-
-      <Text style={styles.subFieldLabel}>Payment Method *</Text>
-      <View style={styles.toggleRow}>
-        {RENT_RECEIPT_PAYMENT_METHOD_OPTIONS.map((option) => {
-          const active = values.paymentMethod === option.value;
-          return (
-            <TouchableOpacity
-              key={option.value}
-              style={[styles.toggleChip, active && styles.toggleChipActive]}
-              onPress={() => setField('paymentMethod', option.value)}
-            >
-              <Text
-                style={[
-                  styles.toggleChipText,
-                  active && styles.toggleChipTextActive,
-                ]}
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-      {Boolean(fieldErrors.paymentMethod) && (
-        <Text style={styles.inlineFieldError}>{fieldErrors.paymentMethod}</Text>
-      )}
-
-      {values.paymentMethod === 'other' && (
-        <AppInput
-          label="Specify Payment Method *"
-          value={values.paymentMethodOther}
-          onChangeText={(t) => setField('paymentMethodOther', t)}
-          placeholder="e.g. Mobile Wallet / POS"
-          error={fieldErrors.paymentMethodOther}
-        />
-      )}
-
-      <Text style={styles.subFieldLabel}>Amount Applied To</Text>
-      <View style={styles.toggleRow}>
-        {RENT_RECEIPT_AMOUNT_APPLIED_OPTIONS.map((option) => {
-          const active = values.amountAppliedTo === option.value;
-          return (
-            <TouchableOpacity
-              key={option.value}
-              style={[styles.toggleChip, active && styles.toggleChipActive]}
-              onPress={() => setField('amountAppliedTo', option.value)}
-            >
-              <Text
-                style={[
-                  styles.toggleChipText,
-                  active && styles.toggleChipTextActive,
-                ]}
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      {values.amountAppliedTo === 'other' && (
-        <AppInput
-          label="Specify Payment Purpose *"
-          value={values.amountAppliedToOther}
-          onChangeText={(t) => setField('amountAppliedToOther', t)}
-          placeholder="e.g. Service Charge Arrears"
-          error={fieldErrors.amountAppliedToOther}
-        />
-      )}
-
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}>
+        {/* Section 02: Payment Details */}
+        <LegalDocFormSection
+          number="02"
+          title="Payment details"
+          description="Amount paid, payment date and method"
+        >
           <AppInput
-            label="Payment Reference"
-            value={values.paymentReference}
-            onChangeText={(t) => setField('paymentReference', t)}
-            placeholder="e.g. TRF-2026-001"
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <AppInput
-            label="Outstanding Balance"
-            value={values.outstandingBalance}
-            onChangeText={(t) => setField('outstandingBalance', t)}
-            placeholder="0"
+            label={
+              values.mode === 'manual'
+                ? 'Amount paid (₦) *'
+                : 'Amount paid (₦ optional — defaults to tenancy rent)'
+            }
+            value={values.amountPaid}
+            onChangeText={(t) => setField('amountPaid', t)}
+            placeholder="e.g. 2500000"
             keyboardType="numeric"
-            error={fieldErrors.outstandingBalance}
+            error={fieldErrors.amountPaid}
           />
-        </View>
-      </View>
 
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}>
-          <AppInput
-            label="Unit Number (Optional)"
-            value={values.unitNumber}
-            onChangeText={(t) => setField('unitNumber', t)}
-            placeholder="e.g. Flat 4B"
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <AppInput
-            label="Company Name (Optional)"
-            value={values.companyName}
-            onChangeText={(t) => setField('companyName', t)}
-            placeholder="e.g. Smith Properties"
-          />
-        </View>
-      </View>
+          <LegalDocHalfRow>
+            <LegalDocHalf>
+              <DatePickerField
+                label="Payment date *"
+                value={values.paymentDate}
+                onChange={(d) => setField('paymentDate', d)}
+                placeholder="Select date"
+                error={fieldErrors.paymentDate}
+              />
+            </LegalDocHalf>
+            <LegalDocHalf>
+              <DatePickerField
+                label="Due date (optional)"
+                value={values.dueDate}
+                onChange={(d) => setField('dueDate', d)}
+                placeholder="Select date"
+                allowClear
+                error={fieldErrors.dueDate}
+              />
+            </LegalDocHalf>
+          </LegalDocHalfRow>
 
-      <View style={styles.switchRow}>
-        <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={styles.switchLabel}>
-            Request Backend Email Copy to Tenant
-          </Text>
-          <Text style={styles.switchHint}>
-            Sends `send_email: {values.sendEmail ? 'true' : 'false'}` to the backend receipt service.
-          </Text>
-        </View>
-        <Switch
-          value={values.sendEmail}
-          onValueChange={(val) => setField('sendEmail', val)}
-          trackColor={{ false: '#D1D5DB', true: Palette.primary.lightGreen }}
-          thumbColor={values.sendEmail ? Palette.primary.darkGreen : '#F9FAFB'}
-        />
-      </View>
+          <Text style={styles.fieldCaption}>Payment method *</Text>
+          <View style={styles.chipWrap}>
+            {RENT_RECEIPT_PAYMENT_METHOD_OPTIONS.map((option) => {
+              const active = values.paymentMethod === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[styles.pillChip, active && styles.pillChipSelected]}
+                  onPress={() => setField('paymentMethod', option.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[
+                      styles.pillChipText,
+                      active && styles.pillChipTextSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {Boolean(fieldErrors.paymentMethod) && (
+            <Text style={styles.inlineFieldError}>{fieldErrors.paymentMethod}</Text>
+          )}
 
-      <View style={styles.modalActions}>
-        <AppButton
-          title={isSubmitting ? 'Issuing Receipt...' : 'Issue Rent Receipt'}
-          onPress={handleSubmit}
-          loading={isSubmitting}
-          disabled={isSubmitting}
-        />
-      </View>
-    </ScrollView>
+          {values.paymentMethod === 'other' && (
+            <AppInput
+              label="Specify payment method *"
+              value={values.paymentMethodOther}
+              onChangeText={(t) => setField('paymentMethodOther', t)}
+              placeholder="e.g. Mobile wallet / POS"
+              error={fieldErrors.paymentMethodOther}
+            />
+          )}
+        </LegalDocFormSection>
+
+        {/* Section 03: Allocation & Delivery */}
+        <LegalDocFormSection
+          number="03"
+          title="Allocation & delivery"
+          description="Reference details, balance and email request"
+        >
+          <Text style={styles.fieldCaption}>Amount applied to</Text>
+          <View style={styles.segmentWrap}>
+            {RENT_RECEIPT_AMOUNT_APPLIED_OPTIONS.map((option) => {
+              const active = values.amountAppliedTo === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[styles.segment, active && styles.segmentSelected]}
+                  onPress={() => setField('amountAppliedTo', option.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      active && styles.segmentTextSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {values.amountAppliedTo === 'other' && (
+            <AppInput
+              label="Specify payment purpose *"
+              value={values.amountAppliedToOther}
+              onChangeText={(t) => setField('amountAppliedToOther', t)}
+              placeholder="e.g. Service charge arrears"
+              error={fieldErrors.amountAppliedToOther}
+            />
+          )}
+
+          <LegalDocHalfRow>
+            <LegalDocHalf>
+              <AppInput
+                label="Payment reference"
+                value={values.paymentReference}
+                onChangeText={(t) => setField('paymentReference', t)}
+                placeholder="e.g. TRF-2026-001"
+              />
+            </LegalDocHalf>
+            <LegalDocHalf>
+              <AppInput
+                label="Outstanding balance"
+                value={values.outstandingBalance}
+                onChangeText={(t) => setField('outstandingBalance', t)}
+                placeholder="0"
+                keyboardType="numeric"
+                error={fieldErrors.outstandingBalance}
+              />
+            </LegalDocHalf>
+          </LegalDocHalfRow>
+
+          <LegalDocHalfRow>
+            <LegalDocHalf>
+              <AppInput
+                label="Unit number (optional)"
+                value={values.unitNumber}
+                onChangeText={(t) => setField('unitNumber', t)}
+                placeholder="e.g. Flat 4B"
+              />
+            </LegalDocHalf>
+            <LegalDocHalf>
+              <AppInput
+                label="Company name (optional)"
+                value={values.companyName}
+                onChangeText={(t) => setField('companyName', t)}
+                placeholder="e.g. Smith Properties"
+              />
+            </LegalDocHalf>
+          </LegalDocHalfRow>
+
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.switchLabel}>
+                Request backend email copy to tenant
+              </Text>
+              <Text style={styles.switchHint}>
+                Sends `send_email: {values.sendEmail ? 'true' : 'false'}` to the backend receipt service.
+              </Text>
+            </View>
+            <Switch
+              value={values.sendEmail}
+              onValueChange={(val) => setField('sendEmail', val)}
+              trackColor={{ false: '#D1D5DB', true: C.tint }}
+              thumbColor={values.sendEmail ? C.green : '#F9FAFB'}
+            />
+          </View>
+        </LegalDocFormSection>
+      </ScrollView>
+
+      <LegalDocFooter
+        hint="Review all details before issuing the receipt."
+        actionLabel={isSubmitting ? 'Issuing receipt...' : 'Issue rent receipt'}
+        onPress={handleSubmit}
+        loading={isSubmitting}
+        disabled={isSubmitting}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  formScroll: {
-    paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
-    paddingBottom: 48,
+  flex: { flex: 1 },
+  scrollContent: {
+    paddingHorizontal: 22,
+    paddingBottom: 42,
+  },
+  fieldCaption: {
+    fontFamily: 'P500',
+    fontSize: 12,
+    color: C.ink,
+    marginBottom: 2,
+  },
+  segmentWrap: {
+    flexDirection: 'row',
     gap: 8,
   },
-  sectionHeader: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginTop: 10,
-    marginBottom: 4,
-  },
-  modeSection: {
-    gap: 4,
-  },
-  modeSwitchRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 8,
-  },
-  modeTab: {
+  segment: {
     flex: 1,
     flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: C.line,
+    backgroundColor: C.paper,
+    borderRadius: 9,
   },
-  modeTabActive: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.darkGreen,
+  segmentSelected: {
+    borderColor: C.green,
+    backgroundColor: C.tint,
   },
-  modeTabText: {
-    ...Typography.caption,
+  segmentText: {
+    fontFamily: 'P500',
+    fontSize: 12,
+    color: C.muted,
+  },
+  segmentTextSelected: {
     fontFamily: 'P600',
-    color: Palette.neutrals.ash,
+    color: C.green,
   },
-  modeTabTextActive: {
-    color: Palette.primary.darkGreen,
-    fontFamily: 'P700',
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  pillChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: C.line,
+    backgroundColor: C.paper,
+    borderRadius: 9,
+  },
+  pillChipSelected: {
+    borderColor: C.green,
+    backgroundColor: C.tint,
+  },
+  pillChipText: {
+    fontFamily: 'P500',
+    fontSize: 12,
+    color: C.muted,
+  },
+  pillChipTextSelected: {
+    fontFamily: 'P600',
+    color: C.green,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: C.errorBg,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: 12,
+    borderColor: C.errorBorder,
+    borderRadius: 10,
     padding: 12,
-    marginBottom: 6,
+    marginBottom: 14,
   },
   errorBannerText: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.semantic.error,
+    fontSize: 12,
+    color: C.error,
     flex: 1,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   loadingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   loadingText: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ash,
+    fontSize: 12,
+    color: C.muted,
   },
   stateBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.canvas,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderColor: C.line,
+    borderRadius: 10,
     padding: 12,
     gap: 6,
-    marginBottom: 6,
   },
   stateBoxTitle: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: C.ink,
   },
   stateBoxText: {
-    ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    lineHeight: 16,
+    fontSize: 12,
+    color: C.muted,
+    lineHeight: 18,
   },
   stateActionsRow: {
     flexDirection: 'row',
@@ -822,51 +864,48 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   inlineLinkText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: C.green,
   },
   tenancyList: {
     gap: 8,
-    marginBottom: 6,
   },
   tenancyOptionCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
     padding: 12,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    backgroundColor: C.paper,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: C.line,
   },
   tenancyOptionCardActive: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.darkGreen,
+    backgroundColor: C.tint,
+    borderColor: C.green,
   },
   tenancyOptionTitle: {
-    ...Typography.bodyS,
     fontFamily: 'P600',
-    color: Palette.neutrals.ink,
+    fontSize: 13,
+    color: C.ink,
   },
   tenancyOptionMeta: {
-    ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    fontSize: 10,
+    fontSize: 11,
+    color: C.muted,
     marginTop: 2,
   },
   selectedPreviewBox: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: C.tint,
     borderRadius: 10,
-    padding: 10,
-    marginBottom: 4,
+    padding: 11,
   },
   selectedPreviewText: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.primary.darkGreen,
-    lineHeight: 15,
+    fontSize: 12,
+    color: C.green,
+    lineHeight: 17,
   },
   chipsScroll: {
     gap: 8,
@@ -875,24 +914,24 @@ const styles = StyleSheet.create({
   quickPickChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 9,
+    backgroundColor: C.paper,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: C.line,
     maxWidth: 220,
   },
   quickPickChipActive: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.darkGreen,
+    backgroundColor: C.tint,
+    borderColor: C.green,
   },
   quickPickChipText: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ink,
+    fontSize: 12,
+    color: C.ink,
   },
   quickPickChipTextActive: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+    color: C.green,
   },
   expandOptionalBtn: {
     flexDirection: 'row',
@@ -900,135 +939,93 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 9,
+    backgroundColor: C.canvas,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginBottom: 8,
+    borderColor: C.line,
   },
   expandOptionalText: {
-    ...Typography.caption,
     fontFamily: 'P600',
-    color: Palette.primary.darkGreen,
+    fontSize: 12,
+    color: C.green,
   },
-  subFieldLabel: {
-    ...Typography.bodyS,
-    fontFamily: 'P600',
-    color: Palette.neutrals.charcoal,
-    marginTop: 4,
-    marginBottom: 4,
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  optionalGroup: {
     gap: 8,
-    marginBottom: 8,
-  },
-  toggleChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  toggleChipActive: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.darkGreen,
-  },
-  toggleChipText: {
-    ...Typography.caption,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ash,
-  },
-  toggleChipTextActive: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
   },
   inlineFieldError: {
-    ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.semantic.error,
-    marginBottom: 6,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
+    fontSize: 12,
+    color: C.error,
   },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 12,
     paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    backgroundColor: C.canvas,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginTop: 4,
+    borderColor: C.line,
   },
   switchLabel: {
-    ...Typography.bodyS,
     fontFamily: 'P600',
-    color: Palette.neutrals.ink,
+    fontSize: 13,
+    color: C.ink,
   },
   switchHint: {
-    ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
     fontSize: 11,
+    color: C.muted,
     marginTop: 2,
-  },
-  modalActions: {
-    marginTop: SpacingScale.md,
   },
   successContainer: {
     alignItems: 'center',
-    paddingHorizontal: SpacingScale.lg,
-    paddingVertical: SpacingScale.xl,
+    paddingHorizontal: 22,
+    paddingVertical: 32,
     gap: 14,
   },
   successIconCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: C.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   successTitle: {
-    ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.ink,
+    fontSize: 22,
+    color: C.ink,
   },
   successSubtitle: {
-    ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    fontSize: 13,
+    color: C.muted,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   infoNoteBanner: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: C.tint,
     borderRadius: 10,
-    padding: 10,
+    padding: 11,
   },
   infoNoteText: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.primary.darkGreen,
+    fontSize: 12,
+    color: C.green,
     flex: 1,
   },
   receiptSummaryCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.canvas,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 14,
+    borderColor: C.line,
+    borderRadius: 12,
     padding: 14,
     gap: 10,
   },
@@ -1042,37 +1039,35 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   summaryLabel: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ash,
+    fontSize: 12,
+    color: C.muted,
   },
   summaryValue: {
-    ...Typography.bodyS,
     fontFamily: 'P600',
-    color: Palette.neutrals.ink,
+    fontSize: 13,
+    color: C.ink,
   },
   summaryValueHighlight: {
-    ...Typography.bodyS,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontSize: 13,
+    color: C.green,
   },
   summaryValueMono: {
-    ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ink,
     fontSize: 11,
+    color: C.ink,
   },
   statusPill: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: C.tint,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   statusPillText: {
-    ...Typography.caption,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
     fontSize: 10,
+    color: C.green,
   },
   successActions: {
     width: '100%',
@@ -1083,20 +1078,20 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: SpacingScale.xl,
+    paddingHorizontal: 28,
     gap: 12,
   },
   ineligibleTitle: {
-    ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
+    fontFamily: 'P600',
+    fontSize: 18,
+    color: C.ink,
   },
   ineligibleText: {
-    ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    fontSize: 13,
+    color: C.muted,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
+    marginBottom: 8,
   },
 });
-
