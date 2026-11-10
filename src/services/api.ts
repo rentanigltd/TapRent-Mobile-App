@@ -109,6 +109,7 @@ export const api = createApi({
     'Referrals',
     'Wallet',
     'Ledger',
+    'Documents',
   ],
   endpoints: () => ({}),
 });

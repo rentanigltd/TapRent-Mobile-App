@@ -1,0 +1,313 @@
+import { ApiResponse } from '@/types/authApi';
+
+/**
+ * Document types supported by the TapRent Document Vault contract.
+ */
+export type DocumentVaultType =
+  | 'rent_receipt'
+  | 'property_inventory'
+  | 'final_notice_to_vacate';
+
+/**
+ * Document lifecycle statuses documented in Postman.
+ */
+export type DocumentVaultStatus =
+  | 'issued'
+  | 'pending_legal_review'
+  | 'changes_requested'
+  | 'approved'
+  | 'disapproved'
+  | 'draft';
+
+/**
+ * Accepted `payment_method` values for `POST /documents/rent-receipt`.
+ */
+export type RentReceiptPaymentMethod =
+  | 'bank_transfer'
+  | 'card'
+  | 'cash'
+  | 'check'
+  | 'other';
+
+/**
+ * Documented `amount_applied_to` values for `POST /documents/rent-receipt`.
+ */
+export type RentReceiptAmountAppliedTo = 'annual_rent' | 'other';
+
+/**
+ * Documented `inspection_type` values for `POST /documents/property-inventory`.
+ */
+export type PropertyInventoryInspectionType = 'move_in' | 'move_out' | 'routine';
+
+/**
+ * Structured `content` metadata returned on `rent_receipt` documents.
+ * All properties are marked optional because tenancy-linked and manual receipts
+ * may omit optional contact/company fields when not applicable.
+ */
+export interface RentReceiptDocumentContent {
+  receipt_number?: string;
+  renta_receipt_id?: string;
+  date_issued?: string;
+  generated_date?: string;
+  currency?: string;
+  amount_paid?: number;
+  amount_in_words?: string;
+  outstanding_balance?: number;
+  payment_date?: string;
+  due_date?: string;
+  period_start?: string;
+  period_end?: string;
+  payment_method?: RentReceiptPaymentMethod | (string & {});
+  payment_method_other?: string;
+  payment_reference?: string;
+  amount_applied_to?: RentReceiptAmountAppliedTo | (string & {});
+  amount_applied_to_other?: string;
+  tenant_name?: string;
+  tenant_email?: string;
+  tenant_phone?: string;
+  rental_property_address?: string;
+  unit_number?: string;
+  landlord_name?: string;
+  company_name?: string;
+  landlord_address?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+}
+
+/**
+ * Structured `content` metadata returned on `property_inventory` documents.
+ */
+export interface PropertyInventoryDocumentContent {
+  document_number?: string;
+  template_id?: string;
+  inspection_date?: string;
+  inspection_type?: PropertyInventoryInspectionType | (string & {});
+  property_address?: string;
+  unit_number?: string;
+  tenant_name?: string;
+  landlord_name?: string;
+  is_blank_template?: boolean;
+  generated_date?: string;
+}
+
+/**
+ * Union of documented `content` objects across Document Vault record types.
+ */
+export type DocumentVaultContent =
+  | RentReceiptDocumentContent
+  | PropertyInventoryDocumentContent
+  | Record<string, unknown>;
+
+/**
+ * Canonical Document Vault record returned by `GET /documents`, `GET /documents/:id`,
+ * `POST /documents/rent-receipt`, and `POST /documents/property-inventory`.
+ */
+export interface VaultDocument<TContent = DocumentVaultContent> {
+  id: string;
+  document_type: DocumentVaultType | (string & {});
+  document_number: string;
+  title: string;
+  property_id?: string;
+  tenancy_id?: string;
+  issuer_id: string;
+  recipient_id: string;
+  content?: TContent;
+  status: DocumentVaultStatus | (string & {});
+  verification_hash?: string;
+  download_url?: string;
+  view_html_url?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+/**
+ * Pagination metadata returned by `GET /documents`.
+ */
+export interface DocumentVaultPagination {
+  current_page: number;
+  has_next: boolean;
+  has_prev: boolean;
+  per_page: number;
+  total_pages: number;
+  total_records: number;
+}
+
+/**
+ * Query parameters supported by `GET /documents`.
+ */
+export interface ListDocumentsParams {
+  document_type?: DocumentVaultType | (string & {});
+  page?: number;
+  limit?: number;
+}
+
+/**
+ * Normalized data payload inside `GET /documents` response.
+ */
+export interface DocumentListData {
+  documents: VaultDocument[];
+  pagination: DocumentVaultPagination;
+}
+
+/**
+ * Full API envelope returned by `GET /documents`.
+ */
+export type ListDocumentsResponse = ApiResponse<DocumentListData>;
+
+/**
+ * Full API envelope returned by `GET /documents/:id`.
+ */
+export type DocumentDetailResponse<TContent = DocumentVaultContent> = ApiResponse<
+  VaultDocument<TContent>
+>;
+
+/**
+ * Common optional fields shared by both Tenancy-Linked (Mode 1) and
+ * Offline/Manual (Mode 2) rent receipt generation requests.
+ */
+export interface RentReceiptCommonOptionalFields {
+  tenant_email?: string;
+  tenant_phone?: string;
+  unit_number?: string;
+  company_name?: string;
+  landlord_address?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  due_date?: string;
+  payment_method_other?: string;
+  payment_reference?: string;
+  amount_applied_to?: RentReceiptAmountAppliedTo | (string & {});
+  amount_applied_to_other?: string;
+  outstanding_balance?: number;
+  send_email?: boolean;
+}
+
+/**
+ * Mode 1 — Tenancy-linked rent receipt request (`POST /documents/rent-receipt`).
+ * When `tenancy_id` is supplied, the backend resolves tenant, property, landlord,
+ * and rent period details from the tenancy record unless explicitly overridden.
+ */
+export interface TenancyLinkedRentReceiptRequest extends RentReceiptCommonOptionalFields {
+  tenancy_id: string;
+  payment_method: RentReceiptPaymentMethod;
+  property_id?: string;
+  recipient_tenant_id?: string;
+  tenant_name?: string;
+  rental_property_address?: string;
+  landlord_name?: string;
+  period_start?: string;
+  period_end?: string;
+  amount_paid?: number;
+  payment_date?: string;
+}
+
+/**
+ * Mode 2 — Offline/manual rent receipt request (`POST /documents/rent-receipt`).
+ * When `tenancy_id` is omitted, property, recipient, landlord, rent period,
+ * payment date, payment method, and amount paid must be supplied explicitly.
+ */
+export interface ManualRentReceiptRequest extends RentReceiptCommonOptionalFields {
+  tenancy_id?: undefined;
+  property_id: string;
+  recipient_tenant_id: string;
+  tenant_name: string;
+  rental_property_address: string;
+  landlord_name: string;
+  period_start: string;
+  period_end: string;
+  payment_date: string;
+  payment_method: RentReceiptPaymentMethod;
+  amount_paid: number;
+}
+
+/**
+ * Discriminated union of the two documented `POST /documents/rent-receipt` modes.
+ */
+export type GenerateRentReceiptRequest =
+  | TenancyLinkedRentReceiptRequest
+  | ManualRentReceiptRequest;
+
+/**
+ * Full API envelope returned by `POST /documents/rent-receipt`.
+ */
+export type RentReceiptGenerationResponse = ApiResponse<
+  VaultDocument<RentReceiptDocumentContent>
+>;
+
+/**
+ * Optional metadata fields supported by `POST /documents/property-inventory`.
+ */
+export interface PropertyInventoryOptionalMetadata {
+  tenancy_id?: string;
+  property_id?: string;
+  tenant_id?: string;
+  property_address?: string;
+  unit_number?: string;
+  tenant_name?: string;
+  landlord_name?: string;
+  inspection_date?: string;
+  inspection_type?: PropertyInventoryInspectionType;
+}
+
+/**
+ * Blank property inventory checklist request (`is_blank: true`).
+ */
+export interface BlankPropertyInventoryRequest extends PropertyInventoryOptionalMetadata {
+  is_blank: true;
+}
+
+/**
+ * Tenancy-linked or prefilled property inventory checklist request (`is_blank: false`).
+ */
+export interface PrefilledPropertyInventoryRequest extends PropertyInventoryOptionalMetadata {
+  is_blank: false;
+}
+
+/**
+ * Request payload for `POST /documents/property-inventory`.
+ */
+export type GeneratePropertyInventoryRequest =
+  | BlankPropertyInventoryRequest
+  | PrefilledPropertyInventoryRequest;
+
+/**
+ * Full API envelope returned by `POST /documents/property-inventory`.
+ */
+export type PropertyInventoryGenerationResponse = ApiResponse<
+  VaultDocument<PropertyInventoryDocumentContent>
+>;
+
+/**
+ * Standardized API error shape returned by Document Vault endpoints on 4xx/5xx responses.
+ */
+export interface DocumentVaultErrorPayload {
+  success: false;
+  error?: string;
+  message?: string;
+  status?: number;
+}
+
+/**
+ * Binary PDF result returned by authenticated PDF retrieval helpers (`GET /documents/:id/pdf`
+ * and `GET /documents/property-inventory/blank-pdf`).
+ * Binary bytes are returned directly to the caller and never stored in Redux state.
+ */
+export interface DocumentPdfBinaryResult {
+  bytes: Uint8Array;
+  byteLength: number;
+  contentType: string;
+  fileName: string;
+  status: number;
+}
+
+/**
+ * Lightweight metadata summary for PDF retrieval when invoked via RTK Query
+ * without storing binary PDF bytes in the Redux store.
+ */
+export interface DocumentPdfMetadataResult {
+  byteLength: number;
+  contentType: string;
+  fileName: string;
+  status: number;
+}
+

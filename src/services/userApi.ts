@@ -35,7 +35,7 @@ export const userApi = api.injectEndpoints({
         method: 'PATCH',
         body: payload,
       }),
-      invalidatesTags: ['User'],
+      invalidatesTags: ['User', 'Documents'],
     }),
 
     switchRole: builder.mutation<ApiResponse<any>, { target_role: string; password?: string }>({
@@ -44,7 +44,7 @@ export const userApi = api.injectEndpoints({
         method: 'POST',
         body: payload,
       }),
-      invalidatesTags: ['User', 'Auth'],
+      invalidatesTags: ['User', 'Auth', 'Documents'],
     }),
 
     deleteUserAccount: builder.mutation<ApiResponse<void>, { password?: string; reason?: string } | void>({
@@ -53,7 +53,7 @@ export const userApi = api.injectEndpoints({
         method: 'DELETE',
         body: body || {},
       }),
-      invalidatesTags: ['User', 'Auth'],
+      invalidatesTags: ['User', 'Auth', 'Documents'],
     }),
 
     sendUserEmailOtp: builder.mutation<ApiResponse<{ email: string; expires_in_seconds: number; debug_otp?: string }>, SendUserEmailOtpPayload | void>({

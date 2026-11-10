@@ -28,7 +28,7 @@ export const authApi = api.injectEndpoints({
         method: 'POST',
         body: credentials,
       }),
-      invalidatesTags: ['Auth', 'User'],
+      invalidatesTags: ['Auth', 'User', 'Documents'],
     }),
 
     register: builder.mutation<ApiResponse<RegisterResponseData>, RegisterPayload>({
@@ -37,7 +37,7 @@ export const authApi = api.injectEndpoints({
         method: 'POST',
         body: userData,
       }),
-      invalidatesTags: ['Auth', 'User'],
+      invalidatesTags: ['Auth', 'User', 'Documents'],
     }),
 
     verifyPhoneOtp: builder.mutation<ApiResponse<VerifyPhoneOtpResponseData>, VerifyPhoneOtpPayload>({
@@ -107,7 +107,7 @@ export const authApi = api.injectEndpoints({
         method: 'POST',
         body: credentials,
       }),
-      invalidatesTags: ['Auth', 'User'],
+      invalidatesTags: ['Auth', 'User', 'Documents'],
     }),
 
     logout: builder.mutation<ApiResponse<void>, LogoutPayload | void>({
@@ -116,7 +116,7 @@ export const authApi = api.injectEndpoints({
         method: 'POST',
         body: payload || {},
       }),
-      invalidatesTags: ['Auth', 'User'],
+      invalidatesTags: ['Auth', 'User', 'Documents'],
     }),
   }),
   overrideExisting: true,
