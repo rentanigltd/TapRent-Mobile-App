@@ -1,5 +1,6 @@
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
+import { DatePickerField, parseIsoDateToLocal } from '@/components/ui/date-picker-field';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useRentReceipt } from '@/hooks/useRentReceipt';
 import {
@@ -459,20 +460,21 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
           <Text style={styles.sectionHeader}>Rent Period *</Text>
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
-              <AppInput
+              <DatePickerField
                 label="Period Start *"
                 value={values.periodStart}
-                onChangeText={(t) => setField('periodStart', t)}
+                onChange={(d) => setField('periodStart', d)}
                 placeholder="YYYY-MM-DD"
                 error={fieldErrors.periodStart}
               />
             </View>
             <View style={{ flex: 1 }}>
-              <AppInput
+              <DatePickerField
                 label="Period End *"
                 value={values.periodEnd}
-                onChangeText={(t) => setField('periodEnd', t)}
+                onChange={(d) => setField('periodEnd', d)}
                 placeholder="YYYY-MM-DD"
+                minimumDate={parseIsoDateToLocal(values.periodStart)}
                 error={fieldErrors.periodEnd}
               />
             </View>
@@ -554,20 +556,21 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <AppInput
-            label="Payment Date (YYYY-MM-DD) *"
+          <DatePickerField
+            label="Payment Date *"
             value={values.paymentDate}
-            onChangeText={(t) => setField('paymentDate', t)}
-            placeholder="2026-11-03"
+            onChange={(d) => setField('paymentDate', d)}
+            placeholder="YYYY-MM-DD"
             error={fieldErrors.paymentDate}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <AppInput
+          <DatePickerField
             label="Due Date (Optional)"
             value={values.dueDate}
-            onChangeText={(t) => setField('dueDate', t)}
+            onChange={(d) => setField('dueDate', d)}
             placeholder="YYYY-MM-DD"
+            allowClear
             error={fieldErrors.dueDate}
           />
         </View>
