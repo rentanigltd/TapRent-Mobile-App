@@ -289,7 +289,14 @@ export default function ListingsScreen() {
                           <Ionicons name="location-outline" size={12} color={Palette.neutrals.ash} />{' '}
                           {item.location}
                         </Text>
-                        <Text style={styles.propertyPrice}>{item.price}</Text>
+                        <View style={styles.priceInspectionRow}>
+                          <Text style={styles.propertyPrice}>{item.price}</Text>
+                          <Text style={styles.inspectionFeeTag}>
+                            {typeof item.inspection_fee === 'number' && item.inspection_fee > 0
+                              ? `Inspection: ₦${item.inspection_fee.toLocaleString()}`
+                              : 'Inspection: Free'}
+                          </Text>
+                        </View>
                       </View>
                     </TouchableOpacity>
                   </View>
@@ -508,6 +515,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
+  },
+  priceInspectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  inspectionFeeTag: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
   },
   boostPill: {
     flexDirection: 'row',

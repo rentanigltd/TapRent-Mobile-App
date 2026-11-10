@@ -45,12 +45,17 @@ export const normalizeProperty = (item: any): Property => {
       : 0;
 
   const rawInspectionFee =
-    typeof item.inspection_fee === 'number'
+    typeof item.inspection_fee === 'number' && !Number.isNaN(item.inspection_fee)
       ? item.inspection_fee
-      : typeof item.details?.inspection_fee === 'number'
+      : typeof item.details?.inspection_fee === 'number' &&
+        !Number.isNaN(item.details.inspection_fee)
       ? item.details.inspection_fee
-      : typeof item.inspection_fee === 'string'
+      : typeof item.inspection_fee === 'string' &&
+        item.inspection_fee.trim() !== ''
       ? parseInt(item.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
+      : typeof item.details?.inspection_fee === 'string' &&
+        item.details.inspection_fee.trim() !== ''
+      ? parseInt(item.details.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
       : 0;
 
   const priceStr =

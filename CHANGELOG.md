@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(property): Handle `POST /properties` 403 Free Listing Limit & Preserve `inspection_fee` State (T16)
+
+- **Backend Error Extraction ([useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts))**:
+  - Added `extractPropertyApiErrorMessage` to extract backend error strings across `err?.data?.error`, `err?.data?.message`, `err?.data?.errors`, `err?.error`, and `err?.message`.
+  - Added `isFreeListingLimitError` to detect HTTP `403` responses caused specifically by `"free property listing limit reached; upgrade to a listing subscription to publish more properties"` while keeping other `403` errors (such as `"Forbidden: insufficient permissions"` and `"Account verification required..."`) on standard error dialogs.
+- **Subscription Upgrade Prompt ([useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts))**:
+  - Displayed a dedicated `Free Listing Limit Reached` modal (`"You've reached your free property listing limit. Upgrade your subscription to publish more properties."`) with `Upgrade Subscription` (routing to `/(app)/profile/premium`) and `Cancel` (dismissing without resetting form state).
+- **Local `inspection_fee` State & Display Consistency ([useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts), [propertiesSlice.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/features/properties/propertiesSlice.ts), [propertiesApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/propertiesApi.ts), [useListings.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useListings.ts), [usePropertyDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/usePropertyDetails.ts), [listings.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/listings.tsx), [details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/details.tsx))**:
+  - Added `resolveCreatedInspectionFee` so newly created and updated properties preserve the numeric `inspection_fee` from the backend response (or submitted numeric value when omitted) in `dispatch(addProperty(newProperty))`, while keeping `0` valid for free inspections.
+  - Updated `addProperty` in `propertiesSlice.ts` to update existing items in place when matching by `id`.
+  - Ensured My Listings cards and Property Details (`Total Package Price Breakdown`) display consistent `Inspection Fee` information (`₦X,XXX` vs `Free`).
+- **Regression Suite ([scripts/test_remediation_defects.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_remediation_defects.mjs))**:
+  - Added Suite 22 (`T16.1`–`T16.10`) covering all 10 required error-handling, modal, navigation, form-preservation, and `inspection_fee` state scenarios.
+
 ### feat(inspection): Align Property Inspections & Bookings with Postman Contract
 
 - **Payment Verification Contract ([src/services/inspectionApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/inspectionApi.ts) & [src/types/inspection.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/inspection.ts))**:

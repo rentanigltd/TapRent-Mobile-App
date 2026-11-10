@@ -25,6 +25,127 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+export const FREE_LISTING_LIMIT_MODAL_TITLE = "Free Listing Limit Reached";
+export const FREE_LISTING_LIMIT_MODAL_MESSAGE =
+  "You've reached your free property listing limit. Upgrade your subscription to publish more properties.";
+export const FREE_LISTING_LIMIT_UPGRADE_ROUTE = "/(app)/profile/premium";
+
+/**
+ * Extracts a user-friendly error message from RTK Query / backend API error shapes.
+ * Supports `{ data: { error, message, errors } }` as well as top-level `error` / `message`.
+ */
+export function extractPropertyApiErrorMessage(
+  err: any,
+  fallbackMessage = "An error occurred while creating listing."
+): string {
+  if (!err) return fallbackMessage;
+  if (typeof err === "string" && err.trim()) return err.trim();
+
+  const data = err?.data;
+  if (typeof data === "string" && data.trim()) {
+    return data.trim();
+  }
+
+  const directMsg = data?.error || data?.message;
+  if (typeof directMsg === "string" && directMsg.trim()) {
+    return directMsg.trim();
+  }
+
+  if (data?.errors) {
+    if (Array.isArray(data.errors) && data.errors.length > 0) {
+      const first = data.errors[0];
+      if (typeof first === "string" && first.trim()) return first.trim();
+      if (typeof first?.message === "string" && first.message.trim()) {
+        return first.message.trim();
+      }
+    } else if (typeof data.errors === "object") {
+      for (const val of Object.values(data.errors)) {
+        if (typeof val === "string" && val.trim()) return val.trim();
+        if (Array.isArray(val) && typeof val[0] === "string" && val[0].trim()) {
+          return val[0].trim();
+        }
+      }
+    }
+  }
+
+  const topLevelMsg = err?.error || err?.message;
+  if (typeof topLevelMsg === "string" && topLevelMsg.trim()) {
+    return topLevelMsg.trim();
+  }
+
+  return fallbackMessage;
+}
+
+/**
+ * Detects whether an HTTP 403 response specifically indicates that the user
+ * has reached the free property listing limit (distinguishing it from other 403
+ * authorization or account-verification errors).
+ */
+export function isFreeListingLimitError(err: any): boolean {
+  const status =
+    err?.status ?? err?.originalStatus ?? err?.httpStatus ?? err?.data?.status;
+  if (status !== 403) {
+    return false;
+  }
+
+  const message = extractPropertyApiErrorMessage(err, "").toLowerCase();
+  return (
+    message.includes("free property listing limit reached") ||
+    message.includes("listing limit reached") ||
+    message.includes("upgrade to a listing subscription") ||
+    (message.includes("listing limit") && message.includes("upgrade"))
+  );
+}
+
+/**
+ * Resolves the numeric `inspection_fee` for a newly created or updated property,
+ * preferring the confirmed backend response value and safely falling back to the
+ * submitted numeric fee when omitted without replacing a valid fee with zero.
+ */
+export function resolveCreatedInspectionFee(
+  createdItem: any,
+  submittedInspectionFee: number
+): number {
+  const safeSubmitted =
+    typeof submittedInspectionFee === "number" &&
+    !Number.isNaN(submittedInspectionFee) &&
+    submittedInspectionFee >= 0
+      ? submittedInspectionFee
+      : 0;
+
+  const rawFromResponse =
+    createdItem?.inspection_fee !== undefined &&
+    createdItem?.inspection_fee !== null
+      ? createdItem.inspection_fee
+      : createdItem?.details?.inspection_fee !== undefined &&
+        createdItem?.details?.inspection_fee !== null
+      ? createdItem.details.inspection_fee
+      : undefined;
+
+  if (
+    typeof rawFromResponse === "number" &&
+    !Number.isNaN(rawFromResponse) &&
+    rawFromResponse >= 0
+  ) {
+    if (rawFromResponse === 0 && safeSubmitted > 0) {
+      return safeSubmitted;
+    }
+    return rawFromResponse;
+  }
+
+  if (typeof rawFromResponse === "string" && rawFromResponse.trim() !== "") {
+    const parsed = parseInt(rawFromResponse.replace(/[^0-9]/g, ""), 10);
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      if (parsed === 0 && safeSubmitted > 0) {
+        return safeSubmitted;
+      }
+      return parsed;
+    }
+  }
+
+  return safeSubmitted;
+}
+
 export function useCreateListing() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -774,6 +895,37 @@ export function useCreateListing() {
         }).unwrap();
         console.log("[Backend API Property Update Response]:", res);
 
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: "Update Failed",
+            message: extractPropertyApiErrorMessage(
+              { data: res },
+              "Failed to update property listing. Please try again."
+            ),
+          });
+          return;
+        }
+
+        if (propertyToEdit) {
+          const updatedItem = (res as any)?.data;
+          const resolvedUpdatedFee = resolveCreatedInspectionFee(
+            updatedItem,
+            numericInspectionFee
+          );
+          dispatch(
+            addProperty({
+              ...propertyToEdit,
+              status: listingStatus,
+              raw_price: numericPrice,
+              inspection_fee: resolvedUpdatedFee,
+              caution_fee: numericCautionFee,
+              service_charge: numericServiceCharge,
+              agency_fee_percent: agencyFeePercent,
+              legal_fee_percent: legalFeePercent,
+            })
+          );
+        }
+
         modal.success({
           title: "Success",
           message:
@@ -785,11 +937,10 @@ export function useCreateListing() {
         console.error("[API Update Property Error]:", err);
         modal.error({
           title: "Update Failed",
-          message:
-            err?.data?.message ||
-            err?.data?.error ||
-            err?.message ||
-            "Failed to update property listing. Please try again.",
+          message: extractPropertyApiErrorMessage(
+            err,
+            "Failed to update property listing. Please try again."
+          ),
         });
         return;
       }
@@ -804,26 +955,50 @@ export function useCreateListing() {
       console.log("[Backend API Property Creation Response]:", res);
 
       if ((res as any)?.error || (res as any)?.success === false) {
+        const syntheticErr = {
+          status: (res as any)?.status ?? (res as any)?.code,
+          data: res,
+        };
+        if (isFreeListingLimitError(syntheticErr)) {
+          modal.info({
+            title: FREE_LISTING_LIMIT_MODAL_TITLE,
+            message: FREE_LISTING_LIMIT_MODAL_MESSAGE,
+            confirmLabel: "Upgrade Subscription",
+            cancelLabel: "Cancel",
+            onConfirm: () => {
+              router.push(FREE_LISTING_LIMIT_UPGRADE_ROUTE as any);
+            },
+            onCancel: () => {},
+          });
+          return;
+        }
+
         modal.error({
           title: "Error",
-          message:
-            (res as any)?.message ||
-            (res as any)?.error ||
-            "Failed to create listing. Please try again.",
+          message: extractPropertyApiErrorMessage(
+            syntheticErr,
+            "Failed to create listing. Please try again."
+          ),
         });
         return;
       }
 
       const createdItem = res?.data;
+      const resolvedInspectionFee = resolveCreatedInspectionFee(
+        createdItem,
+        numericInspectionFee
+      );
 
       // Construct rich normalized Property for immediate Redux store dispatch
       const newProperty: Property = {
         id: (createdItem as any)?.id || Date.now().toString(),
+        owner_id: (createdItem as any)?.owner_id || user?.id,
         listing_type: listingType,
         status: listingStatus,
         title: `${category} at ${area}`,
         price: rent,
         raw_price: numericPrice,
+        inspection_fee: resolvedInspectionFee,
         currency: "NGN",
         description:
           (createdItem as any)?.property_description ||
@@ -906,12 +1081,26 @@ export function useCreateListing() {
       router.back();
     } catch (err: any) {
       console.error("[API Create Property Error]:", err);
+      if (isFreeListingLimitError(err)) {
+        modal.info({
+          title: FREE_LISTING_LIMIT_MODAL_TITLE,
+          message: FREE_LISTING_LIMIT_MODAL_MESSAGE,
+          confirmLabel: "Upgrade Subscription",
+          cancelLabel: "Cancel",
+          onConfirm: () => {
+            router.push(FREE_LISTING_LIMIT_UPGRADE_ROUTE as any);
+          },
+          onCancel: () => {},
+        });
+        return;
+      }
+
       modal.error({
         title: "Error",
-        message:
-          err?.data?.message ||
-          err?.message ||
-          "An error occurred while creating listing.",
+        message: extractPropertyApiErrorMessage(
+          err,
+          "An error occurred while creating listing."
+        ),
       });
     }
   };

@@ -145,10 +145,20 @@ export function usePropertyDetails() {
     ? reduxProperty.isFavorite
     : Boolean(baseProperty?.isFavorite);
 
+  const resolvedInspectionFee =
+    typeof baseProperty?.inspection_fee === 'number' && baseProperty.inspection_fee > 0
+      ? baseProperty.inspection_fee
+      : typeof reduxProperty?.inspection_fee === 'number' && reduxProperty.inspection_fee > 0
+        ? reduxProperty.inspection_fee
+        : typeof baseProperty?.inspection_fee === 'number'
+          ? baseProperty.inspection_fee
+          : 0;
+
   const property: Property | null = baseProperty
     ? {
       ...baseProperty,
       isFavorite,
+      inspection_fee: resolvedInspectionFee,
       agentName: resolvedName || 'Verified Landlord',
       agentAvatar: resolvedAvatar,
       agentPhone: resolvedPhone,

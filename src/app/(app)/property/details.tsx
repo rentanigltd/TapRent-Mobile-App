@@ -330,6 +330,14 @@ const PropertyDetails = () => {
                         <Text style={styles.packageLabel}>Service Charge:</Text>
                         <Text style={styles.packageValue}>{formatFeeValue((property as any).service_charge)}</Text>
                     </View>
+                    <View style={styles.packageRow}>
+                        <Text style={styles.packageLabel}>Inspection Fee:</Text>
+                        <Text style={styles.packageValue}>
+                            {typeof property.inspection_fee === 'number' && property.inspection_fee > 0
+                                ? `₦${property.inspection_fee.toLocaleString()}`
+                                : 'Free'}
+                        </Text>
+                    </View>
                 </View>
 
                 {/* Reporting Warning Disclaimer Banner */}

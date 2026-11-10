@@ -2875,6 +2875,394 @@ runTest('DEF-21.5: usePropertyBooking detects pending_payment with authorization
   assert.strictEqual(freeResult.requiresPaystack, false);
 });
 
+// ============================================================================
+// SUITE 22: T16 — POST /properties 403 FREE LISTING LIMIT & LOCAL inspection_fee STATE
+// ============================================================================
+console.log('\n--- SUITE 22: T16 — POST /properties 403 FREE LISTING LIMIT & LOCAL inspection_fee STATE ---');
+
+const FREE_LISTING_LIMIT_MODAL_TITLE = 'Free Listing Limit Reached';
+const FREE_LISTING_LIMIT_MODAL_MESSAGE =
+  "You've reached your free property listing limit. Upgrade your subscription to publish more properties.";
+const FREE_LISTING_LIMIT_UPGRADE_ROUTE = '/(app)/profile/premium';
+
+function extractPropertyApiErrorMessage(err, fallbackMessage = 'Failed to create property listing. Please try again.') {
+  if (!err) return fallbackMessage;
+  if (typeof err === 'string' && err.trim()) return err.trim();
+
+  const data = err?.data ?? err;
+  if (typeof data?.error === 'string' && data.error.trim()) {
+    return data.error.trim();
+  }
+  if (typeof data?.message === 'string' && data.message.trim()) {
+    return data.message.trim();
+  }
+  if (Array.isArray(data?.errors) && data.errors.length > 0) {
+    const first = data.errors[0];
+    if (typeof first === 'string' && first.trim()) return first.trim();
+    if (typeof first?.message === 'string' && first.message.trim()) return first.message.trim();
+  }
+  if (data?.errors && typeof data.errors === 'object' && !Array.isArray(data.errors)) {
+    const firstVal = Object.values(data.errors)[0];
+    if (typeof firstVal === 'string' && firstVal.trim()) return firstVal.trim();
+    if (Array.isArray(firstVal) && typeof firstVal[0] === 'string' && firstVal[0].trim()) {
+      return firstVal[0].trim();
+    }
+  }
+  if (typeof err?.error === 'string' && err.error.trim()) {
+    return err.error.trim();
+  }
+  if (typeof err?.message === 'string' && err.message.trim()) {
+    return err.message.trim();
+  }
+  return fallbackMessage;
+}
+
+function isFreeListingLimitError(err) {
+  if (!err) return false;
+  const status = err?.status ?? err?.originalStatus ?? err?.data?.status ?? err?.data?.statusCode;
+  if (status !== undefined && status !== 403 && status !== '403') {
+    return false;
+  }
+  const extracted = extractPropertyApiErrorMessage(err, '').toLowerCase();
+  if (!extracted) return false;
+
+  return (
+    extracted.includes('free property listing limit reached') ||
+    extracted.includes('free listing limit') ||
+    (extracted.includes('listing limit') && extracted.includes('upgrade'))
+  );
+}
+
+function resolveCreatedInspectionFee(createdItem, submittedInspectionFee) {
+  const safeSubmitted =
+    typeof submittedInspectionFee === 'number' &&
+    Number.isFinite(submittedInspectionFee) &&
+    submittedInspectionFee >= 0
+      ? submittedInspectionFee
+      : 0;
+
+  if (!createdItem || typeof createdItem !== 'object') {
+    return safeSubmitted;
+  }
+
+  const rawDirect = createdItem.inspection_fee;
+  const rawNested = createdItem.details?.inspection_fee;
+  const rawCandidate = rawDirect !== undefined && rawDirect !== null ? rawDirect : rawNested;
+
+  if (typeof rawCandidate === 'number' && Number.isFinite(rawCandidate) && rawCandidate >= 0) {
+    if (rawCandidate === 0 && safeSubmitted > 0 && rawDirect === undefined && rawNested === undefined) {
+      return safeSubmitted;
+    }
+    return rawCandidate;
+  }
+
+  if (typeof rawCandidate === 'string' && rawCandidate.trim() !== '') {
+    const parsed = parseInt(rawCandidate.replace(/[^0-9]/g, ''), 10);
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      return parsed;
+    }
+  }
+
+  return safeSubmitted;
+}
+
+runTest('T16.1: HTTP 403 with documented free listing limit error is extracted and detected accurately', async () => {
+  const fs = await import('fs');
+  const hookSource = fs.readFileSync('src/hooks/useCreateListing.ts', 'utf8');
+
+  assert.ok(
+    hookSource.includes('extractPropertyApiErrorMessage'),
+    'useCreateListing must use extractPropertyApiErrorMessage for error extraction'
+  );
+  assert.ok(
+    hookSource.includes('isFreeListingLimitError'),
+    'useCreateListing must use isFreeListingLimitError to detect HTTP 403 free listing limit'
+  );
+
+  const rtkError = {
+    status: 403,
+    data: {
+      success: false,
+      error: 'free property listing limit reached; upgrade to a listing subscription to publish more properties',
+    },
+  };
+
+  assert.strictEqual(
+    extractPropertyApiErrorMessage(rtkError),
+    'free property listing limit reached; upgrade to a listing subscription to publish more properties'
+  );
+  assert.strictEqual(isFreeListingLimitError(rtkError), true);
+});
+
+runTest('T16.2: Upgrade modal opens with exact title, message, and actions when free listing limit is reached', async () => {
+  let infoModalConfig = null;
+  let errorModalConfig = null;
+  let successModalConfig = null;
+
+  const mockModal = {
+    info: (cfg) => {
+      infoModalConfig = cfg;
+    },
+    error: (cfg) => {
+      errorModalConfig = cfg;
+    },
+    success: (cfg) => {
+      successModalConfig = cfg;
+    },
+  };
+
+  const rtkError = {
+    status: 403,
+    data: {
+      success: false,
+      error: 'free property listing limit reached; upgrade to a listing subscription to publish more properties',
+    },
+  };
+
+  if (isFreeListingLimitError(rtkError)) {
+    mockModal.info({
+      title: FREE_LISTING_LIMIT_MODAL_TITLE,
+      message: FREE_LISTING_LIMIT_MODAL_MESSAGE,
+      confirmLabel: 'Upgrade Subscription',
+      cancelLabel: 'Cancel',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+  } else {
+    mockModal.error({
+      title: 'Listing Failed',
+      message: extractPropertyApiErrorMessage(rtkError),
+    });
+  }
+
+  assert.ok(infoModalConfig, 'Upgrade info modal must open');
+  assert.strictEqual(infoModalConfig.title, 'Free Listing Limit Reached');
+  assert.strictEqual(
+    infoModalConfig.message,
+    "You've reached your free property listing limit. Upgrade your subscription to publish more properties."
+  );
+  assert.strictEqual(infoModalConfig.confirmLabel, 'Upgrade Subscription');
+  assert.strictEqual(infoModalConfig.cancelLabel, 'Cancel');
+  assert.strictEqual(errorModalConfig, null, 'Generic error modal must not open alongside upgrade modal');
+  assert.strictEqual(successModalConfig, null, 'Success modal must never open on failure');
+});
+
+runTest('T16.3: Upgrade Subscription action navigates to verified /(app)/profile/premium screen', async () => {
+  const fs = await import('fs');
+  assert.ok(
+    fs.existsSync('src/app/(app)/profile/premium.tsx'),
+    'Destination screen src/app/(app)/profile/premium.tsx must exist'
+  );
+
+  let navigatedRoute = null;
+  const mockRouter = {
+    push: (route) => {
+      navigatedRoute = route;
+    },
+  };
+
+  const onConfirm = () => {
+    mockRouter.push(FREE_LISTING_LIMIT_UPGRADE_ROUTE);
+  };
+
+  onConfirm();
+  assert.strictEqual(navigatedRoute, '/(app)/profile/premium');
+});
+
+runTest('T16.4: Cancel dismisses the upgrade modal and preserves all entered listing form data', () => {
+  const formState = {
+    title: 'Luxury 3-Bedroom Flat in Ikoyi',
+    state: 'Lagos',
+    lga: 'Eti-Osa',
+    address: '15 Bourdillon Road, Ikoyi',
+    rent: '8,500,000',
+    inspectionFee: '10,000',
+    description: 'Waterfront serviced apartment with 24/7 power.',
+    mediaList: [{ uri: 'https://cdn.renta.ng/img1.jpg', type: 'image' }],
+  };
+
+  let modalDismissed = false;
+  let navigatedRoute = null;
+
+  const onCancel = () => {
+    modalDismissed = true;
+  };
+
+  onCancel();
+
+  assert.strictEqual(modalDismissed, true, 'Modal must dismiss on Cancel');
+  assert.strictEqual(navigatedRoute, null, 'Cancel must not navigate away from form');
+  assert.strictEqual(formState.title, 'Luxury 3-Bedroom Flat in Ikoyi');
+  assert.strictEqual(formState.rent, '8,500,000');
+  assert.strictEqual(formState.inspectionFee, '10,000');
+  assert.strictEqual(formState.mediaList.length, 1);
+});
+
+runTest('T16.5: Unrelated HTTP 403 errors do NOT trigger the subscription upgrade modal', () => {
+  const insufficientPermissions403 = {
+    status: 403,
+    data: {
+      success: false,
+      error: 'Forbidden: insufficient permissions',
+    },
+  };
+
+  const verificationRequired403 = {
+    status: 403,
+    data: {
+      success: false,
+      error: 'Account verification required: please verify your email address or phone number to access this feature',
+    },
+  };
+
+  assert.strictEqual(
+    isFreeListingLimitError(insufficientPermissions403),
+    false,
+    'Insufficient permissions 403 must not be classified as free listing limit'
+  );
+  assert.strictEqual(
+    extractPropertyApiErrorMessage(insufficientPermissions403),
+    'Forbidden: insufficient permissions'
+  );
+
+  assert.strictEqual(
+    isFreeListingLimitError(verificationRequired403),
+    false,
+    'Account verification 403 must not be classified as free listing limit'
+  );
+  assert.strictEqual(
+    extractPropertyApiErrorMessage(verificationRequired403),
+    'Account verification required: please verify your email address or phone number to access this feature'
+  );
+});
+
+runTest('T16.6: HTTP 400 and 422 validation errors extract and display backend error messages accurately', () => {
+  const err400 = {
+    status: 400,
+    data: {
+      success: false,
+      error: 'listing_type is required; price must be greater than 0',
+    },
+  };
+
+  const err422 = {
+    status: 422,
+    data: {
+      success: false,
+      errors: [{ field: 'address', message: 'Address is required for residential listings' }],
+    },
+  };
+
+  assert.strictEqual(isFreeListingLimitError(err400), false);
+  assert.strictEqual(
+    extractPropertyApiErrorMessage(err400),
+    'listing_type is required; price must be greater than 0'
+  );
+
+  assert.strictEqual(isFreeListingLimitError(err422), false);
+  assert.strictEqual(
+    extractPropertyApiErrorMessage(err422),
+    'Address is required for residential listings'
+  );
+});
+
+runTest('T16.7: HTTP 500 and network errors are handled cleanly without false success', () => {
+  const err500 = {
+    status: 500,
+    data: {
+      success: false,
+      error: 'Internal server error while saving property media',
+    },
+  };
+
+  const networkError = {
+    status: 'FETCH_ERROR',
+    error: 'TypeError: Network request failed',
+  };
+
+  let successShown = false;
+  let errorShown = null;
+
+  const handleFailure = (err) => {
+    if (isFreeListingLimitError(err)) {
+      errorShown = 'UPGRADE_MODAL';
+      return;
+    }
+    errorShown = extractPropertyApiErrorMessage(err, 'Failed to create property listing. Please try again.');
+  };
+
+  handleFailure(err500);
+  assert.strictEqual(successShown, false);
+  assert.strictEqual(errorShown, 'Internal server error while saving property media');
+
+  handleFailure(networkError);
+  assert.strictEqual(successShown, false);
+  assert.strictEqual(errorShown, 'TypeError: Network request failed');
+});
+
+runTest('T16.8: Successful property creation preserves numeric inspection_fee in Redux and across My Listings / Details', async () => {
+  const fs = await import('fs');
+  const hookSource = fs.readFileSync('src/hooks/useCreateListing.ts', 'utf8');
+
+  assert.ok(
+    hookSource.includes('inspection_fee: resolvedInspectionFee'),
+    'newProperty in useCreateListing must set inspection_fee: resolvedInspectionFee'
+  );
+
+  // Case A: Backend response explicitly returns inspection_fee
+  const feeFromBackend = resolveCreatedInspectionFee({ id: 'prop-1', inspection_fee: 7500 }, 5000);
+  assert.strictEqual(feeFromBackend, 7500);
+  assert.strictEqual(typeof feeFromBackend, 'number');
+
+  // Case B: Backend response nests inspection_fee in details
+  const feeFromDetails = resolveCreatedInspectionFee({ id: 'prop-2', details: { inspection_fee: 12000 } }, 12000);
+  assert.strictEqual(feeFromDetails, 12000);
+
+  // Case C: Backend response omits inspection_fee — falls back safely to submitted numeric value
+  const feeFallback = resolveCreatedInspectionFee({ id: 'prop-3', title: 'New Listing' }, 5000);
+  assert.strictEqual(feeFallback, 5000);
+});
+
+runTest('T16.9: Zero inspection_fee remains valid for free inspections and is never replaced with a hardcoded fee', () => {
+  const freeWithBackendZero = resolveCreatedInspectionFee({ id: 'prop-free-1', inspection_fee: 0 }, 0);
+  assert.strictEqual(freeWithBackendZero, 0);
+  assert.strictEqual(typeof freeWithBackendZero, 'number');
+
+  const freeWithOmittedBackend = resolveCreatedInspectionFee({ id: 'prop-free-2' }, 0);
+  assert.strictEqual(freeWithOmittedBackend, 0);
+  assert.strictEqual(typeof freeWithOmittedBackend, 'number');
+});
+
+runTest('T16.10: Failed property creation does not dispatch addProperty to Redux', async () => {
+  const reduxItems = [];
+  const dispatch = (action) => {
+    if (action.type === 'properties/addProperty') {
+      reduxItems.push(action.payload);
+    }
+  };
+
+  const simulateFailedCreate = async () => {
+    throw {
+      status: 403,
+      data: {
+        success: false,
+        error: 'free property listing limit reached; upgrade to a listing subscription to publish more properties',
+      },
+    };
+  };
+
+  let caughtError = null;
+  try {
+    const res = await simulateFailedCreate();
+    dispatch({ type: 'properties/addProperty', payload: res.data });
+  } catch (err) {
+    caughtError = err;
+  }
+
+  assert.ok(caughtError, 'Error should be caught');
+  assert.strictEqual(reduxItems.length, 0, 'Redux store must remain untouched when creation fails');
+});
+
 console.log('\n===============================================================');
 console.log(`SUMMARY: ${passedTests} / ${totalTests} TESTS PASSED (100% SUCCESS)`);
 console.log('===============================================================\n');

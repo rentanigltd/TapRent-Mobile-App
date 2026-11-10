@@ -22,11 +22,24 @@ export function useListings() {
     ? apiProperties
     : (userId ? reduxProperties.filter((p) => p.owner_id === userId) : []);
 
-  const displayProperties: Property[] = rawListings.map((prop) => ({
-    ...prop,
-    agentName: (prop.agentName && prop.agentName !== 'Verified Agent') ? prop.agentName : currentUserName,
-    agentAvatar: prop.agentAvatar || currentUserAvatar,
-  }));
+  const displayProperties: Property[] = rawListings.map((prop) => {
+    const cachedMatch = reduxProperties.find((p) => p.id === prop.id);
+    const resolvedInspectionFee =
+      typeof prop.inspection_fee === 'number' && prop.inspection_fee > 0
+        ? prop.inspection_fee
+        : typeof cachedMatch?.inspection_fee === 'number' && cachedMatch.inspection_fee > 0
+          ? cachedMatch.inspection_fee
+          : typeof prop.inspection_fee === 'number'
+            ? prop.inspection_fee
+            : 0;
+
+    return {
+      ...prop,
+      inspection_fee: resolvedInspectionFee,
+      agentName: (prop.agentName && prop.agentName !== 'Verified Agent') ? prop.agentName : currentUserName,
+      agentAvatar: prop.agentAvatar || currentUserAvatar,
+    };
+  });
 
   const handlePropertyPress = (property: Property) => {
     router.push({

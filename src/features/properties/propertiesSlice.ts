@@ -34,7 +34,17 @@ export const propertiesSlice = createSlice({
       });
     },
     addProperty: (state, action: PayloadAction<Property>) => {
-      state.items.unshift(action.payload);
+      const existingIndex = state.items.findIndex(
+        (p) => p.id === action.payload.id
+      );
+      if (existingIndex !== -1) {
+        state.items[existingIndex] = {
+          ...state.items[existingIndex],
+          ...action.payload,
+        };
+      } else {
+        state.items.unshift(action.payload);
+      }
     },
   },
 });
