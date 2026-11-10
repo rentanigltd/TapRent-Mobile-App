@@ -6,7 +6,10 @@
  * - src/utils/rentReceiptForm.ts
  * - src/services/documentsApi.ts
  * - src/hooks/useRentReceipt.ts
- * - src/components/portal/RentReceiptModal.tsx
+ * - src/components/portal/legalDocuments.ts
+ * - src/components/portal/RentReceiptFormView.tsx
+ * - src/app/(app)/profile/legal-doc/rent-receipt.tsx
+ * - src/app/(app)/profile/legal-doc/[id].tsx
  * - src/app/(app)/profile/portal.tsx
  */
 
@@ -175,17 +178,25 @@ console.log('===============================================================');
 console.log('RENTA MOBILE — T18 RENT RECEIPT GENERATOR INTEGRATION TESTS');
 console.log('===============================================================\n');
 
-// 1. Rent Receipt template opens the real receipt form
-await runTest('T18.1: Portal template id="2" opens RentReceiptModal and enforces Landlord/Agent eligibility', () => {
+// 1. Rent Receipt template opens the real receipt page
+await runTest('T18.1: Portal template id="2" navigates to individual RentReceipt page and enforces Landlord/Agent eligibility', () => {
   const portalSrc = fs.readFileSync(path.resolve('src/app/(app)/profile/portal.tsx'), 'utf8');
+  const receiptPageSrc = fs.readFileSync(
+    path.resolve('src/app/(app)/profile/legal-doc/rent-receipt.tsx'),
+    'utf8'
+  );
   assert.ok(portalSrc.includes("doc.id === '2'"), 'portal.tsx must branch specifically on doc.id === "2"');
   assert.ok(
-    portalSrc.includes('<RentReceiptModal'),
-    'portal.tsx must render RentReceiptModal for Rent Payment Receipt'
+    portalSrc.includes('/(app)/profile/legal-doc/rent-receipt'),
+    'portal.tsx must navigate to dedicated Rent Receipt page instead of a modal'
   );
   assert.ok(
     portalSrc.includes('isEligibleForRentReceipt'),
-    'portal.tsx must gate Rent Receipt modal behind eligible roles'
+    'portal.tsx must gate Rent Receipt navigation behind eligible roles'
+  );
+  assert.ok(
+    receiptPageSrc.includes('<RentReceiptFormView'),
+    'rent-receipt.tsx page must render RentReceiptFormView'
   );
 
   const { formExports } = createT18Harness();
@@ -686,12 +697,14 @@ await runTest('T18.13: Duplicate concurrent submissions are blocked while reques
 await runTest('T18.14: No synthetic receipt IDs, fake PDF URLs, or setTimeout mocks exist in T18 modules', () => {
   const formSrc = fs.readFileSync(path.resolve('src/utils/rentReceiptForm.ts'), 'utf8');
   const hookSrc = fs.readFileSync(path.resolve('src/hooks/useRentReceipt.ts'), 'utf8');
-  const modalSrc = fs.readFileSync(path.resolve('src/components/portal/RentReceiptModal.tsx'), 'utf8');
+  const viewSrc = fs.readFileSync(path.resolve('src/components/portal/RentReceiptFormView.tsx'), 'utf8');
+  const pageSrc = fs.readFileSync(path.resolve('src/app/(app)/profile/legal-doc/rent-receipt.tsx'), 'utf8');
 
   for (const [name, src] of [
     ['rentReceiptForm.ts', formSrc],
     ['useRentReceipt.ts', hookSrc],
-    ['RentReceiptModal.tsx', modalSrc],
+    ['RentReceiptFormView.tsx', viewSrc],
+    ['rent-receipt.tsx', pageSrc],
   ]) {
     assert.strictEqual(src.includes('doc-receipt-'), false, `${name} must not synthesize doc-receipt- IDs`);
     assert.strictEqual(src.includes('Date.now()'), false, `${name} must not fabricate IDs using Date.now()`);
@@ -778,19 +791,27 @@ await runTest('T18.15: Issuing a receipt invalidates Documents tag and refetches
 });
 
 // 16. Other portal templates remain unchanged
-await runTest('T18.16: Other portal templates keep their existing pending behavior unchanged', () => {
+await runTest('T18.16: Other portal templates route to individual template pages and keep pending behavior unchanged', () => {
   const portalSrc = fs.readFileSync(path.resolve('src/app/(app)/profile/portal.tsx'), 'utf8');
+  const docsSrc = fs.readFileSync(path.resolve('src/components/portal/legalDocuments.ts'), 'utf8');
+  const templatePageSrc = fs.readFileSync(
+    path.resolve('src/app/(app)/profile/legal-doc/[id].tsx'),
+    'utf8'
+  );
 
   assert.ok(
-    portalSrc.includes("title: 'Document Generation Pending'"),
-    'Remaining portal templates must retain their existing Document Generation Pending modal'
+    portalSrc.includes('/(app)/profile/legal-doc/[id]'),
+    'portal.tsx must route remaining templates to /(app)/profile/legal-doc/[id]'
+  );
+  assert.ok(
+    templatePageSrc.includes("title: 'Document Generation Pending'"),
+    'Remaining template pages must retain their existing Document Generation Pending modal'
   );
   for (const id of ['1', '3', '4', '5', '6', '7', '8']) {
-    assert.ok(portalSrc.includes(`id: '${id}'`), `Template id='${id}' must remain in LEGAL_DOCUMENTS`);
+    assert.ok(docsSrc.includes(`id: '${id}'`), `Template id='${id}' must remain in LEGAL_DOCUMENTS`);
   }
-  // Verify handleGenerate was not wired for other templates
-  assert.strictEqual(portalSrc.includes('generatePropertyInventory'), false);
-  assert.strictEqual(portalSrc.includes('final-notice-to-vacate'), false);
+  assert.strictEqual(templatePageSrc.includes('generatePropertyInventory'), false);
+  assert.strictEqual(templatePageSrc.includes('final-notice-to-vacate'), false);
 });
 
 for (const harness of activeHarnesses) {
