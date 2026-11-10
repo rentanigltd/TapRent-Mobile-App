@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(documents): Create Document Vault API Services and TypeScript Models (T17)
+
+- **TypeScript Models ([src/types/documents.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/documents.ts))**:
+  - Defined strict Document Vault enums/types (`DocumentVaultType`, `DocumentVaultStatus`, `RentReceiptPaymentMethod`, `RentReceiptAmountAppliedTo`, `PropertyInventoryInspectionType`), metadata models (`VaultDocument`, `RentReceiptDocumentContent`, `PropertyInventoryDocumentContent`), pagination (`DocumentVaultPagination`), request discriminated unions (`GenerateRentReceiptRequest` for Mode 1 tenancy-linked & Mode 2 manual receipts; `GeneratePropertyInventoryRequest`), and response/binary PDF models (`ListDocumentsResponse`, `DocumentDetailResponse`, `DocumentPdfBinaryResult`, `DocumentPdfMetadataResult`).
+- **RTK Query Service & Authenticated Binary PDF Retrieval ([src/services/documentsApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/documentsApi.ts))**:
+  - Added `documentsApi` injected into the shared `api` slice covering all 7 documented Document Vault endpoints: `listDocuments` (`GET /documents` with query serialization and no GET body), `getDocumentById` (`GET /documents/:id`), `getDocumentHtml` (`GET /documents/:id/html` via `handleDocumentHtmlResponse` preserving `text/html` without JSON parsing and `keepUnusedDataFor: 0`), `getDocumentPdf` (`GET /documents/:id/pdf`), `getBlankPropertyInventoryPdf` (`GET /documents/property-inventory/blank-pdf`), `generateRentReceipt` (`POST /documents/rent-receipt` with Mode 1/Mode 2 payload validation), and `generatePropertyInventory` (`POST /documents/property-inventory`).
+  - Added reusable `fetchAuthenticatedPdfBinary`, `fetchDocumentPdfBinary`, and `fetchBlankPropertyInventoryPdfBinary` helpers using `Authorization: Bearer <token>` headers and `response.arrayBuffer()` (`Uint8Array`) so binary PDFs are never decoded as text or stored in Redux.
+- **Cache Management & Cross-Account Isolation ([src/services/api.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/api.ts), [src/services/authApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/authApi.ts), [src/services/userApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/userApi.ts))**:
+  - Registered `'Documents'` in `api.ts` `tagTypes` and invalidated `'Documents'` on `generateRentReceipt`/`generatePropertyInventory` success as well as login, registration, logout, account restore/deletion, and role switching.
+- **Regression Suite ([scripts/test_documents_api.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_documents_api.mjs))**:
+  - Added 15 automated tests (`T17.1`–`T17.15`) exercising query serialization, URL encoding, `text/html` handling, binary PDF retrieval, Mode 1/Mode 2 receipt validation, property inventory payloads, error extraction, cache invalidation, store middleware uniqueness, and cross-account isolation.
+
 ### fix(property): Handle `POST /properties` 403 Free Listing Limit & Preserve `inspection_fee` State (T16)
 
 - **Backend Error Extraction ([useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts))**:

@@ -739,7 +739,8 @@ export const documentsApi = api.injectEndpoints({
       },
       transformResponse: (response: unknown) =>
         normalizeDocumentDetailResponse<RentReceiptDocumentContent>(response),
-      invalidatesTags: [{ type: 'Documents', id: 'LIST' }, 'Documents'],
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents'] : [],
     }),
 
     /**
@@ -759,7 +760,8 @@ export const documentsApi = api.injectEndpoints({
       },
       transformResponse: (response: unknown) =>
         normalizeDocumentDetailResponse<PropertyInventoryDocumentContent>(response),
-      invalidatesTags: [{ type: 'Documents', id: 'LIST' }, 'Documents'],
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents'] : [],
     }),
   }),
   overrideExisting: true,
