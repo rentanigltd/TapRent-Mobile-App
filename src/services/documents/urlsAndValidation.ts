@@ -164,6 +164,33 @@ export function validateRentReceiptPayload(payload: GenerateRentReceiptRequest):
 }
 
 /**
+ * Parses a strictly formatted `YYYY-MM-DD` string into UTC date components.
+ * Rejects malformed strings and invalid calendar dates (e.g. 2026-02-30 or "15 Nov 2026").
+ */
+export function isValidDocumentIsoDate(dateStr: string): boolean {
+  const trimmed = typeof dateStr === 'string' ? dateStr.trim() : '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    return false;
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+/**
  * Validates a `POST /documents/property-inventory` request payload against the Postman contract.
  */
 export function validatePropertyInventoryPayload(payload: GeneratePropertyInventoryRequest): void {
@@ -182,6 +209,19 @@ export function validatePropertyInventoryPayload(payload: GeneratePropertyInvent
     throw new Error(
       `Invalid inspection_type. Expected one of: ${VALID_PROPERTY_INVENTORY_INSPECTION_TYPES.join(', ')}.`
     );
+  }
+  if (
+    payload.inspection_date !== undefined &&
+    !isValidDocumentIsoDate(payload.inspection_date)
+  ) {
+    throw new Error('Invalid inspection_date. Expected a valid calendar date in YYYY-MM-DD format.');
+  }
+  if (payload.is_blank === false) {
+    if (typeof payload.tenancy_id !== 'string' || !payload.tenancy_id.trim()) {
+      throw new Error('tenancy_id is required when generating a tenancy-linked property inventory (is_blank: false).');
+    }
+  } else if (payload.tenancy_id !== undefined) {
+    throw new Error('tenancy_id must not be included when generating a blank property inventory (is_blank: true).');
   }
 }
 

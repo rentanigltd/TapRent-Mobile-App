@@ -48,6 +48,23 @@ export class DocumentVaultPdfError extends Error {
 }
 
 /**
+ * Verifies that a binary payload begins with the standard PDF magic header (`%PDF-`).
+ * Prevents HTML, JSON, or plain-text error bodies from being treated as valid PDF files.
+ */
+export function hasValidPdfSignature(bytes: Uint8Array | null | undefined): boolean {
+  if (!bytes || !(bytes instanceof Uint8Array) || bytes.byteLength < 5) {
+    return false;
+  }
+  return (
+    bytes[0] === 0x25 && // '%'
+    bytes[1] === 0x50 && // 'P'
+    bytes[2] === 0x44 && // 'D'
+    bytes[3] === 0x46 && // 'F'
+    bytes[4] === 0x2d // '-'
+  );
+}
+
+/**
  * Extracts a safe filename from a `Content-Disposition` header or falls back to a default name.
  */
 function resolvePdfFileName(response: Response, fallbackFileName: string): string {
@@ -158,6 +175,16 @@ export async function fetchAuthenticatedPdfBinary(
     throw new DocumentVaultPdfError(502, 'Received empty PDF document from server.', {
       error: 'Received empty PDF document from server.',
     });
+  }
+
+  if (!hasValidPdfSignature(bytes)) {
+    throw new DocumentVaultPdfError(
+      502,
+      'Invalid PDF document received from server (missing %PDF- header).',
+      {
+        error: 'Invalid PDF document received from server (missing %PDF- header).',
+      }
+    );
   }
 
   const result: DocumentPdfBinaryResult = {

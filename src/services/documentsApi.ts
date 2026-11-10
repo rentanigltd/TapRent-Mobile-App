@@ -12,6 +12,7 @@ import {
   fetchAuthenticatedPdfBinary,
   fetchBlankPropertyInventoryPdfBinary,
   fetchDocumentPdfBinary,
+  hasValidPdfSignature,
 } from '@/services/documents/pdfClient';
 import {
   buildBlankPropertyInventoryPdfUrl,
@@ -20,6 +21,7 @@ import {
   buildDocumentPdfUrl,
   buildListDocumentsUrl,
   encodeDocumentId,
+  isValidDocumentIsoDate,
   VALID_PROPERTY_INVENTORY_INSPECTION_TYPES,
   VALID_RENT_RECEIPT_PAYMENT_METHODS,
   validatePropertyInventoryPayload,
@@ -51,6 +53,8 @@ export {
   fetchBlankPropertyInventoryPdfBinary,
   fetchDocumentPdfBinary,
   handleDocumentHtmlResponse,
+  hasValidPdfSignature,
+  isValidDocumentIsoDate,
   normalizeDocumentDetailResponse,
   normalizeDocumentListResponse,
   normalizeVaultDocument,
