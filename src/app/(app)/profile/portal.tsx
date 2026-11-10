@@ -5,7 +5,6 @@ import { isEligibleForRentReceiptRole } from '@/utils/rentReceiptForm';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -62,7 +61,7 @@ export default function GenerateLegalDocumentScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.infoBanner}>
+        {/* <View style={styles.infoBanner}>
           <Ionicons
             name="document-attach-outline"
             size={22}
@@ -72,9 +71,9 @@ export default function GenerateLegalDocumentScreen() {
             Select a legal document template below to fill in jurisdiction, party
             information, and generate an enforceable digital copy.
           </Text>
-        </View>
+        </View> */}
 
-        <Text style={styles.sectionTitle}>Document Templates</Text>
+        {/* <Text style={styles.sectionTitle}>Document Templates</Text> */}
 
         <View style={styles.docList}>
           {LEGAL_DOCUMENTS.map((doc) => (
