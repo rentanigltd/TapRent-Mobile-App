@@ -78,15 +78,24 @@ function createT18Harness({ fetchMock, sessionToken = 'test-landlord-jwt' } = {}
 
   let docsExports;
   let formExports;
+  const subModuleCache = new Map();
+  const resolveDocRequire = (id) => {
+    if (id === '@/services/api') return { api: testApi };
+    if (id === '@/utils/authStorage') {
+      return { getAuthSession: async () => ({ token: sessionToken, user: {} }) };
+    }
+    if (id === '@/types/documents') return {};
+    if (id.startsWith('@/services/documents/')) {
+      const rel = `src/${id.slice(2)}.ts`;
+      if (subModuleCache.has(rel)) return subModuleCache.get(rel);
+      const loaded = transpileTsFile(rel, resolveDocRequire);
+      subModuleCache.set(rel, loaded);
+      return loaded;
+    }
+    return require(id);
+  };
   try {
-    docsExports = transpileTsFile('src/services/documentsApi.ts', (id) => {
-      if (id === '@/services/api') return { api: testApi };
-      if (id === '@/utils/authStorage') {
-        return { getAuthSession: async () => ({ token: sessionToken, user: {} }) };
-      }
-      if (id === '@/types/documents') return {};
-      return require(id);
-    });
+    docsExports = transpileTsFile('src/services/documentsApi.ts', resolveDocRequire);
 
     formExports = transpileTsFile('src/utils/rentReceiptForm.ts', (id) => {
       if (id === '@/services/documentsApi') return docsExports;

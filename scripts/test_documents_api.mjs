@@ -104,6 +104,7 @@ function loadDocumentsApiHarness({ fetchMock, sessionToken = 'test-session-token
   });
 
   const mod = { exports: {} };
+  const moduleCache = new Map();
   const customRequire = (id) => {
     if (id === '@/services/api') return { api: testApi };
     if (id === '@/utils/authStorage') {
@@ -112,6 +113,25 @@ function loadDocumentsApiHarness({ fetchMock, sessionToken = 'test-session-token
       };
     }
     if (id === '@/types/documents') return {};
+    if (id.startsWith('@/services/documents/')) {
+      const rel = `src/${id.slice(2)}.ts`;
+      if (moduleCache.has(rel)) return moduleCache.get(rel);
+      const subSource = fs.readFileSync(path.resolve(rel), 'utf8');
+      const subTranspiled = ts.transpileModule(subSource, {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          target: ts.ScriptTarget.ES2020,
+          esModuleInterop: true,
+        },
+      });
+      const subMod = { exports: {} };
+      moduleCache.set(rel, subMod.exports);
+      const subFn = new vm.Script(
+        `(function(exports, require, module, process, fetch, Headers) { ${subTranspiled.outputText} })`
+      ).runInThisContext();
+      subFn(subMod.exports, customRequire, subMod, process, fetchMock, Headers);
+      return subMod.exports;
+    }
     return require(id);
   };
 
