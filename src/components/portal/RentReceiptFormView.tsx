@@ -161,6 +161,7 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.formScroll}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
     >
       {/* Mode Selector */}
       <Text style={styles.sectionHeader}>Receipt Generation Mode</Text>

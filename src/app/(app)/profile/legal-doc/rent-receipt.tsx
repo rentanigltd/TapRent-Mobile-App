@@ -33,7 +33,8 @@ export default function RentReceiptPage() {
       </View>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         style={styles.contentArea}
       >
         <RentReceiptFormView onDone={() => router.back()} />

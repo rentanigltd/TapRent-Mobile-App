@@ -7,7 +7,7 @@ import { useLocationPicker } from '@/hooks/useLocationPicker';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -53,7 +53,7 @@ function TemplateFormBody({ selectedDoc, onBack, toast, modal }: TemplateFormBod
     handleStateSelect,
     setLga,
   } = useLocationPicker('Lagos');
-  const [city, setCity] = useState('GRA Ikeja');
+  const [city, setCity] = useState('');
 
   // Recipient info
   const [recipientName, setRecipientName] = useState('');
@@ -72,42 +72,48 @@ function TemplateFormBody({ selectedDoc, onBack, toast, modal }: TemplateFormBod
   const [notes, setNotes] = useState('');
 
   // 1. Tenancy Agreement
-  const [rentAmount, setRentAmount] = useState('₦2,500,000');
-  const [cautionDeposit, setCautionDeposit] = useState('₦250,000');
-  const [leaseStart, setLeaseStart] = useState('2026-11-01');
-  const [leaseEnd, setLeaseEnd] = useState('2027-10-31');
-  const [landlordSignature, setLandlordSignature] = useState('Digitally Verified');
-  const [tenantSignature, setTenantSignature] = useState('Pending Countersign');
+  const [rentAmount, setRentAmount] = useState('');
+  const [cautionDeposit, setCautionDeposit] = useState('');
+  const [leaseStart, setLeaseStart] = useState('');
+  const [leaseEnd, setLeaseEnd] = useState('');
+  const [landlordSignature, setLandlordSignature] = useState('');
+  const [tenantSignature, setTenantSignature] = useState('');
 
   // 3 & 4. Notice to Quit
   const [noticeDuration, setNoticeDuration] = useState<'7 Days' | '30 Days' | '6 Months'>('30 Days');
-  const [quitReason, setQuitReason] = useState('Expiry of term / Owner redevelopment');
+  const [quitReason, setQuitReason] = useState('');
 
   // 6. Guarantor Form
   const [guarantorName, setGuarantorName] = useState('');
   const [guarantorPhone, setGuarantorPhone] = useState('');
   const [guarantorEmployer, setGuarantorEmployer] = useState('');
-  const [guarantorRelationship, setGuarantorRelationship] = useState('Employer / Family');
+  const [guarantorRelationship, setGuarantorRelationship] = useState('');
 
   // 7. Rental Bill Reminder & Late Fee
-  const [overdueAmount, setOverdueAmount] = useState('₦1,800,000');
-  const [lateFee, setLateFee] = useState('₦50,000');
-  const [overdueDays, setOverdueDays] = useState('14 Days');
+  const [overdueAmount, setOverdueAmount] = useState('');
+  const [lateFee, setLateFee] = useState('');
+  const [overdueDays, setOverdueDays] = useState('');
   const [billType, setBillType] = useState('Annual Rent / Service Charge');
 
   // 8. Notice of Intention to Vacate Premises
-  const [vacateDate, setVacateDate] = useState('2026-11-30');
-  const [vacateReason, setVacateReason] = useState('Relocation / Expiration of tenancy');
-  const [keyReturnMethod, setKeyReturnMethod] = useState('Direct Handover to Landlord');
+  const [vacateDate, setVacateDate] = useState('');
+  const [vacateReason, setVacateReason] = useState('');
+  const [keyReturnMethod, setKeyReturnMethod] = useState('');
   const [forwardingAddress, setForwardingAddress] = useState('');
 
   const handleGenerate = () => {
     if (!recipientName.trim()) {
-      toast.error("Please enter the recipient / tenant's full name");
+      modal.error({
+        title: 'Error',
+        message: "Please enter the recipient / tenant's full name",
+      })
       return;
     }
     if (!preparerName.trim()) {
-      toast.error("Please enter the preparer / landlord's full name");
+      modal.error({
+        title: "Error",
+        message: "Please enter the preparer / landlord's full name"
+      })
       return;
     }
 
@@ -146,13 +152,15 @@ function TemplateFormBody({ selectedDoc, onBack, toast, modal }: TemplateFormBod
         </View>
       ) : (
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           style={styles.contentArea}
         >
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.formScroll}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             <View style={styles.docBanner}>
               <Text style={styles.docBannerType}>{selectedDoc.type}</Text>
