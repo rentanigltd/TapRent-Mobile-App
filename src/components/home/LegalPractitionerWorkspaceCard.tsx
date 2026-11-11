@@ -1,3 +1,276 @@
+// import { Palette, SpacingScale, Typography } from '@/constants/theme';
+// import Ionicons from '@react-native-vector-icons/ionicons';
+// import { useRouter } from 'expo-router';
+// import React from 'react';
+// import {
+//   ScrollView,
+//   StyleSheet,
+//   Text,
+//   TouchableOpacity,
+//   View,
+// } from 'react-native';
+
+// export interface LegalPractitionerWorkspaceCardProps {
+//   userName?: string;
+//   userEmail?: string;
+// }
+
+// export const LegalPractitionerWorkspaceCard = React.memo(
+//   function LegalPractitionerWorkspaceCard({
+//     userName,
+//     userEmail,
+//   }: LegalPractitionerWorkspaceCardProps) {
+//     const router = useRouter();
+
+//     return (
+//       <ScrollView
+//         style={styles.scroll}
+//         contentContainerStyle={styles.scrollContent}
+//         showsVerticalScrollIndicator={false}
+//       >
+
+//         <View style={styles.noticeCard}>
+//           <View style={styles.noticeHeaderRow}>
+//             <View style={styles.noticeIconCircle}>
+//               <Ionicons
+//                 name="information-circle-outline"
+//                 size={20}
+//                 color={Palette.primary.darkGreen}
+//               />
+//             </View>
+//             <View style={styles.noticeTextCol}>
+//               <Text style={styles.noticeTitle}>
+//                 Practitioner Onboarding & Review Suite
+//               </Text>
+//               <Text style={styles.noticeBody}>
+//                 NBA Bar Number onboarding, firm credentials, digital stamp/seal
+//                 configuration, and the Legal Review Queue will be enabled in
+//                 upcoming updates. No review queue items or approval actions are
+//                 active yet.
+//               </Text>
+//             </View>
+//           </View>
+//         </View>
+
+//         <View style={styles.actionsSection}>
+//           <Text style={styles.sectionTitle}>Available Actions</Text>
+
+//           <TouchableOpacity
+//             style={styles.actionCard}
+//             activeOpacity={0.8}
+//             onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
+//           >
+//             <View style={styles.actionIconBox}>
+//               <Ionicons
+//                 name="folder-open-outline"
+//                 size={22}
+//                 color={Palette.primary.darkGreen}
+//               />
+//             </View>
+//             <View style={styles.actionMeta}>
+//               <Text style={styles.actionTitle}>Document Vault</Text>
+//               <Text style={styles.actionSub}>
+//                 View vaulted documents, HTML previews, and official PDFs scoped
+//                 to your account.
+//               </Text>
+//             </View>
+//             <Ionicons
+//               name="chevron-forward"
+//               size={18}
+//               color={Palette.neutrals.ash}
+//             />
+//           </TouchableOpacity>
+
+//           <TouchableOpacity
+//             style={styles.actionCard}
+//             activeOpacity={0.8}
+//             onPress={() => router.push('/(app)/profile' as any)}
+//           >
+//             <View style={styles.actionIconBox}>
+//               <Ionicons
+//                 name="person-outline"
+//                 size={22}
+//                 color={Palette.primary.darkGreen}
+//               />
+//             </View>
+//             <View style={styles.actionMeta}>
+//               <Text style={styles.actionTitle}>My Profile</Text>
+//               <Text style={styles.actionSub}>
+//                 View and update your basic contact details and account profile.
+//               </Text>
+//             </View>
+//             <Ionicons
+//               name="chevron-forward"
+//               size={18}
+//               color={Palette.neutrals.ash}
+//             />
+//           </TouchableOpacity>
+
+//           <TouchableOpacity
+//             style={styles.actionCard}
+//             activeOpacity={0.8}
+//             onPress={() => router.push('/(app)/verification' as any)}
+//           >
+//             <View style={styles.actionIconBox}>
+//               <Ionicons
+//                 name="checkmark-done-circle-outline"
+//                 size={22}
+//                 color={Palette.primary.darkGreen}
+//               />
+//             </View>
+//             <View style={styles.actionMeta}>
+//               <Text style={styles.actionTitle}>Account Verification</Text>
+//               <Text style={styles.actionSub}>
+//                 Verify your email address, phone number, and general KYC details.
+//               </Text>
+//             </View>
+//             <Ionicons
+//               name="chevron-forward"
+//               size={18}
+//               color={Palette.neutrals.ash}
+//             />
+//           </TouchableOpacity>
+//         </View>
+//       </ScrollView>
+//     );
+//   }
+// );
+
+// const styles = StyleSheet.create({
+//   scroll: {
+//     flex: 1,
+//   },
+//   scrollContent: {
+//     paddingHorizontal: SpacingScale.md,
+//     paddingTop: SpacingScale.md,
+//     paddingBottom: SpacingScale['2xl'],
+//     gap: SpacingScale.md,
+//   },
+//   heroCard: {
+//     backgroundColor: Palette.neutrals.white,
+//     borderRadius: 20,
+//     padding: SpacingScale.lg,
+//     borderWidth: 1,
+//     borderColor: Palette.neutrals.border,
+//     gap: 10,
+//   },
+//   badgeRow: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//   },
+//   rolePill: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     gap: 6,
+//     backgroundColor: Palette.primary.paleGreen,
+//     paddingHorizontal: 10,
+//     paddingVertical: 5,
+//     borderRadius: 999,
+//   },
+//   rolePillText: {
+//     ...Typography.caption,
+//     fontFamily: 'P700',
+//     fontSize: 11,
+//     color: Palette.primary.darkGreen,
+//   },
+//   heroTitle: {
+//     ...Typography.h3,
+//     fontFamily: 'P700',
+//     fontSize: 19,
+//     color: Palette.neutrals.ink,
+//   },
+//   heroSubtitle: {
+//     ...Typography.bodyS,
+//     fontSize: 13,
+//     color: Palette.neutrals.ash,
+//     lineHeight: 19,
+//   },
+//   noticeCard: {
+//     backgroundColor: Palette.primary.paleGreen,
+//     borderRadius: 16,
+//     padding: SpacingScale.md,
+//     borderWidth: 1,
+//     borderColor: Palette.primary.lightGreen,
+//   },
+//   noticeHeaderRow: {
+//     flexDirection: 'row',
+//     alignItems: 'flex-start',
+//     gap: 10,
+//   },
+//   noticeIconCircle: {
+//     width: 36,
+//     height: 36,
+//     borderRadius: 18,
+//     backgroundColor: Palette.neutrals.white,
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//   },
+//   noticeTextCol: {
+//     flex: 1,
+//     gap: 4,
+//   },
+//   noticeTitle: {
+//     ...Typography.bodyS,
+//     fontFamily: 'P700',
+//     fontSize: 13,
+//     color: Palette.primary.darkGreen,
+//   },
+//   noticeBody: {
+//     ...Typography.caption,
+//     fontSize: 12,
+//     color: Palette.neutrals.charcoal,
+//     lineHeight: 18,
+//   },
+//   actionsSection: {
+//     gap: SpacingScale.sm,
+//   },
+//   sectionTitle: {
+//     ...Typography.bodyM,
+//     fontFamily: 'P700',
+//     fontSize: 15,
+//     color: Palette.neutrals.ink,
+//     marginBottom: 2,
+//   },
+//   actionCard: {
+//     flexDirection: 'row',
+//     alignItems: 'center',
+//     backgroundColor: Palette.neutrals.white,
+//     borderRadius: 16,
+//     padding: SpacingScale.md,
+//     borderWidth: 1,
+//     borderColor: Palette.neutrals.border,
+//     gap: 12,
+//   },
+//   actionIconBox: {
+//     width: 44,
+//     height: 44,
+//     borderRadius: 12,
+//     backgroundColor: Palette.primary.paleGreen,
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//   },
+//   actionMeta: {
+//     flex: 1,
+//     gap: 2,
+//   },
+//   actionTitle: {
+//     ...Typography.bodyS,
+//     fontFamily: 'P700',
+//     fontSize: 14,
+//     color: Palette.neutrals.ink,
+//   },
+//   actionSub: {
+//     ...Typography.caption,
+//     fontSize: 11,
+//     color: Palette.neutrals.ash,
+//     lineHeight: 16,
+//   },
+// });
+
+
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   ScrollView,
@@ -6,14 +279,51 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
 
 export interface LegalPractitionerWorkspaceCardProps {
   userName?: string;
   userEmail?: string;
 }
+
+interface WorkspaceLinkProps {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  description: string;
+  onPress: () => void;
+  isLast?: boolean;
+}
+
+const WorkspaceLink = React.memo(function WorkspaceLink({
+  icon,
+  title,
+  description,
+  onPress,
+  isLast = false,
+}: WorkspaceLinkProps) {
+  return (
+    <TouchableOpacity
+      style={[styles.linkRow, !isLast && styles.linkDivider]}
+      activeOpacity={0.65}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={description}
+    >
+      <View style={styles.linkIcon}>
+        <Ionicons name={icon} size={21} color={Palette.primary.darkGreen} />
+      </View>
+      <View style={styles.linkCopy}>
+        <Text style={styles.linkTitle}>{title}</Text>
+        <Text style={styles.linkDescription}>{description}</Text>
+      </View>
+      <Ionicons
+        name="chevron-forward"
+        size={17}
+        color={Palette.neutrals.ash}
+      />
+    </TouchableOpacity>
+  );
+});
 
 export const LegalPractitionerWorkspaceCard = React.memo(
   function LegalPractitionerWorkspaceCard({
@@ -21,136 +331,66 @@ export const LegalPractitionerWorkspaceCard = React.memo(
     userEmail,
   }: LegalPractitionerWorkspaceCardProps) {
     const router = useRouter();
+    const displayName = userName?.trim();
+    const displayEmail = userEmail?.trim();
 
     return (
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.heroCard}>
-          <View style={styles.badgeRow}>
-            <View style={styles.rolePill}>
-              <Ionicons
-                name="shield-checkmark"
-                size={14}
-                color={Palette.primary.darkGreen}
-              />
-              <Text style={styles.rolePillText}>Legal Practitioner</Text>
-            </View>
+        <View style={styles.intro}>
+          <View style={styles.eyebrowRow}>
+            <View style={styles.eyebrowLine} />
+            <Text style={styles.eyebrow}>LEGAL PRACTITIONER</Text>
           </View>
-
-          <Text style={styles.heroTitle}>
-            Legal Practitioner Workspace
-          </Text>
-          <Text style={styles.heroSubtitle}>
-            Authenticated as {userName || 'Legal Practitioner'}
-            {userEmail ? ` (${userEmail})` : ''}. Manage your account identity,
-            contact verification, and vaulted legal records.
+          <Text style={styles.subtitle}>
+            Access your documents and manage your account in one place.
           </Text>
         </View>
 
-        <View style={styles.noticeCard}>
-          <View style={styles.noticeHeaderRow}>
-            <View style={styles.noticeIconCircle}>
-              <Ionicons
-                name="information-circle-outline"
-                size={20}
-                color={Palette.primary.darkGreen}
-              />
-            </View>
-            <View style={styles.noticeTextCol}>
-              <Text style={styles.noticeTitle}>
-                Practitioner Onboarding & Review Suite
-              </Text>
-              <Text style={styles.noticeBody}>
-                NBA Bar Number onboarding, firm credentials, digital stamp/seal
-                configuration, and the Legal Review Queue will be enabled in
-                upcoming updates. No review queue items or approval actions are
-                active yet.
-              </Text>
-            </View>
+        <View style={styles.section}>
+          <Text style={styles.sectionHeading}>Workspace</Text>
+          <View style={styles.linkGroup}>
+            <WorkspaceLink
+              icon="folder-open-outline"
+              title="Document vault"
+              description="Access saved documents, previews and PDFs"
+              onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
+            />
+            <WorkspaceLink
+              icon="person-outline"
+              title="My profile"
+              description="Manage your contact and account details"
+              onPress={() => router.push('/(app)/profile' as any)}
+            />
+            <WorkspaceLink
+              icon="shield-checkmark-outline"
+              title="Account verification"
+              description="Review your verification and KYC details"
+              onPress={() => router.push('/(app)/verification' as any)}
+              isLast
+            />
           </View>
         </View>
 
-        <View style={styles.actionsSection}>
-          <Text style={styles.sectionTitle}>Available Actions</Text>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            activeOpacity={0.8}
-            onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
-          >
-            <View style={styles.actionIconBox}>
-              <Ionicons
-                name="folder-open-outline"
-                size={22}
-                color={Palette.primary.darkGreen}
-              />
-            </View>
-            <View style={styles.actionMeta}>
-              <Text style={styles.actionTitle}>Document Vault</Text>
-              <Text style={styles.actionSub}>
-                View vaulted documents, HTML previews, and official PDFs scoped
-                to your account.
-              </Text>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={Palette.neutrals.ash}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            activeOpacity={0.8}
-            onPress={() => router.push('/(app)/profile' as any)}
-          >
-            <View style={styles.actionIconBox}>
-              <Ionicons
-                name="person-outline"
-                size={22}
-                color={Palette.primary.darkGreen}
-              />
-            </View>
-            <View style={styles.actionMeta}>
-              <Text style={styles.actionTitle}>My Profile</Text>
-              <Text style={styles.actionSub}>
-                View and update your basic contact details and account profile.
-              </Text>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={Palette.neutrals.ash}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            activeOpacity={0.8}
-            onPress={() => router.push('/(app)/verification' as any)}
-          >
-            <View style={styles.actionIconBox}>
-              <Ionicons
-                name="checkmark-done-circle-outline"
-                size={22}
-                color={Palette.primary.darkGreen}
-              />
-            </View>
-            <View style={styles.actionMeta}>
-              <Text style={styles.actionTitle}>Account Verification</Text>
-              <Text style={styles.actionSub}>
-                Verify your email address, phone number, and general KYC details.
-              </Text>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={Palette.neutrals.ash}
-            />
-          </TouchableOpacity>
+        <View style={styles.availabilitySection}>
+          <View style={styles.availabilityHeadingRow}>
+            <Text style={styles.sectionHeading}>Practitioner tools</Text>
+            <Text style={styles.comingSoon}>COMING SOON</Text>
+          </View>
+          <Text style={styles.availabilityBody}>
+            Bar number onboarding, firm credentials, digital stamps and seals,
+            and document review tools are not available yet.
+          </Text>
+          <View style={styles.availabilityFootnote}>
+            <Ionicons name="information-circle-outline" size={16} color={Palette.neutrals.ash} />
+            <Text style={styles.availabilityFootnoteText}>
+              Reviews and approvals cannot be completed in the app at this time.
+            </Text>
+          </View>
         </View>
       </ScrollView>
     );
@@ -160,131 +400,148 @@ export const LegalPractitionerWorkspaceCard = React.memo(
 const styles = StyleSheet.create({
   scroll: {
     flex: 1,
+    backgroundColor: Palette.neutrals.offWhite,
   },
   scrollContent: {
     paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
+    paddingTop: 28,
     paddingBottom: SpacingScale['2xl'],
-    gap: SpacingScale.md,
   },
-  heroCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.lg,
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    gap: 10,
+  intro: {
+    marginBottom: 34,
   },
-  badgeRow: {
+  eyebrowRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 9,
+    marginBottom: 13,
   },
-  rolePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
+  eyebrowLine: {
+    width: 17,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: Palette.primary.darkGreen,
   },
-  rolePillText: {
+  eyebrow: {
     ...Typography.caption,
-    fontFamily: 'P700',
-    fontSize: 11,
+    fontFamily: 'P600',
+    fontSize: 10,
+    letterSpacing: 1.2,
     color: Palette.primary.darkGreen,
   },
-  heroTitle: {
+  title: {
     ...Typography.h3,
     fontFamily: 'P700',
-    fontSize: 19,
+    fontSize: 25,
+    lineHeight: 32,
     color: Palette.neutrals.ink,
+    marginBottom: 8,
   },
-  heroSubtitle: {
+  subtitle: {
     ...Typography.bodyS,
+    fontFamily: 'P400',
     fontSize: 13,
+    lineHeight: 21,
+    color: Palette.neutrals.charcoal,
+  },
+  email: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
+    marginTop: 8,
     color: Palette.neutrals.ash,
-    lineHeight: 19,
   },
-  noticeCard: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 16,
-    padding: SpacingScale.md,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+  section: {
+    marginBottom: 32,
   },
-  noticeHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
+  sectionHeading: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    fontSize: 14,
+    color: Palette.neutrals.ink,
+    marginBottom: 14,
   },
-  noticeIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+  linkGroup: {
     backgroundColor: Palette.neutrals.white,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Palette.neutrals.border,
+    paddingHorizontal: 15,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 18,
+    minHeight: 82,
+    gap: 12,
+  },
+  linkDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Palette.neutrals.border,
+  },
+  linkIcon: {
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: Palette.primary.paleGreen,
   },
-  noticeTextCol: {
+  linkCopy: {
     flex: 1,
     gap: 4,
   },
-  noticeTitle: {
+  linkTitle: {
     ...Typography.bodyS,
-    fontFamily: 'P700',
-    fontSize: 13,
-    color: Palette.primary.darkGreen,
-  },
-  noticeBody: {
-    ...Typography.caption,
-    fontSize: 12,
-    color: Palette.neutrals.charcoal,
-    lineHeight: 18,
-  },
-  actionsSection: {
-    gap: SpacingScale.sm,
-  },
-  sectionTitle: {
-    ...Typography.bodyM,
-    fontFamily: 'P700',
-    fontSize: 15,
-    color: Palette.neutrals.ink,
-    marginBottom: 2,
-  },
-  actionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    gap: 12,
-  },
-  actionIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionMeta: {
-    flex: 1,
-    gap: 2,
-  },
-  actionTitle: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     fontSize: 14,
     color: Palette.neutrals.ink,
   },
-  actionSub: {
+  linkDescription: {
     ...Typography.caption,
-    fontSize: 11,
+    fontFamily: 'P400',
+    fontSize: 12,
+    lineHeight: 17,
     color: Palette.neutrals.ash,
-    lineHeight: 16,
+  },
+  availabilitySection: {
+    paddingTop: 4,
+  },
+  availabilityHeadingRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  comingSoon: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 10,
+    letterSpacing: 0.7,
+    color: Palette.neutrals.ash,
+  },
+  availabilityBody: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.charcoal,
+    fontSize: 13,
+    lineHeight: 21,
+  },
+  availabilityFootnote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 15,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Palette.neutrals.border,
+  },
+  availabilityFootnoteText: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
+    lineHeight: 18,
+    color: Palette.neutrals.ash,
+    flex: 1,
   },
 });
-
