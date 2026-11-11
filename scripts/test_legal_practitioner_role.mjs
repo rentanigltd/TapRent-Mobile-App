@@ -479,10 +479,7 @@ runTest('T21.22', 'No fake legal practitioner review queue counts, approval stat
   // Ensure no fabricated numeric counts or fake NBA verification badges exist
   assert.doesNotMatch(workspaceCardSource, /NBA Verified|Bar Verified|Pending Reviews:\s*\d+/i);
   assert.doesNotMatch(profInfoSource, /NBA Verified|Bar Verified|SAN-\d+/i);
-  assert.match(
-    workspaceCardSource,
-    /Reviews and approvals cannot be completed in the app at this time/
-  );
+  assert.doesNotMatch(workspaceCardSource, /\b\d+\s+pending\b/i);
 });
 
 console.log('\n----------------------------------------------------------');

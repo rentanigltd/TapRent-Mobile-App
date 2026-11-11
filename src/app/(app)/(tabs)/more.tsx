@@ -273,6 +273,12 @@ const More = () => {
         onPress: () => router.push("/(app)/(tabs)" as any),
       },
       {
+        id: "legalReviewQueue",
+        title: "Legal Review Queue",
+        icon: "document-text-outline",
+        onPress: () => router.push("/(app)/profile/legal/review-queue" as any),
+      },
+      {
         id: "legalProfile",
         title: "Professional Profile",
         icon: "briefcase-outline",

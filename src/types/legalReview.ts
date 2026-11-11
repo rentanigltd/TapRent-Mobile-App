@@ -79,3 +79,4 @@ export interface DisapproveLegalDocumentArgs {
 
 export type ApproveLegalDocumentResponse = ApiResponse<VaultDocument>;
 export type DisapproveLegalDocumentResponse = ApiResponse<unknown>;
+

@@ -407,6 +407,14 @@ export const LegalPractitionerWorkspaceCard = React.memo(
           <Text style={styles.sectionHeading}>Workspace</Text>
           <View style={styles.linkGroup}>
             <WorkspaceLink
+              icon="document-text-outline"
+              title="Legal review queue"
+              description="Vet pending statutory notices and tenancy agreements"
+              onPress={() =>
+                router.push('/(app)/profile/legal/review-queue' as any)
+              }
+            />
+            <WorkspaceLink
               icon="briefcase-outline"
               title={legalProfileTitle}
               description={legalProfileDescription}
@@ -437,15 +445,8 @@ export const LegalPractitionerWorkspaceCard = React.memo(
 
         <View style={styles.availabilitySection}>
           <View style={styles.availabilityHeadingRow}>
-            <Text style={styles.sectionHeading}>Legal review queue</Text>
-            <Text style={styles.comingSoon}>COMING SOON</Text>
+            <Text style={styles.sectionHeading}>Compliance & Stamping</Text>
           </View>
-          <Text style={styles.availabilityBody}>
-            The Legal Review Queue and document approval/disapproval tools are
-            not enabled yet. You can complete and update your Legal Practitioner
-            professional profile above so your credentials and signature/stamp
-            URLs are ready.
-          </Text>
           <View style={styles.availabilityFootnote}>
             <Ionicons
               name="information-circle-outline"
@@ -453,7 +454,9 @@ export const LegalPractitionerWorkspaceCard = React.memo(
               color={Palette.neutrals.ash}
             />
             <Text style={styles.availabilityFootnoteText}>
-              Reviews and approvals cannot be completed in the app at this time.
+              Complete your Professional Profile before endorsing pending statutory
+              instruments. Approval and disapproval actions are recorded directly in the
+              backend review audit trail.
             </Text>
           </View>
         </View>

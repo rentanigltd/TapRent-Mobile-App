@@ -44,6 +44,8 @@ export default function AppLayout() {
       <Stack.Screen name="verification/service-provider" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/legal/profile" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/legal/review-queue" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/legal/review/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/switch-type" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/calendar" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/portal" options={{ animation: 'slide_from_right' }} />

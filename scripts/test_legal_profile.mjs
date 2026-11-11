@@ -679,14 +679,16 @@ await runTest('T22.24', 'Saving a profile without backend is_verified=true shows
 });
 
 // 25. T21 Legal Practitioner Workspace navigation remains functional
-await runTest('T22.25', 'T21 Legal Practitioner Workspace links to /(app)/profile/legal/profile and keeps Review Queue disabled', () => {
+await runTest('T22.25', 'T21 Legal Practitioner Workspace links to /(app)/profile/legal/profile and /(app)/profile/legal/review-queue', () => {
   const workspaceSource = readProjectFile('src/components/home/LegalPractitionerWorkspaceCard.tsx');
   assert.match(workspaceSource, /\/\(app\)\/profile\/legal\/profile/);
+  assert.match(workspaceSource, /\/\(app\)\/profile\/legal\/review-queue/);
   assert.match(workspaceSource, /\/\(app\)\/profile\/legal-doc\/vault/);
-  assert.match(workspaceSource, /Reviews and approvals cannot be completed in the app at this time/);
+  assert.doesNotMatch(workspaceSource, /Pending Reviews:\s*\d+/i);
 
   const moreSource = readProjectFile('src/app/(app)/(tabs)/more.tsx');
   assert.match(moreSource, /\/\(app\)\/profile\/legal\/profile/);
+  assert.match(moreSource, /\/\(app\)\/profile\/legal\/review-queue/);
 });
 
 // 26. T20 Document Vault remains functional
