@@ -32,7 +32,7 @@ export function encodeDocumentId(id: string): string {
 }
 
 /**
- * Builds the `GET /documents` path with optional `document_type`, `page`, and `limit` query parameters.
+ * Builds the `GET /documents` path with optional `document_type`, `tenancy_id`, `page`, and `limit` query parameters.
  * Never attaches a request body on GET.
  */
 export function buildListDocumentsUrl(params?: ListDocumentsParams | void): string {
@@ -42,6 +42,9 @@ export function buildListDocumentsUrl(params?: ListDocumentsParams | void): stri
   const searchParams = new URLSearchParams();
   if (typeof params.document_type === 'string' && params.document_type.trim() !== '') {
     searchParams.set('document_type', params.document_type.trim());
+  }
+  if (typeof params.tenancy_id === 'string' && params.tenancy_id.trim() !== '') {
+    searchParams.set('tenancy_id', params.tenancy_id.trim());
   }
   if (typeof params.page === 'number' && Number.isFinite(params.page) && params.page > 0) {
     searchParams.set('page', String(Math.floor(params.page)));

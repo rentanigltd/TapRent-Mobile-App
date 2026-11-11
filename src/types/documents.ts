@@ -6,7 +6,12 @@ import { ApiResponse } from '@/types/authApi';
 export type DocumentVaultType =
   | 'rent_receipt'
   | 'property_inventory'
-  | 'final_notice_to_vacate';
+  | 'residential_tenancy_agreement'
+  | 'tenancy_agreement'
+  | 'notice_to_quit'
+  | 'notice_of_owners_intention'
+  | 'final_notice_to_vacate'
+  | 'guarantor_form';
 
 /**
  * Document lifecycle statuses documented in Postman.
@@ -137,6 +142,7 @@ export interface DocumentVaultPagination {
  */
 export interface ListDocumentsParams {
   document_type?: DocumentVaultType | (string & {});
+  tenancy_id?: string;
   page?: number;
   limit?: number;
 }

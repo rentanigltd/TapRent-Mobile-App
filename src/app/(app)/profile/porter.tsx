@@ -588,7 +588,10 @@ export default function PorterScreen() {
         {/* Tab 3: Documents & Vault */}
         {activeTab === 'documents' && (
           <View style={styles.tabContent}>
-            <DocumentVaultList leaseSummary={leaseSummary} />
+            <DocumentVaultList
+              leaseSummary={leaseSummary}
+              onOpenGeneratorPortal={() => router.push('/(app)/profile/portal' as any)}
+            />
           </View>
         )}
       </ScrollView>

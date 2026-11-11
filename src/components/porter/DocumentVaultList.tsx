@@ -1,14 +1,20 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { PorterLeaseSummary } from '@/types/porter';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import React from 'react';
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import {
+  DocumentVaultCard,
+  DocumentVaultFilterBar,
+  DocumentVaultPaginationFooter,
+} from '@/components/portal/document-vault';
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useDocumentVault } from '@/hooks/useDocumentVault';
+import { PorterLeaseSummary } from '@/types/porter';
 
 export interface DocumentItem {
   id: string;
@@ -21,88 +27,191 @@ export interface DocumentItem {
   createdAt?: string;
 }
 
-interface DocumentVaultListProps {
+export interface DocumentVaultListProps {
   leaseSummary?: PorterLeaseSummary;
-  documents?: DocumentItem[];
+  initialDocumentType?: string;
+  initialTenancyId?: string;
+  onOpenGeneratorPortal?: () => void;
 }
 
-export function DocumentVaultList({ leaseSummary, documents = [] }: DocumentVaultListProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const filteredDocs = documents.filter(
-    (doc) =>
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-      (doc.description && doc.description.toLowerCase().includes(searchQuery.toLowerCase().trim()))
-  );
+export function DocumentVaultList({
+  initialDocumentType,
+  initialTenancyId,
+  onOpenGeneratorPortal,
+}: DocumentVaultListProps) {
+  const {
+    documents,
+    filteredDocuments,
+    pagination,
+    selectedDocumentType,
+    setSelectedDocumentType,
+    selectedTenancyId,
+    setSelectedTenancyId,
+    searchQuery,
+    setSearchQuery,
+    hasActiveFilters,
+    clearFilters,
+    isLoading,
+    isLoadingMore,
+    isRefreshing,
+    isError,
+    errorMessage,
+    loadNextPage,
+    refreshVault,
+    retryVault,
+    openDocumentDetail,
+  } = useDocumentVault({
+    initialDocumentType,
+    initialTenancyId,
+  });
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Document Vault</Text>
-        <Text style={styles.subtitle}>Verified digital agreements, files, and payment records</Text>
+      <View style={styles.headerRow}>
+        <View style={styles.headerTextCol}>
+          <Text style={styles.title}>Document Vault</Text>
+          <Text style={styles.subtitle}>
+            Verified digital agreements, statutory notices, checklists, and rent receipts
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.refreshBtn}
+          onPress={refreshVault}
+          disabled={isLoading || isRefreshing}
+          activeOpacity={0.75}
+        >
+          {isRefreshing ? (
+            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+          ) : (
+            <Ionicons
+              name="refresh-outline"
+              size={18}
+              color={Palette.primary.darkGreen}
+            />
+          )}
+        </TouchableOpacity>
       </View>
 
-      {documents.length > 0 && (
-        <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color={Palette.neutrals.ash} />
-          <TextInput
-            placeholder="Search files & documents in vault..."
-            placeholderTextColor="#9CA3AF"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            style={styles.searchInput}
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.7}>
-              <Ionicons name="close-circle" size={16} color={Palette.neutrals.ash} />
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
+      <DocumentVaultFilterBar
+        searchQuery={searchQuery}
+        onChangeSearchQuery={setSearchQuery}
+        selectedDocumentType={selectedDocumentType}
+        onSelectDocumentType={setSelectedDocumentType}
+        selectedTenancyId={selectedTenancyId || undefined}
+        onClearTenancyId={() => setSelectedTenancyId('')}
+        hasActiveFilters={hasActiveFilters}
+        onClearAllFilters={clearFilters}
+      />
 
-      {documents.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <View style={styles.emptyIconBox}>
-            <Ionicons name="folder-open-outline" size={36} color={Palette.neutrals.ash} />
-          </View>
-          <Text style={styles.emptyTitle}>No Documents Available</Text>
-          <Text style={styles.emptySubtitle}>
-            Verified tenancy agreements, rent receipts, and condition reports will be listed here once issued and synchronized with the backend.
+      {isLoading ? (
+        <View style={styles.stateContainer}>
+          <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+          <Text style={styles.stateTitle}>Loading Document Vault...</Text>
+          <Text style={styles.stateSubtitle}>
+            Synchronizing your vaulted legal records and receipts.
           </Text>
-          <View style={styles.pendingBadge}>
-            <Ionicons name="time-outline" size={14} color="#6B7280" />
-            <Text style={styles.pendingBadgeText}>
-              Document Vault persistence pending backend synchronization
-            </Text>
-          </View>
         </View>
-      ) : filteredDocs.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyTitle}>No Matching Documents</Text>
-          <Text style={styles.emptySubtitle}>No records match "{searchQuery}"</Text>
+      ) : isError && documents.length === 0 ? (
+        <View style={styles.stateContainer}>
+          <View style={styles.errorIconCircle}>
+            <Ionicons name="alert-circle-outline" size={32} color="#B91C1C" />
+          </View>
+          <Text style={styles.stateTitle}>Unable to Load Vault</Text>
+          <Text style={styles.stateSubtitle}>
+            {errorMessage || 'An unexpected error occurred while loading your documents.'}
+          </Text>
+          <TouchableOpacity
+            style={styles.retryBtn}
+            onPress={retryVault}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="refresh-outline"
+              size={16}
+              color={Palette.neutrals.white}
+            />
+            <Text style={styles.retryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : filteredDocuments.length === 0 ? (
+        <View style={styles.stateContainer}>
+          <View style={styles.emptyIconBox}>
+            <Ionicons
+              name={hasActiveFilters ? 'filter-outline' : 'folder-open-outline'}
+              size={34}
+              color={Palette.neutrals.ash}
+            />
+          </View>
+          <Text style={styles.stateTitle}>
+            {hasActiveFilters ? 'No Matching Documents' : 'No Vaulted Documents Yet'}
+          </Text>
+          <Text style={styles.stateSubtitle}>
+            {hasActiveFilters
+              ? 'No documents match your active filter or search criteria. Try clearing your filters to view all vaulted records.'
+              : 'Issued rent receipts, property inventory checklists, tenancy agreements, and statutory notices will appear here automatically.'}
+          </Text>
+
+          {hasActiveFilters ? (
+            <TouchableOpacity
+              style={styles.secondaryActionBtn}
+              onPress={clearFilters}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="close-circle-outline"
+                size={16}
+                color={Palette.primary.darkGreen}
+              />
+              <Text style={styles.secondaryActionText}>Reset Filters</Text>
+            </TouchableOpacity>
+          ) : onOpenGeneratorPortal ? (
+            <TouchableOpacity
+              style={styles.secondaryActionBtn}
+              onPress={onOpenGeneratorPortal}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="add-circle-outline"
+                size={16}
+                color={Palette.primary.darkGreen}
+              />
+              <Text style={styles.secondaryActionText}>
+                Open Legal & Document Portal
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       ) : (
-        <View style={styles.list}>
-          {filteredDocs.map((doc) => (
-            <View key={doc.id} style={styles.card}>
-              <View style={styles.iconBox}>
-                <Ionicons
-                  name={(doc.icon as any) || 'document-text-outline'}
-                  size={22}
-                  color={Palette.primary.darkGreen}
-                />
-              </View>
-              <View style={styles.metaFlex}>
-                <Text style={styles.docTitle}>{doc.title}</Text>
-                <Text style={styles.docType}>{doc.type}</Text>
-                {doc.description ? (
-                  <Text style={styles.docDesc} numberOfLines={1}>
-                    {doc.description}
-                  </Text>
-                ) : null}
-              </View>
+        <View style={styles.listContainer}>
+          {isError && errorMessage ? (
+            <View style={styles.inlineErrorBanner}>
+              <Ionicons name="alert-circle-outline" size={16} color="#B91C1C" />
+              <Text style={styles.inlineErrorText} numberOfLines={2}>
+                {errorMessage}
+              </Text>
+              <TouchableOpacity onPress={retryVault} activeOpacity={0.75}>
+                <Text style={styles.inlineRetryText}>Retry</Text>
+              </TouchableOpacity>
             </View>
-          ))}
+          ) : null}
+
+          <View style={styles.list}>
+            {filteredDocuments.map((doc) => (
+              <DocumentVaultCard
+                key={doc.id}
+                document={doc}
+                onPress={openDocumentDetail}
+              />
+            ))}
+          </View>
+
+          <DocumentVaultPaginationFooter
+            loadedCount={filteredDocuments.length}
+            pagination={pagination}
+            isLoadingMore={isLoadingMore}
+            onLoadMore={loadNextPage}
+          />
         </View>
       )}
     </View>
@@ -118,7 +227,14 @@ const styles = StyleSheet.create({
     borderColor: Palette.neutrals.border,
     gap: SpacingScale.md,
   },
-  header: {
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  headerTextCol: {
+    flex: 1,
     gap: 2,
   },
   title: {
@@ -130,67 +246,23 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     color: Palette.neutrals.ash,
     fontSize: 11,
+    lineHeight: 16,
   },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    height: 42,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontFamily: 'P400',
-    fontSize: 13,
-    color: Palette.neutrals.ink,
-    paddingVertical: 0,
-  },
-  list: {
-    gap: SpacingScale.sm,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
-    padding: SpacingScale.md,
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    gap: SpacingScale.md,
-  },
-  iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+  refreshBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     backgroundColor: Palette.primary.paleGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  metaFlex: {
-    flex: 1,
-    gap: 2,
+  listContainer: {
+    gap: SpacingScale.md,
   },
-  docTitle: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
+  list: {
+    gap: SpacingScale.sm,
   },
-  docType: {
-    ...Typography.caption,
-    fontFamily: 'P600',
-    fontSize: 10,
-    color: Palette.primary.darkGreen,
-  },
-  docDesc: {
-    ...Typography.caption,
-    fontSize: 11,
-    color: Palette.neutrals.ash,
-  },
-  emptyContainer: {
+  stateContainer: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: SpacingScale.xl,
@@ -206,31 +278,82 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  emptyTitle: {
+  errorIconCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#FEF2F2',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  stateTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: '#374151',
+    textAlign: 'center',
   },
-  emptySubtitle: {
+  stateSubtitle: {
     ...Typography.bodyS,
     color: Palette.neutrals.ash,
     textAlign: 'center',
     lineHeight: 18,
     fontSize: 12,
   },
-  pendingBadge: {
+  retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    marginTop: 8,
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginTop: 6,
   },
-  pendingBadgeText: {
+  retryBtnText: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    fontSize: 12,
+    color: Palette.neutrals.white,
+  },
+  secondaryActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 12,
+    marginTop: 6,
+  },
+  secondaryActionText: {
     ...Typography.caption,
-    color: '#6B7280',
+    fontFamily: 'P700',
+    fontSize: 12,
+    color: Palette.primary.darkGreen,
+  },
+  inlineErrorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 12,
+    padding: 10,
+  },
+  inlineErrorText: {
+    ...Typography.caption,
     fontSize: 11,
+    color: '#B91C1C',
+    flex: 1,
+  },
+  inlineRetryText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    fontSize: 11,
+    color: '#B91C1C',
   },
 });

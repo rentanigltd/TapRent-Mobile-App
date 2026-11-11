@@ -70,13 +70,43 @@ export default function GenerateLegalDocumentScreen() {
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Generate Legal Document</Text>
-        <View style={{ width: 32 }} />
+        <TouchableOpacity
+          style={styles.iconBtn}
+          onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="folder-open-outline" size={21} color={Palette.neutrals.white} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <TouchableOpacity
+          style={styles.vaultBanner}
+          activeOpacity={0.82}
+          onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
+        >
+          <View style={styles.vaultBannerIcon}>
+            <Ionicons
+              name="shield-checkmark-outline"
+              size={22}
+              color={Palette.primary.darkGreen}
+            />
+          </View>
+          <View style={styles.vaultBannerTextCol}>
+            <Text style={styles.vaultBannerTitle}>Open Document Vault</Text>
+            <Text style={styles.vaultBannerSub}>
+              View issued rent receipts, inventory checklists, HTML previews, and official PDFs
+            </Text>
+          </View>
+          <Ionicons
+            name="chevron-forward"
+            size={18}
+            color={Palette.primary.darkGreen}
+          />
+        </TouchableOpacity>
         {/* <View style={styles.infoBanner}>
           <Ionicons
             name="document-attach-outline"
@@ -170,6 +200,41 @@ const styles = StyleSheet.create({
     gap: 12,
     borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
+  },
+  vaultBanner: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: 16,
+    padding: SpacingScale.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+  },
+  vaultBannerIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: Palette.neutrals.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vaultBannerTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  vaultBannerTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    fontSize: 14,
+    color: Palette.primary.darkGreen,
+  },
+  vaultBannerSub: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 11,
+    color: Palette.primary.forestGreen,
+    lineHeight: 15,
   },
   infoBannerText: {
     ...Typography.caption,
