@@ -481,7 +481,7 @@ runTest('T21.22', 'No fake legal practitioner review queue counts, approval stat
   assert.doesNotMatch(profInfoSource, /NBA Verified|Bar Verified|SAN-\d+/i);
   assert.match(
     workspaceCardSource,
-    /NBA Bar Number onboarding, firm credentials, digital stamp\/seal\s+configuration, and the Legal Review Queue will be enabled in\s+upcoming updates/
+    /Reviews and approvals cannot be completed in the app at this time/
   );
 });
 

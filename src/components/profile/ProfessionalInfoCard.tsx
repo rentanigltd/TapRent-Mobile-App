@@ -49,6 +49,11 @@ interface ProfessionalInfoCardProps {
   onEditOfficeCityChange?: (val: string) => void;
   editOfficePostalCode?: string;
   onEditOfficePostalCodeChange?: (val: string) => void;
+  legalBarNumber?: string | null;
+  legalLawFirm?: string | null;
+  legalJurisdictionState?: string | null;
+  legalOfficeAddress?: string | null;
+  legalIsVerified?: boolean | null;
 }
 
 export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
@@ -96,6 +101,11 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   onEditOfficeCityChange,
   editOfficePostalCode,
   onEditOfficePostalCodeChange,
+  legalBarNumber,
+  legalLawFirm,
+  legalJurisdictionState,
+  legalOfficeAddress,
+  legalIsVerified,
 }) => {
   const router = useRouter();
   const isServiceProvider = accountType === 'Service Provider';
@@ -126,15 +136,70 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
       </View>
 
       {isLegalPractitioner && (
-        <View style={styles.infoRow}>
-          <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
-          <View style={styles.textStack}>
-            <Text style={styles.labelTitle}>Legal Practitioner Credentials</Text>
-            <Text style={styles.infoText}>
-              NBA Bar Number, Law Firm, Stamp & Seal onboarding will be enabled in the dedicated Legal Practitioner setup flow.
-            </Text>
+        <>
+          <View style={styles.infoRow}>
+            <Ionicons name="ribbon-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>NBA Bar Number</Text>
+              <Text style={styles.infoText}>
+                {legalBarNumber || 'Not configured yet'}
+              </Text>
+            </View>
           </View>
-        </View>
+
+          <View style={styles.infoRow}>
+            <Ionicons name="business-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Law Firm / Chambers</Text>
+              <Text style={styles.infoText}>
+                {legalLawFirm || 'Independent Practitioner / Not specified'}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.infoRow}>
+            <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Jurisdiction & Office Address</Text>
+              <Text style={styles.infoText}>
+                {[legalJurisdictionState, legalOfficeAddress]
+                  .filter(Boolean)
+                  .join(' — ') || 'Not configured yet'}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.infoRow}>
+            <Ionicons name="document-text-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Credential Status</Text>
+              <Text style={styles.infoText}>
+                {legalIsVerified === true
+                  ? 'Credentials Verified'
+                  : legalBarNumber
+                  ? 'Professional profile saved'
+                  : 'Onboarding required'}
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={styles.infoRow}
+            activeOpacity={0.7}
+            onPress={() => router.push('/(app)/profile/legal/profile' as any)}
+          >
+            <Ionicons name="briefcase-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Legal Practitioner Credentials</Text>
+              <Text style={[styles.infoText, styles.linkText]}>
+                {legalBarNumber
+                  ? 'Manage Professional Profile & Stamp URLs'
+                  : 'Complete Legal Practitioner Profile'}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} style={styles.rightIcon} />
+          </TouchableOpacity>
+        </>
       )}
 
       {isAgent && (

@@ -269,6 +269,10 @@
 
 
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectIsLegalPractitioner, selectUser } from '@/features/auth/authSelectors';
+import { useGetLegalProfileQuery } from '@/services/legalProfileApi';
+import { RootState } from '@/store';
+import { deriveLegalProfileStatusSummary } from '@/utils/legalProfileForm';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React from 'react';
@@ -279,6 +283,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSelector } from 'react-redux';
 
 export interface LegalPractitionerWorkspaceCardProps {
   userName?: string;
@@ -289,6 +294,7 @@ interface WorkspaceLinkProps {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   title: string;
   description: string;
+  badgeText?: string;
   onPress: () => void;
   isLast?: boolean;
 }
@@ -297,6 +303,7 @@ const WorkspaceLink = React.memo(function WorkspaceLink({
   icon,
   title,
   description,
+  badgeText,
   onPress,
   isLast = false,
 }: WorkspaceLinkProps) {
@@ -313,7 +320,14 @@ const WorkspaceLink = React.memo(function WorkspaceLink({
         <Ionicons name={icon} size={21} color={Palette.primary.darkGreen} />
       </View>
       <View style={styles.linkCopy}>
-        <Text style={styles.linkTitle}>{title}</Text>
+        <View style={styles.linkTitleRow}>
+          <Text style={styles.linkTitle}>{title}</Text>
+          {badgeText ? (
+            <View style={styles.linkBadge}>
+              <Text style={styles.linkBadgeText}>{badgeText}</Text>
+            </View>
+          ) : null}
+        </View>
         <Text style={styles.linkDescription}>{description}</Text>
       </View>
       <Ionicons
@@ -331,8 +345,40 @@ export const LegalPractitionerWorkspaceCard = React.memo(
     userEmail,
   }: LegalPractitionerWorkspaceCardProps) {
     const router = useRouter();
+    const isAuthenticated = useSelector(
+      (state: RootState) => state.auth.isAuthenticated
+    );
+    const token = useSelector((state: RootState) => state.auth.token);
+    const user = useSelector(selectUser);
+    const isLegalPractitioner = useSelector(selectIsLegalPractitioner);
+
+    const canQueryLegalProfile = Boolean(
+      isAuthenticated && token && isLegalPractitioner
+    );
+
+    const { data: legalProfileRes } = useGetLegalProfileQuery(undefined, {
+      skip: !canQueryLegalProfile,
+    });
+
+    const rawProfile = legalProfileRes?.data ?? null;
+    const legalProfile =
+      canQueryLegalProfile &&
+      rawProfile &&
+      (!user?.id || !rawProfile.user_id || rawProfile.user_id === user.id)
+        ? rawProfile
+        : null;
+
+    const statusSummary = deriveLegalProfileStatusSummary(legalProfile);
     const displayName = userName?.trim();
     const displayEmail = userEmail?.trim();
+
+    const legalProfileTitle = statusSummary.isProfileSaved
+      ? 'Professional profile'
+      : 'Complete legal profile';
+
+    const legalProfileDescription = statusSummary.isProfileSaved
+      ? `${legalProfile?.bar_number || 'NBA Bar No.'} • ${legalProfile?.jurisdiction_state || 'Jurisdiction'}${legalProfile?.law_firm ? ` • ${legalProfile.law_firm}` : ''}`
+      : 'Set up your NBA Bar Number, firm details, jurisdiction, and signature/stamp URLs';
 
     return (
       <ScrollView
@@ -346,14 +392,27 @@ export const LegalPractitionerWorkspaceCard = React.memo(
             <View style={styles.eyebrowLine} />
             <Text style={styles.eyebrow}>LEGAL PRACTITIONER</Text>
           </View>
+          <Text style={styles.title}>Legal Practitioner Workspace</Text>
           <Text style={styles.subtitle}>
-            Access your documents and manage your account in one place.
+            {displayName ? `Signed in as ${displayName}. ` : ''}
+            Access your professional credentials, vaulted documents, and account
+            settings in one place.
           </Text>
+          {displayEmail ? (
+            <Text style={styles.email}>{displayEmail}</Text>
+          ) : null}
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionHeading}>Workspace</Text>
           <View style={styles.linkGroup}>
+            <WorkspaceLink
+              icon="briefcase-outline"
+              title={legalProfileTitle}
+              description={legalProfileDescription}
+              badgeText={statusSummary.statusLabel}
+              onPress={() => router.push('/(app)/profile/legal/profile' as any)}
+            />
             <WorkspaceLink
               icon="folder-open-outline"
               title="Document vault"
@@ -378,15 +437,21 @@ export const LegalPractitionerWorkspaceCard = React.memo(
 
         <View style={styles.availabilitySection}>
           <View style={styles.availabilityHeadingRow}>
-            <Text style={styles.sectionHeading}>Practitioner tools</Text>
+            <Text style={styles.sectionHeading}>Legal review queue</Text>
             <Text style={styles.comingSoon}>COMING SOON</Text>
           </View>
           <Text style={styles.availabilityBody}>
-            Bar number onboarding, firm credentials, digital stamps and seals,
-            and document review tools are not available yet.
+            The Legal Review Queue and document approval/disapproval tools are
+            not enabled yet. You can complete and update your Legal Practitioner
+            professional profile above so your credentials and signature/stamp
+            URLs are ready.
           </Text>
           <View style={styles.availabilityFootnote}>
-            <Ionicons name="information-circle-outline" size={16} color={Palette.neutrals.ash} />
+            <Ionicons
+              name="information-circle-outline"
+              size={16}
+              color={Palette.neutrals.ash}
+            />
             <Text style={styles.availabilityFootnoteText}>
               Reviews and approvals cannot be completed in the app at this time.
             </Text>
@@ -491,11 +556,29 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
   },
+  linkTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
   linkTitle: {
     ...Typography.bodyS,
     fontFamily: 'P600',
     fontSize: 14,
     color: Palette.neutrals.ink,
+  },
+  linkBadge: {
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  linkBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 10,
+    color: Palette.primary.darkGreen,
   },
   linkDescription: {
     ...Typography.caption,

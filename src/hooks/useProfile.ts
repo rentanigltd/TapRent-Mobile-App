@@ -20,6 +20,7 @@ import {
   useGetAgentProfileQuery,
   useUpdateAgentProfileMutation,
 } from "@/services/agentApi";
+import { useGetLegalProfileQuery } from "@/services/legalProfileApi";
 import {
   useGetUserProfileQuery,
   useUpdateGeneralKycMutation,
@@ -73,6 +74,7 @@ export function useProfile() {
   const isTenant = roleInfo.isTenant;
   const isAgent = roleInfo.isAgent;
   const isServiceProvider = roleInfo.isServiceProvider;
+  const isLegalPractitioner = roleInfo.isLegalPractitioner;
 
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
     skip: !isTenant,
@@ -94,6 +96,18 @@ export function useProfile() {
     skip: !isServiceProvider,
   });
   const serviceProviderData = serviceProviderProfileRes?.data;
+
+  const { data: legalProfileRes } = useGetLegalProfileQuery(undefined, {
+    skip: !isLegalPractitioner,
+  });
+  const legalProfileData =
+    isLegalPractitioner &&
+    legalProfileRes?.data &&
+    (!user?.id ||
+      !legalProfileRes.data.user_id ||
+      legalProfileRes.data.user_id === user.id)
+      ? legalProfileRes.data
+      : undefined;
 
   // Edit Mode State
   const [isEditing, setIsEditing] = useState(false);
@@ -550,6 +564,8 @@ export function useProfile() {
     isAgent,
     agentData,
     isLoadingAgentProfile,
+    isLegalPractitioner,
+    legalProfileData,
     editAgencyName,
     setEditAgencyName,
     editLicenseNumber,
