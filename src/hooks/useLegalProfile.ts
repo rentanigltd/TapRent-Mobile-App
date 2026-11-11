@@ -18,7 +18,6 @@ import {
 } from '@/types/legalProfile';
 import {
   buildUpdateLegalProfilePayload,
-  createEmptyLegalProfileFormValues,
   deriveLegalProfileStatusSummary,
   extractLegalProfileErrorMessage,
   isAccountVerificationRequiredError,

@@ -96,7 +96,7 @@ export const LegalProfileFormView = React.memo(function LegalProfileFormView({
           <Ionicons
             name="alert-circle"
             size={18}
-            color={Palette.semantic.errorRed}
+            color={Palette.semantic.error}
           />
           <Text style={styles.errorBannerText}>{submitError}</Text>
         </View>
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     fontFamily: 'P600',
     fontSize: 13,
-    color: Palette.semantic.errorRed,
+    color: Palette.semantic.error,
   },
   sectionCard: {
     backgroundColor: Palette.neutrals.white,
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   requiredMark: {
-    color: Palette.semantic.errorRed,
+    color: Palette.semantic.error,
   },
   pickerActionLink: {
     ...Typography.caption,
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     fontSize: 12,
-    color: Palette.semantic.errorRed,
+    color: Palette.semantic.error,
   },
   input: {
     ...Typography.bodyS,
@@ -563,14 +563,14 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   inputError: {
-    borderColor: Palette.semantic.errorRed,
+    borderColor: Palette.semantic.error,
     backgroundColor: '#FEF2F2',
   },
   fieldErrorText: {
     ...Typography.caption,
     fontFamily: 'P500',
     fontSize: 12,
-    color: Palette.semantic.errorRed,
+    color: Palette.semantic.error,
   },
   fieldHint: {
     ...Typography.caption,
