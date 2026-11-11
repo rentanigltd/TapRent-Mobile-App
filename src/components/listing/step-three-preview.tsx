@@ -1,5 +1,11 @@
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { InspectionSlot } from "@/types/inspection";
 import { ListingStatus, ListingType } from "@/types/property";
+import {
+  DraftInspectionSlotConfig,
+  summarizeDraftSlotConfig,
+  summarizeSlotOverview,
+} from "@/utils/listingSlots";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useState } from "react";
 import {
@@ -83,6 +89,8 @@ export interface StepThreePreviewProps {
   utilityCost?: string;
   serviceCharge: string;
   inspectionFee: string;
+  draftSlots?: readonly DraftInspectionSlotConfig[];
+  persistedSlots?: readonly InspectionSlot[];
   onEditStep: (targetStep: 1 | 2) => void;
   onPostListing: () => void;
   isPostingApi: boolean;
@@ -157,11 +165,14 @@ export function StepThreePreviewForm({
   utilityCost,
   serviceCharge,
   inspectionFee,
+  draftSlots = [],
+  persistedSlots = [],
   onEditStep,
   onPostListing,
   isPostingApi,
 }: StepThreePreviewProps) {
   const [activeImgIndex, setActiveImgIndex] = useState(0);
+  const slotOverview = summarizeSlotOverview(draftSlots, persistedSlots);
 
   const isSale = listingStatus === "for_sale";
   const effectiveAgencyFee = isLandlord
@@ -863,6 +874,50 @@ export function StepThreePreviewForm({
         </View>
       </View>
 
+      {/* Inspection Availability Slots Card */}
+      <View style={styles.sectionCard}>
+        <View style={styles.slotHeaderRow}>
+          <View style={styles.cardHeader}>
+            <Ionicons
+              name="calendar-outline"
+              size={18}
+              color={Palette.primary.darkGreen}
+            />
+            <Text style={styles.cardTitle}>Inspection Availability Slots</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => onEditStep(2)}
+            activeOpacity={0.75}
+            style={styles.slotEditChip}
+          >
+            <Text style={styles.slotEditChipText}>Edit Slots</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.slotHeadline}>{slotOverview.headline}</Text>
+
+        {!isEditMode && draftSlots.length > 0 ? (
+          <View style={styles.slotList}>
+            {draftSlots.map((cfg) => (
+              <View key={cfg.tempId} style={styles.slotRow}>
+                <Ionicons
+                  name="time-outline"
+                  size={15}
+                  color={Palette.primary.darkGreen}
+                />
+                <Text style={styles.slotRowText} numberOfLines={2}>
+                  {summarizeDraftSlotConfig(cfg)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : !slotOverview.hasAnySlots ? (
+          <Text style={styles.slotEmptyHint}>
+            Optional — you can also add or update viewing slots anytime after publishing from My Listings.
+          </Text>
+        ) : null}
+      </View>
+
       {/* Publisher Info Card */}
       <View style={styles.sectionCard}>
         <View style={styles.cardHeader}>
@@ -1363,5 +1418,51 @@ const styles = StyleSheet.create({
     fontFamily: "P700",
     color: Palette.neutrals.white,
     fontSize: 14,
+  },
+  slotHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  slotEditChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  slotEditChipText: {
+    ...Typography.caption,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+  },
+  slotHeadline: {
+    ...Typography.bodyS,
+    fontFamily: "P600",
+    color: Palette.neutrals.ink,
+  },
+  slotList: {
+    gap: 6,
+  },
+  slotRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: Palette.neutrals.offWhite,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  slotRowText: {
+    ...Typography.caption,
+    fontFamily: "P500",
+    color: Palette.neutrals.charcoal,
+    flex: 1,
+  },
+  slotEmptyHint: {
+    ...Typography.caption,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    lineHeight: 17,
   },
 });

@@ -1,5 +1,8 @@
+import { ConfigureSlotsCard } from "@/components/listing/ConfigureSlotsCard";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { InspectionSlot } from "@/types/inspection";
 import { ListingStatus, ListingType } from "@/types/property";
+import { DraftInspectionSlotConfig } from "@/utils/listingSlots";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React from "react";
 import {
@@ -132,8 +135,19 @@ interface StepTwoFeaturesFormProps {
   setServiceCharge: (val: string) => void;
   inspectionFee: string;
   setInspectionFee: (val: string) => void;
-  slotConfigured: boolean;
+  slotConfigured?: boolean;
   onConfigureSlots: () => void;
+  isEditMode?: boolean;
+  draftSlots?: readonly DraftInspectionSlotConfig[];
+  persistedSlots?: readonly InspectionSlot[];
+  availableSlotsCount?: number;
+  isLoadingSlots?: boolean;
+  isSlotsError?: boolean;
+  isDeletingSlotId?: string | null;
+  onRetryLoadSlots?: () => void;
+  onEditDraftSlot?: (slot: DraftInspectionSlotConfig) => void;
+  onRemoveDraftSlot?: (tempId: string) => void;
+  onDeletePersistedSlot?: (slotId: string) => void;
   onBackStep: () => void;
   onPreviewPress?: () => void;
   onPostListing: () => void;
@@ -324,6 +338,18 @@ export function StepTwoFeaturesForm({
   setServiceCharge,
   inspectionFee,
   setInspectionFee,
+  onConfigureSlots,
+  isEditMode = false,
+  draftSlots = [],
+  persistedSlots = [],
+  availableSlotsCount,
+  isLoadingSlots = false,
+  isSlotsError = false,
+  isDeletingSlotId = null,
+  onRetryLoadSlots,
+  onEditDraftSlot,
+  onRemoveDraftSlot,
+  onDeletePersistedSlot,
   onBackStep,
   onPreviewPress,
   onPostListing,
@@ -1152,6 +1178,24 @@ export function StepTwoFeaturesForm({
           </View>
         </View>
       </View>
+
+      {/* ============================================================== */}
+      {/* 3B. INSPECTION AVAILABILITY SLOTS (OPTIONAL) */}
+      {/* ============================================================== */}
+      <ConfigureSlotsCard
+        isEditMode={isEditMode}
+        draftSlots={draftSlots}
+        persistedSlots={persistedSlots}
+        availableSlotsCount={availableSlotsCount}
+        isLoadingSlots={isLoadingSlots}
+        isSlotsError={isSlotsError}
+        isDeletingSlotId={isDeletingSlotId}
+        onRetryLoadSlots={onRetryLoadSlots}
+        onOpenAddSlot={onConfigureSlots}
+        onEditDraftSlot={onEditDraftSlot ?? (() => {})}
+        onRemoveDraftSlot={onRemoveDraftSlot ?? (() => {})}
+        onDeletePersistedSlot={onDeletePersistedSlot}
+      />
 
       {/* ============================================================== */}
       {/* 4. FOOTER ACTION BUTTONS */}

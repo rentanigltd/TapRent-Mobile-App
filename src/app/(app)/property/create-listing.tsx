@@ -1,3 +1,4 @@
+import { ConfigureSlotsModal } from "@/components/listing/ConfigureSlotsModal";
 import { PropertyImagesPicker } from "@/components/listing/property-images-picker";
 import { StepHeader } from "@/components/listing/step-header";
 import { StepOneLocationForm } from "@/components/listing/step-one-location-form";
@@ -6,7 +7,7 @@ import { StepTwoFeaturesForm } from "@/components/listing/step-two-features-form
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useCreateListing } from "@/hooks/useCreateListing";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import React, { useState } from "react";
+import React from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -20,12 +21,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CreateListingScreen() {
-  const [slotModalVisible, setSlotModalVisible] = useState(false);
-  const [slotConfigured, setSlotConfigured] = useState(false);
-
   const {
     step,
     setStep,
+    canConfigureSlots,
     isLandlord,
     currentUserName,
     currentUserPhone,
@@ -176,6 +175,22 @@ export default function CreateListingScreen() {
     isPropertyError,
     refetchProperty,
     existingProperty,
+    draftSlots,
+    persistedSlots,
+    availableSlotsCount,
+    isLoadingSlots,
+    isSlotsError,
+    refetchSlots,
+    slotModalVisible,
+    editingDraftSlot,
+    isDeletingSlotId,
+    isSavingLiveSlots,
+    handleOpenAddSlotModal,
+    handleOpenEditDraftSlot,
+    handleCloseSlotModal,
+    handleSaveSlotConfig,
+    handleRemoveDraftSlot,
+    handleDeletePersistedSlot,
     router,
   } = useCreateListing();
 
@@ -216,20 +231,39 @@ export default function CreateListingScreen() {
             ? "Preview Listing"
             : "New Listing"}
         </Text>
-        <TouchableOpacity
-          onPress={step < 3 ? handleNextStep : handlePostListing}
-          style={styles.iconBtn}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name={step < 3 ? "arrow-forward" : "checkmark-sharp"}
-            size={22}
-            color={Palette.neutrals.white}
-          />
-        </TouchableOpacity>
+        {canConfigureSlots ? (
+          <TouchableOpacity
+            onPress={step < 3 ? handleNextStep : handlePostListing}
+            style={styles.iconBtn}
+            activeOpacity={0.7}
+            disabled={isPostingApi}
+          >
+            <Ionicons
+              name={step < 3 ? "arrow-forward" : "checkmark-sharp"}
+              size={22}
+              color={Palette.neutrals.white}
+            />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.iconBtn} />
+        )}
       </View>
 
-      {isEditMode && isLoadingProperty && !existingProperty ? (
+      {!canConfigureSlots ? (
+        <View style={styles.statusStateContainer}>
+          <Ionicons name="lock-closed-outline" size={48} color={Palette.neutrals.white} />
+          <Text style={styles.statusStateTitle}>Access Restricted</Text>
+          <Text style={styles.statusStateText}>
+            Only Landlord or Agent accounts can create property listings or configure inspection slots.
+          </Text>
+          <TouchableOpacity
+            style={styles.retryBtn}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.retryBtnText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      ) : isEditMode && isLoadingProperty && !existingProperty ? (
         <View style={styles.statusStateContainer}>
           <ActivityIndicator size="large" color={Palette.neutrals.white} />
           <Text style={styles.statusStateText}>Loading property details for editing...</Text>
@@ -420,8 +454,19 @@ export default function CreateListingScreen() {
               setServiceCharge={setServiceCharge}
               inspectionFee={inspectionFee}
               setInspectionFee={setInspectionFee}
-              slotConfigured={slotConfigured}
-              onConfigureSlots={() => setSlotModalVisible(true)}
+              slotConfigured={draftSlots.length > 0 || persistedSlots.length > 0}
+              onConfigureSlots={handleOpenAddSlotModal}
+              isEditMode={isEditMode}
+              draftSlots={draftSlots}
+              persistedSlots={persistedSlots}
+              availableSlotsCount={availableSlotsCount}
+              isLoadingSlots={isLoadingSlots}
+              isSlotsError={isSlotsError}
+              isDeletingSlotId={isDeletingSlotId}
+              onRetryLoadSlots={refetchSlots}
+              onEditDraftSlot={handleOpenEditDraftSlot}
+              onRemoveDraftSlot={handleRemoveDraftSlot}
+              onDeletePersistedSlot={handleDeletePersistedSlot}
               onBackStep={() => setStep(1)}
               onPreviewPress={() => setStep(3)}
               onPostListing={handleNextStep}
@@ -496,6 +541,8 @@ export default function CreateListingScreen() {
               utilityCost={utilityCost}
               serviceCharge={serviceCharge}
               inspectionFee={inspectionFee}
+              draftSlots={draftSlots}
+              persistedSlots={persistedSlots}
               onEditStep={(targetStep) => setStep(targetStep)}
               onPostListing={handlePostListing}
               isPostingApi={isPostingApi}
@@ -504,6 +551,16 @@ export default function CreateListingScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <ConfigureSlotsModal
+        visible={slotModalVisible}
+        isEditMode={isEditMode}
+        initialConfig={editingDraftSlot}
+        existingDrafts={draftSlots}
+        isSubmitting={isSavingLiveSlots}
+        onClose={handleCloseSlotModal}
+        onSave={handleSaveSlotConfig}
+      />
         </>
       )}
     </SafeAreaView>

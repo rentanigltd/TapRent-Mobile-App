@@ -4,6 +4,14 @@ import { selectAllProperties } from "@/features/properties/propertiesSelectors";
 import { addProperty } from "@/features/properties/propertiesSlice";
 import { useLocationPicker } from "@/hooks/useLocationPicker";
 import {
+  useDeleteInspectionSlotMutation,
+  useGetInspectionAvailabilityQuery,
+} from "@/services/inspectionApi";
+import {
+  useCreateInspectionSlotMutation,
+  useCreateInspectionSlotsBatchMutation,
+} from "@/services/landlordApi";
+import {
   useCreatePropertyMutation,
   useGetPropertyByIdQuery,
   useUpdatePropertyMutation,
@@ -20,9 +28,18 @@ import {
   Property,
 } from "@/types/property";
 import { pickAndUploadMultipleImages } from "@/utils/cloudinary";
+import {
+  DraftInspectionSlotConfig,
+  buildBatchSlotPayload,
+  buildSingleSlotPayload,
+  canConfigureListingAndSlots,
+  getSessionScopeKey,
+  normalizeAvailabilityResponse,
+  validateDraftSlotConfig,
+} from "@/utils/listingSlots";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 export const FREE_LISTING_LIMIT_MODAL_TITLE = "Free Listing Limit Reached";
@@ -152,6 +169,14 @@ export function useCreateListing() {
   const { toast, modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
+  const canConfigureSlots = useMemo(
+    () => canConfigureListingAndSlots(user, accountType),
+    [user, accountType]
+  );
+  const sessionScopeKey = useMemo(
+    () => getSessionScopeKey(user, accountType),
+    [user, accountType]
+  );
 
   const searchParams = useLocalSearchParams<{
     edit_id?: string;
@@ -166,7 +191,22 @@ export function useCreateListing() {
     isLoading: isLoadingProperty,
     isError: isPropertyError,
     refetch: refetchProperty,
-  } = useGetPropertyByIdQuery(editId, { skip: !isEditMode });
+  } = useGetPropertyByIdQuery(editId, { skip: !isEditMode || !canConfigureSlots });
+
+  const {
+    data: availabilityResponse,
+    isLoading: isLoadingSlots,
+    isError: isSlotsError,
+    refetch: refetchSlots,
+  } = useGetInspectionAvailabilityQuery(
+    { property_id: editId, status: "all", limit: 100 },
+    { skip: !isEditMode || !editId || !canConfigureSlots }
+  );
+
+  const availabilitySummary = useMemo(
+    () => normalizeAvailabilityResponse(availabilityResponse),
+    [availabilityResponse]
+  );
 
   const reduxProperties = useSelector(selectAllProperties);
   const cachedProperty = useMemo(
@@ -179,8 +219,19 @@ export function useCreateListing() {
     useCreatePropertyMutation();
   const [updateProperty, { isLoading: isUpdatingApi }] =
     useUpdatePropertyMutation();
+  const [createInspectionSlot, { isLoading: isCreatingSingleSlot }] =
+    useCreateInspectionSlotMutation();
+  const [createInspectionSlotsBatch, { isLoading: isCreatingBatchSlots }] =
+    useCreateInspectionSlotsBatchMutation();
+  const [deleteInspectionSlot] = useDeleteInspectionSlotMutation();
 
-  const isSubmitting = isPostingApi || isUpdatingApi;
+  const [isDeletingSlotId, setIsDeletingSlotId] = useState<string | null>(null);
+  const [isPersistingPostCreateSlots, setIsPersistingPostCreateSlots] =
+    useState(false);
+
+  const isSubmitting =
+    isPostingApi || isUpdatingApi || isPersistingPostCreateSlots;
+  const isSavingLiveSlots = isCreatingSingleSlot || isCreatingBatchSlots;
 
   const isLandlord = accountType === "Landlord";
 
@@ -191,6 +242,39 @@ export function useCreateListing() {
 
   // Step state (1: Location & Type, 2: Features & Pricing, 3: Preview)
   const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  // Inspection Slot Draft & Modal State
+  const [draftSlots, setDraftSlots] = useState<DraftInspectionSlotConfig[]>([]);
+  const [slotModalVisible, setSlotModalVisible] = useState(false);
+  const [editingDraftSlot, setEditingDraftSlot] =
+    useState<DraftInspectionSlotConfig | null>(null);
+
+  const createdPropertyIdRef = useRef<string | null>(null);
+  const createdPropertySnapshotRef = useRef<any>(null);
+  const persistedDraftTempIdsRef = useRef<Set<string>>(new Set());
+  const hasDispatchedCreatedPropertyRef = useRef(false);
+  const lastSessionScopeRef = useRef<string>(sessionScopeKey);
+
+  // Clear draft slot state and partial creation tracking if user switches account/role or edits another property
+  useEffect(() => {
+    if (lastSessionScopeRef.current !== sessionScopeKey) {
+      lastSessionScopeRef.current = sessionScopeKey;
+      setDraftSlots([]);
+      setSlotModalVisible(false);
+      setEditingDraftSlot(null);
+      createdPropertyIdRef.current = null;
+      createdPropertySnapshotRef.current = null;
+      persistedDraftTempIdsRef.current.clear();
+      hasDispatchedCreatedPropertyRef.current = false;
+    }
+  }, [sessionScopeKey]);
+
+  useEffect(() => {
+    createdPropertyIdRef.current = null;
+    createdPropertySnapshotRef.current = null;
+    persistedDraftTempIdsRef.current.clear();
+    hasDispatchedCreatedPropertyRef.current = false;
+  }, [editId]);
 
   // Listing Core Classification
   const [listingType, setListingType] = useState<ListingType>("apartment");
@@ -506,6 +590,152 @@ export function useCreateListing() {
     setUploadedImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
+  const handleOpenAddSlotModal = useCallback(() => {
+    if (!canConfigureSlots) {
+      modal.error({
+        title: "Access Restricted",
+        message: "Only Landlord or Agent accounts can configure inspection slots.",
+      });
+      return;
+    }
+    setEditingDraftSlot(null);
+    setSlotModalVisible(true);
+  }, [canConfigureSlots, modal]);
+
+  const handleOpenEditDraftSlot = useCallback(
+    (slotConfig: DraftInspectionSlotConfig) => {
+      if (!canConfigureSlots) return;
+      setEditingDraftSlot(slotConfig);
+      setSlotModalVisible(true);
+    },
+    [canConfigureSlots]
+  );
+
+  const handleCloseSlotModal = useCallback(() => {
+    setSlotModalVisible(false);
+    setEditingDraftSlot(null);
+  }, []);
+
+  const handleRemoveDraftSlot = useCallback((tempId: string) => {
+    persistedDraftTempIdsRef.current.delete(tempId);
+    setDraftSlots((prev) => prev.filter((item) => item.tempId !== tempId));
+  }, []);
+
+  const handleSaveSlotConfig = useCallback(
+    async (config: DraftInspectionSlotConfig): Promise<boolean> => {
+      if (!canConfigureSlots) {
+        modal.error({
+          title: "Access Restricted",
+          message: "Only Landlord or Agent accounts can configure inspection slots.",
+        });
+        return false;
+      }
+
+      const validationErr = validateDraftSlotConfig(config);
+      if (validationErr) {
+        toast.error(validationErr);
+        return false;
+      }
+
+      if (isEditMode && editId) {
+        try {
+          const response =
+            config.mode === "single"
+              ? await createInspectionSlot({
+                  property_id: editId,
+                  body: buildSingleSlotPayload(config),
+                }).unwrap()
+              : await createInspectionSlotsBatch({
+                  property_id: editId,
+                  body: buildBatchSlotPayload(config),
+                }).unwrap();
+
+          if ((response as any)?.error || (response as any)?.success === false) {
+            modal.error({
+              title: "Slot Creation Failed",
+              message: extractPropertyApiErrorMessage(
+                { data: response },
+                "Could not add inspection slots to this property."
+              ),
+            });
+            return false;
+          }
+
+          await refetchSlots();
+          toast.success(
+            config.mode === "single"
+              ? "Inspection slot added!"
+              : "Inspection slots created!"
+          );
+          return true;
+        } catch (err: any) {
+          modal.error({
+            title: "Slot Creation Failed",
+            message: extractPropertyApiErrorMessage(
+              err,
+              "Failed to add inspection slots. Please check for conflicts."
+            ),
+          });
+          return false;
+        }
+      }
+
+      setDraftSlots((prev) => {
+        const exists = prev.some((item) => item.tempId === config.tempId);
+        if (exists) {
+          return prev.map((item) => (item.tempId === config.tempId ? config : item));
+        }
+        return [...prev, config];
+      });
+      toast.success(
+        editingDraftSlot ? "Inspection schedule updated in draft" : "Inspection schedule saved to draft"
+      );
+      return true;
+    },
+    [
+      canConfigureSlots,
+      modal,
+      toast,
+      isEditMode,
+      editId,
+      createInspectionSlot,
+      createInspectionSlotsBatch,
+      refetchSlots,
+      editingDraftSlot,
+    ]
+  );
+
+  const handleDeletePersistedSlot = useCallback(
+    async (slotId: string) => {
+      if (!canConfigureSlots || !slotId || isDeletingSlotId) return;
+      setIsDeletingSlotId(slotId);
+      try {
+        const res = await deleteInspectionSlot(slotId).unwrap();
+        if ((res as any)?.error || (res as any)?.success === false) {
+          toast.error(
+            extractPropertyApiErrorMessage(
+              { data: res },
+              "Unable to delete inspection slot."
+            )
+          );
+          return;
+        }
+        await refetchSlots();
+        toast.success("Inspection slot deleted");
+      } catch (err: any) {
+        toast.error(
+          extractPropertyApiErrorMessage(
+            err,
+            "Failed to delete inspection slot. Please try again."
+          )
+        );
+      } finally {
+        setIsDeletingSlotId(null);
+      }
+    },
+    [canConfigureSlots, isDeletingSlotId, deleteInspectionSlot, refetchSlots, toast]
+  );
+
   const handleNextStep = () => {
     if (step === 1) {
       if (!location.stateName || !area) {
@@ -526,11 +756,26 @@ export function useCreateListing() {
         toast.info("Please specify the land size or number of plots");
         return;
       }
+      for (const slotCfg of draftSlots) {
+        const slotErr = validateDraftSlotConfig(slotCfg);
+        if (slotErr) {
+          toast.error(`Inspection schedule error: ${slotErr}`);
+          return;
+        }
+      }
       setStep(3);
     }
   };
 
   const handlePostListing = async () => {
+    if (!canConfigureSlots) {
+      modal.error({
+        title: "Access Restricted",
+        message: "Only Landlord or Agent accounts can create or update listings.",
+      });
+      return;
+    }
+
     if (!rent) {
       toast.info("Please specify the listing price");
       return;
@@ -547,6 +792,20 @@ export function useCreateListing() {
     ) {
       toast.info("Please wait for photos to finish uploading.");
       return;
+    }
+
+    if (!isEditMode) {
+      for (const slotCfg of draftSlots) {
+        if (persistedDraftTempIdsRef.current.has(slotCfg.tempId)) continue;
+        const slotErr = validateDraftSlotConfig(slotCfg);
+        if (slotErr) {
+          modal.error({
+            title: "Invalid Inspection Slot",
+            message: slotErr,
+          });
+          return;
+        }
+      }
     }
 
     const numericPrice = parseInt(rent.replace(/[^0-9]/g, ""), 10) || 500000;
@@ -947,136 +1206,237 @@ export function useCreateListing() {
     }
 
     try {
-      console.log(
-        `[Posting ${listingType.toUpperCase()} Listing to Backend API]:`,
-        JSON.stringify(wrappedPayload, null, 2)
-      );
-      const res = await createProperty(wrappedPayload).unwrap();
-      console.log("[Backend API Property Creation Response]:", res);
+      let createdItem = createdPropertySnapshotRef.current;
+      let createMessage = "Listing created successfully!";
 
-      if ((res as any)?.error || (res as any)?.success === false) {
-        const syntheticErr = {
-          status: (res as any)?.status ?? (res as any)?.code,
-          data: res,
-        };
-        if (isFreeListingLimitError(syntheticErr)) {
-          modal.info({
-            title: FREE_LISTING_LIMIT_MODAL_TITLE,
-            message: FREE_LISTING_LIMIT_MODAL_MESSAGE,
-            confirmLabel: "Upgrade Subscription",
-            cancelLabel: "Cancel",
-            onConfirm: () => {
-              router.push(FREE_LISTING_LIMIT_UPGRADE_ROUTE as any);
-            },
-            onCancel: () => {},
+      if (!createdPropertyIdRef.current) {
+        console.log(
+          `[Posting ${listingType.toUpperCase()} Listing to Backend API]:`,
+          JSON.stringify(wrappedPayload, null, 2)
+        );
+        const res = await createProperty(wrappedPayload).unwrap();
+        console.log("[Backend API Property Creation Response]:", res);
+
+        if ((res as any)?.error || (res as any)?.success === false) {
+          const syntheticErr = {
+            status: (res as any)?.status ?? (res as any)?.code,
+            data: res,
+          };
+          if (isFreeListingLimitError(syntheticErr)) {
+            modal.info({
+              title: FREE_LISTING_LIMIT_MODAL_TITLE,
+              message: FREE_LISTING_LIMIT_MODAL_MESSAGE,
+              confirmLabel: "Upgrade Subscription",
+              cancelLabel: "Cancel",
+              onConfirm: () => {
+                router.push(FREE_LISTING_LIMIT_UPGRADE_ROUTE as any);
+              },
+              onCancel: () => {},
+            });
+            return;
+          }
+
+          modal.error({
+            title: "Error",
+            message: extractPropertyApiErrorMessage(
+              syntheticErr,
+              "Failed to create listing. Please try again."
+            ),
           });
           return;
         }
 
-        modal.error({
-          title: "Error",
-          message: extractPropertyApiErrorMessage(
-            syntheticErr,
-            "Failed to create listing. Please try again."
-          ),
-        });
-        return;
+        createdItem = res?.data;
+        createMessage = res?.message || createMessage;
+        const backendId =
+          typeof (createdItem as any)?.id === "string" && (createdItem as any).id.trim()
+            ? (createdItem as any).id.trim()
+            : typeof (res as any)?.id === "string" && (res as any).id.trim()
+            ? (res as any).id.trim()
+            : "";
+
+        if (backendId) {
+          createdPropertyIdRef.current = backendId;
+          createdPropertySnapshotRef.current = createdItem;
+        }
       }
 
-      const createdItem = res?.data;
+      const resolvedPropertyId = createdPropertyIdRef.current;
       const resolvedInspectionFee = resolveCreatedInspectionFee(
         createdItem,
         numericInspectionFee
       );
 
-      // Construct rich normalized Property for immediate Redux store dispatch
-      const newProperty: Property = {
-        id: (createdItem as any)?.id || Date.now().toString(),
-        owner_id: (createdItem as any)?.owner_id || user?.id,
-        listing_type: listingType,
-        status: listingStatus,
-        title: `${category} at ${area}`,
-        price: rent,
-        raw_price: numericPrice,
-        inspection_fee: resolvedInspectionFee,
-        currency: "NGN",
-        description:
-          (createdItem as any)?.property_description ||
-          basePayload.property_description,
-        location: `${area}, ${city || location.lga}, ${location.stateName}`,
-        address: basePayload.address,
-        agentName: currentUserName,
-        agentAvatar: currentUserAvatar,
-        agentPhone: currentUserPhone,
-        timePosted: "Just now",
-        imageCount: uploadedImages.length,
-        imageUrl: uploadedImages[0],
-        images: uploadedImages,
-        bedrooms:
-          listingType === "apartment" || listingType === "house"
-            ? parseInt(bedrooms, 10) || 2
-            : undefined,
-        bathrooms:
-          listingType === "apartment" || listingType === "house"
-            ? parseInt(bathrooms, 10) || 1
-            : undefined,
-        powerSupply: hoursOfLight,
-        land_size_sqm:
-          listingType === "land" ? parseFloat(landSizeSqm) : undefined,
-        plots_count:
-          listingType === "land" ? parseFloat(plotsCount) : undefined,
-        title_type: listingType === "land" ? titleType : undefined,
-        floor_area_sqm:
-          listingType === "commercial" || listingType === "office"
-            ? parseFloat(floorAreaSqm)
-            : undefined,
-        total_covered_area_sqm:
-          listingType === "warehouse"
-            ? parseFloat(totalCoveredAreaSqm)
-            : undefined,
-        clear_ceiling_height_meters:
-          listingType === "warehouse"
-            ? parseFloat(clearCeilingHeight)
-            : undefined,
-        loading_docks_count:
-          listingType === "warehouse"
-            ? parseInt(loadingDocksCount, 10)
-            : undefined,
-        workstation_capacity:
-          listingType === "office"
-            ? parseInt(workstationCapacity, 10)
-            : undefined,
-        has_three_phase_power:
-          listingType === "warehouse" ? hasThreePhasePower : undefined,
-        has_swimming_pool:
-          listingType === "house" ? hasSwimmingPool : undefined,
-        has_elevator:
-          listingType === "commercial" || listingType === "office"
-            ? hasElevator
-            : undefined,
-        has_main_road_frontage:
-          listingType === "commercial" ? hasMainRoadFrontage : undefined,
-        caution_fee: numericCautionFee,
-        service_charge: numericServiceCharge,
-        agency_fee_percent: agencyFeePercent,
-        legal_fee_percent: legalFeePercent,
-        pricing_model: pricingModel,
-        amenities: [
-          isFurnished ? "Furnished" : "Unfurnished",
-          hasParking ? "Parking Space" : "No Parking",
-          isFenced ? "Fenced Perimeter" : "",
-          hasSecurityGuard ? "Security Guard" : "",
-          hasModernFacilities ? "Serviced / Modern" : "",
-          waterSystem,
-          compound,
-          "Prepaid Meter",
-        ].filter(Boolean),
-      };
+      if (!hasDispatchedCreatedPropertyRef.current) {
+        hasDispatchedCreatedPropertyRef.current = true;
+        const fallbackLocalId = `local-listing-${area || "property"}`;
+        const newProperty: Property = {
+          id: resolvedPropertyId || fallbackLocalId,
+          owner_id: (createdItem as any)?.owner_id || user?.id,
+          listing_type: listingType,
+          status: listingStatus,
+          title: `${category} at ${area}`,
+          price: rent,
+          raw_price: numericPrice,
+          inspection_fee: resolvedInspectionFee,
+          currency: "NGN",
+          description:
+            (createdItem as any)?.property_description ||
+            basePayload.property_description,
+          location: `${area}, ${city || location.lga}, ${location.stateName}`,
+          address: basePayload.address,
+          agentName: currentUserName,
+          agentAvatar: currentUserAvatar,
+          agentPhone: currentUserPhone,
+          timePosted: "Just now",
+          imageCount: uploadedImages.length,
+          imageUrl: uploadedImages[0],
+          images: uploadedImages,
+          bedrooms:
+            listingType === "apartment" || listingType === "house"
+              ? parseInt(bedrooms, 10) || 2
+              : undefined,
+          bathrooms:
+            listingType === "apartment" || listingType === "house"
+              ? parseInt(bathrooms, 10) || 1
+              : undefined,
+          powerSupply: hoursOfLight,
+          land_size_sqm:
+            listingType === "land" ? parseFloat(landSizeSqm) : undefined,
+          plots_count:
+            listingType === "land" ? parseFloat(plotsCount) : undefined,
+          title_type: listingType === "land" ? titleType : undefined,
+          floor_area_sqm:
+            listingType === "commercial" || listingType === "office"
+              ? parseFloat(floorAreaSqm)
+              : undefined,
+          total_covered_area_sqm:
+            listingType === "warehouse"
+              ? parseFloat(totalCoveredAreaSqm)
+              : undefined,
+          clear_ceiling_height_meters:
+            listingType === "warehouse"
+              ? parseFloat(clearCeilingHeight)
+              : undefined,
+          loading_docks_count:
+            listingType === "warehouse"
+              ? parseInt(loadingDocksCount, 10)
+              : undefined,
+          workstation_capacity:
+            listingType === "office"
+              ? parseInt(workstationCapacity, 10)
+              : undefined,
+          has_three_phase_power:
+            listingType === "warehouse" ? hasThreePhasePower : undefined,
+          has_swimming_pool:
+            listingType === "house" ? hasSwimmingPool : undefined,
+          has_elevator:
+            listingType === "commercial" || listingType === "office"
+              ? hasElevator
+              : undefined,
+          has_main_road_frontage:
+            listingType === "commercial" ? hasMainRoadFrontage : undefined,
+          caution_fee: numericCautionFee,
+          service_charge: numericServiceCharge,
+          agency_fee_percent: agencyFeePercent,
+          legal_fee_percent: legalFeePercent,
+          pricing_model: pricingModel,
+          amenities: [
+            isFurnished ? "Furnished" : "Unfurnished",
+            hasParking ? "Parking Space" : "No Parking",
+            isFenced ? "Fenced Perimeter" : "",
+            hasSecurityGuard ? "Security Guard" : "",
+            hasModernFacilities ? "Serviced / Modern" : "",
+            waterSystem,
+            compound,
+            "Prepaid Meter",
+          ].filter(Boolean),
+        };
 
-      dispatch(addProperty(newProperty));
+        dispatch(addProperty(newProperty));
+      }
+
+      const pendingSlots = draftSlots.filter(
+        (cfg) => !persistedDraftTempIdsRef.current.has(cfg.tempId)
+      );
+
+      if (pendingSlots.length > 0) {
+        if (!resolvedPropertyId) {
+          createdPropertyIdRef.current = null;
+          createdPropertySnapshotRef.current = null;
+          persistedDraftTempIdsRef.current.clear();
+          hasDispatchedCreatedPropertyRef.current = false;
+          modal.info({
+            title: "Listing Created",
+            message:
+              "Your property was listed, but inspection slots could not be attached automatically because the server did not return a property ID. You can add slots from My Listings.",
+          });
+          router.back();
+          return;
+        }
+
+        setIsPersistingPostCreateSlots(true);
+        try {
+          for (const slotCfg of pendingSlots) {
+            const slotRes =
+              slotCfg.mode === "single"
+                ? await createInspectionSlot({
+                    property_id: resolvedPropertyId,
+                    body: buildSingleSlotPayload(slotCfg),
+                  }).unwrap()
+                : await createInspectionSlotsBatch({
+                    property_id: resolvedPropertyId,
+                    body: buildBatchSlotPayload(slotCfg),
+                  }).unwrap();
+
+            if ((slotRes as any)?.error || (slotRes as any)?.success === false) {
+              throw { data: slotRes };
+            }
+
+            persistedDraftTempIdsRef.current.add(slotCfg.tempId);
+          }
+        } catch (slotErr: any) {
+          const remainingCount = draftSlots.filter(
+            (cfg) => !persistedDraftTempIdsRef.current.has(cfg.tempId)
+          ).length;
+          const detail = extractPropertyApiErrorMessage(
+            slotErr,
+            "One or more inspection slot schedules could not be saved."
+          );
+          modal.info({
+            title: "Listing Published (Slots Pending)",
+            message: `Your property listing is live, but ${remainingCount} inspection schedule(s) failed to publish: ${detail}`,
+            confirmLabel: "Retry Remaining Slots",
+            cancelLabel: "Finish Anyway",
+            onConfirm: () => {
+              void handlePostListing();
+            },
+            onCancel: () => {
+              createdPropertyIdRef.current = null;
+              createdPropertySnapshotRef.current = null;
+              persistedDraftTempIdsRef.current.clear();
+              hasDispatchedCreatedPropertyRef.current = false;
+              router.back();
+            },
+          });
+          return;
+        } finally {
+          setIsPersistingPostCreateSlots(false);
+        }
+      }
+
+      const attachedSlotsCount = draftSlots.length;
+      createdPropertyIdRef.current = null;
+      createdPropertySnapshotRef.current = null;
+      persistedDraftTempIdsRef.current.clear();
+      hasDispatchedCreatedPropertyRef.current = false;
+
       modal.success({
         title: "Success",
-        message: res?.message || "Listing created successfully!",
+        message:
+          attachedSlotsCount > 0
+            ? "Listing and inspection slots created successfully!"
+            : createMessage,
       });
       router.back();
     } catch (err: any) {
@@ -1108,6 +1468,7 @@ export function useCreateListing() {
   return {
     step,
     setStep,
+    canConfigureSlots,
     isLandlord,
     currentUserName,
     currentUserPhone,
@@ -1255,6 +1616,23 @@ export function useCreateListing() {
     isPropertyError,
     refetchProperty,
     existingProperty: propertyToEdit,
+    // Inspection Slots & Modal
+    draftSlots,
+    persistedSlots: availabilitySummary.slots,
+    availableSlotsCount: availabilitySummary.availableSlots,
+    isLoadingSlots,
+    isSlotsError,
+    refetchSlots,
+    slotModalVisible,
+    editingDraftSlot,
+    isDeletingSlotId,
+    isSavingLiveSlots,
+    handleOpenAddSlotModal,
+    handleOpenEditDraftSlot,
+    handleCloseSlotModal,
+    handleSaveSlotConfig,
+    handleRemoveDraftSlot,
+    handleDeletePersistedSlot,
     // Media & Lifecycle
     isUploadingImage,
     uploadProgress,

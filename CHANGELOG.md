@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(listings): Audit, Repair & Complete Configure Slots in Create Listing Step 2 (T24)
+
+- **Pure Slot Validation, Estimation & Exact Payload Builders ([src/utils/listingSlots.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/utils/listingSlots.ts))**:
+  - Replaced dead Step 2 slot state with canonical `DraftInspectionSlotConfig` (`single` and `batch`) models grounded strictly in TapRent's documented `POST /properties/:property_id/inspection-slots`, `POST /properties/:property_id/inspection-slots/batch`, `GET /properties/:property_id/inspection-availability`, and `DELETE /inspection-slots/:inspection_id` endpoints.
+  - Added strict calendar/time/numeric validators (`isValidIsoDate`, `parseTimeToMinutes`, `parseStrictNonNegativeInt`, `validateDraftSlotConfig`, `findConflictingDraftSlot`), slot estimation (`estimateSlotsPerDay`, `estimateTotalDraftSlots`), exact payload builders stripping client metadata (`buildSingleSlotPayload`, `buildBatchSlotPayload`), and centralized `Landlord`/`Agent` role & session-scope guards (`canConfigureListingAndSlots`, `getSessionScopeKey`) reusing `isLandlordOrAgentRole`.
+- **Modular Step 2 & Modal Configure Slots UI ([src/components/listing/ConfigureSlotsCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/listing/ConfigureSlotsCard.tsx), [src/components/listing/ConfigureSlotsModal.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/listing/ConfigureSlotsModal.tsx), [src/components/listing/step-two-features-form.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/listing/step-two-features-form.tsx), [src/components/listing/step-three-preview.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/listing/step-three-preview.tsx))**:
+  - Wired `ConfigureSlotsCard` into Step 2 (`StepTwoFeaturesForm`) to display saved draft viewing windows (with Edit/Remove actions) in New Listing mode and live backend inspection slots (loading, error retry, open/booked badges, real `DELETE /inspection-slots/:id`) in Edit Mode.
+  - Implemented `ConfigureSlotsModal` with isolated draft-per-open state so Cancel/dismiss never mutates parent draft state, supporting both Batch and Single slot schedules, weekend exclusions, custom weekday filters, duration (`15–180m`), break options, and overlap checks.
+  - Added an Inspection Availability Slots summary card with an `Edit Slots` shortcut to Step 3 (`StepThreePreviewForm`).
+- **Session-Isolated Flow, Post-Create Slot Persistence & Partial-Failure Recovery ([src/hooks/useCreateListing.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCreateListing.ts), [src/app/(app)/property/create-listing.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/%28app%29/property/create-listing.tsx))**:
+  - Removed dead local `slotModalVisible`/`slotConfigured` state in `create-listing.tsx`, mounted `ConfigureSlotsModal`, and enforced an explicit `Access Restricted` screen when non-Landlord/Agent roles enter the route.
+  - Updated `useCreateListing` to persist `draftSlots` cleanly across Step 1 ↔ Step 2 ↔ Step 3, reset draft state across session/role changes, post unpersisted slot schedules sequentially once `POST /properties` returns a real `createdId`, and guard retries against duplicate property creation or re-posting already-succeeded slot schedules.
+- **Automated Verification ([scripts/test_configure_slots.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_configure_slots.mjs))**:
+  - Added 36 unit, RTK Query contract, role/session isolation, and component/hook integration tests (`T24.1`–`T24.36`).
+
 ### feat(legal): Legal Review Queue, Document Details, Approval & Disapproval (T23)
 
 - **Typed Legal Review API & Ambiguity Resolution ([src/types/legalReview.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/types/legalReview.ts), [src/utils/legalReview.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/utils/legalReview.ts), [src/services/legalReviewApi.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/legalReviewApi.ts), [src/services/api.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/services/api.ts))**:
