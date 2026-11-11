@@ -1,4 +1,9 @@
 import { AccountRole, AuthState } from "@/types/user";
+import {
+  backendRoleToAccountRole,
+  normalizeBackendRole,
+  resolveUserRoleInfo,
+} from "@/utils/roles";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 const initialState: AuthState = {
@@ -20,16 +25,19 @@ export const authSlice = createSlice({
       state.isAuthenticated = action.payload;
     },
     setAccountType: (state, action: PayloadAction<AccountRole | string>) => {
+      const normalizedBackend = normalizeBackendRole(action.payload);
+      const displayAccountType =
+        backendRoleToAccountRole(action.payload) || action.payload;
       if (state.user) {
-        state.user.accountType = action.payload;
-        const lower = (action.payload || "").toLowerCase();
-        if (lower === "tenant") state.user.activeRole = "tenant";
-        else if (lower === "landlord") state.user.activeRole = "landlord";
-        else if (lower === "agent") state.user.activeRole = "agent";
-        else if (lower === "service provider" || lower === "service_provider")
-          state.user.activeRole = "service_provider";
+        state.user.accountType = displayAccountType;
+        if (normalizedBackend) {
+          state.user.activeRole = normalizedBackend;
+        }
       } else {
-        state.user = { accountType: action.payload };
+        state.user = {
+          accountType: displayAccountType,
+          activeRole: normalizedBackend || undefined,
+        };
       }
     },
     setTradeCategory: (state, action: PayloadAction<string>) => {
@@ -75,26 +83,22 @@ export const authSlice = createSlice({
       state.token = token;
       state.refreshToken = refreshToken || refresh_token || null;
 
-      // Normalize role string ('tenant' -> 'Tenant')
-      const rawRole = user.active_role || user.role || user.accountType;
-      let mappedRole = rawRole;
-      if (mappedRole) {
-        const lower = mappedRole.toLowerCase();
-        if (lower === "tenant") mappedRole = "Tenant";
-        else if (lower === "landlord") mappedRole = "Landlord";
-        else if (lower === "agent") mappedRole = "Agent";
-        else if (lower === "service_provider" || lower === "service provider")
-          mappedRole = "Service Provider";
-      }
+      const resolvedRole = resolveUserRoleInfo({
+        active_role: user.active_role,
+        role: user.role,
+        accountType: user.accountType,
+      });
 
       state.user = {
         id: user.id,
         name: user.full_name || user.name || "",
         email: user.email || "",
         phone: user.phone_number || user.phone || "",
-        accountType: mappedRole,
+        accountType: resolvedRole.accountType,
         activeRole:
-          user.active_role || (user.role ? user.role.toLowerCase() : undefined),
+          resolvedRole.backendRole ||
+          user.active_role ||
+          (user.role ? user.role.toLowerCase() : undefined),
         referralCode: user.referral_code,
         tradeCategory: user.tradeCategory,
         avatar: user.avatar || user.avatar_url || user.profile?.avatar_url,
@@ -129,13 +133,12 @@ export const authSlice = createSlice({
         if (p.email) state.user.email = p.email;
         if (p.phone) state.user.phone = p.phone;
         if (p.activeRole) {
-          state.user.activeRole = p.activeRole;
-          const lower = p.activeRole.toLowerCase();
-          if (lower === "tenant") state.user.accountType = "Tenant";
-          else if (lower === "landlord") state.user.accountType = "Landlord";
-          else if (lower === "agent") state.user.accountType = "Agent";
-          else if (lower === "service_provider")
-            state.user.accountType = "Service Provider";
+          const normalizedBackend = normalizeBackendRole(p.activeRole);
+          const displayAccountType = backendRoleToAccountRole(p.activeRole);
+          state.user.activeRole = normalizedBackend || p.activeRole;
+          if (displayAccountType) {
+            state.user.accountType = displayAccountType;
+          }
         }
         if (p.avatar) state.user.avatar = p.avatar;
         if (p.kycStatus) state.user.kycStatus = p.kycStatus;

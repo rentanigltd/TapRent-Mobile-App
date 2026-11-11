@@ -9,6 +9,10 @@ import { useBiometric } from "@/hooks/useBiometric";
 import { useLoginMutation, useRestoreAccountMutation } from "@/services/authApi";
 import { saveAuthSession } from "@/utils/authStorage";
 import { setOnboardingCompleted } from "@/utils/onboardingStorage";
+import {
+  backendRoleToAccountRole,
+  normalizeBackendRole,
+} from "@/utils/roles";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
@@ -78,13 +82,19 @@ const Welcome = () => {
       const refreshToken = data.refresh_token || data.refreshToken;
       const userObj = data.user || data;
 
+      const rawRole =
+        userObj.active_role || userObj.role || userObj.accountType;
+      const normalizedBackendRole = normalizeBackendRole(rawRole);
+      const displayAccountType = backendRoleToAccountRole(rawRole);
+
       const userPayload = {
         id: userObj.id || userObj.user_id,
         full_name: userObj.full_name || userObj.name,
         email: userObj.email,
         phone_number: userObj.phone_number || userObj.phone,
-        role: userObj.role,
-        active_role: userObj.role,
+        role: normalizedBackendRole || rawRole,
+        active_role: normalizedBackendRole || rawRole,
+        accountType: displayAccountType || userObj.accountType,
         referral_code: userObj.referral_code,
         avatar:
           userObj.avatar || userObj.avatar_url || userObj.profile?.avatar_url,

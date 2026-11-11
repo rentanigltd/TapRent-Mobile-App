@@ -1,6 +1,7 @@
 import { FilterChips } from '@/components/home/FilterChips';
 import { FilterModal } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
+import { LegalPractitionerWorkspaceCard } from '@/components/home/LegalPractitionerWorkspaceCard';
 import { MatchAlertModal } from '@/components/home/MatchAlertModal';
 import { ServiceProviderJobFeed } from '@/components/home/ServiceProviderJobFeed';
 import { SponsoredSection } from '@/components/home/SponsoredSection';
@@ -16,8 +17,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 const Home = () => {
     const {
         userName,
+        userEmail,
         userAvatar,
         isServiceProvider,
+        isLegalPractitioner,
         isLandlordOrAgent,
         handleCreateListingPress,
         greeting,
@@ -57,6 +60,7 @@ const Home = () => {
                 greeting={greeting}
                 avatarUrl={userAvatar}
                 isServiceProvider={isServiceProvider}
+                isLegalPractitioner={isLegalPractitioner}
                 isLandlordOrAgent={isLandlordOrAgent}
                 onCreateListingPress={handleCreateListingPress}
                 searchValue={searchQuery}
@@ -69,7 +73,7 @@ const Home = () => {
             />
 
             {/* Active Agent Filter Banner */}
-            {selectedAgentFilter && (
+            {selectedAgentFilter && !isLegalPractitioner && (
                 <View style={styles.agentFilterBanner}>
                     <View style={styles.agentFilterContent}>
                         <Ionicons name="person-circle-outline" size={20} color={Palette.primary.forestGreen} />
@@ -90,7 +94,12 @@ const Home = () => {
                 </View>
             )}
 
-            {isServiceProvider ? (
+            {isLegalPractitioner ? (
+                <LegalPractitionerWorkspaceCard
+                    userName={userName}
+                    userEmail={userEmail}
+                />
+            ) : isServiceProvider ? (
                 <ServiceProviderJobFeed />
             ) : (
                 <>

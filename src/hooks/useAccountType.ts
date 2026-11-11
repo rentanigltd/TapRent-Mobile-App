@@ -3,9 +3,14 @@ import { useRegisterMutation } from "@/services/authApi";
 import { AccountRole } from "@/types/user";
 import { saveAuthSession } from "@/utils/authStorage";
 import { setOnboardingCompleted } from "@/utils/onboardingStorage";
+import {
+  accountRoleToBackendRole,
+  backendRoleToAccountRole,
+  normalizeBackendRole,
+} from "@/utils/roles";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 
 export function useAccountType() {
@@ -30,19 +35,26 @@ export function useAccountType() {
   );
 
   const [registerUser, { isLoading: isRegistering }] = useRegisterMutation();
+  const isSubmittingRef = useRef(false);
 
   const handleContinue = async () => {
+    if (isSubmittingRef.current || isRegistering) {
+      return;
+    }
+
     if (!selectedType) {
       toast.info("Please select an account type to continue");
       return;
     }
 
-    let backendRole: "tenant" | "landlord" | "agent" | "service_provider" =
-      "tenant";
-    if (selectedType === "Landlord") backendRole = "landlord";
-    else if (selectedType === "Agent") backendRole = "agent";
-    else if (selectedType === "Service Provider")
-      backendRole = "service_provider";
+    const backendRole = accountRoleToBackendRole(selectedType);
+    if (!backendRole) {
+      modal.error({
+        title: "Invalid Account Type",
+        message: "Please select a supported account role to continue.",
+      });
+      return;
+    }
 
     const payload = {
       password: params.password || "",
@@ -54,22 +66,30 @@ export function useAccountType() {
       referral_code: params.referralCode ? params.referralCode : undefined,
     };
 
+    isSubmittingRef.current = true;
     try {
       const response = await registerUser(payload).unwrap();
       const token = response.data?.access_token || response.data?.token;
       const refreshToken = response.data?.refresh_token;
 
       if (response.success && response.data && token) {
+        const returnedRole =
+          normalizeBackendRole(response.data.user?.role) || backendRole;
+        const displayRole =
+          backendRoleToAccountRole(returnedRole) || selectedType;
+
         const userObj = {
           id: response.data.user?.id,
           full_name: response.data.user?.full_name || params.fullName,
           email: response.data.user?.email || params.email,
           phone_number: response.data.user?.phone_number || params.phoneNumber,
-          role: response.data.user?.role || backendRole,
+          role: returnedRole,
+          active_role: returnedRole,
+          accountType: displayRole,
           referral_code:
             response.data.user?.referral_code || params.referralCode,
           tradeCategory:
-            selectedType === "Service Provider" ? selectedTrade : undefined,
+            backendRole === "service_provider" ? selectedTrade : undefined,
         };
 
         await saveAuthSession({
@@ -105,11 +125,16 @@ export function useAccountType() {
       }
     } catch (err: any) {
       const errorMessage =
-        err?.data?.message || err?.message || "Registration failed";
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Registration failed";
       modal.error({
         title: "Error",
         message: errorMessage,
       });
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 

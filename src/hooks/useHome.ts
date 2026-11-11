@@ -11,6 +11,11 @@ import {
 } from '@/services/propertiesApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { GetPropertiesParams, Property } from '@/types/property';
+import {
+  isLandlordOrAgentRole,
+  isLegalPractitionerRole,
+  isServiceProviderRole,
+} from '@/utils/roles';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -174,16 +179,16 @@ export function useHome() {
   const profileData = userProfileRes?.data;
 
   const activeRole = profileData?.active_role || user?.activeRole || accountType;
-  const lowerRole = (activeRole || '').toLowerCase();
-  const isServiceProvider = lowerRole.includes('service') || accountType === 'Service Provider';
+  const isServiceProvider =
+    isServiceProviderRole(activeRole) || isServiceProviderRole(accountType);
+  const isLegalPractitioner =
+    isLegalPractitionerRole(activeRole) || isLegalPractitionerRole(accountType);
   const isLandlordOrAgent =
-    lowerRole.includes('landlord') ||
-    lowerRole.includes('agent') ||
-    accountType === 'Landlord' ||
-    accountType === 'Agent';
+    isLandlordOrAgentRole(activeRole) || isLandlordOrAgentRole(accountType);
 
   const rawName = user?.name || profileData?.full_name || '';
   const userName = rawName.trim().split(' ')[0] || 'User';
+  const userEmail = user?.email || profileData?.email || '';
   const userAvatar = user?.avatar || profileData?.kyc?.avatar_url;
 
   const getGreeting = () => {
@@ -469,9 +474,11 @@ export function useHome() {
 
   return {
     userName,
+    userEmail,
     userAvatar,
     accountType,
     isServiceProvider,
+    isLegalPractitioner,
     greeting: getGreeting(),
     isFetchingProperties,
     isRefreshing,

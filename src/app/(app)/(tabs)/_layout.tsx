@@ -1,4 +1,8 @@
 import { selectAccountType } from '@/features/auth/authSelectors';
+import {
+  isLegalPractitionerRole,
+  isServiceProviderRole,
+} from '@/utils/roles';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Tabs } from 'expo-router';
 import { useColorScheme } from 'react-native';
@@ -11,7 +15,9 @@ export default function TabsLayout() {
   const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
 
   const rawAccountType = useSelector(selectAccountType);
-  const isServiceProvider = (rawAccountType || '').toLowerCase().includes('service');
+  const isServiceProvider = isServiceProviderRole(rawAccountType);
+  const isLegalPractitioner = isLegalPractitionerRole(rawAccountType);
+  const hidePropertyFavourites = isServiceProvider || isLegalPractitioner;
 
   return (
     <Tabs
@@ -37,7 +43,7 @@ export default function TabsLayout() {
         name="favourites"
         options={{
           title: 'Favourites',
-          href: isServiceProvider ? null : undefined,
+          href: hidePropertyFavourites ? null : undefined,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'heart' : 'heart-outline'} size={22} color={color} />
           ),

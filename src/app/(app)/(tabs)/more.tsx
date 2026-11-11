@@ -96,7 +96,9 @@ const More = () => {
         ? "Agent Workspace"
         : accountType === "Tenant"
           ? "Tenant Services"
-          : "Service Provider Hub";
+          : accountType === "Legal Practitioner"
+            ? "Legal Practitioner Workspace"
+            : "Service Provider Hub";
 
   const roleItems: MenuItem[] = [];
 
@@ -262,6 +264,27 @@ const More = () => {
         onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "documents" } } as any),
       },
     );
+  } else if (accountType === "Legal Practitioner") {
+    roleItems.push(
+      {
+        id: "legalWorkspace",
+        title: "Legal Workspace",
+        icon: "shield-checkmark-outline",
+        onPress: () => router.push("/(app)/(tabs)" as any),
+      },
+      {
+        id: "documentVault",
+        title: "Document Vault",
+        icon: "folder-open-outline",
+        onPress: () => router.push("/(app)/profile/legal-doc/vault" as any),
+      },
+      {
+        id: "verification",
+        title: "Account Verification",
+        icon: "checkmark-done-circle-outline",
+        onPress: () => router.push("/(app)/verification" as any),
+      },
+    );
   }
 
   const accountSectionItems: MenuItem[] = [
@@ -271,12 +294,16 @@ const More = () => {
       icon: "person-outline",
       onPress: () => router.push("/(app)/profile"),
     },
-    {
-      id: "switch",
-      title: "Switch Account",
-      icon: "swap-horizontal-outline",
-      onPress: () => router.push("/(app)/profile/switch-type"),
-    },
+    ...(accountType !== "Legal Practitioner"
+      ? [
+          {
+            id: "switch",
+            title: "Switch Account",
+            icon: "swap-horizontal-outline",
+            onPress: () => router.push("/(app)/profile/switch-type"),
+          },
+        ]
+      : []),
     {
       id: "referrals",
       title: "Refer & Earn",

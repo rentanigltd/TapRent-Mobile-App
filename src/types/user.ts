@@ -1,4 +1,6 @@
-export type AccountRole = 'Tenant' | 'Landlord' | 'Agent' | 'Service Provider';
+import type { AccountRole, BackendRole, SwitchableBackendRole } from '@/utils/roles';
+
+export type { AccountRole, BackendRole, SwitchableBackendRole };
 
 export interface User {
     id?: string;
@@ -7,7 +9,7 @@ export interface User {
     phone?: string;
     avatar?: string;
     accountType?: AccountRole | string;
-    activeRole?: string;
+    activeRole?: BackendRole | string;
     tradeCategory?: string;
     trialDaysLeft?: number;
     referralCode?: string;
@@ -80,7 +82,7 @@ export interface GeneralUserProfileData {
     full_name: string;
     email: string;
     phone_number: string;
-    active_role: 'tenant' | 'landlord' | 'agent' | 'service_provider' | string;
+    active_role: BackendRole | string;
     referral_code?: string;
     is_email_verified?: boolean;
     is_phone_verified?: boolean;

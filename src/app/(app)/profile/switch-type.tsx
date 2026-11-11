@@ -11,8 +11,9 @@ import { JobCategory } from '@/types/job';
 import { UpdateLandlordProfilePayload } from '@/types/landlord';
 import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 import { UpdateTenantProfilePayload } from '@/types/tenant';
-import { AccountRole } from '@/types/user';
+import { AccountRole, SwitchableBackendRole } from '@/types/user';
 import { saveAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
+import { isLegalPractitionerRole, isSwitchableBackendRole } from '@/utils/roles';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -84,7 +85,7 @@ const TENANT_INCOME_RANGES = [
   '₦1,000,000+',
 ];
 
-const ROLES: { id: AccountRole; roleKey: string; title: string; description: string; icon: any }[] = [
+const ROLES: { id: AccountRole; roleKey: SwitchableBackendRole; title: string; description: string; icon: any }[] = [
   {
     id: 'Tenant',
     roleKey: 'tenant',
@@ -122,6 +123,7 @@ export default function SwitchTypeScreen() {
   const { toast, modal } = useToast();
   const currentRole = useSelector(selectAccountType);
   const user = useSelector(selectUser);
+  const isLegalPractitioner = isLegalPractitionerRole(currentRole);
 
   const [switchRoleApi, { isLoading: isSwitching }] = useSwitchRoleMutation();
   const [updateTenantProfile, { isLoading: isUpdatingTenant }] = useUpdateTenantProfileMutation();
@@ -256,6 +258,25 @@ export default function SwitchTypeScreen() {
   };
 
   const handleSelectRole = (roleItem: (typeof ROLES)[number]) => {
+    if (isLegalPractitioner) {
+      modal.error({
+        title: 'Role Switching Unavailable',
+        message:
+          'Legal Practitioner accounts are dedicated legal compliance profiles and do not support persona role switching.',
+        confirmLabel: 'OK',
+      });
+      return;
+    }
+
+    if (!isSwitchableBackendRole(roleItem.roleKey)) {
+      modal.error({
+        title: 'Role Switching Unavailable',
+        message: 'This account role cannot be switched via persona switching.',
+        confirmLabel: 'OK',
+      });
+      return;
+    }
+
     if (roleItem.id === currentRole) {
       toast.info(`You are already currently using the ${roleItem.title} profile.`);
       return;

@@ -27,6 +27,11 @@ import {
 import { UpdateAgentProfilePayload } from "@/types/agent";
 import { UpdateServiceProviderProfilePayload } from "@/types/service-provider";
 import { UpdateGeneralKycPayload } from "@/types/user";
+import {
+  backendRoleToAccountRole,
+  normalizeBackendRole,
+  resolveUserRoleInfo,
+} from "@/utils/roles";
 
 import {
   clearAppSessionAndCache,
@@ -59,18 +64,16 @@ export function useProfile() {
     useUpdateAgentProfileMutation();
   const isSavingProfile = isSavingGeneralKyc || isSavingServiceProvider || isSavingAgent;
 
-  const normalizedRole = (
-    user?.activeRole ||
-    user?.accountType ||
-    accountType ||
-    generalData?.active_role ||
-    ""
-  ).toLowerCase();
+  const roleInfo = resolveUserRoleInfo({
+    active_role: generalData?.active_role,
+    activeRole: user?.activeRole,
+    accountType: user?.accountType || accountType,
+  });
 
-  const isTenant = normalizedRole === "tenant";
-  const isAgent = normalizedRole === "agent";
-  const isServiceProvider =
-    normalizedRole === "service_provider" || normalizedRole.includes("service");
+  const isTenant = roleInfo.isTenant;
+  const isAgent = roleInfo.isAgent;
+  const isServiceProvider = roleInfo.isServiceProvider;
+  const isLegalPractitioner = roleInfo.isLegalPractitioner;
 
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
     skip: !isTenant,
@@ -134,7 +137,15 @@ export function useProfile() {
 
       const effectiveName = user?.name || generalData.full_name || "";
       const effectivePhone = user?.phone || generalData.phone_number || "";
-      const effectiveRole = user?.activeRole || user?.accountType || accountType || generalData.active_role;
+      const rawEffectiveRole =
+        generalData.active_role ||
+        user?.activeRole ||
+        user?.accountType ||
+        accountType;
+      const effectiveRole =
+        normalizeBackendRole(rawEffectiveRole) || rawEffectiveRole;
+      const effectiveAccountType =
+        backendRoleToAccountRole(effectiveRole) || effectiveRole;
       const effectiveAvatar = user?.avatar || generalData.kyc?.avatar_url || "";
 
       setEditName(effectiveName);
@@ -170,7 +181,7 @@ export function useProfile() {
         phone: effectivePhone,
         active_role: effectiveRole,
         role: effectiveRole,
-        accountType: effectiveRole,
+        accountType: effectiveAccountType,
         avatar: effectiveAvatar,
         kycStatus: generalData.kyc?.verification_status,
         country: generalData.kyc?.country,

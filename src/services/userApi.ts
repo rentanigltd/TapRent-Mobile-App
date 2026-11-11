@@ -5,6 +5,7 @@ import {
   GeneralUserProfileData,
   SendUserEmailOtpPayload,
   SendUserPhoneOtpPayload,
+  SwitchableBackendRole,
   UpdateGeneralKycPayload,
   UserKycInfo,
   VerifyUserEmailOtpPayload,
@@ -38,7 +39,7 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User', 'Documents'],
     }),
 
-    switchRole: builder.mutation<ApiResponse<any>, { target_role: string; password?: string }>({
+    switchRole: builder.mutation<ApiResponse<any>, { target_role: SwitchableBackendRole; password?: string }>({
       query: (payload) => ({
         url: '/user/switch-role',
         method: 'POST',

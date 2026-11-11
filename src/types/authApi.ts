@@ -1,3 +1,5 @@
+import type { BackendRole } from '@/utils/roles';
+
 export interface LoginPayload {
     email: string;
     password: string;
@@ -62,7 +64,7 @@ export interface RegisterPayload {
     full_name: string;
     phone_number: string;
     email: string;
-    role: 'tenant' | 'landlord' | 'service_provider' | 'agent';
+    role: BackendRole;
     referral_code?: string;
 }
 

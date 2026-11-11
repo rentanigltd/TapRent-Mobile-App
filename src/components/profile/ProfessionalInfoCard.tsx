@@ -100,6 +100,7 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   const router = useRouter();
   const isServiceProvider = accountType === 'Service Provider';
   const isAgent = accountType === 'Agent';
+  const isLegalPractitioner = accountType === 'Legal Practitioner';
 
   const formatApprovalStatus = (status?: string) => {
     if (!status) return null;
@@ -123,6 +124,18 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
           <Text style={styles.infoText}>{accountType}</Text>
         </View>
       </View>
+
+      {isLegalPractitioner && (
+        <View style={styles.infoRow}>
+          <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
+          <View style={styles.textStack}>
+            <Text style={styles.labelTitle}>Legal Practitioner Credentials</Text>
+            <Text style={styles.infoText}>
+              NBA Bar Number, Law Firm, Stamp & Seal onboarding will be enabled in the dedicated Legal Practitioner setup flow.
+            </Text>
+          </View>
+        </View>
+      )}
 
       {isAgent && (
         <>
