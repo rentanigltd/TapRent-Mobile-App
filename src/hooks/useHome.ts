@@ -82,10 +82,13 @@ export function useHome() {
 
   const [dismissedAgentId, setDismissedAgentId] = useState<string | null>(null);
 
-  const selectedAgentFilter =
-    queryAgentId && queryAgentId !== dismissedAgentId
-      ? { id: queryAgentId, name: queryAgentName || 'Agent' }
-      : null;
+  const selectedAgentFilter = useMemo(
+    () =>
+      queryAgentId && queryAgentId !== dismissedAgentId
+        ? { id: queryAgentId, name: queryAgentName || 'Agent' }
+        : null,
+    [queryAgentId, dismissedAgentId, queryAgentName]
+  );
 
   const handleClearAgentFilter = () => {
     if (queryAgentId) {
@@ -112,7 +115,7 @@ export function useHome() {
       params.search = debouncedSearchQuery;
     }
     return Object.keys(params).length > 0 ? params : undefined;
-  }, [selectedAgentFilter?.id, debouncedSearchQuery]);
+  }, [selectedAgentFilter, debouncedSearchQuery]);
 
   const {
     data: liveProperties,

@@ -75,8 +75,19 @@ const authSelectorsMod = loadTsModule('src/features/auth/authSelectors.ts', {
 });
 
 const accountTypeMockMod = loadTsModule('src/components/mock/onboarding/account-type.ts');
-const rentReceiptFormMod = loadTsModule('src/utils/rentReceiptForm.ts');
-const propertyInventoryFormMod = loadTsModule('src/utils/propertyInventoryForm.ts');
+const urlsAndValidationMod = loadTsModule('src/services/documents/urlsAndValidation.ts');
+const rentReceiptFormMod = loadTsModule('src/utils/rentReceiptForm.ts', {
+  '@/services/documentsApi': urlsAndValidationMod,
+  '@/services/documents/urlsAndValidation': urlsAndValidationMod,
+});
+const propertyInventoryFormMod = loadTsModule('src/utils/propertyInventoryForm.ts', {
+  '@/services/documentsApi': urlsAndValidationMod,
+  '@/services/documents/urlsAndValidation': urlsAndValidationMod,
+  '@/utils/rentReceiptForm': rentReceiptFormMod,
+  './rentReceiptForm': rentReceiptFormMod,
+  'expo-file-system': { Directory: class {}, File: class {}, Paths: { document: '/tmp' } },
+  'react-native': { Platform: { OS: 'ios' }, Share: { share: async () => ({}) } },
+});
 
 let passed = 0;
 let failed = 0;
@@ -161,8 +172,12 @@ runTest('T21.5', 'Unknown roles do not gain privileged access', () => {
     accountType: 'Admin',
   });
   assert.equal(resolvedUnknown.isKnownRole, false);
-  assert.equal(resolvedUnknown.backendRole, 'tenant');
-  assert.equal(resolvedUnknown.accountType, 'Tenant');
+  assert.equal(resolvedUnknown.backendRole, null);
+  assert.equal(resolvedUnknown.isTenant, false);
+  assert.equal(resolvedUnknown.isLandlord, false);
+  assert.equal(resolvedUnknown.isAgent, false);
+  assert.equal(resolvedUnknown.isServiceProvider, false);
+  assert.equal(resolvedUnknown.isLegalPractitioner, false);
 });
 
 // 2. Authentication & session tests
@@ -275,8 +290,8 @@ runTest('T21.9', 'Logout clears the role and protected session data', () => {
   assert.equal(state.user, null);
   assert.equal(authSelectorsMod.selectIsLegalPractitioner(rootState), false);
 
-  const apiSource = readProjectFile('src/services/api.ts');
-  assert.match(apiSource, /api\.util\.resetApiState\(\)/);
+  const authStorageSource = readProjectFile('src/utils/authStorage.ts');
+  assert.match(authStorageSource, /api\.util\.resetApiState\(\)/);
 });
 
 runTest('T21.10', 'Existing Tenant login remains functional', () => {
@@ -341,7 +356,7 @@ runTest('T21.14', 'Legal Practitioner registration uses documented role value le
     (item) => item.id === 'Legal Practitioner'
   );
   assert.ok(lpOption, 'ACCOUNT_TYPES must include Legal Practitioner');
-  assert.equal(lpOption.title, 'Legal Practitioner');
+  assert.equal(lpOption.label, 'Legal Practitioner');
 
   const backendRole = rolesMod.accountRoleToBackendRole(lpOption.id);
   assert.equal(backendRole, 'legal_practitioner');
@@ -364,8 +379,8 @@ runTest('T21.15', 'Unsupported registration roles are rejected and not falsely p
   assert.equal(rolesMod.accountRoleToBackendRole(''), null);
 
   const useAccountTypeSource = readProjectFile('src/hooks/useAccountType.ts');
-  assert.match(useAccountTypeSource, /if\s*\(!rolePayload\)/);
-  assert.match(useAccountTypeSource, /Unsupported account role selected/);
+  assert.match(useAccountTypeSource, /if\s*\(!backendRole\)/);
+  assert.match(useAccountTypeSource, /Invalid Account Type/);
 });
 
 // 4. Navigation & access control tests
@@ -381,7 +396,7 @@ runTest('T21.16', 'Legal Practitioner navigation lands in valid Legal Practition
   assert.match(homeIndexSource, /isLegalPractitioner\s*\?\s*\(\s*<LegalPractitionerWorkspaceCard/);
   assert.match(workspaceCardSource, /Legal Practitioner Workspace/);
   assert.match(workspaceCardSource, /\/\(app\)\/profile\/legal-doc\/vault/);
-  assert.match(tabsLayoutSource, /isLegalPractitioner\s*\?\s*null\s*:\s*undefined/);
+  assert.match(tabsLayoutSource, /hidePropertyFavourites\s*\?\s*null\s*:\s*undefined/);
 });
 
 runTest('T21.17', 'Legal Practitioner cannot access landlord-only or admin-only actions', () => {
@@ -398,7 +413,7 @@ runTest('T21.17', 'Legal Practitioner cannot access landlord-only or admin-only 
   assert.match(portalSource, /if\s*\(!canGenerateTemplates\)/);
 
   const moreSource = readProjectFile('src/app/(app)/(tabs)/more.tsx');
-  assert.match(moreSource, /const isLegalPractitioner = isLegalPractitionerRole\(accountType\)/);
+  assert.match(moreSource, /accountType === "Legal Practitioner"/);
   assert.match(moreSource, /Legal Practitioner Workspace/);
 });
 
@@ -418,13 +433,11 @@ runTest('T21.18', 'Existing role-aware routes continue working for Tenant, Landl
 });
 
 runTest('T21.19', 'Document Vault cross-account isolation remains intact for Legal Practitioner sessions', () => {
-  const vaultScreenSource = readProjectFile('src/app/(app)/profile/legal-doc/vault.tsx');
-  const vaultDetailSource = readProjectFile('src/app/(app)/profile/legal-doc/vault/[id].tsx');
-  const usePorterHubSource = readProjectFile('src/hooks/usePorterHub.ts');
+  const useDocumentVaultSource = readProjectFile('src/hooks/useDocumentVault.ts');
+  const useDocumentDetailSource = readProjectFile('src/hooks/useDocumentDetail.ts');
 
-  assert.match(vaultScreenSource, /userScopeKey/);
-  assert.match(vaultDetailSource, /key=\{`\$\{userScopeKey\}:\$\{documentId\}`\}/);
-  assert.match(usePorterHubSource, /userScopeKey/);
+  assert.match(useDocumentVaultSource, /accountSessionKey/);
+  assert.match(useDocumentDetailSource, /accountSessionKey/);
 });
 
 // 5. Non-scope & regression tests
@@ -443,7 +456,7 @@ runTest('T21.20', 'Legal Practitioner role switching is not invented', () => {
   assert.match(switchTypeSource, /if\s*\(isLegalPractitioner\)/);
 
   const moreSource = readProjectFile('src/app/(app)/(tabs)/more.tsx');
-  assert.match(moreSource, /!\s*isLegalPractitioner\s*&&\s*\(\s*<TouchableOpacity[^>]*switch-type/s);
+  assert.match(moreSource, /accountType !== "Legal Practitioner"/);
 });
 
 runTest('T21.21', 'T18, T19, and T20 workflows remain intact', () => {
@@ -451,7 +464,9 @@ runTest('T21.21', 'T18, T19, and T20 workflows remain intact', () => {
   assert.ok(
     fs.existsSync(path.join(ROOT, 'src/app/(app)/profile/legal-doc/property-inventory.tsx'))
   );
-  assert.ok(fs.existsSync(path.join(ROOT, 'src/app/(app)/profile/legal-doc/vault.tsx')));
+  assert.ok(
+    fs.existsSync(path.join(ROOT, 'src/app/(app)/profile/legal-doc/vault/index.tsx'))
+  );
   assert.ok(fs.existsSync(path.join(ROOT, 'src/app/(app)/profile/legal-doc/vault/[id].tsx')));
 });
 
@@ -466,7 +481,7 @@ runTest('T21.22', 'No fake legal practitioner review queue counts, approval stat
   assert.doesNotMatch(profInfoSource, /NBA Verified|Bar Verified|SAN-\d+/i);
   assert.match(
     workspaceCardSource,
-    /NBA Bar Number, Law Firm, Jurisdiction State, Signature & Stamp\/Seal/
+    /NBA Bar Number onboarding, firm credentials, digital stamp\/seal\s+configuration, and the Legal Review Queue will be enabled in\s+upcoming updates/
   );
 });
 

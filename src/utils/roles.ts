@@ -29,6 +29,29 @@ export type AccountRole =
   | 'Service Provider'
   | 'Legal Practitioner';
 
+export const BACKEND_ROLES: readonly BackendRole[] = [
+  'tenant',
+  'landlord',
+  'agent',
+  'service_provider',
+  'legal_practitioner',
+];
+
+export const SWITCHABLE_BACKEND_ROLES: readonly SwitchableBackendRole[] = [
+  'tenant',
+  'landlord',
+  'agent',
+  'service_provider',
+];
+
+export const ACCOUNT_ROLES: readonly AccountRole[] = [
+  'Tenant',
+  'Landlord',
+  'Agent',
+  'Service Provider',
+  'Legal Practitioner',
+];
+
 const BACKEND_TO_ACCOUNT_ROLE: Readonly<Record<BackendRole, AccountRole>> = {
   tenant: 'Tenant',
   landlord: 'Landlord',
@@ -37,12 +60,9 @@ const BACKEND_TO_ACCOUNT_ROLE: Readonly<Record<BackendRole, AccountRole>> = {
   legal_practitioner: 'Legal Practitioner',
 };
 
-const SWITCHABLE_BACKEND_ROLES: ReadonlySet<SwitchableBackendRole> = new Set<SwitchableBackendRole>([
-  'tenant',
-  'landlord',
-  'agent',
-  'service_provider',
-]);
+const SWITCHABLE_BACKEND_ROLES_SET: ReadonlySet<SwitchableBackendRole> = new Set<SwitchableBackendRole>(
+  SWITCHABLE_BACKEND_ROLES
+);
 
 /**
  * Normalizes any raw backend role or UI role label into a canonical `BackendRole`.
@@ -199,6 +219,6 @@ export function isSwitchableBackendRole(
   if (!normalized) {
     return false;
   }
-  return SWITCHABLE_BACKEND_ROLES.has(normalized as SwitchableBackendRole);
+  return SWITCHABLE_BACKEND_ROLES_SET.has(normalized as SwitchableBackendRole);
 }
 
