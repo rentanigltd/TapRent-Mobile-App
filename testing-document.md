@@ -2,24 +2,28 @@ TapRent APP TESTING & REMARK
 (APK 1 & 2)
 
 ONBOARDING:
+☐. Place the logo in a green background circle for easy visibility.
 •	Onboarding logos needs to change to the new one. (login page)
--	
+
 •	Unable to create new account still. 
 •	Trying to login to a deleted account…., how long is deleted account permanently unavailable? The pop-up message should include that info when the user can’t retrieve it again or at the point of deletion. 
-
 TENANT
+
 •	Reorganize the filter amenities to match the type of property selected. i.e. the same amenities are available for land and for house and others when using filter search. (Also change the price ranges to more realistic ranges.., under 200k, under 500k, above 500k).
 -	Amenities under the match alert are simply unrealistic/doesn’t correspond with listing keypoints i.e. nothing about if the looking for is for sale, rent or short let, all property types have rooms on it, no sub-type features, 
 •	The purpose of match alert subscription is to (1). Set multiple alerts, 2. most importantly for them to have access to varieties of property features to select from… (amenities and features that define the property searching for). Subscribers should have a lot more options to set their match alert. (simply make filter features available to set match alert)
 •	The purpose of Service request inside the tenant portal is to report issues to their landlord or agent especially those people already renting… while also having option to submit it directly to the artisan using the directory list. Currently, users are directed straight to the directory, but there’s no means to select any agent, landlord or service pro from the directory to whom the ticket is been submitted to. 
 •	Accommodate the keyboard while typing by shifting the screen up in order to see what I’m typing on 
 these pages: 
-
+-	
 -	When assigning a tenant to a vacant property on my portal
 -	When setting up my tenant, agent, service pro account when trying to switch
 -	Inspection inventory log page
 -	Adding tenant to a property on portal page
-
+-	When creating job
+-	When the service pro is returning a proposal
+-	When updating profile info
+•	On the ID verification page: (Confirmed! But new account automatically switched to pending approval without going through the process)
 •	Inventory log on the post inspection task page should be the reflection of that information provided by the lister on a particular property instead of a static list of amenities or features. Inventory log should match for each property category. 
 •	Inspection fee is on default 5,000 for all property regardless of what the landlord set it to be. 
 •	When confirming the appointment date, tenant is mistaken for host. The person that requests the inspection is the tenant. 
@@ -28,13 +32,14 @@ these pages:
 •	Inspection safety terms/tips still have RENTA in the writeup.
 •	My paid inspection are not registered on my calendar as a tenant or as the booker
 •	A property listed by a landlord only have” contact landlord”, missing inspection feature.
-•	plus the inspection status changing to “completed”). Notification action button should go to the affected page. i.e. inspection confirmation notification should go to the calendar.
-•	then clicking it again should give me the option to cancel it).
+•	
+•	After submitting my property rating and completed my post inspection activities, I shouldn’t have access to post inspection feature again… (a notification that I completed it already is needed plus the inspection status changing to “completed”). Notification action button should go to the affected page. i.e. inspection confirmation notification should go to the calendar.
 •	Nothing on the current view page indicate if the property is for rent, sale and so on… (Refer to property review page to see the right arrangement. (WE NEED THE PREVIEW STRUCTURE AS THE FINAL PRODUCT!)
-•	assign tenant to property button.. 
+•	Tenant shouldn’t have the “invite tenant” through their pending application page OR  the assign tenant to property button.. 
 
 LANDLORD
-Currently, short let price have per annum only).
+-	
+-	Currently, short let price have per annum only).
 •	BRAVO ZULU on the restructuring made to the property listing page!
 •	The current property preview page is exactly what is expected to be available when the listed properties are clicked on from the homepage for view. Showing all the information inserted when listing it. What we currently have is 100% a different version of what the agent listed.
 •	We have 6 sections on that listing preview page 
@@ -49,7 +54,6 @@ Currently, short let price have per annum only).
 
 •	Revalidation: Property revalidation is an automated monthly assignment for agents and landlords… therefore, is there any underground countdown or any setup to enforce that process?????????????????
 -	 Add inspection slot button on the listing page for users to set it prior submitting the post. 
-•	
 •	Boosting: I used my free boosting credit which supposed to reset to zero.., but I am still able to do it again without any restriction or warning that I used it already. 
 •	Retrieved account data is offline after retrieval. 
 •	All document generation will now be pay as you go service due to requirement on service fee… therefore , remove it from the benefit list foe prime subscription.
@@ -58,12 +62,13 @@ Currently, short let price have per annum only).
 •	No option to use my accumulated points when checking out 
 •	Make inspection slot settings available during the property listing, most people will forget to go back and set it. 
 •	We need a 30 days and 3 months boosting sub as well. 
+•	
 •	After the landlord or an agent add a tenant to an apartment, paid status is automatically awarded, shouldn’t the agent be able to assign or select the payment status?
-•	My jobs: I want to delete my old published jobs… as well as have the option to edit and republish due to little change in plan. Also, I may be a contractor who post jobs often…,therefore add a search bar to that page to easily search for my published jobs. (currently I can close bid, and cancel bid. 
+•	,therefore add a search bar to that page to easily search for my published jobs. 
 •	Allow the state to be visible on the agent/service pro profile when viewing it..
-•	It is active now, but it still shows sponsored post that is not related to the account listing. 
+•	  It is active now, but it still shows sponsored post that is not related to the account listing. 
 •	On profile page from the property view page, RENTA is in the note on escrow payment as well as the caution note on the property view page. (carefully scrub off all places where Renta was mentioned)
-The main purpose of this management tool is to help Landlords and Agents manage their tenants beyond the house hunting phase therefore, providing tools that would help which is currently missing right now.
+-	
 -	Meanwhile, on the Tenant account PORTAL, tenant should see the invitation sent by the landlord/agent under their “ACTIVE LEASE” section, then accept to join as a tenant which will automatically add that tenant to the landlord/agent’s tenant list, and the tenant will be able to see their active property info as well. (Tenants will be able to select agents/landlord when reporting issue at their apartment).  (Not sure how the tenant get the invite on their account yet or notification)
 -	Approved tenant application only reflects on the approval account but not available on the tenant active lease section.
 •	Currently, wrong password is allowed when authenticating initiating sensitive actions on the account. We need the system to only allow the process to go through if and when the password entered matches the login password for that account. (UNABLE TO RETEST YET)
@@ -79,7 +84,7 @@ PLACES WHERE RENTA ARE FOUND:
 •	Redirect the calling icon on the chat page to dial the agent registered number. 
 •	Ensure that the admin can change the % charged as platform fee when conducting a withdrawal. 
 •	Add a “delete chat” to the more option on the message page.
-•	
+
 LEGAL DOCUMENT GENERATION & OTHER SUBSCRIPTIONS: 
 Rental & tenancy doc.
 •	Tenancy agreement 
@@ -153,12 +158,13 @@ Feature	Tech Needed	Purpose
 AGENTS
 -	Service provider’s account are not visible on the directory
 -	(can’t verify if it is protected with subscription yet) 
-•	Changing or editing my account name should come with a 90 days restrictions to prevent frequent changes that may promote fraud. (The caution note is currently added, but I am able to still edit the name,
--	Service fee will be deducted from the inspection fee once the inspection is completed. (That is, for every inspection fee deposited, the platform will impose a certain convenience fee for each transaction.) Ensure the admin can set this fee from the dashboard. 
+
+•	Changing or editing my account name should come with a 90 days restrictions to prevent frequent changes that may promote fraud. (The caution note is currently added, but I am able to still edit the name, Service fee will be deducted from the inspection fee once the inspection is completed. (That is, for every inspection fee deposited, the platform will impose a certain convenience fee for each transaction.) Ensure the admin can set this fee from the dashboard. 
 Sponsored properties shouldn’t be static on all search pages but rather when users search for their category or amenities that matches them. 
 •	My profile doesn’t include my professional info i.e. Business name or CAC registration number as added when updating my account. (having it helps with credibility)
 •	I rated John Douglas account with a 4 stars, but a default 5 stars are still reflecting on his profile. 
 •	We need covered area to appear on the Agent profile as well… maybe the state.
+•	
 
 SERVICE PROVIDERS
 •	The full list of jobs available during the onboarding are not the same list of available jobs while updating profile. The job selected during login was rejected as unsupported trade on the profile.  (Simply make the supported jobs a dropdown list to select from.)
@@ -171,7 +177,6 @@ SERVICE PROVIDERS
 •	Document vault in the menu list should be relabeled as “My portal” as it lands to the portal page. 
 •	Directory: I believe other users currently have “service pro” account, but they are not available in the directory. Any user who has completed the service pro profile set up should automatically appear un the directory for artisans. 
 •	ERROR: Service provider account not found” while trying to claim my 30 days free trial
-
 -	Currently, the application automatically closes down the moment I tried to search or set the filter after typing about 3 letters . 
 
 
