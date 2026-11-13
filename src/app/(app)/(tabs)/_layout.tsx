@@ -1,8 +1,5 @@
 import { selectAccountType } from '@/features/auth/authSelectors';
-import {
-  isLegalPractitionerRole,
-  isServiceProviderRole,
-} from '@/utils/roles';
+import { isServiceProviderRole } from '@/utils/roles';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Tabs } from 'expo-router';
 import { useColorScheme } from 'react-native';
@@ -16,8 +13,7 @@ export default function TabsLayout() {
 
   const rawAccountType = useSelector(selectAccountType);
   const isServiceProvider = isServiceProviderRole(rawAccountType);
-  const isLegalPractitioner = isLegalPractitionerRole(rawAccountType);
-  const hidePropertyFavourites = isServiceProvider || isLegalPractitioner;
+  const hidePropertyFavourites = isServiceProvider;
 
   return (
     <Tabs

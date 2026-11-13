@@ -5,7 +5,6 @@ const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] =
     { id: 'Landlord', label: 'Landlord', description: 'List properties directly with no agency fees, manage your calendar, and delegate to agents.' },
     { id: 'Agent', label: 'Agent', description: 'List properties, charge agency fees, track analytics, and invite tenants.' },
     { id: 'Service Provider', label: 'Service Provider', description: 'Get job alerts for your trade, submit quotes, and message clients directly.' },
-    { id: 'Legal Practitioner', label: 'Legal Practitioner', description: 'Review statutory notices, verify tenancy compliance, and apply official NBA stamp and seal.' },
 ];
 
 const TRADE_CATEGORIES = [

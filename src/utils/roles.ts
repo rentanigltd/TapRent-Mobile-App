@@ -49,8 +49,12 @@ export const ACCOUNT_ROLES: readonly AccountRole[] = [
   'Landlord',
   'Agent',
   'Service Provider',
-  'Legal Practitioner',
 ];
+
+export const SUPPORTED_ACCOUNT_ROLES: readonly AccountRole[] = ACCOUNT_ROLES;
+
+export type SupportedMobileRole = SwitchableBackendRole;
+export const SUPPORTED_MOBILE_ROLES: readonly SupportedMobileRole[] = SWITCHABLE_BACKEND_ROLES;
 
 const BACKEND_TO_ACCOUNT_ROLE: Readonly<Record<BackendRole, AccountRole>> = {
   tenant: 'Tenant',
@@ -133,6 +137,7 @@ export function resolveUserRoleInfo(
   backendRole: BackendRole | null;
   accountType: AccountRole | string;
   isKnownRole: boolean;
+  isSupportedMobileRole: boolean;
   isTenant: boolean;
   isLandlord: boolean;
   isAgent: boolean;
@@ -154,6 +159,7 @@ export function resolveUserRoleInfo(
         backendRole: normalized,
         accountType: displayRole,
         isKnownRole: true,
+        isSupportedMobileRole: normalized !== 'legal_practitioner',
         isTenant: normalized === 'tenant',
         isLandlord: normalized === 'landlord',
         isAgent: normalized === 'agent',
@@ -171,6 +177,7 @@ export function resolveUserRoleInfo(
     backendRole: null,
     accountType: firstNonEmpty ? firstNonEmpty.trim() : 'Tenant',
     isKnownRole: false,
+    isSupportedMobileRole: false,
     isTenant: false,
     isLandlord: false,
     isAgent: false,
@@ -206,6 +213,21 @@ export function isServiceProviderRole(rawRole?: string | null): boolean {
  */
 export function isTenantRole(rawRole?: string | null): boolean {
   return normalizeBackendRole(rawRole) === 'tenant';
+}
+
+/**
+ * Returns true only when the role is one of the supported mobile application roles:
+ * tenant, landlord, agent, or service_provider.
+ * Returns false for legal_practitioner and unknown roles.
+ */
+export function isSupportedMobileRole(rawRole?: string | null): boolean {
+  const normalized = normalizeBackendRole(rawRole);
+  return (
+    normalized === 'tenant' ||
+    normalized === 'landlord' ||
+    normalized === 'agent' ||
+    normalized === 'service_provider'
+  );
 }
 
 /**

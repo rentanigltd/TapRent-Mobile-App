@@ -96,8 +96,6 @@ export const api = createApi({
     'Landlord',
     'Agent',
     'ServiceProvider',
-    'LegalProfile',
-    'LegalReview',
     'Inspections',
     'Notifications',
     'Conversations',

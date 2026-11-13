@@ -1,7 +1,6 @@
 import { FilterChips } from '@/components/home/FilterChips';
 import { FilterModal } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
-import { LegalPractitionerWorkspaceCard } from '@/components/home/LegalPractitionerWorkspaceCard';
 import { MatchAlertModal } from '@/components/home/MatchAlertModal';
 import { ServiceProviderJobFeed } from '@/components/home/ServiceProviderJobFeed';
 import { SponsoredSection } from '@/components/home/SponsoredSection';
@@ -10,14 +9,15 @@ import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Home = () => {
+    const router = useRouter();
     const {
         userName,
-        userEmail,
         userAvatar,
         isServiceProvider,
         isLegalPractitioner,
@@ -60,7 +60,6 @@ const Home = () => {
                 greeting={greeting}
                 avatarUrl={userAvatar}
                 isServiceProvider={isServiceProvider}
-                isLegalPractitioner={isLegalPractitioner}
                 isLandlordOrAgent={isLandlordOrAgent}
                 onCreateListingPress={handleCreateListingPress}
                 searchValue={searchQuery}
@@ -95,10 +94,25 @@ const Home = () => {
             )}
 
             {isLegalPractitioner ? (
-                <LegalPractitionerWorkspaceCard
-                    userName={userName}
-                    userEmail={userEmail}
-                />
+                <View style={styles.unsupportedRoleContainer}>
+                    <View style={styles.unsupportedRoleCard}>
+                        <Ionicons name="shield-outline" size={44} color={Palette.primary.forestGreen} />
+                        <Text style={styles.unsupportedRoleTitle}>Admin Platform Account</Text>
+                        <Text style={styles.unsupportedRoleBody}>
+                            Legal Practitioner features and review workflows are managed through the web Admin Portal.
+                            {'\n\n'}
+                            To use the RENTA mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
+                        </Text>
+                        <TouchableOpacity
+                            style={styles.switchRoleButton}
+                            onPress={() => router.push('/(app)/profile/switch-type' as any)}
+                            activeOpacity={0.8}
+                        >
+                            <Ionicons name="swap-horizontal" size={18} color="#FFFFFF" />
+                            <Text style={styles.switchRoleButtonText}>Switch Account Role</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
             ) : isServiceProvider ? (
                 <ServiceProviderJobFeed />
             ) : (
@@ -280,5 +294,51 @@ const styles = StyleSheet.create({
         fontFamily: 'P600',
         color: Palette.neutrals.ash,
         marginLeft: 2,
+    },
+    unsupportedRoleContainer: {
+        flex: 1,
+        padding: SpacingScale.lg,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    unsupportedRoleCard: {
+        backgroundColor: Palette.neutrals.white,
+        borderRadius: 16,
+        padding: SpacingScale.xl,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+        width: '100%',
+        maxWidth: 380,
+    },
+    unsupportedRoleTitle: {
+        ...Typography.h3,
+        fontFamily: 'P700',
+        color: Palette.neutrals.ink,
+        marginTop: SpacingScale.md,
+        marginBottom: SpacingScale.xs,
+        textAlign: 'center',
+    },
+    unsupportedRoleBody: {
+        ...Typography.bodyM,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        textAlign: 'center',
+        lineHeight: 20,
+        marginBottom: SpacingScale.lg,
+    },
+    switchRoleButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        backgroundColor: Palette.primary.forestGreen,
+        paddingHorizontal: SpacingScale.xl,
+        paddingVertical: SpacingScale.md,
+        borderRadius: 12,
+    },
+    switchRoleButtonText: {
+        ...Typography.bodyM,
+        fontFamily: 'P600',
+        color: '#FFFFFF',
     },
 });

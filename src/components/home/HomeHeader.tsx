@@ -17,7 +17,6 @@ interface HomeHeaderProps {
   greeting?: string;
   avatarUrl?: string;
   isServiceProvider?: boolean;
-  isLegalPractitioner?: boolean;
   isLandlordOrAgent?: boolean;
   onCreateListingPress?: () => void;
   searchValue?: string;
@@ -34,7 +33,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   greeting = 'Good Evening',
   avatarUrl = '',
   isServiceProvider = false,
-  isLegalPractitioner = false,
   isLandlordOrAgent = false,
   onCreateListingPress,
   searchValue = '',
@@ -51,7 +49,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     router.push('/(app)/profile');
   };
 
-  if (isServiceProvider || isLegalPractitioner) {
+  if (isServiceProvider) {
     return (
       <View style={styles.spHeaderContainer}>
         {/* Avatar + Welcome Text */}

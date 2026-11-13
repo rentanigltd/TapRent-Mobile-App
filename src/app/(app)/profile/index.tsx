@@ -46,7 +46,6 @@ export default function ProfileScreen() {
     isPrimeUser,
     isAgent,
     agentData,
-    legalProfileData,
     editAgencyName,
     setEditAgencyName,
     editLicenseNumber,
@@ -174,11 +173,6 @@ export default function ProfileScreen() {
           onEditOfficeCityChange={setEditOfficeCity}
           editOfficePostalCode={editOfficePostalCode}
           onEditOfficePostalCodeChange={setEditOfficePostalCode}
-          legalBarNumber={legalProfileData?.bar_number}
-          legalLawFirm={legalProfileData?.law_firm}
-          legalJurisdictionState={legalProfileData?.jurisdiction_state}
-          legalOfficeAddress={legalProfileData?.office_address}
-          legalIsVerified={legalProfileData?.is_verified}
         />
 
         {/* Save / Cancel Action Buttons */}

@@ -13,7 +13,7 @@ import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 import { UpdateTenantProfilePayload } from '@/types/tenant';
 import { AccountRole, SwitchableBackendRole } from '@/types/user';
 import { saveAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
-import { isLegalPractitionerRole, isSwitchableBackendRole } from '@/utils/roles';
+import { isSwitchableBackendRole } from '@/utils/roles';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -123,7 +123,6 @@ export default function SwitchTypeScreen() {
   const { toast, modal } = useToast();
   const currentRole = useSelector(selectAccountType);
   const user = useSelector(selectUser);
-  const isLegalPractitioner = isLegalPractitionerRole(currentRole);
 
   const [switchRoleApi, { isLoading: isSwitching }] = useSwitchRoleMutation();
   const [updateTenantProfile, { isLoading: isUpdatingTenant }] = useUpdateTenantProfileMutation();
@@ -258,16 +257,6 @@ export default function SwitchTypeScreen() {
   };
 
   const handleSelectRole = (roleItem: (typeof ROLES)[number]) => {
-    if (isLegalPractitioner) {
-      modal.error({
-        title: 'Role Switching Unavailable',
-        message:
-          'Legal Practitioner accounts are dedicated legal compliance profiles and do not support persona role switching.',
-        confirmLabel: 'OK',
-      });
-      return;
-    }
-
     if (!isSwitchableBackendRole(roleItem.roleKey)) {
       modal.error({
         title: 'Role Switching Unavailable',

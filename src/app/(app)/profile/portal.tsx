@@ -3,7 +3,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { isEligibleForPropertyInventoryRole } from '@/utils/propertyInventoryForm';
 import { isEligibleForRentReceiptRole } from '@/utils/rentReceiptForm';
-import { isLandlordOrAgentRole, isLegalPractitionerRole } from '@/utils/roles';
+import { isLandlordOrAgentRole } from '@/utils/roles';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -25,15 +25,12 @@ export default function GenerateLegalDocumentScreen() {
   const isEligibleForPropertyInventory =
     isEligibleForPropertyInventoryRole(accountType);
   const canGenerateTemplates = isLandlordOrAgentRole(accountType);
-  const isLegalPractitioner = isLegalPractitionerRole(accountType);
 
   const handleOpenDocPage = (doc: LegalDocDef) => {
     if (!canGenerateTemplates) {
       modal.error({
         title: 'Access Restricted',
-        message: isLegalPractitioner
-          ? 'Document generation templates are restricted to Landlord and Agent accounts. As a Legal Practitioner, use the Document Vault or your Legal Review Workspace.'
-          : 'Document generation templates can only be accessed by Landlord or Agent accounts.',
+        message: 'Document generation templates can only be accessed by Landlord or Agent accounts.',
       });
       return;
     }

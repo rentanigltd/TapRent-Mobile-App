@@ -20,7 +20,6 @@ import {
   useGetAgentProfileQuery,
   useUpdateAgentProfileMutation,
 } from "@/services/agentApi";
-import { useGetLegalProfileQuery } from "@/services/legalProfileApi";
 import {
   useGetUserProfileQuery,
   useUpdateGeneralKycMutation,
@@ -96,18 +95,6 @@ export function useProfile() {
     skip: !isServiceProvider,
   });
   const serviceProviderData = serviceProviderProfileRes?.data;
-
-  const { data: legalProfileRes } = useGetLegalProfileQuery(undefined, {
-    skip: !isLegalPractitioner,
-  });
-  const legalProfileData =
-    isLegalPractitioner &&
-    legalProfileRes?.data &&
-    (!user?.id ||
-      !legalProfileRes.data.user_id ||
-      legalProfileRes.data.user_id === user.id)
-      ? legalProfileRes.data
-      : undefined;
 
   // Edit Mode State
   const [isEditing, setIsEditing] = useState(false);
@@ -565,7 +552,6 @@ export function useProfile() {
     agentData,
     isLoadingAgentProfile,
     isLegalPractitioner,
-    legalProfileData,
     editAgencyName,
     setEditAgencyName,
     editLicenseNumber,
