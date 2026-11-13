@@ -1,7 +1,6 @@
 import type { RootState } from '@/store';
 import {
   BackendRole,
-  isLegalPractitionerRole,
   resolveUserRoleInfo,
 } from '@/utils/roles';
 
@@ -31,14 +30,6 @@ export const selectActiveBackendRole = (state: RootState): BackendRole | null =>
     activeRole: user?.activeRole,
     accountType: user?.accountType,
   }).backendRole;
-};
-
-export const selectIsLegalPractitioner = (state: RootState): boolean => {
-  const user = state.auth?.user;
-  return (
-    isLegalPractitionerRole(user?.activeRole) ||
-    isLegalPractitionerRole(user?.accountType)
-  );
 };
 
 export const selectIsPrimeUser = (state: RootState): boolean =>

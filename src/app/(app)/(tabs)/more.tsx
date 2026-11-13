@@ -96,9 +96,9 @@ const More = () => {
         ? "Agent Workspace"
         : accountType === "Tenant"
           ? "Tenant Services"
-          : accountType === "Legal Practitioner"
-            ? "Admin Managed Account"
-            : "Service Provider Hub";
+          : accountType === "Service Provider"
+            ? "Service Provider Hub"
+            : "Account Services";
 
   const roleItems: MenuItem[] = [];
 
@@ -264,7 +264,7 @@ const More = () => {
         onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "documents" } } as any),
       },
     );
-  } else if (accountType === "Legal Practitioner") {
+  } else {
     roleItems.push(
       {
         id: "documentVault",

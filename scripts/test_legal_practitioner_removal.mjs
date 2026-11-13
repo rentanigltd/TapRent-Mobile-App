@@ -136,13 +136,15 @@ runTest('LPR-07', 'No lawyer-only API hooks exported', () => {
 });
 
 // 8. Removed routes have safe handling
-runTest('LPR-08', 'Removed routes have safe fallback handling', () => {
-  const profileRoute = fs.readFileSync(path.resolve('src/app/(app)/profile/legal/profile.tsx'), 'utf8');
-  const queueRoute = fs.readFileSync(path.resolve('src/app/(app)/profile/legal/review-queue.tsx'), 'utf8');
-  const reviewRoute = fs.readFileSync(path.resolve('src/app/(app)/profile/legal/review/[id].tsx'), 'utf8');
-  assert.ok(profileRoute.includes('replace') || profileRoute.includes('Redirect'), 'profile.tsx must safely redirect');
-  assert.ok(queueRoute.includes('replace') || queueRoute.includes('Redirect'), 'review-queue.tsx must safely redirect');
-  assert.ok(reviewRoute.includes('replace') || reviewRoute.includes('Redirect'), 'review/[id].tsx must safely redirect');
+runTest('LPR-08', 'Removed routes have safe handling via generic +not-found handler', () => {
+  assert.ok(!fs.existsSync(path.resolve('src/app/(app)/profile/legal')), 'src/app/(app)/profile/legal directory must be deleted');
+  const appLayoutSource = fs.readFileSync(path.resolve('src/app/(app)/_layout.tsx'), 'utf8');
+  assert.ok(!appLayoutSource.includes('profile/legal/profile'), 'profile/legal/profile must not be in _layout.tsx');
+  assert.ok(!appLayoutSource.includes('profile/legal/review-queue'), 'profile/legal/review-queue must not be in _layout.tsx');
+  assert.ok(!appLayoutSource.includes('profile/legal/review/[id]'), 'profile/legal/review/[id] must not be in _layout.tsx');
+  assert.ok(fs.existsSync(path.resolve('src/app/+not-found.tsx')), 'src/app/+not-found.tsx must exist for generic route handling');
+  const rootLayoutSource = fs.readFileSync(path.resolve('src/app/_layout.tsx'), 'utf8');
+  assert.ok(rootLayoutSource.includes('+not-found'), '_layout.tsx must register +not-found screen');
 });
 
 // 9. Existing legal-practitioner backend role does not crash the app
@@ -293,6 +295,7 @@ runTest('LPR-29', 'No obsolete lawyer-specific menu entries in more.tsx', () => 
   const moreSource = fs.readFileSync(path.resolve('src/app/(app)/(tabs)/more.tsx'), 'utf8');
   assert.ok(!moreSource.includes('Legal Practitioner Workspace'), 'more.tsx must not have Legal Practitioner Workspace title');
   assert.ok(!moreSource.includes('Professional Profile'), 'more.tsx must not have lawyer Professional Profile entry');
+  assert.ok(!moreSource.includes('"Legal Practitioner"'), 'more.tsx must not have hardcoded Legal Practitioner checks');
 });
 
 // 30. Existing shared authentication remains functional

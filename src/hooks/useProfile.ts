@@ -73,7 +73,6 @@ export function useProfile() {
   const isTenant = roleInfo.isTenant;
   const isAgent = roleInfo.isAgent;
   const isServiceProvider = roleInfo.isServiceProvider;
-  const isLegalPractitioner = roleInfo.isLegalPractitioner;
 
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
     skip: !isTenant,
@@ -551,7 +550,6 @@ export function useProfile() {
     isAgent,
     agentData,
     isLoadingAgentProfile,
-    isLegalPractitioner,
     editAgencyName,
     setEditAgencyName,
     editLicenseNumber,

@@ -20,7 +20,7 @@ const Home = () => {
         userName,
         userAvatar,
         isServiceProvider,
-        isLegalPractitioner,
+        isUnsupportedRole,
         isLandlordOrAgent,
         handleCreateListingPress,
         greeting,
@@ -72,7 +72,7 @@ const Home = () => {
             />
 
             {/* Active Agent Filter Banner */}
-            {selectedAgentFilter && !isLegalPractitioner && (
+            {selectedAgentFilter && !isUnsupportedRole && (
                 <View style={styles.agentFilterBanner}>
                     <View style={styles.agentFilterContent}>
                         <Ionicons name="person-circle-outline" size={20} color={Palette.primary.forestGreen} />
@@ -93,13 +93,13 @@ const Home = () => {
                 </View>
             )}
 
-            {isLegalPractitioner ? (
+            {isUnsupportedRole ? (
                 <View style={styles.unsupportedRoleContainer}>
                     <View style={styles.unsupportedRoleCard}>
                         <Ionicons name="shield-outline" size={44} color={Palette.primary.forestGreen} />
                         <Text style={styles.unsupportedRoleTitle}>Admin Platform Account</Text>
                         <Text style={styles.unsupportedRoleBody}>
-                            Legal Practitioner features and review workflows are managed through the web Admin Portal.
+                            This account role is managed through the web Admin Portal and does not have dedicated mobile workspace features.
                             {'\n\n'}
                             To use the RENTA mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
                         </Text>
