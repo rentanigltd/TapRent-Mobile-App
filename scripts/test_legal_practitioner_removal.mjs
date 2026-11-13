@@ -148,7 +148,7 @@ runTest('LPR-08', 'Removed routes have safe handling via generic +not-found hand
 });
 
 // 9. Existing legal-practitioner backend role does not crash the app
-runTest('LPR-09', 'Existing legal-practitioner backend role does not crash the app', () => {
+runTest('LPR-09', 'Existing legal-practitioner backend role does not crash the app & cannot access protected actions', () => {
   const rolesMod = loadTsModule('src/utils/roles.ts');
   const normalized = rolesMod.normalizeBackendRole('legal_practitioner');
   assert.equal(normalized, 'legal_practitioner', 'normalizeBackendRole should recognize legal_practitioner');
@@ -156,6 +156,14 @@ runTest('LPR-09', 'Existing legal-practitioner backend role does not crash the a
   assert.equal(userRoleInfo.backendRole, 'legal_practitioner');
   assert.equal(userRoleInfo.isKnownRole, true);
   assert.equal(userRoleInfo.isSupportedMobileRole, false);
+  assert.equal(userRoleInfo.isTenant, false);
+  assert.equal(userRoleInfo.isLandlord, false);
+  assert.equal(userRoleInfo.isAgent, false);
+  assert.equal(userRoleInfo.isServiceProvider, false);
+  assert.equal(rolesMod.isLandlordOrAgentRole('legal_practitioner'), false);
+  assert.equal(rolesMod.isSupportedMobileRole('legal_practitioner'), false);
+  assert.equal(rolesMod.isSwitchableBackendRole('legal_practitioner'), false);
+  assert.equal(rolesMod.isLegalPractitionerRole, undefined, 'isLegalPractitionerRole helper must be completely removed');
 });
 
 // 10. No automatic unsupported-role conversion

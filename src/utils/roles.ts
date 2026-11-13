@@ -142,7 +142,6 @@ export function resolveUserRoleInfo(
   isLandlord: boolean;
   isAgent: boolean;
   isServiceProvider: boolean;
-  isLegalPractitioner: boolean;
 } {
   const candidates = [
     user?.active_role,
@@ -164,7 +163,6 @@ export function resolveUserRoleInfo(
         isLandlord: normalized === 'landlord',
         isAgent: normalized === 'agent',
         isServiceProvider: normalized === 'service_provider',
-        isLegalPractitioner: normalized === 'legal_practitioner',
       };
     }
   }
@@ -182,15 +180,7 @@ export function resolveUserRoleInfo(
     isLandlord: false,
     isAgent: false,
     isServiceProvider: false,
-    isLegalPractitioner: false,
   };
-}
-
-/**
- * Returns true only when the role is `legal_practitioner` / `Legal Practitioner`.
- */
-export function isLegalPractitionerRole(rawRole?: string | null): boolean {
-  return normalizeBackendRole(rawRole) === 'legal_practitioner';
 }
 
 /**
