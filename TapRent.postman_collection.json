@@ -12820,7 +12820,7 @@
                     "inventory-log"
                   ]
                 },
-                "description": "Submits 1–10 accuracy score + amenity checklist + discrepancy review.\n\nNote: the checklist is a map/object and you can create your own description of what you want to pick out and store as a check list for the listed property.\n\n**Body:**  \n\n``` json\n{\n  \"accuracy_score\": 95, // Overall accuracy score for the inventory review\n  \"checklist\": {\n    \"item_count_verified\": true, // Whether the item count was verified\n    \"item_condition_verified\": true, // Whether item conditions were verified\n    \"serial_numbers_verified\": false // Whether serial numbers were verified\n  },\n  \"review\": \"Inventory was mostly accurate, but some serial numbers could not be verified.\" // Optional reviewer comments\n}\n\n ```"
+                "description": "Submits 1–10 accuracy score + amenity checklist + discrepancy review.\n\nNote: the checklist is a map/object and you can create your own description of what you want to pick out and store as a check list for the listed property.\n\n**Body:**\n\n``` json\n{\n  \"accuracy_score\": 95, // Overall accuracy score for the inventory review\n  \"checklist\": {\n    \"item_count_verified\": true, // Whether the item count was verified\n    \"item_condition_verified\": true, // Whether item conditions were verified\n    \"serial_numbers_verified\": false // Whether serial numbers were verified\n  },\n  \"review\": \"Inventory was mostly accurate, but some serial numbers could not be verified.\" // Optional reviewer comments\n}\n\n ```"
               },
               "response": [
                 {
