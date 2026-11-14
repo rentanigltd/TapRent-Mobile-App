@@ -1,4 +1,8 @@
-import { LEGAL_DOCUMENTS, LegalDocDef } from '@/components/portal/legalDocuments';
+import {
+  getLegalDocumentAvailability,
+  LEGAL_DOCUMENTS,
+  LegalDocDef,
+} from '@/components/portal/legalDocuments';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { isEligibleForPropertyInventoryRole } from '@/utils/propertyInventoryForm';
@@ -132,39 +136,78 @@ export default function GenerateLegalDocumentScreen() {
         {/* <Text style={styles.sectionTitle}>Document Templates</Text> */}
 
         <View style={styles.docList}>
-          {LEGAL_DOCUMENTS.map((doc) => (
-            <TouchableOpacity
-              key={doc.id}
-              style={styles.docCard}
-              activeOpacity={0.8}
-              onPress={() => handleOpenDocPage(doc)}
-            >
-              <View style={styles.docIconBox}>
-                <Ionicons
-                  name={doc.icon as any}
-                  size={24}
-                  color={Palette.primary.darkGreen}
-                />
-              </View>
+          {LEGAL_DOCUMENTS.map((doc) => {
+            const availability = getLegalDocumentAvailability(doc.id);
+            const isSupported = availability.isSupported;
 
-              <View style={styles.docMeta}>
-                <Text style={styles.docTitle}>{doc.title}</Text>
-                <Text style={styles.docType}>{doc.type}</Text>
-                <Text style={styles.docDesc} numberOfLines={2}>
-                  {doc.description}
-                </Text>
-              </View>
+            return (
+              <TouchableOpacity
+                key={doc.id}
+                style={[styles.docCard, !isSupported && styles.docCardUnavailable]}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isSupported
+                    ? `${doc.title}, ${doc.type}`
+                    : `${doc.title}, ${doc.type}, ${availability.badgeLabel}`
+                }
+                accessibilityHint={
+                  isSupported
+                    ? 'Opens document generator'
+                    : 'Currently unavailable for document generation'
+                }
+                onPress={() => handleOpenDocPage(doc)}
+              >
+                <View style={[styles.docIconBox, !isSupported && styles.docIconBoxUnavailable]}>
+                  <Ionicons
+                    name={doc.icon as any}
+                    size={24}
+                    color={isSupported ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                  />
+                </View>
 
-              <View style={styles.generateBadge}>
-                <Ionicons
-                  name="create-outline"
-                  size={16}
-                  color={Palette.primary.darkGreen}
-                />
-                <Text style={styles.generateBadgeText}>Open</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
+                <View style={styles.docMeta}>
+                  <Text style={[styles.docTitle, !isSupported && styles.docTitleUnavailable]}>
+                    {doc.title}
+                  </Text>
+                  <Text style={[styles.docType, !isSupported && styles.docTypeUnavailable]}>
+                    {doc.type}
+                  </Text>
+                  <Text style={styles.docDesc} numberOfLines={2}>
+                    {doc.description}
+                  </Text>
+                  {!isSupported && availability.badgeLabel ? (
+                    <View style={styles.unavailableStatusRow}>
+                      <Ionicons
+                        name="time-outline"
+                        size={12}
+                        color={Palette.neutrals.ash}
+                      />
+                      <Text style={styles.unavailableStatusText}>
+                        {availability.badgeLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+
+                <View style={[styles.generateBadge, !isSupported && styles.unavailableBadge]}>
+                  <Ionicons
+                    name={isSupported ? 'create-outline' : 'information-circle-outline'}
+                    size={16}
+                    color={isSupported ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                  />
+                  <Text
+                    style={[
+                      styles.generateBadgeText,
+                      !isSupported && styles.unavailableBadgeText,
+                    ]}
+                  >
+                    {isSupported ? 'Open' : 'Unavailable'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -325,5 +368,37 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
     fontSize: 11,
+  },
+  docCardUnavailable: {
+    backgroundColor: Palette.neutrals.offWhite,
+    borderColor: Palette.neutrals.border,
+    opacity: 0.9,
+  },
+  docIconBoxUnavailable: {
+    backgroundColor: Palette.neutrals.border,
+  },
+  docTitleUnavailable: {
+    color: Palette.neutrals.charcoal,
+  },
+  docTypeUnavailable: {
+    color: Palette.neutrals.ash,
+  },
+  unavailableStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 6,
+  },
+  unavailableStatusText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+  },
+  unavailableBadge: {
+    backgroundColor: Palette.neutrals.border,
+  },
+  unavailableBadgeText: {
+    color: Palette.neutrals.ash,
   },
 });

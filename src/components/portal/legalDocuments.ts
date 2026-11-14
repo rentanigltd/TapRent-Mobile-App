@@ -1,9 +1,44 @@
+export type LegalDocAvailabilityStatus = 'supported' | 'unavailable';
+
+export const SUPPORTED_LEGAL_DOCUMENT_IDS = ['2', '5'] as const;
+
+export const LEGAL_DOC_UNAVAILABLE_BADGE_LABEL = 'Unavailable — backend integration pending';
+export const LEGAL_DOC_UNAVAILABLE_TITLE = 'Document generation unavailable';
+export const LEGAL_DOC_UNAVAILABLE_MESSAGE =
+  'This document template is not yet supported by the current backend integration. You cannot generate or download this document here at this time.';
+
+export interface LegalDocAvailability {
+  id: string;
+  isSupported: boolean;
+  status: LegalDocAvailabilityStatus;
+  badgeLabel: string | null;
+  title: string;
+  message: string;
+}
+
 export interface LegalDocDef {
   id: string;
   title: string;
   type: string;
   icon: string;
   description: string;
+  availability: LegalDocAvailabilityStatus;
+}
+
+export function getLegalDocumentAvailability(id?: string | null): LegalDocAvailability {
+  const normalizedId = typeof id === 'string' ? id.trim() : '';
+  const isSupported = SUPPORTED_LEGAL_DOCUMENT_IDS.includes(
+    normalizedId as (typeof SUPPORTED_LEGAL_DOCUMENT_IDS)[number]
+  );
+
+  return {
+    id: normalizedId,
+    isSupported,
+    status: isSupported ? 'supported' : 'unavailable',
+    badgeLabel: isSupported ? null : LEGAL_DOC_UNAVAILABLE_BADGE_LABEL,
+    title: isSupported ? 'Supported' : LEGAL_DOC_UNAVAILABLE_TITLE,
+    message: isSupported ? '' : LEGAL_DOC_UNAVAILABLE_MESSAGE,
+  };
 }
 
 export const LEGAL_DOCUMENTS: LegalDocDef[] = [
@@ -14,6 +49,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'document-text-outline',
     description:
       'Residential lease agreement with enforceable covenants, caution terms, and digital execution.',
+    availability: 'unavailable',
   },
   {
     id: '2',
@@ -22,6 +58,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'receipt-outline',
     description:
       'Itemized rent receipt with caution deposit, service charges, and property identifier.',
+    availability: 'supported',
   },
   {
     id: '3',
@@ -30,6 +67,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'warning-outline',
     description:
       'Formal statutory notice served to tenant to quit and deliver up possession of premises.',
+    availability: 'unavailable',
   },
   {
     id: '4',
@@ -38,6 +76,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'business-outline',
     description:
       "Official legal notice of owner's intention to apply to court to recover possession.",
+    availability: 'unavailable',
   },
   {
     id: '5',
@@ -46,6 +85,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'clipboard-outline',
     description:
       'Detailed move-in / move-out inventory documenting physical state of fixtures and utilities.',
+    availability: 'supported',
   },
   {
     id: '6',
@@ -54,6 +94,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'shield-checkmark-outline',
     description:
       'Guarantor undertaking form guaranteeing payment of rent and adherence to lease covenants.',
+    availability: 'unavailable',
   },
   {
     id: '7',
@@ -62,6 +103,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'cash-outline',
     description:
       'Formal written demand notice for default arrears with statutory payment deadline.',
+    availability: 'unavailable',
   },
   {
     id: '8',
@@ -70,6 +112,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'exit-outline',
     description:
       'Final demand requiring tenant to deliver up keys and peaceful vacant possession.',
+    availability: 'unavailable',
   },
 ];
 
