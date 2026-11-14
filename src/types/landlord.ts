@@ -80,22 +80,31 @@ export interface LandlordApplicationItem {
 }
 
 export interface LandlordTenantItem {
-    id: string;
     tenancy_id: string;
+    id: string;
     property_id: string;
+    property_title: string;
+    property_address?: string;
+    unit_number?: string;
     tenant_id?: string;
     tenant_name: string;
     tenant_email?: string;
     tenant_phone?: string;
     email?: string;
     phone_number?: string;
+    landlord_id?: string;
+    application_id?: string;
     rent_amount: string | number;
+    payment_frequency?: string;
+    caution_fee?: number | string;
+    service_charge?: number | string;
     start_date: string;
     end_date: string;
     days_remaining?: number;
-    status: 'active' | 'terminated' | 'expired';
-    property_title: string;
-    property_address?: string;
+    status: 'active' | 'terminated' | 'expired' | string;
+    payment_status?: string | null;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export interface AssignOfflineTenantPayload {

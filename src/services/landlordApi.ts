@@ -88,7 +88,7 @@ export const landlordApi = api.injectEndpoints({
         method: 'POST',
         body: { reason },
       }),
-      invalidatesTags: ['Landlord'],
+      invalidatesTags: ['Landlord', 'Tenant', 'Properties'],
     }),
 
     assignOfflineTenant: builder.mutation<ApiResponse<void>, { property_id: string; body: AssignOfflineTenantPayload }>({
@@ -121,7 +121,7 @@ export const landlordApi = api.injectEndpoints({
           body: normalizedBody,
         };
       },
-      invalidatesTags: ['Landlord'],
+      invalidatesTags: ['Landlord', 'Tenant', 'Properties'],
     }),
 
     createInspectionSlot: builder.mutation<ApiResponse<SingleSlotResponseData>, { property_id: string; body: CreateSingleSlotPayload }>({

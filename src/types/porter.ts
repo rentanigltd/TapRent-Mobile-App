@@ -19,21 +19,42 @@ export interface MaintenanceTicket {
   conversationId?: string;
 }
 
+export type VerifiedPaymentStatusCode =
+  | 'unavailable'
+  | 'paid'
+  | 'unpaid'
+  | 'overdue'
+  | 'partially_paid'
+  | 'pending_payment';
+
 export interface PorterLeaseSummary {
   hasActiveLease: boolean;
+  tenancyId?: string;
+  propertyId?: string;
   propertyTitle?: string;
   propertyAddress?: string;
   propertyImage?: string;
   startDate?: string;
   endDate?: string;
-  daysRemaining?: number;
+  startDateDisplay?: string;
+  endDateDisplay?: string;
+  daysRemaining?: number | null;
+  leaseCountdownLabel?: string;
   rentAmount?: string;
+  rentAmountNumber?: number | null;
+  cautionFee?: number | null;
+  serviceCharge?: number | null;
   paymentFrequency?: string;
-  paymentStatus?: 'Paid' | 'Due Soon' | 'Overdue';
+  tenancyStatus?: string;
+  tenancyStatusLabel?: string;
+  isPaymentVerified?: boolean;
+  paymentStatusCode?: VerifiedPaymentStatusCode;
+  paymentStatus?: string;
+  paymentStatusShort?: string;
   landlordId?: string;
   landlordName?: string;
-  landlordPhone?: string;
-  landlordEmail?: string;
+  landlordPhone?: string | null;
+  landlordEmail?: string | null;
 }
 
 export interface LandlordMetricsSummary {
@@ -51,6 +72,7 @@ export interface LandlordMetricsSummary {
 
 export interface AgentMetricsSummary {
   listingsCount: number;
+  activeTenancies?: number;
   applicationsCount: number;
   pendingInspections: number;
   estimatedCommission: string;

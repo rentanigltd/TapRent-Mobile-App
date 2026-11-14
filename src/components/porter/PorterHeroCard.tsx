@@ -54,18 +54,26 @@ export function PorterHeroCard({
                 style={[
                   styles.metricVal,
                   {
-                    color:
-                      leaseSummary?.paymentStatus === 'Paid'
-                        ? Palette.semantic.successGreen
-                        : leaseSummary?.paymentStatus === 'Due Soon'
-                        ? '#D97706'
-                        : Palette.semantic.error,
+                    fontSize: leaseSummary?.isPaymentVerified ? 18 : 13,
+                    color: !leaseSummary?.hasActiveLease
+                      ? Palette.neutrals.ash
+                      : !leaseSummary?.isPaymentVerified
+                        ? '#4B5563'
+                        : leaseSummary.paymentStatusCode === 'paid'
+                          ? Palette.semantic.successGreen
+                          : leaseSummary.paymentStatusCode === 'overdue' ||
+                              leaseSummary.paymentStatusCode === 'unpaid'
+                            ? Palette.semantic.error
+                            : '#D97706',
                   },
                 ]}
+                numberOfLines={1}
               >
-                {leaseSummary?.paymentStatus || 'None'}
+                {leaseSummary?.hasActiveLease
+                  ? leaseSummary.paymentStatusShort || 'Unavailable'
+                  : '—'}
               </Text>
-              <Text style={styles.metricLabel}>Rent Status</Text>
+              <Text style={styles.metricLabel}>Payment Status</Text>
             </View>
           </>
         )}

@@ -1,4 +1,5 @@
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
+import { useGetConversationsQuery } from '@/services/chatApi';
 import {
   useGetLandlordApplicationsQuery,
   useGetLandlordDashboardQuery,
@@ -15,7 +16,15 @@ import {
   MaintenanceTicket,
   PorterLeaseSummary,
 } from '@/types/porter';
-import { useGetConversationsQuery } from '@/services/chatApi';
+import {
+  canRoleAccessOwnerTenants,
+  canRoleViewTenantActiveLease,
+  ClassifiedTenancyError,
+  classifyTenancyError,
+  normalizeActiveTenancy,
+  NormalizedOwnerTenantRecord,
+  normalizeLandlordTenantsList,
+} from '@/utils/tenancyNormalizer';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -26,77 +35,106 @@ export function usePorterHub() {
   const { toast } = useToast();
   const accountType = useSelector(selectAccountType) || 'Tenant';
   const user = useSelector(selectUser);
+  const backendRole = user?.activeRole;
 
   const [activeTab, setActiveTab] = useState<'overview' | 'tickets' | 'documents'>('overview');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Tenant API queries (only run when tenant)
-  const isTenant = accountType === 'Tenant';
-  const isLandlord = accountType === 'Landlord';
-  const isAgent = accountType === 'Agent';
+  // Authoritative role guards (blocks unsupported legal_practitioner and cross-role queries)
+  const isTenant = canRoleViewTenantActiveLease(accountType, backendRole);
+  const isOwnerRole = canRoleAccessOwnerTenants(accountType, backendRole);
+  const isLandlord = isOwnerRole && accountType === 'Landlord';
+  const isAgent = isOwnerRole && accountType === 'Agent';
 
-  // Backend conversations query (shared across tenant, landlord, and artisan)
+  // Backend conversations query (shared across supported roles)
   const {
     data: conversationsRes,
     isLoading: isLoadingConversations,
     refetch: refetchConversations,
   } = useGetConversationsQuery();
 
+  // Tenant API queries (only run when authorized Tenant)
   const {
     data: activeTenancyRes,
     isLoading: isLoadingTenancy,
+    isFetching: isFetchingTenancy,
+    isError: isTenancyError,
+    error: tenancyError,
     refetch: refetchTenancy,
-  } = useGetActiveTenancyQuery(undefined, { skip: !isTenant });
+  } = useGetActiveTenancyQuery(undefined, {
+    skip: !isTenant,
+    refetchOnMountOrArgChange: true,
+  });
 
   const {
     data: tenantAppsRes,
     refetch: refetchTenantApps,
-  } = useGetTenantApplicationsQuery(undefined, { skip: !isTenant });
+  } = useGetTenantApplicationsQuery(undefined, {
+    skip: !isTenant,
+    refetchOnMountOrArgChange: true,
+  });
 
-  // Landlord API queries (only run when landlord)
+  // Landlord dashboard query (Landlord only)
   const {
     data: landlordDashboardRes,
     isLoading: isLoadingDashboard,
     refetch: refetchDashboard,
-  } = useGetLandlordDashboardQuery(undefined, { skip: !isLandlord });
+  } = useGetLandlordDashboardQuery(undefined, {
+    skip: !isLandlord,
+    refetchOnMountOrArgChange: true,
+  });
 
+  // Active tenants query (enabled for both authorized Landlord and Agent roles)
   const {
     data: landlordTenantsRes,
+    isLoading: isLoadingTenants,
+    isFetching: isFetchingTenants,
+    isError: isTenantsError,
+    error: tenantsError,
     refetch: refetchTenants,
-  } = useGetLandlordTenantsQuery(undefined, { skip: !isLandlord });
+  } = useGetLandlordTenantsQuery(undefined, {
+    skip: !isOwnerRole,
+    refetchOnMountOrArgChange: true,
+  });
 
   const {
     data: landlordAppsRes,
     refetch: refetchLandlordApps,
-  } = useGetLandlordApplicationsQuery(undefined, { skip: !isLandlord && !isAgent });
+  } = useGetLandlordApplicationsQuery(undefined, {
+    skip: !isOwnerRole,
+    refetchOnMountOrArgChange: true,
+  });
 
   // My Properties (Landlord or Agent)
   const {
     data: myProperties,
     isLoading: isLoadingProperties,
     refetch: refetchProperties,
-  } = useGetMyPropertiesQuery(undefined, { skip: isTenant });
+  } = useGetMyPropertiesQuery(undefined, {
+    skip: !isOwnerRole,
+    refetchOnMountOrArgChange: true,
+  });
 
   // Map backend service request conversations to MaintenanceTicket objects
   const tickets: MaintenanceTicket[] = useMemo(() => {
     const rawData = conversationsRes?.data;
-    let list: any[] = [];
+    let list: Record<string, any>[] = [];
     if (Array.isArray(rawData)) {
       list = rawData;
     } else if (rawData && typeof rawData === 'object') {
-      if (Array.isArray((rawData as any).conversations)) {
-        list = (rawData as any).conversations;
-      } else if (Array.isArray((rawData as any).items)) {
-        list = (rawData as any).items;
+      if (Array.isArray((rawData as Record<string, any>).conversations)) {
+        list = (rawData as Record<string, any>).conversations;
+      } else if (Array.isArray((rawData as Record<string, any>).items)) {
+        list = (rawData as Record<string, any>).items;
       }
     }
 
-    const serviceConvs = list.filter((c: any) => c.context_type === 'service_request');
+    const serviceConvs = list.filter((c) => c.context_type === 'service_request');
 
-    return serviceConvs.map((c: any) => {
+    return serviceConvs.map((c) => {
       const msg = c.last_message_preview || '';
       let tradeLabel = 'General Maintenance';
-      let trade = 'general';
+      const trade = 'general';
       let cleanDesc = msg;
       let urgency: MaintenanceTicket['urgency'] = 'normal';
 
@@ -119,11 +157,14 @@ export function usePorterHub() {
         status: (c.status || 'submitted') as MaintenanceTicket['status'],
         createdAt: c.created_at || new Date().toISOString(),
         conversationId: c.id,
-        assignedArtisan: c.recipient && c.recipient.role === 'service_provider' ? {
-          name: c.recipient.full_name || 'Assigned Artisan',
-          phone: c.recipient.phone_number || '',
-          trade: tradeLabel,
-        } : undefined,
+        assignedArtisan:
+          c.recipient && c.recipient.role === 'service_provider'
+            ? {
+                name: c.recipient.full_name || 'Assigned Artisan',
+                phone: c.recipient.phone_number || '',
+                trade: tradeLabel,
+              }
+            : undefined,
       };
     });
   }, [conversationsRes]);
@@ -136,9 +177,9 @@ export function usePorterHub() {
         isTenant && refetchTenancy(),
         isTenant && refetchTenantApps(),
         isLandlord && refetchDashboard(),
-        isLandlord && refetchTenants(),
-        (isLandlord || isAgent) && refetchLandlordApps(),
-        !isTenant && refetchProperties(),
+        isOwnerRole && refetchTenants(),
+        isOwnerRole && refetchLandlordApps(),
+        isOwnerRole && refetchProperties(),
       ]);
     } finally {
       setIsRefreshing(false);
@@ -146,7 +187,7 @@ export function usePorterHub() {
   }, [
     isTenant,
     isLandlord,
-    isAgent,
+    isOwnerRole,
     refetchConversations,
     refetchTenancy,
     refetchTenantApps,
@@ -156,69 +197,69 @@ export function usePorterHub() {
     refetchProperties,
   ]);
 
-  // Tenant lease computation
+  // Classify errors for Tenant Active Lease and Landlord/Agent Active Tenants
+  const tenancyErrorInfo: ClassifiedTenancyError | null = useMemo(() => {
+    if (!isTenant || !isTenancyError) {
+      return null;
+    }
+    return classifyTenancyError(tenancyError, 'active_lease');
+  }, [isTenant, isTenancyError, tenancyError]);
+
+  const tenantsErrorInfo: ClassifiedTenancyError | null = useMemo(() => {
+    if (!isOwnerRole || !isTenantsError) {
+      return null;
+    }
+    return classifyTenancyError(tenantsError, 'owner_tenants');
+  }, [isOwnerRole, isTenantsError, tenantsError]);
+
+  // Tenant Active Lease normalization (recognizes tenancy_id + flat fields; never infers Paid from days_remaining)
   const leaseSummary: PorterLeaseSummary = useMemo(() => {
-    const tenancy = activeTenancyRes?.data;
-    if (!tenancy || !tenancy.id || tenancy.status !== 'active') {
-      return {
-        hasActiveLease: false,
-      };
+    return normalizeActiveTenancy(activeTenancyRes, {
+      accountType,
+      backendRole,
+      hasError: Boolean(tenancyErrorInfo?.isErrorState),
+    });
+  }, [activeTenancyRes, accountType, backendRole, tenancyErrorInfo]);
+
+  // Landlord & Agent Active Tenants normalization (role-isolated, never fabricates IDs or Paid status)
+  const tenantRoster: NormalizedOwnerTenantRecord[] = useMemo(() => {
+    return normalizeLandlordTenantsList(landlordTenantsRes, {
+      accountType,
+      backendRole,
+      hasError: isTenantsError,
+    });
+  }, [landlordTenantsRes, accountType, backendRole, isTenantsError]);
+
+  const safeLandlordTenants = useMemo(() => {
+    if (!isOwnerRole || isTenantsError || !Array.isArray(landlordTenantsRes?.data)) {
+      return [];
     }
+    return landlordTenantsRes.data;
+  }, [isOwnerRole, isTenantsError, landlordTenantsRes]);
 
-    const endDate = tenancy.end_date ? new Date(tenancy.end_date) : null;
-    let daysRemaining = 0;
-    let paymentStatus: 'Paid' | 'Due Soon' | 'Overdue' = 'Paid';
-
-    if (endDate && !isNaN(endDate.getTime())) {
-      daysRemaining = Math.ceil((endDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-      if (daysRemaining < 0) {
-        paymentStatus = 'Overdue';
-      } else if (daysRemaining <= 30) {
-        paymentStatus = 'Due Soon';
-      } else {
-        paymentStatus = 'Paid';
-      }
+  const safeMyProperties = useMemo(() => {
+    if (!isOwnerRole || !Array.isArray(myProperties)) {
+      return [];
     }
+    return myProperties;
+  }, [isOwnerRole, myProperties]);
 
-    const rentNum = parseFloat(tenancy.rent_amount);
-    const rentAmountFormatted = !isNaN(rentNum)
-      ? `₦${rentNum.toLocaleString()}`
-      : tenancy.rent_amount || '₦0';
-
-    return {
-      hasActiveLease: true,
-      propertyTitle: tenancy.property?.title || 'Active Residential Lease',
-      propertyAddress: tenancy.property?.location || 'Verified Property Location',
-      propertyImage:
-        tenancy.property?.images?.[0] ||
-        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
-      startDate: tenancy.start_date,
-      endDate: tenancy.end_date,
-      daysRemaining,
-      rentAmount: rentAmountFormatted,
-      paymentFrequency: tenancy.payment_frequency || 'Annual',
-      paymentStatus,
-      landlordId: tenancy.landlord_id || tenancy.landlord?.id,
-      landlordName: tenancy.landlord?.full_name || 'Assigned Landlord',
-      landlordPhone: tenancy.landlord?.phone_number || '+234 800 000 0000',
-      landlordEmail: tenancy.landlord?.email || 'landlord@renta.ng',
-    };
-  }, [activeTenancyRes]);
-
-  // Landlord metrics computation
+  // Landlord & Owner metrics computation
   const landlordMetrics: LandlordMetricsSummary = useMemo(() => {
-    const dashboard = landlordDashboardRes?.data;
-    const totalProps = dashboard?.total_properties ?? myProperties?.length ?? 0;
+    const dashboard = isLandlord ? landlordDashboardRes?.data : undefined;
+    const totalProps = dashboard?.total_properties ?? safeMyProperties.length ?? 0;
     const activeTenants =
       dashboard?.active_tenancies ??
-      landlordTenantsRes?.data?.filter((t) => t.status === 'active').length ??
+      tenantRoster.filter((t) => t.isActive).length ??
       0;
-    const occupancy = totalProps > 0 ? Math.round((activeTenants / totalProps) * 100) : 0;
+    const occupancy =
+      totalProps > 0 ? Math.min(100, Math.round((activeTenants / totalProps) * 100)) : 0;
     const rev = dashboard?.total_revenue ?? 0;
     const pendingApps =
       dashboard?.pending_applications ??
-      landlordAppsRes?.data?.filter((a) => a.status === 'pending').length ??
-      0;
+      (isOwnerRole && Array.isArray(landlordAppsRes?.data)
+        ? landlordAppsRes.data.filter((a) => a.status === 'pending').length
+        : 0);
 
     return {
       totalProperties: totalProps,
@@ -226,43 +267,61 @@ export function usePorterHub() {
       occupancyRate: occupancy,
       totalRevenue: rev,
       pendingApplications: pendingApps,
-      recentActivities: dashboard?.recent_activities?.map((act) => ({
-        id: act.id,
-        description: act.description,
-        createdAt: act.created_at,
-      })) || [],
+      recentActivities:
+        dashboard?.recent_activities?.map((act) => ({
+          id: act.id,
+          description: act.description,
+          createdAt: act.created_at,
+        })) || [],
     };
-  }, [landlordDashboardRes, myProperties, landlordTenantsRes, landlordAppsRes]);
+  }, [isLandlord, isOwnerRole, landlordDashboardRes, safeMyProperties, tenantRoster, landlordAppsRes]);
 
   // Agent metrics computation
   const agentMetrics: AgentMetricsSummary = useMemo(() => {
-    const listingsCount = myProperties?.length ?? 0;
+    const listingsCount = safeMyProperties.length ?? 0;
+    const activeTenanciesCount = tenantRoster.filter((t) => t.isActive).length;
     const applicationsCount =
-      landlordAppsRes?.data?.filter((a) => a.status === 'pending').length ?? 0;
+      isOwnerRole && Array.isArray(landlordAppsRes?.data)
+        ? landlordAppsRes.data.filter((a) => a.status === 'pending').length
+        : 0;
 
     return {
       listingsCount,
+      activeTenancies: activeTenanciesCount,
       applicationsCount,
       pendingInspections: 0,
       estimatedCommission: '₦0',
     };
-  }, [myProperties, landlordAppsRes]);
+  }, [isOwnerRole, safeMyProperties, tenantRoster, landlordAppsRes]);
 
-  const pendingAppsCount = tenantAppsRes?.data?.length || 0;
+  const pendingAppsCount = useMemo(() => {
+    if (!isTenant || !Array.isArray(tenantAppsRes?.data)) {
+      return 0;
+    }
+    return tenantAppsRes.data.filter((a) => !a.status || a.status === 'pending').length;
+  }, [isTenant, tenantAppsRes]);
 
   const isLoading =
     isLoadingConversations ||
     (isTenant && isLoadingTenancy) ||
-    (isLandlord && (isLoadingDashboard || isLoadingProperties));
+    (isOwnerRole && (isLoadingTenants || isLoadingProperties)) ||
+    (isLandlord && isLoadingDashboard);
 
   return {
     router,
     toast,
     accountType,
     user,
+    isTenant,
+    isLandlord,
+    isAgent,
+    isOwnerRole,
     activeTab,
     setActiveTab,
     leaseSummary,
+    isLoadingTenancy: isTenant && (isLoadingTenancy || isFetchingTenancy),
+    tenancyErrorInfo,
+    retryTenancy: refetchTenancy,
     landlordMetrics,
     agentMetrics,
     pendingAppsCount,
@@ -271,7 +330,11 @@ export function usePorterHub() {
     isRefreshing,
     onRefresh,
     reloadTickets: refetchConversations,
-    landlordTenants: Array.isArray(landlordTenantsRes?.data) ? landlordTenantsRes.data : [],
-    myProperties: Array.isArray(myProperties) ? myProperties : [],
+    tenantRoster,
+    isLoadingTenants: isOwnerRole && (isLoadingTenants || isFetchingTenants),
+    tenantsErrorInfo,
+    retryTenants: refetchTenants,
+    landlordTenants: safeLandlordTenants,
+    myProperties: safeMyProperties,
   };
 }

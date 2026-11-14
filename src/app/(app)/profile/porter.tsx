@@ -81,9 +81,14 @@ export default function PorterScreen() {
     toast,
     accountType,
     user,
+    isTenant,
+    isOwnerRole,
     activeTab,
     setActiveTab,
     leaseSummary,
+    isLoadingTenancy,
+    tenancyErrorInfo,
+    retryTenancy,
     landlordMetrics,
     agentMetrics,
     pendingAppsCount,
@@ -91,7 +96,9 @@ export default function PorterScreen() {
     isLoading,
     isRefreshing,
     onRefresh,
-    landlordTenants,
+    tenantRoster,
+    tenantsErrorInfo,
+    retryTenants,
     myProperties,
   } = usePorterHub();
 
@@ -126,27 +133,14 @@ export default function PorterScreen() {
     end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
   });
 
-  // Map real backend tenants from GET /landlord/tenants
-  const tenantRoster = React.useMemo(() => {
-    return ((landlordTenants as TenancyRecordItem[]) || []).map((t) => ({
-      rawItem: t,
-      id: t.tenancy_id || t.id || `ten_${Math.random()}`,
-      name: t.tenant_name || 'Tenant',
-      phone: t.tenant_phone || '',
-      email: t.tenant_email || '',
-      rentaId: t.tenant_id ? `RENTA-${String(t.tenant_id).slice(0, 6)}` : '',
-      property: t.property_title || t.property_address || 'Property',
-      unitNumber: t.unit_number || 'Unit 1',
-      rentAmount: formatCurrencyPerYear(t.rent_amount, 'Active Lease'),
-      leasePeriod: t.start_date && t.end_date ? `${t.start_date} – ${t.end_date}` : 'Active',
-      paymentStatus: (t.days_remaining !== undefined && t.days_remaining < 30 ? `Due in ${t.days_remaining} days` : 'Paid') as string,
-    }));
-  }, [landlordTenants]);
-
   // Map vacant properties from real myProperties (properties with no active tenant)
   const occupiedPropertyIds = React.useMemo(() => {
-    return new Set(((landlordTenants as TenancyRecordItem[]) || []).map((t) => t.property_id));
-  }, [landlordTenants]);
+    return new Set(
+      tenantRoster
+        .map((t) => t.propertyId)
+        .filter((pid): pid is string => typeof pid === 'string' && pid.length > 0)
+    );
+  }, [tenantRoster]);
 
   const vacantProperties = React.useMemo(() => {
     return ((myProperties as PropertyRecordItem[]) || [])
@@ -304,14 +298,17 @@ export default function PorterScreen() {
         {/* Tab 1: Overview */}
         {activeTab === 'overview' && (
           <View style={styles.tabContent}>
-            {accountType === 'Tenant' && (
+            {isTenant && (
               <TenantLeaseCard
                 summary={leaseSummary}
                 pendingAppsCount={pendingAppsCount}
+                isLoading={isLoadingTenancy}
+                errorInfo={tenancyErrorInfo}
+                onRetry={retryTenancy}
               />
             )}
 
-            {(accountType === 'Landlord' || accountType === 'Agent') && (
+            {isOwnerRole && (
               <>
                 <LandlordMetricsCard metrics={landlordMetrics} />
 
@@ -373,7 +370,31 @@ export default function PorterScreen() {
 
                   {/* Occupied List: Tenant Roster with Management Toolbars */}
                   {propertyViewFilter === 'Occupied' && (
-                    tenantRoster.length > 0 ? (
+                    tenantsErrorInfo?.isErrorState ? (
+                      <View style={styles.emptyRosterBox}>
+                        <Ionicons
+                          name={
+                            tenantsErrorInfo.kind === 'forbidden'
+                              ? 'lock-closed-outline'
+                              : 'alert-circle-outline'
+                          }
+                          size={36}
+                          color={tenantsErrorInfo.kind === 'forbidden' ? '#B45309' : '#DC2626'}
+                        />
+                        <Text style={styles.emptyRosterTitle}>{tenantsErrorInfo.title}</Text>
+                        <Text style={styles.emptyRosterSubtitle}>{tenantsErrorInfo.message}</Text>
+                        {tenantsErrorInfo.canRetry && (
+                          <TouchableOpacity
+                            style={[styles.addTenantBtn, { marginTop: 12 }]}
+                            activeOpacity={0.8}
+                            onPress={retryTenants}
+                          >
+                            <Ionicons name="refresh-outline" size={14} color={Palette.neutrals.white} />
+                            <Text style={styles.addTenantBtnText}>Retry</Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    ) : tenantRoster.length > 0 ? (
                       <View style={styles.rosterList}>
                         {tenantRoster.map((tenant) => (
                           <View key={tenant.id} style={styles.tenantItemCard}>
@@ -384,27 +405,39 @@ export default function PorterScreen() {
                               <View style={{ flex: 1 }}>
                                 <Text style={styles.tenantName}>{tenant.name}</Text>
                                 <Text style={styles.tenantPhone}>
-                                  {tenant.phone}{tenant.rentaId ? ` • ${tenant.rentaId}` : ''}
+                                  {tenant.phone || tenant.email || 'Contact not provided'}
+                                  {tenant.rentaId ? ` • ${tenant.rentaId}` : ''}
                                 </Text>
                               </View>
-                              <View
-                                style={[
-                                  styles.paymentBadge,
-                                  tenant.paymentStatus === 'Paid'
-                                    ? styles.paymentBadgePaid
-                                    : styles.paymentBadgeDue,
-                                ]}
-                              >
-                                <Text
+                              <View style={styles.tenantBadgesCol}>
+                                <View style={styles.tenancyStatusBadge}>
+                                  <Text style={styles.tenancyStatusBadgeText}>
+                                    {tenant.tenancyStatusLabel}
+                                  </Text>
+                                </View>
+                                <View
                                   style={[
-                                    styles.paymentBadgeText,
-                                    tenant.paymentStatus === 'Paid'
-                                      ? styles.paymentBadgeTextPaid
-                                      : styles.paymentBadgeTextDue,
+                                    styles.paymentBadge,
+                                    !tenant.isPaymentVerified
+                                      ? styles.paymentBadgeNeutral
+                                      : tenant.paymentStatusCode === 'paid'
+                                        ? styles.paymentBadgePaid
+                                        : styles.paymentBadgeDue,
                                   ]}
                                 >
-                                  {tenant.paymentStatus}
-                                </Text>
+                                  <Text
+                                    style={[
+                                      styles.paymentBadgeText,
+                                      !tenant.isPaymentVerified
+                                        ? styles.paymentBadgeTextNeutral
+                                        : tenant.paymentStatusCode === 'paid'
+                                          ? styles.paymentBadgeTextPaid
+                                          : styles.paymentBadgeTextDue,
+                                    ]}
+                                  >
+                                    {tenant.paymentStatus}
+                                  </Text>
+                                </View>
                               </View>
                             </View>
 
@@ -417,7 +450,12 @@ export default function PorterScreen() {
 
                             <View style={styles.tenantFooterRow}>
                               <Text style={styles.tenantRentText}>{tenant.rentAmount}</Text>
-                              <Text style={styles.tenantLeasePeriod}>{tenant.leasePeriod}</Text>
+                              <View style={{ alignItems: 'flex-end' }}>
+                                <Text style={styles.tenantLeasePeriod}>{tenant.leasePeriod}</Text>
+                                <Text style={styles.tenantCountdownSub}>
+                                  {tenant.tenancyCountdownLabel}
+                                </Text>
+                              </View>
                             </View>
 
                             {/* Tenant Action Management Toolbar */}
@@ -434,7 +472,7 @@ export default function PorterScreen() {
                                     router.push({
                                       pathname: '/(app)/message/details',
                                       params: {
-                                        recipientId: tenant.phone || tenant.id,
+                                        recipientId: tenant.tenantId || tenant.phone || tenant.id,
                                         recipientName: tenant.name,
                                       },
                                     });
@@ -457,7 +495,7 @@ export default function PorterScreen() {
                                   style={styles.tenantActionBtn}
                                   activeOpacity={0.7}
                                   onPress={() => {
-                                    setSelectedTenancyToEdit(tenant.rawItem);
+                                    setSelectedTenancyToEdit(tenant.rawItem as TenancyRecordItem);
                                     setEditUnitNumber(tenant.unitNumber);
                                     setEditRentAmount(String(tenant.rawItem.rent_amount || ''));
                                     setEditModalVisible(true);
@@ -985,10 +1023,31 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
+  tenantBadgesCol: {
+    alignItems: 'flex-end',
+    gap: 4,
+  },
+  tenancyStatusBadge: {
+    backgroundColor: Palette.primary.paleGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  tenancyStatusBadgeText: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    fontSize: 9,
+    color: Palette.primary.darkGreen,
+  },
   paymentBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
+  },
+  paymentBadgeNeutral: {
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   paymentBadgePaid: {
     backgroundColor: '#DCFCE7',
@@ -1001,11 +1060,22 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 10,
   },
+  paymentBadgeTextNeutral: {
+    color: '#4B5563',
+    fontFamily: 'P600',
+  },
   paymentBadgeTextPaid: {
     color: '#15803D',
   },
   paymentBadgeTextDue: {
     color: '#B45309',
+  },
+  tenantCountdownSub: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 10,
+    color: Palette.neutrals.charcoal,
+    marginTop: 1,
   },
   unitMetaRow: {
     flexDirection: 'row',

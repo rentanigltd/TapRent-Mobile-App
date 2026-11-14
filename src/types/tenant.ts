@@ -98,20 +98,34 @@ export interface RentApplicationData {
 }
 
 export interface ActiveTenancyData {
-    id: string;
+    tenancy_id?: string;
+    id?: string;
     property_id: string;
-    tenant_id: string;
+    property_title?: string;
+    property_address?: string;
+    property_image?: string;
+    tenant_id?: string;
     landlord_id: string;
+    landlord_name?: string;
+    landlord_email?: string;
+    landlord_phone?: string;
     start_date: string;
     end_date: string;
-    rent_amount: string;
+    rent_amount: number | string;
     payment_frequency?: string;
-    status: 'active' | 'terminated' | 'expired';
+    caution_fee?: number | string;
+    service_charge?: number | string;
+    days_remaining?: number;
+    status: 'active' | 'terminated' | 'expired' | 'pending' | 'inactive' | string;
+    payment_status?: string | null;
+    created_at?: string;
+    updated_at?: string;
     property?: {
         id: string;
         title: string;
         location: string;
-        price: string;
+        address?: string;
+        price: string | number;
         images?: string[];
     };
     landlord?: {

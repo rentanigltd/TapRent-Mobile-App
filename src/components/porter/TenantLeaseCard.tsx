@@ -1,11 +1,12 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { PorterLeaseSummary } from '@/types/porter';
-import { useToast } from '@omnitoast/native';
+import { ClassifiedTenancyError } from '@/utils/tenancyNormalizer';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React from 'react';
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,10 +16,59 @@ import {
 interface TenantLeaseCardProps {
   summary: PorterLeaseSummary;
   pendingAppsCount: number;
+  isLoading?: boolean;
+  errorInfo?: ClassifiedTenancyError | null;
+  onRetry?: () => void;
 }
 
-export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardProps) {
+export function TenantLeaseCard({
+  summary,
+  pendingAppsCount,
+  isLoading = false,
+  errorInfo = null,
+  onRetry,
+}: TenantLeaseCardProps) {
   const router = useRouter();
+
+  if (errorInfo?.isErrorState) {
+    const isForbidden = errorInfo.kind === 'forbidden';
+    return (
+      <View style={styles.errorCard}>
+        <View style={[styles.errorIconBox, isForbidden && styles.restrictedIconBox]}>
+          <Ionicons
+            name={isForbidden ? 'lock-closed-outline' : 'alert-circle-outline'}
+            size={30}
+            color={isForbidden ? '#B45309' : '#B91C1C'}
+          />
+        </View>
+        <Text style={styles.emptyTitle}>{errorInfo.title}</Text>
+        <Text style={styles.emptySubtitle}>{errorInfo.message}</Text>
+
+        {errorInfo.canRetry && onRetry && (
+          <TouchableOpacity
+            style={styles.retryBtn}
+            activeOpacity={0.8}
+            onPress={onRetry}
+          >
+            <Ionicons name="refresh-outline" size={16} color={Palette.neutrals.white} />
+            <Text style={styles.exploreBtnText}>Retry</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
+  }
+
+  if (isLoading && !summary.hasActiveLease) {
+    return (
+      <View style={styles.emptyCard}>
+        <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+        <Text style={styles.emptyTitle}>Loading Active Lease...</Text>
+        <Text style={styles.emptySubtitle}>
+          Synchronizing your tenancy details from Renta.
+        </Text>
+      </View>
+    );
+  }
 
   const isLeaseActive = summary.hasActiveLease;
 
@@ -61,21 +111,35 @@ export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardPr
     );
   }
 
-  const days = summary.daysRemaining ?? 0;
-  const isExpiringSoon = days <= 60 && days > 0;
-  const isExpired = days <= 0;
+  const days = typeof summary.daysRemaining === 'number' ? summary.daysRemaining : null;
+  const isExpiringSoon = days !== null && days <= 60 && days > 0;
+  const isExpired = days !== null && days <= 0;
 
   const countdownColor = isExpired
     ? Palette.semantic.error
     : isExpiringSoon
-    ? '#D97706' // Warm Amber
-    : Palette.primary.darkGreen;
+      ? '#D97706'
+      : Palette.primary.darkGreen;
 
   const countdownBg = isExpired
     ? '#FEF2F2'
     : isExpiringSoon
-    ? '#FFFBEB'
-    : Palette.primary.paleGreen;
+      ? '#FFFBEB'
+      : Palette.primary.paleGreen;
+
+  const countdownLabel =
+    summary.leaseCountdownLabel ||
+    (days === null
+      ? 'Active tenancy period'
+      : days < 0
+        ? 'Tenancy period ended'
+        : days === 0
+          ? 'Tenancy ends today'
+          : `Tenancy ends in ${days} day${days === 1 ? '' : 's'}`);
+
+  const paymentLabel = summary.paymentStatus || 'Payment status unavailable';
+  const isPaymentVerified = Boolean(summary.isPaymentVerified);
+  const paymentCode = summary.paymentStatusCode || 'unavailable';
 
   const handleMessageLandlord = () => {
     if (summary.landlordId) {
@@ -111,24 +175,28 @@ export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardPr
             <View
               style={[
                 styles.statusTag,
-                summary.paymentStatus === 'Paid'
-                  ? styles.paidTag
-                  : summary.paymentStatus === 'Due Soon'
-                  ? styles.dueTag
-                  : styles.overdueTag,
+                !isPaymentVerified
+                  ? styles.neutralPaymentTag
+                  : paymentCode === 'paid'
+                    ? styles.paidTag
+                    : paymentCode === 'overdue' || paymentCode === 'unpaid'
+                      ? styles.overdueTag
+                      : styles.dueTag,
               ]}
             >
               <Text
                 style={[
                   styles.statusTagText,
-                  summary.paymentStatus === 'Paid'
-                    ? styles.paidText
-                    : summary.paymentStatus === 'Due Soon'
-                    ? styles.dueText
-                    : styles.overdueText,
+                  !isPaymentVerified
+                    ? styles.neutralPaymentText
+                    : paymentCode === 'paid'
+                      ? styles.paidText
+                      : paymentCode === 'overdue' || paymentCode === 'unpaid'
+                        ? styles.overdueText
+                        : styles.dueText,
                 ]}
               >
-                {summary.paymentStatus}
+                {paymentLabel}
               </Text>
             </View>
           </View>
@@ -145,24 +213,30 @@ export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardPr
         </View>
       </View>
 
-      {/* Lease Countdown & Financials */}
+      {/* Tenancy Period & Financials (kept strictly separate from payment status inference) */}
       <View style={styles.detailsGrid}>
         <View style={[styles.detailCard, { backgroundColor: countdownBg }]}>
-          <Text style={styles.detailLabel}>Lease Expiry</Text>
-          <Text style={[styles.detailValue, { color: countdownColor }]}>
-            {isExpired ? 'Expired' : `${days} Days Left`}
+          <Text style={styles.detailLabel}>Tenancy Period</Text>
+          <Text style={[styles.detailValue, { color: countdownColor, fontSize: 14 }]}>
+            {countdownLabel}
           </Text>
           <Text style={styles.detailSub}>
-            Ends {summary.endDate ? new Date(summary.endDate).toLocaleDateString() : 'N/A'}
+            Start: {summary.startDateDisplay || summary.startDate || 'N/A'}
+          </Text>
+          <Text style={styles.detailSub}>
+            End: {summary.endDateDisplay || summary.endDate || 'N/A'}
           </Text>
         </View>
 
         <View style={styles.detailCard}>
-          <Text style={styles.detailLabel}>Rent Schedule</Text>
+          <Text style={styles.detailLabel}>Rent Amount</Text>
           <Text style={[styles.detailValue, { color: Palette.neutrals.ink }]}>
             {summary.rentAmount}
           </Text>
-          <Text style={styles.detailSub}>{summary.paymentFrequency} billing</Text>
+          <Text style={styles.detailSub}>
+            {summary.paymentFrequency || 'Annually'} billing
+          </Text>
+          <Text style={styles.detailSub}>{paymentLabel}</Text>
         </View>
       </View>
 
@@ -175,6 +249,14 @@ export function TenantLeaseCard({ summary, pendingAppsCount }: TenantLeaseCardPr
           <View style={styles.landlordMeta}>
             <Text style={styles.landlordTitle}>Landlord</Text>
             <Text style={styles.landlordName}>{summary.landlordName}</Text>
+            {summary.landlordPhone ? (
+              <Text style={styles.landlordContactSub}>{summary.landlordPhone}</Text>
+            ) : null}
+            {summary.landlordEmail ? (
+              <Text style={styles.landlordContactSub} numberOfLines={1}>
+                {summary.landlordEmail}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -209,6 +291,15 @@ const styles = StyleSheet.create({
     borderColor: Palette.neutrals.border,
     gap: SpacingScale.sm,
   },
+  errorCard: {
+    backgroundColor: Palette.neutrals.white,
+    borderRadius: 20,
+    padding: SpacingScale.xl,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    gap: SpacingScale.sm,
+  },
   emptyIconBox: {
     width: 60,
     height: 60,
@@ -218,10 +309,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
+  errorIconBox: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#FEF2F2',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  restrictedIconBox: {
+    backgroundColor: '#FEF3C7',
+  },
   emptyTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+    textAlign: 'center',
   },
   emptySubtitle: {
     ...Typography.bodyS,
@@ -244,6 +348,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 12,
+  },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 12,
+    marginTop: 6,
   },
   exploreBtnText: {
     ...Typography.bodyS,
@@ -281,6 +395,7 @@ const styles = StyleSheet.create({
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
     marginBottom: 2,
   },
@@ -309,6 +424,11 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 8,
   },
+  neutralPaymentTag: {
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
   paidTag: {
     backgroundColor: '#DCFCE7',
   },
@@ -321,6 +441,9 @@ const styles = StyleSheet.create({
   statusTagText: {
     fontFamily: 'P600',
     fontSize: 10,
+  },
+  neutralPaymentText: {
+    color: '#4B5563',
   },
   paidText: {
     color: Palette.semantic.successGreen,
@@ -383,11 +506,13 @@ const styles = StyleSheet.create({
     padding: SpacingScale.sm,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
+    gap: 8,
   },
   landlordInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flex: 1,
   },
   avatarPlaceholder: {
     width: 36,
@@ -398,6 +523,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   landlordMeta: {
+    flex: 1,
     gap: 1,
   },
   landlordTitle: {
@@ -410,6 +536,11 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+  },
+  landlordContactSub: {
+    ...Typography.caption,
+    fontSize: 11,
+    color: Palette.neutrals.charcoal,
   },
   messageBtn: {
     flexDirection: 'row',
@@ -426,108 +557,5 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
-  },
-  invitationCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.lightGreen,
-    shadowColor: Palette.primary.darkGreen,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  invitationHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 12,
-  },
-  inviteIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  invitationTitle: {
-    ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
-  },
-  invitationSub: {
-    ...Typography.caption,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ash,
-  },
-  invitationBadge: {
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  invitationBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    color: '#15803D',
-    fontSize: 10,
-  },
-  inviteDetailsBox: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 12,
-    gap: 6,
-    marginBottom: 14,
-  },
-  inviteDetailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  inviteDetailLabel: {
-    ...Typography.caption,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ash,
-  },
-  inviteDetailVal: {
-    ...Typography.bodyS,
-    fontFamily: 'P600',
-    color: Palette.neutrals.ink,
-  },
-  inviteActionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  declineBtn: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: Palette.neutrals.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  declineBtnText: {
-    ...Typography.bodyS,
-    fontFamily: 'P600',
-    color: Palette.neutrals.ash,
-  },
-  acceptBtn: {
-    flex: 2,
-    paddingVertical: 11,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  acceptBtnText: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
   },
 });
