@@ -445,27 +445,31 @@ const PropertyDetails = () => {
                         <View style={{ flex: 1 }}>
                             <Text style={styles.declinedNoticeTitle}>Application Declined</Text>
                             <Text style={styles.declinedNoticeText}>
-                                Your rental application for this property was declined by the landlord. You can contact the landlord directly for more details.
+                                Your rental application for this property was declined by the landlord. Tap to view your application details or message the landlord.
                             </Text>
                         </View>
                         <TouchableOpacity
-                            onPress={handleMessageAgent}
+                            onPress={() => setIsManageModalVisible(true)}
                             style={styles.declinedNoticeAction}
                             activeOpacity={0.8}
                         >
-                            <Text style={styles.declinedNoticeActionText}>Message</Text>
+                            <Text style={styles.declinedNoticeActionText}>Details</Text>
                         </TouchableOpacity>
                     </View>
                 )}
 
-                {/* Active Tenancy Application Banner */}
-                {hasApplied && !isRejected && !isAccepted && (
+                {/* Active / Accepted Tenancy Application Banner */}
+                {hasApplied && !isRejected && (
                     <View style={styles.appliedNoticeBanner}>
                         <Ionicons name="checkmark-circle-outline" size={20} color={Palette.semantic.successGreen} />
                         <View style={{ flex: 1 }}>
-                            <Text style={styles.appliedNoticeTitle}>Application Submitted</Text>
+                            <Text style={styles.appliedNoticeTitle}>
+                                {isAccepted ? 'Application Accepted' : 'Application Submitted'}
+                            </Text>
                             <Text style={styles.appliedNoticeText}>
-                                Your tenancy application is under review by the landlord. Tap to view details or withdraw.
+                                {isAccepted
+                                    ? 'Your tenancy application terms have been approved by the landlord. Tap to view your application details.'
+                                    : 'Your tenancy application is under review by the landlord. Tap to view details or withdraw.'}
                             </Text>
                         </View>
                         <TouchableOpacity
@@ -474,7 +478,9 @@ const PropertyDetails = () => {
                             activeOpacity={0.8}
                             disabled={isCancellingApplication}
                         >
-                            <Text style={styles.appliedNoticeActionText}>Manage</Text>
+                            <Text style={styles.appliedNoticeActionText}>
+                                {isAccepted ? 'Details' : 'Manage'}
+                            </Text>
                         </TouchableOpacity>
                     </View>
                 )}
@@ -486,9 +492,18 @@ const PropertyDetails = () => {
                         <View style={{ flex: 1 }}>
                             <Text style={styles.withdrawnNoticeTitle}>Application Withdrawn</Text>
                             <Text style={styles.withdrawnNoticeText}>
-                                You withdrew your tenancy application for this listing. You can submit a new application below if you change your mind.
+                                You withdrew your tenancy application for this listing. You can view your withdrawn application or submit a new one below.
                             </Text>
                         </View>
+                        {Boolean(existingApplication?.id) && (
+                            <TouchableOpacity
+                                onPress={() => setIsManageModalVisible(true)}
+                                style={styles.appliedNoticeAction}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.appliedNoticeActionText}>Details</Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
                 )}
 
@@ -515,8 +530,12 @@ const PropertyDetails = () => {
                                 ? styles.appliedButtonActive
                                 : null,
                         ]}
-                        onPress={hasApplied ? () => setIsManageModalVisible(true) : handleApplyRent}
-                        disabled={isApplying || isCancellingApplication || isAccepted}
+                        onPress={
+                            hasApplied || isRejected
+                                ? () => setIsManageModalVisible(true)
+                                : handleApplyRent
+                        }
+                        disabled={isApplying || isCancellingApplication}
                         activeOpacity={0.85}
                     >
                         {isApplying || isCancellingApplication ? (
@@ -666,6 +685,7 @@ const PropertyDetails = () => {
                 onClose={() => setIsManageModalVisible(false)}
                 property={property}
                 application={existingApplication}
+                applicationId={existingApplication?.id}
                 onWithdraw={handleCancelApplication}
                 isWithdrawing={isCancellingApplication}
             />

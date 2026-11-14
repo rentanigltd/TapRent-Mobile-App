@@ -43,7 +43,7 @@ export const landlordApi = api.injectEndpoints({
 
     getApplicationDetails: builder.query<ApiResponse<LandlordApplicationItem>, string>({
       query: (application_id) => `/landlord/applications/${application_id}`,
-      providesTags: ['Landlord'],
+      providesTags: (_res, _err, id) => ['Landlord', { type: 'Landlord', id }],
     }),
 
     acceptApplication: builder.mutation<ApiResponse<void>, string>({
@@ -51,16 +51,25 @@ export const landlordApi = api.injectEndpoints({
         url: `/landlord/applications/${application_id}/accept`,
         method: 'POST',
       }),
-      invalidatesTags: ['Landlord'],
+      invalidatesTags: (_res, _err, id) => [
+        'Landlord',
+        { type: 'Landlord', id },
+        'Tenant',
+        'Properties',
+      ],
     }),
 
     rejectApplication: builder.mutation<ApiResponse<void>, { application_id: string; reason?: string }>({
       query: ({ application_id, reason }) => ({
         url: `/landlord/applications/${application_id}/reject`,
         method: 'POST',
-        body: { reason },
+        body: { reason: reason?.trim() ? reason.trim() : 'Application declined by landlord' },
       }),
-      invalidatesTags: ['Landlord'],
+      invalidatesTags: (_res, _err, { application_id }) => [
+        'Landlord',
+        { type: 'Landlord', id: application_id },
+        'Tenant',
+      ],
     }),
 
     getLandlordTenants: builder.query<ApiResponse<LandlordTenantItem[]>, void>({

@@ -2,6 +2,7 @@ export interface EmergencyContact {
     name: string;
     relationship: string;
     phone_number: string;
+    phone?: string;
     email: string;
 }
 
@@ -9,6 +10,7 @@ export interface GuarantorInfo {
     name: string;
     relationship: string;
     phone_number: string;
+    phone?: string;
     email: string;
     address: string;
     employer: string;
@@ -65,14 +67,19 @@ export interface RentApplicationData {
     property_id: string;
     property_title?: string;
     property_address?: string;
+    property_image?: string;
+    listed_rent?: number | string;
+    asking_rent?: number | string;
+    property_price?: number | string;
     landlord_id?: string;
     tenant_id?: string;
     status: 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'cancelled';
     proposed_move_in_date?: string;
     lease_duration_months?: number;
-    offered_rent?: number;
+    offered_rent?: number | null;
     notes?: string;
-    rejection_reason?: string;
+    rejection_reason?: string | null;
+    reviewed_at?: string | null;
     created_at: string;
     updated_at: string;
     // Backward compatibility aliases
@@ -83,8 +90,10 @@ export interface RentApplicationData {
         id: string;
         title: string;
         location: string;
-        price: string;
+        address?: string;
+        price: string | number;
         images?: string[];
+        image_url?: string;
     };
 }
 

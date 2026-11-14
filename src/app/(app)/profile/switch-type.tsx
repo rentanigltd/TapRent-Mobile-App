@@ -2,6 +2,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { setAccountType, setAuthSuccess, setTradeCategory } from '@/features/auth/authSlice';
 import { useUpdateAgentProfileMutation } from '@/services/agentApi';
+import { api } from '@/services/api';
 import { useUpdateLandlordProfileMutation } from '@/services/landlordApi';
 import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
 import { useUpdateTenantProfileMutation } from '@/services/tenantApi';
@@ -251,6 +252,16 @@ export default function SwitchTypeScreen() {
         tradeCategory: trade || user?.tradeCategory,
       });
     }
+
+    // Purge role-scoped application and persona caches so previous role data is never retained
+    dispatch(
+      api.util.invalidateTags([
+        'Tenant',
+        'Landlord',
+        'Agent',
+        'ServiceProvider',
+      ])
+    );
 
     toast.success(`Switched active account role to ${roleItem.title}`);
     router.back();

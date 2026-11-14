@@ -28,32 +28,54 @@ export interface LandlordDashboardData {
     }[];
 }
 
+export interface LandlordApplicationApplicant {
+    id?: string;
+    user_id?: string;
+    full_name?: string;
+    email?: string;
+    phone_number?: string;
+    avatar_url?: string;
+    employment_status?: string;
+    monthly_income_range?: string;
+    credit_score?: number | string;
+    verification_status?: string;
+    emergency_contact?: EmergencyContact;
+    guarantor_info?: GuarantorInfo;
+}
+
 export interface LandlordApplicationItem {
     id: string;
     property_id: string;
+    property_title?: string;
+    property_address?: string;
+    listed_rent?: number | string;
+    asking_rent?: number | string;
+    property_price?: number | string;
     tenant_id: string;
-    status: 'pending' | 'accepted' | 'rejected';
+    landlord_id?: string;
+    status: 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'cancelled';
+    // Documented contract fields (GET /landlord/applications & GET /landlord/applications/:application_id)
+    proposed_move_in_date?: string;
+    lease_duration_months?: number;
+    offered_rent?: number | null;
+    notes?: string;
+    rejection_reason?: string | null;
+    reviewed_at?: string | null;
+    applicant?: LandlordApplicationApplicant;
+    // Legacy backward-compatibility aliases
     move_in_date?: string;
     lease_term_months?: number;
     additional_notes?: string;
     created_at: string;
     updated_at: string;
-    tenant?: {
-        id: string;
-        full_name: string;
-        email: string;
-        phone_number: string;
-        employment_status?: string;
-        monthly_income_range?: string;
-        credit_score?: number | string;
-        emergency_contact?: EmergencyContact;
-        guarantor_info?: GuarantorInfo;
-    };
+    tenant?: LandlordApplicationApplicant;
     property?: {
         id: string;
         title: string;
         location: string;
-        price: string;
+        address?: string;
+        price: string | number;
+        images?: string[];
     };
 }
 

@@ -25,7 +25,7 @@ export const tenantApi = api.injectEndpoints({
         method: 'POST',
         body: body || {},
       }),
-      invalidatesTags: ['Tenant'],
+      invalidatesTags: ['Tenant', 'Landlord'],
     }),
 
     getTenantApplications: builder.query<ApiResponse<RentApplicationData[]>, void>({
@@ -35,7 +35,7 @@ export const tenantApi = api.injectEndpoints({
 
     getTenantApplicationById: builder.query<ApiResponse<RentApplicationData>, string>({
       query: (application_id) => `/tenant/applications/${application_id}`,
-      providesTags: (_res, _err, id) => [{ type: 'Tenant', id }],
+      providesTags: (_res, _err, id) => ['Tenant', { type: 'Tenant', id }],
     }),
 
     cancelTenantApplication: builder.mutation<ApiResponse<RentApplicationData>, { application_id: string; reason?: string }>({
@@ -48,6 +48,7 @@ export const tenantApi = api.injectEndpoints({
       invalidatesTags: (_res, _err, { application_id }) => [
         'Tenant',
         { type: 'Tenant', id: application_id },
+        'Landlord',
       ],
     }),
 

@@ -6,12 +6,31 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface TenantApplicationCardProps {
   app: ApplicationItem;
-  onUpdateStatus: (id: string, status: 'Approved' | 'Declined') => void;
+  onReviewApplication?: (id: string) => void;
+  onUpdateStatus?: (id: string, status: 'Approved' | 'Declined') => void;
 }
 
-export function TenantApplicationCard({ app, onUpdateStatus }: TenantApplicationCardProps) {
+export function TenantApplicationCard({
+  app,
+  onReviewApplication,
+  onUpdateStatus,
+}: TenantApplicationCardProps) {
+  const handleOpenDetail = () => {
+    if (onReviewApplication) {
+      onReviewApplication(app.id);
+    } else if (onUpdateStatus) {
+      onUpdateStatus(app.id, 'Approved');
+    }
+  };
+
   return (
-    <View style={styles.appCard}>
+    <TouchableOpacity
+      style={styles.appCard}
+      activeOpacity={0.85}
+      onPress={handleOpenDetail}
+      accessibilityRole="button"
+      accessibilityLabel={`Review application from ${app.name}`}
+    >
       <View style={styles.appHeader}>
         <View style={styles.appAvatarBox}>
           <Ionicons name="person" size={20} color={Palette.primary.darkGreen} />
@@ -29,6 +48,7 @@ export function TenantApplicationCard({ app, onUpdateStatus }: TenantApplication
             app.status === 'Declined' && { backgroundColor: Palette.semantic.errorBg },
             app.status === 'Verified' && { backgroundColor: Palette.primary.paleGreen },
             app.status === 'Pending' && { backgroundColor: Palette.semantic.warningBg },
+            app.status === 'Withdrawn' && { backgroundColor: Palette.neutrals.mist },
           ]}
         >
           <Text
@@ -38,6 +58,7 @@ export function TenantApplicationCard({ app, onUpdateStatus }: TenantApplication
               app.status === 'Declined' && { color: Palette.semantic.error },
               app.status === 'Verified' && { color: Palette.primary.darkGreen },
               app.status === 'Pending' && { color: Palette.semantic.warning },
+              app.status === 'Withdrawn' && { color: Palette.neutrals.ash },
             ]}
           >
             {app.status}
@@ -49,28 +70,91 @@ export function TenantApplicationCard({ app, onUpdateStatus }: TenantApplication
 
       <View style={styles.propertyInfoRow}>
         <Ionicons name="home-outline" size={16} color={Palette.neutrals.ash} />
-        <Text style={styles.propertyText}>{app.property}</Text>
+        <Text style={styles.propertyText} numberOfLines={1}>
+          {app.property}
+        </Text>
+        <Text style={styles.dateText}>{app.date}</Text>
       </View>
 
-      {app.status !== 'Approved' && app.status !== 'Declined' && (
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.approveBtn}
-            onPress={() => onUpdateStatus(app.id, 'Approved')}
-          >
-            <Ionicons name="checkmark-circle-outline" size={16} color={Palette.neutrals.white} />
-            <Text style={styles.approveBtnText}>Approve Lease</Text>
-          </TouchableOpacity>
+      {/* Unmistakable Asking Rent vs Offered Rent Preview */}
+      <View style={styles.offerSummaryBox}>
+        <View style={styles.offerColumns}>
+          <View style={styles.offerCol}>
+            <Text style={styles.offerLabel}>Property asking rent</Text>
+            <Text
+              style={[
+                styles.offerAskingValue,
+                !app.hasAskingRent && styles.offerNeutralValue,
+              ]}
+            >
+              {app.askingRentDisplay}
+            </Text>
+          </View>
 
-          <TouchableOpacity
-            style={styles.declineBtn}
-            onPress={() => onUpdateStatus(app.id, 'Declined')}
-          >
-            <Text style={styles.declineBtnText}>Decline</Text>
-          </TouchableOpacity>
+          <View style={styles.offerColDivider} />
+
+          <View style={styles.offerCol}>
+            <Text style={styles.offerLabel}>Applicant&apos;s offer</Text>
+            <Text
+              style={[
+                styles.offerProposedValue,
+                app.comparisonStatus === 'below_asking' && { color: '#B45309' },
+                !app.hasOfferedRent && styles.offerNeutralValue,
+              ]}
+            >
+              {app.offeredRentDisplay}
+            </Text>
+          </View>
         </View>
-      )}
-    </View>
+
+        <View style={styles.termsMetaRow}>
+          <View style={styles.termChip}>
+            <Ionicons name="calendar-outline" size={12} color={Palette.neutrals.ash} />
+            <Text style={styles.termChipText}>
+              Move-in: {app.proposedMoveInDisplay}
+            </Text>
+          </View>
+          <View style={styles.termChip}>
+            <Ionicons name="time-outline" size={12} color={Palette.neutrals.ash} />
+            <Text style={styles.termChipText}>
+              Duration: {app.leaseDurationDisplay}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Mandatory Decision Gate CTA: Always opens detail modal before any decision */}
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={[
+            styles.reviewBtn,
+            !app.isActionable && styles.reviewBtnSecondary,
+          ]}
+          activeOpacity={0.85}
+          onPress={handleOpenDetail}
+        >
+          <Ionicons
+            name={app.isActionable ? 'eye-outline' : 'document-text-outline'}
+            size={16}
+            color={
+              app.isActionable
+                ? Palette.neutrals.white
+                : Palette.primary.darkGreen
+            }
+          />
+          <Text
+            style={[
+              styles.reviewBtnText,
+              !app.isActionable && styles.reviewBtnTextSecondary,
+            ]}
+          >
+            {app.isActionable
+              ? 'Review Offer & Decide'
+              : 'View Application Details'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
   );
 }
 
@@ -134,13 +218,79 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
     flex: 1,
   },
+  dateText: {
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: Palette.neutrals.ash,
+  },
+  offerSummaryBox: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 8,
+  },
+  offerColumns: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  offerCol: {
+    flex: 1,
+    gap: 2,
+  },
+  offerColDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: '#E2E8F0',
+    marginHorizontal: 10,
+  },
+  offerLabel: {
+    fontFamily: 'P500',
+    fontSize: 10.5,
+    color: Palette.neutrals.ash,
+  },
+  offerAskingValue: {
+    fontFamily: 'P700',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+  },
+  offerProposedValue: {
+    fontFamily: 'P700',
+    fontSize: 13,
+    color: Palette.primary.darkGreen,
+  },
+  offerNeutralValue: {
+    fontFamily: 'P500',
+    fontSize: 11.5,
+    color: Palette.neutrals.ash,
+  },
+  termsMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    gap: 8,
+  },
+  termChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  termChipText: {
+    fontFamily: 'P500',
+    fontSize: 11,
+    color: Palette.neutrals.charcoal,
+  },
   actionRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 4,
+    marginTop: 2,
   },
-  approveBtn: {
-    flex: 2,
+  reviewBtn: {
+    flex: 1,
     backgroundColor: Palette.primary.darkGreen,
     height: 40,
     borderRadius: 12,
@@ -149,22 +299,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
-  approveBtnText: {
+  reviewBtnSecondary: {
+    backgroundColor: Palette.primary.paleGreen,
+  },
+  reviewBtnText: {
     fontFamily: 'P700',
     fontSize: 13,
     color: Palette.neutrals.white,
   },
-  declineBtn: {
-    flex: 1,
-    backgroundColor: Palette.neutrals.mist,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  declineBtnText: {
-    fontFamily: 'P600',
-    fontSize: 13,
-    color: Palette.neutrals.ash,
+  reviewBtnTextSecondary: {
+    color: Palette.primary.darkGreen,
   },
 });

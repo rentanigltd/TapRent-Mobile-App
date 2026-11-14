@@ -218,6 +218,12 @@ const More = () => {
         onPress: () => router.push("/(app)/profile/porter"),
       },
       {
+        id: "tenantApplications",
+        title: "My Applications",
+        icon: "document-attach-outline",
+        onPress: () => router.push("/(app)/profile/tenant-invitations"),
+      },
+      {
         id: "myInspections",
         title: "Booked Inspections",
         icon: "calendar-outline",
