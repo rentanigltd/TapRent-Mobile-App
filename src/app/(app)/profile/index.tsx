@@ -133,6 +133,7 @@ export default function ProfileScreen() {
           accountType={accountType}
           verificationStatus={verificationStatus}
           onVerificationPress={() => router.push('/(app)/verification')}
+          onSpVerificationPress={() => router.push('/(app)/verification/service-provider')}
           businessName={serviceProviderData?.business_name}
           category={serviceProviderData?.category}
           subCategories={serviceProviderData?.sub_categories}

@@ -1,4 +1,9 @@
 import {
+  normalizeServiceProviderCategory,
+  preserveValidSubCategories,
+  resolveServiceProviderCategory,
+} from "@/constants/serviceProviderTaxonomy";
+import {
   selectAccountType,
   selectRefreshToken,
   selectUser,
@@ -25,6 +30,7 @@ import {
   useUpdateGeneralKycMutation,
 } from "@/services/userApi";
 import { UpdateAgentProfilePayload } from "@/types/agent";
+import { JobCategory } from "@/types/job";
 import { UpdateServiceProviderProfilePayload } from "@/types/service-provider";
 import { UpdateGeneralKycPayload } from "@/types/user";
 import {
@@ -32,6 +38,10 @@ import {
   normalizeBackendRole,
   resolveUserRoleInfo,
 } from "@/utils/roles";
+import {
+  resolveServiceProviderProfileState,
+  resolveServiceProviderVerificationState,
+} from "@/utils/serviceProviderState";
 
 import {
   clearAppSessionAndCache,
@@ -53,7 +63,11 @@ export function useProfile() {
   const refreshToken = useSelector(selectRefreshToken);
 
   const [logoutApi] = useLogoutMutation();
-  const { data: generalProfileRes } = useGetUserProfileQuery();
+  const {
+    data: generalProfileRes,
+    isLoading: isLoadingGeneralProfile,
+    error: generalProfileError,
+  } = useGetUserProfileQuery();
   const generalData = generalProfileRes?.data;
 
   const [updateGeneralKyc, { isLoading: isSavingGeneralKyc }] =
@@ -73,6 +87,8 @@ export function useProfile() {
   const isTenant = roleInfo.isTenant;
   const isAgent = roleInfo.isAgent;
   const isServiceProvider = roleInfo.isServiceProvider;
+  const shouldFetchSpProfile =
+    isServiceProvider || Boolean(generalData?.personas?.has_service_provider_profile);
 
   const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
     skip: !isTenant,
@@ -90,10 +106,30 @@ export function useProfile() {
   const {
     data: serviceProviderProfileRes,
     isLoading: isLoadingServiceProviderProfile,
+    error: serviceProviderProfileError,
   } = useGetServiceProviderProfileQuery(undefined, {
-    skip: !isServiceProvider,
+    skip: !shouldFetchSpProfile,
   });
   const serviceProviderData = serviceProviderProfileRes?.data;
+
+  const spProfileState = resolveServiceProviderProfileState({
+    generalData,
+    isLoadingUserProfile: isLoadingGeneralProfile,
+    userProfileError: generalProfileError,
+    serviceProviderData,
+    isLoadingSpProfile: isLoadingServiceProviderProfile,
+    spProfileError: serviceProviderProfileError,
+  });
+
+  const spVerificationState = resolveServiceProviderVerificationState({
+    generalData,
+    isLoadingUserProfile: isLoadingGeneralProfile,
+    userProfileError: generalProfileError,
+    serviceProviderData,
+    isLoadingSpProfile: isLoadingServiceProviderProfile,
+    spProfileError: serviceProviderProfileError,
+    profileState: spProfileState,
+  });
 
   // Edit Mode State
   const [isEditing, setIsEditing] = useState(false);
@@ -202,15 +238,24 @@ export function useProfile() {
         setEditBusinessName(serviceProviderData.business_name);
       }
       if (serviceProviderData.category) {
-        setEditCategory(serviceProviderData.category);
+        const canonicalCat =
+          normalizeServiceProviderCategory(serviceProviderData.category) ||
+          serviceProviderData.category;
+        setEditCategory(canonicalCat);
+        if (user?.tradeCategory !== canonicalCat) {
+          dispatch(setTradeCategory(canonicalCat));
+          updateStoredAuthUser({ tradeCategory: canonicalCat });
+        }
       }
       if (serviceProviderData.years_of_experience !== undefined) {
         setEditYearsExperience(String(serviceProviderData.years_of_experience));
       }
     } else if (user?.tradeCategory) {
-      setEditCategory(user.tradeCategory);
+      const normalizedLocal =
+        normalizeServiceProviderCategory(user.tradeCategory) || user.tradeCategory;
+      setEditCategory(normalizedLocal);
     }
-  }, [serviceProviderData, user?.tradeCategory]);
+  }, [serviceProviderData, user?.tradeCategory, dispatch]);
 
   useEffect(() => {
     if (agentData) {
@@ -318,6 +363,39 @@ export function useProfile() {
         }
       }
 
+      // 0b. Pre-validate Service Provider category before mutating profile (SP-001)
+      // Never fallback to a generic placeholder or overwrite a locked backend category.
+      let resolvedSpCategory: JobCategory | null = null;
+      if (isServiceProvider) {
+        const lockedBackendCategory = serviceProviderData?.category?.trim();
+        if (lockedBackendCategory) {
+          const lockedResolution = resolveServiceProviderCategory(lockedBackendCategory);
+          if (lockedResolution.status !== "supported") {
+            modal.error({
+              title: "Unsupported Trade Category",
+              message:
+                lockedResolution.reason ||
+                `Your stored trade category ("${lockedBackendCategory}") is not supported by the current service catalog. Please contact support or complete trade verification.`,
+            });
+            return;
+          }
+          // Always preserve the existing locked backend category
+          resolvedSpCategory = lockedResolution.category;
+        } else {
+          const candidateResolution = resolveServiceProviderCategory(editCategory);
+          if (candidateResolution.status !== "supported") {
+            modal.error({
+              title: "Select a Supported Trade Category",
+              message:
+                candidateResolution.reason ||
+                "Please select a valid primary trade category before saving your Service Provider profile.",
+            });
+            return;
+          }
+          resolvedSpCategory = candidateResolution.category;
+        }
+      }
+
       // 1. General Profile / KYC Update
       const kycPayload: UpdateGeneralKycPayload = {
         country: generalData?.kyc?.country || "Nigeria",
@@ -362,8 +440,8 @@ export function useProfile() {
           lastNameChangeDate: updatedLastNameChangeDate,
         } as any),
       );
-      if (editCategory) {
-        dispatch(setTradeCategory(editCategory));
+      if (resolvedSpCategory) {
+        dispatch(setTradeCategory(resolvedSpCategory));
       }
       updateStoredAuthUser({
         full_name: editName,
@@ -373,31 +451,29 @@ export function useProfile() {
         avatar: editAvatar || userAvatar,
         state: editState,
         lga: editLga,
-        tradeCategory: editCategory || undefined,
+        tradeCategory: resolvedSpCategory || user?.tradeCategory || undefined,
         lastNameChangeDate: updatedLastNameChangeDate,
       } as any);
 
       // 2. Service Provider Profile Update (if Service Provider)
       let spUpdateError: string | null = null;
-      if (isServiceProvider) {
+      if (isServiceProvider && resolvedSpCategory) {
         try {
           const businessName =
             editBusinessName.trim() ||
             serviceProviderData?.business_name ||
             editName.trim() ||
             "Artisan Services";
-          const category =
-            editCategory.trim().toLowerCase() ||
-            serviceProviderData?.category ||
-            "general_repairs";
           const parsedYears = editYearsExperience
             ? parseInt(editYearsExperience, 10)
             : (serviceProviderData?.years_of_experience ?? 1);
 
           const spPayload: UpdateServiceProviderProfilePayload = {
             business_name: businessName,
-            category,
-            sub_categories: serviceProviderData?.sub_categories || [],
+            category: resolvedSpCategory,
+            sub_categories: preserveValidSubCategories(
+              serviceProviderData?.sub_categories
+            ),
             years_of_experience: Number.isNaN(parsedYears) ? 1 : parsedYears,
             certifications: serviceProviderData?.certifications || [],
             service_radius_km: serviceProviderData?.service_radius_km ?? 25,
@@ -541,6 +617,8 @@ export function useProfile() {
     isServiceProvider,
     serviceProviderData,
     isLoadingServiceProviderProfile,
+    spProfileState,
+    spVerificationState,
     editBusinessName,
     setEditBusinessName,
     editYearsExperience,

@@ -1,7 +1,8 @@
 import RENTALOGO from '@/assets/renta-log';
 import { RoleOptionCard } from '@/components/auth/RoleOptionCard';
-import { ACCOUNT_TYPES, TRADE_CATEGORIES } from '@/components/mock/onboarding/account-type';
+import { ACCOUNT_TYPES, TRADE_CATEGORY_OPTIONS } from '@/components/mock/onboarding/account-type';
 import { AppButton } from '@/components/ui/app-button';
+import { normalizeServiceProviderCategory } from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useAccountType } from '@/hooks/useAccountType';
 import React from 'react';
@@ -63,17 +64,19 @@ const SelectAccountType = () => {
               You will receive job alerts and requests for this trade.
             </Text>
             <View style={styles.tradeGrid}>
-              {TRADE_CATEGORIES.map((trade) => {
-                const isTradeSelected = selectedTrade === trade;
+              {TRADE_CATEGORY_OPTIONS.map((trade) => {
+                const normalizedSelected = normalizeServiceProviderCategory(selectedTrade);
+                const isTradeSelected =
+                  selectedTrade === trade.id || normalizedSelected === trade.id;
                 return (
                   <TouchableOpacity
-                    key={trade}
+                    key={trade.id}
                     activeOpacity={0.8}
                     style={[
                       styles.tradeChip,
                       isTradeSelected && styles.tradeChipSelected,
                     ]}
-                    onPress={() => setSelectedTrade(trade)}
+                    onPress={() => setSelectedTrade(trade.id)}
                   >
                     <Text
                       style={[
@@ -81,7 +84,7 @@ const SelectAccountType = () => {
                         isTradeSelected && styles.tradeChipTextSelected,
                       ]}
                     >
-                      {trade}
+                      {trade.label}
                     </Text>
                   </TouchableOpacity>
                 );

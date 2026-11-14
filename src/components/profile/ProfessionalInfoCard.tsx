@@ -1,3 +1,9 @@
+import {
+  formatServiceProviderCategoryLabel,
+  normalizeServiceProviderCategory,
+  resolveServiceProviderCategory,
+  SERVICE_PROVIDER_CATEGORIES,
+} from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -8,6 +14,7 @@ interface ProfessionalInfoCardProps {
   accountType: string;
   verificationStatus: string;
   onVerificationPress: () => void;
+  onSpVerificationPress?: () => void;
   businessName?: string;
   category?: string;
   subCategories?: string[];
@@ -55,6 +62,7 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   accountType,
   verificationStatus,
   onVerificationPress,
+  onSpVerificationPress,
   businessName,
   category,
   subCategories,
@@ -110,6 +118,14 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   };
 
   const formattedApproval = formatApprovalStatus(approvalStatus);
+  const categoryResolution = category ? resolveServiceProviderCategory(category) : null;
+  const isCategoryLockedAndSupported = Boolean(
+    category && categoryResolution?.status === 'supported'
+  );
+  const isCategoryUnsupported = Boolean(
+    category && categoryResolution && categoryResolution.status !== 'supported'
+  );
+  const normalizedEditCategory = normalizeServiceProviderCategory(editCategory);
 
   return (
     <View style={[styles.card, isServiceProvider && styles.cardServiceProvider]}>
@@ -310,7 +326,7 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
             <View style={styles.textStack}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={styles.labelTitle}>Primary Trade Category</Text>
-                {Boolean(category) && (
+                {isCategoryLockedAndSupported && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: '#E5E7EB', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 }}>
                     <Ionicons name="lock-closed" size={10} color="#4B5563" />
                     <Text style={{ fontSize: 10, fontFamily: 'P600', color: '#4B5563' }}>Locked</Text>
@@ -319,35 +335,67 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
               </View>
 
               {isEditing ? (
-                category ? (
+                isCategoryLockedAndSupported ? (
                   <View style={{ marginTop: 4 }}>
                     <Text style={[styles.infoText, { fontFamily: 'P600' }]}>
-                      {category.charAt(0).toUpperCase() + category.slice(1)}
+                      {formatServiceProviderCategoryLabel(category)}
                     </Text>
                     <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#92400E', marginTop: 2 }}>
                       🔒 Cannot be modified after initial account setup.
                     </Text>
                   </View>
                 ) : (
-                  <View style={{ marginTop: 4 }}>
-                    <TextInput
-                      style={styles.input}
-                      value={editCategory}
-                      onChangeText={onEditCategoryChange}
-                      placeholder="Select / Enter Trade (e.g. Plumbing, Electrical)"
-                      placeholderTextColor={Palette.neutrals.ash}
-                    />
-                    <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#B45309', marginTop: 2 }}>
-                      ⚠️ Notice: Once saved, your profession cannot be changed later.
+                  <View style={{ marginTop: 6 }}>
+                    {isCategoryUnsupported && (
+                      <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#B45309', marginBottom: 6 }}>
+                        ⚠️ Stored category &ldquo;{category}&rdquo; is not in the supported service catalog.
+                      </Text>
+                    )}
+                    <View style={styles.categoryChipsWrap}>
+                      {SERVICE_PROVIDER_CATEGORIES.map((catOption) => {
+                        const isSelected =
+                          editCategory === catOption.id ||
+                          normalizedEditCategory === catOption.id;
+                        return (
+                          <TouchableOpacity
+                            key={catOption.id}
+                            activeOpacity={0.75}
+                            style={[
+                              styles.categoryOptionChip,
+                              isSelected && styles.categoryOptionChipActive,
+                            ]}
+                            onPress={() => onEditCategoryChange?.(catOption.id)}
+                          >
+                            <Text
+                              style={[
+                                styles.categoryOptionChipText,
+                                isSelected && styles.categoryOptionChipTextActive,
+                              ]}
+                            >
+                              {catOption.label}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                    <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#B45309', marginTop: 4 }}>
+                      ⚠️ Notice: Once saved, your primary trade category is permanently locked.
                     </Text>
                   </View>
                 )
               ) : (
-                <Text style={styles.infoText}>
-                  {category
-                    ? category.charAt(0).toUpperCase() + category.slice(1)
-                    : 'Not specified'}
-                </Text>
+                <View>
+                  <Text style={styles.infoText}>
+                    {category
+                      ? formatServiceProviderCategoryLabel(category)
+                      : 'Not specified'}
+                  </Text>
+                  {isCategoryUnsupported && (
+                    <Text style={{ fontSize: 11, fontFamily: 'P500', color: '#B45309', marginTop: 2 }}>
+                      ⚠️ Unsupported legacy category ({category}). Complete trade verification or contact support.
+                    </Text>
+                  )}
+                </View>
               )}
               {subCategories && subCategories.length > 0 && !isEditing && (
                 <View style={styles.subCategoryContainer}>
@@ -408,31 +456,37 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
 
       {isServiceProvider && (
         <>
-          {/* Approval Status (if present) */}
-          {formattedApproval && (
-            <View style={styles.infoRow}>
-              <Ionicons
-                name={approvalStatus === 'approved' ? 'checkmark-circle-outline' : 'time-outline'}
-                size={18}
-                color={approvalStatus === 'approved' ? Palette.semantic.successGreen : Palette.semantic.warning}
-              />
-              <View style={styles.textStack}>
-                <Text style={styles.labelTitle}>Artisan Review Status</Text>
-                <Text
-                  style={[
-                    styles.infoText,
-                    approvalStatus === 'approved'
-                      ? styles.approvedText
-                      : approvalStatus === 'rejected'
-                      ? styles.rejectedText
-                      : styles.pendingText,
-                  ]}
-                >
-                  {formattedApproval}
-                </Text>
-              </View>
+          {/* Artisan Review & Trade Verification Status */}
+          <TouchableOpacity
+            style={styles.infoRow}
+            activeOpacity={0.7}
+            onPress={
+              onSpVerificationPress ||
+              (() => router.push('/(app)/verification/service-provider'))
+            }
+          >
+            <Ionicons
+              name={approvalStatus === 'approved' ? 'checkmark-circle-outline' : 'time-outline'}
+              size={18}
+              color={approvalStatus === 'approved' ? Palette.semantic.successGreen : Palette.semantic.warning}
+            />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Artisan Review Status</Text>
+              <Text
+                style={[
+                  styles.infoText,
+                  approvalStatus === 'approved'
+                    ? styles.approvedText
+                    : approvalStatus === 'rejected'
+                    ? styles.rejectedText
+                    : styles.pendingText,
+                ]}
+              >
+                {formattedApproval || (category ? 'Profile Active' : 'Complete Trade Setup')}
+              </Text>
             </View>
-          )}
+            <Ionicons name="chevron-forward" size={16} color={Palette.neutrals.ash} style={styles.rightIcon} />
+          </TouchableOpacity>
 
           {/* Rating */}
           <View style={styles.infoRow}>
@@ -591,5 +645,31 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#1D4ED8',
     textTransform: 'capitalize',
+  },
+  categoryChipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  categoryOptionChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  categoryOptionChipActive: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  categoryOptionChipText: {
+    fontFamily: 'P500',
+    fontSize: 11,
+    color: Palette.neutrals.ink,
+  },
+  categoryOptionChipTextActive: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
   },
 });

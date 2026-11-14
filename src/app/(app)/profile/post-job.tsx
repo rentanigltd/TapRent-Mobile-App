@@ -1,7 +1,12 @@
+import {
+  resolveServiceProviderCategory,
+  SERVICE_PROVIDER_CATEGORIES,
+} from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import {
   useCreateJobMutation,
   useGetJobByIdQuery,
+  usePublishJobMutation,
   useUpdateJobMutation,
 } from '@/services/jobsApi';
 import { JobCategory, JobListing } from '@/types/job';
@@ -22,18 +27,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const CATEGORIES: { label: string; value: JobCategory; icon: string }[] = [
-  { label: 'Plumbing', value: 'plumbing', icon: 'water-outline' },
-  { label: 'Electrical', value: 'electrical', icon: 'flash-outline' },
-  { label: 'Carpentry', value: 'carpentry', icon: 'hammer-outline' },
-  { label: 'Painting', value: 'painting', icon: 'color-palette-outline' },
-  { label: 'Cleaning', value: 'cleaning', icon: 'sparkles-outline' },
-  { label: 'Moving', value: 'moving', icon: 'bus-outline' },
-  { label: 'HVAC / AC', value: 'hvac', icon: 'snow-outline' },
-  { label: 'Roofing', value: 'roofing', icon: 'home-outline' },
-  { label: 'Masonry', value: 'masonry', icon: 'construct-outline' },
-  { label: 'Appliance Repair', value: 'appliance_repair', icon: 'build-outline' },
-];
+const CATEGORIES: { label: string; value: JobCategory; icon: string }[] =
+  SERVICE_PROVIDER_CATEGORIES.map((c) => ({
+    label: c.shortLabel,
+    value: c.id,
+    icon: c.icon,
+  }));
 
 interface PostJobFormProps {
   initialJob: JobListing | null;
@@ -63,7 +62,8 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
   // API Mutations
   const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
   const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
-  const isSubmitting = isCreating || isUpdating;
+  const [publishJob, { isLoading: isPublishing }] = usePublishJobMutation();
+  const isSubmitting = isCreating || isUpdating || isPublishing;
 
   const handleSubmit = async (publishImmediately: boolean) => {
     if (!title.trim()) {
@@ -74,6 +74,15 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
       toast.error('Please enter details of the work needed.');
       return;
     }
+    const categoryResolution = resolveServiceProviderCategory(category);
+    if (categoryResolution.status !== 'supported') {
+      toast.error(
+        categoryResolution.reason || 'Please select a supported trade category.'
+      );
+      return;
+    }
+    const canonicalCategory = categoryResolution.category;
+
     const cleanBudget = budgetAmount.replace(/[^0-9.]/g, '');
     const parsedBudget = parseFloat(cleanBudget);
     if (isNaN(parsedBudget) || parsedBudget <= 0) {
@@ -88,15 +97,18 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
           body: {
             title: title.trim(),
             description: description.trim(),
-            category,
+            category: canonicalCategory,
             budget_amount: parsedBudget,
             state: state.trim() || undefined,
             city: city.trim() || undefined,
             lga: lga.trim() || undefined,
             address: address.trim() || undefined,
-            status: publishImmediately ? 'published' : 'draft',
           },
         }).unwrap();
+
+        if (publishImmediately && (!initialJob?.status || initialJob.status === 'draft')) {
+          await publishJob(jobId).unwrap();
+        }
 
         toast.success(
           publishImmediately
@@ -107,7 +119,7 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
         await createJob({
           title: title.trim(),
           description: description.trim(),
-          category,
+          category: canonicalCategory,
           budget_amount: parsedBudget,
           budget_type: 'negotiable',
           currency: 'NGN',
@@ -115,7 +127,7 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
           city: city.trim() || undefined,
           lga: lga.trim() || undefined,
           address: address.trim() || undefined,
-          status: publishImmediately ? 'published' : 'draft',
+          publish_immediately: publishImmediately,
         }).unwrap();
 
         toast.success(

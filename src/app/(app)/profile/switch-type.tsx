@@ -1,12 +1,21 @@
+import {
+  normalizeServiceProviderCategory,
+  preserveValidSubCategories,
+  resolveServiceProviderCategory,
+  SERVICE_PROVIDER_CATEGORIES,
+} from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { setAccountType, setAuthSuccess, setTradeCategory } from '@/features/auth/authSlice';
 import { useUpdateAgentProfileMutation } from '@/services/agentApi';
 import { api } from '@/services/api';
 import { useUpdateLandlordProfileMutation } from '@/services/landlordApi';
-import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
+import {
+  useGetServiceProviderProfileQuery,
+  useUpdateServiceProviderProfileMutation,
+} from '@/services/serviceProviderApi';
 import { useUpdateTenantProfileMutation } from '@/services/tenantApi';
-import { useSwitchRoleMutation } from '@/services/userApi';
+import { useGetUserProfileQuery, useSwitchRoleMutation } from '@/services/userApi';
 import { UpdateAgentProfilePayload } from '@/types/agent';
 import { JobCategory } from '@/types/job';
 import { UpdateLandlordProfilePayload } from '@/types/landlord';
@@ -15,10 +24,11 @@ import { UpdateTenantProfilePayload } from '@/types/tenant';
 import { AccountRole, SwitchableBackendRole } from '@/types/user';
 import { saveAuthSession, updateStoredAuthUser } from '@/utils/authStorage';
 import { isSwitchableBackendRole } from '@/utils/roles';
+import { resolveServiceProviderProfileState } from '@/utils/serviceProviderState';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -35,25 +45,12 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-interface SpCategoryOption {
-  value: JobCategory;
-  label: string;
-  icon: any;
-  desc: string;
-}
-
-const SP_CATEGORIES: SpCategoryOption[] = [
-  { value: 'plumbing', label: 'Plumbing', icon: 'water-outline', desc: 'Pipes, leaks, drainage, water heaters' },
-  { value: 'electrical', label: 'Electrical', icon: 'flash-outline', desc: 'Wiring, fixtures, conduits, panels' },
-  { value: 'carpentry', label: 'Carpentry', icon: 'hammer-outline', desc: 'Furniture, roofing wood, doors, cabinets' },
-  { value: 'painting', label: 'Painting & Decorating', icon: 'color-palette-outline', desc: 'Interior & exterior painting, finishes' },
-  { value: 'hvac', label: 'HVAC / AC Repair', icon: 'snow-outline', desc: 'Air conditioning, ventilation, refrigeration' },
-  { value: 'cleaning', label: 'Cleaning & Janitorial', icon: 'sparkles-outline', desc: 'Deep cleaning, post-construction, fumigation' },
-  { value: 'masonry', label: 'Bricklaying & Masonry', icon: 'construct-outline', desc: 'Brickwork, plastering, tiling, concrete' },
-  { value: 'roofing', label: 'Roofing & Ceiling', icon: 'home-outline', desc: 'Roof repairs, gutters, POP ceiling' },
-  { value: 'appliance_repair', label: 'Appliance & Generator Repair', icon: 'build-outline', desc: 'Generators, washing machines, electronics' },
-  { value: 'moving', label: 'Moving & Relocation', icon: 'bus-outline', desc: 'Packing, haulage, furniture moving' },
-];
+const SP_CATEGORIES = SERVICE_PROVIDER_CATEGORIES.map((cat) => ({
+  value: cat.id,
+  label: cat.label,
+  icon: cat.icon,
+  desc: cat.description,
+}));
 
 const SP_EXPERIENCE_OPTIONS: { label: string; value: number }[] = [
   { label: '1 - 3 yrs', value: 2 },
@@ -131,13 +128,52 @@ export default function SwitchTypeScreen() {
   const [updateAgentProfile, { isLoading: isUpdatingAgent }] = useUpdateAgentProfileMutation();
   const [updateServiceProviderProfile, { isLoading: isUpdatingSp }] = useUpdateServiceProviderProfileMutation();
 
+  const {
+    data: userProfileResponse,
+    isLoading: isLoadingUserProfile,
+    error: userProfileError,
+    refetch: refetchUserProfile,
+  } = useGetUserProfileQuery();
+
+  const {
+    data: spProfileResponse,
+    isLoading: isLoadingSpProfile,
+    error: spProfileError,
+    refetch: refetchSpProfile,
+  } = useGetServiceProviderProfileQuery();
+
+  const spProfileData = spProfileResponse?.data;
+  const spProfileState = resolveServiceProviderProfileState({
+    generalData: userProfileResponse?.data,
+    isLoadingUserProfile,
+    userProfileError,
+    serviceProviderData: spProfileData,
+    isLoadingSpProfile,
+    spProfileError,
+  });
+
   // Onboarding Modals State
   const [showSpOnboarding, setShowSpOnboarding] = useState(false);
-  const [spCategory, setSpCategory] = useState<JobCategory>('plumbing');
+  const [spCategory, setSpCategory] = useState<JobCategory>(
+    () => normalizeServiceProviderCategory(user?.tradeCategory) || 'plumbing'
+  );
   const [spBusinessName, setSpBusinessName] = useState<string>('');
   const [spYearsExperience, setSpYearsExperience] = useState<number>(5);
   const [spServiceRadius, setSpServiceRadius] = useState<number>(25);
   const [spSubCategories, setSpSubCategories] = useState<string>('');
+
+  // Sync backend Service Provider category into Redux and SecureStore when loaded
+  useEffect(() => {
+    if (spProfileData?.category) {
+      const canonicalOrRaw =
+        normalizeServiceProviderCategory(spProfileData.category) ||
+        spProfileData.category;
+      if (user?.tradeCategory !== canonicalOrRaw) {
+        dispatch(setTradeCategory(canonicalOrRaw));
+        updateStoredAuthUser({ tradeCategory: canonicalOrRaw });
+      }
+    }
+  }, [spProfileData?.category, user?.tradeCategory, dispatch]);
 
   const [showTenantOnboarding, setShowTenantOnboarding] = useState(false);
   const [tenantEmployment, setTenantEmployment] = useState<string>('Employed');
@@ -282,10 +318,52 @@ export default function SwitchTypeScreen() {
       return;
     }
 
-    if (roleItem.id === 'Service Provider' && !user?.tradeCategory) {
-      setShowSpOnboarding(true);
-      return;
+    if (roleItem.id === 'Service Provider') {
+      if (spProfileState === 'loading') {
+        toast.info('Checking your Service Provider profile status...');
+        return;
+      }
+
+      if (spProfileState === 'unauthorized') {
+        modal.error({
+          title: 'Session Expired',
+          message: 'Unable to verify your Service Provider permissions. Please sign in again.',
+          confirmLabel: 'OK',
+        });
+        return;
+      }
+
+      if (spProfileState === 'error') {
+        modal.error({
+          title: 'Connection Error',
+          message:
+            'Unable to verify your Service Provider profile right now. Please check your connection and retry.',
+          confirmLabel: 'Retry',
+          cancelLabel: 'Cancel',
+          onConfirm: () => {
+            refetchUserProfile();
+            refetchSpProfile();
+          },
+        });
+        return;
+      }
+
+      if (spProfileState === 'missing') {
+        const defaultCat =
+          normalizeServiceProviderCategory(user?.tradeCategory) || 'plumbing';
+        setSpCategory(defaultCat);
+        setShowSpOnboarding(true);
+        return;
+      }
     }
+
+    const hydratedTradeCategory =
+      roleItem.id === 'Service Provider'
+        ? normalizeServiceProviderCategory(spProfileData?.category) ||
+          spProfileData?.category ||
+          normalizeServiceProviderCategory(user?.tradeCategory) ||
+          user?.tradeCategory
+        : undefined;
 
     modal.info({
       title: 'Switch Profile',
@@ -294,7 +372,7 @@ export default function SwitchTypeScreen() {
       cancelLabel: 'Cancel',
       onConfirm: () => {
         setTimeout(() => {
-          executeRoleSwitch(roleItem);
+          executeRoleSwitch(roleItem, hydratedTradeCategory);
         }, 250);
       },
     });
@@ -381,41 +459,44 @@ export default function SwitchTypeScreen() {
 
   // Complete Service Provider Profile Handler (PUT /service-provider/profile)
   const handleConfirmSpProfile = async () => {
-    if (!spCategory) {
-      toast.error('Please select your primary trade category');
+    const categoryResolution = resolveServiceProviderCategory(spCategory);
+    if (categoryResolution.status !== 'supported') {
+      toast.error(
+        categoryResolution.reason || 'Please select a supported primary trade category'
+      );
       return;
     }
+
+    const canonicalCategory = categoryResolution.category;
 
     const businessName =
       spBusinessName.trim() ||
       (user?.name ? `${user.name} Services` : 'Artisan Services');
 
-    const subCats = spSubCategories
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const subCats = preserveValidSubCategories(
+      spSubCategories.split(','),
+      spProfileData?.sub_categories
+    );
 
     try {
       const payload: UpdateServiceProviderProfilePayload = {
         business_name: businessName,
-        category: spCategory,
+        category: canonicalCategory,
         sub_categories: subCats,
         years_of_experience: spYearsExperience,
         service_radius_km: spServiceRadius,
-        certifications: [],
+        certifications: spProfileData?.certifications ?? [],
       };
 
       await updateServiceProviderProfile(payload).unwrap();
       setShowSpOnboarding(false);
       toast.success('Service provider profile created successfully');
 
-      const selectedCategoryObj = SP_CATEGORIES.find((c) => c.value === spCategory);
-      const tradeLabel = selectedCategoryObj ? selectedCategoryObj.label : spCategory;
-
-      dispatch(setTradeCategory(tradeLabel));
+      dispatch(setTradeCategory(canonicalCategory));
+      await updateStoredAuthUser({ tradeCategory: canonicalCategory });
 
       const spRole = ROLES.find((r) => r.id === 'Service Provider')!;
-      await executeRoleSwitch(spRole, tradeLabel);
+      await executeRoleSwitch(spRole, canonicalCategory);
     } catch (err: any) {
       console.error('[SP Profile Setup Error]:', err);
       toast.error(

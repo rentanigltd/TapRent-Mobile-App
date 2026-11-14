@@ -1,3 +1,4 @@
+import { formatServiceProviderCategoryLabel } from "@/constants/serviceProviderTaxonomy";
 import { useGetEntitlementsQuery } from "@/services/billingApi";
 import { useCreateConversationMutation } from "@/services/chatApi";
 import {
@@ -8,6 +9,12 @@ import {
 } from "@/services/jobsApi";
 import { useClaimFreeTrialMutation } from "@/services/serviceProviderApi";
 import { JobApplication, JobListing } from "@/types/job";
+import {
+  formatJobDisplayTime,
+  formatJobTimestamp,
+  resolveJobApplicationCount,
+  resolveJobOwnerName,
+} from "@/utils/jobFormatting";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
@@ -29,18 +36,7 @@ export interface JobDetailsData {
   isRedacted: boolean;
   status: string;
   ownerId?: string;
-}
-
-function formatTimeAgo(isoString?: string): string {
-  if (!isoString) return "Recently";
-  const diffMs = Date.now() - new Date(isoString).getTime();
-  const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  applicationCount?: number | null;
 }
 
 function formatBudget(job?: JobListing): string {
@@ -96,13 +92,7 @@ export function useJobDetails() {
     existingApplication && existingApplication.status !== "withdrawn",
   );
   const appliedDate = existingApplication
-    ? new Date(existingApplication.created_at).toLocaleString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+    ? formatJobTimestamp(existingApplication.created_at)
     : "";
   const proposedQuote = existingApplication
     ? existingApplication.proposed_amount.toLocaleString()
@@ -150,7 +140,9 @@ export function useJobDetails() {
       );
     }
     if (jobData.category) {
-      scopeOfWork.push(`Trade Required: ${jobData.category.toUpperCase()}`);
+      scopeOfWork.push(
+        `Trade Required: ${formatServiceProviderCategoryLabel(jobData.category)}`
+      );
     }
     if (scopeOfWork.length === 0) {
       scopeOfWork.push("Verify work site and scope upon arrival");
@@ -160,13 +152,13 @@ export function useJobDetails() {
     return {
       id: jobData.id,
       title: jobData.title,
-      category: jobData.category || "General Repair",
-      clientName: jobData.owner?.full_name || "Client",
+      category: formatServiceProviderCategoryLabel(jobData.category),
+      clientName: resolveJobOwnerName(jobData, "Client"),
       clientAvatar: jobData.owner?.avatar_url || "",
       clientRating: "4.9 ★",
       clientReviewsCount: 8,
       memberSince: "2024",
-      timeAgo: formatTimeAgo(jobData.created_at),
+      timeAgo: formatJobDisplayTime(jobData),
       location,
       priceRange: formatBudget(jobData),
       scopeOfWork,
@@ -174,6 +166,7 @@ export function useJobDetails() {
       isRedacted: Boolean(jobData.is_redacted),
       status: jobData.status,
       ownerId: jobData.owner_id,
+      applicationCount: resolveJobApplicationCount(jobData),
     };
   }, [jobData, jobId]);
 

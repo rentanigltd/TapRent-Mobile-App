@@ -1,5 +1,13 @@
+import {
+  resolveServiceProviderCategory,
+  SERVICE_PROVIDER_CATEGORIES,
+} from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useCreateJobMutation, useUpdateJobMutation } from '@/services/jobsApi';
+import {
+  useCreateJobMutation,
+  usePublishJobMutation,
+  useUpdateJobMutation,
+} from '@/services/jobsApi';
 import { JobCategory, JobListing } from '@/types/job';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -22,18 +30,12 @@ interface JobPostModalProps {
   initialJob?: JobListing | null;
 }
 
-const CATEGORIES: { label: string; value: JobCategory; icon: string }[] = [
-  { label: 'Plumbing', value: 'plumbing', icon: 'water-outline' },
-  { label: 'Electrical', value: 'electrical', icon: 'flash-outline' },
-  { label: 'Carpentry', value: 'carpentry', icon: 'hammer-outline' },
-  { label: 'Painting', value: 'painting', icon: 'color-palette-outline' },
-  { label: 'Cleaning', value: 'cleaning', icon: 'sparkles-outline' },
-  { label: 'Moving', value: 'moving', icon: 'bus-outline' },
-  { label: 'HVAC / AC Repair', value: 'hvac', icon: 'snow-outline' },
-  { label: 'Roofing', value: 'roofing', icon: 'home-outline' },
-  { label: 'Masonry', value: 'masonry', icon: 'construct-outline' },
-  { label: 'Appliance Repair', value: 'appliance_repair', icon: 'build-outline' },
-];
+const CATEGORIES: { label: string; value: JobCategory; icon: string }[] =
+  SERVICE_PROVIDER_CATEGORIES.map((c) => ({
+    label: c.shortLabel,
+    value: c.id,
+    icon: c.icon,
+  }));
 
 export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPostModalProps) {
   const { toast } = useToast();
@@ -49,7 +51,8 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
 
   const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
   const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
-  const isLoading = isCreating || isUpdating;
+  const [publishJob, { isLoading: isPublishing }] = usePublishJobMutation();
+  const isLoading = isCreating || isUpdating || isPublishing;
 
   useEffect(() => {
     if (initialJob) {
@@ -82,6 +85,15 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
       toast.error('Please enter a job description.');
       return;
     }
+    const categoryResolution = resolveServiceProviderCategory(category);
+    if (categoryResolution.status !== 'supported') {
+      toast.error(
+        categoryResolution.reason || 'Please select a supported trade category.'
+      );
+      return;
+    }
+    const canonicalCategory = categoryResolution.category;
+
     const parsedBudget = parseFloat(budgetAmount);
     if (isNaN(parsedBudget) || parsedBudget <= 0) {
       toast.error('Please enter a valid budget amount in Naira.');
@@ -95,15 +107,18 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
           body: {
             title: title.trim(),
             description: description.trim(),
-            category,
+            category: canonicalCategory,
             budget_amount: parsedBudget,
             state: state.trim() || undefined,
             city: city.trim() || undefined,
             lga: lga.trim() || undefined,
             address: address.trim() || undefined,
-            status: publishImmediately ? 'published' : 'draft',
           },
         }).unwrap();
+
+        if (publishImmediately && (!initialJob.status || initialJob.status === 'draft')) {
+          await publishJob(initialJob.id).unwrap();
+        }
 
         toast.success(
           publishImmediately
@@ -114,7 +129,7 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
         await createJob({
           title: title.trim(),
           description: description.trim(),
-          category,
+          category: canonicalCategory,
           budget_amount: parsedBudget,
           budget_type: 'negotiable',
           currency: 'NGN',
@@ -122,7 +137,7 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
           city: city.trim() || undefined,
           lga: lga.trim() || undefined,
           address: address.trim() || undefined,
-          status: publishImmediately ? 'published' : 'draft',
+          publish_immediately: publishImmediately,
         }).unwrap();
 
         toast.success(

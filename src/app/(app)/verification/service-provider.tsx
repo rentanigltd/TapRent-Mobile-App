@@ -1,16 +1,34 @@
 import { LocationPicker } from '@/components/ui/location-picker';
+import {
+  formatServiceProviderCategoryLabel,
+  normalizeServiceProviderCategory,
+  preserveValidSubCategories,
+  resolveServiceProviderCategory,
+  SERVICE_PROVIDER_CATEGORIES,
+} from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { selectUser } from '@/features/auth/authSelectors';
 import { setTradeCategory, updateUserProfile } from '@/features/auth/authSlice';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
-import { useUpdateServiceProviderProfileMutation } from '@/services/serviceProviderApi';
-import { useUpdateGeneralKycMutation } from '@/services/userApi';
+import {
+  useGetServiceProviderProfileQuery,
+  useUpdateServiceProviderProfileMutation,
+} from '@/services/serviceProviderApi';
+import {
+  useGetUserProfileQuery,
+  useUpdateGeneralKycMutation,
+} from '@/services/userApi';
 import { UpdateServiceProviderProfilePayload } from '@/types/service-provider';
 import { updateStoredAuthUser } from '@/utils/authStorage';
 import { pickAndUploadImage, takePhotoAndUploadImage } from '@/utils/cloudinary';
+import {
+  resolveServiceProviderProfileState,
+  resolveServiceProviderVerificationState,
+} from '@/utils/serviceProviderState';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -22,7 +40,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 const ID_OPTIONS = [
   'National Identity Number (NIN)',
@@ -31,17 +49,7 @@ const ID_OPTIONS = [
   'International Passport',
 ];
 
-const TRADE_OPTIONS = [
-  'Plumber',
-  'Electrician',
-  'Carpenter',
-  'AC Technician',
-  'Painter',
-  'House Cleaner',
-  'Generator Technician',
-  'Locksmith',
-  'Interior Decorator',
-];
+const TRADE_OPTIONS = SERVICE_PROVIDER_CATEGORIES.map((c) => c.label);
 
 const EXPERIENCE_OPTIONS = [
   '1 - 3 years',
@@ -71,6 +79,44 @@ export default function ServiceProviderVerificationScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
   const { toast, modal } = useToast();
+  const user = useSelector(selectUser);
+
+  const {
+    data: userProfileRes,
+    isLoading: isLoadingUserProfile,
+    error: userProfileError,
+    refetch: refetchUserProfile,
+  } = useGetUserProfileQuery();
+  const generalData = userProfileRes?.data;
+
+  const {
+    data: spProfileRes,
+    isLoading: isLoadingSpProfile,
+    error: spProfileError,
+    refetch: refetchSpProfile,
+  } = useGetServiceProviderProfileQuery();
+  const spProfileData = spProfileRes?.data;
+
+  const spProfileState = resolveServiceProviderProfileState({
+    generalData,
+    isLoadingUserProfile,
+    userProfileError,
+    serviceProviderData: spProfileData,
+    isLoadingSpProfile,
+    spProfileError,
+  });
+
+  const spVerificationState = resolveServiceProviderVerificationState({
+    generalData,
+    isLoadingUserProfile,
+    userProfileError,
+    serviceProviderData: spProfileData,
+    isLoadingSpProfile,
+    spProfileError,
+    profileState: spProfileState,
+  });
+
+  const [isResubmitting, setIsResubmitting] = useState(false);
 
   const [updateGeneralKyc] = useUpdateGeneralKycMutation();
   const [updateServiceProviderProfile] = useUpdateServiceProviderProfileMutation();
@@ -85,6 +131,7 @@ export default function ServiceProviderVerificationScreen() {
 
   const {
     stateName,
+    setStateName,
     lga,
     statesList,
     lgasList,
@@ -92,7 +139,7 @@ export default function ServiceProviderVerificationScreen() {
     isLoadingLgas,
     handleStateSelect,
     setLga,
-  } = useLocationPicker('');
+  } = useLocationPicker(generalData?.kyc?.state || '');
 
   // Step 2 State
   const [businessName, setBusinessName] = useState('');
@@ -105,6 +152,53 @@ export default function ServiceProviderVerificationScreen() {
   const [selfieUrl, setSelfieUrl] = useState('');
   const [isUploadingSelfie, setIsUploadingSelfie] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const lockedBackendCategory =
+    spProfileData?.category &&
+    resolveServiceProviderCategory(spProfileData.category).status === 'supported'
+      ? normalizeServiceProviderCategory(spProfileData.category)
+      : null;
+
+  useEffect(() => {
+    if (spProfileData) {
+      if (spProfileData.business_name && !businessName) {
+        setBusinessName(spProfileData.business_name);
+      }
+      if (spProfileData.category && !tradeType) {
+        const label = formatServiceProviderCategoryLabel(spProfileData.category);
+        setTradeType(label);
+      }
+      if (spProfileData.years_of_experience !== undefined && !yearsExperience) {
+        const yrs = spProfileData.years_of_experience;
+        if (yrs <= 3) setYearsExperience('1 - 3 years');
+        else if (yrs <= 7) setYearsExperience('4 - 7 years');
+        else if (yrs <= 12) setYearsExperience('8 - 12 years');
+        else setYearsExperience('12+ years');
+      }
+    } else if (user?.tradeCategory && !tradeType) {
+      const normalized = normalizeServiceProviderCategory(user.tradeCategory);
+      if (normalized) {
+        setTradeType(formatServiceProviderCategoryLabel(normalized));
+      }
+    }
+  }, [spProfileData, user?.tradeCategory, businessName, tradeType, yearsExperience]);
+
+  useEffect(() => {
+    if (generalData?.kyc) {
+      if (generalData.kyc.state && !stateName) {
+        setStateName(generalData.kyc.state);
+      }
+      if (generalData.kyc.lga && !lga) {
+        setLga(generalData.kyc.lga);
+      }
+      if (generalData.kyc.id_number && !businessIdNumber) {
+        setBusinessIdNumber(generalData.kyc.id_number);
+      }
+      if (generalData.kyc.id_image_url && !idDocumentUrl) {
+        setIdDocumentUrl(generalData.kyc.id_image_url);
+      }
+    }
+  }, [generalData?.kyc, stateName, lga, businessIdNumber, idDocumentUrl, setStateName, setLga]);
 
   // Pick Document Helper
   const handlePickDocument = async (setter: (url: string) => void, loader: (val: boolean) => void) => {
@@ -160,8 +254,12 @@ export default function ServiceProviderVerificationScreen() {
       toast.error('Please select your State and LGA.');
       return;
     }
-    if (!tradeType) {
-      toast.error('Please select your trade.');
+    const effectiveCategoryInput = lockedBackendCategory || tradeType;
+    const categoryResolution = resolveServiceProviderCategory(effectiveCategoryInput);
+    if (categoryResolution.status !== 'supported') {
+      toast.error(
+        categoryResolution.reason || 'Please select a supported trade category.'
+      );
       return;
     }
     setStep(2);
@@ -189,6 +287,20 @@ export default function ServiceProviderVerificationScreen() {
       return;
     }
 
+    const effectiveCategoryInput = lockedBackendCategory || tradeType;
+    const categoryResolution = resolveServiceProviderCategory(effectiveCategoryInput);
+    if (categoryResolution.status !== 'supported') {
+      modal.error({
+        title: 'Unsupported Trade Category',
+        message:
+          categoryResolution.reason ||
+          'Please select a supported trade category before submitting verification.',
+      });
+      return;
+    }
+
+    const canonicalCategory = categoryResolution.category;
+
     try {
       setIsSubmitting(true);
 
@@ -203,35 +315,37 @@ export default function ServiceProviderVerificationScreen() {
         avatar_url: selfieUrl || undefined,
       }).unwrap();
 
-
       // 2. Persist Service Provider Profile & Trade Qualifications (PUT /service-provider/profile)
       const spPayload: UpdateServiceProviderProfilePayload = {
         business_name: businessName.trim(),
-        category: tradeType.toLowerCase().replace(/\s+/g, '_'),
-        sub_categories: [],
+        category: canonicalCategory,
+        sub_categories: preserveValidSubCategories(spProfileData?.sub_categories),
         years_of_experience: parseYearsExperience(yearsExperience),
-        certifications: certDocumentUrl ? [certDocumentUrl] : [],
-        service_radius_km: 25,
+        certifications: certDocumentUrl
+          ? [certDocumentUrl]
+          : spProfileData?.certifications || [],
+        service_radius_km: spProfileData?.service_radius_km ?? 25,
       };
 
       await updateServiceProviderProfile(spPayload).unwrap();
 
-      // 3. Update Redux & Persistent Session
+      // 3. Update Redux & Persistent Session with canonical category ID
       dispatch(
         updateUserProfile({
           state: stateName,
           lga: lga,
           avatar: selfieUrl || undefined,
           kycStatus: 'pending',
+          tradeCategory: canonicalCategory,
         })
       );
-      dispatch(setTradeCategory(tradeType));
+      dispatch(setTradeCategory(canonicalCategory));
       await updateStoredAuthUser({
         state: stateName,
         lga: lga,
         avatar: selfieUrl || undefined,
         kycStatus: 'pending',
-        tradeCategory: tradeType,
+        tradeCategory: canonicalCategory,
       });
 
       // 4. Success UI & Safe Navigation
@@ -258,6 +372,146 @@ export default function ServiceProviderVerificationScreen() {
       setIsSubmitting(false);
     }
   };
+
+  const hasSubmittedKycAndProfile = Boolean(
+    spProfileData?.category &&
+      (spProfileData?.approval_status === 'pending_approval' ||
+        generalData?.kyc?.verification_status === 'pending' ||
+        generalData?.kyc?.verification_status === 'verified' ||
+        spProfileData?.approval_status === 'approved')
+  );
+
+  if (spVerificationState === 'loading') {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.statusContainer}>
+          <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+          <Text style={styles.statusSubText}>Checking your Service Provider verification status...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (spVerificationState === 'error') {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, { backgroundColor: '#FEF2F2' }]}>
+            <Ionicons name="cloud-offline-outline" size={44} color="#DC2626" />
+          </View>
+          <Text style={styles.statusTitleText}>Unable to Load Verification Status</Text>
+          <Text style={styles.statusSubText}>
+            We could not verify your Service Provider profile right now. Please check your connection and try again.
+          </Text>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { width: '100%' }]}
+            activeOpacity={0.85}
+            onPress={() => {
+              refetchUserProfile();
+              refetchSpProfile();
+            }}
+          >
+            <Text style={styles.primaryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!isResubmitting && spVerificationState === 'approved') {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, { backgroundColor: '#DCFCE7' }]}>
+            <Ionicons name="checkmark-circle" size={48} color="#16A34A" />
+          </View>
+          <Text style={styles.statusTitleText}>Service Provider Verified</Text>
+          <Text style={styles.statusSubText}>
+            Your artisan profile ({formatServiceProviderCategoryLabel(spProfileData?.category)}) has been approved and verified.
+          </Text>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { width: '100%' }]}
+            activeOpacity={0.85}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.primaryBtnText}>Back to Profile</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!isResubmitting && spVerificationState === 'pending' && hasSubmittedKycAndProfile) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, { backgroundColor: '#FEF3C7' }]}>
+            <Ionicons name="time" size={48} color="#D97706" />
+          </View>
+          <Text style={styles.statusTitleText}>Verification Under Review</Text>
+          <Text style={styles.statusSubText}>
+            Your Service Provider profile ({formatServiceProviderCategoryLabel(spProfileData?.category)}) and identity documents are currently under review.
+          </Text>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { width: '100%' }]}
+            activeOpacity={0.85}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.primaryBtnText}>Back to Profile</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!isResubmitting && spVerificationState === 'rejected') {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.headerBar}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, { backgroundColor: '#FEE2E2' }]}>
+            <Ionicons name="alert-circle" size={48} color="#DC2626" />
+          </View>
+          <Text style={styles.statusTitleText}>Verification Declined</Text>
+          <Text style={styles.statusSubText}>
+            {generalData?.kyc?.rejection_reason ||
+              'Your previous verification submission was declined. Please review your documents and resubmit.'}
+          </Text>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { width: '100%' }]}
+            activeOpacity={0.85}
+            onPress={() => setIsResubmitting(true)}
+          >
+            <Text style={styles.primaryBtnText}>Update & Resubmit</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -343,13 +597,24 @@ export default function ServiceProviderVerificationScreen() {
               isLoading={isLoadingLgas}
             />
 
-            <LocationPicker
-              label="Trade Category"
-              placeholder="Select an option"
-              options={TRADE_OPTIONS}
-              value={tradeType}
-              onSelect={setTradeType}
-            />
+            {lockedBackendCategory ? (
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Trade Category (Locked)</Text>
+                <View style={[styles.textInput, { backgroundColor: '#F3F4F6', justifyContent: 'center' }]}>
+                  <Text style={{ fontFamily: 'P600', fontSize: 14, color: Palette.neutrals.ink }}>
+                    🔒 {formatServiceProviderCategoryLabel(lockedBackendCategory)}
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <LocationPicker
+                label="Trade Category"
+                placeholder="Select an option"
+                options={TRADE_OPTIONS}
+                value={tradeType}
+                onSelect={setTradeType}
+              />
+            )}
 
             <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.85} onPress={handleStep1Continue}>
               <Text style={styles.primaryBtnText}>Continue</Text>
@@ -665,5 +930,33 @@ const styles = StyleSheet.create({
   termsBold: {
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+  },
+  statusContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.xl,
+    gap: SpacingScale.md,
+  },
+  statusBadge: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusTitleText: {
+    ...Typography.h2,
+    fontFamily: 'P700',
+    fontSize: 20,
+    color: Palette.neutrals.ink,
+    textAlign: 'center',
+  },
+  statusSubText: {
+    fontFamily: 'P400',
+    fontSize: 14,
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });

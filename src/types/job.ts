@@ -40,15 +40,19 @@ export interface JobListing {
   lat?: number;
   lng?: number;
   distance_km?: number;
+  application_count?: number;
   applicant_count?: number;
   assigned_provider_id?: string;
   assigned_application_id?: string;
   scheduled_date?: string;
   attachments?: string[];
+  published_at?: string | null;
   created_at: string;
   updated_at: string;
   is_redacted?: boolean;
+  redaction_reason?: string;
   my_application?: JobApplication;
+  owner_name?: string;
   owner?: {
     id: string;
     full_name: string;
@@ -74,7 +78,7 @@ export interface JobCreatePayload {
   lng?: number;
   scheduled_date?: string;
   attachments?: string[];
-  status?: 'draft' | 'published';
+  publish_immediately?: boolean;
 }
 
 export interface JobUpdatePayload {

@@ -3,6 +3,12 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useGetJobsQuery } from '@/services/jobsApi';
 import { JobListing } from '@/types/job';
 import { UserAvatar } from '@/utils/avatar';
+import {
+  formatJobApplicationCountLabel,
+  formatJobDisplayTime,
+  resolveJobApplicationCount,
+  resolveJobOwnerName,
+} from '@/utils/jobFormatting';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -33,18 +39,6 @@ export interface ServiceJobItem {
   timeAgo: string;
   location: string;
   priceRange: string;
-}
-
-function formatTimeAgo(isoString?: string): string {
-  if (!isoString) return 'Recent';
-  const diffMs = Date.now() - new Date(isoString).getTime();
-  const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
 }
 
 function formatBudget(job: JobListing): string {
@@ -229,11 +223,11 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     const item: ServiceJobItem = {
       id: job.id,
       title: job.title,
-      clientName: job.owner?.full_name || 'Client',
+      clientName: resolveJobOwnerName(job, 'Client'),
       clientAvatar: job.owner?.avatar_url || '',
       location: [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria',
       priceRange: formatBudget(job),
-      timeAgo: formatTimeAgo(job.created_at),
+      timeAgo: formatJobDisplayTime(job),
     };
 
     if (onApplyJob) {
@@ -362,9 +356,10 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           }
         >
           {filteredJobs.map((job) => {
-            const clientName = job.owner?.full_name || 'Verified Client';
+            const clientName = resolveJobOwnerName(job, 'Verified Client');
             const clientAvatar = job.owner?.avatar_url || '';
-            const timeAgo = formatTimeAgo(job.created_at);
+            const timeAgo = formatJobDisplayTime(job);
+            const applicationCount = resolveJobApplicationCount(job);
             const location = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
             const budgetStr = formatBudget(job);
 
@@ -377,8 +372,17 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
               >
                 {/* Card Top Header */}
                 <View style={styles.cardHeader}>
-                  <View style={styles.timeBadge}>
-                    <Text style={styles.timeBadgeText}>{timeAgo}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <View style={styles.timeBadge}>
+                      <Text style={styles.timeBadgeText}>{timeAgo}</Text>
+                    </View>
+                    {applicationCount !== null && (
+                      <View style={styles.timeBadge}>
+                        <Text style={styles.timeBadgeText}>
+                          {formatJobApplicationCountLabel(job)}
+                        </Text>
+                      </View>
+                    )}
                   </View>
 
                   <View style={styles.clientMeta}>

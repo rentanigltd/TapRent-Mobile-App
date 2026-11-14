@@ -1,4 +1,5 @@
 import { AccountRole } from "@/types/user";
+import { SERVICE_PROVIDER_CATEGORIES } from "@/constants/serviceProviderTaxonomy";
 
 const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] = [
     { id: 'Tenant', label: 'Tenant', description: 'Search listings, book escrow-protected inspections, and submit service requests.' },
@@ -7,24 +8,12 @@ const ACCOUNT_TYPES: { id: AccountRole; label: string; description: string }[] =
     { id: 'Service Provider', label: 'Service Provider', description: 'Get job alerts for your trade, submit quotes, and message clients directly.' },
 ];
 
-const TRADE_CATEGORIES = [
-    'Plumbing & Water Systems',
-    'Electrical & Power',
-    'Carpentry & Woodwork',
-    'Painting & Decoration',
-    'Cleaning & Housekeeping',
-    'Moving & Haulage',
-    'HVAC & AC Repair',
-    'Roofing & Ceiling',
-    'Masonry & Bricklaying',
-    'Appliance Repair',
-    'Pest Control',
-    'Generator Maintenance',
-    'Tiling & Flooring',
-    'Aluminium & Glass Work',
-];
+const TRADE_CATEGORY_OPTIONS = SERVICE_PROVIDER_CATEGORIES;
+
+const TRADE_CATEGORIES = SERVICE_PROVIDER_CATEGORIES.map((category) => category.label);
 
 export {
     ACCOUNT_TYPES,
-    TRADE_CATEGORIES
+    TRADE_CATEGORIES,
+    TRADE_CATEGORY_OPTIONS,
 };

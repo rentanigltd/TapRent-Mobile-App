@@ -3,9 +3,11 @@ import { AuthFooter } from "@/components/auth/auth-footer";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { AppButton } from "@/components/ui/app-button";
 import { AppInput } from "@/components/ui/app-input";
+import { normalizeServiceProviderCategory } from "@/constants/serviceProviderTaxonomy";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { setAuthSuccess } from "@/features/auth/authSlice";
 import { useBiometric } from "@/hooks/useBiometric";
+import { api } from "@/services/api";
 import { useLoginMutation, useRestoreAccountMutation } from "@/services/authApi";
 import { saveAuthSession } from "@/utils/authStorage";
 import { setOnboardingCompleted } from "@/utils/onboardingStorage";
@@ -86,6 +88,13 @@ const Welcome = () => {
         userObj.active_role || userObj.role || userObj.accountType;
       const normalizedBackendRole = normalizeBackendRole(rawRole);
       const displayAccountType = backendRoleToAccountRole(rawRole);
+      const loginTradeCategory =
+        normalizeServiceProviderCategory(
+          userObj.tradeCategory ||
+            userObj.trade_category ||
+            userObj.service_provider_profile?.category ||
+            userObj.active_profile?.category
+        ) || undefined;
 
       const userPayload = {
         id: userObj.id || userObj.user_id,
@@ -96,6 +105,7 @@ const Welcome = () => {
         active_role: normalizedBackendRole || rawRole,
         accountType: displayAccountType || userObj.accountType,
         referral_code: userObj.referral_code,
+        tradeCategory: loginTradeCategory,
         avatar:
           userObj.avatar || userObj.avatar_url || userObj.profile?.avatar_url,
         kycStatus: userObj.profile?.verification_status,
@@ -113,6 +123,8 @@ const Welcome = () => {
       await saveAuthSession({ token, refreshToken, user: userPayload });
       await setOnboardingCompleted();
 
+      // Clear any RTK Query cache from prior sessions before setting the new user
+      dispatch(api.util.resetApiState());
       dispatch(
         setAuthSuccess({
           token,

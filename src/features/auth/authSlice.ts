@@ -89,6 +89,10 @@ export const authSlice = createSlice({
         accountType: user.accountType,
       });
 
+      const isSameUser = Boolean(
+        state.user?.id && user.id && state.user.id === user.id
+      );
+
       state.user = {
         id: user.id,
         name: user.full_name || user.name || "",
@@ -100,9 +104,18 @@ export const authSlice = createSlice({
           user.active_role ||
           (user.role ? user.role.toLowerCase() : undefined),
         referralCode: user.referral_code,
-        tradeCategory: user.tradeCategory,
-        avatar: user.avatar || user.avatar_url || user.profile?.avatar_url,
-        kycStatus: user.kycStatus || user.profile?.verification_status,
+        tradeCategory:
+          user.tradeCategory ??
+          (isSameUser ? state.user?.tradeCategory : undefined),
+        avatar:
+          user.avatar ||
+          user.avatar_url ||
+          user.profile?.avatar_url ||
+          (isSameUser ? state.user?.avatar : undefined),
+        kycStatus:
+          user.kycStatus ||
+          user.profile?.verification_status ||
+          (isSameUser ? state.user?.kycStatus : undefined),
         country: user.country || user.profile?.country,
         state: user.state || user.profile?.state,
         lga: user.lga || user.profile?.lga,
@@ -117,6 +130,7 @@ export const authSlice = createSlice({
         email?: string;
         phone?: string;
         activeRole?: string;
+        tradeCategory?: string;
         avatar?: string;
         kycStatus?: string;
         country?: string;
@@ -132,6 +146,7 @@ export const authSlice = createSlice({
         if (p.name) state.user.name = p.name;
         if (p.email) state.user.email = p.email;
         if (p.phone) state.user.phone = p.phone;
+        if (p.tradeCategory) state.user.tradeCategory = p.tradeCategory;
         if (p.activeRole) {
           const normalizedBackend = normalizeBackendRole(p.activeRole);
           const displayAccountType = backendRoleToAccountRole(p.activeRole);

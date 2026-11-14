@@ -1,6 +1,7 @@
 import { JobApplicationsModal } from '@/components/jobs/JobApplicationsModal';
 import { JobAuditEventsModal } from '@/components/jobs/JobAuditEventsModal';
 import { JobPlugPassModal } from '@/components/jobs/JobPlugPassModal';
+import { formatServiceProviderCategoryLabel } from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { useGetEntitlementsQuery } from '@/services/billingApi';
@@ -20,6 +21,11 @@ import {
   useWithdrawProposalMutation,
 } from '@/services/jobsApi';
 import { JobApplication, JobListing, JobStatus } from '@/types/job';
+import {
+  formatJobDisplayTime,
+  formatJobTimestamp,
+  resolveJobApplicationCount,
+} from '@/utils/jobFormatting';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -603,7 +609,7 @@ export default function MyJobsScreen() {
           ) : (
             filteredProposals.map((prop) => {
               const statusConfig = getStatusColor(prop.status);
-              const dateStr = new Date(prop.created_at).toLocaleDateString();
+              const dateStr = formatJobTimestamp(prop.created_at);
 
               return (
                 <View key={prop.id} style={styles.jobCard}>
@@ -683,13 +689,20 @@ export default function MyJobsScreen() {
               const statusConfig = getStatusColor(job.status);
               const budgetStr = job.budget_amount ? `₦${job.budget_amount.toLocaleString()}` : 'Negotiable';
               const locationStr = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
+              const timeStr = formatJobDisplayTime(job);
+              const appCount = resolveJobApplicationCount(job);
 
               return (
                 <View key={job.id} style={styles.jobCard}>
                   {/* Header Row */}
                   <View style={styles.cardHeader}>
-                    <View style={styles.categoryPill}>
-                      <Text style={styles.categoryText}>{job.category?.toUpperCase() || 'GENERAL'}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View style={styles.categoryPill}>
+                        <Text style={styles.categoryText}>
+                          {formatServiceProviderCategoryLabel(job.category)}
+                        </Text>
+                      </View>
+                      <Text style={styles.dateLabel}>{timeStr}</Text>
                     </View>
                     <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}>
                       <Text style={[styles.statusText, { color: statusConfig.text }]}>
@@ -725,7 +738,9 @@ export default function MyJobsScreen() {
                     >
                       <Ionicons name="people-outline" size={16} color={Palette.primary.darkGreen} />
                       <Text style={styles.proposalsBtnText}>
-                        Review Proposals ({job.applicant_count || 0})
+                        {appCount !== null
+                          ? `Review Proposals (${appCount})`
+                          : 'Review Proposals'}
                       </Text>
                     </TouchableOpacity>
 

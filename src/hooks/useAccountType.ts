@@ -1,5 +1,9 @@
+import {
+  resolveServiceProviderCategory,
+} from "@/constants/serviceProviderTaxonomy";
 import { setAuthSuccess } from "@/features/auth/authSlice";
 import { useRegisterMutation } from "@/services/authApi";
+import { JobCategory } from "@/types/job";
 import { AccountRole } from "@/types/user";
 import { saveAuthSession } from "@/utils/authStorage";
 import { setOnboardingCompleted } from "@/utils/onboardingStorage";
@@ -30,9 +34,7 @@ export function useAccountType() {
   const [selectedType, setSelectedType] = useState<AccountRole | null>(
     "Landlord",
   );
-  const [selectedTrade, setSelectedTrade] = useState<string>(
-    "Plumbing & Water Systems",
-  );
+  const [selectedTrade, setSelectedTrade] = useState<string>("plumbing");
 
   const [registerUser, { isLoading: isRegistering }] = useRegisterMutation();
   const isSubmittingRef = useRef(false);
@@ -54,6 +56,21 @@ export function useAccountType() {
         message: "Please select a supported account role to continue.",
       });
       return;
+    }
+
+    let resolvedTradeCategory: JobCategory | undefined;
+    if (backendRole === "service_provider") {
+      const tradeResolution = resolveServiceProviderCategory(selectedTrade);
+      if (tradeResolution.status !== "supported") {
+        modal.error({
+          title: "Unsupported Trade Category",
+          message:
+            tradeResolution.reason ||
+            "Please select a supported trade category to continue.",
+        });
+        return;
+      }
+      resolvedTradeCategory = tradeResolution.category;
     }
 
     const payload = {
@@ -89,7 +106,9 @@ export function useAccountType() {
           referral_code:
             response.data.user?.referral_code || params.referralCode,
           tradeCategory:
-            backendRole === "service_provider" ? selectedTrade : undefined,
+            backendRole === "service_provider"
+              ? resolvedTradeCategory
+              : undefined,
         };
 
         await saveAuthSession({
