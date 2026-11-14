@@ -17,6 +17,12 @@ import {
   useGetTenantProfileQuery,
   useLogoutMutation,
 } from "@/services/authApi";
+import { useUpdateTenantProfileMutation } from "@/services/tenantApi";
+import { GuarantorInfo } from "@/types/tenant";
+import {
+  buildTenantProfileUpdateWithGuarantor,
+  isEligibleForGuarantorProfileRole,
+} from "@/utils/guarantorForm";
 import {
   useGetServiceProviderProfileQuery,
   useUpdateServiceProviderProfileMutation,
@@ -90,10 +96,17 @@ export function useProfile() {
   const shouldFetchSpProfile =
     isServiceProvider || Boolean(generalData?.personas?.has_service_provider_profile);
 
-  const { data: tenantProfileRes } = useGetTenantProfileQuery(undefined, {
+  const {
+    data: tenantProfileRes,
+    isLoading: isLoadingTenantProfile,
+    error: tenantProfileError,
+    refetch: refetchTenantProfile,
+  } = useGetTenantProfileQuery(undefined, {
     skip: !isTenant,
   });
   const tenantData = tenantProfileRes?.data;
+  const [updateTenantProfile, { isLoading: isSavingGuarantor }] =
+    useUpdateTenantProfileMutation();
 
   const {
     data: agentProfileRes,
@@ -698,6 +711,39 @@ export function useProfile() {
     isPrimeUser: Boolean(user?.is_prime_user || user?.isPrimeUser || generalData?.is_prime_user),
     handlePickAvatar,
     handleSaveProfile,
+    handleSaveGuarantorInfo: async (
+      guarantor: GuarantorInfo
+    ): Promise<{ ok: boolean; errorMessage?: string }> => {
+      if (!isEligibleForGuarantorProfileRole(accountType) || !tenantData) {
+        return {
+          ok: false,
+          errorMessage: "Tenant profile must be loaded before saving guarantor information.",
+        };
+      }
+      try {
+        const payload = buildTenantProfileUpdateWithGuarantor({
+          existingProfile: tenantData,
+          guarantor,
+        });
+        await updateTenantProfile(payload).unwrap();
+        await refetchTenantProfile();
+        toast.success("Guarantor information saved.");
+        return { ok: true };
+      } catch (err: any) {
+        const errorMessage =
+          err?.data?.message ||
+          err?.data?.error ||
+          err?.message ||
+          "Failed to save guarantor information.";
+        return { ok: false, errorMessage };
+      }
+    },
+    isTenant,
+    tenantData,
+    isLoadingTenantProfile,
+    tenantProfileError,
+    refetchTenantProfile,
+    isSavingGuarantor,
     handleLogoutPress,
   };
 }

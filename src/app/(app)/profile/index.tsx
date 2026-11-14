@@ -3,6 +3,7 @@ import { ProfessionalInfoCard } from '@/components/profile/ProfessionalInfoCard'
 import { ProfileActions } from '@/components/profile/ProfileActions';
 import { ProfileAvatarHero } from '@/components/profile/ProfileAvatarHero';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
+import { TenantGuarantorCard } from '@/components/profile/TenantGuarantorCard';
 import { Palette, SpacingScale } from '@/constants/theme';
 import { useProfile } from '@/hooks/useProfile';
 import React from 'react';
@@ -70,6 +71,13 @@ export default function ProfileScreen() {
     setEditOfficePostalCode,
     handlePickAvatar,
     handleSaveProfile,
+    handleSaveGuarantorInfo,
+    isTenant,
+    tenantData,
+    isLoadingTenantProfile,
+    tenantProfileError,
+    refetchTenantProfile,
+    isSavingGuarantor,
   } = useProfile();
 
   return (
@@ -194,6 +202,18 @@ export default function ProfileScreen() {
           editOfficePostalCode={editOfficePostalCode}
           onEditOfficePostalCodeChange={setEditOfficePostalCode}
         />
+
+        {/* Tenant Guarantor Information Section (Optional) */}
+        {isTenant && (
+          <TenantGuarantorCard
+            tenantData={tenantData}
+            isLoading={isLoadingTenantProfile}
+            error={tenantProfileError}
+            isSaving={isSavingGuarantor}
+            onRetryLoad={refetchTenantProfile}
+            onSaveGuarantor={handleSaveGuarantorInfo}
+          />
+        )}
 
         {/* Save / Cancel Action Buttons */}
         <ProfileActions
