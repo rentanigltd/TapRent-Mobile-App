@@ -32,6 +32,9 @@ export default function InspectionBookingScreen() {
     handleSelectSlot,
     formattedSummary,
     isLoadingAvailability,
+    isAvailabilityError,
+    availabilityErrorMessage,
+    handleRetryAvailability,
     isBooking,
     handleConfirmSchedule,
     escrowModalVisible,
@@ -186,6 +189,31 @@ export default function InspectionBookingScreen() {
           <View style={styles.slotsLoadingWrap}>
             <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
             <Text style={styles.slotsLoadingText}>Checking available slots...</Text>
+          </View>
+        ) : isAvailabilityError ? (
+          <View style={[styles.noSlotsWrap, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
+            <Ionicons name="alert-circle-outline" size={24} color="#DC2626" />
+            <Text style={[styles.noSlotsTitle, { color: '#991B1B' }]}>
+              Unable to load inspection availability
+            </Text>
+            <Text style={[styles.noSlotsSubtext, { color: '#B91C1C' }]}>
+              {availabilityErrorMessage || 'Could not retrieve inspection slots. Please try again.'}
+            </Text>
+            <TouchableOpacity
+              onPress={handleRetryAvailability}
+              activeOpacity={0.85}
+              style={{
+                marginTop: 8,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: 8,
+                backgroundColor: '#DC2626',
+              }}
+            >
+              <Text style={{ color: '#FFFFFF', fontFamily: 'P600', fontSize: 12 }}>
+                Retry
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : availableSlots.length === 0 ? (
           <View style={styles.noSlotsWrap}>

@@ -4,10 +4,23 @@ import {
   useCreateInspectionSlotMutation,
   useCreateInspectionSlotsBatchMutation,
 } from '@/services/landlordApi';
-import { CreateBatchSlotsPayload } from '@/types/landlord';
+import {
+  BATCH_MAX_DAYS,
+  DraftInspectionSlotConfig,
+  InspectionDurationPreset,
+  WeekdayKey,
+  computeCalendarDaySpan,
+  computePresetDateRange,
+  countActiveInspectionDays,
+  estimateSlotsPerDay,
+  executeChunkedBatchSlotCreation,
+  formatLocalDateISO,
+  splitBatchSlotConfigIntoChunks,
+  validateDraftSlotConfig,
+} from '@/utils/listingSlots';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -80,20 +93,15 @@ const TIME_OPTIONS = [
 ];
 
 function formatDate(d: Date): string {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
+  return formatLocalDateISO(d);
 }
 
-function getUpcomingDays(count = 21): { dateStr: string; displayStr: string; dateObj: Date }[] {
+function getUpcomingDays(count = 95): { dateStr: string; displayStr: string; dateObj: Date }[] {
   const days: { dateStr: string; displayStr: string; dateObj: Date }[] = [];
-  const start = new Date();
-  start.setDate(start.getDate() + 1); // start tomorrow
+  const today = new Date();
 
-  for (let i = 0; i < count; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
+  for (let i = 1; i <= count; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
 
     const dateStr = formatDate(d);
     const weekday = d.toLocaleDateString(undefined, { weekday: 'short' });
@@ -125,21 +133,24 @@ export function BatchInspectionSlotModal({
   const [createBatchSlots, { isLoading: isCreatingBatch }] = useCreateInspectionSlotsBatchMutation();
   const isLoading = isCreatingSingle || isCreatingBatch;
 
-  const upcomingDays = getUpcomingDays(21);
+  const upcomingDays = useMemo(() => getUpcomingDays(95), []);
   const tomorrowStr = upcomingDays[0]?.dateStr || formatDate(new Date(Date.now() + 86400000));
-  const weekLaterStr = upcomingDays[6]?.dateStr || formatDate(new Date(Date.now() + 7 * 86400000));
+  const twoWeeksLaterStr =
+    upcomingDays[13]?.dateStr || formatDate(new Date(Date.now() + 14 * 86400000));
 
   // Single Slot State
   const [date, setDate] = useState<string>(tomorrowStr);
 
   // Batch Mode States
   const [startDate, setStartDate] = useState<string>(tomorrowStr);
-  const [endDate, setEndDate] = useState<string>(weekLaterStr);
-  const [selectedPresetDays, setSelectedPresetDays] = useState<number | null>(7);
+  const [endDate, setEndDate] = useState<string>(twoWeeksLaterStr);
+  const [selectedPreset, setSelectedPreset] = useState<InspectionDurationPreset | null>('14d');
   const [excludeWeekends, setExcludeWeekends] = useState<boolean>(true);
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [slotDuration, setSlotDuration] = useState<number>(30);
   const [breakDuration, setBreakDuration] = useState<number>(0);
+  const persistedChunkKeysRef = useRef<Set<string>>(new Set());
+  const lastChunkSignatureRef = useRef<string>('');
 
   // Time Window (Shared)
   const [startTime, setStartTime] = useState<string>('09:00');
@@ -156,19 +167,18 @@ export function BatchInspectionSlotModal({
     setActivePicker('none');
   };
 
-  const applyPresetRange = (days: number) => {
-    const startD = new Date();
-    startD.setDate(startD.getDate() + 1); // tomorrow
-    const endD = new Date(startD);
-    endD.setDate(startD.getDate() + (days - 1));
-
-    setStartDate(formatDate(startD));
-    setEndDate(formatDate(endD));
-    setSelectedPresetDays(days);
+  const applyPresetRange = (preset: InspectionDurationPreset) => {
+    const baseStart = startDate.trim() || tomorrowStr;
+    const range = computePresetDateRange(baseStart, preset);
+    setStartDate(range.startDate);
+    setEndDate(range.endDate);
+    setSelectedPreset(preset);
+    persistedChunkKeysRef.current.clear();
     closeAllPickers();
   };
 
   const toggleDayFilter = (dayKey: string) => {
+    persistedChunkKeysRef.current.clear();
     setSelectedDays((prev) =>
       prev.includes(dayKey) ? prev.filter((d) => d !== dayKey) : [...prev, dayKey]
     );
@@ -184,30 +194,61 @@ export function BatchInspectionSlotModal({
     return found ? found.label : endTime;
   };
 
-  // Estimate active days in range
-  const calculateEstimatedDays = () => {
-    const s = new Date(startDate);
-    const e = new Date(endDate);
-    if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return 0;
+  // Estimate calendar days, active inspection days, and total slots in range using local date math
+  const dayCounts = useMemo(
+    () =>
+      countActiveInspectionDays(
+        startDate.trim(),
+        endDate.trim(),
+        excludeWeekends,
+        selectedDays as WeekdayKey[]
+      ),
+    [startDate, endDate, excludeWeekends, selectedDays]
+  );
 
-    let count = 0;
-    const cur = new Date(s);
-    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    while (cur <= e) {
-      const dayOfWeek = cur.getDay();
-      const dayName = dayNames[dayOfWeek];
-      let included = true;
-      if (excludeWeekends && (dayOfWeek === 0 || dayOfWeek === 6)) {
-        included = false;
-      }
-      if (included && selectedDays.length > 0 && !selectedDays.includes(dayName)) {
-        included = false;
-      }
-      if (included) count++;
-      cur.setDate(cur.getDate() + 1);
-    }
-    return count;
-  };
+  const estimatedDays = dayCounts.activeDays;
+  const calendarDays = dayCounts.calendarDays;
+  const slotsPerDay = useMemo(
+    () => estimateSlotsPerDay(startTime, endTime, slotDuration, breakDuration),
+    [startTime, endTime, slotDuration, breakDuration]
+  );
+  const estimatedTotalSlots = estimatedDays * slotsPerDay;
+
+  const batchDraftCandidate = useMemo<DraftInspectionSlotConfig>(
+    () => ({
+      tempId: `batch-${propertyId}`,
+      mode: 'batch',
+      startDate: startDate.trim(),
+      endDate: endDate.trim(),
+      startTime: startTime.trim(),
+      endTime: endTime.trim(),
+      excludeWeekends,
+      daysOfWeek: selectedDays as WeekdayKey[],
+      slotDurationMinutes: slotDuration,
+      breakDurationMinutes: breakDuration,
+      allowChunkedBatch:
+        selectedPreset === '3m' ||
+        computeCalendarDaySpan(startDate.trim(), endDate.trim()) > BATCH_MAX_DAYS,
+      rangePreset: selectedPreset,
+    }),
+    [
+      propertyId,
+      startDate,
+      endDate,
+      startTime,
+      endTime,
+      excludeWeekends,
+      selectedDays,
+      slotDuration,
+      breakDuration,
+      selectedPreset,
+    ]
+  );
+
+  const plannedChunks = useMemo(
+    () => splitBatchSlotConfigIntoChunks(batchDraftCandidate),
+    [batchDraftCandidate]
+  );
 
   const handleSubmit = async () => {
     // 1. Host Role / Permissions Validation
@@ -295,97 +336,98 @@ export function BatchInspectionSlotModal({
         }
       }
     } else {
-      // Batch Mode Validations
-      const trimmedStartDt = startDate.trim();
-      const trimmedEndDt = endDate.trim();
-      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
-      if (!trimmedStartDt || !datePattern.test(trimmedStartDt)) {
-        toast.error('Start date must be in YYYY-MM-DD format');
-        return;
-      }
-      if (!trimmedEndDt || !datePattern.test(trimmedEndDt)) {
-        toast.error('End date must be in YYYY-MM-DD format');
-        return;
-      }
-      if (trimmedStartDt < todayStr) {
-        toast.error('Inspection start date cannot be in the past');
-        return;
-      }
-      if (trimmedEndDt < trimmedStartDt) {
-        toast.error('End date must be the same or later than start date');
+      // Batch Mode Validations (supports up to 3 calendar months via <=60-day sequential batch chunks)
+      const validationError = validateDraftSlotConfig(batchDraftCandidate, todayStr);
+      if (validationError) {
+        if (/exceed/i.test(validationError)) {
+          modal.error({
+            title: 'Range Too Large',
+            message: validationError,
+          });
+        } else {
+          toast.error(validationError);
+        }
         return;
       }
 
-      // Check max span: 60 days
-      const sMs = new Date(trimmedStartDt).getTime();
-      const eMs = new Date(trimmedEndDt).getTime();
-      const spanDays = Math.round((eMs - sMs) / (1000 * 3600 * 24));
-      if (spanDays > 60) {
-        modal.error({
-          title: 'Range Too Large',
-          message: 'Date range cannot exceed 60 days per batch as per platform policy.',
-        });
-        return;
+      const scheduleSignature = JSON.stringify({
+        propertyId,
+        startDate: batchDraftCandidate.startDate,
+        endDate: batchDraftCandidate.endDate,
+        startTime: batchDraftCandidate.startTime,
+        endTime: batchDraftCandidate.endTime,
+        excludeWeekends: batchDraftCandidate.excludeWeekends,
+        daysOfWeek: batchDraftCandidate.daysOfWeek,
+        slotDurationMinutes: batchDraftCandidate.slotDurationMinutes,
+        breakDurationMinutes: batchDraftCandidate.breakDurationMinutes,
+      });
+      if (lastChunkSignatureRef.current !== scheduleSignature) {
+        lastChunkSignatureRef.current = scheduleSignature;
+        persistedChunkKeysRef.current.clear();
       }
 
-      // Check window duration vs slot duration
-      const [sh, sm] = trimmedStart.split(':').map(Number);
-      const [eh, em] = trimmedEnd.split(':').map(Number);
-      const windowMinutes = (eh * 60 + em) - (sh * 60 + sm);
-      if (slotDuration > windowMinutes) {
-        toast.error('Slot duration cannot be longer than the daily time window');
-        return;
-      }
+      const executionResult = await executeChunkedBatchSlotCreation({
+        propertyId,
+        config: batchDraftCandidate,
+        completedChunkKeys: persistedChunkKeysRef.current,
+        submitBatch: (args) => createBatchSlots(args).unwrap(),
+      });
 
-      const payload: CreateBatchSlotsPayload = {
-        start_date: trimmedStartDt,
-        end_date: trimmedEndDt,
-        exclude_weekends: excludeWeekends,
-        ...(selectedDays.length > 0 ? { days_of_week: selectedDays } : {}),
-        start_time: trimmedStart,
-        end_time: trimmedEnd,
-        slot_duration_minutes: slotDuration,
-        break_duration_minutes: breakDuration,
-      };
-
-      try {
-        const res = await createBatchSlots({
-          property_id: propertyId,
-          body: payload,
-        }).unwrap();
-
-        const count = res?.data?.count ?? res?.data?.slots?.length;
-        const totalDays = res?.data?.total_days;
+      if (executionResult.success) {
+        persistedChunkKeysRef.current.clear();
+        const count = executionResult.totalCreatedSlots || estimatedTotalSlots;
+        const totalDays = executionResult.totalActiveDays || estimatedDays;
 
         modal.success({
           title: 'Batch Slots Created',
           message:
-            res?.message ||
-            `Successfully generated ${count ?? ''} inspection slot${count === 1 ? '' : 's'} across ${totalDays ?? ''} active day${totalDays === 1 ? '' : 's'}.`,
+            executionResult.totalChunks > 1
+              ? `Successfully generated ${count} inspection slot${
+                  count === 1 ? '' : 's'
+                } across ${totalDays} active inspection day${
+                  totalDays === 1 ? '' : 's'
+                } (${executionResult.totalChunks} sequential batches saved).`
+              : `Successfully generated ${count} inspection slot${
+                  count === 1 ? '' : 's'
+                } across ${totalDays} active day${totalDays === 1 ? '' : 's'}.`,
         });
         if (onSuccess) onSuccess();
         onClose();
-      } catch (err: any) {
-        const errorMsg =
-          err?.data?.message || err?.data?.error || err?.message || 'Failed to generate inspection slots';
-        if (/overlap|conflict|already exists|already booked/i.test(errorMsg)) {
-          modal.error({
-            title: 'Schedule Conflict',
-            message:
-              'One or more generated slots overlap with existing inspection bookings. Please choose a different range or time window.',
-          });
-        } else {
-          modal.error({
-            title: 'Batch Generation Failed',
-            message: errorMsg,
-          });
-        }
+        return;
+      }
+
+      const errorMsg = executionResult.errorMessage || 'Failed to generate inspection slots';
+      if (executionResult.partialSuccess && executionResult.failedChunk) {
+        if (onSuccess) onSuccess();
+        modal.info({
+          title: 'Partial Schedule Saved',
+          message: `Saved ${executionResult.completedChunkKeys.length} of ${executionResult.totalChunks} batch windows (${batchDraftCandidate.startDate} through ${executionResult.chunks[0]?.endDate}). Remaining window (${executionResult.failedChunk.startDate} to ${executionResult.failedChunk.endDate}) failed: ${errorMsg}`,
+          confirmLabel: 'Retry Remaining Range',
+          cancelLabel: 'Close',
+          onConfirm: () => {
+            void handleSubmit();
+          },
+          onCancel: () => {
+            onClose();
+          },
+        });
+        return;
+      }
+
+      if (/overlap|conflict|already exists|already booked/i.test(errorMsg)) {
+        modal.error({
+          title: 'Schedule Conflict',
+          message:
+            'One or more generated slots overlap with existing inspection bookings. Please choose a different range or time window.',
+        });
+      } else {
+        modal.error({
+          title: 'Batch Generation Failed',
+          message: errorMsg,
+        });
       }
     }
   };
-
-  const estimatedDays = calculateEstimatedDays();
 
   return (
     <Modal
@@ -558,54 +600,72 @@ export function BatchInspectionSlotModal({
                     <TouchableOpacity
                       style={[
                         styles.presetChip,
-                        selectedPresetDays === 7 && styles.presetChipActive,
+                        selectedPreset === '14d' && styles.presetChipActive,
                       ]}
-                      onPress={() => applyPresetRange(7)}
+                      onPress={() => applyPresetRange('14d')}
                       activeOpacity={0.8}
                     >
                       <Text
                         style={[
                           styles.presetChipText,
-                          selectedPresetDays === 7 && styles.presetChipTextActive,
+                          selectedPreset === '14d' && styles.presetChipTextActive,
                         ]}
                       >
-                        +7 Days
+                        14 Days
                       </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={[
                         styles.presetChip,
-                        selectedPresetDays === 14 && styles.presetChipActive,
+                        selectedPreset === '30d' && styles.presetChipActive,
                       ]}
-                      onPress={() => applyPresetRange(14)}
+                      onPress={() => applyPresetRange('30d')}
                       activeOpacity={0.8}
                     >
                       <Text
                         style={[
                           styles.presetChipText,
-                          selectedPresetDays === 14 && styles.presetChipTextActive,
+                          selectedPreset === '30d' && styles.presetChipTextActive,
                         ]}
                       >
-                        +14 Days
+                        30 Days
                       </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={[
                         styles.presetChip,
-                        selectedPresetDays === 30 && styles.presetChipActive,
+                        selectedPreset === '3m' && styles.presetChipActive,
                       ]}
-                      onPress={() => applyPresetRange(30)}
+                      onPress={() => applyPresetRange('3m')}
                       activeOpacity={0.8}
                     >
                       <Text
                         style={[
                           styles.presetChipText,
-                          selectedPresetDays === 30 && styles.presetChipTextActive,
+                          selectedPreset === '3m' && styles.presetChipTextActive,
                         ]}
                       >
-                        +30 Days
+                        3 Months
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.presetChip,
+                        selectedPreset === '7d' && styles.presetChipActive,
+                      ]}
+                      onPress={() => applyPresetRange('7d')}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.presetChipText,
+                          selectedPreset === '7d' && styles.presetChipTextActive,
+                        ]}
+                      >
+                        7 Days
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -631,7 +691,7 @@ export function BatchInspectionSlotModal({
                   </View>
 
                   <View style={styles.fieldHalf}>
-                    <Text style={styles.label}>End Date (Max 60D)</Text>
+                    <Text style={styles.label}>End Date (Up to 3M)</Text>
                     <TouchableOpacity
                       style={styles.inputWrapper}
                       onPress={() => togglePicker('endDate')}
@@ -669,7 +729,11 @@ export function BatchInspectionSlotModal({
                             style={[styles.dateCard, isActive && styles.dateCardActive]}
                             onPress={() => {
                               setStartDate(item.dateStr);
-                              setSelectedPresetDays(null);
+                              if (selectedPreset) {
+                                const r = computePresetDateRange(item.dateStr, selectedPreset);
+                                if (r.endDate) setEndDate(r.endDate);
+                              }
+                              persistedChunkKeysRef.current.clear();
                               closeAllPickers();
                             }}
                           >
@@ -694,7 +758,8 @@ export function BatchInspectionSlotModal({
                         value={startDate}
                         onChangeText={(val) => {
                           setStartDate(val);
-                          setSelectedPresetDays(null);
+                          setSelectedPreset(null);
+                          persistedChunkKeysRef.current.clear();
                         }}
                         placeholder="YYYY-MM-DD"
                         placeholderTextColor={Palette.neutrals.ash}
@@ -727,7 +792,8 @@ export function BatchInspectionSlotModal({
                             style={[styles.dateCard, isActive && styles.dateCardActive]}
                             onPress={() => {
                               setEndDate(item.dateStr);
-                              setSelectedPresetDays(null);
+                              setSelectedPreset(null);
+                              persistedChunkKeysRef.current.clear();
                               closeAllPickers();
                             }}
                           >
@@ -752,7 +818,8 @@ export function BatchInspectionSlotModal({
                         value={endDate}
                         onChangeText={(val) => {
                           setEndDate(val);
-                          setSelectedPresetDays(null);
+                          setSelectedPreset(null);
+                          persistedChunkKeysRef.current.clear();
                         }}
                         placeholder="YYYY-MM-DD"
                         placeholderTextColor={Palette.neutrals.ash}
@@ -993,7 +1060,17 @@ export function BatchInspectionSlotModal({
               <Text style={styles.infoBannerText}>
                 {scheduleMode === 'single'
                   ? `Creates a single inspection window from ${getStartTimeLabel()} to ${getEndTimeLabel()} on ${date}.`
-                  : `Generates ${slotDuration}m slots (+${breakDuration}m break) between ${getStartTimeLabel()} and ${getEndTimeLabel()} from ${startDate} to ${endDate} (${estimatedDays} active day${estimatedDays === 1 ? '' : 's'}).`}
+                  : `Range: ${startDate} to ${endDate} • ${calendarDays} calendar day${
+                      calendarDays === 1 ? '' : 's'
+                    } • ${estimatedDays} active inspection day${
+                      estimatedDays === 1 ? '' : 's'
+                    } • ~${estimatedTotalSlots} total slot${
+                      estimatedTotalSlots === 1 ? '' : 's'
+                    } (${slotsPerDay} slot${slotsPerDay === 1 ? '' : 's'}/day, ${slotDuration}m + ${breakDuration}m break)${
+                      plannedChunks.length > 1
+                        ? ` • Saved in ${plannedChunks.length} sequential batches (max 60 days per batch)`
+                        : ''
+                    }.`}
               </Text>
             </View>
           </ScrollView>

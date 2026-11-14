@@ -30,11 +30,13 @@ import {
 import { pickAndUploadMultipleImages } from "@/utils/cloudinary";
 import {
   DraftInspectionSlotConfig,
+  MAX_AVAILABILITY_LIMIT,
   buildBatchSlotPayload,
   buildSingleSlotPayload,
   canConfigureListingAndSlots,
   getSessionScopeKey,
   normalizeAvailabilityResponse,
+  splitBatchSlotConfigIntoChunks,
   validateDraftSlotConfig,
 } from "@/utils/listingSlots";
 import { useToast } from "@omnitoast/native";
@@ -199,7 +201,7 @@ export function useCreateListing() {
     isError: isSlotsError,
     refetch: refetchSlots,
   } = useGetInspectionAvailabilityQuery(
-    { property_id: editId, status: "all", limit: 100 },
+    { property_id: editId, status: "all", limit: MAX_AVAILABILITY_LIMIT },
     { skip: !isEditMode || !editId || !canConfigureSlots }
   );
 
@@ -252,6 +254,8 @@ export function useCreateListing() {
   const createdPropertyIdRef = useRef<string | null>(null);
   const createdPropertySnapshotRef = useRef<any>(null);
   const persistedDraftTempIdsRef = useRef<Set<string>>(new Set());
+  const persistedDraftChunkKeysRef = useRef<Set<string>>(new Set());
+  const persistedEditChunkKeysRef = useRef<Set<string>>(new Set());
   const hasDispatchedCreatedPropertyRef = useRef(false);
   const lastSessionScopeRef = useRef<string>(sessionScopeKey);
 
@@ -265,6 +269,8 @@ export function useCreateListing() {
       createdPropertyIdRef.current = null;
       createdPropertySnapshotRef.current = null;
       persistedDraftTempIdsRef.current.clear();
+      persistedDraftChunkKeysRef.current.clear();
+      persistedEditChunkKeysRef.current.clear();
       hasDispatchedCreatedPropertyRef.current = false;
     }
   }, [sessionScopeKey]);
@@ -273,6 +279,8 @@ export function useCreateListing() {
     createdPropertyIdRef.current = null;
     createdPropertySnapshotRef.current = null;
     persistedDraftTempIdsRef.current.clear();
+    persistedDraftChunkKeysRef.current.clear();
+    persistedEditChunkKeysRef.current.clear();
     hasDispatchedCreatedPropertyRef.current = false;
   }, [editId]);
 
@@ -639,26 +647,48 @@ export function useCreateListing() {
 
       if (isEditMode && editId) {
         try {
-          const response =
-            config.mode === "single"
-              ? await createInspectionSlot({
-                  property_id: editId,
-                  body: buildSingleSlotPayload(config),
-                }).unwrap()
-              : await createInspectionSlotsBatch({
-                  property_id: editId,
-                  body: buildBatchSlotPayload(config),
-                }).unwrap();
+          if (config.mode === "single") {
+            const response = await createInspectionSlot({
+              property_id: editId,
+              body: buildSingleSlotPayload(config),
+            }).unwrap();
 
-          if ((response as any)?.error || (response as any)?.success === false) {
-            modal.error({
-              title: "Slot Creation Failed",
-              message: extractPropertyApiErrorMessage(
-                { data: response },
-                "Could not add inspection slots to this property."
-              ),
-            });
-            return false;
+            if ((response as any)?.error || (response as any)?.success === false) {
+              modal.error({
+                title: "Slot Creation Failed",
+                message: extractPropertyApiErrorMessage(
+                  { data: response },
+                  "Could not add inspection slots to this property."
+                ),
+              });
+              return false;
+            }
+          } else {
+            const chunks = splitBatchSlotConfigIntoChunks(config);
+            for (const chunk of chunks) {
+              const scopedChunkKey = `${config.tempId}:${chunk.chunkKey}`;
+              if (persistedEditChunkKeysRef.current.has(scopedChunkKey)) {
+                continue;
+              }
+              const response = await createInspectionSlotsBatch({
+                property_id: editId,
+                body: chunk.payload,
+              }).unwrap();
+
+              if ((response as any)?.error || (response as any)?.success === false) {
+                await refetchSlots();
+                modal.error({
+                  title: "Slot Creation Failed",
+                  message: extractPropertyApiErrorMessage(
+                    { data: response },
+                    "Could not add inspection slots to this property."
+                  ),
+                });
+                return false;
+              }
+              persistedEditChunkKeysRef.current.add(scopedChunkKey);
+            }
+            persistedEditChunkKeysRef.current.clear();
           }
 
           await refetchSlots();
@@ -669,6 +699,7 @@ export function useCreateListing() {
           );
           return true;
         } catch (err: any) {
+          await refetchSlots();
           modal.error({
             title: "Slot Creation Failed",
             message: extractPropertyApiErrorMessage(
@@ -1378,19 +1409,33 @@ export function useCreateListing() {
         setIsPersistingPostCreateSlots(true);
         try {
           for (const slotCfg of pendingSlots) {
-            const slotRes =
-              slotCfg.mode === "single"
-                ? await createInspectionSlot({
-                    property_id: resolvedPropertyId,
-                    body: buildSingleSlotPayload(slotCfg),
-                  }).unwrap()
-                : await createInspectionSlotsBatch({
-                    property_id: resolvedPropertyId,
-                    body: buildBatchSlotPayload(slotCfg),
-                  }).unwrap();
+            if (slotCfg.mode === "single") {
+              const slotRes = await createInspectionSlot({
+                property_id: resolvedPropertyId,
+                body: buildSingleSlotPayload(slotCfg),
+              }).unwrap();
 
-            if ((slotRes as any)?.error || (slotRes as any)?.success === false) {
-              throw { data: slotRes };
+              if ((slotRes as any)?.error || (slotRes as any)?.success === false) {
+                throw { data: slotRes };
+              }
+            } else {
+              const chunks = splitBatchSlotConfigIntoChunks(slotCfg);
+              for (const chunk of chunks) {
+                const scopedChunkKey = `${slotCfg.tempId}:${chunk.chunkKey}`;
+                if (persistedDraftChunkKeysRef.current.has(scopedChunkKey)) {
+                  continue;
+                }
+                const slotRes = await createInspectionSlotsBatch({
+                  property_id: resolvedPropertyId,
+                  body: chunk.payload || buildBatchSlotPayload(slotCfg),
+                }).unwrap();
+
+                if ((slotRes as any)?.error || (slotRes as any)?.success === false) {
+                  throw { data: slotRes };
+                }
+
+                persistedDraftChunkKeysRef.current.add(scopedChunkKey);
+              }
             }
 
             persistedDraftTempIdsRef.current.add(slotCfg.tempId);
@@ -1415,6 +1460,7 @@ export function useCreateListing() {
               createdPropertyIdRef.current = null;
               createdPropertySnapshotRef.current = null;
               persistedDraftTempIdsRef.current.clear();
+              persistedDraftChunkKeysRef.current.clear();
               hasDispatchedCreatedPropertyRef.current = false;
               router.back();
             },
@@ -1429,6 +1475,7 @@ export function useCreateListing() {
       createdPropertyIdRef.current = null;
       createdPropertySnapshotRef.current = null;
       persistedDraftTempIdsRef.current.clear();
+      persistedDraftChunkKeysRef.current.clear();
       hasDispatchedCreatedPropertyRef.current = false;
 
       modal.success({

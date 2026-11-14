@@ -1,7 +1,6 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { AgentMetricsSummary, LandlordMetricsSummary, PorterLeaseSummary } from '@/types/porter';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 interface PorterHeroCardProps {
@@ -28,7 +27,6 @@ export function PorterHeroCard({
           <Ionicons name="shield-checkmark" size={14} color={Palette.primary.darkGreen} />
           <Text style={styles.heroBadgeText}>{accountType} Operations</Text>
         </View>
-        <Text style={styles.heroSub}>{userName || 'User'} Management Hub</Text>
       </View>
 
       {/* Role-Specific Metric Summary Row */}
@@ -62,7 +60,7 @@ export function PorterHeroCard({
                         : leaseSummary.paymentStatusCode === 'paid'
                           ? Palette.semantic.successGreen
                           : leaseSummary.paymentStatusCode === 'overdue' ||
-                              leaseSummary.paymentStatusCode === 'unpaid'
+                            leaseSummary.paymentStatusCode === 'unpaid'
                             ? Palette.semantic.error
                             : '#D97706',
                   },

@@ -4,9 +4,18 @@ import {
   useVerifyInspectionPaymentMutation,
 } from '@/services/inspectionApi';
 import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
+import {
+  MAX_AVAILABILITY_LIMIT,
+  addDaysISO,
+  deduplicateAndSortSlots,
+  formatLocalDateISO,
+  getMonthDateWindowISO,
+  isValidIsoDate,
+  mergeAvailabilityResponses,
+} from '@/utils/listingSlots';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export const DAYS_HEADER = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
@@ -85,12 +94,27 @@ export function usePropertyBooking() {
   }, [inspectionFeeNum]);
 
   const today = useMemo(() => new Date(), []);
+  const todayIso = useMemo(() => formatLocalDateISO(today), [today]);
   const [viewDate, setViewDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selectedDay, setSelectedDay] = useState(today.getDate());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState('');
+  const lastPropertyIdRef = useRef<string>(targetPropertyId);
+
+  // Reset calendar & slot selection when switching properties so stale slots never leak
+  useEffect(() => {
+    if (lastPropertyIdRef.current !== targetPropertyId) {
+      lastPropertyIdRef.current = targetPropertyId;
+      setViewDate(new Date(today.getFullYear(), today.getMonth(), 1));
+      setSelectedDay(today.getDate());
+      setSelectedMonth(today.getMonth());
+      setSelectedYear(today.getFullYear());
+      setSelectedSlotId(null);
+      setSelectedTime('');
+    }
+  }, [targetPropertyId, today]);
 
   // Paystack checkout state for paid inspections
   const [paystackModalVisible, setPaystackModalVisible] = useState(false);
@@ -101,42 +125,147 @@ export function usePropertyBooking() {
 
   const [verifyInspectionPaymentApi] = useVerifyInspectionPaymentMutation();
 
-  const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`;
+  const formattedDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+
+  // Active calendar month window (using documented start_date, end_date, status, limit=500)
+  const monthWindow = useMemo(
+    () => getMonthDateWindowISO(viewDate.getFullYear(), viewDate.getMonth(), todayIso),
+    [viewDate, todayIso]
+  );
+
   const {
     data: availabilityRes,
+    currentData: currentDayAvailabilityRes,
     isLoading: isLoadingAvailability,
     isFetching: isFetchingAvailability,
-  } = useGetInspectionAvailabilityQuery({
-    property_id: targetPropertyId,
-    date: formattedDate,
-  });
-
-  // Query property-wide upcoming inspection availability to highlight authentic available dates
-  const { data: upcomingAvailabilityRes } = useGetInspectionAvailabilityQuery(
+    isError: isDayAvailabilityError,
+    error: dayAvailabilityError,
+    refetch: refetchDayAvailability,
+  } = useGetInspectionAvailabilityQuery(
     {
       property_id: targetPropertyId,
+      date: formattedDate,
       status: 'available',
-      limit: 200,
+      limit: MAX_AVAILABILITY_LIMIT,
     },
     { skip: !targetPropertyId }
   );
 
-  const availableDatesSet = useMemo(() => {
-    const dates = new Set<string>();
-    const resData = upcomingAvailabilityRes?.data;
-    if (resData?.available_dates && Array.isArray(resData.available_dates)) {
-      resData.available_dates.forEach((d) => dates.add(d));
+  // Query viewed calendar month window with explicit start_date & end_date and max documented limit (500)
+  const {
+    data: upcomingAvailabilityRes,
+    currentData: currentMonthAvailabilityRes,
+    isLoading: isLoadingMonthAvailability,
+    isFetching: isFetchingMonthAvailability,
+    isError: isMonthAvailabilityError,
+    error: monthAvailabilityError,
+    refetch: refetchMonthAvailability,
+  } = useGetInspectionAvailabilityQuery(
+    {
+      property_id: targetPropertyId,
+      start_date: monthWindow.queryStartIso,
+      end_date: monthWindow.queryEndIso,
+      status: 'available',
+      limit: MAX_AVAILABILITY_LIMIT,
+    },
+    { skip: !targetPropertyId }
+  );
+
+  const effectiveMonthRes = currentMonthAvailabilityRes ?? upcomingAvailabilityRes;
+
+  // If the first month window hit the 500-slot cap before reaching monthEndIso, fetch the continuation sub-window
+  const continuationStartDateIso = useMemo(() => {
+    const rawSlots = effectiveMonthRes?.data?.slots;
+    if (!Array.isArray(rawSlots) || rawSlots.length < MAX_AVAILABILITY_LIMIT) {
+      return null;
     }
-    if (resData?.slots && Array.isArray(resData.slots)) {
-      resData.slots.forEach((s) => {
-        const slotDate = s.slot_date || s.date;
-        if (slotDate && s.status !== 'booked') {
-          dates.add(slotDate);
+    let maxDate = '';
+    for (const s of rawSlots) {
+      const dStr = (s?.slot_date || s?.date || '').trim();
+      if (isValidIsoDate(dStr) && (!maxDate || dStr > maxDate)) {
+        maxDate = dStr;
+      }
+    }
+    if (!maxDate) return null;
+    const nextStart =
+      maxDate > monthWindow.queryStartIso ? maxDate : addDaysISO(maxDate, 1);
+    if (nextStart <= monthWindow.queryStartIso || nextStart > monthWindow.queryEndIso) {
+      return null;
+    }
+    return nextStart;
+  }, [effectiveMonthRes, monthWindow]);
+
+  const {
+    data: continuationAvailabilityRes,
+    currentData: currentContinuationRes,
+    isFetching: isFetchingContinuation,
+    refetch: refetchContinuationAvailability,
+  } = useGetInspectionAvailabilityQuery(
+    {
+      property_id: targetPropertyId,
+      start_date: continuationStartDateIso || monthWindow.queryStartIso,
+      end_date: monthWindow.queryEndIso,
+      status: 'available',
+      limit: MAX_AVAILABILITY_LIMIT,
+    },
+    { skip: !targetPropertyId || !continuationStartDateIso }
+  );
+
+  const effectiveContinuationRes = currentContinuationRes ?? continuationAvailabilityRes;
+
+  const mergedMonthAvailability = useMemo(
+    () =>
+      mergeAvailabilityResponses(
+        continuationStartDateIso
+          ? [effectiveMonthRes, effectiveContinuationRes]
+          : [effectiveMonthRes],
+        {
+          onlyBookable: true,
+          expectedPropertyId: targetPropertyId,
+          startDateIso: monthWindow.queryStartIso,
+          endDateIso: monthWindow.queryEndIso,
         }
-      });
+      ),
+    [
+      continuationStartDateIso,
+      effectiveMonthRes,
+      effectiveContinuationRes,
+      targetPropertyId,
+      monthWindow,
+    ]
+  );
+
+  const availableDatesSet = useMemo(
+    () => new Set<string>(mergedMonthAvailability.availableDates),
+    [mergedMonthAvailability]
+  );
+
+  const isAvailabilityError = Boolean(isDayAvailabilityError || isMonthAvailabilityError);
+
+  const availabilityErrorMessage = useMemo(() => {
+    if (!isAvailabilityError) return null;
+    const errObj: any = dayAvailabilityError || monthAvailabilityError;
+    return (
+      errObj?.data?.error ||
+      errObj?.data?.message ||
+      errObj?.error ||
+      errObj?.message ||
+      'Unable to load inspection availability. Please check your connection and try again.'
+    );
+  }, [isAvailabilityError, dayAvailabilityError, monthAvailabilityError]);
+
+  const handleRetryAvailability = useCallback(() => {
+    void refetchDayAvailability();
+    void refetchMonthAvailability();
+    if (continuationStartDateIso) {
+      void refetchContinuationAvailability();
     }
-    return dates;
-  }, [upcomingAvailabilityRes]);
+  }, [
+    refetchDayAvailability,
+    refetchMonthAvailability,
+    continuationStartDateIso,
+    refetchContinuationAvailability,
+  ]);
 
   const [bookInspection, { isLoading: isBooking }] = useBookInspectionMutation();
 
@@ -151,11 +280,26 @@ export function usePropertyBooking() {
       toast.info('Cannot view past months for inspection scheduling');
       return;
     }
-    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1));
+    const prevMonthDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+    setViewDate(prevMonthDate);
+    setSelectedSlotId(null);
+    setSelectedTime('');
+    const isReturningToCurrentMonth =
+      prevMonthDate.getFullYear() === today.getFullYear() &&
+      prevMonthDate.getMonth() === today.getMonth();
+    setSelectedYear(prevMonthDate.getFullYear());
+    setSelectedMonth(prevMonthDate.getMonth());
+    setSelectedDay(isReturningToCurrentMonth ? today.getDate() : 1);
   };
 
   const handleNextMonth = () => {
-    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1));
+    const nextMonthDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+    setViewDate(nextMonthDate);
+    setSelectedSlotId(null);
+    setSelectedTime('');
+    setSelectedYear(nextMonthDate.getFullYear());
+    setSelectedMonth(nextMonthDate.getMonth());
+    setSelectedDay(1);
   };
 
   // Generate calendar days for viewDate
@@ -235,28 +379,31 @@ export function usePropertyBooking() {
     setSelectedDay(item.date);
     setSelectedMonth(item.month);
     setSelectedYear(item.year);
+    setSelectedSlotId(null);
+    setSelectedTime('');
   };
 
-  // Filter only genuinely available and non-past slots
+  // Filter, deduplicate, and sort only genuinely bookable and non-past slots for the selected date
   const availableSlots = useMemo(() => {
-    const rawSlots = availabilityRes?.data?.slots || [];
-    return rawSlots.filter((slot) => {
-      const isBooked =
-        slot.status?.toLowerCase() === 'booked' ||
-        slot.is_available === false;
-      if (isBooked) return false;
-
-      const isPast = isSlotInPast(formattedDate, slot.start_time);
-      if (isPast) return false;
-
-      return true;
+    const effectiveDayRes = currentDayAvailabilityRes ?? availabilityRes;
+    const rawSlots = effectiveDayRes?.data?.slots || [];
+    const dedupedBookable = deduplicateAndSortSlots(rawSlots, {
+      onlyBookable: true,
+      expectedPropertyId: targetPropertyId,
+      startDateIso: formattedDate,
+      endDateIso: formattedDate,
     });
-  }, [availabilityRes, formattedDate]);
+    return dedupedBookable.filter(
+      (slot) => !isSlotInPast(formattedDate, slot.start_time)
+    );
+  }, [currentDayAvailabilityRes, availabilityRes, targetPropertyId, formattedDate]);
 
-  // Keep selected slot valid
+  // Keep selected slot valid; if selectedSlotId was deleted or booked, selectedSlot resolves to null
   const selectedSlot = useMemo(() => {
     return availableSlots.find((s) => s.id === selectedSlotId) || null;
   }, [availableSlots, selectedSlotId]);
+
+  const effectiveSelectedSlotId = selectedSlot ? selectedSlot.id : null;
 
   const handleSelectSlot = (slot: any) => {
     setSelectedSlotId(slot.id);
@@ -279,7 +426,7 @@ export function usePropertyBooking() {
   } | null>(null);
 
   const handleConfirmSchedule = async () => {
-    const slotIdToUse = selectedSlotId || availableSlots[0]?.id || '';
+    const slotIdToUse = effectiveSelectedSlotId || '';
 
     if (!slotIdToUse) {
       modal.error({
@@ -289,8 +436,15 @@ export function usePropertyBooking() {
       return;
     }
 
-    const slotObj = availableSlots.find((s) => s.id === slotIdToUse) || availableSlots[0];
-    const timeNote = slotObj ? `${slotObj.start_time} - ${slotObj.end_time}` : selectedTime;
+    const slotObj = availableSlots.find((s) => s.id === slotIdToUse);
+    if (!slotObj) {
+      modal.error({
+        title: "Slot No Longer Available",
+        message: "The selected inspection slot is no longer available. Please choose another slot.",
+      });
+      return;
+    }
+    const timeNote = `${slotObj.start_time} - ${slotObj.end_time}`;
 
     try {
       const res = await bookInspection({
@@ -401,13 +555,21 @@ export function usePropertyBooking() {
     selectedYear,
     handleSelectDay,
     availableSlots,
-    selectedSlotId,
+    selectedSlotId: effectiveSelectedSlotId,
     selectedSlot,
     selectedTime,
     setSelectedTime,
     handleSelectSlot,
     formattedSummary,
-    isLoadingAvailability: isLoadingAvailability || isFetchingAvailability,
+    isLoadingAvailability:
+      isLoadingAvailability ||
+      isFetchingAvailability ||
+      isLoadingMonthAvailability ||
+      isFetchingMonthAvailability ||
+      isFetchingContinuation,
+    isAvailabilityError,
+    availabilityErrorMessage,
+    handleRetryAvailability,
     handleConfirmSchedule,
     isBooking,
     escrowModalVisible,

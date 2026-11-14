@@ -1,16 +1,22 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import {
+  BATCH_MAX_DAYS,
   DraftInspectionSlotConfig,
+  InspectionDurationPreset,
   SLOT_DURATION_MAX,
   SLOT_DURATION_MIN,
   SlotConfigMode,
   WeekdayKey,
+  computeCalendarDaySpan,
+  computePresetDateRange,
+  countActiveInspectionDays,
   createDefaultDraftSlotConfig,
   estimateSlotsPerDay,
   estimateTotalDraftSlots,
   findConflictingDraftSlot,
   formatLocalDateISO,
   parseStrictNonNegativeInt,
+  splitBatchSlotConfigIntoChunks,
   validateDraftSlotConfig,
 } from '@/utils/listingSlots';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -47,6 +53,13 @@ const BREAK_OPTIONS = [
   { label: '15m', value: 15 },
 ] as const;
 
+const RANGE_PRESET_OPTIONS: readonly { key: InspectionDurationPreset; label: string }[] = [
+  { key: '14d', label: '14 Days' },
+  { key: '30d', label: '30 Days' },
+  { key: '3m', label: '3 Months' },
+  { key: '7d', label: '7 Days' },
+];
+
 const WEEKDAY_OPTIONS: readonly { key: WeekdayKey; label: string; isWeekend: boolean }[] = [
   { key: 'monday', label: 'Mon', isWeekend: false },
   { key: 'tuesday', label: 'Tue', isWeekend: false },
@@ -74,7 +87,7 @@ const TIME_OPTIONS = [
   { label: '08:00 PM', value: '20:00' },
 ] as const;
 
-function getUpcomingDayChips(count = 14): { dateStr: string; label: string }[] {
+function getUpcomingDayChips(count = 30): { dateStr: string; label: string }[] {
   const result: { dateStr: string; label: string }[] = [];
   const today = new Date();
   for (let i = 0; i < count; i++) {
@@ -108,7 +121,7 @@ const ConfigureSlotsSheetContent = ({
   onClose,
   onSave,
 }: ConfigureSlotsSheetContentProps) => {
-  const dayChips = useMemo(() => getUpcomingDayChips(14), []);
+  const dayChips = useMemo(() => getUpcomingDayChips(30), []);
   const [initialBase] = useState<DraftInspectionSlotConfig>(() =>
     initialConfig
       ? { ...initialConfig }
@@ -124,7 +137,19 @@ const ConfigureSlotsSheetContent = ({
     initialBase.startDate || initialBase.date || dayChips[1]?.dateStr || ''
   );
   const [endDate, setEndDate] = useState<string>(
-    initialBase.endDate || initialBase.startDate || dayChips[7]?.dateStr || ''
+    initialBase.endDate || initialBase.startDate || dayChips[14]?.dateStr || ''
+  );
+  const [rangePreset, setRangePreset] = useState<InspectionDurationPreset | null>(
+    initialBase.rangePreset ?? (initialConfig ? null : '7d')
+  );
+  const [allowChunkedBatch, setAllowChunkedBatch] = useState<boolean>(
+    Boolean(
+      initialBase.allowChunkedBatch ||
+        initialBase.rangePreset === '3m' ||
+        (initialBase.startDate &&
+          initialBase.endDate &&
+          computeCalendarDaySpan(initialBase.startDate, initialBase.endDate) > BATCH_MAX_DAYS)
+    )
   );
   const [startTime, setStartTime] = useState<string>(
     initialBase.startTime || (initialBase.mode === 'single' ? '10:00' : '09:00')
@@ -174,6 +199,8 @@ const ConfigureSlotsSheetContent = ({
       daysOfWeek: [...daysOfWeek],
       slotDurationMinutes: parsedDuration ?? -1,
       breakDurationMinutes: parsedBreak ?? -1,
+      allowChunkedBatch,
+      rangePreset,
     };
   }, [
     mode,
@@ -187,6 +214,8 @@ const ConfigureSlotsSheetContent = ({
     daysOfWeek,
     parsedDuration,
     parsedBreak,
+    allowChunkedBatch,
+    rangePreset,
   ]);
 
   const validationError = useMemo(
@@ -211,6 +240,60 @@ const ConfigureSlotsSheetContent = ({
     if (validationError) return 0;
     return estimateTotalDraftSlots(currentCandidate);
   }, [validationError, currentCandidate]);
+
+  const dayCounts = useMemo(
+    () =>
+      countActiveInspectionDays(
+        startDate.trim(),
+        endDate.trim() || startDate.trim(),
+        excludeWeekends,
+        daysOfWeek
+      ),
+    [startDate, endDate, excludeWeekends, daysOfWeek]
+  );
+
+  const batchChunks = useMemo(
+    () => (mode === 'batch' && !validationError ? splitBatchSlotConfigIntoChunks(currentCandidate) : []),
+    [mode, validationError, currentCandidate]
+  );
+
+  const handleApplyRangePreset = useCallback(
+    (preset: InspectionDurationPreset) => {
+      const effectiveStart = startDate.trim() || dayChips[1]?.dateStr || formatLocalDateISO();
+      const range = computePresetDateRange(effectiveStart, preset);
+      setStartDate(range.startDate);
+      setEndDate(range.endDate);
+      setRangePreset(preset);
+      setAllowChunkedBatch(preset === '3m' || range.calendarDays > BATCH_MAX_DAYS);
+      setErrorMessage(null);
+    },
+    [startDate, dayChips]
+  );
+
+  const handleStartDateChange = useCallback(
+    (nextStart: string) => {
+      setStartDate(nextStart);
+      setErrorMessage(null);
+      if (rangePreset) {
+        const range = computePresetDateRange(nextStart.trim(), rangePreset);
+        if (range.endDate) {
+          setEndDate(range.endDate);
+          setAllowChunkedBatch(rangePreset === '3m' || range.calendarDays > BATCH_MAX_DAYS);
+        }
+      }
+    },
+    [rangePreset]
+  );
+
+  const handleEndDateChange = useCallback(
+    (nextEnd: string) => {
+      setEndDate(nextEnd);
+      setRangePreset(null);
+      setAllowChunkedBatch(computeCalendarDaySpan(startDate.trim(), nextEnd.trim()) > BATCH_MAX_DAYS);
+      setErrorMessage(null);
+    },
+    [startDate]
+  );
 
   const handleToggleWeekendExclude = useCallback((nextValue: boolean) => {
     setExcludeWeekends(nextValue);
@@ -387,22 +470,39 @@ const ConfigureSlotsSheetContent = ({
             ) : (
               <>
                 <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>Duration Presets</Text>
+                  <View style={styles.optionGrid}>
+                    {RANGE_PRESET_OPTIONS.map((presetOpt) => {
+                      const selected = rangePreset === presetOpt.key;
+                      return (
+                        <TouchableOpacity
+                          key={`preset-${presetOpt.key}`}
+                          style={[styles.chip, selected && styles.chipSelected]}
+                          onPress={() => handleApplyRangePreset(presetOpt.key)}
+                        >
+                          <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                            {presetOpt.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                <View style={styles.fieldGroup}>
                   <Text style={styles.fieldLabel}>Start Date (YYYY-MM-DD)</Text>
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.chipRow}
                   >
-                    {dayChips.slice(0, 7).map((chip) => {
+                    {dayChips.slice(0, 14).map((chip) => {
                       const selected = startDate === chip.dateStr;
                       return (
                         <TouchableOpacity
                           key={`start-${chip.dateStr}`}
                           style={[styles.chip, selected && styles.chipSelected]}
-                          onPress={() => {
-                            setStartDate(chip.dateStr);
-                            setErrorMessage(null);
-                          }}
+                          onPress={() => handleStartDateChange(chip.dateStr)}
                         >
                           <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
                             {chip.label}
@@ -414,10 +514,7 @@ const ConfigureSlotsSheetContent = ({
                   <TextInput
                     style={styles.input}
                     value={startDate}
-                    onChangeText={(val) => {
-                      setStartDate(val);
-                      setErrorMessage(null);
-                    }}
+                    onChangeText={handleStartDateChange}
                     placeholder="YYYY-MM-DD"
                     placeholderTextColor="#9CA3AF"
                     autoCapitalize="none"
@@ -426,7 +523,9 @@ const ConfigureSlotsSheetContent = ({
                 </View>
 
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>End Date (YYYY-MM-DD, max 60 days)</Text>
+                  <Text style={styles.fieldLabel}>
+                    End Date (YYYY-MM-DD, up to 3 calendar months)
+                  </Text>
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -438,10 +537,7 @@ const ConfigureSlotsSheetContent = ({
                         <TouchableOpacity
                           key={`end-${chip.dateStr}`}
                           style={[styles.chip, selected && styles.chipSelected]}
-                          onPress={() => {
-                            setEndDate(chip.dateStr);
-                            setErrorMessage(null);
-                          }}
+                          onPress={() => handleEndDateChange(chip.dateStr)}
                         >
                           <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
                             {chip.label}
@@ -453,10 +549,7 @@ const ConfigureSlotsSheetContent = ({
                   <TextInput
                     style={styles.input}
                     value={endDate}
-                    onChangeText={(val) => {
-                      setEndDate(val);
-                      setErrorMessage(null);
-                    }}
+                    onChangeText={handleEndDateChange}
                     placeholder="YYYY-MM-DD"
                     placeholderTextColor="#9CA3AF"
                     autoCapitalize="none"
@@ -668,7 +761,15 @@ const ConfigureSlotsSheetContent = ({
                 </Text>
                 <Text style={styles.estimateSub}>
                   {mode === 'batch' && previewTotal > 0
-                    ? `${previewPerDay} slot${previewPerDay === 1 ? '' : 's'} per matching day`
+                    ? `${startDate} to ${endDate} • ${dayCounts.calendarDays} calendar day${
+                        dayCounts.calendarDays === 1 ? '' : 's'
+                      } • ${dayCounts.activeDays} active inspection day${
+                        dayCounts.activeDays === 1 ? '' : 's'
+                      } (${previewPerDay} slot${previewPerDay === 1 ? '' : 's'}/day)${
+                        batchChunks.length > 1
+                          ? ` • Saved in ${batchChunks.length} sequential batches (max 60 days per batch)`
+                          : ''
+                      }`
                     : validationError || overlapError || 'Ready to save viewing window'}
                 </Text>
               </View>
