@@ -43,6 +43,14 @@ export default function ProfileScreen() {
     setEditYearsExperience,
     editCategory,
     setEditCategory,
+    editSubCategories,
+    setEditSubCategories,
+    editServiceRadiusKm,
+    setEditServiceRadiusKm,
+    editCertifications,
+    isUploadingCert,
+    handlePickCertification,
+    handleRemoveCertification,
     isPrimeUser,
     isAgent,
     agentData,
@@ -139,6 +147,9 @@ export default function ProfileScreen() {
           subCategories={serviceProviderData?.sub_categories}
           yearsExperience={serviceProviderData?.years_of_experience}
           serviceRadiusKm={serviceProviderData?.service_radius_km}
+          certifications={serviceProviderData?.certifications}
+          serviceState={generalData?.kyc?.state}
+          serviceLga={generalData?.kyc?.lga}
           rating={isAgent ? agentData?.rating : serviceProviderData?.rating}
           totalReviews={agentData?.total_reviews}
           activeListingsCount={agentData?.active_listings_count}
@@ -152,6 +163,14 @@ export default function ProfileScreen() {
           onEditYearsExperienceChange={setEditYearsExperience}
           editCategory={editCategory}
           onEditCategoryChange={setEditCategory}
+          editSubCategories={editSubCategories}
+          onEditSubCategoriesChange={setEditSubCategories}
+          editServiceRadiusKm={editServiceRadiusKm}
+          onEditServiceRadiusKmChange={setEditServiceRadiusKm}
+          editCertifications={editCertifications}
+          isUploadingCert={isUploadingCert}
+          onPickCertification={handlePickCertification}
+          onRemoveCertification={handleRemoveCertification}
           agencyName={agentData?.agency_name}
           licenseNumber={agentData?.license_number}
           cacNumber={agentData?.cac_number}

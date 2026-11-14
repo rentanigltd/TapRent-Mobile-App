@@ -117,38 +117,49 @@ export function useHome() {
     return Object.keys(params).length > 0 ? params : undefined;
   }, [selectedAgentFilter, debouncedSearchQuery]);
 
-  const {
-    data: liveProperties,
-    isLoading: isFetchingProperties,
-    isFetching: isFetchingPropertiesRaw,
-    refetch: refetchProperties,
-  } = useGetPropertiesQuery(propertyQueryParams);
+  const user = useSelector(selectUser);
+  const accountType = useSelector(selectAccountType);
 
   const {
     data: userProfileRes,
     refetch: refetchProfile,
   } = useGetUserProfileQuery();
 
+  const profileData = userProfileRes?.data;
+  const activeRole = profileData?.active_role || user?.activeRole || accountType;
+  const isServiceProvider =
+    isServiceProviderRole(activeRole) || isServiceProviderRole(accountType);
+  const isLandlordOrAgent =
+    isLandlordOrAgentRole(activeRole) || isLandlordOrAgentRole(accountType);
+  const isUnsupportedRole =
+    !isSupportedMobileRole(activeRole) || !isSupportedMobileRole(accountType);
+
+  const {
+    data: liveProperties,
+    isLoading: isFetchingProperties,
+    isFetching: isFetchingPropertiesRaw,
+    refetch: refetchProperties,
+  } = useGetPropertiesQuery(propertyQueryParams, { skip: isServiceProvider });
+
   const {
     data: sponsoredProperties = [],
     isLoading: isFetchingSponsored,
     refetch: refetchSponsored,
-  } = useGetSponsoredPropertiesQuery();
-
-  const user = useSelector(selectUser);
-  const accountType = useSelector(selectAccountType);
+  } = useGetSponsoredPropertiesQuery(undefined, { skip: isServiceProvider });
 
   const {
     data: favoritesRes,
     refetch: refetchFavorites,
-  } = useGetFavoritesQuery(undefined, { skip: !user });
+  } = useGetFavoritesQuery(undefined, { skip: !user || isServiceProvider });
 
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      if (user) {
+      if (isServiceProvider) {
+        await refetchProfile();
+      } else if (user) {
         await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored(), refetchFavorites()]);
       } else {
         await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored()]);
@@ -179,15 +190,6 @@ export function useHome() {
 
   const [addFavorite] = useAddFavoriteMutation();
   const [removeFavorite] = useRemoveFavoriteMutation();
-  const profileData = userProfileRes?.data;
-
-  const activeRole = profileData?.active_role || user?.activeRole || accountType;
-  const isServiceProvider =
-    isServiceProviderRole(activeRole) || isServiceProviderRole(accountType);
-  const isLandlordOrAgent =
-    isLandlordOrAgentRole(activeRole) || isLandlordOrAgentRole(accountType);
-  const isUnsupportedRole =
-    !isSupportedMobileRole(activeRole) || !isSupportedMobileRole(accountType);
 
   const rawName = user?.name || profileData?.full_name || '';
   const userName = rawName.trim().split(' ')[0] || 'User';

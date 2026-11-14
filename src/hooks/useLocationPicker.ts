@@ -1,9 +1,9 @@
 import { fetchNigeriaStates, fetchStateLgas } from '@/services/locationApi';
 import { useEffect, useState } from 'react';
 
-export function useLocationPicker(initialState: string = '') {
+export function useLocationPicker(initialState: string = '', initialLga: string = '') {
   const [stateName, setStateName] = useState(initialState);
-  const [lga, setLga] = useState('');
+  const [lga, setLga] = useState(initialLga);
   const [statesList, setStatesList] = useState<string[]>([]);
   const [lgasList, setLgasList] = useState<string[]>([]);
   const [isLoadingStates, setIsLoadingStates] = useState(false);

@@ -1,3 +1,4 @@
+import { formatServiceProviderCategoryLabel } from "@/constants/serviceProviderTaxonomy";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import {
   selectAccountType,
@@ -5,6 +6,7 @@ import {
   selectUser,
 } from "@/features/auth/authSelectors";
 import { useLogoutMutation } from "@/services/authApi";
+import { useGetServiceProviderProfileQuery } from "@/services/serviceProviderApi";
 import { clearAppSessionAndCache } from "@/utils/authStorage";
 import { UserAvatar } from "@/utils/avatar";
 import { useToast } from "@omnitoast/native";
@@ -43,13 +45,66 @@ const More = () => {
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
   const refreshToken = useSelector(selectRefreshToken);
+  const isServiceProvider = accountType === "Service Provider";
+
+  const {
+    data: spProfileRes,
+    isLoading: isLoadingSpProfile,
+    error: spProfileError,
+  } = useGetServiceProviderProfileQuery(undefined, { skip: !isServiceProvider });
+  const spProfile = spProfileRes?.data;
 
   const userName = user?.name || "User";
   const userEmail = user?.email || "No email provided";
   const userPhone = user?.phone || "No phone number";
   const userAvatar = user?.avatar || "";
-  const tradeCategory = user?.tradeCategory || "Plumbing & Repairs";
-  const trialDaysLeft = user?.trialDaysLeft ?? 30;
+
+  const rawTradeCategory = spProfile?.category || user?.tradeCategory;
+  const tradeCategoryLabel = rawTradeCategory
+    ? formatServiceProviderCategoryLabel(rawTradeCategory)
+    : isLoadingSpProfile
+    ? "Loading trade..."
+    : spProfileError
+    ? "Trade info unavailable"
+    : "Trade setup incomplete";
+
+  const renderPlanStatusText = () => {
+    if (isLoadingSpProfile && !spProfile) {
+      return <Text style={styles.trialBannerText}>Loading plan status...</Text>;
+    }
+    if (spProfileError && !spProfile) {
+      return <Text style={styles.trialBannerText}>Subscription status unavailable</Text>;
+    }
+    if (spProfile?.is_subscribed) {
+      return (
+        <Text style={styles.trialBannerText}>
+          Plan Status: <Text style={styles.trialHighlight}>Active Subscription</Text>
+        </Text>
+      );
+    }
+    if (typeof spProfile?.trial_days_remaining === "number") {
+      if (spProfile.trial_days_remaining > 0) {
+        return (
+          <Text style={styles.trialBannerText}>
+            Free Trial:{" "}
+            <Text style={styles.trialHighlight}>
+              {spProfile.trial_days_remaining}{" "}
+              {spProfile.trial_days_remaining === 1 ? "Day" : "Days"} Remaining
+            </Text>
+          </Text>
+        );
+      }
+      return (
+        <Text style={styles.trialBannerText}>
+          Free Trial: <Text style={styles.trialHighlight}>Expired</Text>
+        </Text>
+      );
+    }
+    if (spProfile?.has_claimed_trial === false) {
+      return <Text style={styles.trialBannerText}>Free Trial Not Claimed</Text>;
+    }
+    return <Text style={styles.trialBannerText}>Trial status unavailable</Text>;
+  };
 
   const handleLogout = () => {
     modal.info({
@@ -255,7 +310,7 @@ const More = () => {
         title: "Available for Hire",
         icon: "briefcase-outline",
         onPress: () =>
-          toast.success(`Status set to Available for Hire in ${tradeCategory}`),
+          toast.success(`Status set to Available for Hire in ${tradeCategoryLabel}`),
       },
       {
         id: "myProposals",
@@ -466,28 +521,23 @@ const More = () => {
               <Text style={styles.roleBadgeText}>{accountType}</Text>
             </View>
 
-            {accountType === "Service Provider" && (
+            {isServiceProvider && (
               <View style={styles.tradeBadge}>
                 <Ionicons name="construct" size={12} color="#D97706" />
-                <Text style={styles.tradeBadgeText}>{tradeCategory}</Text>
+                <Text style={styles.tradeBadgeText}>{tradeCategoryLabel}</Text>
               </View>
             )}
           </View>
 
-          {/* Service Provider 30-Day Free Trial Tracker */}
-          {accountType === "Service Provider" && (
+          {/* Service Provider Genuine Trial / Subscription Status */}
+          {isServiceProvider && (
             <View style={styles.trialBanner}>
               <Ionicons
                 name="time-outline"
                 size={14}
                 color={Palette.primary.darkGreen}
               />
-              <Text style={styles.trialBannerText}>
-                30-Day Free Trial:{" "}
-                <Text style={styles.trialHighlight}>
-                  {trialDaysLeft} Days Remaining
-                </Text>
-              </Text>
+              {renderPlanStatusText()}
             </View>
           )}
         </TouchableOpacity>

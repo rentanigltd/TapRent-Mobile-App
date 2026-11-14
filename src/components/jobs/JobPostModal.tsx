@@ -1,8 +1,10 @@
+import { LocationPicker } from '@/components/ui/location-picker';
 import {
   resolveServiceProviderCategory,
   SERVICE_PROVIDER_CATEGORIES,
 } from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import {
   useCreateJobMutation,
   usePublishJobMutation,
@@ -44,9 +46,18 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<JobCategory>('plumbing');
   const [budgetAmount, setBudgetAmount] = useState('');
-  const [state, setState] = useState('Lagos');
-  const [city, setCity] = useState('Lekki');
-  const [lga, setLga] = useState('Eti-Osa');
+  const {
+    stateName: state,
+    setStateName: setState,
+    lga,
+    statesList,
+    lgasList,
+    isLoadingStates,
+    isLoadingLgas,
+    handleStateSelect,
+    setLga,
+  } = useLocationPicker(initialJob?.state || '', initialJob?.lga || '');
+  const [city, setCity] = useState('');
   const [address, setAddress] = useState('');
 
   const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
@@ -60,21 +71,21 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
       setDescription(initialJob.description || '');
       setCategory((initialJob.category as JobCategory) || 'plumbing');
       setBudgetAmount(initialJob.budget_amount ? String(initialJob.budget_amount) : '');
-      setState(initialJob.state || 'Lagos');
-      setCity(initialJob.city || 'Lekki');
-      setLga(initialJob.lga || 'Eti-Osa');
+      setState(initialJob.state || '');
+      setCity(initialJob.city || '');
+      setLga(initialJob.lga || '');
       setAddress(initialJob.address || '');
     } else {
       setTitle('');
       setDescription('');
       setCategory('plumbing');
       setBudgetAmount('');
-      setState('Lagos');
-      setCity('Lekki');
-      setLga('Eti-Osa');
+      setState('');
+      setCity('');
+      setLga('');
       setAddress('');
     }
-  }, [initialJob, visible]);
+  }, [initialJob, visible, setState, setLga]);
 
   const handleSubmit = async (publishImmediately: boolean) => {
     if (!title.trim()) {
@@ -97,6 +108,14 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
     const parsedBudget = parseFloat(budgetAmount);
     if (isNaN(parsedBudget) || parsedBudget <= 0) {
       toast.error('Please enter a valid budget amount in Naira.');
+      return;
+    }
+    if (!state.trim()) {
+      toast.error('Please select the state for this job.');
+      return;
+    }
+    if (!city.trim()) {
+      toast.error('Please enter the city or area for this job.');
       return;
     }
 
@@ -233,23 +252,32 @@ export function JobPostModal({ visible, onClose, onSuccess, initialJob }: JobPos
             />
 
             {/* Location */}
-            <Text style={styles.label}>State & City Location</Text>
-            <View style={styles.rowGrid}>
-              <TextInput
-                style={[styles.textInput, styles.flexInput]}
-                placeholder="State (e.g. Lagos)"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={state}
-                onChangeText={setState}
-              />
-              <TextInput
-                style={[styles.textInput, styles.flexInput]}
-                placeholder="City/Area (e.g. Lekki)"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={city}
-                onChangeText={setCity}
-              />
-            </View>
+            <LocationPicker
+              label="State *"
+              placeholder="Select state"
+              options={statesList}
+              value={state}
+              onSelect={handleStateSelect}
+              isLoading={isLoadingStates}
+            />
+
+            <LocationPicker
+              label="L.G.A. (Local Government Area)"
+              placeholder={state ? 'Select LGA' : 'Select state first'}
+              options={lgasList}
+              value={lga}
+              onSelect={setLga}
+              isLoading={isLoadingLgas}
+            />
+
+            <Text style={styles.label}>City / Area *</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="e.g. Lekki, Wuse, GRA"
+              placeholderTextColor={Palette.neutrals.ash}
+              value={city}
+              onChangeText={setCity}
+            />
 
             <TextInput
               style={[styles.textInput, { marginTop: 8 }]}

@@ -44,8 +44,8 @@ import { useDispatch, useSelector } from 'react-redux';
 
 const ID_OPTIONS = [
   'National Identity Number (NIN)',
+  'Bank Verification Number (BVN)',
   'Driver License',
-  'Voter Card',
   'International Passport',
 ];
 
@@ -60,10 +60,26 @@ const EXPERIENCE_OPTIONS = [
 
 const mapIdType = (type: string): 'nin' | 'bvn' | 'international_passport' | 'driver_license' => {
   const lower = type.toLowerCase();
+  if (lower.includes('bvn') || lower.includes('bank verification')) return 'bvn';
   if (lower.includes('nin') || lower.includes('national')) return 'nin';
   if (lower.includes('driver')) return 'driver_license';
   if (lower.includes('passport')) return 'international_passport';
   return 'nin';
+};
+
+const formatIdTypeLabel = (idType?: string | null): string => {
+  switch (idType) {
+    case 'bvn':
+      return 'Bank Verification Number (BVN)';
+    case 'driver_license':
+      return 'Driver License';
+    case 'international_passport':
+      return 'International Passport';
+    case 'nin':
+      return 'National Identity Number (NIN)';
+    default:
+      return '';
+  }
 };
 
 const parseYearsExperience = (val: string): number => {
@@ -125,6 +141,7 @@ export default function ServiceProviderVerificationScreen() {
 
   // Step 1 State
   const [governmentIdType, setGovernmentIdType] = useState('');
+  const [governmentIdNumber, setGovernmentIdNumber] = useState('');
   const [idDocumentUrl, setIdDocumentUrl] = useState('');
   const [isUploadingId, setIsUploadingId] = useState(false);
   const [tradeType, setTradeType] = useState('');
@@ -191,14 +208,18 @@ export default function ServiceProviderVerificationScreen() {
       if (generalData.kyc.lga && !lga) {
         setLga(generalData.kyc.lga);
       }
-      if (generalData.kyc.id_number && !businessIdNumber) {
-        setBusinessIdNumber(generalData.kyc.id_number);
+      if (generalData.kyc.id_type && !governmentIdType) {
+        const label = formatIdTypeLabel(generalData.kyc.id_type);
+        if (label) setGovernmentIdType(label);
+      }
+      if (generalData.kyc.id_number && !governmentIdNumber) {
+        setGovernmentIdNumber(generalData.kyc.id_number);
       }
       if (generalData.kyc.id_image_url && !idDocumentUrl) {
         setIdDocumentUrl(generalData.kyc.id_image_url);
       }
     }
-  }, [generalData?.kyc, stateName, lga, businessIdNumber, idDocumentUrl, setStateName, setLga]);
+  }, [generalData?.kyc, stateName, lga, governmentIdType, governmentIdNumber, idDocumentUrl, setStateName, setLga]);
 
   // Pick Document Helper
   const handlePickDocument = async (setter: (url: string) => void, loader: (val: boolean) => void) => {
@@ -246,6 +267,10 @@ export default function ServiceProviderVerificationScreen() {
       toast.error('Please select an ID type.');
       return;
     }
+    if (!governmentIdNumber.trim()) {
+      toast.error('Please enter your personal Government ID number.');
+      return;
+    }
     if (!idDocumentUrl) {
       toast.error('Please upload your ID document.');
       return;
@@ -268,10 +293,6 @@ export default function ServiceProviderVerificationScreen() {
   const handleStep2Verify = () => {
     if (!businessName.trim()) {
       toast.error('Please enter your business name.');
-      return;
-    }
-    if (!businessIdNumber.trim()) {
-      toast.error('Please enter your Business / CAC ID number.');
       return;
     }
     if (!yearsExperience) {
@@ -310,7 +331,7 @@ export default function ServiceProviderVerificationScreen() {
         state: stateName,
         lga: lga,
         id_type: mapIdType(governmentIdType),
-        id_number: businessIdNumber.trim(),
+        id_number: governmentIdNumber.trim(),
         id_image_url: idDocumentUrl || undefined,
         avatar_url: selfieUrl || undefined,
       }).unwrap();
@@ -550,6 +571,17 @@ export default function ServiceProviderVerificationScreen() {
               onSelect={setGovernmentIdType}
             />
 
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Government ID Number</Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder="Enter your personal ID number"
+                placeholderTextColor="#9CA3AF"
+                value={governmentIdNumber}
+                onChangeText={setGovernmentIdNumber}
+              />
+            </View>
+
             {/* Upload Area */}
             <TouchableOpacity
               style={styles.uploadBox}
@@ -637,12 +669,11 @@ export default function ServiceProviderVerificationScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Business ID Number</Text>
+              <Text style={styles.inputLabel}>Business / CAC Registration Number (Optional)</Text>
               <TextInput
                 style={styles.textInput}
-                placeholder="e.g 1234567890"
+                placeholder="e.g RC1234567 (optional)"
                 placeholderTextColor="#9CA3AF"
-                keyboardType="number-pad"
                 value={businessIdNumber}
                 onChangeText={setBusinessIdNumber}
               />

@@ -142,6 +142,10 @@ export function useProfile() {
   const [editBusinessName, setEditBusinessName] = useState("");
   const [editYearsExperience, setEditYearsExperience] = useState("");
   const [editCategory, setEditCategory] = useState("");
+  const [editSubCategories, setEditSubCategories] = useState<string[]>([]);
+  const [editServiceRadiusKm, setEditServiceRadiusKm] = useState<number>(25);
+  const [editCertifications, setEditCertifications] = useState<string[]>([]);
+  const [isUploadingCert, setIsUploadingCert] = useState(false);
 
   // Agent Edit Fields
   const [editAgencyName, setEditAgencyName] = useState("");
@@ -250,6 +254,19 @@ export function useProfile() {
       if (serviceProviderData.years_of_experience !== undefined) {
         setEditYearsExperience(String(serviceProviderData.years_of_experience));
       }
+      setEditSubCategories(preserveValidSubCategories(serviceProviderData.sub_categories));
+      if (
+        typeof serviceProviderData.service_radius_km === "number" &&
+        Number.isFinite(serviceProviderData.service_radius_km) &&
+        serviceProviderData.service_radius_km > 0
+      ) {
+        setEditServiceRadiusKm(serviceProviderData.service_radius_km);
+      }
+      setEditCertifications(
+        Array.isArray(serviceProviderData.certifications)
+          ? serviceProviderData.certifications.map((c) => c.trim()).filter(Boolean)
+          : []
+      );
     } else if (user?.tradeCategory) {
       const normalizedLocal =
         normalizeServiceProviderCategory(user.tradeCategory) || user.tradeCategory;
@@ -468,15 +485,20 @@ export function useProfile() {
             ? parseInt(editYearsExperience, 10)
             : (serviceProviderData?.years_of_experience ?? 1);
 
+          const validRadiusKm =
+            typeof editServiceRadiusKm === "number" &&
+            Number.isFinite(editServiceRadiusKm) &&
+            editServiceRadiusKm > 0
+              ? editServiceRadiusKm
+              : (serviceProviderData?.service_radius_km ?? 25);
+
           const spPayload: UpdateServiceProviderProfilePayload = {
             business_name: businessName,
             category: resolvedSpCategory,
-            sub_categories: preserveValidSubCategories(
-              serviceProviderData?.sub_categories
-            ),
+            sub_categories: preserveValidSubCategories(editSubCategories),
             years_of_experience: Number.isNaN(parsedYears) ? 1 : parsedYears,
-            certifications: serviceProviderData?.certifications || [],
-            service_radius_km: serviceProviderData?.service_radius_km ?? 25,
+            certifications: editCertifications.map((c) => c.trim()).filter(Boolean),
+            service_radius_km: validRadiusKm,
           };
 
           const spRes = await updateServiceProviderProfile(spPayload).unwrap();
@@ -625,6 +647,35 @@ export function useProfile() {
     setEditYearsExperience,
     editCategory,
     setEditCategory,
+    editSubCategories,
+    setEditSubCategories,
+    editServiceRadiusKm,
+    setEditServiceRadiusKm,
+    editCertifications,
+    setEditCertifications,
+    isUploadingCert,
+    handlePickCertification: async () => {
+      try {
+        setIsUploadingCert(true);
+        const uploadedUrl = await pickAndUploadImage({});
+        if (uploadedUrl) {
+          setEditCertifications((prev) =>
+            prev.includes(uploadedUrl) ? prev : [...prev, uploadedUrl]
+          );
+          toast.success("Certification uploaded!");
+        }
+      } catch (err: any) {
+        modal.error({
+          title: "Upload Failed",
+          message: err?.message || "Failed to upload certification document",
+        });
+      } finally {
+        setIsUploadingCert(false);
+      }
+    },
+    handleRemoveCertification: (index: number) => {
+      setEditCertifications((prev) => prev.filter((_, idx) => idx !== index));
+    },
     isAgent,
     agentData,
     isLoadingAgentProfile,

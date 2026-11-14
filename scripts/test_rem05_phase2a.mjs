@@ -265,7 +265,8 @@ runTest(9, 'Existing sub_categories are preserved during profile updates and ver
   const useProfileSrc = readProjectFile('src/hooks/useProfile.ts');
   const verifySpSrc = readProjectFile('src/app/(app)/verification/service-provider.tsx');
   assert.ok(
-    useProfileSrc.includes('preserveValidSubCategories(\n              serviceProviderData?.sub_categories\n            )'),
+    useProfileSrc.includes('preserveValidSubCategories(serviceProviderData.sub_categories)') &&
+      useProfileSrc.includes('preserveValidSubCategories(editSubCategories)'),
     'useProfile.ts must preserve sub_categories via preserveValidSubCategories'
   );
   assert.ok(

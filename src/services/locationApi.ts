@@ -28,7 +28,7 @@ const NIGERIA_LOCATIONS: Record<string, string[]> = {
   Kogi: ['Adavi', 'Ajaokuta', 'Ankpa', 'Bassa', 'Dekina', 'Ibaji', 'Idah', 'Igalamela Odolu', 'Ijumu', 'Kabba/Bunu', 'Kogi', 'Lokoja', 'Mopa Muro', 'Ofu', 'Ogori/Magongo', 'Okehi', 'Okene', 'Olamaboro', 'Omala', 'Yagba East', 'Yagba West'],
   Kwara: ['Asa', 'Baruten', 'Edu', 'Ekiti', 'Ifelodun', 'Ilorin East', 'Ilorin South', 'Ilorin West', 'Irepodun', 'Isin', 'Kaiama', 'Moro', 'Offa', 'Oke Ero', 'Oyun', 'Pategi'],
   Lagos: ['Agege', 'Ajeromi-Ifelodun', 'Alimosho', 'Amuwo-Odofin', 'Apapa', 'Badagry', 'Epe', 'Eti-Osa', 'Ifako-Ijaiye', 'Ikeja', 'Ikorodu', 'Kosofe', 'Lagos Island', 'Lagos Mainland', 'Mushin', 'Ojo', 'Oshodi-Isolo', 'Shomolu', 'Surulere'],
-  Nasarawa: ['Aw视觉', 'Awe', 'Doma', 'Karu', 'Keana', 'Keffi', 'Kokona', 'Lafia', 'Nasarawa', 'Nasarawa Egon', 'Obi', 'Toto', 'Wamba'],
+  Nasarawa: ['Akwanga', 'Awe', 'Doma', 'Karu', 'Keana', 'Keffi', 'Kokona', 'Lafia', 'Nasarawa', 'Nasarawa Egon', 'Obi', 'Toto', 'Wamba'],
   Niger: ['Agaie', 'Agwara', 'Bida', 'Borgu', 'Bosso', 'Chanchaga', 'Edati', 'Gbako', 'Gurara', 'Katcha', 'Kontagora', 'Lapai', 'Lavun', 'Magama', 'Mariga', 'Mokwa', 'Moya', 'Paikoro', 'Rafi', 'Rijau', 'Shiroro', 'Suleja', 'Tafa', 'Wushishi'],
   Ogun: ['Abeokuta North', 'Abeokuta South', 'Ado-Odo/Ota', 'Ewekoro', 'Ifo', 'Ijebu East', 'Ijebu North', 'Ijebu North East', 'Ijebu Ode', 'Ikenne', 'Imeko Afon', 'Ipokia', 'Obafemi Owode', 'Odeda', 'Odogbolu', 'Ogun Waterside', 'Remo North', 'Yewa North', 'Yewa South'],
   Ondo: ['Akoko North-East', 'Akoko North-West', 'Akoko South-East', 'Akoko South-West', 'Akure North', 'Akure South', 'Ese Odo', 'Idanre', 'Ifedore', 'Ilaje', 'Ile Oluji/Okeigbo', 'Irele', 'Odigbo', 'Okitipupa', 'Ondo East', 'Ondo West', 'Ose', 'Owo'],
@@ -69,20 +69,60 @@ export const fetchNigeriaStates = async (): Promise<string[]> => {
   }
 };
 
+const STATE_KEY_BY_LOWER: Record<string, string> = Object.keys(NIGERIA_LOCATIONS).reduce(
+  (acc, key) => {
+    acc[key.toLowerCase()] = key;
+    return acc;
+  },
+  {} as Record<string, string>
+);
+
+const STATE_ALIASES: Record<string, string> = {
+  abuja: 'FCT',
+  'abuja fct': 'FCT',
+  'fct abuja': 'FCT',
+  fct: 'FCT',
+  'f.c.t': 'FCT',
+  'f.c.t.': 'FCT',
+  'federal capital territory': 'FCT',
+  'federal capital territory abuja': 'FCT',
+};
+
+export const resolveNigeriaStateName = (stateName?: string | null): string | null => {
+  if (!stateName || typeof stateName !== 'string') return null;
+  const cleaned = stateName
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s+state$/i, '')
+    .trim();
+  if (!cleaned) return null;
+  const lower = cleaned.toLowerCase();
+  if (STATE_ALIASES[lower]) {
+    return STATE_ALIASES[lower];
+  }
+  return STATE_KEY_BY_LOWER[lower] || null;
+};
+
+export const getLgasByState = (stateName?: string | null): string[] => {
+  const canonical = resolveNigeriaStateName(stateName);
+  if (!canonical) return [];
+  return NIGERIA_LOCATIONS[canonical] ? [...NIGERIA_LOCATIONS[canonical]] : [];
+};
+
 export const fetchStateLgas = async (stateName: string): Promise<string[]> => {
-  if (!stateName) return [];
-  const cleanState = stateName.replace(/\s+State$/i, '').trim();
+  const canonicalState = resolveNigeriaStateName(stateName);
+  if (!canonicalState) return [];
 
   try {
-    const response = await fetchWithTimeout(`${LGA_API_URL}${encodeURIComponent(cleanState)}`, 2000);
+    const response = await fetchWithTimeout(`${LGA_API_URL}${encodeURIComponent(canonicalState)}`, 2000);
     if (!response.ok) throw new Error('Primary API error');
     const data = await response.json();
     if (Array.isArray(data) && data.length > 0) {
       return data;
     }
-    return NIGERIA_LOCATIONS[cleanState] || NIGERIA_LOCATIONS.Lagos;
+    return getLgasByState(canonicalState);
   } catch {
-    // Return clean static LGAs instantly on network/TLS failure
-    return NIGERIA_LOCATIONS[cleanState] || NIGERIA_LOCATIONS.Lagos;
+    // Return clean static LGAs for the requested state only (never fall back to Lagos)
+    return getLgasByState(canonicalState);
   }
 };

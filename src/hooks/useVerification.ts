@@ -24,9 +24,9 @@ export interface DocumentOption {
 
 export const PERSONAL_ID_OPTIONS: DocumentOption[] = [
   { key: 'nin', label: 'NIN Card/Slip' },
+  { key: 'bvn', label: 'Bank Verification Number (BVN)' },
   { key: 'international_passport', label: 'International Passport' },
   { key: 'driver_license', label: "Driver's License" },
-  { key: 'voter_card', label: "Voter's Card" },
 ];
 
 export const CORPORATE_ID_OPTIONS: DocumentOption[] = [

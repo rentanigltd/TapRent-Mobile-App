@@ -8,6 +8,7 @@ export interface ServiceProviderProfileData {
     certifications?: string[];
     service_radius_km?: number;
     approval_status?: 'pending_approval' | 'approved' | 'rejected' | string;
+    rejection_reason?: string | null;
     has_claimed_trial?: boolean;
     trial_start_date?: string;
     trial_end_date?: string;

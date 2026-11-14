@@ -7,8 +7,10 @@ import {
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+
+const SERVICE_RADIUS_OPTIONS_KM = [10, 25, 50, 100];
 
 interface ProfessionalInfoCardProps {
   accountType: string;
@@ -20,6 +22,9 @@ interface ProfessionalInfoCardProps {
   subCategories?: string[];
   yearsExperience?: string | number;
   serviceRadiusKm?: number;
+  certifications?: string[];
+  serviceState?: string;
+  serviceLga?: string;
   rating?: number;
   completedJobsCount?: number;
   approvalStatus?: string;
@@ -31,6 +36,14 @@ interface ProfessionalInfoCardProps {
   onEditYearsExperienceChange?: (val: string) => void;
   editCategory?: string;
   onEditCategoryChange?: (val: string) => void;
+  editSubCategories?: string[];
+  onEditSubCategoriesChange?: (val: string[]) => void;
+  editServiceRadiusKm?: number;
+  onEditServiceRadiusKmChange?: (val: number) => void;
+  editCertifications?: string[];
+  isUploadingCert?: boolean;
+  onPickCertification?: () => void;
+  onRemoveCertification?: (index: number) => void;
   onEditField?: (field: string) => void;
   agencyName?: string;
   licenseNumber?: string;
@@ -68,6 +81,9 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   subCategories,
   yearsExperience,
   serviceRadiusKm,
+  certifications,
+  serviceState,
+  serviceLga,
   rating,
   completedJobsCount,
   approvalStatus,
@@ -79,6 +95,14 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   onEditYearsExperienceChange,
   editCategory,
   onEditCategoryChange,
+  editSubCategories = [],
+  onEditSubCategoriesChange,
+  editServiceRadiusKm,
+  onEditServiceRadiusKmChange,
+  editCertifications = [],
+  isUploadingCert = false,
+  onPickCertification,
+  onRemoveCertification,
   onEditField,
   agencyName,
   licenseNumber,
@@ -106,6 +130,7 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   onEditOfficePostalCodeChange,
 }) => {
   const router = useRouter();
+  const [newSubCategoryInput, setNewSubCategoryInput] = useState('');
   const isServiceProvider = accountType === 'Service Provider';
   const isAgent = accountType === 'Agent';
 
@@ -409,6 +434,61 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
             </View>
           </View>
 
+          {/* Specialties / Sub-Categories (Editable) */}
+          {isEditing && (
+            <View style={styles.infoRow}>
+              <Ionicons name="pricetags-outline" size={18} color={Palette.primary.darkGreen} />
+              <View style={styles.textStack}>
+                <Text style={styles.labelTitle}>Specialties / Sub-Categories</Text>
+                {editSubCategories.length > 0 && (
+                  <View style={styles.subCategoryContainer}>
+                    {editSubCategories.map((sub, idx) => (
+                      <TouchableOpacity
+                        key={`${sub}-${idx}`}
+                        activeOpacity={0.75}
+                        style={styles.subCategoryBadgeEditable}
+                        onPress={() =>
+                          onEditSubCategoriesChange?.(
+                            editSubCategories.filter((_, itemIdx) => itemIdx !== idx)
+                          )
+                        }
+                      >
+                        <Text style={styles.subCategoryText}>{sub.replace(/_/g, ' ')}</Text>
+                        <Ionicons name="close-circle" size={13} color="#1D4ED8" />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+                <View style={styles.inlineInputRow}>
+                  <TextInput
+                    style={[styles.input, { flex: 1 }]}
+                    value={newSubCategoryInput}
+                    onChangeText={setNewSubCategoryInput}
+                    placeholder="Add specialty (e.g. Pipe Fitting)"
+                    placeholderTextColor={Palette.neutrals.ash}
+                  />
+                  <TouchableOpacity
+                    style={styles.addChipBtn}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      const trimmed = newSubCategoryInput.trim();
+                      if (!trimmed) return;
+                      const exists = editSubCategories.some(
+                        (item) => item.trim().toLowerCase() === trimmed.toLowerCase()
+                      );
+                      if (!exists) {
+                        onEditSubCategoriesChange?.([...editSubCategories, trimmed]);
+                      }
+                      setNewSubCategoryInput('');
+                    }}
+                  >
+                    <Text style={styles.addChipBtnText}>Add</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          )}
+
           {/* Years of Experience */}
           <View style={styles.infoRow}>
             <Ionicons name="ribbon-outline" size={18} color={Palette.primary.darkGreen} />
@@ -515,15 +595,112 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
           </View>
 
           {/* Service Radius */}
-          {serviceRadiusKm !== undefined && serviceRadiusKm > 0 && (
+          {(isEditing || (serviceRadiusKm !== undefined && serviceRadiusKm > 0)) && (
             <View style={styles.infoRow}>
               <Ionicons name="navigate-outline" size={18} color={Palette.primary.darkGreen} />
               <View style={styles.textStack}>
                 <Text style={styles.labelTitle}>Service Radius</Text>
-                <Text style={styles.infoText}>{serviceRadiusKm} km coverage</Text>
+                {isEditing ? (
+                  <View style={[styles.categoryChipsWrap, { marginTop: 6 }]}>
+                    {Array.from(
+                      new Set([
+                        ...SERVICE_RADIUS_OPTIONS_KM,
+                        ...(editServiceRadiusKm && editServiceRadiusKm > 0 ? [editServiceRadiusKm] : []),
+                      ])
+                    )
+                      .sort((a, b) => a - b)
+                      .map((radiusKm) => {
+                        const isSelected = editServiceRadiusKm === radiusKm;
+                        return (
+                          <TouchableOpacity
+                            key={radiusKm}
+                            activeOpacity={0.75}
+                            style={[
+                              styles.categoryOptionChip,
+                              isSelected && styles.categoryOptionChipActive,
+                            ]}
+                            onPress={() => onEditServiceRadiusKmChange?.(radiusKm)}
+                          >
+                            <Text
+                              style={[
+                                styles.categoryOptionChipText,
+                                isSelected && styles.categoryOptionChipTextActive,
+                              ]}
+                            >
+                              {radiusKm} km
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                  </View>
+                ) : (
+                  <Text style={styles.infoText}>{serviceRadiusKm} km coverage</Text>
+                )}
               </View>
             </View>
           )}
+
+          {/* Service State & LGA (from verified user KYC/location, no fabricated business address) */}
+          {(serviceState || serviceLga) && (
+            <View style={styles.infoRow}>
+              <Ionicons name="location-outline" size={18} color={Palette.primary.darkGreen} />
+              <View style={styles.textStack}>
+                <Text style={styles.labelTitle}>Service State & LGA</Text>
+                <Text style={styles.infoText}>
+                  {[serviceLga, serviceState].filter(Boolean).join(', ')}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          {/* Trade Certifications */}
+          <View style={styles.infoRow}>
+            <Ionicons name="document-attach-outline" size={18} color={Palette.primary.darkGreen} />
+            <View style={styles.textStack}>
+              <Text style={styles.labelTitle}>Trade Certifications</Text>
+              {isEditing ? (
+                <View style={{ marginTop: 6, gap: 6 }}>
+                  {editCertifications.length > 0 ? (
+                    editCertifications.map((_, idx) => (
+                      <View key={idx} style={styles.certItemRow}>
+                        <Text style={styles.infoText}>Certification #{idx + 1}</Text>
+                        {onRemoveCertification && (
+                          <TouchableOpacity onPress={() => onRemoveCertification(idx)}>
+                            <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    ))
+                  ) : (
+                    <Text style={styles.infoText}>No certifications uploaded</Text>
+                  )}
+                  {onPickCertification && (
+                    <TouchableOpacity
+                      style={styles.uploadCertBtn}
+                      activeOpacity={0.8}
+                      onPress={onPickCertification}
+                      disabled={isUploadingCert}
+                    >
+                      {isUploadingCert ? (
+                        <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                      ) : (
+                        <>
+                          <Ionicons name="cloud-upload-outline" size={15} color={Palette.primary.darkGreen} />
+                          <Text style={styles.uploadCertBtnText}>Upload Certification</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  )}
+                </View>
+              ) : (
+                <Text style={styles.infoText}>
+                  {certifications && certifications.length > 0
+                    ? `${certifications.length} ${certifications.length === 1 ? 'certification' : 'certifications'} on file`
+                    : 'None uploaded'}
+                </Text>
+              )}
+            </View>
+          </View>
 
           {/* Free Trial Remaining (if applicable) */}
           {trialDaysRemaining !== undefined && trialDaysRemaining > 0 && (
@@ -670,6 +847,61 @@ const styles = StyleSheet.create({
   },
   categoryOptionChipTextActive: {
     fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+  },
+  subCategoryBadgeEditable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#EFF6FF',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+  },
+  inlineInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  addChipBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  addChipBtnText: {
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: '#FFFFFF',
+  },
+  certItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F9FAFB',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  uploadCertBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  uploadCertBtnText: {
+    fontFamily: 'P600',
+    fontSize: 12,
     color: Palette.primary.darkGreen,
   },
 });

@@ -1,8 +1,10 @@
+import { LocationPicker } from '@/components/ui/location-picker';
 import {
   resolveServiceProviderCategory,
   SERVICE_PROVIDER_CATEGORIES,
 } from '@/constants/serviceProviderTaxonomy';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useLocationPicker } from '@/hooks/useLocationPicker';
 import {
   useCreateJobMutation,
   useGetJobByIdQuery,
@@ -54,9 +56,17 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
   const [budgetAmount, setBudgetAmount] = useState(() =>
     initialJob?.budget_amount ? String(initialJob.budget_amount) : ''
   );
-  const [state, setState] = useState(() => initialJob?.state || 'Lagos');
-  const [city, setCity] = useState(() => initialJob?.city || 'Lekki');
-  const [lga, setLga] = useState(() => initialJob?.lga || 'Eti-Osa');
+  const {
+    stateName: state,
+    lga,
+    statesList,
+    lgasList,
+    isLoadingStates,
+    isLoadingLgas,
+    handleStateSelect,
+    setLga,
+  } = useLocationPicker(initialJob?.state || '', initialJob?.lga || '');
+  const [city, setCity] = useState(() => initialJob?.city || '');
   const [address, setAddress] = useState(() => initialJob?.address || '');
 
   // API Mutations
@@ -87,6 +97,14 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
     const parsedBudget = parseFloat(cleanBudget);
     if (isNaN(parsedBudget) || parsedBudget <= 0) {
       toast.error('Please specify a valid budget amount in Naira.');
+      return;
+    }
+    if (!state.trim()) {
+      toast.error('Please select the state where the job is located.');
+      return;
+    }
+    if (!city.trim()) {
+      toast.error('Please enter the city or area for this job.');
       return;
     }
 
@@ -312,38 +330,33 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
               Where will the artisan perform the requested work?
             </Text>
 
-            {/* State & City Grid */}
-            <View style={styles.rowGrid}>
-              <View style={styles.flexInput}>
-                <Text style={styles.label}>State *</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="e.g. Lagos"
-                  placeholderTextColor={Palette.neutrals.ash}
-                  value={state}
-                  onChangeText={setState}
-                />
-              </View>
-              <View style={styles.flexInput}>
-                <Text style={styles.label}>City / Area *</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="e.g. Lekki"
-                  placeholderTextColor={Palette.neutrals.ash}
-                  value={city}
-                  onChangeText={setCity}
-                />
-              </View>
-            </View>
+            {/* State & LGA Pickers */}
+            <LocationPicker
+              label="State *"
+              placeholder="Select state"
+              options={statesList}
+              value={state}
+              onSelect={handleStateSelect}
+              isLoading={isLoadingStates}
+            />
 
-            {/* LGA */}
-            <Text style={styles.label}>L.G.A. (Local Government Area)</Text>
+            <LocationPicker
+              label="L.G.A. (Local Government Area)"
+              placeholder={state ? 'Select LGA' : 'Select state first'}
+              options={lgasList}
+              value={lga}
+              onSelect={setLga}
+              isLoading={isLoadingLgas}
+            />
+
+            {/* City / Area */}
+            <Text style={styles.label}>City / Area *</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. Eti-Osa"
+              placeholder="e.g. Lekki, Wuse, GRA"
               placeholderTextColor={Palette.neutrals.ash}
-              value={lga}
-              onChangeText={setLga}
+              value={city}
+              onChangeText={setCity}
             />
 
             {/* Street Address */}
