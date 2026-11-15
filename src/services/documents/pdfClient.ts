@@ -1,4 +1,5 @@
 import {
+  buildBlankGuarantorFormPdfUrl,
   buildBlankPropertyInventoryPdfUrl,
   buildDocumentPdfUrl,
 } from '@/services/documents/urlsAndValidation';
@@ -25,6 +26,12 @@ export interface AuthenticatedPdfFetchOptions {
    * Optional callback invoked with the binary PDF result before returning.
    */
   onBinaryReceived?: (result: DocumentPdfBinaryResult) => void;
+  /**
+   * Whether an Authorization Bearer token is required before issuing the request.
+   * Defaults to `true`; public blank PDFs such as `/documents/guarantor-form/blank-pdf`
+   * set this to `false`.
+   */
+  requireAuth?: boolean;
 }
 
 /**
@@ -100,20 +107,24 @@ export async function fetchAuthenticatedPdfBinary(
   const normalizedPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
   const fullUrl = `${resolvedBaseUrl}${normalizedPath}`;
 
+  const requireAuth = options.requireAuth !== false;
+
   let authToken = options.token ?? null;
   if (!authToken) {
     const session = await getAuthSession();
     authToken = session?.token ?? null;
   }
 
-  if (!authToken || !authToken.trim()) {
+  if (requireAuth && (!authToken || !authToken.trim())) {
     throw new DocumentVaultPdfError(401, 'Invalid or expired access token', {
       error: 'Invalid or expired access token',
     });
   }
 
   const headers = new Headers();
-  headers.set('Authorization', `Bearer ${authToken.trim()}`);
+  if (authToken && authToken.trim()) {
+    headers.set('Authorization', `Bearer ${authToken.trim()}`);
+  }
   headers.set('Accept', 'application/pdf, application/json');
 
   const response = await fetchFn(fullUrl, {
@@ -223,5 +234,20 @@ export async function fetchBlankPropertyInventoryPdfBinary(
 ): Promise<DocumentPdfBinaryResult> {
   const path = buildBlankPropertyInventoryPdfUrl();
   return fetchAuthenticatedPdfBinary(path, 'property-inventory-blank.pdf', options);
+}
+
+/**
+ * Retrieves the blank printable Tenant Guarantor Form PDF
+ * (`GET /documents/guarantor-form/blank-pdf`).
+ * Public/direct access (no login barrier required).
+ */
+export async function fetchBlankGuarantorFormPdfBinary(
+  options: AuthenticatedPdfFetchOptions = {}
+): Promise<DocumentPdfBinaryResult> {
+  const path = buildBlankGuarantorFormPdfUrl();
+  return fetchAuthenticatedPdfBinary(path, 'guarantor-form-blank.pdf', {
+    ...options,
+    requireAuth: false,
+  });
 }
 

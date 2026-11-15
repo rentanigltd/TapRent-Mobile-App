@@ -10,11 +10,13 @@ import {
   AuthenticatedPdfFetchOptions,
   DocumentVaultPdfError,
   fetchAuthenticatedPdfBinary,
+  fetchBlankGuarantorFormPdfBinary,
   fetchBlankPropertyInventoryPdfBinary,
   fetchDocumentPdfBinary,
   hasValidPdfSignature,
 } from '@/services/documents/pdfClient';
 import {
+  buildBlankGuarantorFormPdfUrl,
   buildBlankPropertyInventoryPdfUrl,
   buildDocumentByIdUrl,
   buildDocumentHtmlUrl,
@@ -22,6 +24,7 @@ import {
   buildListDocumentsUrl,
   encodeDocumentId,
   isValidDocumentIsoDate,
+  sanitizeGuarantorFormPayload,
   VALID_PROPERTY_INVENTORY_INSPECTION_TYPES,
   VALID_RENT_RECEIPT_PAYMENT_METHODS,
   validatePropertyInventoryPayload,
@@ -30,8 +33,11 @@ import {
 import {
   DocumentDetailResponse,
   DocumentPdfMetadataResult,
+  GenerateGuarantorFormRequest,
   GeneratePropertyInventoryRequest,
   GenerateRentReceiptRequest,
+  GuarantorFormDocumentContent,
+  GuarantorFormGenerationResponse,
   ListDocumentsParams,
   ListDocumentsResponse,
   PropertyInventoryDocumentContent,
@@ -41,6 +47,7 @@ import {
 } from '@/types/documents';
 
 export {
+  buildBlankGuarantorFormPdfUrl,
   buildBlankPropertyInventoryPdfUrl,
   buildDocumentByIdUrl,
   buildDocumentHtmlUrl,
@@ -50,6 +57,7 @@ export {
   encodeDocumentId,
   extractDocumentVaultErrorMessage,
   fetchAuthenticatedPdfBinary,
+  fetchBlankGuarantorFormPdfBinary,
   fetchBlankPropertyInventoryPdfBinary,
   fetchDocumentPdfBinary,
   handleDocumentHtmlResponse,
@@ -58,6 +66,7 @@ export {
   normalizeDocumentDetailResponse,
   normalizeDocumentListResponse,
   normalizeVaultDocument,
+  sanitizeGuarantorFormPayload,
   VALID_PROPERTY_INVENTORY_INSPECTION_TYPES,
   VALID_RENT_RECEIPT_PAYMENT_METHODS,
   validatePropertyInventoryPayload,
@@ -253,6 +262,72 @@ export const documentsApi = api.injectEndpoints({
       invalidatesTags: (result) =>
         result ? [{ type: 'Documents', id: 'LIST' }, 'Documents'] : [],
     }),
+
+    /**
+     * H. `GET /documents/guarantor-form/blank-pdf` — Public/direct blank guarantor form PDF retrieval (₦0.00).
+     * Delivers binary bytes via `onBinaryReceived` or `fetchBlankGuarantorFormPdfBinary` and
+     * stores only lightweight metadata (`DocumentPdfMetadataResult`) with `keepUnusedDataFor: 0`.
+     */
+    getBlankGuarantorFormPdf: builder.query<
+      DocumentPdfMetadataResult,
+      AuthenticatedPdfFetchOptions | void
+    >({
+      queryFn: async (arg, queryApi) => {
+        const opts: AuthenticatedPdfFetchOptions = arg || {};
+        const state = queryApi.getState() as { auth?: { token?: string | null } };
+        const stateToken = opts.token ?? state.auth?.token ?? null;
+
+        try {
+          const binaryResult = await fetchBlankGuarantorFormPdfBinary({
+            ...opts,
+            token: stateToken,
+          });
+          return {
+            data: {
+              byteLength: binaryResult.byteLength,
+              contentType: binaryResult.contentType,
+              fileName: binaryResult.fileName,
+              status: binaryResult.status,
+            },
+          };
+        } catch (err) {
+          const status = err instanceof DocumentVaultPdfError ? err.status : 500;
+          const message = extractDocumentVaultErrorMessage(
+            err,
+            'Failed to download blank guarantor form PDF.'
+          );
+          return {
+            error: {
+              status,
+              data: {
+                success: false,
+                error: message,
+              },
+            },
+          };
+        }
+      },
+      keepUnusedDataFor: 0,
+    }),
+
+    /**
+     * I. `POST /documents/guarantor-form` — Generate a free (`₦0.00`) vaulted Tenant Guarantor Form.
+     * Immediately receives status `issued` without billing credits or legal review.
+     */
+    generateGuarantorForm: builder.mutation<
+      GuarantorFormGenerationResponse,
+      GenerateGuarantorFormRequest | void
+    >({
+      query: (payload) => ({
+        url: '/documents/guarantor-form',
+        method: 'POST',
+        body: sanitizeGuarantorFormPayload(payload || undefined),
+      }),
+      transformResponse: (response: unknown) =>
+        normalizeDocumentDetailResponse<GuarantorFormDocumentContent>(response),
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents'] : [],
+    }),
   }),
   overrideExisting: true,
 });
@@ -270,6 +345,9 @@ export const {
   useLazyGetBlankPropertyInventoryPdfQuery,
   useGenerateRentReceiptMutation,
   useGeneratePropertyInventoryMutation,
+  useGetBlankGuarantorFormPdfQuery,
+  useLazyGetBlankGuarantorFormPdfQuery,
+  useGenerateGuarantorFormMutation,
 } = documentsApi;
 
 // Alias for callers expecting `useIssueRentReceiptMutation`

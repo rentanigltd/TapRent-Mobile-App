@@ -51,8 +51,8 @@ await runTest('T33R01-01', 'LEGAL_DOCUMENTS retains all 8 legal document templat
   );
 });
 
-await runTest('T33R01-02', 'Rent Payment Receipt (2) and Property Inventory (5) are classified as supported', () => {
-  for (const id of ['2', '5']) {
+await runTest('T33R01-02', 'Rent Payment Receipt (2), Property Inventory (5), and Guarantor Form (6) are classified as supported', () => {
+  for (const id of ['2', '5', '6']) {
     const doc = legalDocsMod.LEGAL_DOCUMENTS.find((d) => d.id === id);
     assert.equal(doc.availability, 'supported');
     const info = legalDocsMod.getLegalDocumentAvailability(id);
@@ -62,8 +62,8 @@ await runTest('T33R01-02', 'Rent Payment Receipt (2) and Property Inventory (5) 
   }
 });
 
-await runTest('T33R01-03', 'Remaining six templates (1, 3, 4, 6, 7, 8) are classified as unavailable', () => {
-  for (const id of ['1', '3', '4', '6', '7', '8']) {
+await runTest('T33R01-03', 'Remaining five templates (1, 3, 4, 7, 8) are classified as unavailable', () => {
+  for (const id of ['1', '3', '4', '7', '8']) {
     const doc = legalDocsMod.LEGAL_DOCUMENTS.find((d) => d.id === id);
     assert.equal(doc.availability, 'unavailable');
     const info = legalDocsMod.getLegalDocumentAvailability(id);
@@ -123,9 +123,10 @@ await runTest('T33R01-09', 'Portal preserves role gating, Document Vault banner,
 });
 
 // Group C — Generic Template Route ([id].tsx)
-await runTest('T33R01-10', 'Generic route redirects supported IDs 2 and 5 to their dedicated screens', () => {
+await runTest('T33R01-10', 'Generic route redirects supported IDs 2, 5, and 6 to their dedicated screens', () => {
   assert.match(genericRouteSrc, /if \(id === '2'\)[\s\S]*Redirect href="\/\(app\)\/profile\/legal-doc\/rent-receipt"/);
   assert.match(genericRouteSrc, /if \(id === '5'\)[\s\S]*Redirect href="\/\(app\)\/profile\/legal-doc\/property-inventory"/);
+  assert.match(genericRouteSrc, /if \(id === '6'\)[\s\S]*Redirect href="\/\(app\)\/profile\/legal-doc\/guarantor-form"/);
 });
 
 await runTest('T33R01-11', 'Generic route immediately displays read-only unavailable notice for unsupported and unknown IDs', () => {

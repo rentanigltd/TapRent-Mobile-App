@@ -1,6 +1,6 @@
 export type LegalDocAvailabilityStatus = 'supported' | 'unavailable';
 
-export const SUPPORTED_LEGAL_DOCUMENT_IDS = ['2', '5'] as const;
+export const SUPPORTED_LEGAL_DOCUMENT_IDS = ['2', '5', '6'] as const;
 
 export const LEGAL_DOC_UNAVAILABLE_BADGE_LABEL = 'Unavailable — backend integration pending';
 export const LEGAL_DOC_UNAVAILABLE_TITLE = 'Document generation unavailable';
@@ -94,7 +94,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'shield-checkmark-outline',
     description:
       'Guarantor undertaking form guaranteeing payment of rent and adherence to lease covenants.',
-    availability: 'unavailable',
+    availability: 'supported',
   },
   {
     id: '7',

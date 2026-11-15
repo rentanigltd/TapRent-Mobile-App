@@ -1,4 +1,5 @@
 import {
+  GenerateGuarantorFormRequest,
   GeneratePropertyInventoryRequest,
   GenerateRentReceiptRequest,
   ListDocumentsParams,
@@ -82,6 +83,50 @@ export function buildDocumentPdfUrl(id: string): string {
  */
 export function buildBlankPropertyInventoryPdfUrl(): string {
   return '/documents/property-inventory/blank-pdf';
+}
+
+/**
+ * Builds the `GET /documents/guarantor-form/blank-pdf` relative path.
+ */
+export function buildBlankGuarantorFormPdfUrl(): string {
+  return '/documents/guarantor-form/blank-pdf';
+}
+
+const GUARANTOR_FORM_STRING_FIELDS = [
+  'tenancy_id',
+  'application_id',
+  'property_address',
+  'unit_number',
+  'tenant_name',
+  'tenant_phone',
+  'tenant_email',
+  'landlord_name',
+] as const;
+
+/**
+ * Sanitizes a `POST /documents/guarantor-form` request payload.
+ * All fields are optional, so `{}` or `{ is_blank: true }` is valid.
+ */
+export function sanitizeGuarantorFormPayload(
+  payload?: GenerateGuarantorFormRequest | null
+): GenerateGuarantorFormRequest {
+  if (!payload || typeof payload !== 'object') {
+    return {};
+  }
+
+  const sanitized: GenerateGuarantorFormRequest = {};
+  for (const field of GUARANTOR_FORM_STRING_FIELDS) {
+    const val = payload[field];
+    if (typeof val === 'string' && val.trim() !== '') {
+      sanitized[field] = val.trim();
+    }
+  }
+
+  if (typeof payload.is_blank === 'boolean') {
+    sanitized.is_blank = payload.is_blank;
+  }
+
+  return sanitized;
 }
 
 /**

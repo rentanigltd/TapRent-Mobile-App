@@ -48,6 +48,7 @@ export default function AppLayout() {
       <Stack.Screen name="profile/portal" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/legal-doc/rent-receipt" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/legal-doc/property-inventory" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/legal-doc/guarantor-form" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/legal-doc/vault/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/legal-doc/vault/[id]" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/legal-doc/[id]" options={{ animation: 'slide_from_right' }} />

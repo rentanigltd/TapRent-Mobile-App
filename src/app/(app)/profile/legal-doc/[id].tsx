@@ -29,6 +29,9 @@ export default function LegalDocumentTemplatePage() {
   if (id === '5') {
     return <Redirect href="/(app)/profile/legal-doc/property-inventory" />;
   }
+  if (id === '6') {
+    return <Redirect href="/(app)/profile/legal-doc/guarantor-form" />;
+  }
 
   const availability = getLegalDocumentAvailability(id);
   const selectedDoc = LEGAL_DOCUMENTS.find((doc) => doc.id === availability.id);

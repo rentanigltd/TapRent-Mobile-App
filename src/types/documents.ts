@@ -284,6 +284,55 @@ export type PropertyInventoryGenerationResponse = ApiResponse<
 >;
 
 /**
+ * Structured `content` metadata returned on `guarantor_form` documents.
+ */
+export interface GuarantorFormDocumentContent {
+  form_title?: string;
+  form_subtitle?: string;
+  form_number?: string;
+  application_id?: string;
+  fee_amount?: number;
+  currency?: string;
+  is_blank_template?: boolean;
+  tenancy_id?: string;
+  property_id?: string;
+  property_address?: string;
+  unit_number?: string;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  tenant_id?: string;
+  landlord_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  generated_date?: string;
+  verification_hash?: string;
+}
+
+/**
+ * Request payload for `POST /documents/guarantor-form`.
+ * All fields are optional; `{}` or `{ is_blank: true }` is valid.
+ */
+export interface GenerateGuarantorFormRequest {
+  tenancy_id?: string;
+  application_id?: string;
+  property_address?: string;
+  unit_number?: string;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  landlord_name?: string;
+  is_blank?: boolean;
+}
+
+/**
+ * Full API envelope returned by `POST /documents/guarantor-form`.
+ */
+export type GuarantorFormGenerationResponse = ApiResponse<
+  VaultDocument<GuarantorFormDocumentContent>
+>;
+
+/**
  * Standardized API error shape returned by Document Vault endpoints on 4xx/5xx responses.
  */
 export interface DocumentVaultErrorPayload {
