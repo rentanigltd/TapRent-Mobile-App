@@ -8,7 +8,7 @@ import {
 import { Review } from '@/types/review';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -71,7 +71,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
   );
 
   const [flagModalVisible, setFlagModalVisible] = useState(false);
-  const [flagReason, setFlagReason] = useState('Inappropriate or inaccurate content');
+  const [flagReason, setFlagReason] = useState('');
   const [respondModalVisible, setRespondModalVisible] = useState(false);
   const [responseText, setResponseText] = useState('');
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -147,11 +147,11 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
   const maxSheetHeight =
     keyboardHeight > 0
       ? Math.max(
-          windowHeight -
-            keyboardHeight -
-            (Platform.OS === 'android' ? 24 : 44),
-          260
-        )
+        windowHeight -
+        keyboardHeight -
+        (Platform.OS === 'android' ? 24 : 44),
+        260
+      )
       : windowHeight * 0.85;
 
   const handleFlagSubmit = async () => {
@@ -339,7 +339,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
           style={[
             styles.modalBackdrop,
             Platform.OS === 'android' &&
-              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
           ]}
           activeOpacity={1}
           onPress={() => {
@@ -419,7 +419,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
           style={[
             styles.modalBackdrop,
             Platform.OS === 'android' &&
-              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
           ]}
           activeOpacity={1}
           onPress={() => {
