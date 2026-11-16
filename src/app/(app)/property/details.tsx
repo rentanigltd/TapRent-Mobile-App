@@ -42,6 +42,162 @@ const formatFeeValue = (feeVal: any, percentVal?: any): string => {
     return 'Not specified';
 };
 
+const formatListingTime = (dateStr?: string, defaultLabel: string = 'Recently'): string => {
+    if (!dateStr || typeof dateStr !== 'string') return defaultLabel;
+    const parsed = Date.parse(dateStr.trim());
+    if (!Number.isFinite(parsed)) return defaultLabel;
+    const diffMs = Date.now() - parsed;
+    if (diffMs < 0) return 'Just now';
+    const diffMins = Math.floor(diffMs / (60 * 1000));
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+    return new Date(parsed).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+};
+
+const extractPropertyAmenities = (property: any): string[] => {
+    if (!property) return [];
+    const result: string[] = [];
+    const seen = new Set<string>();
+
+    const add = (label?: string | null) => {
+        if (!label || typeof label !== 'string') return;
+        const trimmed = label.trim();
+        if (!trimmed) return;
+        const key = trimmed.toLowerCase();
+        if (!seen.has(key)) {
+            seen.add(key);
+            result.push(trimmed);
+        }
+    };
+
+    const formatSnake = (str: string): string => {
+        return str
+            .split('_')
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+            .join(' ')
+            .replace(/\bPop\b/g, 'POP')
+            .replace(/\bHvac\b/g, 'HVAC')
+            .replace(/\bCctv\b/g, 'CCTV')
+            .replace(/\bBq\b/g, 'BQ')
+            .replace(/\b24 7\b/g, '24/7');
+    };
+
+    const details = property.details || property.specifications || {};
+
+    // 1. Raw array amenities on property or details
+    const rawAmenities = property.amenities || details.amenities;
+    if (Array.isArray(rawAmenities)) {
+        for (const a of rawAmenities) {
+            if (typeof a === 'string') add(formatSnake(a));
+        }
+    } else if (rawAmenities && typeof rawAmenities === 'object') {
+        for (const [k, v] of Object.entries(rawAmenities)) {
+            if (v === true || v === 'true' || v === 1) add(formatSnake(k));
+            else if (typeof v === 'string' && v.trim() && v !== 'false' && v !== '0') add(formatSnake(v));
+        }
+    }
+
+    // 2. Feature arrays in details
+    const featureArrays = [
+        details.interior_features,
+        details.exterior_features,
+        details.security_features,
+        details.fire_safety_equipment,
+        details.potential_uses,
+        details.permitted_uses,
+    ];
+
+    for (const arr of featureArrays) {
+        if (Array.isArray(arr)) {
+            for (const f of arr) {
+                if (typeof f === 'string') add(formatSnake(f));
+            }
+        }
+    }
+
+    // 3. Boolean flags & structured specs in details or property
+    if (details.is_serviced || property.is_serviced) {
+        add('Serviced Property');
+    }
+
+    const furnishedVal = details.furnished || property.furnished;
+    if (furnishedVal && furnishedVal !== 'unfurnished') {
+        add(formatSnake(furnishedVal));
+    } else if (details.is_furnished || property.is_furnished) {
+        add('Furnished');
+    }
+
+    if (details.has_parking || (typeof details.parking_spaces === 'number' && details.parking_spaces > 0)) {
+        add(details.parking_spaces ? `${details.parking_spaces} Parking Spaces` : 'Parking Space');
+    }
+
+    if (details.is_fenced || property.is_fenced) {
+        add('Fenced & Gated');
+    }
+
+    if (details.has_security || property.has_security) {
+        add('24/7 Security');
+    }
+
+    if (details.has_swimming_pool || property.has_swimming_pool) {
+        add('Swimming Pool');
+    }
+
+    if (details.has_elevator || property.has_elevator) {
+        add('Elevator Access');
+    }
+
+    if (details.has_balcony) {
+        add('Balcony');
+    }
+
+    if (details.has_bq) {
+        add('Boys Quarters (BQ)');
+    }
+
+    if (details.water_source && details.water_source !== 'none') {
+        add(formatSnake(details.water_source));
+    }
+
+    if (details.power_backup && details.power_backup !== 'none') {
+        add(formatSnake(details.power_backup));
+    } else if (property.powerSupply && property.powerSupply !== 'None' && property.powerSupply !== 'none') {
+        add(`Power: ${formatSnake(property.powerSupply)}`);
+    }
+
+    if (details.compound_type) {
+        add(`${formatSnake(details.compound_type)} Compound`);
+    }
+
+    if (details.cooling_system && details.cooling_system !== 'none') {
+        add(formatSnake(details.cooling_system));
+    }
+
+    if (details.internet_infrastructure && details.internet_infrastructure !== 'none') {
+        add(formatSnake(details.internet_infrastructure));
+    }
+
+    if (details.road_access && details.road_access !== 'none') {
+        add(`Access: ${formatSnake(details.road_access)}`);
+    }
+
+    if (details.drainage_system && details.drainage_system !== 'none') {
+        add(formatSnake(details.drainage_system));
+    }
+
+    return result;
+};
+
 const PropertyDetails = () => {
     const {
         property,
@@ -85,6 +241,29 @@ const PropertyDetails = () => {
     const insets = useSafeAreaInsets();
     const topInset = insets.top > 0 ? insets.top + 8 : (Platform.OS === 'ios' ? 52 : 24);
     const [favScaleAnim] = useState(() => new Animated.Value(1));
+
+    const amenitiesList = property ? extractPropertyAmenities(property) : [];
+
+    const displayTimePosted = property
+        ? formatListingTime(
+            (property as any).created_at || (property as any).listing_date || (property as any).updated_at,
+            property.timePosted && property.timePosted !== 'Recently' && property.timePosted !== 'Just now'
+                ? property.timePosted
+                : 'Recently'
+        )
+        : 'Recently';
+
+    const rawTotalPackage = property
+        ? (property as any).total_package_price ??
+          (property as any).price_breakdown?.total_package_price
+        : null;
+
+    const totalPackageFormatted =
+        typeof rawTotalPackage === 'number' && rawTotalPackage > 0
+            ? `₦${rawTotalPackage.toLocaleString()}`
+            : typeof rawTotalPackage === 'string' && rawTotalPackage.trim() && rawTotalPackage !== '₦0'
+              ? (rawTotalPackage.startsWith('₦') ? rawTotalPackage : `₦${rawTotalPackage}`)
+              : null;
 
     const onFavPress = () => {
         Animated.sequence([
@@ -161,17 +340,24 @@ const PropertyDetails = () => {
             >
                 {/* Image Banner Header */}
                 <View style={styles.imageContainer}>
-                    <TouchableOpacity
-                        activeOpacity={0.95}
-                        onPress={() => setIsViewerVisible(true)}
-                        style={styles.heroImageTouchable}
-                    >
-                        <Image
-                            source={{ uri: propertyImages[activeImageIndex] }}
-                            style={styles.heroImage}
-                            resizeMode="cover"
-                        />
-                    </TouchableOpacity>
+                    {propertyImages.length > 0 && propertyImages[activeImageIndex] ? (
+                        <TouchableOpacity
+                            activeOpacity={0.95}
+                            onPress={() => setIsViewerVisible(true)}
+                            style={styles.heroImageTouchable}
+                        >
+                            <Image
+                                source={{ uri: propertyImages[activeImageIndex] }}
+                                style={styles.heroImage}
+                                resizeMode="cover"
+                            />
+                        </TouchableOpacity>
+                    ) : (
+                        <View style={styles.heroImagePlaceholder}>
+                            <Ionicons name="home-outline" size={52} color={Palette.neutrals.ash} />
+                            <Text style={styles.heroImagePlaceholderText}>No photos available</Text>
+                        </View>
+                    )}
 
                     {/* Top Translucent Floating Actions Bar */}
                     <View style={styles.floatingActionBar}>
@@ -211,15 +397,17 @@ const PropertyDetails = () => {
                     {/* Time Badge & Image Counter */}
                     <View style={styles.imageOverlayBadges}>
                         <View style={styles.timeBadge}>
-                            <Text style={styles.timeBadgeText}>{property.timePosted}</Text>
+                            <Text style={styles.timeBadgeText}>{displayTimePosted}</Text>
                         </View>
 
-                        <View style={styles.imageCountBadge}>
-                            <Ionicons name="images-outline" size={12} color="#FFFFFF" />
-                            <Text style={styles.imageCountText}>
-                                {activeImageIndex + 1}/{propertyImages.length}
-                            </Text>
-                        </View>
+                        {propertyImages.length > 0 && (
+                            <View style={styles.imageCountBadge}>
+                                <Ionicons name="images-outline" size={12} color="#FFFFFF" />
+                                <Text style={styles.imageCountText}>
+                                    {activeImageIndex + 1}/{propertyImages.length}
+                                </Text>
+                            </View>
+                        )}
                     </View>
 
                     {/* Image Thumbnails Selector */}
@@ -263,18 +451,20 @@ const PropertyDetails = () => {
                 {/* Section 3: Specifications (Polymorphic by listing_type) */}
                 <PropertySpecsRow property={property} />
 
-                {/* Section 4: Amenities and features */}
-                <View style={styles.sectionContainer}>
-                    <Text style={styles.sectionTitle}>Facilities & Amenities</Text>
-                    <View style={styles.amenitiesContainer}>
-                        {['Fenced & Gated', 'Borehole Water', 'Furnished', 'Parking Space', '24/7 Security'].map((item, index) => (
-                            <View key={index} style={styles.amenityChip}>
-                                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
-                                <Text style={styles.amenityText}>{item}</Text>
-                            </View>
-                        ))}
+                {/* Section 4: Real Facilities & Amenities from API */}
+                {amenitiesList.length > 0 && (
+                    <View style={styles.sectionContainer}>
+                        <Text style={styles.sectionTitle}>Facilities & Amenities</Text>
+                        <View style={styles.amenitiesContainer}>
+                            {amenitiesList.map((item, index) => (
+                                <View key={index} style={styles.amenityChip}>
+                                    <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+                                    <Text style={styles.amenityText}>{item}</Text>
+                                </View>
+                            ))}
+                        </View>
                     </View>
-                </View>
+                )}
 
                 {/* Section 5: Complete price breakdown */}
                 <View style={styles.packageCard}>
@@ -298,7 +488,14 @@ const PropertyDetails = () => {
                         <Text style={styles.packageLabel}>
                             {property.listing_type === 'land' ? 'Survey / Demarcation Fee:' : 'Caution Deposit:'}
                         </Text>
-                        <Text style={styles.packageValue}>{formatFeeValue((property as any).caution_fee)}</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue(
+                                (property as any).caution_fee ??
+                                (property as any).caution_deposit ??
+                                (property as any).price_breakdown?.caution_fee ??
+                                (property as any).details?.caution_fee
+                            )}
+                        </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>
@@ -306,8 +503,13 @@ const PropertyDetails = () => {
                         </Text>
                         <Text style={styles.packageValue}>
                             {formatFeeValue(
-                                (property as any).legal_fee || (property as any).agreement_fee,
-                                (property as any).legal_fee_percent
+                                (property as any).legal_fee ??
+                                (property as any).agreement_fee ??
+                                (property as any).price_breakdown?.legal_fee ??
+                                (property as any).details?.legal_fee,
+                                (property as any).legal_fee_percent ??
+                                (property as any).price_breakdown?.legal_fee_percent ??
+                                (property as any).details?.legal_fee_percent
                             )}
                         </Text>
                     </View>
@@ -315,20 +517,36 @@ const PropertyDetails = () => {
                         <Text style={styles.packageLabel}>Agency Fee:</Text>
                         <Text style={styles.packageValue}>
                             {formatFeeValue(
-                                (property as any).agency_fee || (property as any).agent_fee,
-                                (property as any).agency_fee_percent
+                                (property as any).agency_fee ??
+                                (property as any).agent_fee ??
+                                (property as any).price_breakdown?.agency_fee ??
+                                (property as any).details?.agency_fee,
+                                (property as any).agency_fee_percent ??
+                                (property as any).price_breakdown?.agency_fee_percent ??
+                                (property as any).details?.agency_fee_percent
                             )}
                         </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Utility / Levy Cost:</Text>
                         <Text style={styles.packageValue}>
-                            {formatFeeValue((property as any).utility_cost || (property as any).levy_cost)}
+                            {formatFeeValue(
+                                (property as any).utility_cost ??
+                                (property as any).utility_levy_cost ??
+                                (property as any).levy_cost ??
+                                (property as any).price_breakdown?.utility_cost
+                            )}
                         </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Service Charge:</Text>
-                        <Text style={styles.packageValue}>{formatFeeValue((property as any).service_charge)}</Text>
+                        <Text style={styles.packageValue}>
+                            {formatFeeValue(
+                                (property as any).service_charge ??
+                                (property as any).price_breakdown?.service_charge ??
+                                (property as any).details?.service_charge
+                            )}
+                        </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>Inspection Fee:</Text>
@@ -338,6 +556,12 @@ const PropertyDetails = () => {
                                 : 'Free'}
                         </Text>
                     </View>
+                    {totalPackageFormatted ? (
+                        <View style={[styles.packageRow, styles.packageTotalRow]}>
+                            <Text style={styles.packageTotalLabel}>Total Package Price:</Text>
+                            <Text style={styles.packageTotalValue}>{totalPackageFormatted}</Text>
+                        </View>
+                    ) : null}
                 </View>
 
                 {/* Reporting Warning Disclaimer Banner */}
@@ -352,7 +576,11 @@ const PropertyDetails = () => {
                 {/* Section 6: About information */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>About this Property</Text>
-                    <Text style={styles.descriptionText}>{property.description}</Text>
+                    <Text style={styles.descriptionText}>
+                        {property.description && property.description.trim()
+                            ? property.description
+                            : 'No property description provided for this listing.'}
+                    </Text>
                 </View>
 
                 {/* Section 7: Reviews & Ratings Section */}
@@ -420,10 +648,16 @@ const PropertyDetails = () => {
                                         params: { id: item.id },
                                     })}
                                 >
-                                    <Image
-                                        source={{ uri: item.imageUrl || item.images?.[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600' }}
-                                        style={styles.similarImage}
-                                    />
+                                    {item.imageUrl || item.images?.[0] ? (
+                                        <Image
+                                            source={{ uri: item.imageUrl || item.images?.[0] }}
+                                            style={styles.similarImage}
+                                        />
+                                    ) : (
+                                        <View style={[styles.similarImage, styles.similarImagePlaceholder]}>
+                                            <Ionicons name="home-outline" size={28} color={Palette.neutrals.ash} />
+                                        </View>
+                                    )}
                                     <View style={styles.boostedPill}>
                                         <Text style={styles.boostedPillText}>Featured</Text>
                                     </View>
@@ -714,6 +948,19 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
     },
+    heroImagePlaceholder: {
+        width: '100%',
+        height: '100%',
+        backgroundColor: Palette.neutrals.cloud,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+    },
+    heroImagePlaceholderText: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        color: Palette.neutrals.ash,
+    },
     floatingActionBar: {
         position: 'absolute',
         top: SpacingScale.md,
@@ -978,6 +1225,22 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
+    },
+    packageTotalRow: {
+        borderTopWidth: 1,
+        borderTopColor: Palette.primary.lightGreen,
+        paddingTop: SpacingScale.sm,
+        marginTop: SpacingScale.xs,
+    },
+    packageTotalLabel: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    packageTotalValue: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        color: Palette.primary.forestGreen,
     },
     disclaimerBox: {
         backgroundColor: '#FEF3C7',
@@ -1252,6 +1515,11 @@ const styles = StyleSheet.create({
     similarImage: {
         width: '100%',
         height: 105,
+    },
+    similarImagePlaceholder: {
+        backgroundColor: Palette.neutrals.cloud,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     boostedPill: {
         position: 'absolute',

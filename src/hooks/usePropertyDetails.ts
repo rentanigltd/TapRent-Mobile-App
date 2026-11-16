@@ -116,6 +116,12 @@ export function usePropertyDetails() {
   const resolvedName =
     landlordData?.full_name ||
     agentData?.full_name ||
+    (baseProperty as any)?.agent_contact?.name ||
+    (fetchedProperty as any)?.agent_contact?.name ||
+    (baseProperty as any)?.owner?.full_name ||
+    (fetchedProperty as any)?.owner?.full_name ||
+    (baseProperty as any)?.owner_name ||
+    (fetchedProperty as any)?.owner_name ||
     baseProperty?.agentName;
 
   const resolvedAvatar =
@@ -125,21 +131,36 @@ export function usePropertyDetails() {
     (fetchedProperty as any)?.agent_avatar ||
     (fetchedProperty as any)?.avatar_url ||
     (fetchedProperty as any)?.owner_avatar ||
+    (baseProperty as any)?.owner?.avatar_url ||
+    (baseProperty as any)?.owner?.avatar ||
     baseProperty?.agentAvatar ||
     '';
 
   const resolvedPhone =
     landlordData?.phone_number ||
     agentData?.phone_number ||
+    (baseProperty as any)?.agent_contact?.phone ||
+    (fetchedProperty as any)?.agent_contact?.phone ||
+    (baseProperty as any)?.owner?.phone ||
+    (fetchedProperty as any)?.owner?.phone ||
+    (baseProperty as any)?.owner?.phone_number ||
+    (fetchedProperty as any)?.owner?.phone_number ||
     (fetchedProperty as any)?.landlord_phone ||
     (fetchedProperty as any)?.phone ||
     baseProperty?.agentPhone;
 
-  const resolvedRole = landlordData
-    ? 'Verified Property Landlord'
-    : agentData
-      ? 'Verified Property Agent'
-      : baseProperty?.agentRole || 'Verified Property Landlord';
+  const resolvedRole =
+    landlordData?.company_name
+      ? landlordData.company_name
+      : agentData?.agency_name
+        ? agentData.agency_name
+        : (baseProperty as any)?.agent_contact?.company
+          ? (baseProperty as any).agent_contact.company
+          : landlordData
+            ? 'Verified Property Landlord'
+            : agentData
+              ? 'Verified Property Agent'
+              : baseProperty?.agentRole || 'Verified Property Landlord';
 
   const isFavorite = reduxProperty?.isFavorite !== undefined
     ? reduxProperty.isFavorite
@@ -159,7 +180,7 @@ export function usePropertyDetails() {
       ...baseProperty,
       isFavorite,
       inspection_fee: resolvedInspectionFee,
-      agentName: resolvedName || 'Verified Landlord',
+      agentName: resolvedName || 'Verified Property Landlord',
       agentAvatar: resolvedAvatar,
       agentPhone: resolvedPhone,
       agentRole: resolvedRole,
@@ -168,13 +189,17 @@ export function usePropertyDetails() {
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const propertyImages =
-    property?.images && property.images.length > 0
-      ? property.images
-      : [
-        property?.imageUrl ||
-        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80',
-      ];
+  const rawImages = [
+    ...(Array.isArray(property?.images) ? property.images : []),
+    ...(property?.imageUrl ? [property.imageUrl] : []),
+  ].filter(
+    (img): img is string =>
+      typeof img === 'string' &&
+      img.trim().length > 0 &&
+      !img.includes('unsplash.com/photo-1600585154340')
+  );
+
+  const propertyImages = Array.from(new Set(rawImages));
 
   const handleFavToggle = async () => {
     if (!property) return;

@@ -23,18 +23,30 @@ export const normalizeProperty = (item: any): Property => {
     areaStr = item.address.area || item.address.city || 'Location';
   }
 
-  let imageUrl = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80';
+  let imageUrl = '';
   let imagesList: string[] = [];
 
-  if (typeof item.imageUrl === 'string' && item.imageUrl) {
+  if (typeof item.imageUrl === 'string' && item.imageUrl && !item.imageUrl.includes('unsplash.com/photo-1600585154340')) {
     imageUrl = item.imageUrl;
   } else if (item.images && typeof item.images === 'object') {
-    if (item.images.main) imageUrl = item.images.main;
-    if (Array.isArray(item.images.gallery)) imagesList = [item.images.main, ...item.images.gallery].filter(Boolean);
+    if (typeof item.images.main === 'string' && item.images.main && !item.images.main.includes('unsplash.com/photo-1600585154340')) {
+      imageUrl = item.images.main;
+    }
+    if (Array.isArray(item.images.gallery)) {
+      imagesList = [item.images.main, ...item.images.gallery].filter(
+        (img) => typeof img === 'string' && img.trim() && !img.includes('unsplash.com/photo-1600585154340')
+      );
+    }
   }
 
   if (Array.isArray(item.images)) {
-    imagesList = item.images;
+    imagesList = item.images.filter(
+      (img: any) => typeof img === 'string' && img.trim() && !img.includes('unsplash.com/photo-1600585154340')
+    );
+  }
+
+  if (!imageUrl && imagesList.length > 0) {
+    imageUrl = imagesList[0];
   }
 
   const rawPrice =
@@ -173,15 +185,18 @@ export const normalizeProperty = (item: any): Property => {
     agentAvatar: rawAgentAvatar || '',
     agentPhone: rawAgentPhone,
     timePosted: item.timePosted || (item.created_at ? 'Recently' : 'Just now'),
-    imageCount: imagesList.length > 0 ? imagesList.length : 1,
-    imageUrl,
-    images: imagesList.length > 0 ? imagesList : [imageUrl],
+    imageCount: imagesList.length > 0 ? imagesList.length : imageUrl ? 1 : 0,
+    imageUrl: imageUrl || '',
+    images: imagesList.length > 0 ? imagesList : imageUrl ? [imageUrl] : [],
     isFavorite: Boolean(item.isFavorite || item.is_favorited || item.is_favorite || false),
     // Residential & Specifications
-    bedrooms: item.bedrooms || details.bedrooms || (listingType === 'apartment' ? 1 : undefined),
-    bathrooms: item.bathrooms || details.bathrooms || (listingType === 'apartment' ? 1 : undefined),
-    powerSupply: item.powerSupply || details.power_backup || '24 Hours',
-    amenities: item.amenities || ['Prepaid Meter', 'Water Supply'],
+    bedrooms: item.bedrooms ?? details.bedrooms,
+    bathrooms: item.bathrooms ?? details.bathrooms,
+    toilets: item.toilets ?? details.toilets,
+    powerSupply: item.powerSupply || details.power_backup || undefined,
+    amenities: Array.isArray(item.amenities)
+      ? item.amenities.filter((a: any) => typeof a === 'string' && a.trim().length > 0)
+      : [],
     caution_fee: details.caution_fee ?? item.caution_fee,
     service_charge: details.service_charge ?? item.service_charge,
     agency_fee_percent: details.agency_fee_percent ?? item.agency_fee_percent,
