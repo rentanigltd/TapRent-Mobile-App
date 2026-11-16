@@ -40,6 +40,10 @@ export const reviewApi = api.injectEndpoints({
           target_id: targetId,
         },
       }),
+      providesTags: (_result, _error, { targetType, targetId }) => [
+        { type: 'Reviews', id: `eligibility-${targetType}-${targetId}` },
+        'Reviews',
+      ],
     }),
 
     // POST /reviews

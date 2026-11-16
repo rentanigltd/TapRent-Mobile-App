@@ -22,20 +22,28 @@ interface ReviewListProps {
 export function ReviewList({ targetType, targetId }: ReviewListProps) {
   const [showReviewForm, setShowReviewForm] = useState(false);
 
+  const normalizedTargetId = typeof targetId === 'string' ? targetId.trim() : '';
+  const isValidTarget = Boolean(
+    normalizedTargetId &&
+    normalizedTargetId !== 'sp_demo' &&
+    normalizedTargetId !== 'undefined' &&
+    normalizedTargetId !== 'null'
+  );
+
   const {
     data: reviewsRes,
     isLoading,
     error,
   } = useGetReviewsQuery(
-    { targetType, targetId },
-    { skip: !targetId }
+    { targetType, targetId: normalizedTargetId },
+    { skip: !isValidTarget }
   );
 
   const {
     data: eligibilityRes,
   } = useCheckReviewEligibilityQuery(
-    { targetType, targetId },
-    { skip: !targetId }
+    { targetType, targetId: normalizedTargetId },
+    { skip: !isValidTarget }
   );
 
   const reviewsData = reviewsRes?.data;
@@ -44,6 +52,20 @@ export function ReviewList({ targetType, targetId }: ReviewListProps) {
   const canReview = eligibility?.can_review ?? false;
   const hasReviewed = eligibility?.has_reviewed ?? false;
   const existingReviewId = eligibility?.existing_review_id;
+
+  if (!isValidTarget) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerRow}>
+          <Text style={styles.sectionTitle}>Reviews & Ratings</Text>
+        </View>
+        <View style={styles.emptyContainer}>
+          <Ionicons name="chatbubbles-outline" size={32} color={Palette.neutrals.silver} />
+          <Text style={styles.emptyText}>Reviews unavailable for this profile</Text>
+        </View>
+      </View>
+    );
+  }
 
   if (isLoading) {
     return (

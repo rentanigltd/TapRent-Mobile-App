@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function PublicServiceProviderProfileScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
-    id: string;
+    id?: string | string[];
     name?: string;
     avatar?: string;
     trade?: string;
@@ -26,16 +26,29 @@ export default function PublicServiceProviderProfileScreen() {
   }>();
   const { toast } = useToast();
 
+  const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const providerId = typeof rawId === 'string' ? rawId.trim() : '';
+  const isValidProviderId = Boolean(
+    providerId &&
+    providerId !== 'sp_demo' &&
+    providerId !== 'undefined' &&
+    providerId !== 'null'
+  );
+
   const providerName = params.name || 'Verified Service Provider';
   const providerAvatar = params.avatar || '';
   const providerTrade = params.trade || 'Professional Artisan & Specialist';
   const providerRating = params.rating ? parseFloat(params.rating) : 4.9;
 
   const handleRequestService = () => {
+    if (!isValidProviderId) {
+      toast.error('Service provider details are unavailable.');
+      return;
+    }
     router.push({
       pathname: '/(app)/profile/service-request',
       params: {
-        providerId: params.id,
+        providerId: providerId,
         providerName: providerName,
         trade: providerTrade,
       },
@@ -139,7 +152,16 @@ export default function PublicServiceProviderProfileScreen() {
         {/* Reviews & Ratings Section */}
         <View style={styles.reviewsSection}>
           <Text style={styles.sectionHeaderTitle}>Verified Customer Reviews</Text>
-          <ReviewList targetType="service_provider" targetId={params.id || 'sp_demo'} />
+          {isValidProviderId ? (
+            <ReviewList targetType="service_provider" targetId={providerId} />
+          ) : (
+            <View style={styles.unavailableReviewsCard}>
+              <Ionicons name="chatbubbles-outline" size={24} color={Palette.neutrals.silver} />
+              <Text style={styles.unavailableReviewsText}>
+                Reviews are unavailable for this provider profile.
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Action Buttons - Single Request Service button to enforce subscription flow */}
@@ -398,5 +420,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+  },
+  unavailableReviewsCard: {
+    backgroundColor: Palette.neutrals.snow,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Palette.neutrals.mist,
+    padding: SpacingScale.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: SpacingScale.sm,
+  },
+  unavailableReviewsText: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    textAlign: 'center',
   },
 });

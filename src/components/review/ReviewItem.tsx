@@ -1,9 +1,14 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useFlagReviewMutation, useRespondToReviewMutation } from '@/services/reviewApi';
+import { selectIsAuthenticated, selectUser } from '@/features/auth/authSelectors';
+import {
+  useDeleteReviewMutation,
+  useFlagReviewMutation,
+  useRespondToReviewMutation,
+} from '@/services/reviewApi';
 import { Review } from '@/types/review';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -18,11 +23,13 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useSelector } from 'react-redux';
 import { StarRating } from './StarRating';
 
 interface ReviewItemProps {
   review: Review;
   canRespond?: boolean;
+  onDeleted?: () => void;
 }
 
 function getTimeAgo(dateStr: string): string {
@@ -43,15 +50,74 @@ function getTimeAgo(dateStr: string): string {
   return `${diffMonths}mo ago`;
 }
 
-export function ReviewItem({ review, canRespond }: ReviewItemProps) {
-  const { modal } = useToast();
+export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
+  const { modal, toast } = useToast();
+  const currentUser = useSelector(selectUser);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+
+  const currentUserId =
+    typeof currentUser?.id === 'string'
+      ? currentUser.id.trim()
+      : typeof (currentUser as any)?.user_id === 'string'
+        ? (currentUser as any).user_id.trim()
+        : '';
+  const reviewerId = typeof review?.reviewer_id === 'string' ? review.reviewer_id.trim() : '';
+
+  const isAuthor = Boolean(
+    isAuthenticated &&
+    currentUserId &&
+    reviewerId &&
+    currentUserId === reviewerId
+  );
+
   const [flagModalVisible, setFlagModalVisible] = useState(false);
   const [flagReason, setFlagReason] = useState('Inappropriate or inaccurate content');
   const [respondModalVisible, setRespondModalVisible] = useState(false);
   const [responseText, setResponseText] = useState('');
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { height: windowHeight } = useWindowDimensions();
+
+  const [flagReviewMutation, { isLoading: isFlagging }] = useFlagReviewMutation();
+  const [respondToReviewMutation, { isLoading: isResponding }] = useRespondToReviewMutation();
+  const [deleteReviewMutation, { isLoading: isDeletingMutation }] = useDeleteReviewMutation();
+  const isDeletingRef = useRef(false);
+  const isDeleting = isDeletingMutation;
+
+  const handleDeleteConfirm = async () => {
+    if (isDeletingRef.current || isDeleting) {
+      return;
+    }
+    isDeletingRef.current = true;
+
+    try {
+      await deleteReviewMutation(review.id).unwrap();
+      setDeleteModalVisible(false);
+      toast.success('Review deleted successfully.');
+      onDeleted?.();
+    } catch (err: any) {
+      const status = err?.status;
+      let errorMsg = 'Failed to delete review. Please try again.';
+      if (status === 401) {
+        errorMsg = 'You must be signed in to delete this review.';
+      } else if (status === 403) {
+        errorMsg = 'You do not have permission to delete this review.';
+      } else if (status === 404) {
+        errorMsg = 'Review not found or already deleted.';
+      } else if (typeof err?.data?.error === 'string' && err.data.error.trim()) {
+        errorMsg = err.data.error.trim();
+      } else if (typeof err?.data?.message === 'string' && err.data.message.trim()) {
+        errorMsg = err.data.message.trim();
+      }
+      modal.error({
+        title: 'Error',
+        message: errorMsg,
+      });
+    } finally {
+      isDeletingRef.current = false;
+    }
+  };
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -87,9 +153,6 @@ export function ReviewItem({ review, canRespond }: ReviewItemProps) {
           260
         )
       : windowHeight * 0.85;
-
-  const [flagReviewMutation, { isLoading: isFlagging }] = useFlagReviewMutation();
-  const [respondToReviewMutation, { isLoading: isResponding }] = useRespondToReviewMutation();
 
   const handleFlagSubmit = async () => {
     try {
@@ -169,13 +232,28 @@ export function ReviewItem({ review, canRespond }: ReviewItemProps) {
                 color={Palette.primary.forestGreen}
               />
             )}
-            <TouchableOpacity
-              onPress={() => setFlagModalVisible(true)}
-              style={styles.flagBtn}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="flag-outline" size={14} color={Palette.neutrals.ash} />
-            </TouchableOpacity>
+            {isAuthor ? (
+              <TouchableOpacity
+                onPress={() => setDeleteModalVisible(true)}
+                style={styles.flagBtn}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Delete review"
+                disabled={isDeleting}
+              >
+                <Ionicons name="trash-outline" size={14} color={Palette.semantic.error} />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => setFlagModalVisible(true)}
+                style={styles.flagBtn}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Report review"
+              >
+                <Ionicons name="flag-outline" size={14} color={Palette.neutrals.ash} />
+              </TouchableOpacity>
+            )}
           </View>
           <View style={styles.ratingTimeRow}>
             <StarRating rating={review.rating} size={12} />
@@ -192,25 +270,51 @@ export function ReviewItem({ review, canRespond }: ReviewItemProps) {
       {/* Review body text */}
       <Text style={styles.reviewText}>{review.review}</Text>
 
-      {/* Verified badge */}
+      {/* Verified badge & Actions */}
       <View style={styles.metaActionRow}>
-        {review.is_verified_interaction && (
+        {review.is_verified_interaction ? (
           <View style={styles.verifiedBadge}>
             <Ionicons name="shield-checkmark" size={12} color={Palette.primary.forestGreen} />
             <Text style={styles.verifiedText}>Verified {review.interaction_type?.replace(/_/g, ' ')}</Text>
           </View>
+        ) : (
+          <View />
         )}
 
-        {canRespond && !review.response_text && (
-          <TouchableOpacity
-            style={styles.respondBtn}
-            onPress={() => setRespondModalVisible(true)}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="chatbubble-outline" size={13} color={Palette.primary.darkGreen} />
-            <Text style={styles.respondBtnText}>Respond</Text>
-          </TouchableOpacity>
-        )}
+        <View style={styles.actionButtonsRow}>
+          {isAuthor && (
+            <TouchableOpacity
+              style={styles.deleteReviewBtn}
+              onPress={() => setDeleteModalVisible(true)}
+              disabled={isDeleting}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Delete review"
+            >
+              {isDeleting ? (
+                <ActivityIndicator size="small" color={Palette.semantic.error} />
+              ) : (
+                <>
+                  <Ionicons name="trash-outline" size={13} color={Palette.semantic.error} />
+                  <Text style={styles.deleteReviewBtnText}>Delete Review</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          )}
+
+          {canRespond && !review.response_text && (
+            <TouchableOpacity
+              style={styles.respondBtn}
+              onPress={() => setRespondModalVisible(true)}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Respond to review"
+            >
+              <Ionicons name="chatbubble-outline" size={13} color={Palette.primary.darkGreen} />
+              <Text style={styles.respondBtnText}>Respond</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* Owner response (if any) */}
@@ -380,11 +484,92 @@ export function ReviewItem({ review, canRespond }: ReviewItemProps) {
           </KeyboardAvoidingView>
         </TouchableOpacity>
       </Modal>
+      {/* Delete Review Confirmation Modal */}
+      <Modal
+        visible={deleteModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!isDeleting) setDeleteModalVisible(false);
+        }}
+      >
+        <TouchableOpacity
+          style={styles.modalBackdrop}
+          activeOpacity={1}
+          onPress={() => {
+            if (!isDeleting) setDeleteModalVisible(false);
+          }}
+        >
+          <View style={styles.dialogCard} onStartShouldSetResponder={() => true}>
+            <View style={styles.dialogScrollContent}>
+              <View style={styles.deleteDialogHeader}>
+                <Ionicons name="trash-outline" size={20} color={Palette.semantic.error} />
+                <Text style={styles.dialogTitle}>Delete review?</Text>
+              </View>
+              <Text style={styles.dialogSub}>
+                This will permanently remove your review. This action cannot be undone.
+              </Text>
+              <View style={styles.dialogBtnRow}>
+                <TouchableOpacity
+                  style={styles.dialogCancelBtn}
+                  onPress={() => setDeleteModalVisible(false)}
+                  disabled={isDeleting}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancel"
+                >
+                  <Text style={styles.dialogCancelText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.dialogConfirmBtn, isDeleting && { opacity: 0.6 }]}
+                  onPress={handleDeleteConfirm}
+                  disabled={isDeleting}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Delete review"
+                >
+                  {isDeleting ? (
+                    <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                  ) : (
+                    <Text style={styles.dialogConfirmText}>Delete review</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  actionButtonsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  deleteReviewBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: Palette.semantic.errorBg,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+  },
+  deleteReviewBtnText: {
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.semantic.error,
+  },
+  deleteDialogHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   container: {
     paddingVertical: SpacingScale.md,
     borderBottomWidth: 1,
