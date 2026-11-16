@@ -527,8 +527,8 @@ const PropertyDetails = () => {
                             isRejected
                                 ? styles.declinedButtonDisabled
                                 : hasApplied
-                                ? styles.appliedButtonActive
-                                : null,
+                                    ? styles.appliedButtonActive
+                                    : null,
                         ]}
                         onPress={
                             hasApplied || isRejected
@@ -889,6 +889,7 @@ const styles = StyleSheet.create({
     },
     agentDetails: {
         flex: 1,
+        marginHorizontal: 10
     },
     agentNameRow: {
         flexDirection: 'row',
