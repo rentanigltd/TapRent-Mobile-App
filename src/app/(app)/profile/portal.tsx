@@ -112,7 +112,7 @@ export default function GenerateLegalDocumentScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={styles.vaultBanner}
           activeOpacity={0.82}
           onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
@@ -135,18 +135,7 @@ export default function GenerateLegalDocumentScreen() {
             size={18}
             color={Palette.primary.darkGreen}
           />
-        </TouchableOpacity>
-        {/* <View style={styles.infoBanner}>
-          <Ionicons
-            name="document-attach-outline"
-            size={22}
-            color={Palette.primary.darkGreen}
-          />
-          <Text style={styles.infoBannerText}>
-            Select a legal document template below to fill in jurisdiction, party
-            information, and generate an enforceable digital copy.
-          </Text>
-        </View> */}
+        </TouchableOpacity> */}
 
         {/* <Text style={styles.sectionTitle}>Document Templates</Text> */}
 
