@@ -17,9 +17,17 @@ import { ReviewSummaryCard } from './ReviewSummaryCard';
 interface ReviewListProps {
   targetType: ReviewTargetType;
   targetId: string;
+  /**
+   * 'public'  (default) — normal public view: eligibility check, Write/Edit Review button.
+   * 'received' — owner viewing their own received reviews: no write/edit controls,
+   *              canRespond=true passed to every ReviewItem so owner can respond.
+   */
+  mode?: 'public' | 'received';
+  /** Optional: show retry button on network error (default: silently returns null) */
+  showErrorRetry?: boolean;
 }
 
-export function ReviewList({ targetType, targetId }: ReviewListProps) {
+export function ReviewList({ targetType, targetId, mode = 'public', showErrorRetry = false }: ReviewListProps) {
   const [showReviewForm, setShowReviewForm] = useState(false);
 
   const normalizedTargetId = typeof targetId === 'string' ? targetId.trim() : '';
@@ -53,6 +61,9 @@ export function ReviewList({ targetType, targetId }: ReviewListProps) {
   const hasReviewed = eligibility?.has_reviewed ?? false;
   const existingReviewId = eligibility?.existing_review_id;
 
+  // In 'received' mode the owner should never write/edit their own profile's reviews
+  const isReceivedMode = mode === 'received';
+
   if (!isValidTarget) {
     return (
       <View style={styles.container}>
@@ -77,14 +88,23 @@ export function ReviewList({ targetType, targetId }: ReviewListProps) {
   }
 
   if (error) {
-    return null; // Silently fail — reviews are not critical
+    if (showErrorRetry) {
+      return (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="cloud-offline-outline" size={32} color={Palette.neutrals.silver} />
+          <Text style={styles.emptyText}>Failed to load reviews</Text>
+        </View>
+      );
+    }
+    return null; // Silently fail — reviews are not critical on public screens
   }
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.sectionTitle}>Reviews & Ratings</Text>
-        {canReview && (
+        {/* Write/Edit Review only shown in public mode when eligible */}
+        {!isReceivedMode && canReview && (
           <TouchableOpacity
             style={styles.writeReviewBtn}
             onPress={() => setShowReviewForm(true)}
@@ -115,28 +135,37 @@ export function ReviewList({ targetType, targetId }: ReviewListProps) {
       {reviews.length > 0 ? (
         <View style={styles.reviewsList}>
           {reviews.map((review) => (
-            <ReviewItem key={review.id} review={review} />
+            <ReviewItem
+              key={review.id}
+              review={review}
+              canRespond={isReceivedMode}
+              hideDeleteAction={isReceivedMode}
+            />
           ))}
         </View>
       ) : (
         <View style={styles.emptyContainer}>
           <Ionicons name="chatbubbles-outline" size={32} color={Palette.neutrals.silver} />
-          <Text style={styles.emptyText}>No reviews yet</Text>
-          {canReview && (
+          <Text style={styles.emptyText}>
+            {isReceivedMode ? 'No reviews received yet' : 'No reviews yet'}
+          </Text>
+          {!isReceivedMode && canReview && (
             <Text style={styles.emptySubText}>Be the first to leave a review</Text>
           )}
         </View>
       )}
 
-      {/* Review form modal */}
-      <ReviewForm
-        visible={showReviewForm}
-        onClose={() => setShowReviewForm(false)}
-        targetType={targetType}
-        targetId={targetId}
-        existingReviewId={existingReviewId}
-        isUpdate={hasReviewed}
-      />
+      {/* Review form modal — only in public mode */}
+      {!isReceivedMode && (
+        <ReviewForm
+          visible={showReviewForm}
+          onClose={() => setShowReviewForm(false)}
+          targetType={targetType}
+          targetId={targetId}
+          existingReviewId={existingReviewId}
+          isUpdate={hasReviewed}
+        />
+      )}
     </View>
   );
 }

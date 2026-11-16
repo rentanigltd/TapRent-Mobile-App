@@ -30,6 +30,7 @@ interface ReviewItemProps {
   review: Review;
   canRespond?: boolean;
   onDeleted?: () => void;
+  hideDeleteAction?: boolean;
 }
 
 function getTimeAgo(dateStr: string): string {
@@ -50,7 +51,7 @@ function getTimeAgo(dateStr: string): string {
   return `${diffMonths}mo ago`;
 }
 
-export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
+export function ReviewItem({ review, canRespond, onDeleted, hideDeleteAction }: ReviewItemProps) {
   const { modal, toast } = useToast();
   const currentUser = useSelector(selectUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -176,6 +177,9 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
   };
 
   const handleRespondSubmit = async () => {
+    if (isResponding) {
+      return;
+    }
     if (!responseText.trim()) {
       modal.error({
         title: 'Error',
@@ -197,7 +201,17 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
         message: 'Response posted successfully.',
       });
     } catch (err: any) {
-      const msg = err?.data?.error || err?.data?.message || 'Failed to post response.';
+      const status = err?.status;
+      let msg = 'Failed to post response.';
+      if (status === 403) {
+        msg = 'You are not authorized to respond to this review.';
+      } else if (status === 404) {
+        msg = 'Review not found.';
+      } else if (typeof err?.data?.error === 'string' && err.data.error.trim()) {
+        msg = err.data.error.trim();
+      } else if (typeof err?.data?.message === 'string' && err.data.message.trim()) {
+        msg = err.data.message.trim();
+      }
       modal.error({
         title: 'Error',
         message: msg,
@@ -232,7 +246,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
                 color={Palette.primary.forestGreen}
               />
             )}
-            {isAuthor ? (
+            {isAuthor && !hideDeleteAction ? (
               <TouchableOpacity
                 onPress={() => setDeleteModalVisible(true)}
                 style={styles.flagBtn}
@@ -243,7 +257,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
               >
                 <Ionicons name="trash-outline" size={14} color={Palette.semantic.error} />
               </TouchableOpacity>
-            ) : (
+            ) : !isAuthor ? (
               <TouchableOpacity
                 onPress={() => setFlagModalVisible(true)}
                 style={styles.flagBtn}
@@ -253,7 +267,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
               >
                 <Ionicons name="flag-outline" size={14} color={Palette.neutrals.ash} />
               </TouchableOpacity>
-            )}
+            ) : null}
           </View>
           <View style={styles.ratingTimeRow}>
             <StarRating rating={review.rating} size={12} />
@@ -282,7 +296,7 @@ export function ReviewItem({ review, canRespond, onDeleted }: ReviewItemProps) {
         )}
 
         <View style={styles.actionButtonsRow}>
-          {isAuthor && (
+          {isAuthor && !hideDeleteAction && (
             <TouchableOpacity
               style={styles.deleteReviewBtn}
               onPress={() => setDeleteModalVisible(true)}

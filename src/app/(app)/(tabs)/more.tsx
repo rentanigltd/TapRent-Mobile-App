@@ -160,6 +160,12 @@ const More = () => {
   if (accountType === "Landlord") {
     roleItems.push(
       {
+        id: "receivedReviews",
+        title: "Reviews Received",
+        icon: "star-outline",
+        onPress: () => router.push("/(app)/profile/received-reviews" as any),
+      },
+      {
         id: "listings",
         title: "My Listings",
         icon: "business-outline",
@@ -210,6 +216,12 @@ const More = () => {
     );
   } else if (accountType === "Agent") {
     roleItems.push(
+      {
+        id: "receivedReviews",
+        title: "Reviews Received",
+        icon: "star-outline",
+        onPress: () => router.push("/(app)/profile/received-reviews" as any),
+      },
       {
         id: "getHired",
         title: "Get Hired",
@@ -305,6 +317,12 @@ const More = () => {
     );
   } else if (accountType === "Service Provider") {
     roleItems.push(
+      {
+        id: "receivedReviews",
+        title: "Reviews Received",
+        icon: "star-outline",
+        onPress: () => router.push("/(app)/profile/received-reviews" as any),
+      },
       {
         id: "availableHire",
         title: "Available for Hire",
