@@ -119,6 +119,27 @@ export default function GenerateLegalDocumentScreen() {
       return;
     }
 
+    if (doc.id === '3') {
+      checkCreditsBeforeProceed('3', () => {
+        router.push('/(app)/profile/legal-doc/notice-to-quit');
+      });
+      return;
+    }
+
+    if (doc.id === '4') {
+      checkCreditsBeforeProceed('4', () => {
+        router.push('/(app)/profile/legal-doc/notice-of-owners-intention');
+      });
+      return;
+    }
+
+    if (doc.id === '8') {
+      checkCreditsBeforeProceed('8', () => {
+        router.push('/(app)/profile/legal-doc/final-notice-to-vacate');
+      });
+      return;
+    }
+
     // Preflight check for paid document templates
     checkCreditsBeforeProceed(doc.id, () => {
       router.push({

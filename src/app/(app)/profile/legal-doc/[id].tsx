@@ -29,11 +29,20 @@ export default function LegalDocumentTemplatePage() {
   if (id === '2') {
     return <Redirect href="/(app)/profile/legal-doc/rent-receipt" />;
   }
+  if (id === '3') {
+    return <Redirect href="/(app)/profile/legal-doc/notice-to-quit" />;
+  }
+  if (id === '4') {
+    return <Redirect href="/(app)/profile/legal-doc/notice-of-owners-intention" />;
+  }
   if (id === '5') {
     return <Redirect href="/(app)/profile/legal-doc/property-inventory" />;
   }
   if (id === '6') {
     return <Redirect href="/(app)/profile/legal-doc/guarantor-form" />;
+  }
+  if (id === '8') {
+    return <Redirect href="/(app)/profile/legal-doc/final-notice-to-vacate" />;
   }
 
   const availability = getLegalDocumentAvailability(id);

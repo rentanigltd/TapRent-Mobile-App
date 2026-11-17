@@ -103,6 +103,9 @@ export type DocumentVaultContent =
   | PropertyInventoryDocumentContent
   | GuarantorFormDocumentContent
   | TenancyAgreementDocumentContent
+  | NoticeToQuitDocumentContent
+  | NoticeOfOwnersIntentionDocumentContent
+  | FinalNoticeToVacateDocumentContent
   | Record<string, unknown>;
 
 /**
@@ -496,5 +499,208 @@ export interface TenancyAgreementDocumentContent {
  */
 export type TenancyAgreementGenerationResponse = ApiResponse<
   VaultDocument<TenancyAgreementDocumentContent>
+>;
+
+// ---------------------------------------------------------------------------
+// Notice to Quit (Portal ID: '3')
+// POST /documents/notice-to-quit
+// ---------------------------------------------------------------------------
+
+export type NoticeToQuitServiceMethod =
+  | 'personal'
+  | 'registered_mail'
+  | 'substituted'
+  | (string & {});
+
+export interface GenerateNoticeToQuitRequest {
+  tenancy_id: string;
+  rent_arrears?: number;
+  arrears_period?: string;
+  service_method?: NoticeToQuitServiceMethod;
+  landlord_signature_url?: string;
+}
+
+/**
+ * Structured content returned inside `content` of a vaulted `notice_to_quit` document.
+ * Most fields are populated dynamically by the backend from the tenancy record and
+ * applicable Nigerian landlord/tenant law — including `notice_period`.
+ */
+export interface NoticeToQuitDocumentContent {
+  notice_number?: string;
+  notice_title?: string;
+  date_issued?: string;
+  statutory_ref?: string;
+  tenancy_type?: string;
+  /** Statutory notice period as determined by backend & applicable law (e.g. "6 Months Notice in Advance"). */
+  notice_period?: string;
+  notice_months?: number;
+  expiry_date?: string;
+  tenant_name?: string;
+  tenant_id?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  property_address?: string;
+  rent_arrears?: number;
+  arrears_period?: string;
+  service_method?: string;
+  landlord_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  landlord_signature_url?: string;
+  landlord_signed_date?: string;
+  is_legally_stamped?: boolean;
+  notice_id?: string;
+  verification_hash?: string;
+  generated_date?: string;
+}
+
+/** Full API envelope returned by `POST /documents/notice-to-quit`. */
+export type NoticeToQuitGenerationResponse = ApiResponse<
+  VaultDocument<NoticeToQuitDocumentContent>
+>;
+
+// ---------------------------------------------------------------------------
+// Notice of Owner's Intention to Recover Possession (Portal ID: '4')
+// POST /documents/notice-of-owners-intention
+// ---------------------------------------------------------------------------
+
+export type NoticeOfOwnersIntentionReason =
+  | 'expiration_of_tenancy'
+  | 'non_payment_of_rent'
+  | 'personal_use'
+  | 'family_use'
+  | 'renovation'
+  | 'intend_to_sell'
+  | 'breach_of_agreement'
+  | 'other';
+
+export interface GenerateNoticeOfOwnersIntentionRequest {
+  tenancy_id: string;
+  tenancy_type?: 'annual' | 'monthly' | 'weekly' | (string & {});
+  vacate_date?: string;
+  reasons?: NoticeOfOwnersIntentionReason[];
+  rent_outstanding?: number;
+  other_charges?: number;
+  other_charges_description?: string;
+  landlord_signature_url?: string;
+}
+
+/**
+ * Structured content returned inside `content` of a vaulted `notice_of_owners_intention` document.
+ * `notice_days` and `notice_expiry_date` are computed server-side.
+ */
+export interface NoticeOfOwnersIntentionDocumentContent {
+  notice_number?: string;
+  notice_title?: string;
+  notice_date?: string;
+  tenancy_type?: string;
+  tenancy_commencement_date?: string;
+  current_rent?: number;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  tenant_id?: string;
+  property_address?: string;
+  vacate_date?: string;
+  /** Computed by backend from tenancy type and applicable law. */
+  notice_days?: number;
+  reason_expiration?: boolean;
+  reason_personal_use?: boolean;
+  reason_family_use?: boolean;
+  reason_renovation?: boolean;
+  reason_intend_to_sell?: boolean;
+  reason_breach_of_agreement?: boolean;
+  reason_non_payment_of_rent?: boolean;
+  reason_other?: boolean;
+  rent_outstanding?: number;
+  other_charges?: number;
+  other_charges_description?: string;
+  total_outstanding?: number;
+  landlord_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  landlord_signature_url?: string;
+  landlord_signed_date?: string;
+  is_legally_stamped?: boolean;
+  notice_id?: string;
+  notice_generated_date?: string;
+  notice_expiry_date?: string;
+  verification_hash?: string;
+}
+
+/** Full API envelope returned by `POST /documents/notice-of-owners-intention`. */
+export type NoticeOfOwnersIntentionGenerationResponse = ApiResponse<
+  VaultDocument<NoticeOfOwnersIntentionDocumentContent>
+>;
+
+// ---------------------------------------------------------------------------
+// Final Notice to Vacate Premises (Portal ID: '8')
+// POST /documents/final-notice-to-vacate
+// ---------------------------------------------------------------------------
+
+export interface GenerateFinalNoticeToVacateRequest {
+  // Mode A (Tenancy-linked)
+  tenancy_id?: string;
+
+  // Mode B (Custom / Offline mode)
+  recipient_tenant_id?: string;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  property_address?: string;
+  unit_number?: string;
+  landlord_name?: string;
+  company_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  landlord_address?: string;
+
+  // Notice particulars (Both modes)
+  vacate_date?: string;
+  reason?: string;
+  prior_notice_to_quit_date?: string;
+  outstanding_description?: string;
+  amount_due?: number;
+  landlord_signature_url?: string;
+}
+
+/**
+ * Structured content returned inside `content` of a vaulted `final_notice_to_vacate` document.
+ */
+export interface FinalNoticeToVacateDocumentContent {
+  notice_number?: string;
+  notice_title?: string;
+  date_issued?: string;
+  statutory_ref?: string;
+  tenant_name?: string;
+  tenant_id?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  property_address?: string;
+  unit_number?: string;
+  commencement_date?: string;
+  current_rent?: number;
+  vacate_date?: string;
+  notice_days?: number;
+  reason?: string;
+  prior_notice_to_quit_date?: string;
+  outstanding_description?: string;
+  amount_due?: number;
+  landlord_name?: string;
+  company_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  landlord_address?: string;
+  landlord_signature_url?: string;
+  landlord_signed_date?: string;
+  is_legally_stamped?: boolean;
+  notice_id?: string;
+  verification_hash?: string;
+  generated_date?: string;
+}
+
+/** Full API envelope returned by `POST /documents/final-notice-to-vacate`. */
+export type FinalNoticeToVacateGenerationResponse = ApiResponse<
+  VaultDocument<FinalNoticeToVacateDocumentContent>
 >;
 

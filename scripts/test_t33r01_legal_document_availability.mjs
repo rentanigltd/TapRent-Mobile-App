@@ -51,8 +51,8 @@ await runTest('T33R01-01', 'LEGAL_DOCUMENTS retains all 8 legal document templat
   );
 });
 
-await runTest('T33R01-02', 'Tenancy Agreement (1), Rent Payment Receipt (2), Property Inventory (5), and Guarantor Form (6) are classified as supported', () => {
-  for (const id of ['1', '2', '5', '6']) {
+await runTest('T33R01-02', 'Templates 1, 2, 3, 4, 5, 6, 8 are classified as supported (T26 Final Notice to Vacate supported)', () => {
+  for (const id of ['1', '2', '3', '4', '5', '6', '8']) {
     const doc = legalDocsMod.LEGAL_DOCUMENTS.find((d) => d.id === id);
     assert.equal(doc.availability, 'supported');
     const info = legalDocsMod.getLegalDocumentAvailability(id);
@@ -62,8 +62,8 @@ await runTest('T33R01-02', 'Tenancy Agreement (1), Rent Payment Receipt (2), Pro
   }
 });
 
-await runTest('T33R01-03', 'Remaining four templates (3, 4, 7, 8) are classified as unavailable', () => {
-  for (const id of ['3', '4', '7', '8']) {
+await runTest('T33R01-03', 'Demand Notice template 7 remains classified as unavailable', () => {
+  for (const id of ['7']) {
     const doc = legalDocsMod.LEGAL_DOCUMENTS.find((d) => d.id === id);
     assert.equal(doc.availability, 'unavailable');
     const info = legalDocsMod.getLegalDocumentAvailability(id);

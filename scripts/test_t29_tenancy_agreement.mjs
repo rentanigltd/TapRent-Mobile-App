@@ -159,7 +159,7 @@ runTest('Portal screen routes template 1 with credit preflight verification', ()
 
 // TEST 14: Availability classification in legalDocuments.ts
 runTest('Template 1 is classified as supported in SUPPORTED_LEGAL_DOCUMENT_IDS and LEGAL_DOCUMENTS', () => {
-  assert.ok(legalDocsSource.includes("SUPPORTED_LEGAL_DOCUMENT_IDS = ['1', '2', '5', '6']"), 'SUPPORTED_LEGAL_DOCUMENT_IDS must include 1');
+  assert.ok(/SUPPORTED_LEGAL_DOCUMENT_IDS\s*=\s*\[[^\]]*'1'[^\]]*\]/.test(legalDocsSource), 'SUPPORTED_LEGAL_DOCUMENT_IDS must include 1');
   assert.ok(legalDocsSource.includes("id: '1'") && legalDocsSource.includes("availability: 'supported'"), 'Template 1 availability must be supported');
 });
 

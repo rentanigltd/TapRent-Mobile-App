@@ -30,11 +30,19 @@ import {
   validatePropertyInventoryPayload,
   validateRentReceiptPayload,
   validateTenancyAgreementPayload,
+  validateNoticeToQuitPayload,
+  validateNoticeOfOwnersIntentionPayload,
+  validateFinalNoticeToVacatePayload,
 } from '@/services/documents/urlsAndValidation';
 import {
   DocumentDetailResponse,
   DocumentPdfMetadataResult,
+  FinalNoticeToVacateDocumentContent,
+  FinalNoticeToVacateGenerationResponse,
+  GenerateFinalNoticeToVacateRequest,
   GenerateGuarantorFormRequest,
+  GenerateNoticeOfOwnersIntentionRequest,
+  GenerateNoticeToQuitRequest,
   GeneratePropertyInventoryRequest,
   GenerateRentReceiptRequest,
   GenerateTenancyAgreementRequest,
@@ -42,6 +50,10 @@ import {
   GuarantorFormGenerationResponse,
   ListDocumentsParams,
   ListDocumentsResponse,
+  NoticeOfOwnersIntentionDocumentContent,
+  NoticeOfOwnersIntentionGenerationResponse,
+  NoticeToQuitDocumentContent,
+  NoticeToQuitGenerationResponse,
   PropertyInventoryDocumentContent,
   PropertyInventoryGenerationResponse,
   RentReceiptDocumentContent,
@@ -76,6 +88,9 @@ export {
   validatePropertyInventoryPayload,
   validateRentReceiptPayload,
   validateTenancyAgreementPayload,
+  validateNoticeToQuitPayload,
+  validateNoticeOfOwnersIntentionPayload,
+  validateFinalNoticeToVacatePayload,
 };
 export type { AuthenticatedPdfFetchOptions };
 
@@ -356,6 +371,78 @@ export const documentsApi = api.injectEndpoints({
       invalidatesTags: (result) =>
         result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
     }),
+
+    /**
+     * K. `POST /documents/notice-to-quit` — Issue a Notice to Quit against a tenancy-linked record.
+     * The statutory notice period is determined by the backend from applicable Nigerian landlord/tenant law.
+     * Starts with status `pending_legal_review`. Consumes 1 legal document credit.
+     * Portal ID: '3'.
+     */
+    generateNoticeToQuit: builder.mutation<
+      NoticeToQuitGenerationResponse,
+      GenerateNoticeToQuitRequest
+    >({
+      query: (payload) => {
+        validateNoticeToQuitPayload(payload);
+        return {
+          url: '/documents/notice-to-quit',
+          method: 'POST',
+          body: payload,
+        };
+      },
+      transformResponse: (response: unknown) =>
+        normalizeDocumentDetailResponse<NoticeToQuitDocumentContent>(response),
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+    }),
+
+    /**
+     * L. `POST /documents/notice-of-owners-intention` — Issue a Notice of Owner's Intention to Recover Possession.
+     * The notice period (days) is computed server-side from tenancy type and applicable law.
+     * Starts with status `pending_legal_review`. Consumes 1 legal document credit.
+     * Portal ID: '4'.
+     */
+    generateNoticeOfOwnersIntention: builder.mutation<
+      NoticeOfOwnersIntentionGenerationResponse,
+      GenerateNoticeOfOwnersIntentionRequest
+    >({
+      query: (payload) => {
+        validateNoticeOfOwnersIntentionPayload(payload);
+        return {
+          url: '/documents/notice-of-owners-intention',
+          method: 'POST',
+          body: payload,
+        };
+      },
+      transformResponse: (response: unknown) =>
+        normalizeDocumentDetailResponse<NoticeOfOwnersIntentionDocumentContent>(response),
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+    }),
+
+    /**
+     * M. `POST /documents/final-notice-to-vacate` — Issue a Final Notice to Vacate Premises (Portal ID: '8').
+     * Supports Mode A (tenancy-linked) and Mode B (manual offline).
+     * Enforces statutory clear days (e.g. min 7 clear days to vacate_date).
+     * Starts with status `pending_legal_review`. Consumes 1 legal document credit.
+     */
+    generateFinalNoticeToVacate: builder.mutation<
+      FinalNoticeToVacateGenerationResponse,
+      GenerateFinalNoticeToVacateRequest
+    >({
+      query: (payload) => {
+        validateFinalNoticeToVacatePayload(payload);
+        return {
+          url: '/documents/final-notice-to-vacate',
+          method: 'POST',
+          body: payload,
+        };
+      },
+      transformResponse: (response: unknown) =>
+        normalizeDocumentDetailResponse<FinalNoticeToVacateDocumentContent>(response),
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+    }),
   }),
   overrideExisting: true,
 });
@@ -377,6 +464,9 @@ export const {
   useLazyGetBlankGuarantorFormPdfQuery,
   useGenerateGuarantorFormMutation,
   useGenerateTenancyAgreementMutation,
+  useGenerateNoticeToQuitMutation,
+  useGenerateNoticeOfOwnersIntentionMutation,
+  useGenerateFinalNoticeToVacateMutation,
 } = documentsApi;
 
 // Alias for callers expecting `useIssueRentReceiptMutation`

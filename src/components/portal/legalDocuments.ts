@@ -1,6 +1,6 @@
 export type LegalDocAvailabilityStatus = 'supported' | 'unavailable';
 
-export const SUPPORTED_LEGAL_DOCUMENT_IDS = ['1', '2', '5', '6'] as const;
+export const SUPPORTED_LEGAL_DOCUMENT_IDS = ['1', '2', '3', '4', '5', '6', '8'] as const;
 
 export const PAID_LEGAL_DOCUMENT_IDS = ['1', '3', '4', '8'] as const;
 export const FREE_LEGAL_DOCUMENT_IDS = ['2', '5', '6'] as const;
@@ -80,7 +80,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'warning-outline',
     description:
       'Formal statutory notice served to tenant to quit and deliver up possession of premises.',
-    availability: 'unavailable',
+    availability: 'supported',
   },
   {
     id: '4',
@@ -89,7 +89,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'business-outline',
     description:
       "Official legal notice of owner's intention to apply to court to recover possession.",
-    availability: 'unavailable',
+    availability: 'supported',
   },
   {
     id: '5',
@@ -125,7 +125,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
     icon: 'exit-outline',
     description:
       'Final demand requiring tenant to deliver up keys and peaceful vacant possession.',
-    availability: 'unavailable',
+    availability: 'supported',
   },
 ];
 

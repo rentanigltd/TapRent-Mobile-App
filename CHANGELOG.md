@@ -765,3 +765,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Step 7 & 8 (Execution, Completion, & Audit)**: Created role-aware `src/app/(app)/profile/jobs.tsx` supporting start, complete, close bids, cancel with reason, and immutable audit timeline view via `JobAuditEventsModal.tsx`.
   - Added "My Job Leads & Bids (Job Plug)" access in `more.tsx` across Landlord, Agent, Tenant, and Service Provider accounts.
   - Connected Flag Review and Respond modals in `ReviewItem.tsx`.
+
+### feat: Legal Document Generation — T30 Notice to Quit & Notice of Owner's Intention
+
+- **API & Endpoints Integration**:
+  - Implemented `POST /documents/notice-to-quit` (Notice to Quit, Portal ID: '3') with `useGenerateNoticeToQuitMutation` in `documentsApi.ts`.
+  - Implemented `POST /documents/notice-of-owners-intention` (Notice of Owner's Intention to Recover Possession, Portal ID: '4') with `useGenerateNoticeOfOwnersIntentionMutation` in `documentsApi.ts`.
+  - Added request payload validators `validateNoticeToQuitPayload` and `validateNoticeOfOwnersIntentionPayload` in `urlsAndValidation.ts`.
+  - Configured tag invalidations for `['Documents', { id: 'LIST' }, 'Billing']` on generation.
+- **Form Utilities & Validation**:
+  - Built `noticeToQuitForm.ts` and `noticeOfOwnersIntentionForm.ts` with validation and payload builders.
+  - Added support for all 8 statutory recovery reasons enum values in Notice of Owner's Intention.
+- **UI Components & Screens**:
+  - Created `NoticeToQuitFormView.tsx` with active tenancy selection, arrears period, service method, and statutory notice period disclaimers.
+  - Created `NoticeOfOwnersIntentionFormView.tsx` with multi-reason selection, vacate date, and itemized outstanding charges.
+  - Created shared `NoticeSuccessView.tsx` displaying document number and "Pending Legal Review" badge.
+  - Added dedicated route screens `notice-to-quit.tsx` and `notice-of-owners-intention.tsx` under `(app)/profile/legal-doc/`.
+  - Updated `legalDocuments.ts` classifying templates '3' and '4' as `supported`.
+  - Updated `portal.tsx` with credit preflight check and direct routing for templates '3' and '4'.
+  - Updated `[id].tsx` with redirects for templates '3' and '4'.
+- **Automated Verification**:
+  - Added `scripts/test_t30_notices.mjs` with 44 passing assertions.
+  - All 10 automated test suites passing with 0 errors across 246+ assertions.
+
+### feat: Legal Document Generation — T26 Final Notice to Vacate Premises
+
+- **API & Endpoints Integration**:
+  - Implemented `POST /documents/final-notice-to-vacate` (Final Notice to Vacate Premises, Portal ID: '8') with `useGenerateFinalNoticeToVacateMutation` in `documentsApi.ts`.
+  - Added request payload validator `validateFinalNoticeToVacatePayload` supporting both Mode A (tenancy-linked) and Mode B (manual offline) in `urlsAndValidation.ts`.
+  - Configured tag invalidations for `['Documents', { id: 'LIST' }, 'Billing']` on generation.
+- **Form Utilities & Validation**:
+  - Created `finalNoticeToVacateForm.ts` supporting Mode A (tenancy selector) and Mode B (direct tenant & landlord information).
+  - Validated 7 clear days minimum requirement and non-negative amount due.
+- **UI Components & Screens**:
+  - Created `FinalNoticeToVacateFormView.tsx` with mode toggle tabs, tenancy selector, manual tenant/landlord inputs, vacate date, reason, prior notice date, and arrears amount.
+  - Added statutory clear days disclaimer banner and credit deduction badge.
+  - Reused `NoticeSuccessView.tsx` with "Pending Legal Review" status badge and direct link to Document Vault.
+  - Created screen `final-notice-to-vacate.tsx` under `(app)/profile/legal-doc/`.
+  - Updated `legalDocuments.ts` classifying template '8' as `supported`.
+  - Updated `portal.tsx` routing template '8' with credit preflight check.
+  - Updated `[id].tsx` with redirect for template '8'.
+- **Automated Verification**:
+  - Added `scripts/test_t26_final_notice_to_vacate.mjs` with 25 passing assertions.
+  - All 11 automated test suites passing with 0 errors across 271 assertions.

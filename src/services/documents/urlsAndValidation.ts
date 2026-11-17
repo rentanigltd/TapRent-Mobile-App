@@ -1,5 +1,8 @@
 import {
+  GenerateFinalNoticeToVacateRequest,
   GenerateGuarantorFormRequest,
+  GenerateNoticeOfOwnersIntentionRequest,
+  GenerateNoticeToQuitRequest,
   GeneratePropertyInventoryRequest,
   GenerateRentReceiptRequest,
   GenerateTenancyAgreementRequest,
@@ -302,6 +305,97 @@ export function validateTenancyAgreementPayload(payload: GenerateTenancyAgreemen
   const expiration = typeof payload.expiration_date === 'string' ? payload.expiration_date.trim() : '';
   if (!expiration) {
     throw new Error('Expiration date is required.');
+  }
+}
+
+/**
+ * Validates a `POST /documents/notice-to-quit` request payload.
+ * Only `tenancy_id` is mandatory; all other fields are optional and backend-populated from the tenancy record.
+ */
+export function validateNoticeToQuitPayload(payload: GenerateNoticeToQuitRequest): void {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Notice to Quit request payload is required.');
+  }
+  if (typeof payload.tenancy_id !== 'string' || !payload.tenancy_id.trim()) {
+    throw new Error('tenancy_id is required for Notice to Quit generation.');
+  }
+  if (
+    payload.rent_arrears !== undefined &&
+    (typeof payload.rent_arrears !== 'number' ||
+      !Number.isFinite(payload.rent_arrears) ||
+      payload.rent_arrears < 0)
+  ) {
+    throw new Error('rent_arrears must be a non-negative number when provided.');
+  }
+}
+
+/**
+ * Validates a `POST /documents/notice-of-owners-intention` request payload.
+ * Only `tenancy_id` is mandatory; notice period is computed server-side.
+ */
+export function validateNoticeOfOwnersIntentionPayload(
+  payload: GenerateNoticeOfOwnersIntentionRequest
+): void {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error("Notice of Owner's Intention request payload is required.");
+  }
+  if (typeof payload.tenancy_id !== 'string' || !payload.tenancy_id.trim()) {
+    throw new Error("tenancy_id is required for Notice of Owner's Intention generation.");
+  }
+  if (
+    payload.rent_outstanding !== undefined &&
+    (typeof payload.rent_outstanding !== 'number' ||
+      !Number.isFinite(payload.rent_outstanding) ||
+      payload.rent_outstanding < 0)
+  ) {
+    throw new Error('rent_outstanding must be a non-negative number when provided.');
+  }
+  if (
+    payload.other_charges !== undefined &&
+    (typeof payload.other_charges !== 'number' ||
+      !Number.isFinite(payload.other_charges) ||
+      payload.other_charges < 0)
+  ) {
+    throw new Error('other_charges must be a non-negative number when provided.');
+  }
+  if (payload.reasons !== undefined && !Array.isArray(payload.reasons)) {
+    throw new Error('reasons must be an array of valid reason strings when provided.');
+  }
+}
+
+/**
+ * Validates a `POST /documents/final-notice-to-vacate` request payload.
+ * Supports Mode A (linked to `tenancy_id`) and Mode B (manual offline mode).
+ */
+export function validateFinalNoticeToVacatePayload(
+  payload: GenerateFinalNoticeToVacateRequest
+): void {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Final notice to vacate request payload is required.');
+  }
+
+  const hasTenancyId = typeof payload.tenancy_id === 'string' && payload.tenancy_id.trim().length > 0;
+
+  if (!hasTenancyId) {
+    // Mode B: manual / offline requirements
+    if (typeof payload.tenant_name !== 'string' || !payload.tenant_name.trim()) {
+      throw new Error('tenant_name is required when creating a final notice to vacate without tenancy_id.');
+    }
+    if (typeof payload.property_address !== 'string' || !payload.property_address.trim()) {
+      throw new Error('property_address is required when creating a final notice to vacate without tenancy_id.');
+    }
+    if (typeof payload.landlord_name !== 'string' || !payload.landlord_name.trim()) {
+      throw new Error('landlord_name is required when creating a final notice to vacate without tenancy_id.');
+    }
+  }
+
+  if (
+    payload.amount_due !== undefined &&
+    (typeof payload.amount_due !== 'number' ||
+      !Number.isFinite(payload.amount_due) ||
+      payload.amount_due < 0)
+  ) {
+    throw new Error('amount_due must be a non-negative number when provided.');
   }
 }
 

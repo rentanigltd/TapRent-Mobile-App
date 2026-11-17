@@ -93,9 +93,9 @@ These items are **accepted and closed** based on prior reports and owner device-
 |---|---|---|---|---|
 | 1 | **REV-04-R01** Reviews UX, validation & data accuracy | **ACCEPTED** | None (All 10/10 manual device QA passed & accepted by owner) | Accepted and closed |
 | 2 | **T-LD02** Legal-document credit preflight & checkout | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
-| 3 | **T29** Tenancy Agreement | **IMPLEMENTED — DEVICE QA PENDING** | Owner device QA verification | Approved by owner; implemented; awaiting device QA |
-| 4 | **T30** Notice to Quit & Owner's Intention | **READY — OWNER APPROVAL REQUIRED** | Integrate documented endpoints; correct statutory-label / variable-period mismatch | Clarify notice rules and approve before code |
-| 5 | **T26** Final Notice to Vacate | **READY — OWNER APPROVAL REQUIRED** | Integrate deployed document endpoint, billing and Vault lifecycle | Approve after contract/preflight verification |
+| 3 | **T29** Tenancy Agreement | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
+| 4 | **T30** Notice to Quit & Owner's Intention | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
+| 5 | **T26** Final Notice to Vacate | **IMPLEMENTED — DEVICE QA PENDING** | Owner device QA verification | Approved by owner; implemented; awaiting device QA |
 | 6 | **T32** Changes-requested / resubmission | **BLOCKED — CONTRACT** | Need documented resubmission endpoint and refund/credit semantics | No invented API; wait for backend clarification |
 | 7 | **T33 Phase 2A** Release environment & preview build readiness | **READY — OWNER APPROVAL REQUIRED** | Audit environment, preview/production configuration and build readiness for **frozen scope only** | Audit can be approved separately; no release/build submission without owner approval |
 | 8 | **T33 G5–G10** Release gates | **PENDING** | Backend/env, broad device QA, role security, document integrity, preview/production build verification, final signoff | Owner controls release acceptance and scope |
@@ -389,6 +389,62 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Remaining risks/blockers: None. Changes remain unstaged per Git safety rules.
 - Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 9 unstaged, 4 untracked.
 - Next action / owner decision: Owner verifies QA-TA01 through QA-TA06 on device; once accepted, propose Milestone 4 (T30: Notice to Quit & Owner's Intention).
+
+### 2026-11-17 — T30: Notice to Quit & Notice of Owner's Intention — IMPLEMENTED — DEVICE QA PENDING
+- Owner approval: Yes, authorized by owner ("T30: Notice to Quit & Owner's Intention").
+- Initial Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, unstaged T29 changes, 0 conflicts.
+- Files inspected/changed:
+  - `src/types/documents.ts`: added `GenerateNoticeToQuitRequest`, `NoticeToQuitDocumentContent`, `NoticeToQuitGenerationResponse`, `GenerateNoticeOfOwnersIntentionRequest`, `NoticeOfOwnersIntentionDocumentContent`, `NoticeOfOwnersIntentionGenerationResponse`, `NoticeOfOwnersIntentionReason`, `NoticeToQuitServiceMethod`; added both to `DocumentVaultContent` union.
+  - `src/services/documents/urlsAndValidation.ts`: added `validateNoticeToQuitPayload` and `validateNoticeOfOwnersIntentionPayload`.
+  - `src/services/documentsApi.ts`: injected `generateNoticeToQuit` (`POST /documents/notice-to-quit`) and `generateNoticeOfOwnersIntention` (`POST /documents/notice-of-owners-intention`) mutations invalidating Document and Billing tags; exported mutation hooks and validators.
+  - `src/utils/noticeToQuitForm.ts`: created form state, validation, and payload builder for Notice to Quit.
+  - `src/utils/noticeOfOwnersIntentionForm.ts`: created form state, validation, and payload builder for Notice of Owner's Intention with all 8 statutory reason options.
+  - `src/components/portal/notices/NoticeToQuitFormView.tsx`: form orchestrator for Notice to Quit with active tenancy selector, arrears fields, service method selector, and statutory notice period disclaimer.
+  - `src/components/portal/notices/NoticeOfOwnersIntentionFormView.tsx`: form orchestrator for Notice of Owner's Intention with tenancy selection, tenancy type, vacate date, 8 reasons multi-select, and itemized outstanding charges.
+  - `src/components/portal/notices/NoticeSuccessView.tsx`: shared confirmation view displaying document number, "Pending Legal Review" badge, and Document Vault link.
+  - `src/components/portal/notices/index.ts`: barrel export.
+  - `src/app/(app)/profile/legal-doc/notice-to-quit.tsx`: screen wrapper for Notice to Quit with `LegalDocTopBar` and keyboard avoidance.
+  - `src/app/(app)/profile/legal-doc/notice-of-owners-intention.tsx`: screen wrapper for Notice of Owner's Intention with `LegalDocTopBar` and keyboard avoidance.
+  - `src/app/(app)/profile/legal-doc/[id].tsx`: added redirects for templates `'3'` (notice-to-quit) and `'4'` (notice-of-owners-intention).
+  - `src/app/(app)/profile/portal.tsx`: routed templates `'3'` and `'4'` with `checkCreditsBeforeProceed`.
+  - `src/components/portal/legalDocuments.ts`: added `'3'` and `'4'` to `SUPPORTED_LEGAL_DOCUMENT_IDS`, marked templates `'3'` and `'4'` as `availability: 'supported'`.
+  - `scripts/test_t30_notices.mjs`: new 44-assertion regression test suite.
+  - `scripts/test_t29_tenancy_agreement.mjs`, `scripts/test_t31b1_guarantor_form.mjs`, `scripts/test_t33r01_legal_document_availability.mjs`: updated supported availability assertions.
+- Contract evidence: Confirmed `POST /documents/notice-to-quit` and `POST /documents/notice-of-owners-intention` from Postman collection. Reconciled statutory period copy to avoid misrepresenting fixed durations (e.g. not claiming 7-day or 30-day is user-controlled; disclaimers note statutory duration is computed server-side from Nigerian tenancy law).
+- Automated checks:
+  - TypeScript compiler (`tsc --noEmit --incremental false`): 0 errors.
+  - 246 assertions passed across all 10 regression suites, 0 failed.
+  - `git diff --check`: clean (0).
+- Manual QA: Owner device QA pending (QA-NTQ01 through QA-NTQ07).
+- Remaining risks/blockers: None. Changes remain unstaged per Git safety rules.
+- Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 11 unstaged, 6 untracked.
+- Next action / owner decision: Owner verifies QA-NTQ01 through QA-NTQ07 on device; once accepted, proceed to Milestone 5 (T26: Final Notice to Vacate).
+
+### 2026-11-17 — T26: Final Notice to Vacate Premises — IMPLEMENTED — DEVICE QA PENDING
+- Owner approval: Yes, authorized by owner ("All test passed, let proceed to T26: Final Notice to Vacate").
+- Initial Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, unstaged T29 & T30 changes, 0 conflicts.
+- Files inspected/changed:
+  - `src/types/documents.ts`: added `GenerateFinalNoticeToVacateRequest`, `FinalNoticeToVacateDocumentContent`, `FinalNoticeToVacateGenerationResponse`; added `FinalNoticeToVacateDocumentContent` to `DocumentVaultContent` union.
+  - `src/services/documents/urlsAndValidation.ts`: added `validateFinalNoticeToVacatePayload` supporting Mode A (tenancy-linked) and Mode B (manual offline).
+  - `src/services/documentsApi.ts`: injected `generateFinalNoticeToVacate` (`POST /documents/final-notice-to-vacate`) mutation with `['Documents', { id: 'LIST' }, 'Billing']` tag invalidations; exported mutation hook and validator.
+  - `src/utils/finalNoticeToVacateForm.ts`: created form state, validation, and payload builder for Mode A and Mode B.
+  - `src/components/portal/notices/FinalNoticeToVacateFormView.tsx`: complete form orchestrator supporting mode toggle, active tenancy selector, manual tenant/landlord fields, vacate date with 7 clear days disclaimer, reason, prior notice date, and arrears amount.
+  - `src/components/portal/notices/index.ts`: exported `FinalNoticeToVacateFormView`.
+  - `src/app/(app)/profile/legal-doc/final-notice-to-vacate.tsx`: screen wrapper with `LegalDocTopBar` and keyboard avoidance.
+  - `src/app/(app)/profile/legal-doc/[id].tsx`: added redirect for template `'8'` to `final-notice-to-vacate`.
+  - `src/app/(app)/profile/portal.tsx`: routed template `'8'` with `checkCreditsBeforeProceed`.
+  - `src/components/portal/legalDocuments.ts`: added `'8'` to `SUPPORTED_LEGAL_DOCUMENT_IDS`, marked template `'8'` as `availability: 'supported'`.
+  - `scripts/test_t26_final_notice_to_vacate.mjs`: new 25-assertion regression test suite.
+  - `scripts/test_t31b1_guarantor_form.mjs` & `scripts/test_t33r01_legal_document_availability.mjs`: updated availability assertions.
+- Contract evidence: Confirmed `POST /documents/final-notice-to-vacate` contract from Postman collection (`TapRent - Legal Document API.postman_collection.json`). Enforces statutory minimum 7 clear days between service and vacate date. Starts in `pending_legal_review` status; legal review/stamping remains Admin Dashboard only.
+- Automated checks:
+  - TypeScript compiler (`tsc --noEmit --incremental false`): 0 errors.
+  - 271 assertions passed across all 11 regression suites, 0 failed.
+  - `git diff --check`: clean (0).
+- Manual QA: Owner device QA pending (QA-FNV01 through QA-FNV06).
+- Remaining risks/blockers: None. Changes remain unstaged per Git safety rules.
+- Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 11 unstaged, 9 untracked.
+- Next action / owner decision: Owner verifies QA-FNV01 through QA-FNV06 on device; once accepted, proceed to Milestone 6 (T32) or Milestone 7 (T33 Phase 2A readiness).
 
 ### Entry template
 
