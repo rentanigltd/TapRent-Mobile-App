@@ -92,7 +92,7 @@ These items are **accepted and closed** based on prior reports and owner device-
 | Order | Milestone | Current status | What remains | Authorization rule |
 |---|---|---|---|---|
 | 1 | **REV-04-R01** Reviews UX, validation & data accuracy | **ACCEPTED** | None (All 10/10 manual device QA passed & accepted by owner) | Accepted and closed |
-| 2 | **T-LD02** Legal-document credit preflight & checkout | **READY — OWNER APPROVAL REQUIRED** | Billing catalog, entitlement/access checks, Paystack checkout and safe paid-doc gating | Audit first, obtain approval for implementation |
+| 2 | **T-LD02** Legal-document credit preflight & checkout | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
 | 3 | **T29** Tenancy Agreement | **READY — OWNER APPROVAL REQUIRED** | Implement documented generation flow; reconcile Mode A auto-population ambiguity | Contract clarification and approval before code |
 | 4 | **T30** Notice to Quit & Owner's Intention | **READY — OWNER APPROVAL REQUIRED** | Integrate documented endpoints; correct statutory-label / variable-period mismatch | Clarify notice rules and approve before code |
 | 5 | **T26** Final Notice to Vacate | **READY — OWNER APPROVAL REQUIRED** | Integrate deployed document endpoint, billing and Vault lifecycle | Approve after contract/preflight verification |
@@ -160,14 +160,16 @@ Owner must verify: edit prefill/save; create remains blank; flag empty reason bl
 
 ## 5. MILESTONE 2 — T-LD02: BILLING / ENTITLEMENTS / CHECKOUT
 
-**Status: READY — OWNER APPROVAL REQUIRED.** T-LD01 audit accepted; T-LD02 not yet authorized.
+**Status: ACCEPTED.** Audit accepted; implementation completed; physical device QA verified and accepted by owner. Milestone closed.
 
-- Inspect documented `GET /billing/catalog`, `GET /entitlements`, `GET /services/legal_docs/access`, `POST /billing/checkout`, and existing Paystack integration. Validate actual response/error schemas and RTK Query conventions.
-- Build an **audit-first plan** for legal-document credit balance/access, insufficient-credit handling, checkout initiation and return/verification, retry/idempotency, no double charge, role eligibility, loading/error states and Vault continuity.
-- Four formal paid legal documents are expected to use one `legal_docs` credit and start `pending_legal_review`, subject to exact backend contract. **Do not hardcode a price** or grant access merely because checkout was opened.
-- Preserve **free** Guarantor Form (`POST /documents/guarantor-form`) and public blank PDF, plus existing supported Rent Receipt / Property Inventory behavior.
-- Legal review, stamping and approval are **Admin Dashboard-only**. Do not implement LP mobile features.
-- Stop for owner approval before modifying billing or document generation code.
+- Inspected documented `GET /billing/catalog`, `GET /entitlements`, `GET /billing/services/legal_docs/access`, `POST /billing/checkout`, and existing Paystack integration. Validated actual response/error schemas and RTK Query conventions.
+- Implemented `useLegalDocBilling` hook for legal-document credit balance/access (`units_balance`), insufficient-credit handling, checkout initiation, return/verification via backoff polling, retry/idempotency, and double-charge prevention.
+- Mounted `LegalDocCreditBanner` on portal screen displaying available credits and quick "Buy Credits" action.
+- Mounted `LegalDocInsufficientCreditModal` for selecting dynamic localized catalog plans without hardcoded prices.
+- Mounted `PaystackCheckoutModal` for in-app WebView payment and automatic verification callback.
+- Paid legal documents require 1 `legal_docs` credit or active Unlimited Pack. If balance is 0, preflight intercepts navigation and opens package modal.
+- Preserved **free** Guarantor Form (`POST /documents/guarantor-form` & blank PDF binary download) and existing supported Rent Receipt / Property Inventory behavior completely unblocked by credit checks.
+- Legal review, stamping and approval remain **Admin Dashboard-only** with no LP mobile routes.
 
 ---
 
@@ -334,6 +336,27 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Remaining risks/blockers: Awaiting owner approval before implementing code changes.
 - Final Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, clean working tree (master tasks file updated).
 - Next action / owner decision: Request owner approval for T-LD02 code implementation.
+
+### 2026-11-17 — T-LD02 — ACCEPTED
+- Owner approval: Owner explicitly tested on physical device and confirmed: "all test pass, we can proceed T29: Tenancy Agreement)".
+- Initial Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, 1 unstaged (`RENTA_ANTIGRAVITY_MASTER_TASKS.md`).
+- Files inspected/changed:
+  - `src/hooks/useLegalDocBilling.ts`: encapsulates `useGetServiceAccessQuery('legal_docs')`, `useGetCatalogQuery()`, and `useInitiateCheckoutMutation()`; credit balance calculation, verification polling, and preflight check.
+  - `src/components/portal/legal-doc/LegalDocCreditBanner.tsx`: credit balance badge with "Buy Credits" button.
+  - `src/components/portal/legal-doc/LegalDocInsufficientCreditModal.tsx`: modal displaying localized catalog packages without hardcoded prices.
+  - `src/components/portal/legal-doc/index.ts`: component exports.
+  - `src/components/portal/legalDocuments.ts`: added `PAID_LEGAL_DOCUMENT_IDS`, `FREE_LEGAL_DOCUMENT_IDS`, `isPaidLegalDocument`, and `isFreeLegalDocument`.
+  - `src/app/(app)/profile/portal.tsx`: mounted `LegalDocCreditBanner`, wired `checkCreditsBeforeProceed` for paid templates, mounted `LegalDocInsufficientCreditModal` and `PaystackCheckoutModal`.
+  - `scripts/test_t_ld02_billing_preflight.mjs`: 14 automated assertions for credit preflight, dynamic catalog, free doc pass-through, and Paystack integration.
+- Contract evidence: Confirmed service code `legal_docs`, dynamic pricing plans, and 1 credit per paid document invariant.
+- Automated checks:
+  - TypeScript compiler (`tsc --noEmit --incremental false`): 0 errors.
+  - Regression test suite (8 suites, 187 assertions): 187 passed, 0 failed.
+  - Git diff check (`git diff --check`): Exit code 0.
+- Manual QA: Owner verified on physical device: QA-LD01 through QA-LD06 passed (credit banner, insufficient credit modal, Paystack checkout launch/cancel, free guarantor form pass-through).
+- Remaining risks/blockers: None. Milestone closed.
+- Final Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, 0 staged, 3 unstaged, 5 untracked.
+- Next action / owner decision: Proceed to Milestone 3 (T29: Tenancy Agreement Audit & Architecture Plan).
 
 ### Entry template
 

@@ -2,6 +2,19 @@ export type LegalDocAvailabilityStatus = 'supported' | 'unavailable';
 
 export const SUPPORTED_LEGAL_DOCUMENT_IDS = ['2', '5', '6'] as const;
 
+export const PAID_LEGAL_DOCUMENT_IDS = ['1', '3', '4', '8'] as const;
+export const FREE_LEGAL_DOCUMENT_IDS = ['2', '5', '6'] as const;
+
+export function isPaidLegalDocument(id?: string | null): boolean {
+  const normalizedId = typeof id === 'string' ? id.trim() : '';
+  return (PAID_LEGAL_DOCUMENT_IDS as readonly string[]).includes(normalizedId);
+}
+
+export function isFreeLegalDocument(id?: string | null): boolean {
+  const normalizedId = typeof id === 'string' ? id.trim() : '';
+  return (FREE_LEGAL_DOCUMENT_IDS as readonly string[]).includes(normalizedId);
+}
+
 export const LEGAL_DOC_UNAVAILABLE_BADGE_LABEL = 'Unavailable — backend integration pending';
 export const LEGAL_DOC_UNAVAILABLE_TITLE = 'Document generation unavailable';
 export const LEGAL_DOC_UNAVAILABLE_MESSAGE =

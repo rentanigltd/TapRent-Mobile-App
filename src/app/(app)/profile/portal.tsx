@@ -1,3 +1,8 @@
+import { PaystackCheckoutModal } from '@/components/billing';
+import {
+  LegalDocCreditBanner,
+  LegalDocInsufficientCreditModal,
+} from '@/components/portal/legal-doc';
 import {
   getLegalDocumentAvailability,
   LEGAL_DOCUMENTS,
@@ -5,6 +10,7 @@ import {
 } from '@/components/portal/legalDocuments';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
+import { useLegalDocBilling } from '@/hooks/useLegalDocBilling';
 import { isEligibleForGuarantorFormRole } from '@/utils/guarantorFormDoc';
 import { isEligibleForPropertyInventoryRole } from '@/utils/propertyInventoryForm';
 import { isEligibleForRentReceiptRole } from '@/utils/rentReceiptForm';
@@ -13,6 +19,7 @@ import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import {
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -31,6 +38,32 @@ export default function GenerateLegalDocumentScreen() {
     isEligibleForPropertyInventoryRole(accountType);
   const isEligibleForGuarantorForm = isEligibleForGuarantorFormRole(accountType);
   const canGenerateTemplates = isLandlordOrAgentRole(accountType);
+
+  const {
+    unitsBalance,
+    isUnlimitedActive,
+    isAccessLoading,
+    isAccessFetching,
+    legalDocPlans,
+    selectedPlan,
+    setSelectedPlan,
+    isCatalogLoading,
+    isCatalogFetching,
+    isInitiatingCheckout,
+    isInsufficientCreditModalVisible,
+    openInsufficientCreditModal,
+    closeInsufficientCreditModal,
+    checkCreditsBeforeProceed,
+    isCheckoutModalVisible,
+    checkoutUrl,
+    checkoutReference,
+    handleInitiateCheckout,
+    handleCheckoutSuccess,
+    handleCheckoutCancel,
+    handleCloseCheckoutModal,
+    verifyEntitlement,
+    handleRefresh,
+  } = useLegalDocBilling();
 
   const handleOpenDocPage = (doc: LegalDocDef) => {
     if (doc.id === '6') {
@@ -79,9 +112,12 @@ export default function GenerateLegalDocumentScreen() {
       return;
     }
 
-    router.push({
-      pathname: '/(app)/profile/legal-doc/[id]',
-      params: { id: doc.id },
+    // Preflight check for paid document templates
+    checkCreditsBeforeProceed(doc.id, () => {
+      router.push({
+        pathname: '/(app)/profile/legal-doc/[id]',
+        params: { id: doc.id },
+      });
     });
   };
 
@@ -111,33 +147,21 @@ export default function GenerateLegalDocumentScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-      >
-        {/* <TouchableOpacity
-          style={styles.vaultBanner}
-          activeOpacity={0.82}
-          onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
-        >
-          <View style={styles.vaultBannerIcon}>
-            <Ionicons
-              name="shield-checkmark-outline"
-              size={22}
-              color={Palette.primary.darkGreen}
-            />
-          </View>
-          <View style={styles.vaultBannerTextCol}>
-            <Text style={styles.vaultBannerTitle}>Open Document Vault</Text>
-            <Text style={styles.vaultBannerSub}>
-              View issued rent receipts, inventory checklists, HTML previews, and official PDFs
-            </Text>
-          </View>
-          <Ionicons
-            name="chevron-forward"
-            size={18}
-            color={Palette.primary.darkGreen}
+        refreshControl={
+          <RefreshControl
+            refreshing={isAccessFetching}
+            onRefresh={handleRefresh}
+            colors={[Palette.primary.darkGreen]}
+            tintColor={Palette.primary.darkGreen}
           />
-        </TouchableOpacity> */}
-
-        {/* <Text style={styles.sectionTitle}>Document Templates</Text> */}
+        }
+      >
+        <LegalDocCreditBanner
+          unitsBalance={unitsBalance}
+          isUnlimitedActive={isUnlimitedActive}
+          isLoading={isAccessLoading}
+          onBuyCredits={openInsufficientCreditModal}
+        />
 
         <View style={styles.docList}>
           {LEGAL_DOCUMENTS.map((doc) => {
@@ -214,6 +238,35 @@ export default function GenerateLegalDocumentScreen() {
           })}
         </View>
       </ScrollView>
+
+      {/* Insufficient Credit & Package Selection Modal */}
+      <LegalDocInsufficientCreditModal
+        visible={isInsufficientCreditModalVisible}
+        plans={legalDocPlans}
+        selectedPlan={selectedPlan}
+        isLoadingCatalog={isCatalogLoading || isCatalogFetching}
+        isInitiatingCheckout={isInitiatingCheckout}
+        onSelectPlan={setSelectedPlan}
+        onConfirmPurchase={handleInitiateCheckout}
+        onClose={closeInsufficientCreditModal}
+      />
+
+      {/* Paystack Checkout In-App WebView Modal */}
+      <PaystackCheckoutModal
+        visible={isCheckoutModalVisible}
+        checkoutUrl={checkoutUrl}
+        initialReference={checkoutReference}
+        planName={selectedPlan?.name || 'Legal Document Credit'}
+        amountFormatted={
+          selectedPlan?.price
+            ? `₦${Number(selectedPlan.price).toLocaleString()}`
+            : undefined
+        }
+        onClose={handleCloseCheckoutModal}
+        onSuccess={handleCheckoutSuccess}
+        onCancel={handleCheckoutCancel}
+        onVerifyEntitlement={verifyEntitlement}
+      />
     </SafeAreaView>
   );
 }
