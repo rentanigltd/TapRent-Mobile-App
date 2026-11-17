@@ -101,6 +101,8 @@ export interface PropertyInventoryDocumentContent {
 export type DocumentVaultContent =
   | RentReceiptDocumentContent
   | PropertyInventoryDocumentContent
+  | GuarantorFormDocumentContent
+  | TenancyAgreementDocumentContent
   | Record<string, unknown>;
 
 /**
@@ -365,4 +367,134 @@ export interface DocumentPdfMetadataResult {
   fileName: string;
   status: number;
 }
+
+/**
+ * Accepted `pet_policy` values for `POST /documents/tenancy-agreement`.
+ */
+export type TenancyAgreementPetPolicy =
+  | 'no_pets'
+  | 'with_written_consent'
+  | 'allowed'
+  | (string & {});
+
+/**
+ * Witness information structure for dual signatures on Tenancy Agreement.
+ */
+export interface LegalDocWitness {
+  name: string;
+  address: string;
+  occupation: string;
+}
+
+/**
+ * Request payload for `POST /documents/tenancy-agreement`.
+ * Supports Mode A (linked to `tenancy_id`) with required top-level `property_address`
+ * and `tenant_name` to prevent 400 error, as well as Mode B (custom offline entry).
+ */
+export interface GenerateTenancyAgreementRequest {
+  tenancy_id?: string;
+  property_address: string;
+  estate_name?: string;
+  property_type?: string;
+  floor_level?: string;
+  bedrooms_count?: number;
+  other_details?: string;
+  tenant_name: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  tenant_address?: string;
+  recipient_tenant_id?: string;
+  landlord_name?: string;
+  company_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  landlord_address?: string;
+  has_agent?: boolean;
+  agent_name?: string;
+  agency_name?: string;
+  agent_address?: string;
+  agent_phone?: string;
+  agent_email?: string;
+  lasrera_number?: string;
+  commencement_date: string;
+  expiration_date: string;
+  duration_display?: string;
+  governing_state?: string;
+  agreed_rent: number;
+  caution_deposit?: number;
+  service_charge?: number;
+  agency_fee?: number;
+  legal_fee?: number;
+  other_charges?: number;
+  caution_refund_days?: number;
+  bank_name?: string;
+  account_name?: string;
+  account_number?: string;
+  approved_occupants?: string;
+  pet_policy?: TenancyAgreementPetPolicy;
+  landlord_signature_url?: string;
+  tenant_signature_url?: string;
+  landlord_witness?: LegalDocWitness;
+  tenant_witness?: LegalDocWitness;
+}
+
+/**
+ * Structured content returned inside `content` of a vaulted `residential_tenancy_agreement`.
+ */
+export interface TenancyAgreementDocumentContent {
+  agreement_number?: string;
+  agreement_title?: string;
+  agreement_date?: string;
+  governing_state?: string;
+  landlord_name?: string;
+  company_name?: string;
+  landlord_address?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  landlord_signature_url?: string;
+  landlord_signed_date?: string;
+  landlord_witness?: LegalDocWitness;
+  has_agent?: boolean;
+  agent_name?: string;
+  agency_name?: string;
+  tenant_name?: string;
+  tenant_address?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  tenant_id?: string;
+  tenant_signature_url?: string;
+  tenant_signed_date?: string;
+  tenant_witness?: LegalDocWitness;
+  property_address?: string;
+  commencement_date?: string;
+  expiration_date?: string;
+  duration_display?: string;
+  agreed_rent?: number;
+  rent_in_words?: string;
+  payment_frequency?: string;
+  bank_name?: string;
+  account_name?: string;
+  account_number?: string;
+  rent_amount?: number;
+  caution_deposit?: number;
+  service_charge?: number;
+  agency_fee?: number;
+  legal_fee?: number;
+  other_charges?: number;
+  total_initial_amount?: number;
+  caution_refund_days?: number;
+  approved_occupants?: string;
+  pet_policy?: string;
+  is_legally_stamped?: boolean;
+  agreement_id?: string;
+  verification_hash?: string;
+  generated_date?: string;
+}
+
+/**
+ * Full API envelope returned by `POST /documents/tenancy-agreement`.
+ */
+export type TenancyAgreementGenerationResponse = ApiResponse<
+  VaultDocument<TenancyAgreementDocumentContent>
+>;
 

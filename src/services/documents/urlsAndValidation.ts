@@ -2,6 +2,7 @@ import {
   GenerateGuarantorFormRequest,
   GeneratePropertyInventoryRequest,
   GenerateRentReceiptRequest,
+  GenerateTenancyAgreementRequest,
   ListDocumentsParams,
   PropertyInventoryInspectionType,
   RentReceiptPaymentMethod,
@@ -270,6 +271,37 @@ export function validatePropertyInventoryPayload(payload: GeneratePropertyInvent
     }
   } else if (payload.tenancy_id !== undefined) {
     throw new Error('tenancy_id must not be included when generating a blank property inventory (is_blank: true).');
+  }
+}
+
+
+export function validateTenancyAgreementPayload(payload: GenerateTenancyAgreementRequest): void {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Tenancy agreement request payload is required.');
+  }
+
+  const propAddress = typeof payload.property_address === 'string' ? payload.property_address.trim() : '';
+  if (!propAddress) {
+    throw new Error('Property address is required for tenancy agreement generation.');
+  }
+
+  const tenantName = typeof payload.tenant_name === 'string' ? payload.tenant_name.trim() : '';
+  if (!tenantName) {
+    throw new Error('Tenant name is required for tenancy agreement generation.');
+  }
+
+  if (typeof payload.agreed_rent !== 'number' || !Number.isFinite(payload.agreed_rent) || payload.agreed_rent <= 0) {
+    throw new Error('Agreed rent must be a positive number.');
+  }
+
+  const commencement = typeof payload.commencement_date === 'string' ? payload.commencement_date.trim() : '';
+  if (!commencement) {
+    throw new Error('Commencement date is required.');
+  }
+
+  const expiration = typeof payload.expiration_date === 'string' ? payload.expiration_date.trim() : '';
+  if (!expiration) {
+    throw new Error('Expiration date is required.');
   }
 }
 

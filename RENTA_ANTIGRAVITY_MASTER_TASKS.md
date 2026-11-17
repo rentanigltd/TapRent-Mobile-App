@@ -93,7 +93,7 @@ These items are **accepted and closed** based on prior reports and owner device-
 |---|---|---|---|---|
 | 1 | **REV-04-R01** Reviews UX, validation & data accuracy | **ACCEPTED** | None (All 10/10 manual device QA passed & accepted by owner) | Accepted and closed |
 | 2 | **T-LD02** Legal-document credit preflight & checkout | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
-| 3 | **T29** Tenancy Agreement | **READY — OWNER APPROVAL REQUIRED** | Implement documented generation flow; reconcile Mode A auto-population ambiguity | Contract clarification and approval before code |
+| 3 | **T29** Tenancy Agreement | **IMPLEMENTED — DEVICE QA PENDING** | Owner device QA verification | Approved by owner; implemented; awaiting device QA |
 | 4 | **T30** Notice to Quit & Owner's Intention | **READY — OWNER APPROVAL REQUIRED** | Integrate documented endpoints; correct statutory-label / variable-period mismatch | Clarify notice rules and approve before code |
 | 5 | **T26** Final Notice to Vacate | **READY — OWNER APPROVAL REQUIRED** | Integrate deployed document endpoint, billing and Vault lifecycle | Approve after contract/preflight verification |
 | 6 | **T32** Changes-requested / resubmission | **BLOCKED — CONTRACT** | Need documented resubmission endpoint and refund/credit semantics | No invented API; wait for backend clarification |
@@ -177,9 +177,14 @@ Owner must verify: edit prefill/save; create remains blank; flag empty reason bl
 
 ### T29 — Tenancy Agreement
 
+**Status: IMPLEMENTED — DEVICE QA PENDING.** Implemented with contract reconciliation; awaiting owner device QA.
+
 - Documented endpoint: `POST /documents/tenancy-agreement`.
-- Reconcile contradictory backend examples for Mode A auto-population (including saved 400) **before** assuming which fields are optional/required.
-- Implement only after contract clarification and owner approval; use shared billing/credit preflight and Vault HTML/PDF; maintain `pending_legal_review` status honestly.
+- Reconciled Mode A auto-population and eliminated saved 400 error by ensuring `property_address` and `tenant_name` are always populated and passed alongside `tenancy_id`.
+- Supported Mode B for custom/offline tenancy agreements with manual entry fields.
+- Itemized financial breakdown (agreed rent, caution deposit, service charge, agency fee, legal fee, other charges) and designated rent bank account.
+- Integrated with T-LD02 credit preflight check (1 legal document credit consumed).
+- Honored honest `pending_legal_review` status lifecycle; legal vetting and NBA stamping remain strictly Admin Dashboard only.
 
 ### T30 — Notice to Quit and Owner's Intention
 
@@ -357,6 +362,33 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Remaining risks/blockers: None. Milestone closed.
 - Final Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, 0 staged, 3 unstaged, 5 untracked.
 - Next action / owner decision: Proceed to Milestone 3 (T29: Tenancy Agreement Audit & Architecture Plan).
+
+### 2026-11-17 — T29 — IMPLEMENTED — DEVICE QA PENDING
+- Owner approval: Owner authorized implementation ("yes").
+- Initial Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, clean working tree.
+- Files inspected/changed:
+  - `src/types/documents.ts`: added `GenerateTenancyAgreementRequest`, `TenancyAgreementDocumentContent`, `TenancyAgreementGenerationResponse`, `TenancyAgreementPetPolicy`, `LegalDocWitness`.
+  - `src/services/documents/urlsAndValidation.ts`: added `validateTenancyAgreementPayload` ensuring non-empty property address and tenant name.
+  - `src/services/documentsApi.ts`: injected `generateTenancyAgreement` mutation for `POST /documents/tenancy-agreement` with Document & Billing tag invalidation.
+  - `src/utils/tenancyAgreementForm.ts`: created form validation and payload builder for Mode A (auto-populated) & Mode B (manual).
+  - `src/components/portal/tenancy-agreement/TenancyAgreementFormView.tsx`: complete form orchestrator supporting Mode A active tenancy selection and Mode B manual inputs.
+  - `src/components/portal/tenancy-agreement/TenancyAgreementSuccessView.tsx`: confirmation view with document reference, "Pending Legal Review" badge, and Document Vault link.
+  - `src/components/portal/tenancy-agreement/index.ts`: exports.
+  - `src/app/(app)/profile/legal-doc/tenancy-agreement.tsx`: dedicated generator screen with `LegalDocTopBar` and keyboard avoidance.
+  - `src/app/(app)/profile/legal-doc/[id].tsx`: redirects template `1` to `tenancy-agreement`.
+  - `src/app/(app)/profile/portal.tsx`: routed template `1` with credit preflight check.
+  - `src/components/portal/legalDocuments.ts`: updated `SUPPORTED_LEGAL_DOCUMENT_IDS` to include `'1'`.
+  - `scripts/test_t29_tenancy_agreement.mjs`: 15 automated regression assertions for T29.
+  - `scripts/test_t31b1_guarantor_form.mjs` & `scripts/test_t33r01_legal_document_availability.mjs`: updated supported availability matrix.
+- Contract evidence: Confirmed endpoint `POST /documents/tenancy-agreement`, resolved Mode A saved 400 error by ensuring `property_address` and `tenant_name` are always present, maintained `pending_legal_review` status lifecycle honestly.
+- Automated checks:
+  - TypeScript compiler (`tsc --noEmit --incremental false`): 0 errors.
+  - 202 assertions passed across all 9 regression suites, 0 failed.
+  - `git diff --check`: clean (0).
+- Manual QA: Owner device QA pending (QA-TA01 through QA-TA06).
+- Remaining risks/blockers: None. Changes remain unstaged per Git safety rules.
+- Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 9 unstaged, 4 untracked.
+- Next action / owner decision: Owner verifies QA-TA01 through QA-TA06 on device; once accepted, propose Milestone 4 (T30: Notice to Quit & Owner's Intention).
 
 ### Entry template
 

@@ -112,6 +112,13 @@ export default function GenerateLegalDocumentScreen() {
       return;
     }
 
+    if (doc.id === '1') {
+      checkCreditsBeforeProceed('1', () => {
+        router.push('/(app)/profile/legal-doc/tenancy-agreement');
+      });
+      return;
+    }
+
     // Preflight check for paid document templates
     checkCreditsBeforeProceed(doc.id, () => {
       router.push({

@@ -29,6 +29,7 @@ import {
   VALID_RENT_RECEIPT_PAYMENT_METHODS,
   validatePropertyInventoryPayload,
   validateRentReceiptPayload,
+  validateTenancyAgreementPayload,
 } from '@/services/documents/urlsAndValidation';
 import {
   DocumentDetailResponse,
@@ -36,6 +37,7 @@ import {
   GenerateGuarantorFormRequest,
   GeneratePropertyInventoryRequest,
   GenerateRentReceiptRequest,
+  GenerateTenancyAgreementRequest,
   GuarantorFormDocumentContent,
   GuarantorFormGenerationResponse,
   ListDocumentsParams,
@@ -44,6 +46,8 @@ import {
   PropertyInventoryGenerationResponse,
   RentReceiptDocumentContent,
   RentReceiptGenerationResponse,
+  TenancyAgreementDocumentContent,
+  TenancyAgreementGenerationResponse,
 } from '@/types/documents';
 
 export {
@@ -71,6 +75,7 @@ export {
   VALID_RENT_RECEIPT_PAYMENT_METHODS,
   validatePropertyInventoryPayload,
   validateRentReceiptPayload,
+  validateTenancyAgreementPayload,
 };
 export type { AuthenticatedPdfFetchOptions };
 
@@ -328,6 +333,29 @@ export const documentsApi = api.injectEndpoints({
       invalidatesTags: (result) =>
         result ? [{ type: 'Documents', id: 'LIST' }, 'Documents'] : [],
     }),
+
+    /**
+     * J. `POST /documents/tenancy-agreement` — Issue a tenancy-linked (Mode A) or offline (Mode B) residential tenancy agreement.
+     * Starts with status `pending_legal_review` for legal practitioner vetting and stamping on Admin Dashboard.
+     * Consumes 1 legal document credit and invalidates 'Documents' and 'Billing' tags.
+     */
+    generateTenancyAgreement: builder.mutation<
+      TenancyAgreementGenerationResponse,
+      GenerateTenancyAgreementRequest
+    >({
+      query: (payload) => {
+        validateTenancyAgreementPayload(payload);
+        return {
+          url: '/documents/tenancy-agreement',
+          method: 'POST',
+          body: payload,
+        };
+      },
+      transformResponse: (response: unknown) =>
+        normalizeDocumentDetailResponse<TenancyAgreementDocumentContent>(response),
+      invalidatesTags: (result) =>
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+    }),
   }),
   overrideExisting: true,
 });
@@ -348,6 +376,7 @@ export const {
   useGetBlankGuarantorFormPdfQuery,
   useLazyGetBlankGuarantorFormPdfQuery,
   useGenerateGuarantorFormMutation,
+  useGenerateTenancyAgreementMutation,
 } = documentsApi;
 
 // Alias for callers expecting `useIssueRentReceiptMutation`

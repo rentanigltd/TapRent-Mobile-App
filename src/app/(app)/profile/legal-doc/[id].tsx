@@ -23,6 +23,9 @@ export default function LegalDocumentTemplatePage() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   // Supported templates use their dedicated backend-backed generator screens.
+  if (id === '1') {
+    return <Redirect href="/(app)/profile/legal-doc/tenancy-agreement" />;
+  }
   if (id === '2') {
     return <Redirect href="/(app)/profile/legal-doc/rent-receipt" />;
   }

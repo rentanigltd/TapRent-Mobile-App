@@ -318,11 +318,11 @@ await runTest('T31B1-12', 'No Legal Practitioner routes/hooks and no unsupported
 });
 
 // 17. Other unsupported templates remain unavailable
-await runTest('T31B1-13', 'Templates 1, 3, 4, 7, 8 remain unavailable while 2, 5, 6 are supported', () => {
-  for (const id of ['2', '5', '6']) {
+await runTest('T31B1-13', 'Templates 3, 4, 7, 8 remain unavailable while 1, 2, 5, 6 are supported', () => {
+  for (const id of ['1', '2', '5', '6']) {
     assert.equal(legalDocsMod.getLegalDocumentAvailability(id).isSupported, true);
   }
-  for (const id of ['1', '3', '4', '7', '8']) {
+  for (const id of ['3', '4', '7', '8']) {
     assert.equal(legalDocsMod.getLegalDocumentAvailability(id).isSupported, false);
   }
 });
