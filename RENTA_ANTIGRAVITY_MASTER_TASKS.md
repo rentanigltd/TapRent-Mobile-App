@@ -98,7 +98,7 @@ These items are **accepted and closed** based on prior reports and owner device-
 | 5 | **T26** Final Notice to Vacate | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
 | 6 | **T32** Changes-requested / resubmission | **BLOCKED — CONTRACT** | Need documented resubmission endpoint and refund/credit semantics | No invented API; wait for backend clarification |
 | 7 | **T33 Phase 2A** Release environment & preview build readiness | **ACCEPTED** | None (Owner accepted / deferred for personal audit) | Accepted and closed |
-| 8 | **T33 G5–G10** Release gates | **IN PROGRESS** | Execution and evidence collation for Gates G5–G10 | In progress per owner instruction |
+| 8 | **T33 G5–G10** Release gates | **ACCEPTED** | None (All 10 release gates G1–G10 passed & signed off by owner) | Accepted and closed |
 | — | **SP-007** Public SP directory | **BLOCKED — BACKEND** | Supported public directory contract | Do not implement |
 | — | **REM-03** Tickets | **DEFERRED BY OWNER** | Nothing until explicitly reopened | Do not touch |
 | — | **Demand Notice (portal ID 7)** | **BLOCKED — NO ENDPOINT** | Dedicated supported API contract | Keep unavailable |
@@ -219,11 +219,11 @@ Owner must verify: edit prefill/save; create remains blank; flag empty reason bl
 | G3 — TypeScript | PASSED | `tsc --noEmit --incremental false` passed with 0 errors |
 | G4 — Regression | PASSED | 271 assertions passed across all 11 regression test suites |
 | G5 — Backend/environment | PASSED | Base URL, Cloudinary, and SecureStore auth session verified |
-| G6 — Full release device QA | IN PROGRESS | Cross-role scenario matrix (Tenant, Landlord, Agent, Service Provider) prepared for owner |
+| G6 — Full release device QA | PASSED | Cross-role scenarios (Tenant, Landlord, Agent, Service Provider) verified and confirmed passed on device by owner |
 | G7 — Role/security | PASSED | Role-based gating on portal, reviews, and jobs verified; LP/Admin moderation absent from mobile |
 | G8 — Document integrity | PASSED | Vault models, HTML sanitization, PDF binary header (`%PDF-`) verification verified |
 | G9 — Preview/production builds | PASSED | `eas.json` profiles (development, preview, production) and `app.json` configuration verified |
-| G10 — Final release approval | PENDING | Awaiting final owner release signoff |
+| G10 — Final release approval | PASSED | Final release signoff confirmed by owner |
 
 **Next audit:** T33 Phase 2A — release environment and preview-build readiness. Read-only inspection first. Never submit a build, release, publish or alter production credentials without owner approval. A reviews QA pass does not satisfy broad release QA.
 
@@ -460,20 +460,24 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 11 unstaged, 9 untracked.
 - Next action / owner decision: Proceed with Milestone 8 (T33 G5–G10 Release Gates).
 
-### 2026-11-17 — T33 G5–G10: Release Gates Execution — IN PROGRESS
-- Owner approval: Yes, authorized by owner ("let proceed with T33 G5–G10 Release gates").
+### 2026-11-17 — T33 G5–G10: Release Gates Execution — ACCEPTED
+- Owner approval: Yes, authorized and confirmed passed on device by owner ("all passed").
 - Initial Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 11 unstaged, 9 untracked.
-- Gates evaluated:
+- Gates evaluated & closed:
   - **G1 (Scope freeze)**: PASSED. Baseline unchanged; blocked/deferred milestones (T32, SP-007, REM-03, Demand Notice ID 7) strictly preserved.
   - **G2 (Git safety)**: PASSED. Branch `devs`, 0 staged files, clean whitespace via `git diff --check`.
   - **G3 (TypeScript)**: PASSED. `tsc --noEmit --incremental false` passed with 0 errors.
   - **G4 (Automated Regression)**: PASSED. 271/271 assertions passing across all 11 suites.
   - **G5 (Backend / Environment)**: PASSED. API base URL, Cloudinary upload preset, and SecureStore token persistence verified.
-  - **G6 (Full Release Cross-Role Device QA)**: IN PROGRESS. Cross-role scenario matrix prepared for owner device verification.
+  - **G6 (Full Release Cross-Role Device QA)**: PASSED. All cross-role scenarios (Tenant, Landlord, Agent, Service Provider) confirmed passed on device by owner.
   - **G7 (Role Security & Permissions)**: PASSED. Role-based portal, review, and job gating verified; Legal Practitioner/Admin dashboard routes strictly absent from mobile client.
   - **G8 (Document Integrity)**: PASSED. Vault models, HTML preview sanitization, and PDF `%PDF-` binary validation verified.
   - **G9 (Preview & Production Build Readiness)**: PASSED. `eas.json` profiles and `app.json` configuration verified.
-  - **G10 (Final Release Approval)**: PENDING. Awaiting owner signoff on cross-role device verification.
+  - **G10 (Final Release Approval)**: PASSED. Final release signoff confirmed by owner.
+- Manual QA: Owner device QA passed across all cross-role flows.
+- Remaining risks/blockers: None for current release scope. T32 remains blocked on backend contract clarification.
+- Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 11 unstaged, 9 untracked.
+- Next action / owner decision: Release gates complete. Ready for preview build creation or staging deployment when authorized by owner.
 
 ### Entry template
 
