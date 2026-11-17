@@ -156,6 +156,14 @@ export function ReviewItem({ review, canRespond, onDeleted, hideDeleteAction }: 
       : windowHeight * 0.85;
 
   const handleFlagSubmit = async () => {
+    if (!flagReason.trim()) {
+      modal.error({
+        title: 'Error',
+        message: 'Please enter a reason for reporting this review.',
+      });
+      return;
+    }
+
     try {
       await flagReviewMutation({
         reviewId: review.id,

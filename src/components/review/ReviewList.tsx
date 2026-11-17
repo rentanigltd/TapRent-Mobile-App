@@ -164,6 +164,9 @@ export function ReviewList({ targetType, targetId, mode = 'public', showErrorRet
           targetId={targetId}
           existingReviewId={existingReviewId}
           isUpdate={hasReviewed}
+          initialRating={reviews.find((r) => r.id === existingReviewId)?.rating}
+          initialHeadline={reviews.find((r) => r.id === existingReviewId)?.headline}
+          initialReview={reviews.find((r) => r.id === existingReviewId)?.review}
         />
       )}
     </View>

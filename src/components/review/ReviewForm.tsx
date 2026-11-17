@@ -32,6 +32,10 @@ interface ReviewFormProps {
   targetId: string;
   existingReviewId?: string;
   isUpdate?: boolean;
+  initialRating?: number;
+  initialHeadline?: string;
+  initialReview?: string;
+  initialSubRatings?: Record<string, number>;
 }
 
 export function ReviewForm({
@@ -41,6 +45,10 @@ export function ReviewForm({
   targetId,
   existingReviewId,
   isUpdate = false,
+  initialRating,
+  initialHeadline,
+  initialReview,
+  initialSubRatings,
 }: ReviewFormProps) {
   const { toast, modal } = useToast();
   const [rating, setRating] = useState(0);
@@ -53,15 +61,22 @@ export function ReviewForm({
 
   const isSubmitting = isCreating || isUpdating;
 
-  // Reset form on open
+  // Populate or reset form on open
   useEffect(() => {
-    if (visible && !isUpdate) {
-      setRating(0);
-      setHeadline('');
-      setReviewText('');
-      setSubRatings({});
+    if (visible) {
+      if (isUpdate) {
+        setRating(initialRating || 0);
+        setHeadline(initialHeadline || '');
+        setReviewText(initialReview || '');
+        setSubRatings(initialSubRatings || {});
+      } else {
+        setRating(0);
+        setHeadline('');
+        setReviewText('');
+        setSubRatings({});
+      }
     }
-  }, [visible, isUpdate]);
+  }, [visible, isUpdate, initialRating, initialHeadline, initialReview, initialSubRatings]);
 
   const handleSubRating = (key: string, value: number) => {
     setSubRatings((prev) => ({ ...prev, [key]: value }));

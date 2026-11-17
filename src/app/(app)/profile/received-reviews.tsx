@@ -95,11 +95,12 @@ export default function ReceivedReviewsScreen() {
   } = useGetServiceProviderProfileQuery(undefined, { skip: !isServiceProvider });
 
   // Resolve target ID from the authenticated profile.
-  // profile.id is the canonical review target ID (matches what the directory passes).
+  // Landlord and Agent reviews target user_id (matching property.owner_id).
+  // Service Provider reviews target provider profile ID.
   const targetId: string = (() => {
-    if (isLandlord) return landlordRes?.data?.id ?? '';
-    if (isAgent) return agentRes?.data?.id ?? '';
-    if (isServiceProvider) return spRes?.data?.id ?? '';
+    if (isLandlord) return landlordRes?.data?.user_id || user?.id || landlordRes?.data?.id || '';
+    if (isAgent) return agentRes?.data?.user_id || user?.id || agentRes?.data?.id || '';
+    if (isServiceProvider) return spRes?.data?.id || spRes?.data?.user_id || user?.id || '';
     return '';
   })();
 
