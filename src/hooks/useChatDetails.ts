@@ -1,6 +1,7 @@
 import { selectUser } from '@/features/auth/authSelectors';
 import { useChatWebSocket } from '@/hooks/useChatWebSocket';
 import {
+  useCreateConversationMutation,
   useDeleteMessageMutation,
   useGetConversationDetailsQuery,
   useGetConversationMessagesQuery,
@@ -20,33 +21,10 @@ import { useToast } from '@omnitoast/native';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FlatList, TextInput } from 'react-native';
+import { Linking, type FlatList, type TextInput } from 'react-native';
 import { useSelector } from 'react-redux';
 
-const INITIAL_FALLBACK_MESSAGES: ChatMessage[] = [
-  {
-    id: '1',
-    conversation_id: 'cnv_demo',
-    sender_id: 'usr_demo',
-    message_type: 'text',
-    content: 'Hold on I need at least a few minutes!',
-    created_at: new Date().toISOString(),
-    text: 'Hold on I need at least a few minutes!',
-    timestamp: '8:00am',
-    isSender: false,
-  },
-  {
-    id: '2',
-    conversation_id: 'cnv_demo',
-    sender_id: 'current_user',
-    message_type: 'text',
-    content: 'Hold on I need at least a few minutes!',
-    created_at: new Date().toISOString(),
-    text: 'Hold on I need at least a few minutes!',
-    timestamp: '8:02am',
-    isSender: true,
-  },
-];
+const INITIAL_FALLBACK_MESSAGES: ChatMessage[] = [];
 
 export function useChatDetails() {
   const router = useRouter();
@@ -55,13 +33,46 @@ export function useChatDetails() {
 
   const params = useLocalSearchParams<{
     id?: string;
+    conversationId?: string;
+    recipientId?: string;
     userName?: string;
+    recipientName?: string;
+    name?: string;
     userAvatar?: string;
+    avatar?: string;
+    recipientPhone?: string;
+    phone?: string;
   }>();
 
-  const conversationId = params.id || 'cnv_demo';
-  const userName = params.userName || 'Agwu Ezekiel';
-  const userAvatar = params.userAvatar || '';
+  const [resolvedConvId, setResolvedConvId] = useState<string>(
+    params.id || params.conversationId || ''
+  );
+  const conversationId = resolvedConvId || params.id || params.conversationId || params.recipientId || '';
+  const recipientId = params.recipientId;
+  const userName = params.userName || params.recipientName || params.name || 'Chat';
+  const userAvatar = params.userAvatar || params.avatar || '';
+  const userPhone = params.recipientPhone || params.phone || '';
+
+  const [createConversationApi] = useCreateConversationMutation();
+
+  useEffect(() => {
+    if (recipientId && (!resolvedConvId || resolvedConvId === recipientId)) {
+      createConversationApi({
+        recipient_id: recipientId,
+        context_type: 'direct',
+      })
+        .unwrap()
+        .then((res) => {
+          const newId = res?.data?.id || (res as any)?.id;
+          if (newId) {
+            setResolvedConvId(newId);
+          }
+        })
+        .catch(() => {
+          // If conversation lookup fails or in offline demo mode, use existing id
+        });
+    }
+  }, [createConversationApi, recipientId, resolvedConvId]);
 
   // REST API Queries & Mutations
   const {
@@ -1200,6 +1211,21 @@ export function useChatDetails() {
     setPreviewImageUri(null);
   }, []);
 
+  const handleCallPress = useCallback(() => {
+    const rawPhone =
+      userPhone ||
+      (conversationDetailsData?.data?.recipient as any)?.phone_number ||
+      (conversationDetailsData?.data?.recipient as any)?.phone;
+    if (rawPhone) {
+      const cleanPhone = rawPhone.replace(/[^\d+]/g, '');
+      Linking.openURL(`tel:${cleanPhone}`).catch(() => {
+        toast.error('Unable to open phone dialer on this device.');
+      });
+    } else {
+      toast.info(`Phone number for ${userName} is not available.`);
+    }
+  }, [conversationDetailsData, toast, userName, userPhone]);
+
   const handleGoBack = useCallback(() => {
     if (isSelectionMode) {
       handleClearSelection();
@@ -1212,6 +1238,7 @@ export function useChatDetails() {
     conversationId,
     userName,
     userAvatar,
+    userPhone,
     messages,
     inputText,
     selectedImageUri,
@@ -1271,6 +1298,7 @@ export function useChatDetails() {
     handleSubmitRating,
     handleImagePress,
     handleCloseImagePreview,
+    handleCallPress,
     handleGoBack,
     getOutgoingStatus,
   };

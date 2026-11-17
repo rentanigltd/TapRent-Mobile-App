@@ -53,7 +53,7 @@ export default function TenantMatchAlertsScreen() {
     } catch (err: any) {
       const errorMsg = err?.data?.message || err?.data?.error || 'Failed to update alert';
       if (err?.status === 403) {
-        toast.info('Active alerts limit reached. Upgrade to Renta Premium for up to 10 alerts!');
+        toast.info('Active alerts limit reached. Upgrade to TapRent Premium for up to 10 alerts!');
       } else {
         modal.error({
           title: "Error",

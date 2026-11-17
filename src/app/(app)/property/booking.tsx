@@ -322,7 +322,7 @@ export default function InspectionBookingScreen() {
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Never Pay Cash Directly</Text>
                   <Text style={styles.safetyItemDesc}>
-                    All inspection fees and rent commitments must be transacted through Renta Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
+                    All inspection fees and rent commitments must be transacted through TapRent Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
                   </Text>
                 </View>
               </View>
@@ -342,7 +342,7 @@ export default function InspectionBookingScreen() {
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Report Suspicious Listings</Text>
                   <Text style={styles.safetyItemDesc}>
-                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through Renta.
+                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through TapRent.
                   </Text>
                 </View>
               </View>

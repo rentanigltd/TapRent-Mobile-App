@@ -147,6 +147,7 @@ export function TenantLeaseCard({
         pathname: '/(app)/message/details',
         params: {
           recipientId: summary.landlordId,
+          userName: summary.landlordName || 'Landlord',
           recipientName: summary.landlordName || 'Landlord',
         },
       });

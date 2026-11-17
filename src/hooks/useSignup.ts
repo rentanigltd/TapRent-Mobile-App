@@ -40,8 +40,11 @@ export function useSignup() {
     if (!fullName.trim()) {
       newErrors.fullName = "Full name is required";
     }
+    const digitsOnly = phoneNumber.replace(/[^0-9]/g, '');
     if (!phoneNumber.trim()) {
       newErrors.phoneNumber = "Phone number is required";
+    } else if (digitsOnly.length < 10 || digitsOnly.length > 14) {
+      newErrors.phoneNumber = "Please enter a valid 10 or 11 digit phone number";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -73,22 +76,26 @@ export function useSignup() {
       }
     } else {
       if (validateStep2()) {
-        let formattedPhone = phoneNumber.trim();
-        if (formattedPhone.startsWith("0")) {
-          formattedPhone = "+234" + formattedPhone.slice(1);
-        } else if (!formattedPhone.startsWith("+")) {
-          formattedPhone = "+234" + formattedPhone;
+        let cleaned = phoneNumber.trim().replace(/[^\d+]/g, '');
+        if (cleaned.startsWith('+234')) {
+          // already formatted
+        } else if (cleaned.startsWith('234')) {
+          cleaned = '+' + cleaned;
+        } else if (cleaned.startsWith('0')) {
+          cleaned = '+234' + cleaned.slice(1);
+        } else {
+          cleaned = '+234' + cleaned;
         }
 
         router.push({
           pathname: "/(auth)/account-type",
           params: {
-            fullName,
-            phoneNumber: formattedPhone,
-            email,
-            password,
-            confirmPassword,
-            referralCode,
+            fullName: fullName.trim(),
+            phoneNumber: cleaned,
+            email: email.trim(),
+            password: password.trim(),
+            confirmPassword: confirmPassword.trim(),
+            referralCode: referralCode.trim() || undefined,
           },
         });
       }

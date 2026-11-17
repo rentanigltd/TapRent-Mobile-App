@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(client-review): Resolve P0 Critical Stability, Chat Routing, Signup Validation, and Verification Lock Issues
+
+- **Search & Filter Typing Crash Fix ([src/hooks/useHome.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useHome.ts))**:
+  - Fixed runtime crash caused by `parseNumericPrice` calling `.replace()` on non-string price values; added defensive typing handling numbers, strings, and undefined.
+  - Added null guards and `.filter(Boolean)` to `sourceProperties`, `displayedSponsoredProperties`, and `filteredProperties` to prevent uncaught exceptions when typing 3+ characters during search/filter queries.
+- **Landlord Chat Routing & Ezekiel Removal ([src/hooks/useChatDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useChatDetails.ts), [src/components/porter/TenantLeaseCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/porter/TenantLeaseCard.tsx), [src/app/(app)/profile/porter.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/%28app%29/profile/porter.tsx))**:
+  - Eliminated hardcoded demo fallback name `Agwu Ezekiel` and hardcoded demo messages.
+  - Supported `recipientId` and `recipientName` query parameters; automatically resolves or creates direct conversation on mount.
+  - Updated `TenantLeaseCard` and `porter.tsx` to pass genuine landlord/tenant names as `userName`.
+  - Added phone dialer linking via `Linking.openURL('tel:...')` on the header call icon.
+  - Enhanced `ChatMessageBubble` to support both `media_urls` and `media_url` with fullscreen preview on press.
+- **Signup Phone Number Validation & Error Transparency ([src/components/auth/signup-step-one.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/auth/signup-step-one.tsx), [src/hooks/useSignup.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useSignup.ts), [src/hooks/useAccountType.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useAccountType.ts))**:
+  - Expanded `maxLength` on phone input to 16 characters to prevent truncation when pasting numbers with country codes or spaces.
+  - Sanitized phone input by stripping whitespace and non-digits, standardizing to `+234XXXXXXXXXX`.
+  - Trimmed registration payload values and exposed exact backend error messages via toast and modal.
+- **ID Verification Premature Lock Prevention ([src/hooks/useVerification.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useVerification.ts))**:
+  - Prevented locking new accounts in "VERIFICATION IN PROGRESS" when no document image or ID number has been uploaded; status evaluates to `unverified` so users can proceed with Step 1 upload.
+
+
 ### refactor(chat): Decompose Message Details Screen into Atomic Components and useChatDetails Hook
 
 - **State & Action Hook Extraction ([src/hooks/useChatDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useChatDetails.ts))**:

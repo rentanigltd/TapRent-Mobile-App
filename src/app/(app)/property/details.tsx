@@ -569,7 +569,7 @@ const PropertyDetails = () => {
                     <Ionicons name="warning" size={18} color="#D97706" />
                     <Text style={styles.disclaimerText}>
                         <Text style={{ fontFamily: 'P700' }}>Warning: </Text>
-                        Do not pay unverified upfront fees. If an agent misleads you on total costs or pricing, report them to Renta immediately.
+                        Do not pay unverified upfront fees. If an agent misleads you on total costs or pricing, report them to TapRent immediately.
                     </Text>
                 </View>
 

@@ -21,9 +21,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-const parseNumericPrice = (priceStr: string): number => {
-  const numeric = priceStr.replace(/[^0-9]/g, '');
-  return parseInt(numeric, 10) || 0;
+const parseNumericPrice = (priceVal: unknown): number => {
+  if (typeof priceVal === 'number' && !Number.isNaN(priceVal)) return priceVal;
+  if (typeof priceVal === 'string') {
+    const numeric = priceVal.replace(/[^0-9]/g, '');
+    return parseInt(numeric, 10) || 0;
+  }
+  return 0;
 };
 
 /**
@@ -218,25 +222,33 @@ export function useHome() {
   // Source property listing data: Read from live search query results when search/filter active, else fallback to Redux store
   const sourceProperties = useMemo(() => {
     if (debouncedSearchQuery || selectedAgentFilter) {
-      return (liveProperties || []).map((p) => ({
-        ...p,
-        isFavorite: Boolean(p.isFavorite || serverFavIds.has(p.id)),
-      }));
+      return (liveProperties || [])
+        .filter(Boolean)
+        .map((p) => ({
+          ...p,
+          isFavorite: Boolean(p?.isFavorite || serverFavIds.has(p?.id)),
+        }));
     }
-    return (allProperties && allProperties.length > 0) ? allProperties : (liveProperties || []);
+    return allProperties && allProperties.length > 0
+      ? allProperties.filter(Boolean)
+      : (liveProperties || []).filter(Boolean);
   }, [debouncedSearchQuery, selectedAgentFilter, liveProperties, allProperties, serverFavIds]);
 
   const displayedSponsoredProperties = useMemo(() => {
     if (!sponsoredProperties || sponsoredProperties.length === 0) return [];
-    const favMap = new Map(allProperties.map((p) => [p.id, p.isFavorite]));
-    return sponsoredProperties.map((p) => ({
-      ...p,
-      isFavorite: Boolean(favMap.get(p.id) ?? p.isFavorite ?? false),
-    }));
+    const favMap = new Map((allProperties || []).filter(Boolean).map((p) => [p.id, p.isFavorite]));
+    return (sponsoredProperties || [])
+      .filter(Boolean)
+      .map((p) => ({
+        ...p,
+        isFavorite: Boolean(favMap.get(p.id) ?? p.isFavorite ?? false),
+      }));
   }, [sponsoredProperties, allProperties]);
 
   // Dynamic Filter Engine listening directly to source property listing data
-  const filteredProperties = sourceProperties.filter((property) => {
+  const filteredProperties = (sourceProperties || []).filter((property) => {
+    if (!property) return false;
+
     // Search query filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
@@ -381,7 +393,7 @@ export function useHome() {
     // Exclude properties already shown in top sponsored section to prevent repetition
     if (sponsoredProperties && sponsoredProperties.length > 0) {
       const isAlreadyInSponsored = sponsoredProperties.some(
-        (sp) => String(sp.id) === String(property.id)
+        (sp) => sp && String(sp.id) === String(property.id)
       );
       if (isAlreadyInSponsored) return false;
     }

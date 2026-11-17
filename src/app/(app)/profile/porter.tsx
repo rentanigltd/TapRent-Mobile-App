@@ -473,7 +473,8 @@ export default function PorterScreen() {
                                       pathname: '/(app)/message/details',
                                       params: {
                                         recipientId: tenant.tenantId || tenant.phone || tenant.id,
-                                        recipientName: tenant.name,
+                                        userName: tenant.name || 'Tenant',
+                                        recipientName: tenant.name || 'Tenant',
                                       },
                                     });
                                   }}

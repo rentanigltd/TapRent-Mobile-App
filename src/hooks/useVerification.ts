@@ -47,12 +47,25 @@ export function useVerification() {
   const generalData = generalProfileRes?.data;
 
   // Verification Status Locking State
-  const verificationStatus = (
+  const rawStatus = (
     generalData?.kyc?.verification_status ||
     user?.kycStatus ||
     (user as any)?.verification_status ||
     'unverified'
   ).toLowerCase();
+
+  // Guard: If no identity document was ever uploaded, do not lock screen as 'pending'
+  const hasUploadedKycDoc = Boolean(
+    generalData?.kyc?.id_image_url ||
+    generalData?.kyc?.id_number ||
+    (generalData?.kyc as any)?.document_url ||
+    generalData?.kyc?.avatar_url
+  );
+
+  const verificationStatus =
+    rawStatus === 'pending' && !hasUploadedKycDoc
+      ? 'unverified'
+      : rawStatus;
 
   const rejectionReason =
     generalData?.kyc?.rejection_reason ||

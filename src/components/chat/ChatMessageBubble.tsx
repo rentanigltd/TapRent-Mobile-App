@@ -141,21 +141,26 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
         )}
 
         {/* Media Images */}
-        {message.media_urls && message.media_urls.length > 0 && !isDeleted && (
-          <View style={styles.mediaContainer}>
-            {message.media_urls.map((url, idx) => (
-              <TouchableOpacity
-                key={idx}
-                activeOpacity={0.9}
-                onPress={() => onImagePress && onImagePress(url)}
-                accessibilityRole="imagebutton"
-                accessibilityLabel="View photo"
-              >
-                <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
+        {(() => {
+          const rawMedia = message.media_urls || ((message as any).media_url ? [(message as any).media_url] : []);
+          const mediaList = Array.isArray(rawMedia) ? rawMedia.filter(Boolean) : [];
+          if (mediaList.length === 0 || isDeleted) return null;
+          return (
+            <View style={styles.mediaContainer}>
+              {mediaList.map((url, idx) => (
+                <TouchableOpacity
+                  key={idx}
+                  activeOpacity={0.9}
+                  onPress={() => onImagePress && onImagePress(url)}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel="View photo"
+                >
+                  <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
+                </TouchableOpacity>
+              ))}
+            </View>
+          );
+        })()}
 
         {/* Message Text */}
         <Text

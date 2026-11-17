@@ -74,13 +74,16 @@ export function useAccountType() {
     }
 
     const payload = {
-      password: params.password || "",
-      confirm_password: params.confirmPassword || params.password || "",
-      full_name: params.fullName || "",
-      phone_number: params.phoneNumber || "",
-      email: params.email || "",
+      password: (params.password || "").trim(),
+      confirm_password: (params.confirmPassword || params.password || "").trim(),
+      full_name: (params.fullName || "").trim(),
+      phone_number: (params.phoneNumber || "").trim(),
+      email: (params.email || "").trim(),
       role: backendRole,
-      referral_code: params.referralCode ? params.referralCode : undefined,
+      referral_code:
+        params.referralCode && params.referralCode.trim()
+          ? params.referralCode.trim()
+          : undefined,
     };
 
     isSubmittingRef.current = true;
@@ -147,11 +150,12 @@ export function useAccountType() {
         err?.data?.error ||
         err?.data?.message ||
         err?.message ||
-        "Registration failed";
+        "Registration failed. Please check your details and try again.";
       modal.error({
-        title: "Error",
+        title: "Registration Failed",
         message: errorMessage,
       });
+      toast.error(errorMessage);
     } finally {
       isSubmittingRef.current = false;
     }

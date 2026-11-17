@@ -81,6 +81,7 @@ export default function MessageDetailScreen() {
           isSelectionMode={chat.isSelectionMode}
           selectedCount={chat.selectedMessageIds.length}
           onBack={chat.handleGoBack}
+          onCallPress={chat.handleCallPress}
           onOptionsPress={() => chat.setMenuVisible(true)}
           onDeleteSelectedPress={chat.handleDeleteSelected}
           onCopySelectedPress={chat.handleStarSelected}
