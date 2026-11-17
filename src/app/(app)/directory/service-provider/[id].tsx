@@ -117,13 +117,13 @@ export default function PublicServiceProviderProfileScreen() {
 
           <View style={styles.gridCard}>
             <Ionicons name="checkmark-done-circle" size={24} color={Palette.primary.darkGreen} />
-            <Text style={styles.gridValue}>24+ Jobs</Text>
+            <Text style={styles.gridValue}>—</Text>
             <Text style={styles.gridLabel}>Completed</Text>
           </View>
 
           <View style={styles.gridCard}>
             <Ionicons name="time" size={24} color="#2563EB" />
-            <Text style={styles.gridValue}>&lt; 30 mins</Text>
+            <Text style={styles.gridValue}>Available</Text>
             <Text style={styles.gridLabel}>Avg Response</Text>
           </View>
         </View>

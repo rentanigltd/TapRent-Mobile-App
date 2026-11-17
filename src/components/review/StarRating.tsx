@@ -24,11 +24,12 @@ export function StarRating({
   onRate,
   style,
 }: StarRatingProps) {
+  const clampedRating = Math.min(Math.max(rating || 0, 0), maxStars);
   const stars = [];
 
   for (let i = 1; i <= maxStars; i++) {
-    const filled = rating >= i;
-    const halfFilled = !filled && rating >= i - 0.5;
+    const filled = clampedRating >= i;
+    const halfFilled = !filled && clampedRating >= i - 0.5;
 
     const iconName = filled
       ? 'star'

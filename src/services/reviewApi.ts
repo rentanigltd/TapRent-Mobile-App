@@ -16,7 +16,13 @@ export const reviewApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // GET /reviews/{target_type}/{target_id}
     getReviews: builder.query<ApiResponse<ReviewsListData>, GetReviewsParams>({
-      query: ({ targetType, targetId }) => `/reviews/${targetType}/${targetId}`,
+      query: ({ targetType, targetId, page, limit }) => {
+        const queryParams = new URLSearchParams();
+        if (typeof page === 'number') queryParams.append('page', String(page));
+        if (typeof limit === 'number') queryParams.append('limit', String(limit));
+        const qs = queryParams.toString();
+        return `/reviews/${targetType}/${targetId}${qs ? `?${qs}` : ''}`;
+      },
       providesTags: (_result, _error, { targetType, targetId }) => [
         { type: 'Reviews', id: `${targetType}-${targetId}` },
         'Reviews',

@@ -1,14 +1,3 @@
-/**
- * REV-03 — Received Reviews Hub
- *
- * Displays reviews received by the authenticated Landlord, Agent or Service Provider.
- * Target ID is resolved from the authenticated role profile (never fabricated).
- * Reuses ReviewList (mode="received") which enables canRespond on every ReviewItem.
- *
- * Access:  Landlord | Agent | Service Provider only.
- * Hidden:  Tenant, unauthenticated users.
- */
-
 import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import {
@@ -29,7 +18,6 @@ import { ReviewTargetType } from '@/types/review';
 import { resolveUserRoleInfo } from '@/utils/roles';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -42,10 +30,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
-/**
- * Map active backend role → review target type.
- * Returns null for Tenant and unrecognised roles (they have no received-review hub).
- */
+
 function resolveReviewTarget(accountType: string): ReviewTargetType | null {
   switch (accountType) {
     case 'Landlord':
@@ -240,9 +225,6 @@ export default function ReceivedReviewsScreen() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Shared header bar component (matches referrals.tsx / jobs.tsx pattern)
-// ---------------------------------------------------------------------------
 interface HeaderBarProps {
   title: string;
   onBack: () => void;
@@ -267,9 +249,6 @@ function HeaderBar({ title, onBack }: HeaderBarProps) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Styles
-// ---------------------------------------------------------------------------
 const styles = StyleSheet.create({
   container: {
     flex: 1,

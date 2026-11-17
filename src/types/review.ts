@@ -76,10 +76,12 @@ export interface RespondToReviewPayload {
   response_text: string;
 }
 
-// Query params for fetching reviews
+// Query params for fetching reviews (supports backend pagination)
 export interface GetReviewsParams {
   targetType: ReviewTargetType;
   targetId: string;
+  page?: number;
+  limit?: number;
 }
 
 // Query params for eligibility check
