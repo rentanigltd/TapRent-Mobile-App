@@ -1,0 +1,336 @@
+import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import type { ChatMessage } from '@/types/message';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+export interface ChatMessageBubbleProps {
+  message: ChatMessage;
+  status?: 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'unknown';
+  isSelected?: boolean;
+  onLongPress?: () => void;
+  onPress?: () => void;
+  onRetry?: () => void;
+  onImagePress?: (url: string) => void;
+}
+
+export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
+  message,
+  status,
+  isSelected = false,
+  onLongPress,
+  onPress,
+  onRetry,
+  onImagePress,
+}) => {
+  const isSender = message.isSender;
+  const isDeleted = message.is_deleted;
+  const resolvedStatus = status || message.status;
+
+  if (message.isSystem) {
+    return (
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={styles.systemContainer}
+      >
+        <View style={[styles.systemCard, isSelected && styles.rowSelected]}>
+          <Ionicons
+            name="information-circle-outline"
+            size={15}
+            color={Palette.primary.darkGreen}
+            style={styles.systemIcon}
+          />
+          <Text style={styles.systemText}>
+            {message.text || message.content}
+          </Text>
+        </View>
+        {message.timestamp ? (
+          <Text style={styles.systemTime}>{message.timestamp}</Text>
+        ) : null}
+      </TouchableOpacity>
+    );
+  }
+
+  const renderStatusIcon = () => {
+    if (!isSender) return null;
+
+    if (resolvedStatus === 'sending') {
+      return <ActivityIndicator size={10} color={Palette.neutrals.white} style={styles.statusTick} />;
+    }
+    if (resolvedStatus === 'failed') {
+      return (
+        <TouchableOpacity
+          onPress={onRetry}
+          style={styles.retryBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Retry sending message"
+        >
+          <Ionicons name="alert-circle" size={14} color="#EF4444" />
+        </TouchableOpacity>
+      );
+    }
+    if (resolvedStatus === 'read') {
+      return <Ionicons name="checkmark-done" size={14} color="#6EE7B7" style={styles.statusTick} />;
+    }
+    if (resolvedStatus === 'delivered') {
+      return <Ionicons name="checkmark-done" size={14} color="#D1D5DB" style={styles.statusTick} />;
+    }
+    if (resolvedStatus === 'sent') {
+      return <Ionicons name="checkmark" size={14} color="#D1D5DB" style={styles.statusTick} />;
+    }
+    if (resolvedStatus === 'unknown') {
+      return (
+        <TouchableOpacity
+          onPress={onRetry}
+          style={styles.retryBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Check message status"
+        >
+          <Ionicons name="help-circle-outline" size={14} color="#FBBF24" />
+        </TouchableOpacity>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onLongPress={onLongPress}
+      onPress={onPress}
+      style={[
+        styles.rowContainer,
+        isSender ? styles.rowSender : styles.rowReceiver,
+        isSelected && styles.rowSelected,
+      ]}
+    >
+      <View
+        style={[
+          styles.bubble,
+          isSender ? styles.bubbleSender : styles.bubbleReceiver,
+          isDeleted && styles.bubbleDeleted,
+        ]}
+      >
+        {/* Reply Quote Banner */}
+        {message.reply_to && !isDeleted && (
+          <View
+            style={[
+              styles.replyQuote,
+              isSender ? styles.replyQuoteSender : styles.replyQuoteReceiver,
+            ]}
+          >
+            <Text
+              style={[
+                styles.replyQuoteText,
+                isSender ? styles.replyQuoteTextSender : styles.replyQuoteTextReceiver,
+              ]}
+              numberOfLines={2}
+            >
+              {message.reply_to.content}
+            </Text>
+          </View>
+        )}
+
+        {/* Media Images */}
+        {message.media_urls && message.media_urls.length > 0 && !isDeleted && (
+          <View style={styles.mediaContainer}>
+            {message.media_urls.map((url, idx) => (
+              <TouchableOpacity
+                key={idx}
+                activeOpacity={0.9}
+                onPress={() => onImagePress && onImagePress(url)}
+                accessibilityRole="imagebutton"
+                accessibilityLabel="View photo"
+              >
+                <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+        {/* Message Text */}
+        <Text
+          style={[
+            styles.messageText,
+            isSender ? styles.messageTextSender : styles.messageTextReceiver,
+            isDeleted && styles.messageTextDeleted,
+          ]}
+        >
+          {message.text || message.content}
+        </Text>
+
+        {/* Timestamp & Status Footer */}
+        <View style={styles.footerRow}>
+          <Text
+            style={[
+              styles.timeText,
+              isSender ? styles.timeTextSender : styles.timeTextReceiver,
+            ]}
+          >
+            {message.timestamp}
+          </Text>
+          {renderStatusIcon()}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+});
+
+ChatMessageBubble.displayName = 'ChatMessageBubble';
+
+const styles = StyleSheet.create({
+  systemContainer: {
+    alignItems: 'center',
+    marginVertical: 6,
+    paddingHorizontal: SpacingScale.md,
+  },
+  systemCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    maxWidth: '90%',
+  },
+  systemIcon: {
+    marginRight: 6,
+  },
+  systemText: {
+    ...Typography.caption,
+    color: Palette.primary.darkGreen,
+    fontFamily: 'P500',
+    fontSize: 12,
+  },
+  systemTime: {
+    ...Typography.caption,
+    color: Palette.neutrals.ash,
+    fontSize: 10,
+    marginTop: 2,
+  },
+  rowContainer: {
+    paddingHorizontal: SpacingScale.sm,
+    marginVertical: 3,
+    flexDirection: 'row',
+  },
+  rowSender: {
+    justifyContent: 'flex-end',
+  },
+  rowReceiver: {
+    justifyContent: 'flex-start',
+  },
+  rowSelected: {
+    backgroundColor: '#E0F2FE',
+  },
+  bubble: {
+    maxWidth: '82%',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  bubbleSender: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderBottomRightRadius: 4,
+  },
+  bubbleReceiver: {
+    backgroundColor: Palette.neutrals.white,
+    borderBottomLeftRadius: 4,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  bubbleDeleted: {
+    opacity: 0.7,
+  },
+  replyQuote: {
+    borderLeftWidth: 3,
+    paddingLeft: 8,
+    paddingVertical: 2,
+    marginBottom: 6,
+    borderRadius: 4,
+  },
+  replyQuoteSender: {
+    borderLeftColor: Palette.primary.paleGreen,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  replyQuoteReceiver: {
+    borderLeftColor: Palette.primary.darkGreen,
+    backgroundColor: '#F3F4F6',
+  },
+  replyQuoteText: {
+    fontSize: 11,
+    fontFamily: 'P400',
+  },
+  replyQuoteTextSender: {
+    color: '#D1FAE5',
+  },
+  replyQuoteTextReceiver: {
+    color: '#4B5563',
+  },
+  mediaContainer: {
+    marginBottom: 6,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  mediaImage: {
+    width: 200,
+    height: 150,
+    borderRadius: 8,
+  },
+  messageText: {
+    ...Typography.bodyM,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  messageTextSender: {
+    color: Palette.neutrals.white,
+    fontFamily: 'P400',
+  },
+  messageTextReceiver: {
+    color: Palette.neutrals.ink,
+    fontFamily: 'P400',
+  },
+  messageTextDeleted: {
+    fontStyle: 'italic',
+    color: '#9CA3AF',
+  },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 4,
+    marginTop: 2,
+  },
+  timeText: {
+    fontSize: 10,
+    fontFamily: 'P400',
+  },
+  timeTextSender: {
+    color: 'rgba(255, 255, 255, 0.75)',
+  },
+  timeTextReceiver: {
+    color: Palette.neutrals.ash,
+  },
+  statusTick: {
+    marginLeft: 2,
+  },
+  retryBtn: {
+    marginLeft: 2,
+    padding: 2,
+  },
+});

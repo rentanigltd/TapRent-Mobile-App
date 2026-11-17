@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor(chat): Decompose Message Details Screen into Atomic Components and useChatDetails Hook
+
+- **State & Action Hook Extraction ([src/hooks/useChatDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useChatDetails.ts))**:
+  - Extracted comprehensive chat orchestration from 3,129-line monolith into a dedicated hook.
+  - Encapsulated REST queries and mutations: `useGetConversationMessagesQuery`, `useGetConversationDetailsQuery`, `useDeleteMessageMutation`, `useMarkConversationReadMutation`, `useSendMessageMutation`, `useCheckReviewEligibilityQuery`, `useCreateReviewMutation`, and `useSubmitReportMutation`.
+  - Integrated real-time synchronization via `useChatWebSocket` with debounce and optimistic local state reconciliation (`local_*`).
+  - Added media attachments handling via `expo-image-picker` and Cloudinary uploads (`uploadImageToCloudinary`).
+  - Extracted WhatsApp-style message replies (`reply_to`), multi-select mode with batch actions (copy/star/delete), uncertain delivery reconciliation, and counterpart review/report modal workflows.
+- **Atomic UI Components & Reusability ([src/components/chat/](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat))**:
+  - Reused existing [`SwipeableMessageRow`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/messages/SwipeableMessageRow.tsx) from `@/components/messages/SwipeableMessageRow` for gesture reply actions.
+  - Reused existing [`UserAvatar`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/utils/avatar.tsx) from `@/utils/avatar` in `ChatHeader.tsx`.
+  - Reused existing [`StarRating`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/review/StarRating.tsx) from `@/components/review/StarRating` in `ChatReviewModal.tsx`.
+  - Created [`ChatHeader.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatHeader.tsx) with avatar, online indicator, typing status, and selection mode controls.
+  - Created [`ChatMessageBubble.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatMessageBubble.tsx) supporting sender, receiver, system info badges, quote previews, media photos, timestamp, and status ticks (`sending`, `sent`, `delivered`, `read`, `failed` with retry trigger, `unknown`).
+  - Created [`ChatDateHeader.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatDateHeader.tsx) for date bubble separators.
+  - Created [`ChatQuoteReplyBar.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatQuoteReplyBar.tsx) for quote preview with dismiss action.
+  - Created [`ChatInputBar.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatInputBar.tsx) for multiline text input, image attachment preview, and loading send button.
+  - Created [`ChatOptionsModal.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatOptionsModal.tsx) for 3-dots actions.
+  - Created [`ChatReportModal.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatReportModal.tsx) and [`ChatReviewModal.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatReviewModal.tsx) with keyboard-safe scrollable views.
+  - Created [`ChatMediaPreviewModal.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatMediaPreviewModal.tsx) and [`ChatUncertainMessageModal.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/ChatUncertainMessageModal.tsx).
+  - Added barrel exports in [`src/components/chat/index.ts`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/chat/index.ts).
+- **Screen Orchestration ([src/app/(app)/message/details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/%28app%29/message/details.tsx))**:
+  - Reduced screen line count from 3,129 lines down to 236 lines (92.5% reduction) of clean declarative orchestration.
+- **Automated Verification ([scripts/test_chat_details_refactor.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_chat_details_refactor.mjs))**:
+  - Added 20 automated assertions verifying hook exports, atomic components, reusability, and screen integration.
+
+
 ### refactor(directory): Decompose Directory Screen into Atomic Components and useDirectoryScreen Hook
 
 - **State & Action Hook Extraction ([src/hooks/useDirectoryScreen.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useDirectoryScreen.ts))**:
