@@ -96,7 +96,7 @@ These items are **accepted and closed** based on prior reports and owner device-
 | 3 | **T29** Tenancy Agreement | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
 | 4 | **T30** Notice to Quit & Owner's Intention | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
 | 5 | **T26** Final Notice to Vacate | **ACCEPTED** | None (All device QA passed & accepted by owner) | Accepted and closed |
-| 6 | **T32** Changes-requested / resubmission | **BLOCKED — CONTRACT** | Need documented resubmission endpoint and refund/credit semantics | No invented API; wait for backend clarification |
+| 6 | **T32** Changes-requested / resubmission | **OUT OF SCOPE** | Dropped from scope per backend engineer & owner directive | No client implementation required |
 | 7 | **T33 Phase 2A** Release environment & preview build readiness | **ACCEPTED** | None (Owner accepted / deferred for personal audit) | Accepted and closed |
 | 8 | **T33 G5–G10** Release gates | **ACCEPTED** | None (All 10 release gates G1–G10 passed & signed off by owner) | Accepted and closed |
 | — | **SP-007** Public SP directory | **BLOCKED — BACKEND** | Supported public directory contract | Do not implement |
@@ -197,10 +197,9 @@ Owner must verify: edit prefill/save; create remains blank; flag empty reason bl
 - Documented endpoint: `POST /documents/final-notice-to-vacate`.
 - Integrate only after owner approval, using shared billing and Vault lifecycle; do not bypass legal review or generate a falsely stamped final document.
 
-### T32 — Changes Requested / Resubmission (blocked)
+### T32 — Changes Requested / Resubmission (Dropped / Out of Scope)
 
-- No confirmed resubmission endpoint; refund/retry semantics unclear.
-- Gather precise backend questions; **do not invent a route or client-side credit restoration**. Remain blocked until contract is supplied and separately approved.
+- Dropped from scope per backend engineer and owner decision (resubmission workflow is not needed). No client implementation required.
 
 ### Demand Notice — portal ID 7 (blocked)
 
@@ -270,7 +269,7 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 | REV-04-R01 | **Accepted and closed**; owner confirmed all tests passed on device |
 | T-LD02 | Proposed next legal billing milestone; **requires audit & owner approval** |
 | T29/T30/T26 | Not authorized; contract-specific implementation required |
-| T32 | Blocked on backend contract |
+| T32 | Out of scope — dropped per backend engineer & owner directive |
 | REM-03 | Fully deferred; no work unless reopened |
 | SP-007 | Backend-blocked |
 | T33 release scope | Frozen; no automatic expansion |
@@ -475,9 +474,9 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
   - **G9 (Preview & Production Build Readiness)**: PASSED. `eas.json` profiles and `app.json` configuration verified.
   - **G10 (Final Release Approval)**: PASSED. Final release signoff confirmed by owner.
 - Manual QA: Owner device QA passed across all cross-role flows.
-- Remaining risks/blockers: None for current release scope. T32 remains blocked on backend contract clarification.
-- Final Git state: branch `devs`, HEAD `6de6a6190c5573097af1b57edc2959b6b976d90e`, 0 staged, 11 unstaged, 9 untracked.
-- Next action / owner decision: Release gates complete. Ready for preview build creation or staging deployment when authorized by owner.
+- Remaining risks/blockers: None. T32 explicitly marked OUT OF SCOPE per backend engineer and owner directive.
+- Final Git state: branch `devs`, HEAD `c3680aa`, 0 staged, 2 unstaged (`CHANGELOG.md`, `RENTA_ANTIGRAVITY_MASTER_TASKS.md`).
+- Next action / owner decision: Backlog 100% complete. Ready for EAS build generation, internal preview distribution, or production submission.
 
 ### Entry template
 
