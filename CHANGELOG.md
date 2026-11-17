@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor(directory): Decompose Directory Screen into Atomic Components and useDirectoryScreen Hook
+
+- **State & Action Hook Extraction ([src/hooks/useDirectoryScreen.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useDirectoryScreen.ts))**:
+  - Unified directory fetching (`useDirectories`), tab navigation, and search query state with debounced query clearing and dynamic search placeholders per tab.
+  - Centralized conversation dispatch mutations (`handleChatWithAgent`, `handleChatWithLandlord`) with in-flight debouncing (`startingChatId`), fallback recipient resolution (`user_id || id`), and contextual chat initialization (`hire_agent` vs `direct`).
+  - Extracted Service Request modal state (`requestModalVisible`, `selectedRecipient`, `requestUrgency`, `requestDate`, `isSubmittingRequest`), validation, submission (`POST /conversations` with `service_request`), directory auto-addition, and conversation routing.
+  - Added dedicated navigation handlers (`handleOpenAgentProfile`, `handleOpenLandlordProfile`, `handleGoBack`).
+- **Atomic UI Components & Reusability ([src/components/directory/](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory))**:
+  - Reused existing [`DirectoryLandlordCard.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/directory-landlord-card.tsx) without reinvention.
+  - Reused existing [`EmptyState.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/ui/empty-state.tsx) for empty states across agents, landlords, and artisans.
+  - Created [`DirectoryHeader.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/DirectoryHeader.tsx) for top navigation bar.
+  - Created [`DirectorySearchBar.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/DirectorySearchBar.tsx) for dedicated search input with dynamic placeholders and clear action.
+  - Created [`DirectoryTabs.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/DirectoryTabs.tsx) for tab switching (Agents, Landlords, Artisans).
+  - Created [`DirectoryAgentCard.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/DirectoryAgentCard.tsx) for agent cards with active listings counts, verified badges, rating, bookmark, and chat/listings actions.
+  - Created [`DirectoryServiceProviderCard.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/DirectoryServiceProviderCard.tsx) for artisan cards with completed jobs, certified badges, rating, location, bio, and service request actions.
+  - Created [`DirectoryListContent.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/DirectoryListContent.tsx) orchestrating pull-to-refresh lists and empty states.
+  - Created [`ServiceRequestModal.tsx`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/ServiceRequestModal.tsx) for task title, description, urgency selector pills, target date, and auto-add notice.
+  - Added barrel exports in [`src/components/directory/index.ts`](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/directory/index.ts).
+- **Screen Orchestration ([src/app/(app)/directory/index.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/%28app%29/directory/index.tsx))**:
+  - Reduced screen line count from 1194 lines down to 109 lines of clean declarative composition.
+- **Automated Verification ([scripts/test_directory_refactor.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_directory_refactor.mjs))**:
+  - Added 22 automated assertions verifying hook exports, atomic components, reusability of existing components, and screen integration.
+
 ### refactor(more): Decompose More Tab into Atomic Components and useMoreMenu Hook
 
 - **State & Menu Hook Extraction ([src/hooks/useMoreMenu.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useMoreMenu.tsx))**:
