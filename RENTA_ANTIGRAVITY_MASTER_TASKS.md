@@ -91,7 +91,7 @@ These items are **accepted and closed** based on prior reports and owner device-
 
 | Order | Milestone | Current status | What remains | Authorization rule |
 |---|---|---|---|---|
-| 1 | **REV-04-R01** Reviews UX, validation & data accuracy | **IMPLEMENTED — DEVICE QA PENDING** | Owner device QA verification | Approved by owner; implemented; awaiting final device QA |
+| 1 | **REV-04-R01** Reviews UX, validation & data accuracy | **ACCEPTED** | None (All 10/10 manual device QA passed & accepted by owner) | Accepted and closed |
 | 2 | **T-LD02** Legal-document credit preflight & checkout | **READY — OWNER APPROVAL REQUIRED** | Billing catalog, entitlement/access checks, Paystack checkout and safe paid-doc gating | Audit first, obtain approval for implementation |
 | 3 | **T29** Tenancy Agreement | **READY — OWNER APPROVAL REQUIRED** | Implement documented generation flow; reconcile Mode A auto-population ambiguity | Contract clarification and approval before code |
 | 4 | **T30** Notice to Quit & Owner's Intention | **READY — OWNER APPROVAL REQUIRED** | Integrate documented endpoints; correct statutory-label / variable-period mismatch | Clarify notice rules and approve before code |
@@ -260,8 +260,8 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 | Decision | Recorded state |
 |---|---|
 | REV-01 through REV-04 | Accepted and closed; REV-04 owner manual QA 10/10 |
-| REV-04-R01 | Proposed only; **requires explicit approval before implementation** |
-| T-LD02 | Proposed next legal billing milestone; **not authorized** |
+| REV-04-R01 | **Accepted and closed**; owner confirmed all tests passed on device |
+| T-LD02 | Proposed next legal billing milestone; **requires audit & owner approval** |
 | T29/T30/T26 | Not authorized; contract-specific implementation required |
 | T32 | Blocked on backend contract |
 | REM-03 | Fully deferred; no work unless reopened |
@@ -309,6 +309,31 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Remaining risks/blockers: None. Changes remain unstaged and uncommitted per Git safety rules.
 - Final Git state: branch `devs`, HEAD `e7773cdeaf4b2edaca5f7e1bc26aab72631f62f6`, 0 staged, 6 unstaged, 0 untracked (master tasks file tracked).
 - Next action / owner decision: Owner verifies QA-04, QA-05, and QA-06 on device; once accepted, propose Milestone 2 (T-LD02).
+
+### 2026-11-17 — REV-04-R01 — ACCEPTED
+- Owner approval: Owner explicitly tested on physical device and confirmed: "all test passed on DEVIC".
+- Initial Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, clean working tree.
+- Files inspected/changed: `src/app/(app)/directory/service-provider/[id].tsx`, `src/app/(app)/profile/received-reviews.tsx`, `src/components/review/StarRating.tsx`, `src/services/reviewApi.ts`, `src/types/review.ts`.
+- Contract evidence: All 8 review endpoints verified against `TapRent.postman_collection.json`.
+- Automated checks: 173 passed assertions across 7 regression test suites, 0 failures, 0 TypeScript errors.
+- Manual QA: Owner verified on physical device: QA-01 through QA-10 passed (including Landlord Received Reviews Hub review display, owner response, and SP neutral stats).
+- Remaining risks/blockers: None. Milestone closed.
+- Final Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, clean working tree (master tasks file updated).
+- Next action / owner decision: Propose Milestone 2 (T-LD02: Legal Document Credit Preflight & Checkout Audit).
+
+### 2026-11-17 — T-LD02 — AUDIT COMPLETED / APPROVAL REQUIRED
+- Owner approval: Owner approved proceeding with T-LD02 audit and preflight architecture plan.
+- Initial Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, clean working tree.
+- Files inspected/changed:
+  - Inspected `TapRent.postman_collection.json` (Billing endpoints: `/billing/catalog`, `/billing/entitlements`, `/billing/services/legal_docs/access`, `/billing/checkout`).
+  - Inspected `TapRent - Legal Document API.postman_collection.json` (Paid doc endpoints & 400 insufficient units balance response).
+  - Inspected `src/services/billingApi.ts`, `src/types/billing.ts`, `src/components/billing/PaystackCheckoutModal.tsx`, `src/app/(app)/profile/portal.tsx`.
+- Contract evidence: Confirmed service code `legal_docs`, dynamic pricing plans (`pln_doc_single_01`, `pln_doc_unlimited_01`), 1 credit per paid doc invariant, and Paystack checkout authorization URL response.
+- Automated checks: No code modified (audit phase).
+- Manual QA: NOT RUN (audit-only milestone).
+- Remaining risks/blockers: Awaiting owner approval before implementing code changes.
+- Final Git state: branch `devs`, HEAD `0cc50e9d356c4e4c4eedd6a52fda016031fa816c`, clean working tree (master tasks file updated).
+- Next action / owner decision: Request owner approval for T-LD02 code implementation.
 
 ### Entry template
 
