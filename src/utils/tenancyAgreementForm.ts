@@ -1,7 +1,6 @@
 import {
   GenerateTenancyAgreementRequest,
-  LegalDocWitness,
-  TenancyAgreementPetPolicy,
+  TenancyAgreementPetPolicy
 } from '@/types/documents';
 import { LandlordTenantItem } from '@/types/landlord';
 
@@ -106,8 +105,8 @@ export const INITIAL_TENANCY_AGREEMENT_VALUES: TenancyAgreementFormValues = {
   lasrera_number: '',
   commencement_date: '',
   expiration_date: '',
-  duration_display: 'One (1) Year',
-  governing_state: 'Lagos State',
+  duration_display: '',
+  governing_state: '',
   agreed_rent: '',
   caution_deposit: '',
   service_charge: '',

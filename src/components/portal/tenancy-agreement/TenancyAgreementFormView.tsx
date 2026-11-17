@@ -773,8 +773,8 @@ const styles = StyleSheet.create({
   },
   tenancyTenantName: {
     ...Typography.labelL,
-    fontWeight: '700',
-    color: '#0F172A',
+    textTransform: 'capitalize',
+    color: Palette.neutrals.charcoal
   },
   tenancyPropertyAddr: {
     ...Typography.bodyS,
