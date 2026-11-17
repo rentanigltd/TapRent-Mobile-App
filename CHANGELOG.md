@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor(more): Decompose More Tab into Atomic Components and useMoreMenu Hook
+
+- **State & Menu Hook Extraction ([src/hooks/useMoreMenu.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useMoreMenu.tsx))**:
+  - Encapsulated Redux user and session selectors (`selectUser`, `selectAccountType`, `selectRefreshToken`), Service Provider profile query (`useGetServiceProviderProfileQuery`), trade category formatting (`formatServiceProviderCategoryLabel`), and trial/subscription status text resolution.
+  - Centralized action handlers for modal logout (`handleLogout` with session clearance), agent hiring requests, customer support navigation, profile navigation, and wallet navigation.
+  - Extracted dynamic, role-aware menu sections builder for Landlord, Agent, Tenant, Service Provider, and default roles.
+- **Atomic UI Components ([src/components/more/](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/more))**:
+  - Created `MoreHeader.tsx` for top title and customer support headset button.
+  - Created `MoreProfileCard.tsx` reusing existing `UserAvatar` from `@/utils/avatar`, wallet shortcut icon button, user metadata, role/trade badges, and SP trial/subscription banner.
+  - Created `MoreMenuItemRow.tsx` for individual menu rows supporting danger color variants and chevrons.
+  - Created `MoreMenuSection.tsx` for section card groups with uppercase headings.
+  - Added barrel exports in `src/components/more/index.ts`.
+- **Screen Orchestration ([src/app/(app)/(tabs)/more.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/%28app%29/%28tabs%29/more.tsx))**:
+  - Decomposed screen from 829 lines down to 67 lines of declarative composition.
+- **Automated Verification ([scripts/test_more_refactor.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_more_refactor.mjs))**:
+  - Added 21 automated tests covering hook exports, atomic components, UserAvatar reusability, and screen integration.
+
 ### refactor(messages): Decompose Message Tab into Atomic Components and useConversations Hook
 
 - **State & Sync Hook Extraction ([src/hooks/useConversations.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useConversations.ts))**:

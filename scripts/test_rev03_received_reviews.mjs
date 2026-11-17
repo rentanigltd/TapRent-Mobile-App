@@ -22,7 +22,9 @@ function report(id, title, fn) {
 // ---------------------------------------------------------------------------
 // Source files inspection
 // ---------------------------------------------------------------------------
-const morePath = path.resolve(ROOT, 'src/app/(app)/(tabs)/more.tsx');
+const morePath = fs.existsSync(path.resolve(ROOT, 'src/hooks/useMoreMenu.tsx'))
+  ? path.resolve(ROOT, 'src/hooks/useMoreMenu.tsx')
+  : path.resolve(ROOT, 'src/app/(app)/(tabs)/more.tsx');
 const receivedReviewsPath = path.resolve(ROOT, 'src/app/(app)/profile/received-reviews.tsx');
 const reviewListPath = path.resolve(ROOT, 'src/components/review/ReviewList.tsx');
 const reviewItemPath = path.resolve(ROOT, 'src/components/review/ReviewItem.tsx');

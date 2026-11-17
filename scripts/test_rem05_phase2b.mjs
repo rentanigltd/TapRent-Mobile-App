@@ -81,7 +81,7 @@ const postJobSrc = readProjectFile('src/app/(app)/profile/post-job.tsx');
 const jobPostModalSrc = readProjectFile('src/components/jobs/JobPostModal.tsx');
 const jobFilterModalSrc = readProjectFile('src/components/home/sp-feed/job-feed-filter-modal.tsx');
 const useHomeSrc = readProjectFile('src/hooks/useHome.ts');
-const moreSrc = readProjectFile('src/app/(app)/(tabs)/more.tsx');
+const moreSrc = readProjectFile('src/hooks/useMoreMenu.tsx') + readProjectFile('src/app/(app)/(tabs)/more.tsx');
 const spTypesSrc = readProjectFile('src/types/service-provider.ts');
 
 const locationApi = loadTsModule('src/services/locationApi.ts');
