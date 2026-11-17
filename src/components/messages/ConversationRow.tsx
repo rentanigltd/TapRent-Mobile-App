@@ -6,7 +6,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-interface ConversationRowProps {
+export interface ConversationRowProps {
   conversation: ConversationListItem;
   onPress?: (conversation: ConversationListItem) => void;
 }

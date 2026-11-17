@@ -12,7 +12,7 @@ import Animated, {
     withSpring,
 } from 'react-native-reanimated';
 
-interface SwipeableMessageRowProps {
+export interface SwipeableMessageRowProps {
     children: React.ReactNode;
     onSwipeReply: () => void;
     isSender?: boolean;

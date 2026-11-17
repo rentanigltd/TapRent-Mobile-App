@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### refactor(messages): Decompose Message Tab into Atomic Components and useConversations Hook
+
+- **State & Sync Hook Extraction ([src/hooks/useConversations.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useConversations.ts))**:
+  - Extracted conversation fetching, pagination (`currentPage`, `totalPages`, `hasMore`, `loadMore`), WebSocket debounced syncing via `useChatWebSocket`, unread counts aggregation, tab filtering (`all`, `property`, `service_request`), search query debouncing, and navigation handlers into a dedicated custom hook.
+- **Atomic UI Components ([src/components/messages/](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/messages))**:
+  - Created `MessageHeader.tsx` for top title and action buttons (support and options menu).
+  - Created `MessageSearchBar.tsx` for dedicated search input with badge counters and clear action.
+  - Created `ConversationFilterTabs.tsx` for category filter pills (`All`, `Properties`, `Services`) with live unread counts.
+  - Created `MessageOptionsModal.tsx` for 3-dots popup menu (search toggle, refresh, help).
+  - Added barrel exports in `src/components/messages/index.ts` reusing existing `ConversationList`, `ConversationRow`, and `SwipeableMessageRow`.
+- **Screen Orchestration ([src/app/(app)/(tabs)/message.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/%28app%29/%28tabs%29/message.tsx))**:
+  - Refactored `message.tsx` from 538 lines down to ~90 lines of declarative composition.
+- **Automated Verification ([scripts/test_message_refactor.mjs](file:///Users/macbook/devs/RENTA-MOBILE-APP/scripts/test_message_refactor.mjs))**:
+  - Added 29 automated assertions verifying hook exports, atomic components, prop contracts, and screen integration.
+
 ### fix(listings): Audit, Repair & Complete Configure Slots in Create Listing Step 2 (T24)
 
 - **Pure Slot Validation, Estimation & Exact Payload Builders ([src/utils/listingSlots.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/utils/listingSlots.ts))**:
