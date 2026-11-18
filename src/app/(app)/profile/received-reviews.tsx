@@ -198,6 +198,7 @@ export default function ReceivedReviewsScreen() {
             refreshing={false}
             onRefresh={handleRefresh}
             tintColor={Palette.primary.forestGreen}
+            colors={[Palette.primary.forestGreen]}
           />
         }
       >

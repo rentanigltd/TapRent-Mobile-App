@@ -316,35 +316,12 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
           <Text style={styles.loadingText}>Loading available jobs...</Text>
         </View>
-      ) : filteredJobs.length === 0 ? (
-        <ScrollView
-          contentContainerStyle={styles.emptyContainer}
-          refreshControl={
-            <RefreshControl
-              refreshing={isFetching}
-              onRefresh={refetch}
-              tintColor={Palette.primary.darkGreen}
-            />
-          }
-        >
-          <Ionicons name="construct-outline" size={48} color="#D1D5DB" />
-          <Text style={styles.emptyTitle}>
-            {hasActiveFilters || keyword ? 'No Matching Jobs' : 'No Open Jobs Available'}
-          </Text>
-          <Text style={styles.emptySubtitle}>
-            {hasActiveFilters || keyword
-              ? 'Try widening your location or budget filters.'
-              : 'New client jobs will appear here as they are posted.'}
-          </Text>
-          {hasActiveFilters && (
-            <TouchableOpacity style={styles.clearBtn} onPress={resetFilters}>
-              <Text style={styles.clearBtnText}>Reset Search Filters</Text>
-            </TouchableOpacity>
-          )}
-        </ScrollView>
       ) : (
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            filteredJobs.length === 0 && styles.emptyContainer,
+          ]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -355,7 +332,25 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
             />
           }
         >
-          {filteredJobs.map((job) => {
+          {filteredJobs.length === 0 ? (
+            <>
+              <Ionicons name="construct-outline" size={48} color="#D1D5DB" />
+              <Text style={styles.emptyTitle}>
+                {hasActiveFilters || keyword ? 'No Matching Jobs' : 'No Open Jobs Available'}
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                {hasActiveFilters || keyword
+                  ? 'Try widening your location or budget filters.'
+                  : 'New client jobs will appear here as they are posted.'}
+              </Text>
+              {hasActiveFilters && (
+                <TouchableOpacity style={styles.clearBtn} onPress={resetFilters}>
+                  <Text style={styles.clearBtnText}>Reset Search Filters</Text>
+                </TouchableOpacity>
+              )}
+            </>
+          ) : (
+            filteredJobs.map((job) => {
             const clientName = resolveJobOwnerName(job, 'Verified Client');
             const clientAvatar = job.owner?.avatar_url || '';
             const timeAgo = formatJobDisplayTime(job);
@@ -420,7 +415,8 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
                 </TouchableOpacity>
               </TouchableOpacity>
             );
-          })}
+          })
+          )}
         </ScrollView>
       )}
 

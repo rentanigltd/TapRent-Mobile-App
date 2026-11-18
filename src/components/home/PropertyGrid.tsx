@@ -11,6 +11,7 @@ interface PropertyGridProps {
     refreshing?: boolean;
     onRefresh?: () => void;
     ListHeaderComponent?: React.ReactElement | null;
+    ListEmptyComponent?: React.ReactElement | null;
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
@@ -20,6 +21,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
     refreshing = false,
     onRefresh,
     ListHeaderComponent,
+    ListEmptyComponent,
 }) => {
     const renderItem: ListRenderItem<Property> = ({ item }) => (
         <PropertyCard
@@ -36,7 +38,11 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
             keyExtractor={(item, index) => `${item.id}-${index}`}
             numColumns={2}
             ListHeaderComponent={ListHeaderComponent}
-            contentContainerStyle={styles.listContent}
+            ListEmptyComponent={ListEmptyComponent}
+            contentContainerStyle={[
+                styles.listContent,
+                properties.length === 0 && styles.emptyListContent,
+            ]}
             showsVerticalScrollIndicator={false}
             refreshControl={
                 onRefresh ? (
@@ -56,5 +62,8 @@ const styles = StyleSheet.create({
     listContent: {
         paddingHorizontal: SpacingScale.xs,
         paddingBottom: 100, // Extra space for bottom navigation bar
+    },
+    emptyListContent: {
+        flexGrow: 1,
     },
 });

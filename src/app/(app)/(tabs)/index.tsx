@@ -11,7 +11,7 @@ import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Home = () => {
@@ -132,7 +132,7 @@ const Home = () => {
                     <View style={styles.gridWrapper}>
                         {isFetchingProperties ? (
                             <PropertyGridSkeleton count={6} />
-                        ) : filteredProperties.length > 0 ? (
+                        ) : (
                             <PropertyGrid
                                 properties={filteredProperties}
                                 onPropertyPress={handlePropertyPress}
@@ -148,35 +148,23 @@ const Home = () => {
                                         />
                                     ) : null
                                 }
-                            />
-                        ) : (
-                            <ScrollView
-                                contentContainerStyle={styles.emptyScrollContent}
-                                showsVerticalScrollIndicator={false}
-                                refreshControl={
-                                    <RefreshControl
-                                        refreshing={isRefreshing}
-                                        onRefresh={handleRefresh}
-                                        colors={[Palette.primary.darkGreen]}
-                                        tintColor={Palette.primary.darkGreen}
-                                    />
+                                ListEmptyComponent={
+                                    <View style={styles.emptyContainer}>
+                                        <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
+                                        <Text style={styles.emptyTitle}>No Properties Found</Text>
+                                        <Text style={styles.emptySubtitle}>
+                                            Try adjusting your filters or search terms.
+                                        </Text>
+                                        <TouchableOpacity
+                                            style={styles.resetButton}
+                                            onPress={handleResetFilters}
+                                            activeOpacity={0.8}
+                                        >
+                                            <Text style={styles.resetButtonText}>Reset Filters</Text>
+                                        </TouchableOpacity>
+                                    </View>
                                 }
-                            >
-                                <View style={styles.emptyContainer}>
-                                    <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
-                                    <Text style={styles.emptyTitle}>No Properties Found</Text>
-                                    <Text style={styles.emptySubtitle}>
-                                        Try adjusting your filters or search terms.
-                                    </Text>
-                                    <TouchableOpacity
-                                        style={styles.resetButton}
-                                        onPress={handleResetFilters}
-                                        activeOpacity={0.8}
-                                    >
-                                        <Text style={styles.resetButtonText}>Reset Filters</Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </ScrollView>
+                            />
                         )}
                     </View>
                 </>
@@ -222,6 +210,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: SpacingScale.xl,
+        paddingVertical: 80,
     },
     emptyTitle: {
         ...Typography.h3,

@@ -215,6 +215,7 @@ export default function ListingsScreen() {
                 refreshing={isLoading}
                 onRefresh={refetch}
                 tintColor={Palette.primary.darkGreen}
+                colors={[Palette.primary.darkGreen]}
               />
             }
             renderItem={({ item }) => {

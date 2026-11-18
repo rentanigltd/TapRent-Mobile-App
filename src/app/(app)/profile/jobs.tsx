@@ -72,6 +72,7 @@ export default function MyJobsScreen() {
   const [activeTab, setActiveTab] = useState<string>('all');
   const [selectedJobForApps, setSelectedJobForApps] = useState<JobListing | null>(null);
   const [selectedJobForAudit, setSelectedJobForAudit] = useState<JobListing | null>(null);
+  const [viewingRequest, setViewingRequest] = useState<any | null>(null);
   const [passModalVisible, setPassModalVisible] = useState(false);
   const [requestStatuses, setRequestStatuses] = useState<Record<string, 'accepted' | 'rejected'>>({});
 
@@ -552,6 +553,15 @@ export default function MyJobsScreen() {
                     <TouchableOpacity
                       style={styles.outlineActionBtn}
                       activeOpacity={0.8}
+                      onPress={() => setViewingRequest(req)}
+                    >
+                      <Ionicons name="eye-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={[styles.outlineActionBtnText, { color: Palette.primary.darkGreen }]}>Details</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.outlineActionBtn}
+                      activeOpacity={0.8}
                       onPress={() =>
                         router.push({
                           pathname: '/(app)/message/details',
@@ -929,6 +939,73 @@ export default function MyJobsScreen() {
                   </Text>
                 )}
               </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* View Direct Service Request Details Modal */}
+      <Modal visible={Boolean(viewingRequest)} transparent animationType="slide">
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.dialogCard, { maxHeight: '80%' }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <Text style={styles.dialogTitle}>Service Request Scope</Text>
+              <TouchableOpacity onPress={() => setViewingRequest(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ backgroundColor: Palette.primary.paleGreen, padding: 12, borderRadius: 12, marginBottom: 14 }}>
+                <Text style={{ fontFamily: 'P700', fontSize: 15, color: Palette.primary.darkGreen }}>
+                  {viewingRequest?.senderName}
+                </Text>
+                <Text style={{ fontFamily: 'P400', fontSize: 12, color: Palette.neutrals.ash, marginTop: 2 }}>
+                  Received: {viewingRequest?.dateStr}
+                </Text>
+              </View>
+
+              <Text style={{ fontFamily: 'P600', fontSize: 13, color: Palette.neutrals.ink, marginBottom: 6 }}>Request Details & Scope:</Text>
+              <Text style={{ fontFamily: 'P400', fontSize: 14, color: Palette.neutrals.ink, lineHeight: 22, marginBottom: 16 }}>
+                {viewingRequest?.preview}
+              </Text>
+            </ScrollView>
+
+            <View style={styles.dialogBtnRow}>
+              {viewingRequest?.status !== 'accepted' && viewingRequest?.status !== 'rejected' ? (
+                <>
+                  <TouchableOpacity
+                    style={[styles.deleteBtn, { flex: 1, justifyContent: 'center' }]}
+                    onPress={() => {
+                      const req = viewingRequest;
+                      setViewingRequest(null);
+                      handleRejectReceivedRequest(req);
+                    }}
+                  >
+                    <Ionicons name="close-circle-outline" size={16} color={Palette.semantic.error} />
+                    <Text style={styles.deleteBtnText}>Decline</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.primaryActionBtn, { flex: 1, justifyContent: 'center' }]}
+                    onPress={() => {
+                      const req = viewingRequest;
+                      setViewingRequest(null);
+                      handleAcceptReceivedRequest(req);
+                    }}
+                  >
+                    <Ionicons name="checkmark-circle-outline" size={16} color={Palette.neutrals.white} />
+                    <Text style={styles.primaryActionBtnText}>Accept Request</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <TouchableOpacity
+                  style={[styles.dialogSubmitBtn, { flex: 1, backgroundColor: Palette.primary.darkGreen }]}
+                  onPress={() => setViewingRequest(null)}
+                >
+                  <Text style={styles.dialogSubmitText}>Close</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         </View>

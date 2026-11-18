@@ -73,6 +73,7 @@ export const DirectoryListContent: React.FC<DirectoryListContentProps> = React.m
       refreshing={refreshing}
       onRefresh={onRefresh}
       tintColor={Palette.primary.darkGreen}
+      colors={[Palette.primary.darkGreen]}
     />
   );
 

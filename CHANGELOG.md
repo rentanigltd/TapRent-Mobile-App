@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(stability): Fix Android SwipeRefreshLayout CircularProgressDrawable Crash on Search & Filter Empty States
+
+- **Android Native Crash Resolution ([src/components/home/ServiceProviderJobFeed.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/ServiceProviderJobFeed.tsx), [src/components/home/PropertyGrid.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/PropertyGrid.tsx), [src/app/(app)/(tabs)/index.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/index.tsx))**:
+  - Eliminated `java.lang.ArrayIndexOutOfBoundsException: length=0; index=0` in `CircularProgressDrawable$Ring.setColorIndex` during search/filter zero-result transitions.
+  - Consolidated `ServiceProviderJobFeed` into a single stable `<ScrollView>` container with persistent `RefreshControl` rather than unmounting and remounting separate scroll containers on filter keystrokes.
+  - Added `ListEmptyComponent` support to `PropertyGrid` and integrated empty state handling directly inside the persistent `FlatList`, preventing unmount/remount transitions of native `SwipeRefreshLayout`.
+  - Added missing `colors={[Palette.primary.darkGreen]}` prop to `RefreshControl` across all screens (`ServiceProviderJobFeed`, `PropertyGrid`, `listings.tsx`, `received-reviews.tsx`, `vault/[id].tsx`, `DirectoryListContent.tsx`).
+
 ### feat(client-review): Deliver Milestones 2, 3, and 4 (Rebranding, Keyboard Shift, Dynamic Amenities, Calendar Sorting, Artisan Directory & Wallet Billing)
 
 - **Platform Rebranding to TapRent**:

@@ -172,6 +172,7 @@ export default function DocumentDetailScreen() {
               refreshing={isFetchingDetail && !isLoadingDetail}
               onRefresh={retryDetail}
               tintColor={Palette.primary.darkGreen}
+              colors={[Palette.primary.darkGreen]}
             />
           }
         >
