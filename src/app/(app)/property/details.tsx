@@ -265,6 +265,32 @@ const PropertyDetails = () => {
               ? (rawTotalPackage.startsWith('₦') ? rawTotalPackage : `₦${rawTotalPackage}`)
               : null;
 
+    const isLandlord = Boolean(
+        property?.agentRole === 'Landlord' ||
+        property?.agentRole?.toLowerCase()?.includes('landlord') ||
+        (property as any)?.owner?.role === 'landlord' ||
+        (property as any)?.is_landlord_listing
+    );
+
+    const isShortLet = Boolean(
+        property?.listing_type === 'short_let' ||
+        property?.category === 'Short Let' ||
+        (property as any)?.category?.toLowerCase()?.includes('short') ||
+        property?.pricing_model === 'daily'
+    );
+
+    const isLand = Boolean(
+        property?.listing_type === 'land' ||
+        property?.category === 'Land' ||
+        (property as any)?.category?.toLowerCase()?.includes('land')
+    );
+
+    const isCommercial = Boolean(
+        property?.listing_type === 'commercial' ||
+        property?.category === 'Commercial' ||
+        (property as any)?.category?.toLowerCase()?.includes('commercial')
+    );
+
     const onFavPress = () => {
         Animated.sequence([
             Animated.timing(favScaleAnim, {
@@ -435,11 +461,41 @@ const PropertyDetails = () => {
                     )}
                 </View>
 
-                {/* Main Info Section */}
+                {/* Main Info Section with Prominent Listing Type Badge */}
                 <View style={styles.mainInfoSection}>
+                    <View style={styles.tagRow}>
+                        <View style={styles.categoryBadge}>
+                            <Text style={styles.categoryBadgeText}>
+                                {property.category || (isLand ? 'Land' : isCommercial ? 'Commercial' : 'Residential')}
+                            </Text>
+                        </View>
+                        <View style={[styles.statusBadge, isForSale ? styles.statusBadgeSale : isShortLet ? styles.statusBadgeShortLet : null]}>
+                            <Text style={[styles.statusBadgeText, isForSale ? styles.statusBadgeTextSale : isShortLet ? styles.statusBadgeTextShortLet : null]}>
+                                {isForSale ? 'FOR SALE' : isShortLet ? 'SHORT LET' : 'FOR RENT'}
+                            </Text>
+                        </View>
+                        <View style={[styles.publisherBadge, isLandlord && styles.publisherBadgeLandlord]}>
+                            <Ionicons
+                                name={isLandlord ? 'ribbon-outline' : 'business-outline'}
+                                size={12}
+                                color={isLandlord ? '#B45309' : Palette.primary.darkGreen}
+                            />
+                            <Text style={[styles.publisherBadgeText, isLandlord && styles.publisherBadgeTextLandlord]}>
+                                {isLandlord ? 'Direct Landlord' : 'Verified Agent'}
+                            </Text>
+                        </View>
+                    </View>
+
                     <View style={styles.titlePriceRow}>
                         <Text style={styles.title}>{property.title}</Text>
-                        <Text style={styles.price}>{property.price}</Text>
+                        <View style={{ alignItems: 'flex-end' }}>
+                            <Text style={styles.price}>{property.price}</Text>
+                            {isShortLet ? (
+                                <Text style={styles.pricePeriodText}>/ night</Text>
+                            ) : isRental && property.pricing_model !== 'monthly' && property.pricing_model !== 'per_sqm_per_annum' ? (
+                                <Text style={styles.pricePeriodText}>/ year</Text>
+                            ) : null}
+                        </View>
                     </View>
 
                     <View style={styles.locationRow}>
@@ -583,12 +639,7 @@ const PropertyDetails = () => {
                     </Text>
                 </View>
 
-                {/* Section 7: Reviews & Ratings Section */}
-                <View style={styles.sectionContainer}>
-                    <ReviewList targetType="listing" targetId={property.id} />
-                </View>
-
-                {/* Section 8: Publisher information */}
+                {/* Section 7: Publisher information */}
                 <View style={styles.agentCard}>
                     <TouchableOpacity
                         style={styles.agentInfoRow}
@@ -601,7 +652,9 @@ const PropertyDetails = () => {
                                 <Text style={styles.agentName}>{property.agentName}</Text>
                                 <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
                             </View>
-                            <Text style={styles.agentRole}>{property.agentRole || 'Verified Property Landlord'}</Text>
+                            <Text style={styles.agentRole}>
+                                {property.agentRole || (isLandlord ? 'Verified Property Landlord' : 'Verified Property Agent')}
+                            </Text>
                         </View>
                     </TouchableOpacity>
 
@@ -612,7 +665,9 @@ const PropertyDetails = () => {
                             activeOpacity={0.8}
                         >
                             <Ionicons name="call-outline" size={16} color={Palette.primary.darkGreen} />
-                            <Text style={styles.agentCallText}>Call Agent</Text>
+                            <Text style={styles.agentCallText}>
+                                {isLandlord ? 'Call Landlord' : 'Call Agent'}
+                            </Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -621,9 +676,16 @@ const PropertyDetails = () => {
                             activeOpacity={0.8}
                         >
                             <Ionicons name="chatbubble-ellipses-outline" size={16} color={Palette.neutrals.white} />
-                            <Text style={styles.agentMessageText}>Message</Text>
+                            <Text style={styles.agentMessageText}>
+                                {isLandlord ? 'Message Landlord' : 'Message Agent'}
+                            </Text>
                         </TouchableOpacity>
                     </View>
+                </View>
+
+                {/* Reviews & Ratings Section */}
+                <View style={styles.sectionContainer}>
+                    <ReviewList targetType="listing" targetId={property.id} />
                 </View>
 
                 {/* PROPERTY YOU MAY ALSO LIKE (Boosted / Similar Listings Carousel) */}
@@ -810,29 +872,14 @@ const PropertyDetails = () => {
                     </TouchableOpacity>
                 ) : null}
 
-                {isRejected ? (
-                    <TouchableOpacity
-                        style={styles.contactLandlordButton}
-                        onPress={handleMessageAgent}
-                        activeOpacity={0.85}
-                    >
-                        <Ionicons
-                            name="chatbubble-ellipses-outline"
-                            size={16}
-                            color={Palette.neutrals.white}
-                            style={{ marginRight: 6 }}
-                        />
-                        <Text style={styles.contactLandlordButtonText}>Contact Landlord</Text>
-                    </TouchableOpacity>
-                ) : (
-                    <TouchableOpacity
-                        style={styles.bookButton}
-                        onPress={handleBookInspection}
-                        activeOpacity={0.85}
-                    >
-                        <Text style={styles.bookButtonText}>Book Inspection</Text>
-                    </TouchableOpacity>
-                )}
+                <TouchableOpacity
+                    style={styles.bookButton}
+                    onPress={handleBookInspection}
+                    activeOpacity={0.85}
+                >
+                    <Ionicons name="calendar-outline" size={16} color={Palette.neutrals.white} style={{ marginRight: 6 }} />
+                    <Text style={styles.bookButtonText}>Book Inspection</Text>
+                </TouchableOpacity>
             </View>
 
             {/* Full-Screen Unobstructed Image Viewer Modal */}
@@ -1049,6 +1096,83 @@ const styles = StyleSheet.create({
         paddingHorizontal: SpacingScale.lg,
         paddingTop: SpacingScale.lg,
         paddingBottom: SpacingScale.md,
+    },
+    tagRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 10,
+    },
+    categoryBadge: {
+        backgroundColor: Palette.primary.paleGreen,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
+    },
+    categoryBadgeText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+        fontSize: 11,
+    },
+    statusBadge: {
+        backgroundColor: '#ECFDF5',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#A7F3D0',
+    },
+    statusBadgeSale: {
+        backgroundColor: '#FEF3C7',
+        borderColor: '#F59E0B',
+    },
+    statusBadgeShortLet: {
+        backgroundColor: '#EFF6FF',
+        borderColor: '#93C5FD',
+    },
+    statusBadgeText: {
+        fontSize: 10,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
+    },
+    statusBadgeTextSale: {
+        color: '#B45309',
+    },
+    statusBadgeTextShortLet: {
+        color: '#1D4ED8',
+    },
+    publisherBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: '#F3F4F6',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: '#E5E7EB',
+    },
+    publisherBadgeLandlord: {
+        backgroundColor: '#FFFBEB',
+        borderColor: '#FDE68A',
+    },
+    publisherBadgeText: {
+        fontSize: 10,
+        fontFamily: 'P600',
+        color: Palette.primary.darkGreen,
+    },
+    publisherBadgeTextLandlord: {
+        color: '#B45309',
+    },
+    pricePeriodText: {
+        fontSize: 12,
+        fontFamily: 'P500',
+        color: Palette.neutrals.ash,
+        marginTop: 2,
     },
     titlePriceRow: {
         flexDirection: 'row',

@@ -642,7 +642,7 @@ export default function CalendarScreen() {
                     style={{ marginRight: 4 }}
                   />
                   <Text style={styles.confirmAttendanceBtnText}>
-                    Confirm Attendance
+                    Confirm Inspection Complete
                   </Text>
                 </TouchableOpacity>
               )}
@@ -660,7 +660,7 @@ export default function CalendarScreen() {
                     style={{ marginRight: 4 }}
                   />
                   <Text style={styles.confirmAttendanceBtnText}>
-                    Confirm Host Attendance
+                    Confirm Inspection Complete
                   </Text>
                 </TouchableOpacity>
               )}

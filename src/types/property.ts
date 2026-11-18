@@ -364,6 +364,7 @@ export interface BackendPropertyApiItem {
   owner_id?: string;
   listing_id?: string;
   listing_type?: ListingType | string;
+  category?: string;
   status?: ListingStatus | string;
   price?: number | string;
   inspection_fee?: number;
@@ -466,6 +467,7 @@ export interface Property {
   owner_id?: string;
   listing_id?: string;
   listing_type?: ListingType | string;
+  category?: string;
   status?: ListingStatus | string;
   title: string;
   price: string;

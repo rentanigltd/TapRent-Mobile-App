@@ -20,6 +20,7 @@ export interface User {
     lga?: string;
     is_prime_user?: boolean;
     isPrimeUser?: boolean;
+    lastNameChangeDate?: string;
 }
 
 export interface AuthState {

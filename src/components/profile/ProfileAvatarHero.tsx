@@ -22,6 +22,7 @@ interface ProfileAvatarHeroProps {
   joinedDate?: string;
   ratingStars?: number;
   isPrimeUser?: boolean;
+  isNameLocked?: boolean;
 }
 
 export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
@@ -35,6 +36,7 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
   joinedDate = 'Joined since July 2026',
   ratingStars = 5,
   isPrimeUser = false,
+  isNameLocked = false,
 }) => {
   return (
     <View style={styles.avatarSection}>
@@ -62,9 +64,10 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
 
       {isEditing ? (
         <TextInput
-          style={styles.editNameInput}
+          style={[styles.editNameInput, isNameLocked && { opacity: 0.7, color: '#6B7280' }]}
           value={editName}
-          onChangeText={onNameChange}
+          onChangeText={isNameLocked ? undefined : onNameChange}
+          editable={!isNameLocked}
           placeholder="Full Name"
           placeholderTextColor="#9CA3AF"
         />

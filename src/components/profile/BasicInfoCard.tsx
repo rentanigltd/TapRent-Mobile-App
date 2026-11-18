@@ -26,6 +26,8 @@ interface BasicInfoCardProps {
   onEditPress: () => void;
   onVerifyPhone: () => void;
   onVerifyEmail: () => void;
+  isNameLocked?: boolean;
+  nameCooldownDaysRemaining?: number;
 }
 
 export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
@@ -50,6 +52,8 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
   onEditPress,
   onVerifyPhone,
   onVerifyEmail,
+  isNameLocked = false,
+  nameCooldownDaysRemaining = 0,
 }) => {
   return (
     <View style={styles.card}>
@@ -68,16 +72,23 @@ export const BasicInfoCard: React.FC<BasicInfoCardProps> = ({
         {isEditing ? (
           <View style={{ flex: 1 }}>
             <TextInput
-              style={styles.inlineInput}
+              style={[styles.inlineInput, isNameLocked && styles.inlineInputDisabled]}
               value={editName}
-              onChangeText={onNameChange}
+              onChangeText={isNameLocked ? undefined : onNameChange}
+              editable={!isNameLocked}
               placeholder="Full Name"
               placeholderTextColor="#9CA3AF"
             />
-            <View style={styles.cooldownNoticeRow}>
-              <Ionicons name="information-circle-outline" size={12} color="#D97706" />
-              <Text style={styles.cooldownNoticeText}>
-                Name changes are restricted to once every 90 days.
+            <View style={[styles.cooldownNoticeRow, isNameLocked && styles.cooldownNoticeRowLocked]}>
+              <Ionicons
+                name={isNameLocked ? 'lock-closed' : 'information-circle-outline'}
+                size={12}
+                color={isNameLocked ? Palette.semantic.error : '#D97706'}
+              />
+              <Text style={[styles.cooldownNoticeText, isNameLocked && styles.cooldownNoticeTextLocked]}>
+                {isNameLocked
+                  ? `Name locked. You can update your name again in ${nameCooldownDaysRemaining} day${nameCooldownDaysRemaining === 1 ? '' : 's'}.`
+                  : 'Name changes are restricted to once every 90 days.'}
               </Text>
             </View>
           </View>
@@ -283,5 +294,24 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: 'P500',
     color: '#D97706',
+  },
+  inlineInputDisabled: {
+    backgroundColor: '#F3F4F6',
+    borderColor: '#E5E7EB',
+    color: '#6B7280',
+  },
+  cooldownNoticeRowLocked: {
+    backgroundColor: '#FEF2F2',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#FEE2E2',
+    marginTop: 6,
+  },
+  cooldownNoticeTextLocked: {
+    color: Palette.semantic.error,
+    fontSize: 10,
+    fontFamily: 'P600',
   },
 });

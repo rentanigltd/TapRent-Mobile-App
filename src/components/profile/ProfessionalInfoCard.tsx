@@ -145,7 +145,7 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
   const formattedApproval = formatApprovalStatus(approvalStatus);
   const categoryResolution = category ? resolveServiceProviderCategory(category) : null;
   const isCategoryLockedAndSupported = Boolean(
-    category && categoryResolution?.status === 'supported'
+    approvalStatus === 'approved' && category && categoryResolution?.status === 'supported'
   );
   const isCategoryUnsupported = Boolean(
     category && categoryResolution && categoryResolution.status !== 'supported'

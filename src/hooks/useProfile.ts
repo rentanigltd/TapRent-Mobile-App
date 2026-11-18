@@ -372,25 +372,36 @@ export function useProfile() {
     }
   };
 
+  // 90-Day Name Change Cooldown Calculation
+  const lastNameChangeDate =
+    (user as any)?.lastNameChangeDate ||
+    (generalData as any)?.lastNameChangeDate ||
+    (generalData?.kyc as any)?.last_name_change_at;
+
+  let isNameLocked = false;
+  let nameCooldownDaysRemaining = 0;
+
+  if (lastNameChangeDate) {
+    const lastChangeMs = new Date(lastNameChangeDate).getTime();
+    if (!isNaN(lastChangeMs)) {
+      const elapsedDays = Math.floor((Date.now() - lastChangeMs) / (1000 * 60 * 60 * 24));
+      if (elapsedDays < 90) {
+        isNameLocked = true;
+        nameCooldownDaysRemaining = 90 - elapsedDays;
+      }
+    }
+  }
+
   const handleSaveProfile = async () => {
     try {
       // 0. Enforce 90-day name change restriction
-      // BACKEND BLOCKED — server-side enforcement required.
       const isNameChanged = editName.trim() && editName.trim() !== userName.trim();
-      if (isNameChanged) {
-        const lastChangeStr = (user as any)?.lastNameChangeDate;
-        if (lastChangeStr) {
-          const lastChangeMs = new Date(lastChangeStr).getTime();
-          const diffDays = Math.floor((Date.now() - lastChangeMs) / (1000 * 60 * 60 * 24));
-          if (diffDays < 90) {
-            const remaining = 90 - diffDays;
-            modal.error({
-              title: "Name Change Restricted",
-              message: `Account name can only be changed once every 90 days to prevent identity fraud. You have ${remaining} day(s) remaining before you can update your name.`,
-            });
-            return;
-          }
-        }
+      if (isNameChanged && isNameLocked) {
+        modal.error({
+          title: "Name Change Restricted",
+          message: `Account name can only be changed once every 90 days to prevent identity fraud. You have ${nameCooldownDaysRemaining} day(s) remaining before you can update your name.`,
+        });
+        return;
       }
 
       // 0b. Pre-validate Service Provider category before mutating profile (SP-001)
@@ -426,13 +437,17 @@ export function useProfile() {
         }
       }
 
-      // 1. General Profile / KYC Update
+      // 1. General Profile / KYC Update (Strict Postman Update Profile KYC contract)
+      const finalFullName = (!isNameLocked && editName.trim())
+        ? editName.trim()
+        : (generalData?.full_name || editName.trim() || undefined);
+
       const kycPayload: UpdateGeneralKycPayload = {
+        full_name: finalFullName,
         country: generalData?.kyc?.country || "Nigeria",
         state: editState || generalData?.kyc?.state || undefined,
         lga: editLga || generalData?.kyc?.lga || undefined,
-        avatar_url: editAvatar || userAvatar || undefined,
-        full_name: editName.trim() || undefined,
+        avatar_url: editAvatar || userAvatar || generalData?.kyc?.avatar_url || undefined,
       };
 
       // Preserve existing verified/submitted KYC identity fields; do not fabricate numbers
@@ -745,5 +760,7 @@ export function useProfile() {
     refetchTenantProfile,
     isSavingGuarantor,
     handleLogoutPress,
+    isNameLocked,
+    nameCooldownDaysRemaining,
   };
 }

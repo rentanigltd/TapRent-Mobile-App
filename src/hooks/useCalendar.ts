@@ -588,43 +588,52 @@ export function useCalendar() {
   // Action: Dual Attendance Confirmation (POST /confirm-tenant or POST /confirm-host)
   const handleConfirmAttendance = useCallback(
     async (inspectionId: string) => {
-      try {
-        let res: any;
-        if (accountType === 'Tenant') {
-          res = await confirmTenantApi(inspectionId).unwrap();
-        } else {
-          res = await confirmHostApi(inspectionId).unwrap();
-        }
+      modal.info({
+        title: 'Confirm Inspection Complete',
+        message:
+          'By confirming inspection completion, you verify that the property inspection was carried out. For tenants, this action triggers the final settlement and release of the inspection fee to the host/agent in charge.',
+        confirmLabel: 'Confirm Complete',
+        cancelLabel: 'Cancel',
+        onConfirm: async () => {
+          try {
+            let res: any;
+            if (accountType === 'Tenant') {
+              res = await confirmTenantApi(inspectionId).unwrap();
+            } else {
+              res = await confirmHostApi(inspectionId).unwrap();
+            }
 
-        if (res?.error || res?.success === false) {
-          modal.error({
-            title: 'Confirmation Failed',
-            message:
-              res?.message || res?.error || 'Unable to confirm inspection attendance.',
-          });
-          return;
-        }
+            if (res?.error || res?.success === false) {
+              modal.error({
+                title: 'Confirmation Failed',
+                message:
+                  res?.message || res?.error || 'Unable to confirm inspection completion.',
+              });
+              return;
+            }
 
-        modal.success({
-          title: 'Attendance Confirmed',
-          message:
-            res?.message ||
-            (accountType === 'Tenant'
-              ? 'Your attendance has been confirmed.'
-              : 'Host attendance confirmed. Inspection marks completed once both parties confirm.'),
-        });
-        refetch();
-      } catch (err: any) {
-        const errorMessage =
-          err?.data?.error ||
-          err?.data?.message ||
-          err?.message ||
-          'Failed to confirm attendance on the server.';
-        modal.error({
-          title: 'Confirmation Failed',
-          message: errorMessage,
-        });
-      }
+            modal.success({
+              title: 'Inspection Complete',
+              message:
+                res?.message ||
+                (accountType === 'Tenant'
+                  ? 'Inspection marked as complete. Thank you for verifying!'
+                  : 'Host verification complete. Inspection marks completed once both parties confirm.'),
+            });
+            refetch();
+          } catch (err: any) {
+            const errorMessage =
+              err?.data?.error ||
+              err?.data?.message ||
+              err?.message ||
+              'Failed to confirm inspection completion on the server.';
+            modal.error({
+              title: 'Confirmation Failed',
+              message: errorMessage,
+            });
+          }
+        },
+      });
     },
     [accountType, confirmTenantApi, confirmHostApi, modal, refetch]
   );

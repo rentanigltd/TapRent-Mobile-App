@@ -132,7 +132,12 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                     <Text style={styles.title} numberOfLines={1}>
                         {titleDisplay}
                     </Text>
-                    <Text style={styles.price}>{priceDisplay}</Text>
+                    <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={styles.price}>{priceDisplay}</Text>
+                        {property.listing_type === 'short_let' || property.category === 'Short Let' ? (
+                            <Text style={{ fontSize: 9, fontFamily: 'P500', color: Palette.neutrals.mist }}>/night</Text>
+                        ) : null}
+                    </View>
                 </View>
 
                 <Text style={styles.description} numberOfLines={2}>

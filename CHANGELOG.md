@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(client-review): Deliver Phase 2 Remediation (Postman KYC Payload, 90-Day Name Guard, Property View Parity, Inspection Attendance Completion & Job Search)
+
+- **Postman Update Profile KYC Alignment & 90-Day Anti-Fraud Name Cooldown ([src/hooks/useProfile.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useProfile.ts), [src/components/profile/BasicInfoCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/profile/BasicInfoCard.tsx), [src/components/profile/ProfileAvatarHero.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/profile/ProfileAvatarHero.tsx))**:
+  - Implemented exact Postman `PATCH /user/profile` payload (`full_name`, `country`, `state`, `lga`, `id_type`, `id_number`, `id_image_url`, `avatar_url`).
+  - Enforced 90-day anti-fraud cooldown on name updates: disabled name text input, displayed locked icon with remaining days indicator, and added pre-save validation guard.
+- **Property View Parity & Dynamic Actions ([src/app/(app)/property/details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/property/details.tsx), [src/components/home/PropertyCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/PropertyCard.tsx))**:
+  - Reorganized property view into the requested 7-section layout with prominent listing status badges (`FOR RENT`, `FOR SALE`, `SHORT LET`) and category badges.
+  - Formatted short let pricing frequency as `/night` instead of defaulting to `/annum`.
+  - Added dynamic publisher contact actions (`"Call Landlord"` vs `"Call Agent"` and `"Message Landlord"` vs `"Message Agent"`).
+  - Kept `"Book Inspection"` permanently accessible in the bottom sticky action bar regardless of application status or landlord ownership.
+- **Calendar Inspection Attendance Completion & Escrow Disclaimer ([src/app/(app)/profile/calendar.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/calendar.tsx), [src/hooks/useCalendar.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useCalendar.ts))**:
+  - Renamed button from `"Confirm Host Attendance"` to `"Confirm Inspection Complete"`.
+  - Added confirmation modal with clear escrow settlement disclaimer informing the tenant that verifying completion triggers the release of the inspection fee to the host/agent.
+- **Service Provider Taxonomy & Trial Safeguard ([src/components/profile/ProfessionalInfoCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/profile/ProfessionalInfoCard.tsx), [src/hooks/useJobDetails.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useJobDetails.ts))**:
+  - Harmonized trade taxonomy: unlocked trade category selection during edit when profile is pending review so users can select from `SERVICE_PROVIDER_CATEGORIES`.
+  - Added role check before claiming 30-day artisan trial to prevent raw `"Service provider account not found"` backend rejections.
+- **Posted Jobs & Proposals Search Filter ([src/app/(app)/profile/jobs.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/profile/jobs.tsx))**:
+  - Added search input bar to "My Jobs" / "My Proposals" screen to filter by job title, trade category, location, and description.
+
 ### fix(stability): Fix Android SwipeRefreshLayout CircularProgressDrawable Crash on Search & Filter Empty States
 
 - **Android Native Crash Resolution ([src/components/home/ServiceProviderJobFeed.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/ServiceProviderJobFeed.tsx), [src/components/home/PropertyGrid.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/home/PropertyGrid.tsx), [src/app/(app)/(tabs)/index.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/(tabs)/index.tsx))**:

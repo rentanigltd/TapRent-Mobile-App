@@ -146,10 +146,8 @@ function toCleanString(val: unknown): string | null {
   return null;
 }
 
-/**
- * Parses a positive Naira amount from a number or currency string.
- * Never invents a number from null, undefined, empty string, or zero.
- */
+//Parses a positive Naira amount from a number or currency string.
+
 export function parseNairaAmount(val: unknown): number | null {
   if (val === null || val === undefined || val === '') {
     return null;
@@ -452,7 +450,7 @@ export function normalizeTenantApplication(
 
   const matchedProperty =
     verifiedProperty &&
-    (!verifiedProperty.id || !propertyId || verifiedProperty.id === propertyId)
+      (!verifiedProperty.id || !propertyId || verifiedProperty.id === propertyId)
       ? verifiedProperty
       : null;
 
@@ -572,7 +570,7 @@ export function normalizeLandlordApplication(
 
   const matchedProperty =
     verifiedProperty &&
-    (!verifiedProperty.id || !propertyId || verifiedProperty.id === propertyId)
+      (!verifiedProperty.id || !propertyId || verifiedProperty.id === propertyId)
       ? verifiedProperty
       : null;
 

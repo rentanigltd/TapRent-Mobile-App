@@ -122,6 +122,9 @@ export interface JobApplication {
   estimated_duration_days: number;
   message: string;
   status: 'pending' | 'accepted' | 'rejected' | 'withdrawn';
+  job_title?: string;
+  job_category?: string;
+  job?: Partial<JobListing>;
   created_at: string;
   updated_at: string;
   applicant?: {

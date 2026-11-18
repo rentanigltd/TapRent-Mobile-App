@@ -78,6 +78,8 @@ export default function ProfileScreen() {
     tenantProfileError,
     refetchTenantProfile,
     isSavingGuarantor,
+    isNameLocked,
+    nameCooldownDaysRemaining,
   } = useProfile();
 
   return (
@@ -114,6 +116,7 @@ export default function ProfileScreen() {
           onNameChange={setEditName}
           onPickAvatar={handlePickAvatar}
           isPrimeUser={isPrimeUser}
+          isNameLocked={isNameLocked}
         />
 
         {/* Basic Information Section */}
@@ -137,6 +140,8 @@ export default function ProfileScreen() {
           onStateSelect={handleStateSelect}
           onLgaSelect={setEditLga}
           onEditPress={() => setIsEditing(true)}
+          isNameLocked={isNameLocked}
+          nameCooldownDaysRemaining={nameCooldownDaysRemaining}
           onVerifyPhone={() =>
             router.push({
               pathname: '/(app)/verification',

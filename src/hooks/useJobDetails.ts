@@ -15,9 +15,11 @@ import {
   resolveJobApplicationCount,
   resolveJobOwnerName,
 } from "@/utils/jobFormatting";
+import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 
 export interface JobDetailsData {
   id: string;
@@ -53,6 +55,8 @@ export function useJobDetails() {
   const params = useLocalSearchParams<{ id?: string }>();
   const jobId = params.id || "";
   const { modal } = useToast();
+  const user = useSelector(selectUser);
+  const accountType = useSelector(selectAccountType);
 
   const {
     data: jobData,
@@ -277,6 +281,19 @@ export function useJobDetails() {
   };
 
   const handleClaimTrial = async () => {
+    if (accountType !== 'Service Provider' && user?.accountType !== 'Service Provider') {
+      modal.info({
+        title: "Artisan Profile Required",
+        message: "The 30-day free trial is exclusively for registered Service Providers / Artisans. Please switch your persona or complete your Service Provider profile setup to claim your trial.",
+        confirmLabel: "Setup Profile",
+        cancelLabel: "Cancel",
+        onConfirm: () => {
+          router.push('/(app)/profile/switch-type' as any);
+        },
+      });
+      return;
+    }
+
     try {
       const res = await claimTrialMutation().unwrap();
       modal.success({

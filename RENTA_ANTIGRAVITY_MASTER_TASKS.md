@@ -478,6 +478,31 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Final Git state: branch `devs`, HEAD `c3680aa`, 0 staged, 2 unstaged (`CHANGELOG.md`, `RENTA_ANTIGRAVITY_MASTER_TASKS.md`).
 - Next action / owner decision: Backlog 100% complete. Ready for EAS build generation, internal preview distribution, or production submission.
 
+### 2026-11-18 — Client Feedback Remediation Phase 2 — IMPLEMENTED — DEVICE QA PENDING
+- Owner approval: Yes, owner approved Phase 2 implementation plan with explicit instructions to follow Postman contracts strictly, apply the specified `PATCH {{apiUrl}}/user/profile` KYC payload, enforce the 90-day anti-fraud name cooldown, and prevent data fabrication.
+- Initial Git state: branch `devs`, HEAD `26958c650391464101485998567739f8e4369bdb`, clean working tree.
+- Files inspected/changed:
+  - `src/types/user.ts`: Added `lastNameChangeDate?: string` to `User` interface.
+  - `src/hooks/useProfile.ts`: Implemented exact Postman `PATCH /user/profile` KYC payload (`full_name`, `country`, `state`, `lga`, `id_type`, `id_number`, `id_image_url`, `avatar_url`), enforced 90-day name update cooldown, returned `isNameLocked` and `nameCooldownDaysRemaining`.
+  - `src/components/profile/BasicInfoCard.tsx` & `src/components/profile/ProfileAvatarHero.tsx`: Disabled name input when `isNameLocked` is active, rendered lock icon, and displayed remaining cooldown days.
+  - `src/app/(app)/property/details.tsx`: Reorganized view into 7-section layout with prominent listing type badge (`FOR RENT`, `FOR SALE`, `SHORT LET`), short let pricing frequency (`/night`), dynamic call actions (`"Call Landlord"` vs `"Call Agent"`), and permanent `"Book Inspection"` bottom bar access.
+  - `src/components/home/PropertyCard.tsx`: Added `/night` indicator for short let listings.
+  - `src/app/(app)/profile/calendar.tsx`: Renamed button to `"Confirm Inspection Complete"`.
+  - `src/hooks/useCalendar.ts`: Mounted confirmation modal with clear escrow settlement disclaimer informing tenant that verification triggers inspection fee release to host/agent.
+  - `src/components/profile/ProfessionalInfoCard.tsx`: Unlocked trade selection during edit when profile is pending review.
+  - `src/hooks/useJobDetails.ts`: Added role guard before calling `claimTrialMutation` to prevent `"Service provider account not found"` raw backend errors.
+  - `src/app/(app)/profile/jobs.tsx`: Added keyword search filter bar to "My Jobs" / "My Proposals".
+- Contract evidence: `TapRent.postman_collection.json` (`Update Profile KYC Information`, `Confirm Inspection`, `Claim 30-Day Free Trial`, `Get My Posted Jobs`).
+- Automated checks:
+  - `tsc --noEmit --incremental false`: Exit code 0 (clean, 0 errors).
+  - `test_milestones_all_fixes.mjs`: 48/48 PASS.
+  - `test_phase2_client_fixes.mjs`: 10/10 PASS.
+  - Total automated assertions: 58 passed, 0 failed.
+- Manual QA: Device QA pending for owner on physical device.
+- Remaining risks/blockers: None. Zero Git mutations performed.
+- Final Git state: branch `devs`, HEAD `26958c650391464101485998567739f8e4369bdb`, 0 staged, 17 unstaged, 1 untracked (`scripts/test_phase2_client_fixes.mjs`).
+- Next action / owner decision: Owner verifies physical device QA for Phase 2 remediations.
+
 ### Entry template
 
 ```markdown

@@ -29,7 +29,7 @@ import {
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -401,9 +401,36 @@ export default function MyJobsScreen() {
     }
   };
 
-  const filteredProposals = isArtisan
-    ? (artisanProposals || []).filter((p) => (activeTab === 'all' ? true : p.status === activeTab))
-    : [];
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const displayedClientJobs = useMemo(() => {
+    if (!clientJobs) return [];
+    if (!searchQuery.trim()) return clientJobs;
+    const q = searchQuery.toLowerCase().trim();
+    return clientJobs.filter((j) => {
+      const title = (j.title || '').toLowerCase();
+      const category = (j.category || '').toLowerCase();
+      const city = (j.city || '').toLowerCase();
+      const state = (j.state || '').toLowerCase();
+      const description = (j.description || '').toLowerCase();
+      return title.includes(q) || category.includes(q) || city.includes(q) || state.includes(q) || description.includes(q);
+    });
+  }, [clientJobs, searchQuery]);
+
+  const filteredProposals = useMemo(() => {
+    if (!artisanProposals) return [];
+    let list = artisanProposals.filter((p) => (activeTab === 'all' ? true : p.status === activeTab));
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((p) => {
+        const title = (p.job_title || (p.job as any)?.title || '').toLowerCase();
+        const category = (p.job_category || (p.job as any)?.category || '').toLowerCase();
+        const message = (p.message || '').toLowerCase();
+        return title.includes(q) || category.includes(q) || message.includes(q);
+      });
+    }
+    return list;
+  }, [artisanProposals, activeTab, searchQuery]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -453,6 +480,23 @@ export default function MyJobsScreen() {
             );
           })}
         </ScrollView>
+      </View>
+
+      {/* Search Input for Posted Jobs & Proposals */}
+      <View style={styles.searchBarWrapper}>
+        <Ionicons name="search-outline" size={18} color="#9CA3AF" style={{ marginRight: 8 }} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder={isArtisan ? "Search my proposals..." : "Search my posted jobs..."}
+          placeholderTextColor="#9CA3AF"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        {searchQuery ? (
+          <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {/* Main Content */}
@@ -676,26 +720,42 @@ export default function MyJobsScreen() {
           )
         ) : (
           /* Client Posted Jobs View */
-          !clientJobs || clientJobs.length === 0 ? (
+          !displayedClientJobs || displayedClientJobs.length === 0 ? (
             <View style={styles.emptyCard}>
               <Ionicons name="briefcase-outline" size={48} color={Palette.neutrals.ash} />
-              <Text style={styles.emptyTitle}>No Jobs Found</Text>
+              <Text style={styles.emptyTitle}>
+                {searchQuery ? 'No Matching Jobs' : 'No Jobs Found'}
+              </Text>
               <Text style={styles.emptySub}>
-                {activeTab === 'all'
+                {searchQuery
+                  ? `No jobs match your search for "${searchQuery}".`
+                  : activeTab === 'all'
                   ? 'You have not posted any jobs yet.'
                   : `No jobs currently in ${activeTab.replace('_', ' ')} status.`}
               </Text>
               <TouchableOpacity
                 style={styles.emptyCta}
                 activeOpacity={0.85}
-                onPress={() => router.push('/(app)/profile/post-job' as any)}
+                onPress={() => {
+                  if (searchQuery) {
+                    setSearchQuery('');
+                  } else {
+                    router.push('/(app)/profile/post-job' as any);
+                  }
+                }}
               >
-                <Ionicons name="add-circle-outline" size={18} color={Palette.neutrals.white} />
-                <Text style={styles.emptyCtaText}>Post a Job</Text>
+                <Ionicons
+                  name={searchQuery ? 'close-circle-outline' : 'add-circle-outline'}
+                  size={18}
+                  color={Palette.neutrals.white}
+                />
+                <Text style={styles.emptyCtaText}>
+                  {searchQuery ? 'Clear Search' : 'Post a Job'}
+                </Text>
               </TouchableOpacity>
             </View>
           ) : (
-            clientJobs.map((job) => {
+            displayedClientJobs.map((job) => {
               const statusConfig = getStatusColor(job.status);
               const budgetStr = job.budget_amount ? `₦${job.budget_amount.toLocaleString()}` : 'Negotiable';
               const locationStr = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
@@ -1059,6 +1119,22 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.neutrals.white,
     borderBottomWidth: 1,
     borderBottomColor: Palette.neutrals.border,
+  },
+  searchBarWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.neutrals.white,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: Palette.neutrals.border,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+    paddingVertical: 0,
   },
   tabsScroll: {
     paddingHorizontal: SpacingScale.md,
