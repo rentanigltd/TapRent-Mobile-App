@@ -74,10 +74,10 @@ export const ChatOptionsModal: React.FC<ChatOptionsModalProps> = React.memo(({
                     onClearChatPress();
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel="Clear chat history"
+                  accessibilityLabel="Delete chat"
                 >
                   <Ionicons name="trash-outline" size={18} color="#EF4444" />
-                  <Text style={[styles.menuText, styles.dangerText]}>Clear Chat</Text>
+                  <Text style={[styles.menuText, styles.dangerText]}>Delete Chat</Text>
                 </TouchableOpacity>
               )}
             </View>

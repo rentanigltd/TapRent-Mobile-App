@@ -167,13 +167,6 @@ export default function NotificationDetailScreen() {
   })();
 
   const handleActionPress = () => {
-    if (targetPropertyId) {
-      router.push({
-        pathname: '/(app)/property/details',
-        params: { id: targetPropertyId },
-      } as any);
-      return;
-    }
     const lower = `${title} ${description} ${type}`.toLowerCase();
     if (targetInspectionId || lower.includes('inspection') || lower.includes('calendar')) {
       router.push({
@@ -185,8 +178,31 @@ export default function NotificationDetailScreen() {
       } as any);
       return;
     }
+    if (targetPropertyId) {
+      router.push({
+        pathname: '/(app)/property/details',
+        params: { id: targetPropertyId },
+      } as any);
+      return;
+    }
     if (isPropertyMatchAlert || lower.includes('match alert')) {
       router.push('/(app)/tenant/match-alerts');
+      return;
+    }
+    if (lower.includes('job') || lower.includes('proposal') || lower.includes('quote')) {
+      router.push('/(app)/profile/jobs' as any);
+      return;
+    }
+    if (lower.includes('lease') || lower.includes('tenancy') || lower.includes('invitation')) {
+      router.push('/(app)/profile/porter' as any);
+      return;
+    }
+    if (lower.includes('document') || lower.includes('agreement') || lower.includes('vault')) {
+      router.push('/(app)/profile/legal-doc/vault' as any);
+      return;
+    }
+    if (lower.includes('wallet') || lower.includes('withdrawal') || lower.includes('payout')) {
+      router.push('/(app)/wallet' as any);
       return;
     }
     if (lower.includes('message') || lower.includes('chat') || lower.includes('photo')) {
@@ -201,9 +217,6 @@ export default function NotificationDetailScreen() {
   };
 
   const getActionLabel = () => {
-    if (targetPropertyId) {
-      return 'View Matched Property';
-    }
     const lower = `${title} ${description} ${type}`.toLowerCase();
     if (targetInspectionId) {
       return targetPaymentRef ? 'Verify Inspection Payment' : 'View Inspection in Calendar';
@@ -211,8 +224,23 @@ export default function NotificationDetailScreen() {
     if (lower.includes('inspection') || lower.includes('calendar')) {
       return 'View Inspection Calendar';
     }
+    if (targetPropertyId) {
+      return 'View Matched Property';
+    }
     if (isPropertyMatchAlert || lower.includes('match alert')) {
       return 'Manage Match Alerts';
+    }
+    if (lower.includes('job') || lower.includes('proposal') || lower.includes('quote')) {
+      return 'View Jobs & Proposals';
+    }
+    if (lower.includes('lease') || lower.includes('tenancy') || lower.includes('invitation')) {
+      return 'Open My Portal';
+    }
+    if (lower.includes('document') || lower.includes('agreement') || lower.includes('vault')) {
+      return 'Open Document Vault';
+    }
+    if (lower.includes('wallet') || lower.includes('withdrawal') || lower.includes('payout')) {
+      return 'Open My Wallet';
     }
     if (lower.includes('message') || lower.includes('chat') || lower.includes('photo')) {
       return 'Open Chat Conversation';

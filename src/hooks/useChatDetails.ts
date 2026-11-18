@@ -1002,15 +1002,42 @@ export function useChatDetails() {
       option === 'View Profile'
     ) {
       handleViewProfile();
+    } else if (option === 'Delete Chat' || option === 'Clear Chat') {
+      modal.info({
+        title: 'Delete Chat',
+        message: `Are you sure you want to delete this conversation with ${userName}?`,
+        confirmLabel: 'Delete Chat',
+        cancelLabel: 'Cancel',
+        onConfirm: async () => {
+          if (conversationId && conversationId !== 'cnv_demo') {
+            const ownMsgs = messages.filter((m) => m.isSender);
+            for (const msg of ownMsgs) {
+              try {
+                await deleteMessageApi({ conversationId, messageId: msg.id }).unwrap();
+              } catch {
+                // continue deleting remaining messages
+              }
+            }
+          }
+          setMessages([]);
+          toast.success('Chat deleted');
+          router.back();
+        },
+      });
     } else {
       toast.info(`${option} completed`);
     }
   }, [
     canReviewCounterpart,
+    conversationId,
+    deleteMessageApi,
     handleViewProfile,
     isDemoOrUnresolvedReviewTarget,
     isRatingSubmitted,
+    messages,
+    modal,
     reviewEligibilityMessage,
+    router,
     toast,
     userName,
   ]);

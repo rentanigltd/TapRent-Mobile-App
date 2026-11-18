@@ -186,6 +186,7 @@ export default function MessageDetailScreen() {
         onClose={() => chat.setMenuVisible(false)}
         onReportPress={() => chat.handleMenuOption('Report Chat')}
         onReviewPress={() => chat.handleMenuOption('Rate Service Provider')}
+        onClearChatPress={() => chat.handleMenuOption('Delete Chat')}
       />
 
       <ChatReportModal
