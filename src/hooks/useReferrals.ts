@@ -25,8 +25,8 @@ export function useReferrals() {
     '';
 
   const shareUrl = referralCode
-    ? `https://renta.app/invite?code=${referralCode}`
-    : 'https://renta.app/invite';
+    ? `https://taprent.app/invite?code=${referralCode}`
+    : 'https://taprent.app/invite';
 
   const summary = data?.data?.summary;
   const referrals = data?.data?.referrals ?? [];
@@ -49,7 +49,7 @@ export function useReferrals() {
     }
     try {
       await Share.share({
-        message: `Join me on Renta App - Nigeria's premier real estate & housing platform! Use my code ${referralCode} when signing up: ${shareUrl}`,
+        message: `Join me on TapRent App - Nigeria's premier real estate & housing platform! Use my code ${referralCode} when signing up: ${shareUrl}`,
       });
     } catch {
       toast.info(`Share link: ${shareUrl}`);

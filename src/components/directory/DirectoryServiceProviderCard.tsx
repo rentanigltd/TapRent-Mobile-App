@@ -9,6 +9,7 @@ export interface DirectoryServiceProviderCardProps {
   isSaved: boolean;
   onToggleBookmark: () => void;
   onRequestService: () => void;
+  onPress?: () => void;
 }
 
 export const DirectoryServiceProviderCard: React.FC<DirectoryServiceProviderCardProps> = React.memo(({
@@ -16,73 +17,80 @@ export const DirectoryServiceProviderCard: React.FC<DirectoryServiceProviderCard
   isSaved,
   onToggleBookmark,
   onRequestService,
+  onPress,
 }) => {
   return (
     <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View
-          style={[styles.avatarPlaceholder, { backgroundColor: '#EFF6FF' }]}
-        >
-          <Ionicons name="construct" size={24} color="#2563EB" />
-        </View>
-        <View style={styles.cardMainInfo}>
-          <View style={styles.nameRow}>
-            <Text style={styles.cardName}>{serviceProvider.full_name}</Text>
-            {serviceProvider.is_verified && (
-              <View style={styles.verifiedBadge}>
-                <Ionicons name="shield-checkmark" size={14} color="#059669" />
-                <Text style={styles.verifiedText}>Certified</Text>
-              </View>
-            )}
-          </View>
-          <Text
-            style={[
-              styles.cardSubtitle,
-              { color: '#2563EB', fontFamily: 'P600' },
-            ]}
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={onPress}
+        disabled={!onPress}
+      >
+        <View style={styles.cardHeader}>
+          <View
+            style={[styles.avatarPlaceholder, { backgroundColor: '#EFF6FF' }]}
           >
-            {serviceProvider.trade}
+            <Ionicons name="construct" size={24} color="#2563EB" />
+          </View>
+          <View style={styles.cardMainInfo}>
+            <View style={styles.nameRow}>
+              <Text style={styles.cardName}>{serviceProvider.full_name}</Text>
+              {serviceProvider.is_verified && (
+                <View style={styles.verifiedBadge}>
+                  <Ionicons name="shield-checkmark" size={14} color="#059669" />
+                  <Text style={styles.verifiedText}>Certified</Text>
+                </View>
+              )}
+            </View>
+            <Text
+              style={[
+                styles.cardSubtitle,
+                { color: '#2563EB', fontFamily: 'P600' },
+              ]}
+            >
+              {serviceProvider.trade}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            onPress={onToggleBookmark}
+            style={styles.bookmarkBtn}
+            accessibilityRole="button"
+            accessibilityLabel={isSaved ? 'Remove from saved' : 'Save artisan'}
+          >
+            <Ionicons
+              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+              size={20}
+              color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Ionicons name="star" size={14} color="#F59E0B" />
+            <Text style={styles.statText}>{serviceProvider.rating.toFixed(1)} Rating</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Ionicons name="checkmark-done-circle" size={14} color="#059669" />
+            <Text style={styles.statText}>
+              {serviceProvider.completed_jobs_count} Jobs Done
+            </Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Ionicons name="location-outline" size={14} color="#4B5563" />
+            <Text style={styles.statText}>{serviceProvider.location}</Text>
+          </View>
+        </View>
+
+        {serviceProvider.bio && (
+          <Text style={styles.spBioText} numberOfLines={2}>
+            {serviceProvider.bio}
           </Text>
-        </View>
-
-        <TouchableOpacity
-          onPress={onToggleBookmark}
-          style={styles.bookmarkBtn}
-          accessibilityRole="button"
-          accessibilityLabel={isSaved ? 'Remove from saved' : 'Save artisan'}
-        >
-          <Ionicons
-            name={isSaved ? 'bookmark' : 'bookmark-outline'}
-            size={20}
-            color={isSaved ? Palette.primary.darkGreen : '#9CA3AF'}
-          />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.statsRow}>
-        <View style={styles.statItem}>
-          <Ionicons name="star" size={14} color="#F59E0B" />
-          <Text style={styles.statText}>{serviceProvider.rating.toFixed(1)} Rating</Text>
-        </View>
-        <View style={styles.statDivider} />
-        <View style={styles.statItem}>
-          <Ionicons name="checkmark-done-circle" size={14} color="#059669" />
-          <Text style={styles.statText}>
-            {serviceProvider.completed_jobs_count} Jobs Done
-          </Text>
-        </View>
-        <View style={styles.statDivider} />
-        <View style={styles.statItem}>
-          <Ionicons name="location-outline" size={14} color="#4B5563" />
-          <Text style={styles.statText}>{serviceProvider.location}</Text>
-        </View>
-      </View>
-
-      {serviceProvider.bio && (
-        <Text style={styles.spBioText} numberOfLines={2}>
-          {serviceProvider.bio}
-        </Text>
-      )}
+        )}
+      </TouchableOpacity>
 
       {/* Action Row - Artisans ONLY have Request Service button to protect subscription requirement */}
       <View style={styles.cardActionButtonsRow}>

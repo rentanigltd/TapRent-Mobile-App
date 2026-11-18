@@ -584,6 +584,7 @@ export default function SwitchTypeScreen() {
           />
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.keyboardContainer}
           >
             <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
@@ -720,6 +721,7 @@ export default function SwitchTypeScreen() {
           />
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.keyboardContainer}
           >
             <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
@@ -844,6 +846,7 @@ export default function SwitchTypeScreen() {
           />
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.keyboardContainer}
           >
             <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
@@ -928,6 +931,7 @@ export default function SwitchTypeScreen() {
           />
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.keyboardContainer}
           >
             <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
@@ -1250,7 +1254,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   modalScrollFormContent: {
-    paddingBottom: SpacingScale.md,
+    paddingBottom: 100,
   },
   fieldLabel: {
     fontSize: 13,

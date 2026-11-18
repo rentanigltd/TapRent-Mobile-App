@@ -210,11 +210,14 @@ export default function PostInspectionScreen() {
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 88 : 0}
         style={{ flex: 1 }}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
         >
           {/* Summary Card */}
           <View style={styles.summaryCard}>
@@ -550,7 +553,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: SpacingScale.lg,
-    paddingBottom: SpacingScale["2xl"],
+    paddingBottom: 140,
   },
   summaryCard: {
     backgroundColor: Palette.neutrals.white,

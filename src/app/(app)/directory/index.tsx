@@ -46,6 +46,7 @@ export default function DirectoryScreen() {
     handleSendServiceRequest,
     handleOpenAgentProfile,
     handleOpenLandlordProfile,
+    handleOpenServiceProviderProfile,
     handleGoBack,
   } = useDirectoryScreen();
 
@@ -82,6 +83,7 @@ export default function DirectoryScreen() {
           onChatWithAgent={handleChatWithAgent}
           onOpenLandlordProfile={handleOpenLandlordProfile}
           onChatWithLandlord={handleChatWithLandlord}
+          onOpenServiceProviderProfile={handleOpenServiceProviderProfile}
           onRequestService={openServiceRequest}
         />
       </View>

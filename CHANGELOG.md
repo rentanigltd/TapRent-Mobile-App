@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### feat(client-review): Deliver Milestones 2, 3, and 4 (Rebranding, Keyboard Shift, Dynamic Amenities, Calendar Sorting, Artisan Directory & Wallet Billing)
+
+- **Platform Rebranding to TapRent**:
+  - Replaced all legacy user-facing "Renta" mentions across 30+ screens, components, alert copy, and hooks with official **TapRent** branding.
+  - Updated URLs and callback handlers to `taprent.ng` and `taprent.app`.
+- **Keyboard Usability & Shifting (7 Forms Resolved)**:
+  - Added responsive `KeyboardAvoidingView` with platform-specific vertical offsets and `140px` bottom scroll padding across all 7 target forms:
+    1. Tenant Assignment on Portal (`src/app/(app)/profile/add-tenant.tsx`)
+    2. Persona Profile Switching (`src/app/(app)/profile/switch-type.tsx` & `src/app/(app)/verification/service-provider.tsx`)
+    3. Inspection Inventory Log (`src/app/(app)/property/post-inspection.tsx` & `src/app/(app)/profile/calendar.tsx`)
+    4. Adding Tenant to Property on Portal (`src/app/(app)/profile/add-tenant.tsx`)
+    5. Job Creation / Post Job (`src/app/(app)/profile/post-job.tsx`)
+    6. Service Provider Proposal Return (`src/components/jobs/SubmitProposalModal.tsx` & `src/app/(app)/service-provider/job-details.tsx`)
+    7. Profile Info Update (`src/app/(app)/profile/index.tsx`)
+- **Navigation & Routing Harmonization**:
+  - Fixed "Document Vault" and "My Portal" more menu routing across Landlord, Tenant, Service Provider, and Agent roles in `src/hooks/useMoreMenu.tsx`.
+- **Dynamic Property Type Amenities & Search Parity**:
+  - Created `src/constants/propertyAmenities.ts` with tailored features for `Land` (Survey Plan, C of O, Governor's Consent, Perimeter Fencing), `Commercial` (Elevator, Three-Phase Power, Loading Docks, Workstation Desks), and `Residential`.
+  - Harmonized `FilterModal.tsx` and `MatchAlertModal.tsx` to dynamically switch amenities and hide bedroom/bathroom filters when filtering for Land.
+- **Listing Timestamp Display**:
+  - Replaced static/vague "Recently" labels with relative and calendar timestamps (`formatPropertyTimePosted`) across `PropertyCard` and `details.tsx`.
+- **Calendar Sorting & Universal 5-Point Checklist**:
+  - Sorted inspections and schedule events with upcoming appointments first (ascending by date) followed by completed/cancelled ones.
+  - Standardized the universal 5-question inspection checklist (running water, dedicated prepaid meter, tiled floors, security guard, dedicated parking).
+- **Artisan Directory Visibility**:
+  - Integrated `searchServiceProviders` in `serviceProviderApi.ts` and automated visibility for registered/setup service pro profiles in the Artisan directory.
+  - Added direct profile navigation and operational state visibility for Agents and Service Providers.
+- **Wallet Points Payment & Legal Notice Banner**:
+  - Integrated wallet balance check and payment method prompt ("Pay with Wallet" vs "Pay with Paystack") for billing subscriptions and services in `useSubscriptions.ts`.
+  - Added attorney review and court admissibility authentication notice banner across all legal document generation forms in `LegalDocLayout.tsx`.
+
 ### fix(client-review): Resolve P0 Critical Stability, Chat Routing, Signup Validation, and Verification Lock Issues
 
 - **Search & Filter Typing Crash Fix ([src/hooks/useHome.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useHome.ts))**:

@@ -301,6 +301,20 @@ export function useCalendar() {
           hostConfirmed: item.booking?.host_confirmed ?? item.host_confirmed,
           cancellationReason: cancelledMap[id]?.reason,
         };
+      })
+      .sort((a, b) => {
+        const isAUpcoming = a.computedStatus !== 'completed' && a.computedStatus !== 'cancelled';
+        const isBUpcoming = b.computedStatus !== 'completed' && b.computedStatus !== 'cancelled';
+
+        if (isAUpcoming && !isBUpcoming) return -1;
+        if (!isAUpcoming && isBUpcoming) return 1;
+
+        const dateA = a.computedDate || '';
+        const dateB = b.computedDate || '';
+        if (isAUpcoming) {
+          return dateA.localeCompare(dateB);
+        }
+        return dateB.localeCompare(dateA);
       });
   }, [rawInspections, dismissedInspectionIds, cancelledMap]);
 
@@ -899,7 +913,18 @@ export function useCalendar() {
     filteredInspections,
     filteredScheduleEvents,
     allInspections: processedInspections,
-    allScheduleEvents: scheduleEvents,
+    allScheduleEvents: useMemo(() => {
+      return [...scheduleEvents].sort((a, b) => {
+        const isAUpcoming = a.status === 'upcoming';
+        const isBUpcoming = b.status === 'upcoming';
+        if (isAUpcoming && !isBUpcoming) return -1;
+        if (!isAUpcoming && isBUpcoming) return 1;
+        if (isAUpcoming) {
+          return (a.date || '').localeCompare(b.date || '');
+        }
+        return (b.date || '').localeCompare(a.date || '');
+      });
+    }, [scheduleEvents]),
     isScheduleHydrated,
     isLoading: isLoading || isFetching,
     isActionLoading:

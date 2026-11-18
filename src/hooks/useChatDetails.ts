@@ -1030,7 +1030,7 @@ export function useChatDetails() {
       modal.success({
         title: 'Report Submitted',
         message:
-          'The last 3 messages and sender details have been securely submitted to Renta Trust & Safety. Our team will review within 24 hours.',
+          'The last 3 messages and sender details have been securely submitted to TapRent Trust & Safety. Our team will review within 24 hours.',
       });
       return;
     }
@@ -1072,7 +1072,7 @@ export function useChatDetails() {
       modal.success({
         title: 'Report Submitted',
         message:
-          'The conversation and sender details have been securely submitted to Renta Trust & Safety. Our team will review within 24 hours.',
+          'The conversation and sender details have been securely submitted to TapRent Trust & Safety. Our team will review within 24 hours.',
       });
     } catch (err: any) {
       const errMsg =
@@ -1163,7 +1163,7 @@ export function useChatDetails() {
       refetchReviewEligibility();
       modal.success({
         title: 'Review Submitted',
-        message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep Renta trusted.`,
+        message: `Thank you for rating ${userName}. Your feedback evaluates this specific encounter and helps keep TapRent trusted.`,
       });
     } catch (err: any) {
       const rawError =

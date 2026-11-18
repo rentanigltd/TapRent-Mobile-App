@@ -119,7 +119,7 @@ export default function AddTenantScreen() {
     if (!targetContact) {
       modal.error({
         title: 'Missing Tenant Info',
-        message: 'Please enter the tenant phone number, email address, or Renta ID.',
+        message: 'Please enter the tenant phone number, email address, or TapRent ID.',
       });
       return;
     }
@@ -182,10 +182,10 @@ export default function AddTenantScreen() {
         onConfirm: async () => {
           try {
             const statusSummary = isActive ? 'active' : tenancyStatus;
-            const messageText = `Hello! A tenancy record (${statusSummary}) has been created for ${propName} on Renta.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your Renta app to review your tenancy details and payment schedule.`;
+            const messageText = `Hello! A tenancy record (${statusSummary}) has been created for ${propName} on TapRent.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your TapRent app to review your tenancy details and payment schedule.`;
             await Share.share({
               message: messageText,
-              title: 'Renta Tenancy Notification',
+              title: 'TapRent Tenancy Notification',
             });
           } catch {}
           router.back();
@@ -199,7 +199,7 @@ export default function AddTenantScreen() {
         modal.error({
           title: 'Tenant Not Found (Invitation Blocked)',
           message:
-            `No registered Renta user was found for "${targetContact}". Direct assignment requires a registered user account.\n\nNote: Inviting unregistered tenants with tokenized links is pending backend implementation (GAP-07). Please ask the tenant to create an account first.`,
+            `No registered TapRent user was found for "${targetContact}". Direct assignment requires a registered user account.\n\nNote: Inviting unregistered tenants with tokenized links is pending backend implementation (GAP-07). Please ask the tenant to create an account first.`,
         });
         return;
       }
@@ -246,12 +246,14 @@ export default function AddTenantScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
           {/* Banner */}
           <View style={styles.bannerCard}>
@@ -275,13 +277,13 @@ export default function AddTenantScreen() {
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>
-                Phone Number, Email, or Renta ID <Text style={styles.requiredMark}>*</Text>
+                Phone Number, Email, or TapRent ID <Text style={styles.requiredMark}>*</Text>
               </Text>
               <TextInput
                 style={styles.textInput}
                 value={tenantInput}
                 onChangeText={setTenantInput}
-                placeholder="e.g. +234 803 123 4567 or RENTA-1029"
+                placeholder="e.g. +234 803 123 4567 or TAPRENT-1029"
                 placeholderTextColor="#9CA3AF"
                 autoCapitalize="none"
               />
@@ -537,7 +539,7 @@ const styles = StyleSheet.create({
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
     flexGrow: 1,
-    paddingBottom: SpacingScale['2xl'],
+    paddingBottom: 140,
   },
   bannerCard: {
     flexDirection: 'row',

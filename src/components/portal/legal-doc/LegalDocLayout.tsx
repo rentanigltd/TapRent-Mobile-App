@@ -109,6 +109,12 @@ export function LegalDocFooter({
   const isDisabled = disabled || loading;
   return (
     <View style={styles.footer}>
+      <View style={styles.legalNoticeBanner}>
+        <Ionicons name="shield-checkmark" size={16} color={C.green} style={{ marginTop: 1 }} />
+        <Text style={styles.legalNoticeText}>
+          Every document generated is reviewed, approved, and authenticated by a licensed attorney, making it legally binding and fully admissible in a court of law.
+        </Text>
+      </View>
       {hint ? <Text style={styles.footerHint}>{hint}</Text> : null}
       <TouchableOpacity
         style={[styles.primaryAction, isDisabled && styles.primaryActionDisabled]}
@@ -268,6 +274,24 @@ const styles = StyleSheet.create({
     backgroundColor: C.paper,
     borderTopColor: C.line,
     borderTopWidth: 1,
+  },
+  legalNoticeBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+    borderRadius: 8,
+    padding: 8,
+    gap: 8,
+    marginBottom: 8,
+  },
+  legalNoticeText: {
+    flex: 1,
+    fontFamily: 'P400',
+    fontSize: 11,
+    color: '#166534',
+    lineHeight: 15,
   },
   footerHint: {
     fontFamily: 'P400',

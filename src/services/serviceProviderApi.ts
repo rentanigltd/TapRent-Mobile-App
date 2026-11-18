@@ -25,6 +25,18 @@ export const serviceProviderApi = api.injectEndpoints({
       }),
       invalidatesTags: ['ServiceProvider', 'User'],
     }),
+
+    searchServiceProviders: builder.query<ApiResponse<any>, { query?: string; category?: string; state?: string } | void>({
+      query: (params) => {
+        const queryParams = new URLSearchParams();
+        if (params?.query) queryParams.append('query', params.query);
+        if (params?.category) queryParams.append('category', params.category);
+        if (params?.state) queryParams.append('state', params.state);
+        const qs = queryParams.toString();
+        return `/service-providers${qs ? `?${qs}` : ''}`;
+      },
+      providesTags: ['ServiceProvider'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -33,4 +45,5 @@ export const {
   useGetServiceProviderProfileQuery,
   useUpdateServiceProviderProfileMutation,
   useClaimFreeTrialMutation,
+  useSearchServiceProvidersQuery,
 } = serviceProviderApi;

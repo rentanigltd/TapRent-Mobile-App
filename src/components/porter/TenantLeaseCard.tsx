@@ -64,7 +64,7 @@ export function TenantLeaseCard({
         <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
         <Text style={styles.emptyTitle}>Loading Active Lease...</Text>
         <Text style={styles.emptySubtitle}>
-          Synchronizing your tenancy details from Renta.
+          Synchronizing your tenancy details from TapRent.
         </Text>
       </View>
     );
@@ -81,7 +81,7 @@ export function TenantLeaseCard({
           </View>
           <Text style={styles.emptyTitle}>No Active Lease</Text>
           <Text style={styles.emptySubtitle}>
-            You do not have an active tenancy registered on Renta right now.
+            You do not have an active tenancy registered on TapRent right now.
           </Text>
 
           <View style={styles.emptyActionsRow}>

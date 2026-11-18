@@ -1,5 +1,6 @@
 import { LocationPicker } from "@/components/ui/location-picker";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { getAmenitiesForCategory } from "@/constants/propertyAmenities";
 import { useLocationPicker } from "@/hooks/useLocationPicker";
 import { useGetEntitlementsQuery } from "@/services/billingApi";
 import {
@@ -96,7 +97,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     useCreateMatchAlertMutation();
   const [deleteMatchAlert] = useDeleteMatchAlertMutation();
 
-  // Entitlement checking: determine whether user has Renta Premium for match alerts
+  // Entitlement checking: determine whether user has TapRent Premium for match alerts
   const { data: entitlementsRes } = useGetEntitlementsQuery();
   const entitlements: any[] = Array.isArray(entitlementsRes)
     ? entitlementsRes
@@ -143,10 +144,12 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   );
 
   const filterOptions = filterOptionsRes?.data;
-  const availableAmenities =
-    filterOptions?.amenities && filterOptions.amenities.length > 0
-      ? filterOptions.amenities
-      : DEFAULT_AMENITIES;
+  const availableAmenities = React.useMemo(() => {
+    if (filterOptions?.amenities && filterOptions.amenities.length > 0) {
+      return filterOptions.amenities;
+    }
+    return getAmenitiesForCategory(selectedCategory);
+  }, [filterOptions?.amenities, selectedCategory]);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -224,9 +227,9 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
   const handlePromptUpgrade = () => {
     modal.info({
-      title: "Renta Premium Feature",
+      title: "TapRent Premium Feature",
       message:
-        "Granular filters including price range bounds (Min & Max), neighborhood search, bedroom count, furnishing, and amenities require a Renta Premium subscription.",
+        "Granular filters including price range bounds (Min & Max), neighborhood search, bedroom count, furnishing, and amenities require a TapRent Premium subscription.",
       confirmLabel: "Upgrade to Premium",
       cancelLabel: "Not Now",
       onConfirm: () => {
@@ -374,7 +377,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           modal.info({
             title: "Premium Feature Required",
             message:
-              "Advanced filters (price bounds, amenities, detailed features, neighborhood) require a Renta Premium subscription.",
+              "Advanced filters (price bounds, amenities, detailed features, neighborhood) require a TapRent Premium subscription.",
             confirmLabel: "Upgrade to Premium",
             cancelLabel: "Dismiss",
             onConfirm: () => {
@@ -389,7 +392,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           modal.info({
             title: "Match Alert Limit Reached",
             message:
-              "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to Renta Premium for up to 10 alerts.",
+              "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to TapRent Premium for up to 10 alerts.",
             confirmLabel: "View My Alerts",
             cancelLabel: "Upgrade Now",
             onConfirm: () => {
@@ -498,7 +501,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
             <View style={styles.infoBox}>
               <Text style={styles.infoText}>
                 <Text style={{ fontFamily: "P700" }}>How it works: </Text>
-                Save your location and preferences. Renta will automatically
+                Save your location and preferences. TapRent will automatically
                 send instant push and email alerts the moment a matching
                 property is listed!
               </Text>
@@ -594,7 +597,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                         size={11}
                         color={Palette.accent.gold}
                       />
-                      <Text style={styles.lockedBadgeText}>Renta Premium</Text>
+                      <Text style={styles.lockedBadgeText}>TapRent Premium</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -638,79 +641,83 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                     </View>
                   </View>
 
-                  {/* Bedrooms */}
-                  <Text style={styles.fieldLabel}>Bedrooms</Text>
-                  <View style={styles.pillRow}>
-                    <TouchableOpacity
-                      style={[
-                        styles.bedroomPill,
-                        selectedBedrooms === null && styles.bedroomPillActive,
-                      ]}
-                      onPress={() => setSelectedBedrooms(null)}
-                    >
-                      <Text
-                        style={[
-                          styles.bedroomPillText,
-                          selectedBedrooms === null &&
-                            styles.bedroomPillTextActive,
-                        ]}
-                      >
-                        Any
-                      </Text>
-                    </TouchableOpacity>
-                    {BEDROOM_OPTIONS.map((num) => {
-                      const isBedActive = selectedBedrooms === num;
-                      return (
+                  {/* Bedrooms & Furnishing (Hidden for Land) */}
+                  {selectedCategory !== 'Land' && (
+                    <>
+                      <Text style={styles.fieldLabel}>Bedrooms</Text>
+                      <View style={styles.pillRow}>
                         <TouchableOpacity
-                          key={num}
                           style={[
                             styles.bedroomPill,
-                            isBedActive && styles.bedroomPillActive,
+                            selectedBedrooms === null && styles.bedroomPillActive,
                           ]}
-                          onPress={() =>
-                            setSelectedBedrooms(isBedActive ? null : num)
-                          }
+                          onPress={() => setSelectedBedrooms(null)}
                         >
                           <Text
                             style={[
                               styles.bedroomPillText,
-                              isBedActive && styles.bedroomPillTextActive,
+                              selectedBedrooms === null &&
+                                styles.bedroomPillTextActive,
                             ]}
                           >
-                            {num}
-                            {num === 5 ? "+" : ""}
+                            Any
                           </Text>
                         </TouchableOpacity>
-                      );
-                    })}
-                  </View>
+                        {BEDROOM_OPTIONS.map((num) => {
+                          const isBedActive = selectedBedrooms === num;
+                          return (
+                            <TouchableOpacity
+                              key={num}
+                              style={[
+                                styles.bedroomPill,
+                                isBedActive && styles.bedroomPillActive,
+                              ]}
+                              onPress={() =>
+                                setSelectedBedrooms(isBedActive ? null : num)
+                              }
+                            >
+                              <Text
+                                style={[
+                                  styles.bedroomPillText,
+                                  isBedActive && styles.bedroomPillTextActive,
+                                ]}
+                              >
+                                {num}
+                                {num === 5 ? "+" : ""}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
 
-                  {/* Furnishing Status */}
-                  <Text style={styles.fieldLabel}>Furnishing</Text>
-                  <View style={styles.pillRow}>
-                    {FURNISHING_OPTIONS.map((f) => {
-                      const isFurnActive = selectedFurnishing === f.value;
-                      return (
-                        <TouchableOpacity
-                          key={f.value}
-                          style={[
-                            styles.bedroomPill,
-                            isFurnActive && styles.bedroomPillActive,
-                          ]}
-                          onPress={() => setSelectedFurnishing(f.value)}
-                        >
-                          <Text
-                            style={[
-                              styles.bedroomPillText,
-                              isFurnActive && styles.bedroomPillTextActive,
-                            ]}
-                          >
-                            {f.label}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
+                      {/* Furnishing Status */}
+                      <Text style={styles.fieldLabel}>Furnishing</Text>
+                      <View style={styles.pillRow}>
+                        {FURNISHING_OPTIONS.map((f) => {
+                          const isFurnActive = selectedFurnishing === f.value;
+                          return (
+                            <TouchableOpacity
+                              key={f.value}
+                              style={[
+                                styles.bedroomPill,
+                                isFurnActive && styles.bedroomPillActive,
+                              ]}
+                              onPress={() => setSelectedFurnishing(f.value)}
+                            >
+                              <Text
+                                style={[
+                                  styles.bedroomPillText,
+                                  isFurnActive && styles.bedroomPillTextActive,
+                                ]}
+                              >
+                                {f.label}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    </>
+                  )}
 
                   {/* Amenities */}
                   <Text style={styles.fieldLabel}>Amenities & Features</Text>
@@ -775,7 +782,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                       <Text style={styles.teaserSubtitle}>
                         Price bounds (Min/Max), Neighborhoods, Bedrooms,
                         Furnishing, and Amenities (24/7 Power, Borehole, Pool)
-                        require Renta Premium.
+                        require TapRent Premium.
                       </Text>
                     </View>
                   </View>

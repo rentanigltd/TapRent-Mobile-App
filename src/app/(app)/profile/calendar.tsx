@@ -1124,6 +1124,7 @@ export default function CalendarScreen() {
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.modalCenterKeyboardContainer}
           >
             <View
@@ -1132,7 +1133,9 @@ export default function CalendarScreen() {
             >
               <ScrollView
                 showsVerticalScrollIndicator={false}
+                keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingBottom: 40 }}
               >
                 <View style={styles.modalHeaderRow}>
                   <View style={styles.modalIconCircle}>
@@ -1360,6 +1363,7 @@ export default function CalendarScreen() {
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.modalCenterKeyboardContainer}
           >
             <View
@@ -1368,7 +1372,9 @@ export default function CalendarScreen() {
             >
               <ScrollView
                 showsVerticalScrollIndicator={false}
+                keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingBottom: 40 }}
               >
                 <View style={styles.modalHeaderRow}>
                   <View style={[styles.modalIconCircle, { backgroundColor: '#ECFDF5' }]}>
@@ -1494,6 +1500,7 @@ export default function CalendarScreen() {
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
             style={styles.modalCenterKeyboardContainer}
           >
             <View
@@ -1502,7 +1509,9 @@ export default function CalendarScreen() {
             >
               <ScrollView
                 showsVerticalScrollIndicator={false}
+                keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingBottom: 40 }}
               >
                 <View style={styles.modalHeaderRow}>
                   <View style={[styles.modalIconCircle, { backgroundColor: '#EFF6FF' }]}>

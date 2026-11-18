@@ -282,7 +282,7 @@ export default function WalletWithdrawScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.frozenTitle}>Wallet Suspended</Text>
                 <Text style={styles.frozenBannerText}>
-                  Withdrawal disbursements are currently disabled on your account. Please contact Renta support.
+                  Withdrawal disbursements are currently disabled on your account. Please contact TapRent support.
                 </Text>
               </View>
             </View>

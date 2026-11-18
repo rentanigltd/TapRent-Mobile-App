@@ -21,8 +21,7 @@ interface PorterTicketsListProps {
 
 export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyAddress, accountType }: PorterTicketsListProps) {
   const router = useRouter();
-  const isLandlordOrAgent = accountType === 'Landlord' || accountType === 'Agent';
-  const canCreate = !isLandlordOrAgent;
+  const canCreate = accountType === 'Tenant';
 
   const handleCreateRequest = () => {
     if (onNewRequest) {

@@ -8,7 +8,7 @@ interface WalletFrozenBannerProps {
 }
 
 export const WalletFrozenBanner: React.FC<WalletFrozenBannerProps> = ({
-  message = 'Top-ups and withdrawal disbursements are currently restricted on your account. Please contact Renta support for verification assistance.',
+  message = 'Top-ups and withdrawal disbursements are currently restricted on your account. Please contact TapRent support for verification assistance.',
 }) => {
   return (
     <View style={styles.frozenBanner}>

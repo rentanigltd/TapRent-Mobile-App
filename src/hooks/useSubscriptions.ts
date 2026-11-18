@@ -6,6 +6,7 @@ import {
   useGetSubscriptionsQuery,
   useInitiateCheckoutMutation,
 } from "@/services/billingApi";
+import { useGetWalletQuery } from "@/services/walletApi";
 import { BillingPlan } from "@/types/billing";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
@@ -24,7 +25,7 @@ const FALLBACK_PRIME_PLAN: EnrichedPlanItem = {
     service_code: "prime_access",
     name: "Prime Access All-Inclusive",
     description:
-      "Full monthly access to all Renta features: legal docs, listing boosts, advanced alerts, and quoting passes.",
+      "Full monthly access to all TapRent features: legal docs, listing boosts, advanced alerts, and quoting passes.",
     price: 15000,
     price_ngn: 15000,
     duration_days: 30,
@@ -108,6 +109,7 @@ export function useSubscriptions() {
     useCancelSubscriptionMutation();
 
   const [initiateCheckout] = useInitiateCheckoutMutation();
+  const { data: walletRes } = useGetWalletQuery();
 
   const isRefreshing =
     isEntitlementsFetching || isCatalogFetching || isSubscriptionsFetching;
@@ -180,51 +182,86 @@ export function useSubscriptions() {
       return;
     }
 
-    try {
-      setCheckingOutPlanId(plan.id);
-      setSelectedPlanForCheckout(plan);
+    const walletData = walletRes?.data as any;
+    const walletBalance = Number(walletData?.balance_amount ?? walletData?.balance ?? 0);
+    const planPrice = Number(plan.price || plan.price_ngn || 0);
 
-      const res: any = await initiateCheckout({
-        plan_id: plan.id,
-        redirect_url: "https://renta.ng/billing/callback",
-      }).unwrap();
+    const executeCheckout = async (paymentMethod: 'paystack' | 'wallet') => {
+      try {
+        setCheckingOutPlanId(plan.id);
+        setSelectedPlanForCheckout(plan);
 
-      const url =
-        (typeof res === "string" ? res : null) ||
-        res?.authorization_url ||
-        res?.checkout_url ||
-        res?.payment_url ||
-        res?.url ||
-        res?.data?.authorization_url ||
-        res?.data?.checkout_url ||
-        res?.data?.payment_url;
+        const res: any = await initiateCheckout({
+          plan_id: plan.id,
+          redirect_url: "https://taprent.ng/billing/callback",
+          payment_method: paymentMethod,
+          use_wallet_points: paymentMethod === 'wallet',
+        } as any).unwrap();
 
-      const ref =
-        res?.reference ||
-        res?.data?.reference ||
-        res?.access_code ||
-        null;
+        const url =
+          (typeof res === "string" ? res : null) ||
+          res?.authorization_url ||
+          res?.checkout_url ||
+          res?.payment_url ||
+          res?.url ||
+          res?.data?.authorization_url ||
+          res?.data?.checkout_url ||
+          res?.data?.payment_url;
 
-      if (url && typeof url === "string") {
-        setCheckoutUrl(url);
-        setCheckoutReference(ref);
-        setIsCheckoutModalVisible(true);
-      } else {
+        const ref =
+          res?.reference ||
+          res?.data?.reference ||
+          res?.access_code ||
+          null;
+
+        if (paymentMethod === 'wallet' && !url) {
+          modal.success({
+            title: "Plan Activated",
+            message: `${plan.name} has been successfully activated using your wallet points!`,
+          });
+          await refetchEntitlements();
+          return;
+        }
+
+        if (url && typeof url === "string") {
+          setCheckoutUrl(url);
+          setCheckoutReference(ref);
+          setIsCheckoutModalVisible(true);
+        } else {
+          modal.error({
+            title: "Error",
+            message: res?.message || res?.error || "Failed to retrieve checkout URL from server.",
+          });
+          await refetchEntitlements();
+        }
+      } catch (err: any) {
+        console.log("checkout error", err);
         modal.error({
           title: "Error",
-          message: res?.message || res?.error || "Failed to retrieve checkout URL from server.",
+          message: err?.data?.message || err?.data?.error || err?.message || "Failed to initiate payment",
         });
-        await refetchEntitlements();
+      } finally {
+        setCheckingOutPlanId(null);
       }
-    } catch (err: any) {
-      console.log("checkout error", err);
-      modal.error({
-        title: "Error",
-        message: err?.data?.message || err?.data?.error || err?.message || "Failed to initiate payment",
+    };
+
+    if (walletBalance >= planPrice && planPrice > 0) {
+      modal.info({
+        title: "Payment Option",
+        message: `You have ₦${walletBalance.toLocaleString()} available in your wallet. Would you like to use your wallet balance to pay for ${plan.name} (₦${planPrice.toLocaleString()})?`,
+        confirmLabel: "Pay with Wallet",
+        cancelLabel: "Pay with Paystack",
+        onConfirm: () => {
+          executeCheckout('wallet');
+        },
+        onCancel: () => {
+          executeCheckout('paystack');
+        },
       });
-    } finally {
-      setCheckingOutPlanId(null);
+      return;
     }
+
+    await executeCheckout('paystack');
   };
 
   const handleCheckoutSuccess = useCallback(() => {

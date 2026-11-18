@@ -39,7 +39,7 @@ const SelectAccountType = () => {
         {/* Title & Subtitle */}
         <Text style={styles.title}>Select Account Type</Text>
         <Text style={styles.subtitle}>
-          Choose how you want to use Renta.
+          Choose how you want to use TapRent.
         </Text>
 
         {/* Account Type Option Cards */}

@@ -127,7 +127,7 @@ export const useMoreMenu = () => {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'Renta Customer Support',
+        userName: 'TapRent Customer Support',
       },
     });
   }, [router]);
@@ -274,14 +274,26 @@ export const useMoreMenu = () => {
           icon: "mail-unread-outline",
           onPress: () => router.push("/(app)/profile/tenant-invitations"),
         },
+        {
+          id: "documentVault",
+          title: "Document Vault",
+          icon: "folder-open-outline",
+          onPress: () => router.push("/(app)/profile/legal-doc/vault" as any),
+        },
       );
     } else if (accountType === "Tenant") {
       items.push(
         {
           id: "porter",
           title: "My Portal",
-          icon: "shield-checkmark-outline",
+          icon: "grid-outline",
           onPress: () => router.push("/(app)/profile/porter"),
+        },
+        {
+          id: "documentVault",
+          title: "Document Vault",
+          icon: "folder-open-outline",
+          onPress: () => router.push("/(app)/profile/legal-doc/vault" as any),
         },
         {
           id: "tenantApplications",
@@ -303,9 +315,15 @@ export const useMoreMenu = () => {
         },
         {
           id: "portal",
+          title: "My Portal",
+          icon: "grid-outline",
+          onPress: () => router.push("/(app)/profile/porter" as any),
+        },
+        {
+          id: "documentVault",
           title: "Document Vault",
-          icon: "document-text-outline",
-          onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "documents" } } as any),
+          icon: "folder-open-outline",
+          onPress: () => router.push("/(app)/profile/legal-doc/vault" as any),
         },
         {
           id: "hireAgent",
@@ -337,9 +355,15 @@ export const useMoreMenu = () => {
         },
         {
           id: "portal",
+          title: "My Portal",
+          icon: "grid-outline",
+          onPress: () => router.push("/(app)/profile/porter" as any),
+        },
+        {
+          id: "documentVault",
           title: "Document Vault",
-          icon: "document-text-outline",
-          onPress: () => router.push({ pathname: "/(app)/profile/porter", params: { tab: "documents" } } as any),
+          icon: "folder-open-outline",
+          onPress: () => router.push("/(app)/profile/legal-doc/vault" as any),
         },
       );
     } else {

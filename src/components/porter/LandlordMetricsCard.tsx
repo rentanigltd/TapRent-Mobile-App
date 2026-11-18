@@ -49,7 +49,7 @@ export function LandlordMetricsCard({ metrics }: LandlordMetricsCardProps) {
         <View style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Properties</Text>
           <Text style={styles.kpiValue}>{metrics.totalProperties}</Text>
-          <Text style={styles.kpiSub}>Listed on Renta</Text>
+          <Text style={styles.kpiSub}>Listed on TapRent</Text>
         </View>
 
         <View style={styles.kpiCard}>

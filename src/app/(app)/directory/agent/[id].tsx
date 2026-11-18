@@ -6,7 +6,6 @@ import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -25,7 +24,7 @@ export default function PublicAgentProfileScreen() {
     avatar?: string;
     agency?: string;
   }>();
-  const { toast } = useToast();
+  const { toast, modal } = useToast();
 
   const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
 
@@ -57,9 +56,9 @@ export default function PublicAgentProfileScreen() {
 
   const memberDateStr = profile?.member_since
     ? new Date(profile.member_since).toLocaleDateString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
+      month: 'short',
+      year: 'numeric',
+    })
     : '2026';
 
   return (
@@ -142,20 +141,22 @@ export default function PublicAgentProfileScreen() {
               </View>
             </View>
 
-            {/* Office Address Card */}
-            {profile.office_address?.city || profile.office_address?.state ? (
-              <View style={styles.infoCard}>
-                <Ionicons name="location" size={20} color={Palette.primary.darkGreen} />
-                <View style={styles.infoTextContainer}>
-                  <Text style={styles.infoTitle}>Office Location</Text>
-                  <Text style={styles.infoValue}>
-                    {[profile.office_address.street, profile.office_address.city, profile.office_address.state]
-                      .filter(Boolean)
-                      .join(', ')}
-                  </Text>
-                </View>
+            {/* Office Address / State Location Card */}
+            <View style={styles.infoCard}>
+              <Ionicons name="location" size={20} color={Palette.primary.darkGreen} />
+              <View style={styles.infoTextContainer}>
+                <Text style={styles.infoTitle}>Operational State & Location</Text>
+                <Text style={styles.infoValue}>
+                  {[
+                    profile.office_address?.street,
+                    profile.office_address?.city,
+                    profile.office_address?.state || (profile as any).state || (profile as any).location || 'Lagos, Nigeria',
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </Text>
               </View>
-            ) : null}
+            </View>
 
             {/* Member Since Banner */}
             <View style={styles.infoCard}>
@@ -193,7 +194,7 @@ export default function PublicAgentProfileScreen() {
                       recipient_id: recipientUserId,
                       context_type: 'hire_agent',
                       context_id: `agent_${recipientUserId}`,
-                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your real estate and property representation services on Renta.`,
+                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your real estate and property representation services on TapRent.`,
                       media_urls: [],
                     }).unwrap();
 

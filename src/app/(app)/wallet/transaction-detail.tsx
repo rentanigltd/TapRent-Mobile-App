@@ -127,7 +127,7 @@ export default function TransactionDetailScreen() {
 
   const handleShareReceipt = async () => {
     try {
-      const shareText = `Renta Transaction Receipt\n\nReference: ${tx.transaction_reference}\nType: ${isCredit ? 'Credit / Inflow' : 'Debit / Outflow'}\nAmount: ₦${(tx.amount || 0).toLocaleString()} ${tx.currency}\nStatus: ${tx.status?.toUpperCase()}\nCategory: ${formatCategory(tx.transaction_category)}\nDate: ${formattedDate}\n\nProcessed securely via Renta.`;
+      const shareText = `TapRent Transaction Receipt\n\nReference: ${tx.transaction_reference}\nType: ${isCredit ? 'Credit / Inflow' : 'Debit / Outflow'}\nAmount: ₦${(tx.amount || 0).toLocaleString()} ${tx.currency}\nStatus: ${tx.status?.toUpperCase()}\nCategory: ${formatCategory(tx.transaction_category)}\nDate: ${formattedDate}\n\nProcessed securely via TapRent.`;
       await Share.share({
         message: shareText,
         title: `Transaction Receipt - ${tx.transaction_reference}`,
@@ -306,7 +306,7 @@ export default function TransactionDetailScreen() {
               color={Palette.primary.forestGreen}
             />
             <Text style={styles.securityNoteText}>
-              Verified ledger entry. Recorded on Renta Financial Ledger with end-to-end
+              Verified ledger entry. Recorded on TapRent Financial Ledger with end-to-end
               cryptographic trace integrity.
             </Text>
           </View>

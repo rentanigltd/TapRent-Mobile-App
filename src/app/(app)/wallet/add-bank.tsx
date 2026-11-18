@@ -241,7 +241,7 @@ export default function AddBankAccountScreen() {
           <View style={styles.guaranteeCard}>
             <Ionicons name="lock-closed-outline" size={18} color={Palette.primary.forestGreen} />
             <Text style={styles.guaranteeText}>
-              256-Bit Bank-Grade Encryption. Renta never stores your PIN or banking passwords. Account ownership is securely validated against Nigeria Inter-Bank Settlement System (NIBSS).
+              256-Bit Bank-Grade Encryption. TapRent never stores your PIN or banking passwords. Account ownership is securely validated against Nigeria Inter-Bank Settlement System (NIBSS).
             </Text>
           </View>
         </ScrollView>

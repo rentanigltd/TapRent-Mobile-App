@@ -35,6 +35,7 @@ export interface DirectoryListContentProps {
   onOpenLandlordProfile: (id: string) => void;
   onChatWithLandlord: (landlord: PublicLandlordProfile) => void;
   onRequestService: (id: string, name: string, role: string) => void;
+  onOpenServiceProviderProfile?: (sp: PublicServiceProviderProfile) => void;
 }
 
 export const DirectoryListContent: React.FC<DirectoryListContentProps> = React.memo(({
@@ -54,6 +55,7 @@ export const DirectoryListContent: React.FC<DirectoryListContentProps> = React.m
   onOpenLandlordProfile,
   onChatWithLandlord,
   onRequestService,
+  onOpenServiceProviderProfile,
 }) => {
   if (isLoading && !refreshing) {
     return (
@@ -150,6 +152,7 @@ export const DirectoryListContent: React.FC<DirectoryListContentProps> = React.m
           serviceProvider={item}
           isSaved={isItemSaved(item.id)}
           onToggleBookmark={() => onToggleBookmark(item.id, item.full_name)}
+          onPress={() => onOpenServiceProviderProfile?.(item)}
           onRequestService={() =>
             onRequestService(item.id, item.full_name, 'Service Provider')
           }

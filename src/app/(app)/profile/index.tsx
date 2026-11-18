@@ -7,7 +7,7 @@ import { TenantGuarantorCard } from '@/components/profile/TenantGuarantorCard';
 import { Palette, SpacingScale } from '@/constants/theme';
 import { useProfile } from '@/hooks/useProfile';
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
@@ -92,12 +92,19 @@ export default function ProfileScreen() {
         accountType={accountType}
       />
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
       >
-        {/* Avatar Hero Section */}
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          {/* Avatar Hero Section */}
         <ProfileAvatarHero
           userAvatar={userAvatar}
           userName={userName}
@@ -223,24 +230,28 @@ export default function ProfileScreen() {
           onSave={handleSaveProfile}
         />
       </ScrollView>
-    </SafeAreaView>
-  );
+    </KeyboardAvoidingView>
+  </SafeAreaView>
+);
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
-  },
-  scrollView: {
-    flex: 1,
-    backgroundColor: '#F7F9F7',
-  },
-  scrollContent: {
-    backgroundColor: '#F7F9F7',
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.lg,
-    gap: SpacingScale.md,
-    paddingBottom: SpacingScale.xl,
-  },
+container: {
+  flex: 1,
+  backgroundColor: Palette.primary.darkGreen,
+},
+keyboardContainer: {
+  flex: 1,
+},
+scrollView: {
+  flex: 1,
+  backgroundColor: '#F7F9F7',
+},
+scrollContent: {
+  backgroundColor: '#F7F9F7',
+  paddingHorizontal: SpacingScale.md,
+  paddingVertical: SpacingScale.lg,
+  gap: SpacingScale.md,
+  paddingBottom: 140,
+},
 });

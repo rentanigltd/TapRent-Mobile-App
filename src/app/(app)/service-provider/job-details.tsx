@@ -74,11 +74,13 @@ export default function JobDetailsScreen() {
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
         >
           <ScrollView
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             {/* Paywall Redaction Notice (If Unclaimed Trial / Unsubscribed) */}
             {job.isRedacted && (
@@ -170,6 +172,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
+    paddingBottom: 140,
     gap: SpacingScale.md,
     flexGrow: 1,
   },

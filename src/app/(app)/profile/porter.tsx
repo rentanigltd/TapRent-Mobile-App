@@ -406,7 +406,7 @@ export default function PorterScreen() {
                                 <Text style={styles.tenantName}>{tenant.name}</Text>
                                 <Text style={styles.tenantPhone}>
                                   {tenant.phone || tenant.email || 'Contact not provided'}
-                                  {tenant.rentaId ? ` • ${tenant.rentaId}` : ''}
+                                  {tenant.rentaId ? ` • ${tenant.rentaId.replace(/^RENTA/i, 'TAPRENT')}` : ''}
                                 </Text>
                               </View>
                               <View style={styles.tenantBadgesCol}>

@@ -8,7 +8,9 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -100,7 +102,11 @@ export function SubmitProposalModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 20 : 0}
+        style={styles.overlay}
+      >
         <View style={styles.modalCard}>
           {/* Header */}
           <View style={styles.header}>
@@ -115,7 +121,13 @@ export function SubmitProposalModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={{ paddingBottom: 24 }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
             {/* Job Summary Banner */}
             <View style={styles.jobBanner}>
               <Text style={styles.jobBannerTitle}>{job.title}</Text>
@@ -182,7 +194,7 @@ export function SubmitProposalModal({
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
 
       <JobPlugPassModal
         visible={passModalVisible}

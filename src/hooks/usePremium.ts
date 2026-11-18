@@ -313,7 +313,7 @@ export function usePremium() {
       const checkoutRes: any = await initiateCheckout({
         plan_id: planIdToUse,
         state: selectedState || 'Lagos',
-        redirect_url: 'https://renta.ng/billing/callback',
+        redirect_url: 'https://taprent.ng/billing/callback',
       }).unwrap();
 
       const url =

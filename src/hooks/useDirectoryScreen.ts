@@ -159,7 +159,7 @@ export function useDirectoryScreen() {
         recipient_id: recipientUserId,
         context_type: 'hire_agent',
         context_id: `agent_${recipientUserId}`,
-        initial_message: `Hello ${agent.full_name}, I am reaching out to inquire about your real estate and property representation services on Renta.`,
+        initial_message: `Hello ${agent.full_name}, I am reaching out to inquire about your real estate and property representation services on TapRent.`,
         media_urls: [],
       }).unwrap();
 
@@ -208,7 +208,7 @@ export function useDirectoryScreen() {
         recipient_id: recipientUserId,
         context_type: 'direct',
         context_id: `landlord_${recipientUserId}`,
-        initial_message: `Hello ${landlord.full_name}, I am reaching out to inquire about your properties on Renta.`,
+        initial_message: `Hello ${landlord.full_name}, I am reaching out to inquire about your properties on TapRent.`,
         media_urls: [],
       }).unwrap();
 
@@ -249,6 +249,20 @@ export function useDirectoryScreen() {
 
   const handleOpenLandlordProfile = useCallback((landlordId: string) => {
     router.push(`/(app)/directory/landlord/${landlordId}` as any);
+  }, [router]);
+
+  const handleOpenServiceProviderProfile = useCallback((sp: PublicServiceProviderProfile) => {
+    router.push({
+      pathname: '/(app)/directory/service-provider/[id]',
+      params: {
+        id: sp.id,
+        name: sp.full_name,
+        avatar: sp.avatar_url || '',
+        trade: sp.trade,
+        rating: String(sp.rating),
+        location: sp.location,
+      },
+    } as any);
   }, [router]);
 
   const handleGoBack = useCallback(() => {
@@ -300,6 +314,7 @@ export function useDirectoryScreen() {
     // Navigation
     handleOpenAgentProfile,
     handleOpenLandlordProfile,
+    handleOpenServiceProviderProfile,
     handleGoBack,
   };
 }

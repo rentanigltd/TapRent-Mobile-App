@@ -11,7 +11,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 export const LEGAL_DOCS_SERVICE_CODE = 'legal_docs';
-export const LEGAL_DOCS_CALLBACK_URL = 'https://app.renta.ng/billing/callback';
+export const LEGAL_DOCS_CALLBACK_URL = 'https://app.taprent.ng/billing/callback';
 
 export function useLegalDocBilling() {
   const { toast, modal } = useToast();

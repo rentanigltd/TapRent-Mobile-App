@@ -326,7 +326,7 @@ export function resolveServiceProviderCategory(raw: unknown): CategoryResolution
   return {
     status: 'unsupported',
     originalValue: trimmed,
-    reason: `"${trimmed}" is not a supported trade category in the Renta service catalog.`,
+    reason: `"${trimmed}" is not a supported trade category in the TapRent service catalog.`,
   };
 }
 

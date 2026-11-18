@@ -23,6 +23,8 @@ export default function PublicServiceProviderProfileScreen() {
     trade?: string;
     phone?: string;
     rating?: string;
+    location?: string;
+    state?: string;
   }>();
   const { toast } = useToast();
 
@@ -70,7 +72,7 @@ export default function PublicServiceProviderProfileScreen() {
         <TouchableOpacity
           style={styles.iconBtn}
           activeOpacity={0.7}
-          onPress={() => toast.info('Verified Service Provider on Renta')}
+          onPress={() => toast.info('Verified Service Provider on TapRent')}
         >
           <Ionicons name="shield-checkmark" size={22} color={Palette.neutrals.white} />
         </TouchableOpacity>
@@ -102,7 +104,7 @@ export default function PublicServiceProviderProfileScreen() {
             </View>
             <View style={styles.guaranteeBadge}>
               <Ionicons name="ribbon-outline" size={14} color="#2563EB" />
-              <Text style={styles.guaranteeBadgeText}>Renta Escrow Protected</Text>
+              <Text style={styles.guaranteeBadgeText}>TapRent Escrow Protected</Text>
             </View>
           </View>
         </View>
@@ -133,8 +135,10 @@ export default function PublicServiceProviderProfileScreen() {
           <View style={styles.infoRow}>
             <Ionicons name="location-outline" size={20} color={Palette.primary.darkGreen} />
             <View style={styles.infoTextContainer}>
-              <Text style={styles.infoTitle}>Coverage Area</Text>
-              <Text style={styles.infoValue}>Lagos Mainland, Island & Lekki Axis</Text>
+              <Text style={styles.infoTitle}>Operational State & Coverage Area</Text>
+              <Text style={styles.infoValue}>
+                {params.location || params.state || 'Lagos State, Nigeria'}
+              </Text>
             </View>
           </View>
 

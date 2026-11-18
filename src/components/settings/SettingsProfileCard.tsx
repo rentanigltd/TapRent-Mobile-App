@@ -18,7 +18,7 @@ export function SettingsProfileCard({ name, email, role }: SettingsProfileCardPr
       </View>
       <View style={styles.profileMeta}>
         <Text style={styles.userName} numberOfLines={1}>
-          {name || 'Renta User'}
+          {name || 'TapRent User'}
         </Text>
         <Text style={styles.userEmail} numberOfLines={1}>
           {email || 'user@renta.ng'}

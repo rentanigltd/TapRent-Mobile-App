@@ -74,15 +74,17 @@ function isCallbackUrl(urlStr: string): boolean {
   // 1. Explicit /billing/callback paths on any domain
   if (
     lower.includes('/billing/callback') ||
+    lower.includes('taprent.ng/billing/callback') ||
+    lower.includes('taprent.app/billing/callback') ||
     lower.includes('renta.ng/billing/callback') ||
     lower.includes('renta.com.ng/billing/callback')
   ) {
     return true;
   }
 
-  // 2. Any Renta domain containing Paystack callback query parameters
+  // 2. Any TapRent or callback domain containing Paystack query parameters
   if (
-    (lower.includes('renta.ng') || lower.includes('renta.com.ng')) &&
+    (lower.includes('taprent.ng') || lower.includes('taprent.app') || lower.includes('renta.ng') || lower.includes('renta.com.ng')) &&
     (lower.includes('trxref=') || lower.includes('reference='))
   ) {
     return true;
@@ -389,7 +391,7 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
               <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
               <Text style={styles.statusTitle}>Verifying Payment...</Text>
               <Text style={styles.statusSubtitle}>
-                Synchronizing your subscription with Renta server (attempt {verificationAttempt} of 5)...
+                Synchronizing your subscription with TapRent server (attempt {verificationAttempt} of 5)...
               </Text>
               <Text style={styles.statusHint}>
                 Please do not close the app while we confirm your activation.

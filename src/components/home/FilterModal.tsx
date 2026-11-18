@@ -1,4 +1,5 @@
 import { LocationPicker } from '@/components/ui/location-picker';
+import { getAmenitiesForCategory } from '@/constants/propertyAmenities';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -96,6 +97,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     locationPicker.setLga(l);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, visible]);
+
+  const dynamicAmenities = React.useMemo(
+    () => getAmenitiesForCategory(localFilters.category),
+    [localFilters.category]
+  );
 
   const typeOptions: { label: string; value: TypeOption }[] = [
     { label: 'All (Rent & Sale)', value: 'all' },
@@ -413,89 +419,94 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               </View>
             </View>
 
-            {/* Bedrooms Section */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeaderRow}>
-                <Ionicons
-                  name="bed-outline"
-                  size={18}
-                  color={Palette.primary.darkGreen}
-                />
-                <Text style={styles.sectionTitle}>Bedrooms</Text>
-              </View>
-              <View style={styles.chipsWrap}>
-                {bedroomOptions.map((opt) => {
-                  const isSelected = localFilters.bedrooms === opt.value;
-                  return (
-                    <TouchableOpacity
-                      key={opt.value}
-                      style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() =>
-                        setLocalFilters((prev) => ({
-                          ...prev,
-                          bedrooms: opt.value,
-                        }))
-                      }
-                      activeOpacity={0.8}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
-                      accessibilityState={{ selected: isSelected }}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          isSelected && styles.chipTextActive,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+            {/* Bedrooms & Bathrooms Sections (Hidden for Land) */}
+            {localFilters.category !== 'Land' && (
+              <>
+                {/* Bedrooms Section */}
+                <View style={styles.section}>
+                  <View style={styles.sectionHeaderRow}>
+                    <Ionicons
+                      name="bed-outline"
+                      size={18}
+                      color={Palette.primary.darkGreen}
+                    />
+                    <Text style={styles.sectionTitle}>Bedrooms</Text>
+                  </View>
+                  <View style={styles.chipsWrap}>
+                    {bedroomOptions.map((opt) => {
+                      const isSelected = localFilters.bedrooms === opt.value;
+                      return (
+                        <TouchableOpacity
+                          key={opt.value}
+                          style={[styles.chip, isSelected && styles.chipActive]}
+                          onPress={() =>
+                            setLocalFilters((prev) => ({
+                              ...prev,
+                              bedrooms: opt.value,
+                            }))
+                          }
+                          activeOpacity={0.8}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                          accessibilityState={{ selected: isSelected }}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              isSelected && styles.chipTextActive,
+                            ]}
+                          >
+                            {opt.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
 
-            {/* Bathrooms Section */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeaderRow}>
-                <Ionicons
-                  name="water-outline"
-                  size={18}
-                  color={Palette.primary.darkGreen}
-                />
-                <Text style={styles.sectionTitle}>Bathrooms</Text>
-              </View>
-              <View style={styles.chipsWrap}>
-                {bathroomOptions.map((opt) => {
-                  const isSelected = localFilters.bathrooms === opt.value;
-                  return (
-                    <TouchableOpacity
-                      key={opt.value}
-                      style={[styles.chip, isSelected && styles.chipActive]}
-                      onPress={() =>
-                        setLocalFilters((prev) => ({
-                          ...prev,
-                          bathrooms: opt.value,
-                        }))
-                      }
-                      activeOpacity={0.8}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
-                      accessibilityState={{ selected: isSelected }}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          isSelected && styles.chipTextActive,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+                {/* Bathrooms Section */}
+                <View style={styles.section}>
+                  <View style={styles.sectionHeaderRow}>
+                    <Ionicons
+                      name="water-outline"
+                      size={18}
+                      color={Palette.primary.darkGreen}
+                    />
+                    <Text style={styles.sectionTitle}>Bathrooms</Text>
+                  </View>
+                  <View style={styles.chipsWrap}>
+                    {bathroomOptions.map((opt) => {
+                      const isSelected = localFilters.bathrooms === opt.value;
+                      return (
+                        <TouchableOpacity
+                          key={opt.value}
+                          style={[styles.chip, isSelected && styles.chipActive]}
+                          onPress={() =>
+                            setLocalFilters((prev) => ({
+                              ...prev,
+                              bathrooms: opt.value,
+                            }))
+                          }
+                          activeOpacity={0.8}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${opt.label}${isSelected ? ', selected' : ''}`}
+                          accessibilityState={{ selected: isSelected }}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              isSelected && styles.chipTextActive,
+                            ]}
+                          >
+                            {opt.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+              </>
+            )}
 
             {/* Amenities Section */}
             <View style={styles.section}>
@@ -508,7 +519,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                 <Text style={styles.sectionTitle}>Amenities & Features</Text>
               </View>
               <View style={styles.chipsWrap}>
-                {AMENITIES_OPTIONS.map((item) => {
+                {dynamicAmenities.map((item) => {
                   const isSelected = (localFilters.amenities || []).includes(item);
                   return (
                     <TouchableOpacity

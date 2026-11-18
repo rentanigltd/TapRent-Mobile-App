@@ -181,7 +181,7 @@ export default function VerificationScreen() {
               </View>
               <Text style={styles.statusCardTitle}>VERIFIED</Text>
               <Text style={styles.statusCardDescription}>
-                Your identity has been successfully verified. Your account holds full verified status across the Renta platform.
+                Your identity has been successfully verified. Your account holds full verified status across the TapRent platform.
               </Text>
               <View style={styles.verifiedPill}>
                 <Ionicons name="checkmark-circle" size={18} color={Palette.primary.forestGreen} />

@@ -810,7 +810,7 @@ export function classifyTenancyError(
       status: 404,
       kind: 'empty',
       title: 'No Active Lease',
-      message: 'You do not have an active tenancy registered on Renta right now.',
+      message: 'You do not have an active tenancy registered on TapRent right now.',
       canRetry: false,
     };
   }

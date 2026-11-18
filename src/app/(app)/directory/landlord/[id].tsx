@@ -143,7 +143,7 @@ export default function PublicLandlordProfileScreen() {
               <View style={styles.bannerTextContainer}>
                 <Text style={styles.bannerTitle}>Zero Financial Leakage Guarantee</Text>
                 <Text style={styles.bannerDesc}>
-                  All payment transactions & tenancy agreements are handled securely through Renta Escrow.
+                  All payment transactions & tenancy agreements are handled securely through TapRent Escrow.
                 </Text>
               </View>
             </View>
@@ -173,7 +173,7 @@ export default function PublicLandlordProfileScreen() {
                       recipient_id: recipientUserId,
                       context_type: 'direct',
                       context_id: `landlord_${recipientUserId}`,
-                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your properties on Renta.`,
+                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your properties on TapRent.`,
                       media_urls: [],
                     }).unwrap();
 

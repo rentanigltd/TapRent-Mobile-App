@@ -32,6 +32,8 @@ import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -546,7 +548,17 @@ export default function ServiceProviderVerificationScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
         {/* Top App Logo & Screen Title */}
         <View style={styles.titleSection}>
           <View style={styles.logoBadge}>
@@ -772,7 +784,8 @@ export default function ServiceProviderVerificationScreen() {
           <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
         </Text>
 
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -795,6 +808,7 @@ const styles = StyleSheet.create({
     paddingVertical: SpacingScale.md,
     alignItems: 'center',
     flexGrow: 1,
+    paddingBottom: 140,
   },
   titleSection: {
     alignItems: 'center',

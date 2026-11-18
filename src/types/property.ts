@@ -480,6 +480,7 @@ export interface Property {
   agentPhone?: string;
   agentRole?: string;
   timePosted: string;
+  created_at?: string;
   imageCount: number;
   imageUrl: string;
   images?: string[];

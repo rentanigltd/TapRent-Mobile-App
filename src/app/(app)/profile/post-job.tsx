@@ -196,8 +196,8 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
       >
         <ScrollView
           ref={scrollRef}
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
-    paddingBottom: Platform.OS === 'ios' ? 60 : 40,
+    paddingBottom: 140,
   },
   heroCard: {
     flexDirection: 'row',
