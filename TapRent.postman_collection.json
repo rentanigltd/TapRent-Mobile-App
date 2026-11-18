@@ -3108,7 +3108,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"country\": \"Nigeria\",\n    \"state\": \"Edo\",\n    \"lga\": \"Ikpoba-okha\",\n    \"id_type\": \"nin\", // bvn, nin, international_passport, driver_license\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"{{$randomImageUrl}}\",\n    \"avatar_url\": \"{{avatar_url}}\"\n}",
+              "raw": "{\n    \"full_name\": \"lawson nwanem\",\n    \"country\": \"Nigeria\",\n    \"state\": \"Edo\",\n    \"lga\": \"Ikpoba-okha\",\n    \"id_type\": \"nin\", // bvn, nin, international_passport, driver_license\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"{{$randomImageUrl}}\",\n    \"avatar_url\": \"{{avatar_url}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3171,6 +3171,55 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"User profile updated successfully\",\n  \"data\": {\n    \"id\": \"01a062ae-1014-7c90-8cb8-c7e82f4b270c\",\n    \"user_id\": \"usr_20260901233234\",\n    \"country\": \"Nigeria\",\n    \"state\": \"Lagos\",\n    \"lga\": \"Agege\",\n    \"id_type\": \"nin\",\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"http://placeimg.com/640/480\",\n    \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n    \"verification_status\": \"pending\",\n    \"created_at\": \"2026-09-02T16:12:49.685373+01:00\",\n    \"updated_at\": \"2026-09-02T16:47:39.481454+01:00\"\n  }\n}"
+            },
+            {
+              "name": "400 - Cant change name within 90 days",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"full_name\": \"lawson nwanem\",\n    \"country\": \"Nigeria\",\n    \"state\": \"Edo\",\n    \"lga\": \"Ikpoba-okha\",\n    \"id_type\": \"nin\", // bvn, nin, international_passport, driver_license\n    \"id_number\": \"12345678901\",\n    \"id_image_url\": \"{{$randomImageUrl}}\",\n    \"avatar_url\": \"{{avatar_url}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "1217af7b-1dd0-4957-b3e6-e33a74a455d5"
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 17 Nov 2026 10:43:04 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "81"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"cannot change full name within the space of 3 months\"\n}"
             }
           ]
         },
@@ -3387,6 +3436,203 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"error\": \"target persona profile has not been created yet; please complete persona onboarding first\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "REGISTER USER DEVICE",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"device_id\": \"device_9a81b72c3d4e\",\n    \"push_token\": \"fcm_device_push_token_placeholder\",\n    \"platform\": \"android\", // android, ios, ipad\n    \"device_name\": \"Samsung Galaxy S24\",\n    \"app_version\": \"1.2.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/user/devices",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "devices"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"device_id\": \"device_9a81b72c3d4e\",\n    \"push_token\": \"fcm_device_push_token_placeholder\",\n    \"platform\": \"android\", // android, ios, ipad\n    \"device_name\": \"Samsung Galaxy S24\",\n    \"app_version\": \"1.2.0\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/devices",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "devices"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "be4384a0-1f64-4649-a175-fcc8274f0fd9"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 14:09:22 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "452"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Device registered successfully\",\n  \"data\": {\n    \"id\": \"de295d38-6ddd-4da9-9a74-f9a32c7c872f\",\n    \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"device_id\": \"device_9a81b72c3d4e\",\n    \"push_token\": \"fcm_device_push_token_placeholder\",\n    \"platform\": \"android\",\n    \"device_name\": \"Samsung Galaxy S24\",\n    \"app_version\": \"1.2.0\",\n    \"is_active\": true,\n    \"created_at\": \"0001-01-01T00:00:00Z\",\n    \"updated_at\": \"0001-01-01T00:00:00Z\",\n    \"last_active_at\": \"0001-01-01T00:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET USER DEVICE INFO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/user/devices",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "devices"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/user/devices",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "devices"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "a93643d3-862c-4af2-a536-b6fbeed9ba12"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 14:11:55 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "495"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User devices retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"de295d38-6ddd-4da9-9a74-f9a32c7c872f\",\n      \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"device_id\": \"device_9a81b72c3d4e\",\n      \"push_token\": \"fcm_device_push_token_placeholder\",\n      \"platform\": \"android\",\n      \"device_name\": \"Samsung Galaxy S24\",\n      \"app_version\": \"1.2.0\",\n      \"is_active\": true,\n      \"created_at\": \"2026-11-18T15:09:22.340071+01:00\",\n      \"updated_at\": \"2026-11-18T15:11:51.546951+01:00\",\n      \"last_active_at\": \"2026-11-18T15:11:51.546951+01:00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "UNREGISTER USER DEVICE",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/user/devices/{{deviceId}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "devices",
+                "{{deviceId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/user/devices/{{deviceId}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "devices",
+                    "{{deviceId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "de99f75a-f2a0-4b7c-a37e-c0403cad3383"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 14:14:48 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "137"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Device unregistered successfully\",\n  \"data\": {\n    \"device_id\": \"fcm_device_push_token_placeholder\",\n    \"is_active\": false\n  }\n}"
             }
           ]
         }
@@ -7729,7 +7975,7 @@
               "variable": [
                 {
                   "key": "id",
-                  "value": "01a0ac5e-6e27-7438-97de-e32e7099fd5f"
+                  "value": "01a0ac8d-5d6d-7762-bcfc-85dc4b05cb1e"
                 }
               ]
             }
@@ -7948,6 +8194,136 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Platform overview retrieved successfully\",\n  \"data\": {\n    \"total_users\": 8,\n    \"total_landlords\": 1,\n    \"total_tenants\": 5,\n    \"total_properties\": 8,\n    \"total_revenue\": 0,\n    \"users\": {\n      \"total\": 8,\n      \"tenants\": 5,\n      \"landlords\": 1,\n      \"agents\": 0,\n      \"service_providers\": 0,\n      \"admins\": 2,\n      \"new_last_30_days\": 8,\n      \"new_last_7_days\": 7\n    },\n    \"verifications\": {\n      \"pending\": 0,\n      \"verified\": 1,\n      \"rejected\": 1\n    },\n    \"properties\": {\n      \"total\": 8,\n      \"by_status\": {\n        \"for_rent\": 0,\n        \"for_sale\": 8,\n        \"short_let\": 0,\n        \"rented\": 0,\n        \"sold\": 0\n      },\n      \"by_type\": {\n        \"apartments\": 5,\n        \"houses\": 1,\n        \"land\": 2\n      },\n      \"total_portfolio_value\": 415000000,\n      \"average_price\": 51875000,\n      \"new_last_30_days\": 8\n    },\n    \"inspections\": {\n      \"total_bookings\": 1,\n      \"pending_bookings\": 0,\n      \"confirmed_bookings\": 0,\n      \"completed_bookings\": 0,\n      \"cancelled_bookings\": 1,\n      \"active_available_slots\": 36\n    },\n    \"engagement\": {\n      \"total_favorites\": 0,\n      \"pending_jobs\": 0,\n      \"failed_jobs\": 0\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUSH NOTIFICATION DELIVERY",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"New Properties Available!\",\n    \"message\": \"Discover new properties listed in your preferred location. Log in to explore available listings today.\",\n    \"target_type\": \"all\",\n    \"target_roles\": [], // \n    \"target_user_ids\": [],\n    \"data\": {\n        \"type\": \"new_listing\",\n        \"screen\": \"property_listings\",\n        \"action\": \"open_screen\",\n        \"listing_id\": \"listing_12345\",\n        \"deep_link\": \"rentanig://listings\"\n    },\n    \"sound\": \"default\",\n    \"priority\": \"high\",\n    \"channel_id\": \"property_updates\",\n    \"save_in_app\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/admin/notifications/push-batch",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "admin",
+                "notifications",
+                "push-batch"
+              ]
+            },
+            "description": "# Admin Batch Push Notification API\n\n## 1\\. Overview\n\nThis endpoint allows administrators to send push notifications to multiple users based on their account roles, all registered users, or specific user IDs.\n\nNotifications can optionally be saved to the in-app notification centre, allowing users to access them even after dismissing the push notification.\n\n**Request Content-Type:** `application/json`\n\n## 2\\. Request Body\n\nThe endpoint accepts the following JSON payload:\n\n| Parameter | Data Type | Required | Description |\n| --- | --- | --- | --- |\n| `title` | String | Yes | Title displayed in the push notification. |\n| `message` | String | Yes | Main notification message/body. |\n| `target_type` | String | Yes | Defines the notification audience. Supported values: `all`, `roles`, and optionally `users`. |\n| `target_roles` | Array of Strings | No | List of user roles that should receive the notification. Applicable when `target_type` is `roles`. |\n| `target_user_ids` | Array of Strings | No | List of specific user IDs to receive the notification. Applicable when direct user targeting is supported. |\n| `data` | Object / Map | No | Additional metadata payload for mobile app navigation or notification handling. |\n| `sound` | String | No | Notification sound. Defaults to `default` when omitted. |\n| `priority` | String | No | Notification delivery priority. Supported values: `default`, `high`. |\n| `channel_id` | String | No | Android notification channel ID. Must correspond to a channel configured in the mobile application. |\n| `save_in_app` | Boolean | Yes | Determines whether the notification should also be saved to the in-app notification centre. |\n\n## 3\\. Supported Notification Targeting\n\nThe API supports the following targeting options:\n\n| Target Type | Description | Required Parameters |\n| --- | --- | --- |\n| `all` | Sends the notification to all eligible registered users. | `target_type` |\n| `roles` | Sends notifications to users belonging to specified roles. | `target_type`, `target_roles` |\n| `users` | Sends notifications directly to specific users. | `target_type`, `target_user_ids` |\n\n### Supported User Roles\n\nWhen using `target_type: roles`, the following user roles are supported:\n\n| Role | Description |\n| --- | --- |\n| `tenant` | Users registered as tenants looking for rental properties. |\n| `landlord` | Property owners who list and manage their properties. |\n| `agent` | Real estate agents who manage or advertise property listings. |\n| `service_provider` | Service providers offering services within the platform. |\n| `legal_practitioner` | lawyers |\n\n**Example:** To notify all landlords and agents:\n\n``` json\n{\n  \"target_type\": \"roles\",\n  \"target_roles\": [\n    \"landlord\",\n    \"agent\"\n  ]\n}\n\n ```\n\n## 4\\. Sample Request Payloads\n\n### A. Send Notification to All Users\n\n``` json\n{\n  \"title\": \"New Properties Available!\",\n  \"message\": \"Discover new properties listed on RENTA Nig. LTD. Log in to explore available listings.\",\n  \"target_type\": \"all\",\n  \"data\": {\n    \"type\": \"new_listing\",\n    \"screen\": \"property_listings\",\n    \"action\": \"open_screen\"\n  },\n  \"sound\": \"default\",\n  \"priority\": \"high\",\n  \"channel_id\": \"property_updates\",\n  \"save_in_app\": true\n}\n\n ```\n\n### B. Send Notification to Specific Roles\n\n``` json\n{\n  \"title\": \"Important Update for Landlords\",\n  \"message\": \"Please review your property listings and ensure that all property information is accurate and up to date.\",\n  \"target_type\": \"roles\",\n  \"target_roles\": [\n    \"landlord\",\n    \"agent\"\n  ],\n  \"data\": {\n    \"type\": \"listing_reminder\",\n    \"screen\": \"my_listings\",\n    \"action\": \"open_screen\"\n  },\n  \"sound\": \"default\",\n  \"priority\": \"high\",\n  \"channel_id\": \"general_notifications\",\n  \"save_in_app\": true\n}\n\n ```\n\n### C. Send Notification to Specific Users\n\n``` json\n{\n  \"title\": \"Account Verification Update\",\n  \"message\": \"Your account verification is pending. Please log in and complete the required verification process.\",\n  \"target_type\": \"users\",\n  \"target_user_ids\": [\n    \"65f123456789abcdef123456\",\n    \"65f987654321abcdef654321\"\n  ],\n  \"data\": {\n    \"type\": \"account_verification\",\n    \"screen\": \"profile\",\n    \"action\": \"open_screen\"\n  },\n  \"sound\": \"default\",\n  \"priority\": \"default\",\n  \"save_in_app\": true\n}\n\n ```\n\n## 5\\. Additional Data Payload (`data`)\n\nThe `data` field accepts a flexible JSON object (`map[string]interface{}`).\n\nIt can be used to pass additional information to the mobile application, particularly for handling notification clicks and navigating users to specific screens.\n\n| Key | Example Value | Description |\n| --- | --- | --- |\n| `type` | `new_listing` | Identifies the notification category. |\n| `screen` | `property_listings` | Specifies the mobile screen to navigate to. |\n| `action` | `open_screen` | Defines the action to perform when the notification is clicked. |\n| `listing_id` | `listing_12345` | Identifies a specific property listing. |\n| `deep_link` | `renta://listings` | Optional deep link for application navigation. |\n\n**Note:** The keys inside `data` are not fixed by the Go struct. Their expected values and handling should be agreed upon between the backend and mobile development teams.\n\n## 6\\. Notification Configuration\n\n| Parameter | Supported Values | Default | Description |\n| --- | --- | --- | --- |\n| `sound` | `default` or supported custom sound | `default` | Controls the notification sound. |\n| `priority` | `default`, `high` | `default` | Determines notification delivery priority. |\n| `channel_id` | Configured Android channel ID | Application/provider dependent | Identifies the Android notification channel. |\n| `save_in_app` | `true`, `false` | No struct default | Controls whether notifications are persisted in the in-app notification centre. |\n\n## 7\\. Implementation Considerations\n\n- `target_type` determines the notification audience.\n    \n- `target_roles` should contain valid platform roles when targeting users by role.\n    \n- `target_user_ids` should contain valid user identifiers when targeting individual users.\n    \n- `data` is optional and can be omitted when no additional metadata is required.\n    \n- `sound` defaults to `default` if not provided.\n    \n- `priority` should use either `default` or `high`.\n    \n- `channel_id` should match an existing Android notification channel.\n    \n- `save_in_app` determines whether the notification is also stored for retrieval within the application.\n    \n- The backend should validate the target type and associated targeting fields before processing the notification.\n    \n\n## 8\\. Important Notes\n\n1. When `target_type` is `all`, the notification is intended for all eligible users.\n    \n2. When `target_type` is `roles`, provide one or more supported roles in `target_roles`.\n    \n3. When `target_type` is `users`, provide the intended user IDs in `target_user_ids`. This option should only be used if enabled in the backend implementation.\n    \n4. Optional fields can be omitted from the request.\n    \n5. The backend implementation should define how invalid roles, nonexistent user IDs, duplicate recipients, and partial notification delivery failures are handled.\n    \n\n**Backend and Mobile Integration:** The backend is responsible for audience resolution, notification dispatch, and optional in-app persistence. The mobile application is responsible for interpreting the notification data, handling notification interactions, and navigating to the appropriate screen."
+          },
+          "response": [
+            {
+              "name": "200 - SUccess",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"New Properties Available!\",\n    \"message\": \"Discover new properties listed in your preferred location. Log in to explore available listings today.\",\n    \"target_type\": \"all\",\n    \"target_roles\": [],\n    \"target_user_ids\": [],\n    \"data\": {\n        \"type\": \"new_listing\",\n        \"screen\": \"property_listings\",\n        \"action\": \"open_screen\",\n        \"listing_id\": \"listing_12345\",\n        \"deep_link\": \"rentanig://listings\"\n    },\n    \"sound\": \"default\",\n    \"priority\": \"high\",\n    \"channel_id\": \"property_updates\",\n    \"save_in_app\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/notifications/push-batch",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "notifications",
+                    "push-batch"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "4851414f-fe1b-44d2-b0ff-04cb7a458a74"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 13:59:17 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "210"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Batch push notification processed successfully\",\n  \"data\": {\n    \"total_recipients\": 21,\n    \"total_devices_targeted\": 0,\n    \"successful_dispatches\": 0,\n    \"failed_dispatches\": 0,\n    \"in_app_records_created\": 21\n  }\n}"
+            },
+            {
+              "name": "401 - Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"New Properties Available!\",\n    \"message\": \"Discover new properties listed in your preferred location. Log in to explore available listings today.\",\n    \"target_type\": \"all\",\n    \"target_roles\": [],\n    \"target_user_ids\": [],\n    \"data\": {\n        \"type\": \"new_listing\",\n        \"screen\": \"property_listings\",\n        \"action\": \"open_screen\",\n        \"listing_id\": \"listing_12345\",\n        \"deep_link\": \"rentanig://listings\"\n    },\n    \"sound\": \"default\",\n    \"priority\": \"high\",\n    \"channel_id\": \"property_updates\",\n    \"save_in_app\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/notifications/push-batch",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "notifications",
+                    "push-batch"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "dbb9f6e8-75b5-453f-8f82-35e155f84c9b"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 13:58:57 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
             }
           ]
         }
@@ -17140,57 +17516,179 @@
           ]
         },
         {
-          "name": "Get Profile",
+          "name": "SERVICE PROVIDERS DIRECTORY",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{apiUrl}}/service-provider/profile",
+              "raw": "{{apiUrl}}/service-providers",
               "host": [
                 "{{apiUrl}}"
               ],
               "path": [
-                "service-provider",
-                "profile"
+                "service-providers"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "lawson",
+                  "description": "name, business, anything",
+                  "disabled": true
+                },
+                {
+                  "key": "state",
+                  "value": "Edo",
+                  "description": "state of the artisan",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "### **Supported Query Filter Parameters**\n\n- **`category`** _(string)_: Filters by primary trade (e.g. `plumbing`, `electrical`, `carpentry`, etc.).  \n    \n- **`sub_category`** / **`subcategory`** _(string)_: Searches within JSON `sub_categories` array (e.g. `pipe_fitting`, `water_heater`).\n    \n- **`state`** _(string)_: Filters by artisan state (e.g. `Edo`, `Lagos`, `Abuja`).\n    \n- **`search`** / **`query`** / **`q`** _(string)_: Case-insensitive match across `business_name`, `u.full_name`, `category`, and `sub_categories`.\n    \n- **`approval_status`** _(string)_:  \n    \n    - `approved` (or `?verified=true`): Returns only approved/verified artisans from the backend.\n        \n    - `pending_approval`: Returns artisans awaiting admin approval.\n        \n    - `all`: Returns all active service providers (approved and pending, excluding rejected)\n        \n    - _Omitted (Default)_: Returns active non-rejected service providers so newly registered artisans appear immediately under their trade category without requiring manual database seeding or pre-approval blocks.\n        \n- **`page`** _(int)_: Page number (defaults to `1`).\n    \n- **`limit`** _(int)_: Items per page (defaults to `20`, maximum `50`)."
+          },
+          "response": [
+            {
+              "name": "200 - success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/service-providers",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "service-providers"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "163c833d-1b6a-4063-88d6-eb83f8f2f60c"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 12:23:05 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1401"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Service providers retrieved successfully\",\n  \"data\": {\n    \"service_providers\": [\n      {\n        \"id\": \"624ca6ec-cd94-4717-971a-f1b91ae9ef8b\",\n        \"user_id\": \"01a0832e-df2c-7271-ab4d-eaa76587a46b\",\n        \"full_name\": \"jody yost\",\n        \"business_name\": \"Apex Plumbing & Drainage Works\",\n        \"category\": \"plumbing\",\n        \"sub_categories\": [\n          \"pipe_fitting\",\n          \"water_heater\",\n          \"drainage_clearing\"\n        ],\n        \"years_of_experience\": 6,\n        \"certifications\": [\n          \"NABTEB Plumbing Craft Certificate\"\n        ],\n        \"service_radius_km\": 25,\n        \"rating\": 5,\n        \"total_reviews\": 0,\n        \"completed_jobs_count\": 0,\n        \"approval_status\": \"approved\",\n        \"verification_status\": \"unverified\",\n        \"is_email_verified\": true,\n        \"is_phone_verified\": true,\n        \"member_since\": \"2026-09-08T23:41:22.22016+01:00\"\n      },\n      {\n        \"id\": \"1e08afb1-a133-42fc-bca9-bab31a46751c\",\n        \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"full_name\": \"miss isabel reinger\",\n        \"avatar_url\": \"http://placeimg.com/640/480/abstract\",\n        \"business_name\": \"Apex Plumbing & Drainage Works\",\n        \"category\": \"plumbing\",\n        \"sub_categories\": [\n          \"pipe fitting\",\n          \"sanitary Drainage\"\n        ],\n        \"years_of_experience\": 6,\n        \"certifications\": [\n          \"NABTEB Plumbing Craft Certificate\"\n        ],\n        \"service_radius_km\": 25,\n        \"rating\": 5,\n        \"total_reviews\": 0,\n        \"completed_jobs_count\": 0,\n        \"approval_status\": \"approved\",\n        \"verification_status\": \"pending\",\n        \"state\": \"Edo\",\n        \"lga\": \"Ikpoba-okha\",\n        \"is_email_verified\": false,\n        \"is_phone_verified\": true,\n        \"member_since\": \"2026-09-10T22:28:17.863282+01:00\"\n      }\n    ],\n    \"total_records\": 2,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 1\n  }\n}"
+            },
+            {
+              "name": "200 - SUccess (Empty)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/service-providers?search=lawson",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "service-providers"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "lawson",
+                      "description": "name, business, anything"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "d85eece0-3fc7-40cb-b5f3-654aab6b2812"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 12:25:22 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "156"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Service providers retrieved successfully\",\n  \"data\": {\n    \"service_providers\": [],\n    \"total_records\": 0,\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_pages\": 0\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET SERVICE PROVIDER BY ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/service-providers/{{artisan_user_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "service-providers",
+                "{{artisan_user_id}}"
               ]
             }
           },
           "response": [
             {
-              "name": "404 - Profile Not Found",
+              "name": "200 - Success",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{apiUrl}}/service-provider/profile",
+                  "raw": "{{apiUrl}}/service-providers/{{artisan_user_id}}",
                   "host": [
                     "{{apiUrl}}"
                   ],
                   "path": [
-                    "service-provider",
-                    "profile"
+                    "service-providers",
+                    "{{artisan_user_id}}"
                   ]
                 }
               },
-              "status": "Not Found",
-              "code": 404,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
-                  "key": "content-type",
+                  "key": "Content-Type",
                   "value": "application/json"
                 },
                 {
-                  "key": "date",
-                  "value": "Wed, 09 Sep 2026 21:12:50 GMT"
+                  "key": "X-Request-Id",
+                  "value": "6cde7ce7-1c24-4051-b876-556a5b33d333"
                 },
                 {
-                  "key": "content-length",
-                  "value": "63"
+                  "key": "Date",
+                  "value": "Wed, 18 Nov 2026 12:24:26 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "664"
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": false,\n  \"error\": \"Service provider profile not found\"\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Service provider profile loaded successfully\",\n  \"data\": {\n    \"id\": \"624ca6ec-cd94-4717-971a-f1b91ae9ef8b\",\n    \"user_id\": \"01a0832e-df2c-7271-ab4d-eaa76587a46b\",\n    \"full_name\": \"jody yost\",\n    \"business_name\": \"Apex Plumbing & Drainage Works\",\n    \"category\": \"plumbing\",\n    \"sub_categories\": [\n      \"pipe_fitting\",\n      \"water_heater\",\n      \"drainage_clearing\"\n    ],\n    \"years_of_experience\": 6,\n    \"certifications\": [\n      \"NABTEB Plumbing Craft Certificate\"\n    ],\n    \"service_radius_km\": 25,\n    \"rating\": 5,\n    \"total_reviews\": 0,\n    \"completed_jobs_count\": 0,\n    \"approval_status\": \"approved\",\n    \"verification_status\": \"unverified\",\n    \"is_email_verified\": true,\n    \"is_phone_verified\": true,\n    \"member_since\": \"2026-09-08T23:41:22.22016+01:00\"\n  }\n}"
             }
           ]
         }
