@@ -91,9 +91,9 @@ const Welcome = () => {
       const loginTradeCategory =
         normalizeServiceProviderCategory(
           userObj.tradeCategory ||
-            userObj.trade_category ||
-            userObj.service_provider_profile?.category ||
-            userObj.active_profile?.category
+          userObj.trade_category ||
+          userObj.service_provider_profile?.category ||
+          userObj.active_profile?.category
         ) || undefined;
 
       const userPayload = {
@@ -505,7 +505,7 @@ export default Welcome;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Palette.neutrals.white,
   },
   keyboardAvoidingView: {
     flex: 1,
