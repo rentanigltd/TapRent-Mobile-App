@@ -730,8 +730,8 @@ export default function MyJobsScreen() {
                 {searchQuery
                   ? `No jobs match your search for "${searchQuery}".`
                   : activeTab === 'all'
-                  ? 'You have not posted any jobs yet.'
-                  : `No jobs currently in ${activeTab.replace('_', ' ')} status.`}
+                    ? 'You have not posted any jobs yet.'
+                    : `No jobs currently in ${activeTab.replace('_', ' ')} status.`}
               </Text>
               <TouchableOpacity
                 style={styles.emptyCta}
@@ -1483,7 +1483,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   paywallLockedCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: SpacingScale.lg,
     alignItems: 'center',

@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Palette.neutrals.white,
   },
   avatarPlaceholder: {
     backgroundColor: Palette.primary.paleGreen,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Palette.neutrals.white,
   },
   userName: {
     ...Typography.h2,
@@ -160,9 +160,9 @@ const styles = StyleSheet.create({
   editNameInput: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#FFFFFF',
+    borderBottomColor: Palette.neutrals.white,
     textAlign: 'center',
     minWidth: 160,
     paddingVertical: 2,

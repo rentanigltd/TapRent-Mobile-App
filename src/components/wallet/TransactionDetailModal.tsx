@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: SpacingScale.lg,
     shadowColor: '#000',
@@ -312,6 +312,6 @@ const styles = StyleSheet.create({
   closeActionBtnText: {
     fontSize: 14,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

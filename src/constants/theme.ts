@@ -30,7 +30,7 @@ export const Palette = {
     offWhite: '#F7F9F7',     // Page scroll background
     cloud: '#F4F4F2',        // Input backgrounds
     snow: '#FAFAFA',         // Page background
-    white: '#FFFFFF',        // Cards, surfaces
+    white: Palette.neutrals.white,        // Cards, surfaces
   },
   semantic: {
     success: '#1A5C3A',

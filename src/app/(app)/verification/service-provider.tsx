@@ -28,7 +28,7 @@ import {
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -174,7 +174,7 @@ export default function ServiceProviderVerificationScreen() {
 
   const lockedBackendCategory =
     spProfileData?.category &&
-    resolveServiceProviderCategory(spProfileData.category).status === 'supported'
+      resolveServiceProviderCategory(spProfileData.category).status === 'supported'
       ? normalizeServiceProviderCategory(spProfileData.category)
       : null;
 
@@ -398,10 +398,10 @@ export default function ServiceProviderVerificationScreen() {
 
   const hasSubmittedKycAndProfile = Boolean(
     spProfileData?.category &&
-      (spProfileData?.approval_status === 'pending_approval' ||
-        generalData?.kyc?.verification_status === 'pending' ||
-        generalData?.kyc?.verification_status === 'verified' ||
-        spProfileData?.approval_status === 'approved')
+    (spProfileData?.approval_status === 'pending_approval' ||
+      generalData?.kyc?.verification_status === 'pending' ||
+      generalData?.kyc?.verification_status === 'verified' ||
+      spProfileData?.approval_status === 'approved')
   );
 
   if (spVerificationState === 'loading') {
@@ -559,153 +559,57 @@ export default function ServiceProviderVerificationScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-        {/* Top App Logo & Screen Title */}
-        <View style={styles.titleSection}>
-          <View style={styles.logoBadge}>
-            <Text style={styles.logoText}>R</Text>
-          </View>
-          <Text style={styles.screenTitle}>
-            {step === 3 ? 'Take a Selfie' : 'Verify as a Service Provider'}
-          </Text>
-          <Text style={styles.screenSubtitle}>
-            Complete your verification to get hired as a Service Provider.
-          </Text>
-        </View>
-
-        {/* STEP 1 */}
-        {step === 1 && (
-          <View style={styles.formContainer}>
-            <LocationPicker
-              label="Government ID"
-              placeholder="Select an option"
-              options={ID_OPTIONS}
-              value={governmentIdType}
-              onSelect={setGovernmentIdType}
-            />
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Government ID Number</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="Enter your personal ID number"
-                placeholderTextColor="#9CA3AF"
-                value={governmentIdNumber}
-                onChangeText={setGovernmentIdNumber}
-              />
+          {/* Top App Logo & Screen Title */}
+          <View style={styles.titleSection}>
+            <View style={styles.logoBadge}>
+              <Text style={styles.logoText}>R</Text>
             </View>
+            <Text style={styles.screenTitle}>
+              {step === 3 ? 'Take a Selfie' : 'Verify as a Service Provider'}
+            </Text>
+            <Text style={styles.screenSubtitle}>
+              Complete your verification to get hired as a Service Provider.
+            </Text>
+          </View>
 
-            {/* Upload Area */}
-            <TouchableOpacity
-              style={styles.uploadBox}
-              activeOpacity={0.8}
-              onPress={() => handlePickDocument(setIdDocumentUrl, setIsUploadingId)}
-              disabled={isUploadingId}
-            >
-              {isUploadingId ? (
-                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-              ) : idDocumentUrl ? (
-                <View style={styles.uploadedPreview}>
-                  <Image source={{ uri: idDocumentUrl }} style={{ width: '100%', height: 160, borderRadius: 12 }} resizeMode="cover" />
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
-                    <Ionicons name="camera-reverse-outline" size={16} color={Palette.primary.darkGreen} />
-                    <Text style={styles.uploadedText}>Change Document</Text>
-                  </View>
-                </View>
-              ) : (
-                <>
-                  <View style={styles.uploadBtnBadge}>
-                    <Ionicons name="arrow-up-outline" size={16} color={Palette.primary.darkGreen} />
-                    <Text style={styles.uploadBtnBadgeText}>Upload</Text>
-                  </View>
-                  <Text style={styles.uploadTextTitle}>Choose a file or drag & drop it here</Text>
-                  <Text style={styles.uploadTextSub}>JPEG, PNG, PDF, up to 20 MB</Text>
-                </>
-              )}
-            </TouchableOpacity>
-
-            <LocationPicker
-              label="State of Residence"
-              placeholder="Select an option"
-              options={statesList}
-              value={stateName}
-              onSelect={handleStateSelect}
-              isLoading={isLoadingStates}
-            />
-
-            <LocationPicker
-              label="LGA of Residence"
-              placeholder="Select an option"
-              options={lgasList}
-              value={lga}
-              onSelect={setLga}
-              isLoading={isLoadingLgas}
-            />
-
-            {lockedBackendCategory ? (
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Trade Category (Locked)</Text>
-                <View style={[styles.textInput, { backgroundColor: '#F3F4F6', justifyContent: 'center' }]}>
-                  <Text style={{ fontFamily: 'P600', fontSize: 14, color: Palette.neutrals.ink }}>
-                    🔒 {formatServiceProviderCategoryLabel(lockedBackendCategory)}
-                  </Text>
-                </View>
-              </View>
-            ) : (
+          {/* STEP 1 */}
+          {step === 1 && (
+            <View style={styles.formContainer}>
               <LocationPicker
-                label="Trade Category"
+                label="Government ID"
                 placeholder="Select an option"
-                options={TRADE_OPTIONS}
-                value={tradeType}
-                onSelect={setTradeType}
+                options={ID_OPTIONS}
+                value={governmentIdType}
+                onSelect={setGovernmentIdType}
               />
-            )}
 
-            <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.85} onPress={handleStep1Continue}>
-              <Text style={styles.primaryBtnText}>Continue</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Government ID Number</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Enter your personal ID number"
+                  placeholderTextColor="#9CA3AF"
+                  value={governmentIdNumber}
+                  onChangeText={setGovernmentIdNumber}
+                />
+              </View>
 
-        {/* STEP 2 */}
-        {step === 2 && (
-          <View style={styles.formContainer}>
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Business Name</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g ABC Business Enterprises"
-                placeholderTextColor="#9CA3AF"
-                value={businessName}
-                onChangeText={setBusinessName}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Business / CAC Registration Number (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g RC1234567 (optional)"
-                placeholderTextColor="#9CA3AF"
-                value={businessIdNumber}
-                onChangeText={setBusinessIdNumber}
-              />
-            </View>
-
-            {/* Evidence of Certification Upload Box */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Evidence of Certification</Text>
+              {/* Upload Area */}
               <TouchableOpacity
                 style={styles.uploadBox}
                 activeOpacity={0.8}
-                onPress={() => handlePickDocument(setCertDocumentUrl, setIsUploadingCert)}
-                disabled={isUploadingCert}
+                onPress={() => handlePickDocument(setIdDocumentUrl, setIsUploadingId)}
+                disabled={isUploadingId}
               >
-                {isUploadingCert ? (
+                {isUploadingId ? (
                   <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-                ) : certDocumentUrl ? (
+                ) : idDocumentUrl ? (
                   <View style={styles.uploadedPreview}>
-                    <Ionicons name="checkmark-circle" size={32} color={Palette.primary.darkGreen} />
-                    <Text style={styles.uploadedText}>Certification Uploaded</Text>
+                    <Image source={{ uri: idDocumentUrl }} style={{ width: '100%', height: 160, borderRadius: 12 }} resizeMode="cover" />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                      <Ionicons name="camera-reverse-outline" size={16} color={Palette.primary.darkGreen} />
+                      <Text style={styles.uploadedText}>Change Document</Text>
+                    </View>
                   </View>
                 ) : (
                   <>
@@ -718,71 +622,167 @@ export default function ServiceProviderVerificationScreen() {
                   </>
                 )}
               </TouchableOpacity>
-            </View>
 
-            <LocationPicker
-              label="Years of Experience"
-              placeholder="Select an option"
-              options={EXPERIENCE_OPTIONS}
-              value={yearsExperience}
-              onSelect={setYearsExperience}
-            />
+              <LocationPicker
+                label="State of Residence"
+                placeholder="Select an option"
+                options={statesList}
+                value={stateName}
+                onSelect={handleStateSelect}
+                isLoading={isLoadingStates}
+              />
 
-            <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.85} onPress={handleStep2Verify}>
-              <Text style={styles.primaryBtnText}>Continue</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+              <LocationPicker
+                label="LGA of Residence"
+                placeholder="Select an option"
+                options={lgasList}
+                value={lga}
+                onSelect={setLga}
+                isLoading={isLoadingLgas}
+              />
 
-        {/* STEP 3 */}
-        {step === 3 && (
-          <View style={styles.selfieContainer}>
-            <TouchableOpacity
-              style={styles.selfieCircle}
-              activeOpacity={0.8}
-              onPress={handleTakeSelfie}
-              disabled={isUploadingSelfie}
-            >
-              {selfieUrl ? (
-                <>
-                  <Image source={{ uri: selfieUrl }} style={styles.selfieImage} />
-                  {isUploadingSelfie && (
-                    <View style={styles.uploadingOverlay}>
-                      <ActivityIndicator size="small" color={Palette.neutrals.white} />
-                    </View>
-                  )}
-                </>
-              ) : isUploadingSelfie ? (
-                <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+              {lockedBackendCategory ? (
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>Trade Category (Locked)</Text>
+                  <View style={[styles.textInput, { backgroundColor: '#F3F4F6', justifyContent: 'center' }]}>
+                    <Text style={{ fontFamily: 'P600', fontSize: 14, color: Palette.neutrals.ink }}>
+                      🔒 {formatServiceProviderCategoryLabel(lockedBackendCategory)}
+                    </Text>
+                  </View>
+                </View>
               ) : (
-                <Ionicons name="camera" size={60} color={Palette.primary.darkGreen} />
+                <LocationPicker
+                  label="Trade Category"
+                  placeholder="Select an option"
+                  options={TRADE_OPTIONS}
+                  value={tradeType}
+                  onSelect={setTradeType}
+                />
               )}
-            </TouchableOpacity>
 
-            <View style={styles.bulletList}>
-              <Text style={styles.bulletText}>• Align your face inside the frame or outline.</Text>
-              <Text style={styles.bulletText}>• Ensure your environment has enough light</Text>
-              <Text style={styles.bulletText}>• Use plain background</Text>
+              <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.85} onPress={handleStep1Continue}>
+                <Text style={styles.primaryBtnText}>Continue</Text>
+              </TouchableOpacity>
             </View>
+          )}
 
-            <TouchableOpacity
-              style={[styles.primaryBtn, isSubmitting && { opacity: 0.6 }]}
-              disabled={isSubmitting}
-              activeOpacity={0.85}
-              onPress={handleConfirmFinal}
-            >
-              <Text style={styles.primaryBtnText}>
-                {isSubmitting ? 'Submitting...' : 'Submit Verification'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
+          {/* STEP 2 */}
+          {step === 2 && (
+            <View style={styles.formContainer}>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Business Name</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g ABC Business Enterprises"
+                  placeholderTextColor="#9CA3AF"
+                  value={businessName}
+                  onChangeText={setBusinessName}
+                />
+              </View>
 
-        {/* Footer */}
-        <Text style={styles.termsFooter}>
-          By signing up to create an account, I accept the{'\n'}{"company's"}{' '}
-          <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
-        </Text>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Business / CAC Registration Number (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g RC1234567 (optional)"
+                  placeholderTextColor="#9CA3AF"
+                  value={businessIdNumber}
+                  onChangeText={setBusinessIdNumber}
+                />
+              </View>
+
+              {/* Evidence of Certification Upload Box */}
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Evidence of Certification</Text>
+                <TouchableOpacity
+                  style={styles.uploadBox}
+                  activeOpacity={0.8}
+                  onPress={() => handlePickDocument(setCertDocumentUrl, setIsUploadingCert)}
+                  disabled={isUploadingCert}
+                >
+                  {isUploadingCert ? (
+                    <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                  ) : certDocumentUrl ? (
+                    <View style={styles.uploadedPreview}>
+                      <Ionicons name="checkmark-circle" size={32} color={Palette.primary.darkGreen} />
+                      <Text style={styles.uploadedText}>Certification Uploaded</Text>
+                    </View>
+                  ) : (
+                    <>
+                      <View style={styles.uploadBtnBadge}>
+                        <Ionicons name="arrow-up-outline" size={16} color={Palette.primary.darkGreen} />
+                        <Text style={styles.uploadBtnBadgeText}>Upload</Text>
+                      </View>
+                      <Text style={styles.uploadTextTitle}>Choose a file or drag & drop it here</Text>
+                      <Text style={styles.uploadTextSub}>JPEG, PNG, PDF, up to 20 MB</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <LocationPicker
+                label="Years of Experience"
+                placeholder="Select an option"
+                options={EXPERIENCE_OPTIONS}
+                value={yearsExperience}
+                onSelect={setYearsExperience}
+              />
+
+              <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.85} onPress={handleStep2Verify}>
+                <Text style={styles.primaryBtnText}>Continue</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* STEP 3 */}
+          {step === 3 && (
+            <View style={styles.selfieContainer}>
+              <TouchableOpacity
+                style={styles.selfieCircle}
+                activeOpacity={0.8}
+                onPress={handleTakeSelfie}
+                disabled={isUploadingSelfie}
+              >
+                {selfieUrl ? (
+                  <>
+                    <Image source={{ uri: selfieUrl }} style={styles.selfieImage} />
+                    {isUploadingSelfie && (
+                      <View style={styles.uploadingOverlay}>
+                        <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                      </View>
+                    )}
+                  </>
+                ) : isUploadingSelfie ? (
+                  <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+                ) : (
+                  <Ionicons name="camera" size={60} color={Palette.primary.darkGreen} />
+                )}
+              </TouchableOpacity>
+
+              <View style={styles.bulletList}>
+                <Text style={styles.bulletText}>• Align your face inside the frame or outline.</Text>
+                <Text style={styles.bulletText}>• Ensure your environment has enough light</Text>
+                <Text style={styles.bulletText}>• Use plain background</Text>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.primaryBtn, isSubmitting && { opacity: 0.6 }]}
+                disabled={isSubmitting}
+                activeOpacity={0.85}
+                onPress={handleConfirmFinal}
+              >
+                <Text style={styles.primaryBtnText}>
+                  {isSubmitting ? 'Submitting...' : 'Submit Verification'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Footer */}
+          <Text style={styles.termsFooter}>
+            By signing up to create an account, I accept the{'\n'}{"company's"}{' '}
+            <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
+          </Text>
 
         </ScrollView>
       </KeyboardAvoidingView>
@@ -793,7 +793,7 @@ export default function ServiceProviderVerificationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
   },
   headerBar: {
     height: 48,
@@ -856,7 +856,7 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   textInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     borderRadius: 12,
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   uploadBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     borderRadius: 16,

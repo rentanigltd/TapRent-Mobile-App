@@ -26,8 +26,8 @@ export const MessageSearchBar: React.FC<MessageSearchBarProps> = React.memo(
       activeFilter === 'all'
         ? 'loaded'
         : activeFilter === 'property'
-        ? 'property'
-        : 'service ticket';
+          ? 'property'
+          : 'service ticket';
 
     return (
       <View style={styles.searchBarWrapper}>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   searchBarContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,

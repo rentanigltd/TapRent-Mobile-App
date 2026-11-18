@@ -558,8 +558,8 @@ export const ProfessionalInfoCard: React.FC<ProfessionalInfoCardProps> = ({
                   approvalStatus === 'approved'
                     ? styles.approvedText
                     : approvalStatus === 'rejected'
-                    ? styles.rejectedText
-                    : styles.pendingText,
+                      ? styles.rejectedText
+                      : styles.pendingText,
                 ]}
               >
                 {formattedApproval || (category ? 'Profile Active' : 'Complete Trade Setup')}
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
   addChipBtnText: {
     fontFamily: 'P600',
     fontSize: 12,
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   certItemRow: {
     flexDirection: 'row',

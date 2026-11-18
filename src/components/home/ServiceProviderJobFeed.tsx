@@ -113,11 +113,11 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
   const maxSheetHeight =
     keyboardHeight > 0
       ? Math.max(
-          windowHeight -
-            keyboardHeight -
-            (Platform.OS === 'android' ? 24 : 44),
-          260
-        )
+        windowHeight -
+        keyboardHeight -
+        (Platform.OS === 'android' ? 24 : 44),
+        260
+      )
       : windowHeight * 0.85;
 
   // Filtered jobs calculation
@@ -268,7 +268,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           <Ionicons
             name="options-outline"
             size={20}
-            color={hasActiveFilters ? '#FFFFFF' : Palette.primary.darkGreen}
+            color={hasActiveFilters ? Palette.neutrals.white, : Palette.primary.darkGreen}
           />
         </TouchableOpacity>
       </View>
@@ -351,71 +351,71 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
             </>
           ) : (
             filteredJobs.map((job) => {
-            const clientName = resolveJobOwnerName(job, 'Verified Client');
-            const clientAvatar = job.owner?.avatar_url || '';
-            const timeAgo = formatJobDisplayTime(job);
-            const applicationCount = resolveJobApplicationCount(job);
-            const location = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
-            const budgetStr = formatBudget(job);
+              const clientName = resolveJobOwnerName(job, 'Verified Client');
+              const clientAvatar = job.owner?.avatar_url || '';
+              const timeAgo = formatJobDisplayTime(job);
+              const applicationCount = resolveJobApplicationCount(job);
+              const location = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
+              const budgetStr = formatBudget(job);
 
-            return (
-              <TouchableOpacity
-                key={job.id}
-                style={styles.jobCard}
-                activeOpacity={0.88}
-                onPress={() => handleNavigateToDetails(job)}
-              >
-                {/* Card Top Header */}
-                <View style={styles.cardHeader}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <View style={styles.timeBadge}>
-                      <Text style={styles.timeBadgeText}>{timeAgo}</Text>
-                    </View>
-                    {applicationCount !== null && (
-                      <View style={styles.timeBadge}>
-                        <Text style={styles.timeBadgeText}>
-                          {formatJobApplicationCountLabel(job)}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-
-                  <View style={styles.clientMeta}>
-                    <Text style={styles.clientName}>{clientName}</Text>
-                    <UserAvatar name={clientName} avatarUrl={clientAvatar} size={28} />
-                  </View>
-                </View>
-
-                {/* Job Title */}
-                <Text style={styles.jobTitle}>{job.title}</Text>
-
-                {/* Location & Price */}
-                <View style={styles.infoRow}>
-                  <View style={styles.locationFlex}>
-                    <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
-                    <Text style={styles.locationText} numberOfLines={1}>
-                      {location}
-                    </Text>
-                  </View>
-
-                  <View style={styles.priceTagRow}>
-                    <Ionicons name="pricetag-outline" size={14} color={Palette.primary.darkGreen} />
-                    <Text style={styles.priceText}>{budgetStr}</Text>
-                  </View>
-                </View>
-
-                {/* Action Row */}
+              return (
                 <TouchableOpacity
-                  style={styles.applyBtn}
-                  activeOpacity={0.85}
+                  key={job.id}
+                  style={styles.jobCard}
+                  activeOpacity={0.88}
                   onPress={() => handleNavigateToDetails(job)}
                 >
-                  <Text style={styles.applyBtnText}>View & Quote</Text>
-                  <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
+                  {/* Card Top Header */}
+                  <View style={styles.cardHeader}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View style={styles.timeBadge}>
+                        <Text style={styles.timeBadgeText}>{timeAgo}</Text>
+                      </View>
+                      {applicationCount !== null && (
+                        <View style={styles.timeBadge}>
+                          <Text style={styles.timeBadgeText}>
+                            {formatJobApplicationCountLabel(job)}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+
+                    <View style={styles.clientMeta}>
+                      <Text style={styles.clientName}>{clientName}</Text>
+                      <UserAvatar name={clientName} avatarUrl={clientAvatar} size={28} />
+                    </View>
+                  </View>
+
+                  {/* Job Title */}
+                  <Text style={styles.jobTitle}>{job.title}</Text>
+
+                  {/* Location & Price */}
+                  <View style={styles.infoRow}>
+                    <View style={styles.locationFlex}>
+                      <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
+                      <Text style={styles.locationText} numberOfLines={1}>
+                        {location}
+                      </Text>
+                    </View>
+
+                    <View style={styles.priceTagRow}>
+                      <Ionicons name="pricetag-outline" size={14} color={Palette.primary.darkGreen} />
+                      <Text style={styles.priceText}>{budgetStr}</Text>
+                    </View>
+                  </View>
+
+                  {/* Action Row */}
+                  <TouchableOpacity
+                    style={styles.applyBtn}
+                    activeOpacity={0.85}
+                    onPress={() => handleNavigateToDetails(job)}
+                  >
+                    <Text style={styles.applyBtnText}>View & Quote</Text>
+                    <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
+                  </TouchableOpacity>
                 </TouchableOpacity>
-              </TouchableOpacity>
-            );
-          })
+              );
+            })
           )}
         </ScrollView>
       )}
@@ -457,7 +457,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           style={[
             styles.modalOverlayCenter,
             Platform.OS === 'android' &&
-              keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
           ]}
           activeOpacity={1}
           onPress={() => {
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
   searchBar: {
     flex: 1,
     height: 44,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     alignItems: 'center',
@@ -807,7 +807,7 @@ const styles = StyleSheet.create({
   },
   alertModalCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: 20,
   },
@@ -884,6 +884,6 @@ const styles = StyleSheet.create({
   saveAlertBtnText: {
     fontSize: 13,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

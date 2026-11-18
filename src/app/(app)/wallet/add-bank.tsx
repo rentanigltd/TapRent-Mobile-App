@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   formCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: SpacingScale.lg,
     borderWidth: 1,
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     borderColor: Palette.primary.forestGreen,
   },
   bankAvatarTextChosen: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   selectedBankName: {
     fontSize: 14,
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 15,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   guaranteeCard: {
     flexDirection: 'row',
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   modalSafe: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -734,6 +734,6 @@ const styles = StyleSheet.create({
   modalRetryText: {
     fontSize: 13,
     fontFamily: 'P600',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

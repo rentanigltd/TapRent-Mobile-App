@@ -690,7 +690,7 @@ document generator
 //     paddingHorizontal: 14,
 //     paddingVertical: 8,
 //     borderRadius: 20,
-//     backgroundColor: '#FFFFFF',
+//     backgroundColor: Palette.neutrals.white,
 //     borderWidth: 1,
 //     borderColor: '#E5E7EB',
 //   },
@@ -2002,7 +2002,7 @@ document generator
 //         ...Typography.caption,
 //         fontFamily: 'P700',
 //         fontSize: 9,
-//         color: '#FFFFFF',
+//         color: Palette.neutrals.white,
 //     },
 //     similarCardContent: {
 //         padding: 8,
@@ -2045,7 +2045,7 @@ document generator
 //     fullscreenCounter: {
 //         fontFamily: 'P600',
 //         fontSize: 13,
-//         color: '#FFFFFF',
+//         color: Palette.neutrals.white,
 //     },
 //     fullscreenCloseBtn: {
 //         width: 38,

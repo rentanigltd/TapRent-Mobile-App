@@ -212,7 +212,7 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({ visibl
               style={[
                 styles.submitBtn,
                 (!selectedBank || accountNumber.length !== 10 || isAddingAccount) &&
-                  styles.submitBtnDisabled,
+                styles.submitBtnDisabled,
               ]}
               onPress={handleSubmit}
               disabled={!selectedBank || accountNumber.length !== 10 || isAddingAccount}
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: SpacingScale.lg,
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#D1D5DB',
   },
   verifyBtnText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 13,
     fontFamily: 'P600',
   },
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     borderColor: Palette.neutrals.ash,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
   },
   checkboxActive: {
     backgroundColor: Palette.primary.darkGreen,
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   submitBtnText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 15,
     fontFamily: 'P700',
   },
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   pickerCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: SpacingScale.lg,

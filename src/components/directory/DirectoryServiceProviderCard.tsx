@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   cardPrimaryBtnText: {
     fontSize: 12,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });
 

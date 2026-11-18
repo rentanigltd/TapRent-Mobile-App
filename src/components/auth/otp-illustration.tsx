@@ -8,7 +8,7 @@ export const OtpIllustration: React.FC = () => {
     <View style={styles.illustrationWrapper}>
       {/* Background document card */}
       <View style={styles.documentCardBack} />
-      
+
       {/* Foreground document card with avatar line placeolders */}
       <View style={styles.documentCardFront}>
         <View style={styles.avatarPlaceholder} />
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     height: 85,
     right: 0,
     top: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 8,
     borderWidth: 1.5,
     borderColor: '#CBD5E1',

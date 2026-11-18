@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: 20,
     gap: 12,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   modalSubmitBtnText: {
     fontSize: 13,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });
 

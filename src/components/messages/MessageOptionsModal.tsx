@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   optionsPopup: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 14,
     paddingVertical: 8,
     minWidth: 190,

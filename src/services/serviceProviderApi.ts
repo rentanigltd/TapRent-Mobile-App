@@ -37,6 +37,11 @@ export const serviceProviderApi = api.injectEndpoints({
       },
       providesTags: ['ServiceProvider'],
     }),
+
+    getServiceProviderById: builder.query<ApiResponse<any>, string>({
+      query: (id) => `/service-providers/${id}`,
+      providesTags: (result, error, id) => [{ type: 'ServiceProvider', id }],
+    }),
   }),
   overrideExisting: true,
 });
@@ -46,4 +51,5 @@ export const {
   useUpdateServiceProviderProfileMutation,
   useClaimFreeTrialMutation,
   useSearchServiceProvidersQuery,
+  useGetServiceProviderByIdQuery,
 } = serviceProviderApi;

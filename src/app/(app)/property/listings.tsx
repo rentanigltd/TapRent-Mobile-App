@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   filterBar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: 10,
     gap: 8,
@@ -411,14 +411,14 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontFamily: 'P700',
   },
   selectionToolbar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: 10,
     borderBottomWidth: 1,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
   },
   listingCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1,
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   addPropertyBtnText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 14,
     fontFamily: 'P700',
   },

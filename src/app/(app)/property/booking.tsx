@@ -1,16 +1,16 @@
+import { PaystackCheckoutModal } from '@/components/billing';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { DAYS_HEADER, usePropertyBooking } from '@/hooks/usePropertyBooking';
-import { PaystackCheckoutModal } from '@/components/billing';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-    ActivityIndicator,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -210,7 +210,7 @@ export default function InspectionBookingScreen() {
                 backgroundColor: '#DC2626',
               }}
             >
-              <Text style={{ color: '#FFFFFF', fontFamily: 'P600', fontSize: 12 }}>
+              <Text style={{ color: Palette.neutrals.white, fontFamily: 'P600', fontSize: 12 }}>
                 Retry
               </Text>
             </TouchableOpacity>
@@ -435,7 +435,7 @@ export default function InspectionBookingScreen() {
         onSuccess={handlePaystackSuccess}
         onVerifyEntitlement={handleVerifyInspectionPayment}
       />
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }
 

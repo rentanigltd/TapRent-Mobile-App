@@ -1,11 +1,12 @@
 import { ReviewList } from '@/components/review/ReviewList';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useGetServiceProviderByIdQuery } from '@/services/serviceProviderApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -37,10 +38,42 @@ export default function PublicServiceProviderProfileScreen() {
     providerId !== 'null'
   );
 
-  const providerName = params.name || 'Verified Service Provider';
-  const providerAvatar = params.avatar || '';
-  const providerTrade = params.trade || 'Professional Artisan & Specialist';
-  const providerRating = params.rating ? parseFloat(params.rating) : 4.9;
+  const { data: providerDetailsRes, isLoading: isDetailsLoading } = useGetServiceProviderByIdQuery(
+    providerId,
+    { skip: !isValidProviderId }
+  );
+
+  const providerData = providerDetailsRes?.data;
+
+  const providerName =
+    providerData?.full_name ||
+    providerData?.business_name ||
+    params.name ||
+    'Verified Service Provider';
+  const providerAvatar =
+    providerData?.avatar_url ||
+    providerData?.avatar ||
+    params.avatar ||
+    '';
+  const providerTrade =
+    providerData?.category ||
+    providerData?.trade ||
+    params.trade ||
+    'Professional Artisan & Specialist';
+  const providerRating =
+    typeof providerData?.rating === 'number'
+      ? providerData.rating
+      : params.rating
+      ? parseFloat(params.rating)
+      : 4.9;
+  const completedJobsCount =
+    typeof providerData?.completed_jobs_count === 'number'
+      ? providerData.completed_jobs_count
+      : null;
+  const coverageLocation =
+    providerData?.state
+      ? `${providerData?.lga ? providerData.lga + ', ' : ''}${providerData.state} State`
+      : params.location || params.state || 'Operational across Nigeria';
 
   const handleRequestService = () => {
     if (!isValidProviderId) {
@@ -242,7 +275,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Palette.neutrals.white,
   },
   providerName: {
     fontSize: 20,

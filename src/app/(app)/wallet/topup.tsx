@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
   },
@@ -318,12 +318,12 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   presetTextSelected: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
     borderRadius: 14,
@@ -392,6 +392,6 @@ const styles = StyleSheet.create({
   proceedBtnText: {
     fontSize: 15,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

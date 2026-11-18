@@ -1,6 +1,5 @@
 import { Palette, SpacingScale } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -107,7 +106,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 2,
     right: 2,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 10,
   },
   uploadCard: {

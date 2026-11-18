@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   unreadPillBadgeText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 10,
     fontFamily: 'P700',
     textAlign: 'center',

@@ -1,11 +1,11 @@
 import { BorderRadius, Palette, Typography } from '@/constants/theme';
 import React from 'react';
 import {
-    ActivityIndicator,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    TouchableOpacityProps,
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  TouchableOpacityProps,
 } from 'react-native';
 
 interface AppButtonProps extends TouchableOpacityProps {
@@ -40,7 +40,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? Palette.primary.darkGreen : '#FFFFFF'} />
+        <ActivityIndicator color={variant === 'outline' ? Palette.primary.darkGreen : Palette.neutrals.white,} />
       ) : (
         <Text
           style={[
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonOutline: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1.5,
     borderColor: Palette.primary.darkGreen,
   },

@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,

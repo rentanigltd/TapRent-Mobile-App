@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   pickerBoxActive: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
   },
   valueText: {
     ...Typography.bodyS,
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   },
   dropdownContainer: {
     marginTop: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',

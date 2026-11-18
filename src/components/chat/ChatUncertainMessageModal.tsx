@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   retryBtnText: {
     fontSize: 13,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   cancelBtn: {
     width: '100%',

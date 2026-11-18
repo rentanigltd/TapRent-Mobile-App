@@ -64,7 +64,7 @@ export function JobFeedFilterModal({
         style={[
           styles.modalOverlay,
           Platform.OS === 'android' &&
-            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          keyboardHeight > 0 && { paddingBottom: keyboardHeight },
         ]}
         activeOpacity={1}
         onPress={onClose}
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   filterModalCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
@@ -249,6 +249,6 @@ const styles = StyleSheet.create({
   applyModalBtnText: {
     fontSize: 13,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

@@ -382,14 +382,11 @@ export function BatchInspectionSlotModal({
           title: 'Batch Slots Created',
           message:
             executionResult.totalChunks > 1
-              ? `Successfully generated ${count} inspection slot${
-                  count === 1 ? '' : 's'
-                } across ${totalDays} active inspection day${
-                  totalDays === 1 ? '' : 's'
-                } (${executionResult.totalChunks} sequential batches saved).`
-              : `Successfully generated ${count} inspection slot${
-                  count === 1 ? '' : 's'
-                } across ${totalDays} active day${totalDays === 1 ? '' : 's'}.`,
+              ? `Successfully generated ${count} inspection slot${count === 1 ? '' : 's'
+              } across ${totalDays} active inspection day${totalDays === 1 ? '' : 's'
+              } (${executionResult.totalChunks} sequential batches saved).`
+              : `Successfully generated ${count} inspection slot${count === 1 ? '' : 's'
+              } across ${totalDays} active day${totalDays === 1 ? '' : 's'}.`,
         });
         if (onSuccess) onSuccess();
         onClose();
@@ -1060,17 +1057,13 @@ export function BatchInspectionSlotModal({
               <Text style={styles.infoBannerText}>
                 {scheduleMode === 'single'
                   ? `Creates a single inspection window from ${getStartTimeLabel()} to ${getEndTimeLabel()} on ${date}.`
-                  : `Range: ${startDate} to ${endDate} • ${calendarDays} calendar day${
-                      calendarDays === 1 ? '' : 's'
-                    } • ${estimatedDays} active inspection day${
-                      estimatedDays === 1 ? '' : 's'
-                    } • ~${estimatedTotalSlots} total slot${
-                      estimatedTotalSlots === 1 ? '' : 's'
-                    } (${slotsPerDay} slot${slotsPerDay === 1 ? '' : 's'}/day, ${slotDuration}m + ${breakDuration}m break)${
-                      plannedChunks.length > 1
-                        ? ` • Saved in ${plannedChunks.length} sequential batches (max 60 days per batch)`
-                        : ''
-                    }.`}
+                  : `Range: ${startDate} to ${endDate} • ${calendarDays} calendar day${calendarDays === 1 ? '' : 's'
+                  } • ${estimatedDays} active inspection day${estimatedDays === 1 ? '' : 's'
+                  } • ~${estimatedTotalSlots} total slot${estimatedTotalSlots === 1 ? '' : 's'
+                  } (${slotsPerDay} slot${slotsPerDay === 1 ? '' : 's'}/day, ${slotDuration}m + ${breakDuration}m break)${plannedChunks.length > 1
+                    ? ` • Saved in ${plannedChunks.length} sequential batches (max 60 days per batch)`
+                    : ''
+                  }.`}
               </Text>
             </View>
           </ScrollView>
@@ -1210,7 +1203,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   presetChipTextActive: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontFamily: 'P700',
   },
   toggleCard: {
@@ -1278,7 +1271,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   weekdayChipTextActive: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontFamily: 'P700',
   },
   weekdayChipTextDisabled: {
@@ -1308,7 +1301,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 64,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     alignItems: 'center',
@@ -1340,7 +1333,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   dateCardTextActive: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   manualInputRow: {
     flexDirection: 'row',
@@ -1357,7 +1350,7 @@ const styles = StyleSheet.create({
   manualInput: {
     flex: 1,
     height: 36,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     borderRadius: 8,
@@ -1375,7 +1368,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: '#D1D5DB',
   },
@@ -1390,7 +1383,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   timeChipTextActive: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontFamily: 'P700',
   },
   doneBtn: {

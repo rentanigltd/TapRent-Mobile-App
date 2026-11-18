@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: SpacingScale.md,
     paddingVertical: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     gap: 8,
   },
   spAvatar: {

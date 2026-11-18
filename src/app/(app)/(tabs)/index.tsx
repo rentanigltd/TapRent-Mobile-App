@@ -2,15 +2,14 @@ import { FilterChips } from '@/components/home/FilterChips';
 import { FilterModal } from '@/components/home/FilterModal';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MatchAlertModal } from '@/components/home/MatchAlertModal';
+import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { ServiceProviderJobFeed } from '@/components/home/ServiceProviderJobFeed';
 import { SponsoredSection } from '@/components/home/SponsoredSection';
-import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -328,6 +327,6 @@ const styles = StyleSheet.create({
     switchRoleButtonText: {
         ...Typography.bodyM,
         fontFamily: 'P600',
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
 });

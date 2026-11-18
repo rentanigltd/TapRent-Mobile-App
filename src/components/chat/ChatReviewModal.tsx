@@ -1,5 +1,5 @@
 import { StarRating } from '@/components/review/StarRating';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 13,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });
 

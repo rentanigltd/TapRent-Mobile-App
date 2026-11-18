@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   badgeActionText: {
     ...Typography.caption,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 11,
   },
   cooldownNoticeRow: {

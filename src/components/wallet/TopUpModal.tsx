@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: SpacingScale.lg,
     shadowColor: '#000',
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   presetTextSelected: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   inputWrapper: {
     flexDirection: 'row',
@@ -333,6 +333,6 @@ const styles = StyleSheet.create({
   proceedBtnText: {
     fontSize: 15,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

@@ -255,15 +255,15 @@ const PropertyDetails = () => {
 
     const rawTotalPackage = property
         ? (property as any).total_package_price ??
-          (property as any).price_breakdown?.total_package_price
+        (property as any).price_breakdown?.total_package_price
         : null;
 
     const totalPackageFormatted =
         typeof rawTotalPackage === 'number' && rawTotalPackage > 0
             ? `₦${rawTotalPackage.toLocaleString()}`
             : typeof rawTotalPackage === 'string' && rawTotalPackage.trim() && rawTotalPackage !== '₦0'
-              ? (rawTotalPackage.startsWith('₦') ? rawTotalPackage : `₦${rawTotalPackage}`)
-              : null;
+                ? (rawTotalPackage.startsWith('₦') ? rawTotalPackage : `₦${rawTotalPackage}`)
+                : null;
 
     const isLandlord = Boolean(
         property?.agentRole === 'Landlord' ||
@@ -1658,7 +1658,7 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P700',
         fontSize: 9,
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
     similarCardContent: {
         padding: 8,
@@ -1701,7 +1701,7 @@ const styles = StyleSheet.create({
     fullscreenCounter: {
         fontFamily: 'P600',
         fontSize: 13,
-        color: '#FFFFFF',
+        color: Palette.neutrals.white,
     },
     fullscreenCloseBtn: {
         width: 38,

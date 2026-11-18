@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: SpacingScale.lg,
     shadowColor: '#000',
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   },
   bankDropdown: {
     marginTop: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
     borderRadius: 10,
@@ -678,6 +678,6 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 15,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

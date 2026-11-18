@@ -360,9 +360,9 @@ export default function SwitchTypeScreen() {
     const hydratedTradeCategory =
       roleItem.id === 'Service Provider'
         ? normalizeServiceProviderCategory(spProfileData?.category) ||
-          spProfileData?.category ||
-          normalizeServiceProviderCategory(user?.tradeCategory) ||
-          user?.tradeCategory
+        spProfileData?.category ||
+        normalizeServiceProviderCategory(user?.tradeCategory) ||
+        user?.tradeCategory
         : undefined;
 
     modal.info({
@@ -501,9 +501,9 @@ export default function SwitchTypeScreen() {
       console.error('[SP Profile Setup Error]:', err);
       toast.error(
         err?.data?.error ||
-          err?.data?.message ||
-          err?.message ||
-          'Failed to configure service provider profile'
+        err?.data?.message ||
+        err?.message ||
+        'Failed to configure service provider profile'
       );
     }
   };
@@ -615,75 +615,75 @@ export default function SwitchTypeScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
               >
-              {/* Employment Status */}
-              <Text style={styles.fieldLabel}>Employment Status</Text>
-              <View style={styles.chipsContainer}>
-                {TENANT_EMPLOYMENT_STATUSES.map((status) => {
-                  const isSelected = tenantEmployment === status;
-                  return (
-                    <TouchableOpacity
-                      key={status}
-                      style={[styles.chipPill, isSelected && styles.chipPillActive]}
-                      onPress={() => setTenantEmployment(status)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                        {status}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                {/* Employment Status */}
+                <Text style={styles.fieldLabel}>Employment Status</Text>
+                <View style={styles.chipsContainer}>
+                  {TENANT_EMPLOYMENT_STATUSES.map((status) => {
+                    const isSelected = tenantEmployment === status;
+                    return (
+                      <TouchableOpacity
+                        key={status}
+                        style={[styles.chipPill, isSelected && styles.chipPillActive]}
+                        onPress={() => setTenantEmployment(status)}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                          {status}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
 
-              {/* Monthly Income Range */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Monthly Income Range</Text>
-              <View style={styles.incomeList}>
-                {TENANT_INCOME_RANGES.map((range) => {
-                  const isSelected = tenantIncome === range;
-                  return (
-                    <TouchableOpacity
-                      key={range}
-                      style={[styles.radioItem, isSelected && styles.radioItemActive]}
-                      onPress={() => setTenantIncome(range)}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons
-                        name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                        size={18}
-                        color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                      />
-                      <Text style={[styles.radioItemText, isSelected && styles.radioItemTextActive]}>
-                        {range}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                {/* Monthly Income Range */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Monthly Income Range</Text>
+                <View style={styles.incomeList}>
+                  {TENANT_INCOME_RANGES.map((range) => {
+                    const isSelected = tenantIncome === range;
+                    return (
+                      <TouchableOpacity
+                        key={range}
+                        style={[styles.radioItem, isSelected && styles.radioItemActive]}
+                        onPress={() => setTenantIncome(range)}
+                        activeOpacity={0.7}
+                      >
+                        <Ionicons
+                          name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                          size={18}
+                          color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                        />
+                        <Text style={[styles.radioItemText, isSelected && styles.radioItemTextActive]}>
+                          {range}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
 
-              {/* Optional Emergency Contact */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Emergency Contact (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="Contact Name (e.g. Neil Murray)"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={tenantEmergencyName}
-                onChangeText={setTenantEmergencyName}
-              />
-              <TextInput
-                style={[styles.textInput, { marginTop: 8 }]}
-                placeholder="Phone Number (e.g. +2348012345678)"
-                placeholderTextColor={Palette.neutrals.ash}
-                keyboardType="phone-pad"
-                value={tenantEmergencyPhone}
-                onChangeText={setTenantEmergencyPhone}
-              />
-              <TextInput
-                style={[styles.textInput, { marginTop: 8 }]}
-                placeholder="Relationship (e.g. Sibling, Spouse, Parent)"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={tenantEmergencyRelation}
-                onChangeText={setTenantEmergencyRelation}
-              />
+                {/* Optional Emergency Contact */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Emergency Contact (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Contact Name (e.g. Neil Murray)"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={tenantEmergencyName}
+                  onChangeText={setTenantEmergencyName}
+                />
+                <TextInput
+                  style={[styles.textInput, { marginTop: 8 }]}
+                  placeholder="Phone Number (e.g. +2348012345678)"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  keyboardType="phone-pad"
+                  value={tenantEmergencyPhone}
+                  onChangeText={setTenantEmergencyPhone}
+                />
+                <TextInput
+                  style={[styles.textInput, { marginTop: 8 }]}
+                  placeholder="Relationship (e.g. Sibling, Spouse, Parent)"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={tenantEmergencyRelation}
+                  onChangeText={setTenantEmergencyRelation}
+                />
               </ScrollView>
 
               <TouchableOpacity
@@ -752,63 +752,63 @@ export default function SwitchTypeScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
               >
-              {/* Landlord Account Type */}
-              <Text style={styles.fieldLabel}>Landlord Category</Text>
-              <View style={styles.typeSelectorRow}>
-                <TouchableOpacity
-                  style={[styles.typeOptionCard, !isCorporateLandlord && styles.typeOptionCardActive]}
-                  onPress={() => setIsCorporateLandlord(false)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name="person-outline"
-                    size={22}
-                    color={!isCorporateLandlord ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                  />
-                  <Text style={[styles.typeOptionTitle, !isCorporateLandlord && styles.typeOptionTitleActive]}>
-                    Individual
-                  </Text>
-                  <Text style={styles.typeOptionDesc}>Private property owner</Text>
-                </TouchableOpacity>
+                {/* Landlord Account Type */}
+                <Text style={styles.fieldLabel}>Landlord Category</Text>
+                <View style={styles.typeSelectorRow}>
+                  <TouchableOpacity
+                    style={[styles.typeOptionCard, !isCorporateLandlord && styles.typeOptionCardActive]}
+                    onPress={() => setIsCorporateLandlord(false)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name="person-outline"
+                      size={22}
+                      color={!isCorporateLandlord ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                    />
+                    <Text style={[styles.typeOptionTitle, !isCorporateLandlord && styles.typeOptionTitleActive]}>
+                      Individual
+                    </Text>
+                    <Text style={styles.typeOptionDesc}>Private property owner</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={[styles.typeOptionCard, isCorporateLandlord && styles.typeOptionCardActive]}
-                  onPress={() => setIsCorporateLandlord(true)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name="business-outline"
-                    size={22}
-                    color={isCorporateLandlord ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                  />
-                  <Text style={[styles.typeOptionTitle, isCorporateLandlord && styles.typeOptionTitleActive]}>
-                    Corporate
-                  </Text>
-                  <Text style={styles.typeOptionDesc}>Company or real estate firm</Text>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    style={[styles.typeOptionCard, isCorporateLandlord && styles.typeOptionCardActive]}
+                    onPress={() => setIsCorporateLandlord(true)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name="business-outline"
+                      size={22}
+                      color={isCorporateLandlord ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                    />
+                    <Text style={[styles.typeOptionTitle, isCorporateLandlord && styles.typeOptionTitleActive]}>
+                      Corporate
+                    </Text>
+                    <Text style={styles.typeOptionDesc}>Company or real estate firm</Text>
+                  </TouchableOpacity>
+                </View>
 
-              {/* Company Name */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
-                {isCorporateLandlord ? 'Company / Business Name' : 'Company / Brand Name (Optional)'}
-              </Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g. Apex Property Investments Ltd"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={landlordCompanyName}
-                onChangeText={setLandlordCompanyName}
-              />
+                {/* Company Name */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
+                  {isCorporateLandlord ? 'Company / Business Name' : 'Company / Brand Name (Optional)'}
+                </Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. Apex Property Investments Ltd"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={landlordCompanyName}
+                  onChangeText={setLandlordCompanyName}
+                />
 
-              {/* Tax ID / CAC */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Tax ID / CAC Reg. No (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g. RC-1234567 or TIN"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={landlordTaxId}
-                onChangeText={setLandlordTaxId}
-              />
+                {/* Tax ID / CAC */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Tax ID / CAC Reg. No (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. RC-1234567 or TIN"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={landlordTaxId}
+                  onChangeText={setLandlordTaxId}
+                />
               </ScrollView>
 
               <TouchableOpacity
@@ -877,23 +877,23 @@ export default function SwitchTypeScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
               >
-              <Text style={styles.fieldLabel}>Agency / Business Name</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder={user?.name ? `${user.name} Agency` : 'e.g. Prime Realty Group'}
-                placeholderTextColor={Palette.neutrals.ash}
-                value={agentAgencyName}
-                onChangeText={setAgentAgencyName}
-              />
+                <Text style={styles.fieldLabel}>Agency / Business Name</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder={user?.name ? `${user.name} Agency` : 'e.g. Prime Realty Group'}
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={agentAgencyName}
+                  onChangeText={setAgentAgencyName}
+                />
 
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>License / CAC Number (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g. AG-78902 or CAC-998822"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={agentLicenseNumber}
-                onChangeText={setAgentLicenseNumber}
-              />
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>License / CAC Number (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. AG-78902 or CAC-998822"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={agentLicenseNumber}
+                  onChangeText={setAgentLicenseNumber}
+                />
               </ScrollView>
 
               <TouchableOpacity
@@ -969,102 +969,102 @@ export default function SwitchTypeScreen() {
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
               >
-              {/* Primary Trade Category */}
-              <Text style={styles.fieldLabel}>Primary Trade Category *</Text>
-              <View style={styles.spCategoriesGrid}>
-                {SP_CATEGORIES.map((cat) => {
-                  const isSelected = spCategory === cat.value;
-                  return (
-                    <TouchableOpacity
-                      key={cat.value}
-                      style={[styles.spCategoryCard, isSelected && styles.spCategoryCardActive]}
-                      onPress={() => setSpCategory(cat.value)}
-                      activeOpacity={0.7}
-                    >
-                      <View style={[styles.spCategoryIconBox, isSelected && styles.spCategoryIconBoxActive]}>
+                {/* Primary Trade Category */}
+                <Text style={styles.fieldLabel}>Primary Trade Category *</Text>
+                <View style={styles.spCategoriesGrid}>
+                  {SP_CATEGORIES.map((cat) => {
+                    const isSelected = spCategory === cat.value;
+                    return (
+                      <TouchableOpacity
+                        key={cat.value}
+                        style={[styles.spCategoryCard, isSelected && styles.spCategoryCardActive]}
+                        onPress={() => setSpCategory(cat.value)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.spCategoryIconBox, isSelected && styles.spCategoryIconBoxActive]}>
+                          <Ionicons
+                            name={cat.icon as any}
+                            size={18}
+                            color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ink}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.spCategoryTitle, isSelected && styles.spCategoryTitleActive]}>
+                            {cat.label}
+                          </Text>
+                          <Text style={styles.spCategoryDesc} numberOfLines={1}>
+                            {cat.desc}
+                          </Text>
+                        </View>
                         <Ionicons
-                          name={cat.icon as any}
+                          name={isSelected ? 'radio-button-on' : 'radio-button-off'}
                           size={18}
-                          color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ink}
+                          color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
                         />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.spCategoryTitle, isSelected && styles.spCategoryTitleActive]}>
-                          {cat.label}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Business Name */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Business / Trade Name</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder={user?.name ? `${user.name} Services` : 'e.g. Apex Plumbing Works'}
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={spBusinessName}
+                  onChangeText={setSpBusinessName}
+                />
+
+                {/* Years of Experience */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Years of Experience</Text>
+                <View style={styles.chipsContainer}>
+                  {SP_EXPERIENCE_OPTIONS.map((exp) => {
+                    const isSelected = spYearsExperience === exp.value;
+                    return (
+                      <TouchableOpacity
+                        key={exp.label}
+                        style={[styles.chipPill, isSelected && styles.chipPillActive]}
+                        onPress={() => setSpYearsExperience(exp.value)}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                          {exp.label}
                         </Text>
-                        <Text style={styles.spCategoryDesc} numberOfLines={1}>
-                          {cat.desc}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Service Radius */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Service Coverage Radius</Text>
+                <View style={styles.chipsContainer}>
+                  {SP_RADIUS_OPTIONS.map((rad) => {
+                    const isSelected = spServiceRadius === rad.value;
+                    return (
+                      <TouchableOpacity
+                        key={rad.label}
+                        style={[styles.chipPill, isSelected && styles.chipPillActive]}
+                        onPress={() => setSpServiceRadius(rad.value)}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
+                          {rad.label}
                         </Text>
-                      </View>
-                      <Ionicons
-                        name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                        size={18}
-                        color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
-                      />
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
 
-              {/* Business Name */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Business / Trade Name</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder={user?.name ? `${user.name} Services` : 'e.g. Apex Plumbing Works'}
-                placeholderTextColor={Palette.neutrals.ash}
-                value={spBusinessName}
-                onChangeText={setSpBusinessName}
-              />
-
-              {/* Years of Experience */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Years of Experience</Text>
-              <View style={styles.chipsContainer}>
-                {SP_EXPERIENCE_OPTIONS.map((exp) => {
-                  const isSelected = spYearsExperience === exp.value;
-                  return (
-                    <TouchableOpacity
-                      key={exp.label}
-                      style={[styles.chipPill, isSelected && styles.chipPillActive]}
-                      onPress={() => setSpYearsExperience(exp.value)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                        {exp.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* Service Radius */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Service Coverage Radius</Text>
-              <View style={styles.chipsContainer}>
-                {SP_RADIUS_OPTIONS.map((rad) => {
-                  const isSelected = spServiceRadius === rad.value;
-                  return (
-                    <TouchableOpacity
-                      key={rad.label}
-                      style={[styles.chipPill, isSelected && styles.chipPillActive]}
-                      onPress={() => setSpServiceRadius(rad.value)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                        {rad.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* Specializations / Sub-categories */}
-              <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Specializations / Sub-skills (Optional)</Text>
-              <TextInput
-                style={styles.textInput}
-                placeholder="e.g. Pipe fitting, Water heater, Drain clearing"
-                placeholderTextColor={Palette.neutrals.ash}
-                value={spSubCategories}
-                onChangeText={setSpSubCategories}
-              />
+                {/* Specializations / Sub-categories */}
+                <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Specializations / Sub-skills (Optional)</Text>
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="e.g. Pipe fitting, Water heater, Drain clearing"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  value={spSubCategories}
+                  onChangeText={setSpSubCategories}
+                />
               </ScrollView>
 
               <TouchableOpacity
@@ -1143,7 +1143,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -1201,7 +1201,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: SpacingScale.lg,
@@ -1383,7 +1383,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -1420,7 +1420,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   confirmBtnText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 15,
     fontFamily: 'P700',
   },

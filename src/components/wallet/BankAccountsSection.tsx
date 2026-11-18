@@ -212,12 +212,12 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   addBtnText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontSize: 12,
     fontFamily: 'P600',
   },
   stateCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.xl,
     alignItems: 'center',
@@ -250,10 +250,10 @@ const styles = StyleSheet.create({
   retryBtnText: {
     fontSize: 12,
     fontFamily: 'P600',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 18,
     padding: SpacingScale.xl,
     alignItems: 'center',
@@ -306,13 +306,13 @@ const styles = StyleSheet.create({
   emptyActionText: {
     fontSize: 14,
     fontFamily: 'P600',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   accountsList: {
     gap: SpacingScale.md,
   },
   accountCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1,

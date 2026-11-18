@@ -9,6 +9,7 @@ import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
 import { rentReceiptStyles as styles } from '@/components/portal/rent-receipt/styles';
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
+import { Palette } from '@/constants/theme';
 import { useGuarantorFormDoc } from '@/hooks/useGuarantorFormDoc';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -341,7 +342,7 @@ const localStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   stateCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: C.line,
@@ -367,7 +368,7 @@ const localStyles = StyleSheet.create({
     gap: 16,
   },
   successCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: C.line,
@@ -486,7 +487,7 @@ const localStyles = StyleSheet.create({
   sharePdfBtnText: {
     fontFamily: 'P600',
     fontSize: 13,
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   exportMsgText: {
     fontFamily: 'P400',

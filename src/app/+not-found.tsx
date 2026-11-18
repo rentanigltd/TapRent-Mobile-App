@@ -1,7 +1,6 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Link, Stack } from 'expo-router';
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 /**
@@ -68,6 +67,6 @@ const styles = StyleSheet.create({
   linkText: {
     ...Typography.bodyM,
     fontFamily: 'P600',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
 });

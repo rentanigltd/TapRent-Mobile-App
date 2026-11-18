@@ -1125,7 +1125,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     flexShrink: 0,
@@ -1208,7 +1208,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   emptyRosterBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E5E7EB',
@@ -1242,7 +1242,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 20,
     padding: 20,
     gap: 12,

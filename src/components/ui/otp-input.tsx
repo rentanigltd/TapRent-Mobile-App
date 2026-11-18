@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   otpBoxFocused: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderWidth: 2,
   },
   otpBoxError: {

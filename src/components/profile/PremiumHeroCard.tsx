@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   popularBadgeText: {
     fontFamily: 'P700',
     fontSize: 9,
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     letterSpacing: 0.5,
   },
   planCardContent: {

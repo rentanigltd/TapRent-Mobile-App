@@ -151,10 +151,10 @@ export default function SubscriptionsAndServicesScreen() {
                   const endDate = sub.valid_until || sub.current_period_end;
                   const formattedDate = endDate
                     ? new Date(endDate).toLocaleDateString(undefined, {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })
                     : null;
 
                   return (
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   subscriptionItemCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 12,
     padding: 14,
     flexDirection: 'row',

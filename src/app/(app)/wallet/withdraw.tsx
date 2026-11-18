@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
   bankCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1,
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
     color: Palette.primary.forestGreen,
   },
   bankAvatarTextChosen: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   bankInfoCol: {
     flex: 1,
@@ -997,7 +997,7 @@ const styles = StyleSheet.create({
   addBankPrompt: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1.5,
@@ -1027,7 +1027,7 @@ const styles = StyleSheet.create({
   amountContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: Palette.neutrals.border,
@@ -1068,7 +1068,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -1084,7 +1084,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.slate,
   },
   percentChipTextSelected: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontFamily: 'P700',
   },
   summarySectionWrapper: {
@@ -1095,7 +1095,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     padding: SpacingScale.md,
     borderWidth: 1,
@@ -1107,7 +1107,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   breakdownCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 18,
     padding: SpacingScale.md,
     borderWidth: 1,
@@ -1260,7 +1260,7 @@ const styles = StyleSheet.create({
   passwordWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: Palette.neutrals.border,
@@ -1330,7 +1330,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     fontSize: 15,
     fontFamily: 'P700',
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
   },
   submitBtnTextDisabled: {
     color: Palette.neutrals.ash,
@@ -1341,7 +1341,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: SpacingScale.lg,
@@ -1381,7 +1381,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Palette.neutrals.border,
     marginBottom: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
   },
   modalBankOptionChosen: {
     backgroundColor: Palette.primary.paleGreen,

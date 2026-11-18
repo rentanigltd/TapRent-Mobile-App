@@ -1,7 +1,7 @@
 import { Palette } from '@/constants/theme';
 
 export const LEGAL_DOC_COLORS = {
-  paper: '#FFFFFF',
+  paper: Palette.neutrals.white,
   canvas: '#FAFBF9',
   ink: '#17241E',
   muted: '#6C7770',

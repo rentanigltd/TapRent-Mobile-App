@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   noticeCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Palette.neutrals.white,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: C.line,

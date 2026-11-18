@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   retryBtnText: {
-    color: '#FFFFFF',
+    color: Palette.neutrals.white,
     fontFamily: 'P600',
     fontSize: 14,
   },
