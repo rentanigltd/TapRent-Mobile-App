@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(navigation): Remove Duplicate Tenant Menu Keys (`documentVault`) & Add ID Deduplication in More Menu
+
+- **Duplicate React Key Resolution ([src/hooks/useMoreMenu.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useMoreMenu.tsx))**:
+  - Removed duplicate `"My Portal"` and `"Document Vault"` (`id: "documentVault"`) entries inside the `Tenant` role branch of `useMoreMenu.tsx`, which caused React to log a duplicate key `ERROR` on `<MoreMenuItemRow key={item.id} />`.
+  - Converted imports of `MenuItem` and `MenuSection` from `@/components/more` to direct type-only imports.
+- **Defensive ID Deduplication Guard ([src/components/more/MoreMenuSection.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/more/MoreMenuSection.tsx))**:
+  - Added `seenIds` deduplication and falsy filtering on `section?.items` before mapping to `<MoreMenuItemRow />`.
+
+
 ### feat(client-review): Deliver Phase 2 Remediation (Postman KYC Payload, 90-Day Name Guard, Property View Parity, Inspection Attendance Completion & Job Search)
 
 - **Postman Update Profile KYC Alignment & 90-Day Anti-Fraud Name Cooldown ([src/hooks/useProfile.ts](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useProfile.ts), [src/components/profile/BasicInfoCard.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/profile/BasicInfoCard.tsx), [src/components/profile/ProfileAvatarHero.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/components/profile/ProfileAvatarHero.tsx))**:

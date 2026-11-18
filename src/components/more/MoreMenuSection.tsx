@@ -14,19 +14,25 @@ export interface MoreMenuSectionProps {
 }
 
 export const MoreMenuSection: React.FC<MoreMenuSectionProps> = React.memo(({ section }) => {
-  if (section.items.length === 0) return null;
+  const seenIds = new Set<string>();
+  const validItems = (section?.items || []).filter((item) => {
+    if (!item || !item.id || seenIds.has(item.id)) return false;
+    seenIds.add(item.id);
+    return true;
+  });
+  if (validItems.length === 0) return null;
 
   return (
     <View style={styles.sectionGroup}>
       <Text style={styles.sectionHeading}>
-        {section.title.toUpperCase()}
+        {section?.title ? section.title.toUpperCase() : ''}
       </Text>
       <View style={styles.menuList}>
-        {section.items.map((item, idx) => (
+        {validItems.map((item, idx) => (
           <MoreMenuItemRow
             key={item.id}
             item={item}
-            isLast={idx === section.items.length - 1}
+            isLast={idx === validItems.length - 1}
           />
         ))}
       </View>

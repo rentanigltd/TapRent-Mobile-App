@@ -418,6 +418,7 @@ export default function WalletWithdrawScreen() {
               value={amountStr}
               onChangeText={handleAmountChange}
               editable={!isWithdrawing && !isFrozen}
+              maxLength={12}
               returnKeyType="done"
               onFocus={() => {
                 setIsAmountFocused(true);

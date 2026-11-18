@@ -1,4 +1,5 @@
-import { MenuItem, MenuSection } from '@/components/more';
+import type { MenuItem } from '@/components/more/MoreMenuItemRow';
+import type { MenuSection } from '@/components/more/MoreMenuSection';
 import { formatServiceProviderCategoryLabel } from '@/constants/serviceProviderTaxonomy';
 import { Palette, Typography } from '@/constants/theme';
 import {
@@ -312,18 +313,6 @@ export const useMoreMenu = () => {
           title: "My Jobs",
           icon: "construct-outline",
           onPress: () => router.push("/(app)/profile/jobs" as any),
-        },
-        {
-          id: "portal",
-          title: "My Portal",
-          icon: "grid-outline",
-          onPress: () => router.push("/(app)/profile/porter" as any),
-        },
-        {
-          id: "documentVault",
-          title: "Document Vault",
-          icon: "folder-open-outline",
-          onPress: () => router.push("/(app)/profile/legal-doc/vault" as any),
         },
         {
           id: "hireAgent",
