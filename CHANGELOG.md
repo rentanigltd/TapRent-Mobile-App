@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### fix(chat): Fix KeyboardAvoidingView Alignment, Safe Area Insets & Auto-Scroll in Message Details Screen
+
+- **Full-Screen `KeyboardAvoidingView` & Dynamic Safe Area Insets ([src/app/(app)/message/details.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/app/(app)/message/details.tsx))**:
+  - Replaced `<SafeAreaView edges={['top']}>` wrapper with `useSafeAreaInsets()` so `<KeyboardAvoidingView>` spans the exact screen coordinate space (`frame.y = 0, frame.height = windowHeight`), eliminating the top-inset offset mismatch on iOS.
+  - Enabled `behavior={Platform.OS === 'ios' ? 'padding' : 'height'}` so Android Edge-to-Edge properly lifts the chat input bar above the soft keyboard.
+  - Applied dynamic bottom safe-area padding (`paddingBottom: isKeyboardVisible ? 0 : insets.bottom`) on the `ChatInputBar` wrapper so it clears the Home Indicator when closed and sits flush on top of the keyboard when open.
+  - Added `keyboardShouldPersistTaps="handled"`, interactive keyboard dismissal, and automatic `scrollToEnd` when the keyboard opens; moved all 5 modals outside `KeyboardAvoidingView`.
+
 ### fix(navigation): Remove Duplicate Tenant Menu Keys (`documentVault`) & Add ID Deduplication in More Menu
 
 - **Duplicate React Key Resolution ([src/hooks/useMoreMenu.tsx](file:///Users/macbook/devs/RENTA-MOBILE-APP/src/hooks/useMoreMenu.tsx))**:

@@ -16,19 +16,45 @@ import { useChatDetails } from '@/hooks/useChatDetails';
 import type { ChatMessage } from '@/types/message';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function MessageDetailScreen() {
   const chat = useChatDetails();
+  const insets = useSafeAreaInsets();
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setIsKeyboardVisible(true);
+      setTimeout(() => {
+        chat.flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    });
+
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setIsKeyboardVisible(false);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [chat.flatListRef]);
 
   const renderMessageItem = useCallback(
     ({ item }: { item: ChatMessage }) => {
@@ -67,25 +93,28 @@ export default function MessageDetailScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <View style={styles.safeArea}>
       <StatusBar style="light" />
       <KeyboardAvoidingView
         style={styles.keyboardContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
       >
-        <ChatHeader
-          userName={chat.userName}
-          userAvatar={chat.userAvatar}
-          isOnline={chat.isOtherUserOnline}
-          isTyping={chat.isOtherUserTyping}
-          isSelectionMode={chat.isSelectionMode}
-          selectedCount={chat.selectedMessageIds.length}
-          onBack={chat.handleGoBack}
-          onCallPress={chat.handleCallPress}
-          onOptionsPress={() => chat.setMenuVisible(true)}
-          onDeleteSelectedPress={chat.handleDeleteSelected}
-          onCopySelectedPress={chat.handleStarSelected}
-        />
+        <View style={[styles.headerSafeTop, { paddingTop: insets.top }]}>
+          <ChatHeader
+            userName={chat.userName}
+            userAvatar={chat.userAvatar}
+            isOnline={chat.isOtherUserOnline}
+            isTyping={chat.isOtherUserTyping}
+            isSelectionMode={chat.isSelectionMode}
+            selectedCount={chat.selectedMessageIds.length}
+            onBack={chat.handleGoBack}
+            onCallPress={chat.handleCallPress}
+            onOptionsPress={() => chat.setMenuVisible(true)}
+            onDeleteSelectedPress={chat.handleDeleteSelected}
+            onCopySelectedPress={chat.handleStarSelected}
+          />
+        </View>
 
         <View style={styles.chatBackground}>
           <FlatList
@@ -94,6 +123,15 @@ export default function MessageDetailScreen() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.messagesListContent}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={
+              Platform.OS === 'ios' ? 'interactive' : 'on-drag'
+            }
+            onContentSizeChange={() => {
+              if (isKeyboardVisible) {
+                chat.flatListRef.current?.scrollToEnd({ animated: true });
+              }
+            }}
             ListHeaderComponent={<ChatDateHeader date="Today" />}
             ListFooterComponent={
               chat.isOtherUserTyping ? (
@@ -122,75 +160,82 @@ export default function MessageDetailScreen() {
           />
         )}
 
-        <ChatInputBar
-          inputText={chat.inputText}
-          selectedImageUri={chat.selectedImageUri}
-          isUploadingMedia={chat.isUploadingMedia}
-          isSubmitting={chat.isSubmitting}
-          inputRef={chat.inputRef}
-          onChangeText={chat.handleInputChange}
-          onPickImage={chat.handlePickImage}
-          onRemoveSelectedImage={chat.handleRemoveSelectedImage}
-          onSend={chat.handleSendMessage}
-        />
-
-        <ChatOptionsModal
-          visible={chat.menuVisible}
-          canReview={chat.canReviewCounterpart}
-          onClose={() => chat.setMenuVisible(false)}
-          onReportPress={() => chat.handleMenuOption('Report Chat')}
-          onReviewPress={() => chat.handleMenuOption('Rate Service Provider')}
-        />
-
-        <ChatReportModal
-          visible={chat.reportModalVisible}
-          userName={chat.userName}
-          reportReason={chat.reportReason}
-          reportDetails={chat.reportDetails}
-          isSubmitting={chat.isSubmittingReport}
-          onSelectReason={chat.setReportReason}
-          onChangeDetails={chat.setReportDetails}
-          onClose={() => chat.setReportModalVisible(false)}
-          onSubmit={chat.handleSubmitReport}
-        />
-
-        <ChatReviewModal
-          visible={chat.ratingModalVisible}
-          userName={chat.userName}
-          rating={chat.serviceRating}
-          reviewText={chat.ratingReview}
-          selectedTags={chat.selectedRatingTags}
-          error={chat.ratingError}
-          isSubmitting={chat.isSubmittingRating}
-          onRate={chat.setServiceRating}
-          onToggleTag={chat.toggleRatingTag}
-          onChangeReviewText={chat.setRatingReview}
-          onClose={() => chat.setRatingModalVisible(false)}
-          onSubmit={chat.handleSubmitRating}
-        />
-
-        <ChatMediaPreviewModal
-          visible={Boolean(chat.previewImageUri)}
-          imageUri={chat.previewImageUri}
-          onClose={chat.handleCloseImagePreview}
-        />
-
-        <ChatUncertainMessageModal
-          visible={chat.uncertainModalVisible}
-          message={chat.targetUncertainMsg}
-          onClose={() => chat.setUncertainModalVisible(false)}
-          onRetry={() => {
-            if (chat.targetUncertainMsg) {
-              chat.handleRetryMessage(chat.targetUncertainMsg);
-            }
-            chat.setUncertainModalVisible(false);
-          }}
-          onMarkFailed={() => {
-            chat.setUncertainModalVisible(false);
-          }}
-        />
+        <View
+          style={[
+            styles.inputBarSafeBottom,
+            { paddingBottom: isKeyboardVisible ? 0 : insets.bottom },
+          ]}
+        >
+          <ChatInputBar
+            inputText={chat.inputText}
+            selectedImageUri={chat.selectedImageUri}
+            isUploadingMedia={chat.isUploadingMedia}
+            isSubmitting={chat.isSubmitting}
+            inputRef={chat.inputRef}
+            onChangeText={chat.handleInputChange}
+            onPickImage={chat.handlePickImage}
+            onRemoveSelectedImage={chat.handleRemoveSelectedImage}
+            onSend={chat.handleSendMessage}
+          />
+        </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+
+      <ChatOptionsModal
+        visible={chat.menuVisible}
+        canReview={chat.canReviewCounterpart}
+        onClose={() => chat.setMenuVisible(false)}
+        onReportPress={() => chat.handleMenuOption('Report Chat')}
+        onReviewPress={() => chat.handleMenuOption('Rate Service Provider')}
+      />
+
+      <ChatReportModal
+        visible={chat.reportModalVisible}
+        userName={chat.userName}
+        reportReason={chat.reportReason}
+        reportDetails={chat.reportDetails}
+        isSubmitting={chat.isSubmittingReport}
+        onSelectReason={chat.setReportReason}
+        onChangeDetails={chat.setReportDetails}
+        onClose={() => chat.setReportModalVisible(false)}
+        onSubmit={chat.handleSubmitReport}
+      />
+
+      <ChatReviewModal
+        visible={chat.ratingModalVisible}
+        userName={chat.userName}
+        rating={chat.serviceRating}
+        reviewText={chat.ratingReview}
+        selectedTags={chat.selectedRatingTags}
+        error={chat.ratingError}
+        isSubmitting={chat.isSubmittingRating}
+        onRate={chat.setServiceRating}
+        onToggleTag={chat.toggleRatingTag}
+        onChangeReviewText={chat.setRatingReview}
+        onClose={() => chat.setRatingModalVisible(false)}
+        onSubmit={chat.handleSubmitRating}
+      />
+
+      <ChatMediaPreviewModal
+        visible={Boolean(chat.previewImageUri)}
+        imageUri={chat.previewImageUri}
+        onClose={chat.handleCloseImagePreview}
+      />
+
+      <ChatUncertainMessageModal
+        visible={chat.uncertainModalVisible}
+        message={chat.targetUncertainMsg}
+        onClose={() => chat.setUncertainModalVisible(false)}
+        onRetry={() => {
+          if (chat.targetUncertainMsg) {
+            chat.handleRetryMessage(chat.targetUncertainMsg);
+          }
+          chat.setUncertainModalVisible(false);
+        }}
+        onMarkFailed={() => {
+          chat.setUncertainModalVisible(false);
+        }}
+      />
+    </View>
   );
 }
 
@@ -199,9 +244,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
   },
+  headerSafeTop: {
+    backgroundColor: Palette.primary.darkGreen,
+  },
   keyboardContainer: {
     flex: 1,
     backgroundColor: '#F9FAFB',
+  },
+  inputBarSafeBottom: {
+    backgroundColor: Palette.neutrals.white,
   },
   chatBackground: {
     flex: 1,
