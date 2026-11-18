@@ -478,8 +478,8 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - Final Git state: branch `devs`, HEAD `c3680aa`, 0 staged, 2 unstaged (`CHANGELOG.md`, `RENTA_ANTIGRAVITY_MASTER_TASKS.md`).
 - Next action / owner decision: Backlog 100% complete. Ready for EAS build generation, internal preview distribution, or production submission.
 
-### 2026-11-18 — Client Feedback Remediation Phase 2 — IMPLEMENTED — DEVICE QA PENDING
-- Owner approval: Yes, owner approved Phase 2 implementation plan with explicit instructions to follow Postman contracts strictly, apply the specified `PATCH {{apiUrl}}/user/profile` KYC payload, enforce the 90-day anti-fraud name cooldown, and prevent data fabrication.
+### 2026-11-18 — Client Feedback Remediation Phase 2 & UI Polish — ACCEPTED
+- Owner approval: Yes, owner approved Phase 2 implementation plan and confirmed physical device QA passed ("all below passed").
 - Initial Git state: branch `devs`, HEAD `26958c650391464101485998567739f8e4369bdb`, clean working tree.
 - Files inspected/changed:
   - `src/types/user.ts`: Added `lastNameChangeDate?: string` to `User` interface.
@@ -492,16 +492,18 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
   - `src/components/profile/ProfessionalInfoCard.tsx`: Unlocked trade selection during edit when profile is pending review.
   - `src/hooks/useJobDetails.ts`: Added role guard before calling `claimTrialMutation` to prevent `"Service provider account not found"` raw backend errors.
   - `src/app/(app)/profile/jobs.tsx`: Added keyword search filter bar to "My Jobs" / "My Proposals".
+  - `src/hooks/useMoreMenu.tsx` & `src/components/more/MoreMenuSection.tsx`: Removed duplicate Tenant menu items (`documentVault`, `portal`) and added `seenIds` deduplication + type-only imports.
+  - `src/app/(app)/message/details.tsx`: Fixed `KeyboardAvoidingView` alignment across iOS/Android using `useSafeAreaInsets()`, `behavior={Platform.OS === 'ios' ? 'padding' : 'height'}`, dynamic bottom inset handling, and auto-scroll on keyboard show.
 - Contract evidence: `TapRent.postman_collection.json` (`Update Profile KYC Information`, `Confirm Inspection`, `Claim 30-Day Free Trial`, `Get My Posted Jobs`).
 - Automated checks:
   - `tsc --noEmit --incremental false`: Exit code 0 (clean, 0 errors).
   - `test_milestones_all_fixes.mjs`: 48/48 PASS.
   - `test_phase2_client_fixes.mjs`: 10/10 PASS.
   - Total automated assertions: 58 passed, 0 failed.
-- Manual QA: Device QA pending for owner on physical device.
+- Manual QA: Owner confirmed all physical device QA checks passed (Profile Name Cooldown, Property Details 7-section layout & badges, Calendar Inspection Complete & escrow modal, Jobs search filter, More menu, and Chat keyboard avoidance).
 - Remaining risks/blockers: None. Zero Git mutations performed.
-- Final Git state: branch `devs`, HEAD `26958c650391464101485998567739f8e4369bdb`, 0 staged, 17 unstaged, 1 untracked (`scripts/test_phase2_client_fixes.mjs`).
-- Next action / owner decision: Owner verifies physical device QA for Phase 2 remediations.
+- Final Git state: branch `devs`, HEAD `26958c650391464101485998567739f8e4369bdb`, 0 staged, unstaged changes ready for owner commit & APK build.
+- Next action / owner decision: All client-reported mobile issues (Phase 1 & Phase 2) are 100% resolved and verified on device. Ready for owner to commit changes, generate a fresh EAS preview/release APK, and deliver to the client.
 
 ### Entry template
 
