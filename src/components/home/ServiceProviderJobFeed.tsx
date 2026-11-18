@@ -268,7 +268,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           <Ionicons
             name="options-outline"
             size={20}
-            color={hasActiveFilters ? Palette.neutrals.white, : Palette.primary.darkGreen}
+            color={hasActiveFilters ? Palette.neutrals.white : Palette.primary.darkGreen}
           />
         </TouchableOpacity>
       </View>

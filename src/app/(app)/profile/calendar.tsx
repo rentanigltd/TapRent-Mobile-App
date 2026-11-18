@@ -805,7 +805,7 @@ export default function CalendarScreen() {
             <Ionicons
               name={isCompleted ? 'reload-outline' : 'checkmark-circle-outline'}
               size={15}
-              color={isCompleted ? '#4B5563' : Palette.neutrals.white,}
+              color={isCompleted ? '#4B5563' : Palette.neutrals.white}
             />
             <Text style={[styles.scheduleToggleBtnText, isCompleted && { color: '#4B5563' }]}>
               {isCompleted ? 'Mark Upcoming' : 'Mark Done'}
@@ -1005,7 +1005,7 @@ export default function CalendarScreen() {
                 style={{
                   fontSize: 12,
                   fontFamily: 'P600',
-                  color: inspectionFilterMode === 'all' ? Palette.neutrals.white, : '#4B5563',
+                  color: inspectionFilterMode === 'all' ? Palette.neutrals.white : '#4B5563',
                 }}
               >
                 All Scheduled ({allInspections.length})
@@ -1026,7 +1026,7 @@ export default function CalendarScreen() {
                 style={{
                   fontSize: 12,
                   fontFamily: 'P600',
-                  color: inspectionFilterMode === 'selected' ? Palette.neutrals.white, : '#4B5563',
+                  color: inspectionFilterMode === 'selected' ? Palette.neutrals.white : '#4B5563',
                 }}
               >
                 Selected Date ({filteredInspections.length})

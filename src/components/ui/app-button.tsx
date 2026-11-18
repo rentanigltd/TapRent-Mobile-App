@@ -40,7 +40,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? Palette.primary.darkGreen : Palette.neutrals.white,} />
+        <ActivityIndicator color={variant === 'outline' ? Palette.primary.darkGreen : Palette.neutrals.white} />
       ) : (
         <Text
           style={[

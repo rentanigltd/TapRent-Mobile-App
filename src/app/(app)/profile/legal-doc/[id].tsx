@@ -1,5 +1,6 @@
 import { LegalDocTopBar } from '@/components/portal/legal-doc/LegalDocLayout';
 import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
+import { Palette } from '@/constants/theme';
 import {
   getLegalDocumentAvailability,
   LEGAL_DOC_UNAVAILABLE_BADGE_LABEL,

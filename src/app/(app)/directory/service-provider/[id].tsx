@@ -152,7 +152,9 @@ export default function PublicServiceProviderProfileScreen() {
 
           <View style={styles.gridCard}>
             <Ionicons name="checkmark-done-circle" size={24} color={Palette.primary.darkGreen} />
-            <Text style={styles.gridValue}>—</Text>
+            <Text style={styles.gridValue}>
+              {completedJobsCount !== null ? completedJobsCount : '—'}
+            </Text>
             <Text style={styles.gridLabel}>Completed</Text>
           </View>
 
@@ -170,7 +172,7 @@ export default function PublicServiceProviderProfileScreen() {
             <View style={styles.infoTextContainer}>
               <Text style={styles.infoTitle}>Operational State & Coverage Area</Text>
               <Text style={styles.infoValue}>
-                {params.location || params.state || 'Lagos State, Nigeria'}
+                {coverageLocation}
               </Text>
             </View>
           </View>
