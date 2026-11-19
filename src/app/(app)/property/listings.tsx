@@ -3,12 +3,13 @@ import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { useListings } from '@/hooks/useListings';
-import { useDeletePropertyMutation } from '@/services/propertiesApi';
+import { useDeletePropertyMutation, useRevalidatePropertyMutation } from '@/services/propertiesApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   RefreshControl,
@@ -45,11 +46,13 @@ export default function ListingsScreen() {
   } = useListings();
 
   const [deletePropertyApi] = useDeletePropertyMutation();
+  const [revalidatePropertyApi] = useRevalidatePropertyMutation();
 
   // Local overrides for deleted items
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'rented'>('all');
+  const [revalidatingId, setRevalidatingId] = useState<string | null>(null);
 
   // Batch inspection modal state
   const [selectedPropertyForSlots, setSelectedPropertyForSlots] = useState<Property | null>(null);
@@ -131,6 +134,65 @@ export default function ListingsScreen() {
     router.push({
       pathname: '/(app)/property/boost',
       params: { property_id: property.id },
+    });
+  };
+
+  const formatRevalidationDate = (dateStr?: string) => {
+    if (!dateStr) return null;
+    const parsed = Date.parse(dateStr);
+    if (!Number.isFinite(parsed)) return null;
+    return new Date(parsed).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
+  const handleRevalidateProperty = (property: Property) => {
+    if (revalidatingId) return;
+
+    modal.info({
+      title: 'Revalidate Listing',
+      message: `Confirm that "${property.title}" is still available on the market? Revalidating keeps your listing active in search results.`,
+      confirmLabel: 'Revalidate',
+      cancelLabel: 'Cancel',
+      onConfirm: async () => {
+        setRevalidatingId(property.id);
+        try {
+          const res = await revalidatePropertyApi(property.id).unwrap();
+          if ((res as any)?.error || res?.success === false) {
+            modal.error({
+              title: 'Revalidation Failed',
+              message:
+                (res as any)?.error ||
+                res?.message ||
+                `Failed to revalidate property "${property.title}".`,
+            });
+            return;
+          }
+
+          const nextDue = formatRevalidationDate(res?.data?.revalidation_due_at);
+          const successMsg = nextDue
+            ? `${res?.message || 'Property listing successfully revalidated'}. Next due: ${nextDue}.`
+            : res?.message || 'Property listing successfully revalidated.';
+          toast.success(successMsg);
+          refetch();
+        } catch (e: any) {
+          const errorMessage =
+            e?.data?.error ||
+            e?.data?.message ||
+            e?.message ||
+            e?.error ||
+            `Failed to revalidate property "${property.title}". Please try again.`;
+
+          modal.error({
+            title: 'Revalidation Failed',
+            message: errorMessage,
+          });
+        } finally {
+          setRevalidatingId(null);
+        }
+      },
     });
   };
 
@@ -281,6 +343,43 @@ export default function ListingsScreen() {
                               <Text style={styles.boostPillText}>Boosted</Text>
                             </View>
                           )}
+
+                          {item.revalidation_status && !isUnavailable && (
+                            <View
+                              style={[
+                                styles.revalidationPill,
+                                item.revalidation_status === 'validated'
+                                  ? styles.revalidationPillValid
+                                  : styles.revalidationPillDue,
+                              ]}
+                            >
+                              <Ionicons
+                                name={
+                                  item.revalidation_status === 'validated'
+                                    ? 'checkmark-circle'
+                                    : 'time-outline'
+                                }
+                                size={10}
+                                color={
+                                  item.revalidation_status === 'validated'
+                                    ? '#047857'
+                                    : '#B45309'
+                                }
+                              />
+                              <Text
+                                style={[
+                                  styles.revalidationPillText,
+                                  item.revalidation_status === 'validated'
+                                    ? styles.revalidationPillTextValid
+                                    : styles.revalidationPillTextDue,
+                                ]}
+                              >
+                                {item.revalidation_status === 'validated'
+                                  ? 'Validated'
+                                  : 'Revalidation Due'}
+                              </Text>
+                            </View>
+                          )}
                         </View>
 
                         <Text style={styles.propertyTitle} numberOfLines={1}>
@@ -330,6 +429,26 @@ export default function ListingsScreen() {
                       >
                         <Ionicons name="flash-outline" size={14} color="#D97706" />
                         <Text style={[styles.actionPillText, { color: '#B45309' }]}>Boost</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[styles.actionPillBtn, styles.actionPillRevalidate]}
+                        onPress={() => handleRevalidateProperty(item)}
+                        disabled={revalidatingId === item.id}
+                        activeOpacity={0.75}
+                      >
+                        {revalidatingId === item.id ? (
+                          <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                        ) : (
+                          <Ionicons
+                            name="checkmark-done-outline"
+                            size={14}
+                            color={Palette.primary.darkGreen}
+                          />
+                        )}
+                        <Text style={[styles.actionPillText, { color: Palette.primary.darkGreen }]}>
+                          Revalidate
+                        </Text>
                       </TouchableOpacity>
                     </View>
 
@@ -480,6 +599,8 @@ const styles = StyleSheet.create({
   },
   statusBadgeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   statusBadge: {
     paddingHorizontal: 8,
@@ -536,12 +657,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
-    marginLeft: 6,
   },
   boostPillText: {
     fontSize: 10,
     fontFamily: 'P600',
     color: '#92400E',
+  },
+  revalidationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  revalidationPillValid: {
+    backgroundColor: '#ECFDF5',
+  },
+  revalidationPillDue: {
+    backgroundColor: '#FEF3C7',
+  },
+  revalidationPillText: {
+    fontSize: 10,
+    fontFamily: 'P600',
+  },
+  revalidationPillTextValid: {
+    color: '#047857',
+  },
+  revalidationPillTextDue: {
+    color: '#B45309',
   },
   actionsRow: {
     flexDirection: 'row',
@@ -551,9 +695,12 @@ const styles = StyleSheet.create({
     borderTopColor: '#F3F4F6',
     paddingTop: 10,
     marginTop: 2,
+    gap: 8,
   },
   actionsLeftGroup: {
+    flex: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
@@ -573,6 +720,9 @@ const styles = StyleSheet.create({
   },
   actionPillBoost: {
     backgroundColor: '#FEF3C7',
+  },
+  actionPillRevalidate: {
+    backgroundColor: '#ECFDF5',
   },
   actionPillText: {
     fontSize: 12,

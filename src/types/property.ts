@@ -528,6 +528,25 @@ export interface Property {
   is_sponsored?: boolean;
   is_boosted?: boolean;
   boost_expires_at?: string;
+  // Revalidation fields
+  revalidation_status?: 'validated' | 'due' | 'expired' | 'pending' | string;
+  last_validated_at?: string;
+  revalidation_due_at?: string;
+  is_active?: boolean;
+}
+
+/**
+ * Revalidate Property API Response Data (POST /properties/:property_id/revalidate)
+ */
+export interface RevalidatePropertyResponseData {
+  property_id: string;
+  listing_id: string;
+  listing_type: ListingType | string;
+  status: ListingStatus | string;
+  revalidation_status: string;
+  last_validated_at: string;
+  revalidation_due_at: string;
+  is_active: boolean;
 }
 
 /**

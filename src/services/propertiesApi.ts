@@ -6,6 +6,7 @@ import {
   FavoriteStatusResponseData,
   GetPropertiesParams,
   Property,
+  RevalidatePropertyResponseData,
 } from '@/types/property';
 
 
@@ -273,6 +274,27 @@ export const normalizeProperty = (item: any): Property => {
       }
       return isRawBoosted;
     })(),
+    revalidation_status:
+      item.revalidation_status ||
+      item.revalidationStatus ||
+      details.revalidation_status ||
+      undefined,
+    last_validated_at:
+      item.last_validated_at ||
+      item.lastValidatedAt ||
+      details.last_validated_at ||
+      undefined,
+    revalidation_due_at:
+      item.revalidation_due_at ||
+      item.revalidationDueAt ||
+      details.revalidation_due_at ||
+      undefined,
+    is_active:
+      typeof item.is_active === 'boolean'
+        ? item.is_active
+        : typeof item.isActive === 'boolean'
+          ? item.isActive
+          : undefined,
   };
 };
 
@@ -494,6 +516,21 @@ export const propertiesApi = api.injectEndpoints({
         return response;
       },
     }),
+
+    // Re-validate Property (POST /properties/:property_id/revalidate - no body)
+    revalidateProperty: builder.mutation<
+      ApiResponse<RevalidatePropertyResponseData>,
+      string
+    >({
+      query: (propertyId) => ({
+        url: `/properties/${propertyId}/revalidate`,
+        method: 'POST',
+      }),
+      invalidatesTags: (_result, _error, propertyId) => [
+        'Properties',
+        { type: 'Properties', id: propertyId },
+      ],
+    }),
   }),
   overrideExisting: true,
 });
@@ -513,4 +550,5 @@ export const {
   useTogglePropertyPublishMutation,
   useGetSponsoredPropertiesQuery,
   useGetPropertyBoostStatusQuery,
+  useRevalidatePropertyMutation,
 } = propertiesApi;
