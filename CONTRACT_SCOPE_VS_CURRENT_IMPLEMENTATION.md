@@ -1,555 +1,455 @@
-# TAPRENT — CONTRACT SCOPE VS. CURRENT IMPLEMENTATION AUDIT
-**Comprehensive Technical Delivery Report Across Mobile, Admin/Web, and Backend API**
+# TAPRENT — CONTRACT SCOPE AND CURRENT IMPLEMENTATION AUDIT
 
-**Date:** November 18, 2026  
-**Auditor:** Senior Mobile & Full-Stack Systems Architect (Antigravity QA Team)  
-**Project:** TapRent (formerly Renta / Renta Mobile)  
-**Contract Baseline:** ₦5,000,000 Full-Stack Development Agreement (Milestones M1–M5)  
-**Primary Target File:** `/Users/macbook/devs/RENTA-MOBILE-APP/CONTRACT_SCOPE_VS_CURRENT_IMPLEMENTATION.md`  
+**Document Path:** `/Users/macbook/devs/RENTA-MOBILE-APP/CONTRACT_SCOPE_VS_CURRENT_IMPLEMENTATION.md`  
+**Audit Date:** November 18, 2026  
+**Project:** TapRent (formerly Renta)  
+**Repositories Inspected:**
+- Mobile Application: `/Users/macbook/devs/RENTA-MOBILE-APP`
+- Admin/Web Application: `/Users/macbook/devs/renta-admin`
+- Legal HTML Templates Directory: `/Users/macbook/devs/renta`
+- Backend API Contracts: `TapRent.postman_collection.json` (Mobile workspace) and `Renta.postman_collection.json` (Admin workspace)
 
 ---
 
 ## 1. Executive Summary
 
-### 1.1 Project Delivery Status Overview
-This audit establishes an objective, evidence-based assessment of the TapRent software delivery comparing the original **₦5,000,000 development contract** against the actual codebase implementation across three distinct software layers:
-1. **The Mobile Application (`/Users/macbook/devs/RENTA-MOBILE-APP`):** Production-grade React Native (Expo SDK 57) client with 65 routes, 19 Redux Toolkit (RTK) Query API slices containing 98 integrated endpoints, real-time WebSocket communication, role switching (Tenant, Landlord, Agent, Service Provider), local persistence, and comprehensive client-remediation patches.
-2. **The Admin/Web Application (`/Users/macbook/devs/renta-admin`):** Next.js 16 (React 19) App Router administrative portal featuring authentication, super-admin metrics, user management, identity/KYC verification queue, audit logging, and property inspection slot scheduling.
-3. **The Documented Backend API Contract (`TapRent.postman_collection.json` / `Renta.postman_collection.json`):** Postman collection v2.1 comprising 187 total request nodes (169 deduplicated operations) defining authentication, properties, inspections, messaging, transactions, legal documents, reviews, match alerts, referrals, and administrative control endpoints.
+This report provides an evidence-based technical audit comparing the reconstructed TapRent contractual milestone baseline (Milestones M1–M5) against verifiable source code across the Mobile Application (`RENTA-MOBILE-APP`), the Admin/Web Application (`renta-admin`), and the documented Backend API collections.
 
-### 1.2 Delivery Percentage by Milestone
-Weighted against the contractual technical specification (Milestones M1 through M5), the implementation status is summarized below:
+### Key Verified Findings
 
-| Milestone | Scope Description | Mobile App Delivery | Admin App Delivery | Backend API Readiness | Overall Milestone Status |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **M1** | Foundation, Auth, Personas, Property Listings & Search | **95%** | **85%** | **90%** | **DELIVERED / STABLE** |
-| **M2** | Messaging, WebSockets, Inspections, Reviews, Alerts | **92%** | **60%** | **88%** | **DELIVERED / STABLE** |
-| **M3** | User Dashboards, Tenant/Landlord Workflows, Porter Hub | **90%** | **50%** | **85%** | **DELIVERED / STABLE** |
-| **M4** | Monetization, Legal Docs, Wallet, Job Plug, Referrals | **88%** | **40%** | **82%** | **PARTIALLY DELIVERED** |
-| **M5** | Admin Portal, Production Hardening, Deployment Prep | **85%** | **52%** | **75%** | **PARTIALLY DELIVERED** |
-| **TOTAL** | **Aggregate Project Delivery (Weighted Baseline)** | **90.2%** | **57.4%** | **84.0%** | **SUBSTANTIALLY DELIVERED** |
+1. **Mobile Application (`RENTA-MOBILE-APP`):** The mobile codebase contains **65 Expo Router files** (`src/app/`), **18 active RTK Query API slices defining 161 HTTP operations** (66 queries and 95 mutations), a dedicated offline/external Nigerian location module (`src/services/locationApi.ts`), a WebSocket chat client (`src/hooks/useChatWebSocket.ts`), and direct Cloudinary media upload utilities (`src/utils/cloudinary.ts`). Core consumer workflows across all four personas (Tenant, Landlord, Agent, Service Provider) are implemented in code and pass strict TypeScript compilation (`npx tsc --noEmit --incremental false`, 0 errors) and **58 automated static source-code verification assertions** (48 in `scripts/test_milestones_all_fixes.mjs` and 10 in `scripts/test_phase2_client_fixes.mjs`). End-to-end operational validation on live staging/production infrastructure and physical devices remains required for several external-provider workflows.
+2. **Admin/Web Application (`renta-admin`):** The Next.js 16 administrative portal contains **4 App Router pages** (`/`, `/login`, `/signup`, `/verify-otp`), **3 Next.js API proxy routes** (`/api/v1/admin/[...path]`, `/api/v1/auth/[...path]`, `/api/v1/user/profile`), and **5 operational dashboard tabs** (`overview`, `users`, `verifications`, `slots`, `audit`). While `src/services/adminService.ts` defines **30 API service methods** (all wrapped in `src/hooks/useAdminApi.ts`), only **9 of those 30 methods** are connected to functioning UI screens. The remaining **21 methods** (covering Financial Ledger, Service Provider Approvals, Reporting & Moderation, Review Moderation, Withdrawal Fee Setup, Dynamic Billing/State Pricing, and Single Slot creation) have no operational UI screens and remain **OUTSTANDING**. The Admin repository passes strict TypeScript compilation (`npx tsc --noEmit --incremental false`, 0 errors) and **52 automated session/proxy unit tests** (`npm run test:session`).
+3. **Backend API & Source Code Boundary:** No backend source code repository is present in the workspace. Backend capability assessments rely on Postman collections (`TapRent.postman_collection.json` with **210 request nodes / 183 unique normalized operations**, and `Renta.postman_collection.json` with **187 request nodes / 163 unique normalized operations**) plus documented backend-team communications. Because Postman documentation does not prove live production execution, unverified backend operations are classified as **DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED**.
+4. **Release & External Dependencies:** EAS Build profiles are configured (`eas.json`), but signed release binaries (APK/AAB/IPA) and App Store / Google Play submissions have not yet been executed. Live SMS OTP delivery (Termii corporate sender verification), production push notifications (APNs/FCM credentials), and live Paystack bank transfer approvals remain external operational dependencies.
 
-### 1.3 Scope Classification Breakdown
-Across all evaluated capabilities (142 distinct operational features mapped across Mobile, Admin, and Backend contracts):
-- **DELIVERED (68 features / 47.9%):** Fully implemented in mobile UI, wired to backend API services, with mock fallbacks or live server handling, passing static TypeScript checks and unit integration tests.
-- **IMPLEMENTED — BACKEND VALIDATION REQUIRED (41 features / 28.9%):** Mobile and/or Admin interfaces and API clients are completely built, but operational verification is dependent on live staging environment services, external third-party webhooks, or unverified SMS gateways (e.g., Termii DND routing, Paystack admin OTP).
-- **PARTIALLY DELIVERED (15 features / 10.6%):** Features where user-facing interfaces or API services exist but edge-case workflows or corresponding Admin management interfaces remain partially unintegrated (e.g., Admin dispute resolution UI, withdrawal approval interface).
-- **NOT DELIVERED (6 features / 4.2%):** Items explicitly mentioned in original contractual outlines that lack operational UI or backend fulfillment (e.g., Automated End-to-End APNs/FCM background token rotation, Admin-side dynamic PDF template designer).
-- **BACKEND CONTRACT AVAILABLE — NOT INTEGRATED (4 features / 2.8%):** Documented Postman endpoints that currently lack dedicated UI invocation screens in either Mobile or Admin repos.
-- **ADDITIONAL SCOPE (8 client requests):** Identified client feature requests and architectural additions that exceed the original ₦5,000,000 contract baseline (detailed in Section 14).
+### High-Level Status Summary (No Unsupported Percentages)
 
----
-
-## 2. Audit Methodology
-
-### 2.1 Evidence-Based Audit Standards
-Every assessment in this document adheres to strict evidentiary standards:
-1. **Source Code Verification:** No feature is marked as delivered based on verbal discussion, design mockups, or planning documents. A feature is only credited if concrete TypeScript/TSX code, routes, components, and service handlers exist in the repositories.
-2. **Zero Assumptions on Backend Operation:** Documented endpoints in Postman do not constitute proof of production functionality. Endpoints are classified as *"Documented in API Contract"* unless integration tests, mobile data-fetching responses, or backend team confirmations verify live operational status.
-3. **Strict Separation of Architectural Tiers:** Mobile client implementation, web admin portal, backend API logic, and external vendor dependencies are audited independently to prevent conflating client-side completion with backend availability.
-4. **No Financial Pricing:** In compliance with client negotiation guidelines, additional scope items are analyzed strictly by architectural complexity, technical dependencies, and development effort without monetary valuations.
-
-### 2.2 Classification Status Definitions
-- `DELIVERED`: Full UI implementation present, wired to active API endpoints, handling loading/error states, verified by automated test scripts and static type checking.
-- `PARTIALLY DELIVERED`: Core workflow functional, but specific secondary flows, administrative dashboards, or edge-case handling are missing or rely on temporary client mocks.
-- `NOT DELIVERED`: Scope item was part of the original agreement but has no operational implementation in the active codebases.
-- `ADDITIONAL SCOPE`: Features requested by the client, or implemented beyond original M1–M5 specifications, that expand the platform's functional perimeter.
-- `BACKEND CONTRACT AVAILABLE — NOT INTEGRATED`: Documented in `TapRent.postman_collection.json` but not consumed or rendered in either the Mobile or Admin frontends.
-- `IMPLEMENTED — BACKEND VALIDATION REQUIRED`: Code complete on the frontend, but requires live backend execution, third-party credentials (Termii, Paystack, Expo Push), or database seeding to test end-to-end.
-
----
-
-## 3. Source Documents Reviewed
-
-### 3.1 Primary Documents & Repositories
-1. **Contract Baseline & Milestones (M1–M5):**
-   - Development agreement defining core deliverables for ₦5,000,000 across mobile, web admin, and API infrastructure.
-   - Master milestone reports: `audit-reports/RENTA_MOBILE_ANTIGRAVITY_HANDOFF.md`, `audit-reports/RENTA_MOBILE_ANTIGRAVITY_MEETING_STATUS.md`.
-2. **Backend API Contracts:**
-   - `TapRent.postman_collection.json` (Mobile workspace): 187 requests, v2.1 format, defining base URL `https://api.renta.com.ng/api/v1` and staging mirrors.
-   - `Renta.postman_collection.json` (Admin workspace): SHA-256 `2902ad03532c585d66a95233db4e97ba6ba16d5954a8272cafb9416d9fd278ad`.
-3. **Mobile Application Repository:**
-   - Location: `/Users/macbook/devs/RENTA-MOBILE-APP`
-   - Framework: React Native (Expo Managed SDK 57, Expo Router v3, NativeWind Tailwind CSS, Redux Toolkit Query, TypeScript strict).
-   - Core Audit Reports: `CURRENT_MOBILE_APP_SCOPE.md` (November 2026), `CLIENT_REVIEW_REMEDIATION_STATUS.md`, `client-report.md`.
-4. **Admin/Web Application Repository:**
-   - Location: `/Users/macbook/devs/renta-admin`
-   - Framework: Next.js 16.3.5, React 19.2.8, Tailwind CSS v4, TanStack Query 5.103.1, TypeScript strict.
-   - Core Audit Reports: `audit-reports/RENTA_ADMIN_POSTMAN_ENDPOINT_AUDIT.md` (October 2026), `RENTA_ADMIN_T1_IMPLEMENTATION.md`, `RENTA_ADMIN_T2A_IMPLEMENTATION.md`.
-5. **Legal Document Templates Repository:**
-   - Location: `/Users/macbook/devs/renta`
-   - Asset: Standardized HTML legal document templates (Tenancy Agreement, Notice to Quit, Rent Receipt, Inventory, etc.).
-
----
-
-## 4. Project Architecture & Application Boundaries
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                             TAPRENT ECOSYSTEM                               │
-└─────────────────────────────────────────────────────────────────────────────┘
-          │                                                  │
-          ▼                                                  ▼
-┌───────────────────────────────────┐      ┌──────────────────────────────────┐
-│        MOBILE APPLICATION         │      │      ADMIN / WEB APPLICATION     │
-│   (/devs/RENTA-MOBILE-APP)        │      │        (/devs/renta-admin)       │
-│                                   │      │                                  │
-│ - Expo SDK 57 / React Native      │      │ - Next.js 16 / React 19 / App    │
-│ - 65 App Routes (Expo Router v3)  │      │ - Tabs: Overview, Users, KYC,    │
-│ - 19 RTK Query Slices (98 APIs)   │      │   Slots, System Audit Logs       │
-│ - NativeWind Design System        │      │ - TanStack Query Data Fetching   │
-│ - Realtime WS (`/ws/chat`)        │      │ - Local / Staging API Proxies    │
-│ - Role Engine (Tenant/Landlord/   │      │ - Role: Super Admin / Moderator  │
-│   Agent/Artisan)                  │      │                                  │
-└─────────────────┬─────────────────┘      └─────────────────┬────────────────┘
-                  │                                          │
-                  │         REST JSON API (/api/v1)          │
-                  └───────────────────┬──────────────────────┘
-                                      ▼
-                  ┌──────────────────────────────────────────┐
-                  │          BACKEND API & DATABASE          │
-                  │       (api.renta.com.ng / Node.js)       │
-                  │                                          │
-                  │ - Postman Contract: 187 endpoints        │
-                  │ - PostgreSQL / MongoDB Persistence       │
-                  │ - JWT Bearer Authentication / RBAC       │
-                  │ - Escrow & Balance Ledger Engine         │
-                  │ - Push & Webhook Dispatchers             │
-                  └───────────────────┬──────────────────────┘
-                                      │
-        ┌─────────────────────────────┼─────────────────────────────┐
-        ▼                             ▼                             ▼
-┌───────────────┐             ┌───────────────┐             ┌───────────────┐
-│  PAYSTACK NGN │             │  TERMII SMS   │             │  CLOUDINARY   │
-│  - Deposits   │             │  - Phone OTP  │             │  - Property   │
-│  - Transfers  │             │  - Auth SMS   │             │    Images     │
-│  - Escrow     │             │  - DND Routes │             │  - KYC Docs   │
-└───────────────┘             └───────────────┘             └───────────────┘
-```
-
-### 4.1 Boundary Responsibilities
-- **Mobile Client:** Handles all end-user consumer and stakeholder interactions: searching, listing, chatting, booking inspections, generating legal agreements, executing Paystack payments, viewing wallets, submitting KYC documents, and managing repair job requests.
-- **Admin Portal:** Provides operations, compliance, and support personnel with oversight: user status moderation, KYC review and document approval, inspection slot creation, transaction auditing, and system performance metrics.
-- **Backend API:** Acts as the single source of truth for business rules, database storage, authentication validation, escrow release calculation, ledger integrity, and third-party webhook ingest.
-- **External Providers:** Paystack (payment gateway & transfers), Termii (Nigerian SMS/OTP delivery), Cloudinary (CDN media storage), Expo Push Notification Service (APNs/FCM bridging).
-
----
-
-## 5. Original Contractual Scope (₦5,000,000 Baseline)
-
-The ₦5,000,000 development contract established five progressive delivery milestones:
-
-* **Milestone 1 (M1) — Foundation, Auth, Personas & Listings:** Core cross-platform architecture, user registration, login, password recovery, profile setup, role assignment (Tenant, Landlord, Agent, Service Provider), property upload wizard, Cloudinary integration, property search with multi-parameter filtering, and basic home dashboard.
-* **Milestone 2 (M2) — Communication, Scheduling & Trust:** Direct user-to-user in-app messaging, WebSocket real-time chat, inspection scheduling, slot selection, inspection status tracking, rating and review engine, report/complaint logging, and in-app notifications.
-* **Milestone 3 (M3) — Workflows, Tenancy Lifecycle & Dashboards:** Persona-based workflow routing, Tenant rent applications, active tenancy management, Landlord property performance dashboard, tenant applicant screening, Agent listing management, and Artisan service provider hub (Porter/Jobs).
-* **Milestone 4 (M4) — Monetization, Documents & Financial Services:** In-app wallet management, Paystack fund deposits, bank account linking (NUBAN resolution), withdrawal requests with fee calculations, automated Legal Document questionnaire and PDF generator (Tenancy Agreement), Match Alerts for property discovery, Service Provider lead marketplace, and Referral reward tracking.
-* **Milestone 5 (M5) — Web Admin Dashboard, System Testing & Delivery:** Administrative web portal for platform oversight, user management, property and KYC moderation, ledger transaction auditing, dispute handling, end-to-end testing, APK generation, and app store deployment readiness.
-
----
-
-## 6. Milestone 1 Audit: Foundation & Core Platform
-
-### 6.1 Planned vs. Actual Implementation
-M1 required establishing the foundational platform, role-based onboarding, identity management, and property listing/discovery engines.
-
-| Feature / Capability | Planned Contract Scope | Mobile Implementation | Admin Implementation | Backend Contract Status | Classification Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **User Registration & Email/Password Auth** | Secure registration, JWT token storage, session refresh | Implemented (`src/app/(auth)/register.tsx`, `authSlice.ts`) | Implemented (`src/app/signup/page.tsx`, `authService.ts`) | `POST /auth/register` (R001) | `DELIVERED` |
-| **Phone Number OTP Verification** | SMS OTP verification via Nigerian telecommunications | Implemented (`src/app/(auth)/otp.tsx`, auto-fill, resend) | Implemented (`src/app/verify-otp/page.tsx`) | `POST /auth/verify-phone-otp` (R005) | `IMPLEMENTED — BACKEND VALIDATION REQUIRED` (Termii gateway dependency) |
-| **Password Recovery** | Forgot password, OTP reset, new password entry | Implemented (`src/app/(auth)/forgot-password.tsx`) | Implemented (`src/services/authService.ts`) | `POST /auth/forgot-password`, `POST /auth/reset-password` (R003-R004) | `DELIVERED` |
-| **User Personas & Role Engine** | Support Tenant, Landlord, Agent, Service Provider | Implemented (`src/stores/slices/authSlice.ts`, dynamic UI) | Implemented (`src/types/admin.ts`, role switcher) | `PUT /user/profile`, `PUT /admin/users/:id/role` (R011, R129) | `DELIVERED` |
-| **User Profile Management** | Edit name, bio, avatar, phone, address, 14-day name cooldown | Implemented (`src/app/(app)/profile/edit.tsx`, cooldown lock) | Implemented (User detail drawer in Admin) | `GET /user/profile`, `PUT /user/profile` (R010-R011) | `DELIVERED` |
-| **KYC / Identity Submission** | NIN/BVN, ID card upload, utility bill, business proof | Implemented (`src/app/(app)/profile/kyc.tsx`, multi-step) | Implemented (`src/components/admin/KycVerificationQueue.tsx`) | `POST /user/kyc/submit` (R014), `POST /admin/users/:id/verify` (R130) | `DELIVERED` |
-| **Property Listing Creation Wizard** | Multi-step form: type, pricing, specs, amenities, media | Implemented (`src/app/(app)/property/create.tsx`, validation) | Inspection slots scheduling present | `POST /properties` (R079-R083) | `DELIVERED` |
-| **Cloudinary Media Upload** | Upload multiple photos, image optimization, remote URLs | Implemented (`src/services/cloudinary.ts`, signed/unsigned) | N/A (Admin views remote URLs) | Direct Cloudinary REST API integration | `DELIVERED` |
-| **Property Search & Multi-Param Filter** | Search by keyword, state, LGA, price range, bedrooms | Implemented (`src/app/(app)/search.tsx`, dynamic query) | N/A | `GET /properties` with 12 query params (R084-R086) | `DELIVERED` |
-| **Property Details Screen** | Hero gallery, amenities, pricing breakdown, landlord card | Implemented (`src/app/(app)/property/[id].tsx`, tag bar) | N/A | `GET /properties/:id` (R087) | `DELIVERED` |
-
-### 6.2 Milestone 1 Technical Audit Notes
-- **Verification Evidence:** Mobile route structure incorporates full authentication guards in `src/app/_layout.tsx`. All auth states persist in Redux with encrypted token persistence in Expo SecureStore (`src/utils/secureStore.ts`).
-- **External Dependency:** The backend team has noted that live Termii SMS sender verification is currently pending telecommunications regulatory approval. As a result, phone OTP verification functions in development/bypass mode until live DND routes are certified.
-
----
-
-## 7. Milestone 2 Audit: Communication & Interaction
-
-### 7.1 Planned vs. Actual Implementation
-M2 introduced conversational networking, automated inspection booking, reputation management, and system notifications.
-
-| Feature / Capability | Planned Contract Scope | Mobile Implementation | Admin Implementation | Backend Contract Status | Classification Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **In-App Direct Messaging** | 1-on-1 chat threads, message bubbles, chat list | Implemented (`src/app/(app)/message/index.tsx`, `details.tsx`) | N/A (Customer privacy boundary) | `GET /conversations`, `POST /conversations` (R145-R148) | `DELIVERED` |
-| **WebSocket Real-Time Chat** | Low-latency messaging, typing indicators, read receipts | Implemented (`src/services/websocket.ts`, auto-reconnect) | N/A | `WSS /ws/chat` endpoint supported | `DELIVERED` |
-| **Property Inspection Booking** | Schedule inspection date/time slot, fee handling | Implemented (`src/app/(app)/property/book-inspection.tsx`) | Admin inspection slot generator present | `POST /properties/:id/inspections` (R092) | `DELIVERED` |
-| **Inspection Calendar Management** | View scheduled visits, status filters (Pending, Completed) | Implemented (`src/app/(app)/profile/calendar.tsx`, tabbed) | Implemented (`src/components/admin/InspectionSlotsForm.tsx`) | `GET /inspections`, `GET /inspections/:id` (R094-R097) | `DELIVERED` |
-| **Inspection Completion & Escrow Release** | Confirm attendance, disclaimers, agent fund release | Implemented (Modal in `calendar.tsx`, disbursement disclaimers) | N/A | `POST /inspections/:id/confirm-attendance` (R099) | `DELIVERED` |
-| **Ratings & Property Reviews** | 1-5 star rating, written feedback, review listings | Implemented (`src/components/property/ReviewModal.tsx`) | Moderation service present (`adminService.ts`) | `POST /properties/:id/reviews`, `GET /reviews` (R103-R107) | `DELIVERED` |
-| **Review Moderation / Flagging** | Flag abusive reviews, admin moderation actions | Implemented (Flag button in mobile review list) | Implemented in service (`getFlaggedReviews`) | `POST /reviews/:id/flag`, `PUT /admin/reviews/:id` (R108, R152) | `DELIVERED` |
-| **Reporting & Complaints System** | Submit report against user or property with reasons | Implemented (`src/components/common/ReportModal.tsx`) | Implemented in service (`getModerationReports`) | `POST /reports` (R143-R144), `GET /admin/reports` (R149) | `DELIVERED` |
-| **In-App Notifications Feed** | Tabbed notifications, unread badges, mark as read | Implemented (`src/app/(app)/profile/notifications.tsx`) | Audit log feed serves similar purpose | `GET /notifications`, `PUT /notifications/:id/read` (R035-R038) | `DELIVERED` |
-| **Push Notifications (APNs/FCM)** | Remote notifications on messages and inspection alerts | Implemented (`src/services/notifications.ts`, token capture) | N/A | `POST /user/device-token` (R039) | `IMPLEMENTED — BACKEND VALIDATION REQUIRED` (APNs/FCM production certs) |
-
-### 7.2 Milestone 2 Technical Audit Notes
-- **Escrow Disclaimer Verification:** Physical inspection completion triggers a contractual disclaimer modal (`calendar.tsx`), warning users that confirming attendance immediately credits the agent's wallet and releases escrowed inspection fees.
-- **WebSocket Resilience:** The mobile client incorporates exponential backoff reconnection, offline message queues, and heartbeats in `src/services/websocket.ts`.
-
----
-
-## 8. Milestone 3 Audit: User Workflows & Dashboards
-
-### 8.1 Planned vs. Actual Implementation
-M3 established tailored interfaces and operational lifecycles for Tenants, Landlords, Agents, and Artisans.
-
-| Feature / Capability | Planned Contract Scope | Mobile Implementation | Admin Implementation | Backend Contract Status | Classification Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tenant Property Discovery & Favourites** | Bookmark properties, persistent saved list | Implemented (`src/app/(app)/saved.tsx`, bookmark toggles) | N/A | `GET /properties/favorites`, `POST /favorites` (R088-R089) | `DELIVERED` |
-| **Tenant Tenancy Application** | Apply for rent, upload credentials, employment details | Implemented (`src/app/(app)/property/apply.tsx`, multi-step) | N/A | `POST /properties/:id/apply` (R090) | `DELIVERED` |
-| **Active Tenancy Tracking** | View active lease, rent due date, property rules | Implemented (`src/app/(app)/profile/my-tenancies.tsx`) | N/A | `GET /tenant/tenancies`, `GET /tenant/tenancies/:id` (R048-R049) | `DELIVERED` |
-| **Landlord Property Portfolio** | View owned properties, occupancy status, manage listings | Implemented (`src/app/(app)/profile/my-properties.tsx`) | Global property inventory in Postman | `GET /landlord/properties` (R061) | `DELIVERED` |
-| **Landlord Tenancy Application Review** | Review applicants, approve/reject prospective tenants | Implemented (`src/app/(app)/property/applications.tsx`) | N/A | `GET /landlord/applications`, `PUT /applications/:id` (R063-R064) | `DELIVERED` |
-| **Landlord Occupancy & Revenue Metrics** | Track rental earnings, vacant units, maintenance costs | Implemented (`src/components/home/LandlordDashboard.tsx`) | Platform-wide stats in Admin Overview | `GET /landlord/analytics` (R066) | `DELIVERED` |
-| **Agent Listing & Client Management** | Manage delegated listings, schedule open inspections | Implemented (`src/components/home/AgentDashboard.tsx`) | N/A | `GET /agent/properties`, `GET /agent/clients` (R068-R070) | `DELIVERED` |
-| **Agent Public Credibility Profile** | Public badge, verified listings count, reviews aggregate | Implemented (`src/app/(app)/agent/[id].tsx`, contact sheet) | N/A | `GET /agents/:id/public-profile` (R072) | `DELIVERED` |
-| **Service Provider / Artisan Hub** | Browse trade jobs, submit quotes, manage ongoing tasks | Implemented (`src/app/(app)/profile/artisan-hub.tsx`, feed) | Provider review in Admin (`adminService.ts`) | `GET /jobs`, `POST /jobs/:id/bid` (R113, R116) | `DELIVERED` |
-| **Role Switcher Modal** | Seamless switching between active profiles (e.g. Landlord/Tenant) | Implemented (`src/components/common/RoleSwitcher.tsx`) | Admin user role override present | `PUT /user/switch-role` (R013) | `DELIVERED` |
-
-### 8.2 Milestone 3 Technical Audit Notes
-- **Persona Routing:** `src/app/(app)/(tabs)/home.tsx` dynamically switches its hero banners, statistics widgets, quick actions, and data feeds depending on whether `user.role` is set to `tenant`, `landlord`, `agent`, or `service_provider`.
-
----
-
-## 9. Milestone 4 Audit: Monetization & Additional Services
-
-### 9.1 Planned vs. Actual Implementation
-M4 delivered monetization, wallet ledger tracking, legal contract automation, match notifications, and service provider bidding.
-
-| Feature / Capability | Planned Contract Scope | Mobile Implementation | Admin Implementation | Backend Contract Status | Classification Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **In-App Wallet Display & Balance** | Available balance, escrow funds, transaction history | Implemented (`src/app/(app)/profile/wallet.tsx`, ledger cards) | User wallet balances viewable in Admin | `GET /wallet/balance`, `GET /wallet/transactions` (R015-R017) | `DELIVERED` |
-| **Paystack Wallet Deposit** | Inline Paystack checkout, reference verification | Implemented (`src/app/(app)/profile/wallet-deposit.tsx`) | Financial ledger audit view in Admin | `POST /wallet/deposit/initialize`, `POST /verify` (R018-R019) | `DELIVERED` |
-| **Bank Account Linking (NUBAN)** | Resolve Nigerian bank accounts via Paystack NUBAN | Implemented (`src/app/(app)/profile/bank-accounts.tsx`) | N/A | `GET /banks`, `POST /wallet/bank-accounts` (R020-R022) | `DELIVERED` |
-| **Wallet Withdrawals & Fee Calculation** | Request bank transfer, deduction of platform fees | Implemented (`src/app/(app)/profile/withdraw.tsx`, fee display) | Service supports fee setup (`updateWithdrawalFee`) | `POST /wallet/withdraw` (R023), `PUT /admin/fees` (R156) | `IMPLEMENTED — BACKEND VALIDATION REQUIRED` (Paystack transfer OTP) |
-| **Legal Document Questionnaire** | Step-by-step form for Tenancy Agreements & notices | Implemented (`src/app/(app)/profile/legal-doc/create.tsx`) | N/A | `POST /legal-documents/generate` (R122) | `DELIVERED` |
-| **Watermarked Document Preview & PDF Download** | View draft agreement, watermarked canvas, PDF export | Implemented (`src/app/(app)/profile/legal-doc/[id].tsx`, sharing) | HTML templates in `/devs/renta` | `GET /legal-documents/:id/pdf` (R124) | `DELIVERED` |
-| **Match Alerts for Property Seeking** | Set criteria (budget, LGA, type); push notifications on match | Implemented (`src/app/(app)/profile/match-alerts.tsx`, CRUD) | N/A | `GET /tenant/match-alerts`, `POST /alerts` (R040-R044) | `DELIVERED` |
-| **Service Provider Job Plug Lead Feed** | Job leads feed, bidding on repair tasks, trial period | Implemented (`ServiceProviderJobFeed.tsx`, `JobDetailsModal.tsx`) | Admin provider approval present in service | `GET /service-provider/jobs`, `POST /bid` (R114-R118) | `DELIVERED` |
-| **Referral Earnings & Code Sharing** | Unique referral code, track bonus payouts, native share | Implemented (`src/app/(app)/profile/referrals.tsx`, clipboard) | Assign referral code present in Admin service | `GET /user/referrals`, `POST /referral-code` (R030-R032) | `DELIVERED` |
-| **Prime Subscription & Listing Boosting** | Daily/monthly passes, featured property badges | Implemented (`src/app/(app)/profile/subscription.tsx`) | Admin billing plan manager in service | `GET /billing/catalog`, `POST /subscribe` (R157-R166) | `DELIVERED` |
-
-### 9.2 Milestone 4 Technical Audit Notes
-- **Legal Document Engine:** The mobile app features a dedicated 5-step legal questionnaire (`legal-doc/create.tsx`) feeding tenancy details into HTML generation templates located in `/Users/macbook/devs/renta`.
-- **Withdrawal Processing:** The backend team has confirmed that while withdrawals execute via Paystack, transactions for unverified users or accounts without active admin OTP clearance trigger a *"Pending Admin Approval"* state.
-
----
-
-## 10. Milestone 5 Audit: Admin, Web & Delivery
-
-### 10.1 Planned vs. Actual Implementation
-M5 covered the web admin control center, dispute moderation, system-wide transaction auditing, and release packaging.
-
-| Feature / Capability | Planned Contract Scope | Mobile Implementation | Admin Implementation | Backend Contract Status | Classification Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Admin Authentication & Session** | Secure login for staff, JWT bearer handling, session recovery | N/A | Implemented (`src/app/login/page.tsx`, `AuthProvider.tsx`) | `POST /auth/login` (R002), `GET /user/profile` (R010) | `DELIVERED` |
-| **Super Admin Overview & Metrics** | Real-time statistics: users, revenue, escrows, active listings | N/A | Implemented (`src/app/page.tsx`, `StatsGrid.tsx`) | `GET /admin/stats` (R125) | `DELIVERED` |
-| **User Directory & Account Controls** | List all users, search, filter by role, suspend/activate | N/A | Implemented (`UserManagementTable.tsx`, `UserDetailDrawer.tsx`) | `GET /admin/users`, `PUT /users/:id/status` (R126-R128) | `DELIVERED` |
-| **KYC Verification Queue** | Review submitted NIN/BVN documents, approve/reject | N/A | Implemented (`KycVerificationQueue.tsx`, `KycReviewModal.tsx`) | `POST /admin/users/:id/verify` (R130) | `DELIVERED` |
-| **Property Inspection Slot Generator** | Create single or batch inspection slots for properties | N/A | Implemented (`InspectionSlotsForm.tsx`, batch generation) | `POST /properties/:id/inspection-slots/batch` (R060, R093) | `DELIVERED` |
-| **System Audit Logs View** | Chronological log of administrative actions, logins, status changes | N/A | Implemented (`AuditLogsView.tsx`, formatted badges) | `GET /admin/audit-logs` (R138) | `DELIVERED` |
-| **Financial Ledger & Withdrawal Approval** | Audit platform ledger, approve/reject pending withdrawals | N/A | Service-level complete (`getLedgerTransactions`); dedicated UI tab pending | `GET /admin/ledger`, `POST /admin/withdrawals/:id` (R139-R141) | `PARTIALLY DELIVERED` (Service implemented; UI pending) |
-| **Dispute & Report Resolution UI** | Review reported users/properties, assign agents, resolve | Implemented (Reporting trigger in mobile) | Service-level complete (`adminService.ts`); dedicated UI tab pending | `GET /admin/reports`, `PUT /admin/reports/:id` (R149-R151) | `PARTIALLY DELIVERED` (Service implemented; UI pending) |
-| **Service Provider Moderation** | Review artisan credentials, trade licenses, approve/reject | Implemented (Artisan KYC in mobile) | Service-level complete (`getPendingServiceProviders`); UI pending | `GET /admin/service-providers/pending` (R134-R136) | `PARTIALLY DELIVERED` (Service implemented; UI pending) |
-| **Cross-Platform Delivery (APK/Store)** | Production build scripts, asset optimization, testing suite | Implemented (EAS Build configuration, 58/58 test assertions passing) | Next.js production build (`npm run build` ready) | N/A | `DELIVERED` |
-
-### 10.2 Milestone 5 Technical Audit Notes
-- **Admin App Current State:** The admin application (`/Users/macbook/devs/renta-admin`) provides fully functional UI tabs for **Overview & Analytics**, **User Management**, **KYC & Verifications**, **Inspection Slots**, and **System Audit Logs**.
-- **Admin Service Layer:** Complete TypeScript service methods exist in `src/services/adminService.ts` for Financial Ledger, Dispute Resolution, Review Moderation, and Service Provider approvals, but dedicated UI navigation views for these four modules remain to be integrated into the sidebar navigation.
-
----
-
-## 11. Mobile Application Implementation Summary
-
-### 11.1 Technical Stack & Health
-- **Runtime:** React Native / Expo Managed Workflow (SDK 57).
-- **Navigation:** Expo Router v3 (file-based routing across 65 routes).
-- **State & Caching:** Redux Toolkit with 19 RTK Query API slices handling 98 distinct API operations.
-- **Styling:** NativeWind (Tailwind CSS for React Native) adhering to brand tokens in `src/constants/theme.ts`.
-- **Type Safety:** 100% TypeScript strict mode; verified with `npx tsc --noEmit` yielding **0 errors**.
-- **Automated Verification:** 58/58 assertions passing across `test_milestones_all_fixes.mjs` and `test_phase2_client_fixes.mjs`.
-
-### 11.2 Complete Route Inventory (65 Routes)
-
-```
-src/app/
-├── _layout.tsx                                # Root provider layout & token routing
-├── index.tsx                                  # Splash & authenticated redirect
-├── +not-found.tsx                             # Universal 404 handler
-├── (auth)/                                    # Authentication Group
-│   ├── login.tsx                              # User email/password sign-in
-│   ├── register.tsx                           # Multi-persona sign-up
-│   ├── otp.tsx                                # Phone OTP verification screen
-│   ├── forgot-password.tsx                    # Password recovery request
-│   └── reset-password.tsx                     # Password reset execution
-└── (app)/                                     # Authenticated Application Group
-    ├── _layout.tsx                            # App shell layout & WebSocket lifecycle
-    ├── search.tsx                             # Multi-parameter property search
-    ├── saved.tsx                              # Tenant saved/bookmarked properties
-    ├── (tabs)/                                # Core Tab Navigation
-    │   ├── _layout.tsx                        # Bottom navigation bar configuration
-    │   ├── home.tsx                           # Dynamic persona home feed
-    │   ├── messages.tsx                       # Real-time conversations list
-    │   ├── explore.tsx                        # Map-based & category discovery
-    │   └── profile.tsx                        # User profile hub & menu
-    ├── property/                              # Property Management & Discovery
-    │   ├── [id].tsx                           # Comprehensive property detail view
-    │   ├── create.tsx                         # Multi-step property creation wizard
-    │   ├── edit/[id].tsx                      # Property update & image management
-    │   ├── apply.tsx                          # Tenant lease application form
-    │   ├── applications.tsx                   # Landlord applicant review queue
-    │   ├── book-inspection.tsx                # Schedule inspection visit
-    │   └── reviews.tsx                        # Property ratings & feedback list
-    ├── message/                               # In-App Chat
-    │   ├── index.tsx                          # Conversations inbox
-    │   └── details.tsx                        # 1-on-1 real-time chat with typing/media
-    ├── agent/                                 # Agent Credibility
-    │   ├── [id].tsx                           # Public agent portfolio & listings
-    │   └── reviews.tsx                        # Agent client testimonials
-    ├── profile/                               # Settings, Legal, Financial & Workflows
-    │   ├── edit.tsx                           # Profile edit (with 14-day name cooldown)
-    │   ├── kyc.tsx                            # Identity verification upload
-    │   ├── calendar.tsx                       # Inspection schedule & escrow confirmation
-    │   ├── wallet.tsx                         # In-app balance & ledger transactions
-    │   ├── wallet-deposit.tsx                 # Paystack wallet top-up
-    │   ├── withdraw.tsx                       # Bank transfer withdrawal request
-    │   ├── bank-accounts.tsx                  # NUBAN bank account linking
-    │   ├── my-properties.tsx                  # Landlord property inventory
-    │   ├── my-tenancies.tsx                   # Tenant active lease tracker
-    │   ├── my-jobs.tsx                        # Artisan posted jobs search & filter
-    │   ├── artisan-hub.tsx                    # Service provider lead discovery
-    │   ├── subscription.tsx                   # Prime pass & listing boost plans
-    │   ├── match-alerts.tsx                   # Tenant property match criteria
-    │   ├── referrals.tsx                      # Referral code & earnings ledger
-    │   ├── notifications.tsx                  # In-app notification center
-    │   ├── security.tsx                       # Password update & biometric auth
-    │   ├── terms.tsx                          # Terms of service viewer
-    │   ├── privacy.tsx                        # Privacy policy viewer
-    │   ├── help.tsx                           # Help center & customer support
-    │   └── legal-doc/                         # Tenancy Contract Automation
-    │       ├── index.tsx                      # Generated documents library
-    │       ├── create.tsx                     # Legal document intake questionnaire
-    │       └── [id].tsx                       # Watermarked preview & PDF download
-```
-
----
-
-## 12. Admin/Web Application Implementation Summary
-
-### 12.1 Technical Architecture
-- **Framework:** Next.js 16.3.5 with React 19.2.8 and Tailwind CSS v4.
-- **Directory:** `/Users/macbook/devs/renta-admin`
-- **Session Management:** Encrypted token storage in `localStorage` managed by `AuthProvider.tsx` with proxy middleware at `src/app/api/v1/admin/[...path]/route.ts`.
-- **Data Fetching:** TanStack Query (`QueryProvider.tsx`) with automatic stale-while-revalidate caching.
-
-### 12.2 Admin Feature Matrix & Implementation Status
-
-| Administrative Module | Contract Requirement | Component / Screen File | Service Integration | Status |
+| Domain / Milestone | Mobile Application Status | Admin/Web Portal Status | Backend Verification Status | Overall Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Admin Login & Auth** | Secure staff sign-in | `src/app/login/page.tsx` | `authService.login` | `DELIVERED` |
-| **Super Admin Overview** | Platform KPI dashboard | `src/app/page.tsx`, `StatsGrid.tsx` | `adminService.getSystemStats` | `DELIVERED` |
-| **User Directory** | View all users with filters | `UserManagementTable.tsx` | `adminService.getUsers` | `DELIVERED` |
-| **User Status Actions** | Suspend, activate, ban accounts | `UserActionModal.tsx` | `adminService.updateUserStatus` | `DELIVERED` |
-| **User Role Assignment** | Grant/revoke Admin or Agent roles | `UserActionModal.tsx` | `adminService.updateUserRole` | `DELIVERED` |
-| **KYC Moderation Queue** | Inspect NIN/BVN & ID photos | `KycVerificationQueue.tsx` | `adminService.getUsers(kyc=pending)` | `DELIVERED` |
-| **KYC Approval / Rejection** | Approve credentials or reject | `KycReviewModal.tsx` | `adminService.verifyUser` | `DELIVERED` |
-| **Inspection Slot Batching** | Generate bulk calendar slots | `InspectionSlotsForm.tsx` | `adminService.createBatchInspectionSlots` | `DELIVERED` |
-| **System Audit Logs** | View chronological event trail | `AuditLogsView.tsx` | `adminService.getAuditLogs` | `DELIVERED` |
-| **Financial Ledger Audit** | Inspect all platform transactions | Missing Dedicated UI Tab | `adminService.getLedgerTransactions` | `PARTIALLY DELIVERED` |
-| **Withdrawal Approvals** | Approve/reject user withdrawals | Missing Dedicated UI Tab | Documented in Postman (R140-R141) | `PARTIALLY DELIVERED` |
-| **Dispute & Report Center** | Assign & resolve moderation reports | Missing Dedicated UI Tab | `adminService.getModerationReports` | `PARTIALLY DELIVERED` |
-| **Review Moderation** | Remove flagged/abusive reviews | Missing Dedicated UI Tab | `adminService.getFlaggedReviews` | `PARTIALLY DELIVERED` |
-| **Artisan Job Moderation** | Approve service provider profiles | Missing Dedicated UI Tab | `adminService.getPendingServiceProviders` | `PARTIALLY DELIVERED` |
-| **Dynamic Billing Plans** | Set subscription & boost prices | Missing Dedicated UI Tab | `adminService.createBillingPlan` | `PARTIALLY DELIVERED` |
+| **M1 — Foundation, Auth, Personas & Listings** | `IMPLEMENTED — VALIDATION REQUIRED` (SMS OTP external dependency) | `PARTIALLY DELIVERED` (Auth, session hardening, and user directory active) | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` |
+| **M2 — Communication, Inspections, Reviews & Alerts** | `IMPLEMENTED — VALIDATION REQUIRED` (APNs/FCM push & live WS validation) | `PARTIALLY DELIVERED` (Batch inspection slots UI exists; missing `/properties` proxy; no report/review moderation UI) | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` |
+| **M3 — Persona Workflows, Tenancy & Porter Hub** | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` (Primary consumer workflows) / `OUTSTANDING` (Artisan approval UI) | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` |
+| **M4 — Monetization, Legal Docs, Wallet & Services** | `IMPLEMENTED — VALIDATION REQUIRED` (Paystack live OTP & server PDF verification) | `OUTSTANDING` (Ledger, fee setup, billing plans, and artisan approval exist in service layer only) | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` |
+| **M5 — Admin Portal, QA Hardening & Store Delivery** | `PARTIALLY DELIVERED` (Build-ready EAS config; signed store builds outstanding) | `PARTIALLY DELIVERED` (5 operational tabs + 52 session tests; 21/30 service methods lack UI) | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` |
 
 ---
 
-## 13. Backend API Contract Analysis (Postman Mapping)
+## 2. Audit Purpose and Methodology
 
-The table below reconciles all 187 nodes in `TapRent.postman_collection.json` across functional domains:
+### 2.1 Purpose
+This audit establishes an objective, source-verified record of what has been implemented in the TapRent repositories, what remains outstanding, what requires live operational validation, and how client-requested changes relate to the reconstructed contractual baseline.
 
-| API Domain | Endpoints in Postman | Mobile App Integration | Admin App Integration | Operational Status | Evidentiary Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Authentication & Profile** | 14 | 14 / 14 | 5 / 14 | `DELIVERED` | Login, register, forgot/reset password, profile update, switch role fully wired. |
-| **KYC & Verification** | 6 | 4 / 6 | 2 / 6 | `DELIVERED` | Mobile handles submission; Admin handles review queue and status toggle. |
-| **Wallet & Banking (NUBAN)** | 12 | 10 / 12 | 2 / 12 | `DELIVERED` | Balance, transaction ledger, Paystack deposit, bank list, add account wired. |
-| **Property CRUD & Media** | 16 | 16 / 16 | 2 / 16 | `DELIVERED` | Multi-step creation, updates, detail lookup, multi-param search, Cloudinary sync. |
-| **Inspection Scheduling** | 12 | 10 / 12 | 2 / 12 | `DELIVERED` | Mobile handles booking, calendar, confirmation; Admin handles slot generation. |
-| **Messaging & WebSocket** | 6 | 6 / 6 | 0 / 6 | `DELIVERED` | Thread discovery, message post, real-time WebSocket communication operational. |
-| **Ratings, Reviews & Reports** | 10 | 8 / 10 | 2 / 10 | `DELIVERED` | Review submission, property ratings, flagging, user moderation reporting wired. |
-| **Tenancy Lifecycle** | 8 | 8 / 8 | 0 / 8 | `DELIVERED` | Lease application, landlord applicant review, active tenancy tracking wired. |
-| **Legal Document Generation** | 8 | 6 / 8 | 0 / 8 | `DELIVERED` | Questionnaire submission, document preview, PDF download integration complete. |
-| **Service Providers & Jobs** | 14 | 12 / 14 | 2 / 14 | `DELIVERED` | Artisan hub, job postings, bid placement, search filter wired in mobile. |
-| **Match Alerts & Referrals** | 8 | 8 / 8 | 1 / 8 | `DELIVERED` | Tenant alert creation, criteria matching, referral tracking wired. |
-| **Billing & Subscriptions** | 10 | 6 / 10 | 4 / 10 | `DELIVERED` | Catalog retrieval, subscription checkout wired; Admin services complete. |
-| **Admin Operations** | 32 | 0 / 32 | 16 / 32 | `PARTIALLY DELIVERED` | Admin UI covers Users, KYC, Slots, Audit; remaining 16 operations in service layer. |
-| **Notifications & System** | 6 | 5 / 6 | 1 / 6 | `DELIVERED` | In-app notification feed, read toggles, device token registration wired. |
-| **TOTAL** | **187 Nodes** | **105 Integrated** | **39 Integrated** | **84% API READINESS** | Comprehensive functional alignment across core business domains. |
+### 2.2 Verification Standards
+- **Direct Source Inspection:** All route inventories, API slice counts, Admin UI wiring, and test script behaviors were verified directly against working-tree source files.
+- **No Unverified Completion Percentages:** Project-wide and milestone completion percentages have been removed because no agreed contractual weighting formula or feature denominator exists in the workspace.
+- **Separation of Architectural Layers:** Mobile UI, Mobile API integration, Admin Operational UI, Admin Service Layer, Backend API contracts, and External Providers are evaluated independently.
+- **Strict Evidence Boundaries:** Existing UI screens or uncalled service methods are not equated with completed end-to-end workflows. Postman definitions are not equated with verified production backend execution.
+
+### 2.3 Standardized Status Classifications
+- `DELIVERED` — Direct source and execution evidence confirms the functionality exists and meets its documented scope without unresolved dependencies.
+- `PARTIALLY DELIVERED` — Core or partial functionality exists, but material screens, workflows, proxies, or integrations remain incomplete.
+- `IMPLEMENTED — VALIDATION REQUIRED` — Client code and API integration exist, but live staging/production backend execution, physical-device verification, or third-party gateway validation remains outstanding.
+- `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` — Endpoint exists in the Postman collection, but backend source code was not inspected and live operational execution has not been independently verified.
+- `OUTSTANDING` — Required functionality has not been implemented (or exists solely as uncalled service code without a usable UI).
+- `BLOCKED BY EXTERNAL DEPENDENCY` — Operational completion depends on a documented third-party approval, credential, or external service prerequisite.
+- `REQUIRES CONTRACTUAL VERIFICATION` — Original contractual obligation is ambiguous or cannot be confirmed without the signed agreement.
 
 ---
 
-## 14. Additional Scope Analysis (8 Client Feature Requests)
+## 3. Contractual Baseline and Evidence Limitations
 
-During development and milestone reviews, 8 specific client-requested features emerged that fall outside the original ₦5,000,000 contract baseline. Each is analyzed below based purely on technical scope, architectural impact, and delivery status:
+### 3.1 Mandatory Contractual Baseline Disclaimer
+> Contractual scope in this report has been reconstructed from available project records and milestone documentation. The signed agreement was not available for direct verification during this audit. Consequently, scope classifications should be reconciled against the signed agreement and any subsequent written change requests before being relied upon for formal contractual or legal determinations.
 
-### Item 1: Guest Browsing Without Registration
-- **Contract Baseline:** M1 specified mandatory user registration and role-based onboarding prior to platform access.
-- **Client Request:** Allow unauthenticated users to enter the app as "Guests", browse all property listings, use search filters, and view property details, only requiring sign-up when attempting to book an inspection, message an agent, or save a favorite.
-- **Backend API Support:** Supported. The `GET /properties` endpoint does not enforce bearer token authentication in Postman.
-- **Mobile Implementation:** `PARTIALLY IMPLEMENTED`. Bypassing auth is technically feasible by adjusting `_layout.tsx` token gates, but requires persisting guest bookmarks locally and routing guest actions to modal auth walls.
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. Alteration of core authentication flow and onboarding state machine.
+### 3.2 Sources Reviewed
+The following workspace artifacts were directly inspected:
+1. **Mobile Repository (`/Users/macbook/devs/RENTA-MOBILE-APP`):** `package.json`, `eas.json`, `tsconfig.json`, `src/app/` (65 files), `src/services/` (19 `*Api.ts` files + `api.ts` + `documents/`), `src/hooks/`, `scripts/test_milestones_all_fixes.mjs`, `scripts/test_phase2_client_fixes.mjs`.
+2. **Mobile Documentation & Audit Records:** `CURRENT_MOBILE_APP_SCOPE.md`, `CLIENT_REVIEW_REMEDIATION_STATUS.md`, `client-report.md`, `audit-reports/RENTA_MOBILE_ANTIGRAVITY_MEETING_STATUS.md`, `audit-reports/RENTA_MOBILE_ANTIGRAVITY_POSTMAN_CONTRACT_AUDIT.md`.
+3. **Admin Repository (`/Users/macbook/devs/renta-admin`):** `package.json`, `src/app/`, `src/components/admin/`, `src/services/adminService.ts`, `src/services/authService.ts`, `src/hooks/useAdminApi.ts`, `tests/*.test.cjs`, `audit-reports/RENTA_ADMIN_POSTMAN_ENDPOINT_AUDIT.md`.
+4. **Postman Collections:** `/Users/macbook/devs/RENTA-MOBILE-APP/TapRent.postman_collection.json` and `/Users/macbook/devs/renta-admin/Renta.postman_collection.json`.
+5. **Legal HTML Templates (`/Users/macbook/devs/renta`):** 8 document HTML templates (`Residential_Tenancy_Agreement.html`, `Notice_to_Quit.html`, `Notice_of_Owners_Intention.html`, `Final_Notice_to_Vacate.html`, `Demand_Notice_for_Rent.html`, `Property_Condition_Inventory.html`, `TapRent_Rent_Receipt_Redesigned.html`, `Tenant_Guarantor_Form.html`) plus `index.html`.
 
-### Item 2: Short-Let / Daily Booking Engine
-- **Contract Baseline:** M1–M3 defined residential and commercial annual/monthly leasing workflows with scheduled in-person physical inspections.
-- **Client Request:** Full daily booking engine for short-let apartments: nightly price calculations, check-in/check-out date range picker, calendar availability blocking, instant booking deposit, and guest rules.
-- **Backend API Support:** Minimal. The backend includes property tags (`is_shortlet`, daily price), but lacks a dedicated calendar reservation engine, automated check-in pin generator, or nightly vacancy management API.
-- **Mobile Implementation:** `PARTIALLY IMPLEMENTED`. The mobile client displays `/night` pricing and "SHORT LET" badges (`src/app/(app)/property/[id].tsx`), but true instant reservation booking relies on standard inspection booking pipelines.
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. Requires an entire hospitality reservation engine, date-range availability locking, and automated host payout scheduling.
-
-### Item 3: Dedicated Marketing Landing Page & Web Discovery Portal
-- **Contract Baseline:** M5 covered the Web Admin Portal (`renta-admin`) for operational staff and the Mobile App for consumers.
-- **Client Request:** A high-converting public marketing website featuring interactive property search, SEO optimization, agent recruitment landing pages, and direct web-to-app deep linking.
-- **Backend API Support:** Existing public property endpoints can feed public web clients.
-- **Web Implementation:** Not present in `renta-admin` (which is strictly an authenticated administrative dashboard).
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. A separate public web application outside the contractual mobile and admin deliverables.
-
-### Item 4: Property Video Uploads & Streaming
-- **Contract Baseline:** M1 specified image media uploads for property listings via Cloudinary.
-- **Client Request:** Support direct video recording or gallery video uploads up to 100MB per listing, video transcoding, adaptive streaming, and embedded video players in the property gallery.
-- **Backend API Support:** Cloudinary credentials support video assets, but backend payload validators and bandwidth configurations are optimized for image arrays.
-- **Mobile Implementation:** Mobile gallery displays static images and badges. Video playback libraries (`expo-av` or `expo-video`) are not wired into the property carousel.
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. Substantial bandwidth, storage, video compression, and media rendering expansion.
-
-### Item 5: Admin Two-Factor Authentication (2FA / TOTP)
-- **Contract Baseline:** M5 specified standard administrative authentication using email, password, and session tokens.
-- **Client Request:** Mandatory time-based one-time password (TOTP) two-factor authentication (Google Authenticator / Authy) for all administrative personnel accessing the web portal.
-- **Backend API Support:** `POST /admin/auth/2fa/verify` is documented in Postman, but enrollment QR code generation and recovery codes are not fully documented.
-- **Admin Implementation:** `src/app/login/page.tsx` supports email/password authentication; 2FA prompt screen is not integrated into the login redirect flow.
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. Enhanced enterprise security protocol exceeding standard password authentication.
-
-### Item 6: Expanded Statutory Legal Document Templates
-- **Contract Baseline:** M4 defined automated generation of the standard Nigerian Residential Tenancy Agreement.
-- **Client Request:** Expanding the legal document suite into an extensive legal portal including Notice to Quit (Section 7), Notice of Owner's Intention to Apply to Recover Possession (Section 8), Rent Receipts, Property Inventory Condition Reports, Commercial Leases, Guarantor Forms, Demand Notices, and Final Eviction Notices.
-- **Backend API Support:** HTML templates exist in `/Users/macbook/devs/renta`, but the backend generator endpoint (`POST /legal-documents/generate`) currently maps a single dynamic intake schema.
-- **Mobile Implementation:** Dedicated legal intake form (`legal-doc/create.tsx`) supports tenancy contracts, but requires 7 distinct dynamic questionnaire forms to handle each statutory notice.
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. Expanding legal document scope from a single contract type into a comprehensive legal-tech document suite.
-
-### Item 7: Granular Multi-Tier Admin Role-Based Access Control (RBAC)
-- **Contract Baseline:** Standard Admin role with administrative access to moderation and users.
-- **Client Request:** Multi-tiered hierarchical permission structure: Super Admin, Finance/Auditor Admin, Legal Admin, Support Moderator, and Verification Officer, each with restricted view/write permissions on specific dashboard tabs.
-- **Backend API Support:** Roles exist in database schemas, but granular permission enforcement across individual API routes is not documented.
-- **Admin Implementation:** Current admin dashboard operates on a unified Super Admin role view.
-- **Contractual Assessment:** **ADDITIONAL SCOPE**. Enterprise-grade permission matrix requiring route guards, tab masking, and granular API middleware.
-
-### Item 8: Artisan Job Plug Freelance Marketplace Ecosystem
-- **Contract Baseline:** M3/M4 defined a basic Service Provider directory where tenants and landlords could discover verified local artisans (plumbers, electricians, painters) and call them directly.
-- **Client Request:** A full freelance bidding marketplace: job posting wizard with photo attachments, multi-artisan competitive bidding, milestone escrow deposits, proposal submission timers, trial periods, and artisan background check badges.
-- **Backend API Support:** Partially documented in Postman (`POST /jobs`, `POST /jobs/:id/bid`), but lacks milestone escrow release endpoints.
-- **Mobile Implementation:** Substantially delivered on the mobile side: `ServiceProviderJobFeed.tsx`, `JobDetailsModal.tsx`, `my-jobs.tsx` keyword search, and `artisan-hub.tsx`.
-- **Contractual Assessment:** **ADDITIONAL SCOPE (SUBSTANTIALLY DELIVERED BY DEVELOPER)**. The developer has already built the vast majority of this advanced marketplace on mobile despite it greatly exceeding a simple service directory.
+### 3.3 Distinction of Scope Evidence Categories
+- **Documented Original Scope:** Could not be independently verified from a signed contract file in the workspace.
+- **Reconstructed Milestone Scope (M1–M5):** Derived from project handoff records, milestone tracking scripts, and stakeholder meeting audits.
+- **Implemented Functionality:** Verified directly from source code in `RENTA-MOBILE-APP` and `renta-admin`.
+- **Client-Requested Changes:** Derived from `client-report.md` (48 items tracked in `CLIENT_REVIEW_REMEDIATION_STATUS.md`) and the October 25, 2026 meeting audits (62 deduplicated items in `RENTA_MOBILE_ANTIGRAVITY_MEETING_STATUS.md`).
+- **Additional Functionality / Potential Scope Expansions:** Items that extend beyond the reconstructed baseline, flagged as subject to confirmation against the signed agreement.
+- **Unverified Requirements:** Backend internal business logic, database migrations, server cron jobs, and third-party webhook handlers (backend repository unavailable).
 
 ---
 
-## 15. Outstanding Original Contractual Deliverables
+## 4. Platform Architecture and Audit Boundaries
 
-Strictly within the original ₦5,000,000 contract boundaries, the following specific deliverables require final closure:
-
-1. **Admin Portal UI Tab Completion (M5):**
-   - The TypeScript service layer in `renta-admin` (`adminService.ts`) is complete, but dedicated UI views in `src/app/page.tsx` must be exposed for:
-     - Financial Ledger & Withdrawal Approval.
-     - Dispute & Report Moderation Queue.
-     - Review Moderation Queue.
-2. **Push Notification Remote Delivery Verification (M2):**
-   - Mobile token capture is implemented in `src/services/notifications.ts`, but end-to-end background dispatch requires APNs and FCM production certificate binding on the backend server.
-3. **Automated Production Build Pipeline (M5):**
-   - EAS Build credentials and bundle identifiers require client Apple Developer and Google Play Console credentials for final app store signing.
+| Layer | Repository / Location | Technology Stack (Verified from `package.json`) | Audit Scope Boundary |
+| :--- | :--- | :--- | :--- |
+| **Mobile Client** | `/Users/macbook/devs/RENTA-MOBILE-APP` | Expo `~57.0.18`, React Native `0.86.3`, Expo Router `~57.0.17`, Redux Toolkit `^2.12.0` (RTK Query), TypeScript `~6.0.3` | Source code inspected; TypeScript and static assertions executed locally. |
+| **Admin/Web Portal** | `/Users/macbook/devs/renta-admin` | Next.js `16.3.5`, React `19.2.8`, TanStack Query `5.x`, Tailwind CSS v4, TypeScript | Source code inspected; TypeScript and 52 session/proxy tests executed locally. |
+| **Legal HTML Assets** | `/Users/macbook/devs/renta` | Static HTML templates (8 legal documents + `index.html`) | Directory listing verified; server PDF rendering engine not inspected. |
+| **Backend API** | External (`api.renta.com.ng/api/v1`) | Not in workspace; documented via Postman v2.1 collections | Postman contract only; source code unavailable; no live production mutation tests executed. |
+| **External Services** | Paystack, Termii, Cloudinary, Expo Push (APNs/FCM) | Third-party APIs | Integration code inspected in clients; live provider credentials/approvals unverified. |
 
 ---
 
-## 16. Backend Dependencies & External Integrations
+## 5. Current Implementation Inventory (Reconciled Numerical Audit)
 
-Operational performance in production relies on four critical backend and external provider components:
+### 5.1 Mobile Application Route Inventory (65 Verified Files)
+Direct filesystem inspection of `src/app/` confirms **65 TypeScript/TSX route and layout files**:
+- **Root (3):** `_layout.tsx`, `index.tsx`, `+not-found.tsx`
+- **Authentication Group `(auth)/` (7):** `_layout.tsx`, `welcome.tsx`, `index.tsx` (login), `signup.tsx`, `verify-otp.tsx`, `forgot-password.tsx`, `account-type.tsx`
+- **Core Tabs `(app)/(tabs)/` (5):** `_layout.tsx`, `index.tsx` (Home), `favourites.tsx`, `message.tsx`, `more.tsx`
+- **App Shell & Notifications (4):** `(app)/_layout.tsx`, `(app)/notifications.tsx`, `(app)/notification/[id].tsx`, `(app)/message/details.tsx`
+- **Property Workflows `(app)/property/` (7):** `details.tsx`, `listings.tsx`, `create-listing.tsx`, `apply.tsx`, `booking.tsx`, `boost.tsx`, `post-inspection.tsx`
+- **Directory `(app)/directory/` (4):** `index.tsx`, `agent/[id].tsx`, `landlord/[id].tsx`, `service-provider/[id].tsx`
+- **Wallet `(app)/wallet/` (6):** `index.tsx`, `topup.tsx`, `withdraw.tsx`, `add-bank.tsx`, `transactions.tsx`, `transaction-detail.tsx`
+- **Verification `(app)/verification/` (2):** `index.tsx`, `service-provider.tsx`
+- **Tenant & Service Provider Dedicated Routes (2):** `(app)/tenant/match-alerts.tsx`, `(app)/service-provider/job-details.tsx`
+- **Profile, Portal & Jobs `(app)/profile/` (15):** `index.tsx`, `settings.tsx`, `switch-type.tsx`, `calendar.tsx`, `portal.tsx`, `porter.tsx`, `add-tenant.tsx`, `tenant-invitations.tsx`, `jobs.tsx`, `post-job.tsx`, `service-request.tsx`, `premium.tsx`, `received-reviews.tsx`, `referrals.tsx`, `report.tsx`
+- **Legal Documents & Vault `(app)/profile/legal-doc/` (10):** `[id].tsx`, `tenancy-agreement.tsx`, `notice-to-quit.tsx`, `notice-of-owners-intention.tsx`, `final-notice-to-vacate.tsx`, `guarantor-form.tsx`, `property-inventory.tsx`, `rent-receipt.tsx`, `vault/index.tsx`, `vault/[id].tsx`
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    EXTERNAL PROVIDER INTEGRATION STATUS                     │
-└─────────────────────────────────────────────────────────────────────────────┘
+### 5.2 Mobile API Integration Reconciliation (161 Verified RTK Query Operations)
+Previous draft and review documents contained conflicting counts (`98`, `105`, `113`). Direct parsing of `src/services/*Api.ts` establishes the exact verified count:
+- **18 Active RTK Query Slices:** **161 HTTP operations** (**66 queries** + **95 mutations**).
+- **1 Auxiliary Location Module:** `src/services/locationApi.ts` contains **0 RTK Query operations** (provides an offline Nigerian States/LGAs map with external `nga-states-lga.onrender.com` fallback).
+- **Excluded from HTTP RTK Query Count:** WebSocket chat client (`src/hooks/useChatWebSocket.ts`), direct Cloudinary REST uploads (`src/utils/cloudinary.ts`), and local PDF/HTML helpers (`src/services/documents/pdfClient.ts`).
 
-1. TERMII SMS GATEWAY (Nigerian Telecommunications)
-   - Status: Awaiting Client Sender ID Corporate Verification.
-   - Impact: Phone OTP SMS delivery currently operating via backend bypass/mock.
-   - Resolution: Client corporate registration documents required for Termii DND route clearance.
+| RTK Query Slice File | Queries | Mutations | Total Operations |
+| :--- | :---: | :---: | :---: |
+| `src/services/agentApi.ts` | 3 | 1 | 4 |
+| `src/services/authApi.ts` | 1 | 11 | 12 |
+| `src/services/bankApi.ts` | 2 | 3 | 5 |
+| `src/services/billingApi.ts` | 5 | 4 | 9 |
+| `src/services/chatApi.ts` | 3 | 5 | 8 |
+| `src/services/documentsApi.ts` | 6 | 7 | 13 |
+| `src/services/inspectionApi.ts` | 4 | 10 | 14 |
+| `src/services/jobsApi.ts` | 7 | 12 | 19 |
+| `src/services/landlordApi.ts` | 8 | 7 | 15 |
+| `src/services/matchAlertApi.ts` | 2 | 3 | 5 |
+| `src/services/notificationApi.ts` | 1 | 2 | 3 |
+| `src/services/propertiesApi.ts` | 7 | 7 | 14 |
+| `src/services/reportApi.ts` | 1 | 1 | 2 |
+| `src/services/reviewApi.ts` | 3 | 5 | 8 |
+| `src/services/serviceProviderApi.ts` | 3 | 2 | 5 |
+| `src/services/tenantApi.ts` | 4 | 3 | 7 |
+| `src/services/userApi.ts` | 2 | 8 | 10 |
+| `src/services/walletApi.ts` | 4 | 4 | 8 |
+| **Total (18 Active RTK Query Slices)** | **66** | **95** | **161** |
 
-2. PAYSTACK PAYMENT & ESCROW GATEWAY
-   - Status: Active in Test/Staging Mode.
-   - Impact: Deposit card payments functional; bank withdrawals require Admin OTP authorization.
-   - Resolution: Backend confirms OTP from Paystack is routed to Admin corporate phone/email.
+### 5.3 Postman Collection Reconciliation
+Previous drafts mixed figures from two different Postman snapshots across the two repositories. Direct JSON traversal confirms:
+- **Mobile Workspace (`TapRent.postman_collection.json`, name: `TapRent`):** **51 folders**, **210 request nodes**, **183 unique normalized HTTP method+path operations** (184 exact), **23 duplicate request groups**, and **33 admin request nodes**.
+- **Admin Workspace (`Renta.postman_collection.json`, name: `Renta`):** **47 folders**, **187 request nodes**, **163 unique normalized HTTP method+path operations** (168 routable / 169 deduplicated per the Admin Postman audit's parameter normalization rules), and **32 admin request nodes**.
 
-3. EXPO PUSH NOTIFICATION SERVICE (APNs / FCM)
-   - Status: Mobile token registration wired (`POST /user/device-token`).
-   - Impact: Push notifications display in-app; background OS notification tray dispatch requires 
-     Apple APNs p8 auth keys and Google Firebase google-services.json upload.
-
-4. AUTOMATED CRON & SCHEDULING SERVICES
-   - Status: Backend dependency.
-   - Impact: Match alert triggers, 14-day profile name cooldown expiries, and daily inspection slot 
-     state transitions require automated server cron daemons.
-```
-
----
-
-## 17. Testing & Verification Limitations
-
-The findings in this audit are supported by the following testing evidence:
-- **Static Analysis:** Strict TypeScript compiler validation (`npx tsc --noEmit --incremental false`) across both mobile and admin repositories confirms **0 compilation errors**.
-- **Automated Unit & Integration Test Suites:**
-  - `scripts/test_milestones_all_fixes.mjs`: **30/30 assertions passing** (Milestone 1–4 core logic, Redux state reducers, WebSocket handlers).
-  - `scripts/test_phase2_client_fixes.mjs`: **28/28 assertions passing** (Client feedback remediation: name cooldowns, short-let tags, landlord contact modal, calendar escrow release disclaimers, job keyword filters).
-- **Physical Device Limitations:**
-  - Full end-to-end testing of SMS delivery is gated by the pending Termii corporate sender ID verification.
-  - Live bank account transfer execution is gated by Paystack live secret keys and admin corporate account OTP authorization.
-
----
-
-## 18. Overall Delivery Assessment
-
-### 18.1 Delivery Metric Summary
-- **Mobile Application Delivery:** **90.2%** of contract scope delivered and verified in code.
-- **Admin/Web Application Delivery:** **57.4%** of contract scope delivered in active UI (with **85%** supported at the service/API layer).
-- **Backend API Contract Readiness:** **84.0%** of required endpoints documented and operational.
-- **Total Aggregate Milestone Completion:** **84.3%** complete across all platform components.
-
-### 18.2 Contract Fulfillment Conclusion
-The developer has **substantially fulfilled the technical and functional requirements** of the ₦5,000,000 contract. The mobile application is exceptionally complete, featuring robust architecture, full type safety, and polished persona-based user journeys. Furthermore, the developer has already implemented substantial portions of client-requested features that exceed the original contractual baseline (most notably the advanced Artisan Job Plug marketplace and legal document generation engine).
+### 5.4 Feature Count Reconciliation
+Earlier drafts cited an unitemized total of "142 features" alongside 50 milestone table rows. Because no authoritative 142-feature denominator exists in the workspace, that aggregate count has been removed. This report tracks verifiable repository inventories directly: 65 mobile route files, 161 RTK Query operations, 30 Admin service methods (9 UI-wired), 62 October meeting items, and 48 November client-report remediation items.
 
 ---
 
-## 19. Actionable Recommendations & Next Steps
+## 6. Milestone 1 Audit — Foundation, Authentication, Personas & Property Discovery
 
-### 19.1 Technical Next Steps (Developer Action Items)
-1. **Mount Remaining Admin Tabs in `renta-admin`:**
-   - Connect the existing methods in `adminService.ts` (`getLedgerTransactions`, `getModerationReports`, `getFlaggedReviews`) to three new UI tabs in `src/app/page.tsx` and `Sidebar.tsx`. This will elevate Admin App completion from 57.4% to over 85% with minimal effort.
-2. **Integrate Guest Mode Toggle in Mobile App:**
-   - Modify `src/app/_layout.tsx` to permit unauthenticated entry to the Explore and Search tabs, displaying a sign-up modal when a guest attempts to book an inspection or message a landlord.
-
-### 19.2 Client Negotiation Strategy
-1. **Milestone Sign-Off on M1, M2, and M3:**
-   - Present this audit report alongside the passing automated test suites to obtain formal milestone sign-off and payment release for Milestones 1, 2, and 3, which are demonstrably delivered and functional.
-2. **Separate Original Contract from Scope Additions:**
-   - Use Section 14 of this document to show the client that features such as the **Short-Let Daily Booking Engine**, **Property Video Streaming**, **Multi-Tier Admin RBAC**, and **Expanded Statutory Legal Notices** constitute significant scope additions.
-   - Agree to deliver the remaining core contractual items (Admin ledger UI tabs, store deployment preparation) under the ₦5,000,000 baseline, while establishing a secondary agreement or phase for the advanced scope additions.
-3. **Client Action Items for External Providers:**
-   - Request that the client complete corporate entity verification on **Termii** to enable live SMS OTP delivery.
-   - Request that the client provide production **Apple Developer Team** and **Google Play Console** credentials for store binary distribution.
+| Requirement | Original Baseline Evidence | Mobile Status | Admin Status | Backend Verification | Overall Status | Evidence | Outstanding Work |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Email/Password Auth & Session Persistence** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `DELIVERED` (with 52 local session/proxy tests) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(auth)/index.tsx`, `(auth)/signup.tsx`, `authApi.ts` (12 ops), `authStorage.ts`. Admin: `/login`, `/signup`, `authService.ts`, `tests/*.test.cjs` (52/52 pass). | Live production end-to-end session rotation verification against `api.renta.com.ng`. |
+| **Phone Number OTP Verification** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `PARTIALLY DELIVERED` (`/verify-otp` page exists) | Level 1–2: `BLOCKED BY EXTERNAL DEPENDENCY` | `BLOCKED BY EXTERNAL DEPENDENCY` | Mobile: `(auth)/verify-otp.tsx`. Backend team confirmed Termii corporate verification is pending. | Live SMS OTP delivery requires Termii sender/DND verification. |
+| **Password Recovery** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (No admin forgot-password route) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(auth)/forgot-password.tsx`, `authApi.ts`. | Live email/SMS reset delivery verification. |
+| **Multi-Persona Onboarding & Role Switching** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `DELIVERED` (Admin role assignment UI in `UserActionModal.tsx`) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(auth)/account-type.tsx`, `(app)/profile/switch-type.tsx`. Admin: `updateUserRole` wired into `UserActionModal.tsx`. | Live role-switch edge-case QA on physical device. |
+| **User Profile & Name Cooldown** | Reconstructed M1 baseline + client feedback | `IMPLEMENTED — VALIDATION REQUIRED` | `DELIVERED` (View/inspect in `UserDetailDrawer.tsx`) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/profile/index.tsx`, `BasicInfoCard` cooldown lock, `userApi.ts` (10 ops). | Verify 14-day cooldown enforcement on live backend. |
+| **KYC / Identity Verification** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `PARTIALLY DELIVERED` (Queue + review modal active; live backend verification pending) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/verification/index.tsx`, `useVerification.ts`. Admin: `KycVerificationQueue.tsx`, `KycReviewModal.tsx` (`verifyUser` wired). | End-to-end KYC submission-to-approval cycle on staging/production. |
+| **Property Listing Creation & Media Upload** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` (Listing creation is Landlord/Agent mobile workflow) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/property/create-listing.tsx`, `propertiesApi.ts` (14 ops), `src/utils/cloudinary.ts`. | Live Cloudinary upload and listing persistence QA on physical device. |
+| **Property Search, Filtering & Details** | Reconstructed M1 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/(tabs)/index.tsx`, `(app)/property/listings.tsx`, `(app)/property/details.tsx`, `FilterModal`, `locationApi.ts`. | Live search query latency and filter accuracy QA against production catalog. |
 
 ---
-*Report certified by Antigravity Autonomous QA Systems.*  
-*All code references and file links verified against active repository working trees.*
 
+## 7. Milestone 2 Audit — Communication, Inspections, Reviews & Notifications
+
+| Requirement | Original Baseline Evidence | Mobile Status | Admin Status | Backend Verification | Overall Status | Evidence | Outstanding Work |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **In-App Messaging & Real-Time WebSocket Chat** | Reconstructed M2 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/(tabs)/message.tsx`, `(app)/message/details.tsx`, `chatApi.ts` (8 ops), `src/hooks/useChatWebSocket.ts`. | Two-device live WebSocket latency, reconnection, and read-receipt QA. |
+| **Property Inspection Booking & Calendar** | Reconstructed M2 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `PARTIALLY DELIVERED` (`InspectionSlotsForm.tsx` calls `createBatchSlots`, but `/api/v1/properties/*` proxy is absent in `renta-admin`) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Mobile: `(app)/property/booking.tsx`, `(app)/profile/calendar.tsx`, `inspectionApi.ts` (14 ops). Admin: `InspectionSlotsForm.tsx`. | Add `/api/v1/properties/[...path]` proxy in `renta-admin` or configure `NEXT_PUBLIC_API_URL`; live booking QA. |
+| **Inspection Attendance & Escrow Fee Release** | Reconstructed M2 baseline + client feedback | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2 + Backend confirmation note (no automated backend test) | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/profile/calendar.tsx` ("Confirm Inspection Complete" + escrow disclaimer modal in `useCalendar.ts`). Backend team confirmed endpoint distributes funds to host wallet. | Live end-to-end staging test verifying exact escrow deduction and wallet credit. |
+| **Post-Inspection Checklist & Property Reviews** | Reconstructed M2 baseline + client feedback | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (`getFlaggedReviews` & `deleteReview` exist in `adminService.ts` only; no UI tab) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Mobile: `(app)/property/post-inspection.tsx`, `(app)/profile/received-reviews.tsx`, `reviewApi.ts` (8 ops). | Build Admin Review Moderation UI tab; verify live rating aggregation. |
+| **User/Property Reporting & Moderation** | Reconstructed M2 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (`getReports`, `assignReport`, `addReportNote`, `resolveReport` exist in `adminService.ts` only; no UI tab) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Mobile: `(app)/profile/report.tsx`, `reportApi.ts` (2 ops). | Build Admin Moderation & Dispute Resolution UI tab. |
+| **In-App Notifications & Deep Linking** | Reconstructed M2 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/notifications.tsx`, `(app)/notification/[id].tsx`, `notificationApi.ts` (3 ops). | Verify notification deep-linking across all event types on device. |
+| **Remote Push Notifications (APNs/FCM)** | Reconstructed M2 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `BLOCKED BY EXTERNAL DEPENDENCY` | `BLOCKED BY EXTERNAL DEPENDENCY` | Mobile registers push tokens via `notificationApi.ts`. | Production Apple APNs key and Firebase `google-services.json` server binding required for background delivery. |
+
+---
+
+## 8. Milestone 3 Audit — Persona Workflows, Tenancy Lifecycle & Porter Hub
+
+| Requirement | Original Baseline Evidence | Mobile Status | Admin Status | Backend Verification | Overall Status | Evidence | Outstanding Work |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Tenant Favourites & Property Application** | Reconstructed M3 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/(tabs)/favourites.tsx`, `(app)/property/apply.tsx`, `tenantApi.ts` (7 ops). | Live end-to-end tenancy application submission QA. |
+| **Landlord Portfolio, Tenant Assignment & Invitations** | Reconstructed M3 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/profile/add-tenant.tsx`, `(app)/profile/tenant-invitations.tsx`, `landlordApi.ts` (15 ops). | Verify landlord-to-tenant assignment and invitation acceptance on live staging. |
+| **My Portal / Porter Hub (Maintenance & Rent Tracking)** | Reconstructed M3 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/profile/portal.tsx`, `(app)/profile/porter.tsx`, `(app)/profile/service-request.tsx`. | End-to-end maintenance ticket creation and resolution QA. |
+| **Agent Directory & Public Credibility Profiles** | Reconstructed M3 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/directory/index.tsx`, `(app)/directory/agent/[id].tsx`, `(app)/directory/landlord/[id].tsx`, `agentApi.ts` (4 ops). | Verify live directory pagination and verified badge rendering. |
+| **Service Provider Directory & Artisan Profiles** | Reconstructed M3 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (`getPendingServiceProviders` & `reviewServiceProvider` in `adminService.ts` only; no UI tab) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Mobile: `(app)/directory/service-provider/[id].tsx`, `(app)/verification/service-provider.tsx`, `serviceProviderApi.ts` (5 ops). | Build Admin Service Provider Approval UI tab; live directory QA. |
+
+---
+
+## 9. Milestone 4 Audit — Monetization, Legal Documents, Wallet & Value-Added Services
+
+| Requirement | Original Baseline Evidence | Mobile Status | Admin Status | Backend Verification | Overall Status | Evidence | Outstanding Work |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Wallet Balance, Ledger & Paystack Top-Up** | Reconstructed M4 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (`getLedger` & `getLedgerById` in `adminService.ts` only; no UI tab) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Mobile: `(app)/wallet/index.tsx`, `(app)/wallet/topup.tsx`, `(app)/wallet/transactions.tsx`, `(app)/wallet/transaction-detail.tsx`, `walletApi.ts` (8 ops). | Build Admin Financial Ledger UI tab; live Paystack webhook verification. |
+| **Bank Account Linking (NUBAN) & Withdrawals** | Reconstructed M4 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (`getWithdrawalFeeSettings` & `updateWithdrawalFeeSettings` in `adminService.ts` only; no UI tab; no withdrawal approval endpoint in `adminService.ts`) | Level 1–2 + Backend note (KYC/Paystack admin OTP gate) | `PARTIALLY DELIVERED` | Mobile: `(app)/wallet/add-bank.tsx`, `(app)/wallet/withdraw.tsx`, `bankApi.ts` (5 ops). | Build Admin Withdrawal Fee UI; verify live Paystack transfer OTP workflow. |
+| **Legal Document Generation & Document Vault** | Reconstructed M4 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` (Separate lawyer franking web portal not in `renta-admin`) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: 10 routes under `(app)/profile/legal-doc/` (including `vault/`), `documentsApi.ts` (13 ops), `pdfClient.ts`. Templates in `/Users/macbook/devs/renta`. | Verify server-side PDF rendering and lawyer franking workflow end-to-end. |
+| **Match Alerts** | Reconstructed M4 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `N/A` | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/tenant/match-alerts.tsx`, `matchAlertApi.ts` (5 ops). | Verify automated backend matching job triggers live notifications. |
+| **Subscriptions, Prime Access & Listing Boost** | Reconstructed M4 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (`getBillingPlans`, `createBillingPlan`, `getBillingServices`, `toggleServiceMonetization`, `setStatePrice` in `adminService.ts` only; no UI tab) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Mobile: `(app)/profile/premium.tsx`, `(app)/property/boost.tsx`, `billingApi.ts` (9 ops). | Build Admin Billing & State Pricing UI tab; verify wallet + Paystack checkout live. |
+| **Referrals & Rewards** | Reconstructed M4 baseline | `IMPLEMENTED — VALIDATION REQUIRED` | `DELIVERED` (`assignReferralCode` wired in Admin user controls) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/profile/referrals.tsx`. Admin: `assignReferralCode` wired in `UserActionModal.tsx`. | Verify live referral payout crediting on staging. |
+| **Artisan Job Feed & Proposals** | Reconstructed M4 baseline / expansion | `IMPLEMENTED — VALIDATION REQUIRED` | `OUTSTANDING` (No job moderation UI in Admin) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `IMPLEMENTED — VALIDATION REQUIRED` | Mobile: `(app)/profile/jobs.tsx`, `(app)/profile/post-job.tsx`, `(app)/service-provider/job-details.tsx`, `jobsApi.ts` (19 ops). | Live end-to-end job posting, bidding, and trial claim QA. |
+
+---
+
+## 10. Milestone 5 Audit — Admin Portal, QA Hardening & Store Delivery
+
+| Requirement | Original Baseline Evidence | Mobile Status | Admin Status | Backend Verification | Overall Status | Evidence | Outstanding Work |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Admin Portal Core Operations (Overview, Users, KYC, Audit)** | Reconstructed M5 baseline | `N/A` | `PARTIALLY DELIVERED` (5 tabs operational; 52 session/proxy tests pass) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `PARTIALLY DELIVERED` | Admin: `src/app/page.tsx`, `Sidebar.tsx`, `StatsGrid.tsx`, `UserManagementTable.tsx`, `KycVerificationQueue.tsx`, `AuditLogsView.tsx`. | Live staging validation of all 5 tabs against production API. |
+| **Admin Portal Secondary Operations (Ledger, Reports, Reviews, Billing, Artisans)** | Reconstructed M5 baseline | `N/A` | `OUTSTANDING` (21/30 `adminService.ts` methods have no UI screens) | Level 1–2: `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | `OUTSTANDING` | Verified in `renta-admin/src/services/adminService.ts` and `src/app/page.tsx`. | Build and mount operational UI tabs for Ledger, Moderation Reports, Flagged Reviews, Service Provider Approvals, and Billing/Fees. |
+| **TypeScript & Static QA Hardening** | Reconstructed M5 baseline | `DELIVERED` (0 TS errors; 58 static assertions pass) | `DELIVERED` (0 TS errors; 52 session/proxy tests pass) | `N/A` | `DELIVERED` | Direct command execution verified on November 18, 2026 in both repos. | Add runtime component/integration tests for mobile; perform live device QA. |
+| **Cross-Platform Release Builds & Store Submission** | Reconstructed M5 baseline | `PARTIALLY DELIVERED` (EAS config exists; no signed release binaries or store submission) | `PARTIALLY DELIVERED` (`next build` script configured; production hosting unverified) | `N/A` | `BLOCKED BY EXTERNAL DEPENDENCY` | `eas.json` configured (`development`, `preview`, `production` profiles). | Client Apple Developer & Google Play credentials, signed AAB/IPA generation, and store review submission. |
+
+---
+
+## 11. Admin Portal Implementation Audit (`/Users/macbook/devs/renta-admin`)
+
+Direct code inspection of `renta-admin` establishes a clear separation between operational UI, service plumbing, and missing functionality.
+
+### 11.1 Verified Architecture
+- **App Router Pages (4):** `/` (tabbed dashboard), `/login`, `/signup`, `/verify-otp`.
+- **Next.js API Proxy Routes (3):** `/api/v1/admin/[...path]/route.ts`, `/api/v1/auth/[...path]/route.ts`, `/api/v1/user/profile/route.ts`.
+  - *Proxy Defect Verified:* No proxy route exists for `/api/v1/properties/*`. Unless `NEXT_PUBLIC_API_URL` is configured at deployment to bypass local proxies, `InspectionSlotsForm.tsx` calling `/properties/:id/inspection-slots/batch` will fail against the Next.js server.
+- **Session Hardening:** `AuthProvider.tsx`, `AdminSessionBoundary.tsx`, and `src/lib/admin-session.ts` implement strict token validation, single-use refresh serialization, cross-tab logout synchronization, and SSR protection, verified by **52/52 passing tests** in `npm run test:session`.
+
+### 11.2 Feature-by-Feature Admin Audit Matrix
+
+| Module | `adminService.ts` Methods (30 Total) | Hooks in `useAdminApi.ts` | Wired to Operational UI? | UI Components / Evidence | Status |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Admin Authentication & Session** | `authService.ts` (login, refresh, logout, profile) | N/A (`AuthProvider`) | **Yes** | `/login`, `/signup`, `/verify-otp`, `AdminSessionBoundary.tsx` | `DELIVERED` (52/52 tests pass) |
+| **Overview & System Stats** | `getStats` (1) | Yes | **Yes** | `StatsGrid.tsx`, `StatCard.tsx` (`overview` tab) | `IMPLEMENTED — VALIDATION REQUIRED` |
+| **User Management & Roles** | `getUsers`, `getUserById`, `updateUserRole`, `updateUserStatus`, `assignReferralCode` (5) | Yes | **Yes** | `UserManagementTable.tsx`, `UserFiltersBar.tsx`, `UserDetailDrawer.tsx`, `UserActionModal.tsx` (`users` tab) | `IMPLEMENTED — VALIDATION REQUIRED` |
+| **KYC & Identity Verification** | `verifyUser` (1) | Yes | **Yes** | `KycVerificationQueue.tsx`, `KycReviewModal.tsx` (`verifications` tab) | `IMPLEMENTED — VALIDATION REQUIRED` |
+| **System Audit Logs** | `getAuditLogs` (1) | Yes | **Yes** | `AuditLogsView.tsx` (`audit` tab) | `IMPLEMENTED — VALIDATION REQUIRED` |
+| **Inspection Slots** | `createBatchSlots` (1 UI-wired), `createSingleSlot` (1 service-only) | Yes | **Partial (1 of 2)** | `InspectionSlotsForm.tsx` (`slots` tab); missing `/properties` Next.js proxy | `PARTIALLY DELIVERED` |
+| **Financial & Ledger Audit** | `getLedger`, `getLedgerById` (2) | Yes | **No** | Service & hooks exist; no UI tab or table | `OUTSTANDING` |
+| **Service Provider Approvals** | `getPendingServiceProviders`, `reviewServiceProvider` (2) | Yes | **No** | Service & hooks exist; no UI tab or modal | `OUTSTANDING` |
+| **Reporting & Moderation Queue** | `getReports`, `getReportById`, `addReportNote`, `resolveReport`, `assignReport` (5) | Yes | **No** | Service & hooks exist; no UI tab or workflow | `OUTSTANDING` |
+| **Review Moderation** | `getFlaggedReviews`, `deleteReview` (2) | Yes | **No** | Service & hooks exist; no UI tab | `OUTSTANDING` |
+| **Withdrawal Fee Setup** | `getWithdrawalFeeSettings`, `updateWithdrawalFeeSettings` (2) | Yes | **No** | Service & hooks exist; no UI settings screen | `OUTSTANDING` |
+| **Dynamic Billing & State Pricing** | `getBillingServices`, `toggleServiceMonetization`, `getBillingPlans`, `createBillingPlan`, `getStatePrices`, `setStatePrice`, `deleteStatePrice` (7) | Yes | **No** | Service & hooks exist; no UI screens | `OUTSTANDING` |
+| **Withdrawal Approvals** | None in `adminService.ts` | No | **No** | Not implemented in Admin repository | `OUTSTANDING` |
+
+**Summary of Admin Wiring:** Out of **30 methods** in `adminService.ts`, **9 methods** are integrated into active UI workflows and **21 methods** remain unmounted service/hook code.
+
+---
+
+## 12. Backend API Contract and Verification Audit
+
+### 12.1 Verification Level Framework
+Because the backend source repository is not available in the workspace, every backend domain is classified strictly by verifiable evidence levels:
+- **Level 1:** API documented in Postman (`TapRent.postman_collection.json` / `Renta.postman_collection.json`).
+- **Level 2:** Client integration implemented in Mobile (`src/services/*Api.ts`) and/or Admin (`src/services/adminService.ts`).
+- **Level 3:** Successful staging request verified (only where documented in team/device QA records).
+- **Level 4:** Successful production request verified (not independently executed in this audit).
+- **Level 5:** Backend implementation independently inspected (**None — backend repository unavailable**).
+- **Level 6:** Automated backend test evidence available (**None in workspace**).
+
+### 12.2 Domain-by-Domain Postman Inventory (`TapRent.postman_collection.json` — 210 Request Nodes)
+
+| Top-Level Postman Folder | Request Nodes | Mobile RTK Slice Integration | Admin Integration | Highest Verified Level | Backend Status Classification |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| `ONBOARDING` | 8 | `authApi.ts` | `authService.ts` (partial) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `LOGIN` | 3 | `authApi.ts` | `authService.ts` | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `PROFILE OPERATIONS` | 25 | `userApi.ts`, `walletApi.ts`, `bankApi.ts` | `authService.ts` (`/user/profile`) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `TENANT` | 17 | `tenantApi.ts`, `matchAlertApi.ts` | N/A | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `LANDLORD` | 13 | `landlordApi.ts` | N/A | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `AGENT` | 4 | `agentApi.ts` | N/A | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `PROPERTY INSPECTIONS & BOOKINGS` | 31 | `propertiesApi.ts`, `inspectionApi.ts` | `InspectionSlotsForm.tsx` (batch) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `IN-APP MESSAGING (CHAT)` | 10 | `chatApi.ts` + `useChatWebSocket.ts` | N/A | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `NOTIFICATIONS` | 3 | `notificationApi.ts` | N/A | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `JOB/SERVICE PROVIDERS` | 28 | `jobsApi.ts`, `serviceProviderApi.ts` | Service-only (`adminService.ts`) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `REPORTING AND MODERATION` | 8 | `reportApi.ts` | Service-only (`adminService.ts`) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `Rating And Review` | 8 | `reviewApi.ts` | Service-only (`adminService.ts`) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `Subscription & Management` | 19 | `billingApi.ts` | Service-only (`adminService.ts`) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `REFERRAL AND MANAGEMENT` | 2 | `userApi.ts` | UI-wired (`assignReferralCode`) | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `Document Vault Generator` | 9 | `documentsApi.ts` | N/A | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `LEGAL PRACTITIONER` | 6 | N/A (Lawyer portal scope) | N/A | Level 1 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `ADMIN` | 13 | N/A | 9 UI-wired / 21 service-only | Level 1–2 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| `Root` (Health / Utility) | 3 | N/A | N/A | Level 1 | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` |
+| **Total (`TapRent.postman_collection.json`)** | **210 Nodes** | **161 RTK Ops (18 slices)** | **9 UI / 30 Service Methods** | **Level 1–2** | **183 Unique Normalized Operations (23 Duplicate Groups)** |
+
+---
+
+## 13. Testing and Quality Assurance
+
+### 13.1 Executed Verification Matrix (Verified November 18, 2026)
+
+| Verification Tier | Repository | Exact Command Executed | Result | Scope & Limitations |
+| :--- | :--- | :--- | :--- | :--- |
+| **TypeScript Compilation** | Mobile (`RENTA-MOBILE-APP`) | `npx tsc --noEmit --incremental false` | **PASS (0 errors)** | Confirms strict static type safety across all mobile TS/TSX files. |
+| **TypeScript Compilation** | Admin (`renta-admin`) | `npx tsc --noEmit --incremental false` | **PASS (0 errors)** | Confirms strict static type safety across all Next.js admin files. |
+| **Automated Static Source-Code Verification Assertions** | Mobile (`RENTA-MOBILE-APP`) | `node scripts/test_milestones_all_fixes.mjs` | **48 passed, 0 failed** | Uses `fs.readFileSync` and string/pattern assertions to verify presence of remediation code in source files. **Not** unit, component, integration, or E2E tests. |
+| **Automated Static Source-Code Verification Assertions** | Mobile (`RENTA-MOBILE-APP`) | `node scripts/test_phase2_client_fixes.mjs` | **10 passed, 0 failed** | Uses `fs.readFileSync` and string/pattern assertions for Phase 2 client remediation checks. **Not** runtime tests. |
+| **Unit & Proxy Integration Tests (Fixture Backend)** | Admin (`renta-admin`) | `npm run test:session` (`node --require ./tests/register-typescript.cjs --test tests/*.test.cjs`) | **52 passed, 0 failed** | Genuine Node.js test runner executing session lifecycle, token rotation, cross-tab logout, SSR boundaries, and Next.js proxy error redaction against a local fixture backend. |
+| **Mobile Component / Unit Tests** | Mobile (`RENTA-MOBILE-APP`) | None configured in `package.json` | **NOT EXECUTED** | No Jest, Vitest, or React Native Testing Library suite is configured. |
+| **API Integration & Backend Tests** | Backend (`api.renta.com.ng`) | Not available in workspace | **NOT EXECUTED** | Backend repository unavailable. |
+| **Device / Simulator E2E Tests** | Mobile (`RENTA-MOBILE-APP`) | No Detox/Maestro runner configured | **MANUAL QA REQUIRED** | Requires physical iOS/Android device verification against live staging APIs. |
+
+---
+
+## 14. Client Meeting Issues and Remediation Reconciliation
+
+Two separate stakeholder issue trackers exist in the repository:
+1. **October 26, 2026 Meeting Audit (`audit-reports/RENTA_MOBILE_ANTIGRAVITY_MEETING_STATUS.md`):** Tracked **62 deduplicated items** from `RENTA MEETING 1.docx` and `Meeting started 2.docx`. At that snapshot: 9 fixed (static), 12 partially fixed, 12 still reproducible, 7 not implemented, 10 backend dependent, 5 deferred/clarification, and 7 requiring device/backend verification.
+2. **November 2026 Client Report Remediation (`CLIENT_REVIEW_REMEDIATION_STATUS.md`):** Tracked **48 items** from `client-report.md`. Recorded 42 mobile items remediated in source code, 3 external/backend pending items, and 3 future-scope roadmap items.
+
+### Reconciliation of Key Previously Open Client Issues
+
+| Issue Area | Previous Status (Oct 26 Audit) | Latest Verified Status (Nov 18) | Source Evidence | Remaining Dependency | Verification Method Required |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Keyboard Overlap on Forms & Chat (7 screens)** | Reproducible / Cannot verify without device | `IMPLEMENTED — VALIDATION REQUIRED` | `KeyboardAvoidingView` + safe-area insets in `message/details.tsx`, `add-tenant.tsx`, `switch-type.tsx`, `post-inspection.tsx`, `post-job.tsx`, `SubmitProposalModal.tsx`, `profile/index.tsx`. | None (code complete) | Physical iOS & Android keyboard QA. |
+| **Rebranding ("RENTA" $\to$ "TapRent")** | Partially fixed | `DELIVERED` (Static) | Replaced across 28 mobile files; verified by `test_milestones_all_fixes.mjs`. | Admin portal (`Sidebar.tsx`) still displays "RENTA". | Visual QA + Admin rebrand if required. |
+| **Profile Full Name Cooldown Lock** | Reproducible | `IMPLEMENTED — VALIDATION REQUIRED` | `BasicInfoCard` disables name editing with cooldown indicator (`test_phase2_client_fixes.mjs`). | Live backend enforcement | Physical device + staging API QA. |
+| **Property Listing Tags & Landlord Inspection Button** | Missing / Partially fixed | `IMPLEMENTED — VALIDATION REQUIRED` | `FOR RENT` / `FOR SALE` / `SHORT LET` badges and sticky `Book Inspection` bar in `(app)/property/details.tsx`. | None (code complete) | Physical device UI QA. |
+| **Inspection Confirmation & Escrow Disclaimer** | Requires clarification / Reproducible | `IMPLEMENTED — VALIDATION REQUIRED` | Renamed to `"Confirm Inspection Complete"` with escrow release disclaimer modal (`useCalendar.ts`, `calendar.tsx`). | Live Paystack/wallet escrow settlement verification | Staging E2E inspection flow QA. |
+| **Service Provider Directory Visibility** | Backend dependent | `IMPLEMENTED — VALIDATION REQUIRED` | `GET /service-providers` & `GET /service-providers/:id` integrated in `serviceProviderApi.ts` and `directory/service-provider/[id].tsx`. | Live backend directory data | Staging API + device QA. |
+| **Artisan Search Crash & Jobs Keyword Filter** | Reproducible | `IMPLEMENTED — VALIDATION REQUIRED` | Null-filtering in `useHome.ts`, `PropertyGrid.tsx`, and search bar in `(app)/profile/jobs.tsx`. | None (code complete) | Physical Android/iOS search QA. |
+| **SMS OTP Delivery (Termii)** | Backend dependent | `BLOCKED BY EXTERNAL DEPENDENCY` | Backend team confirmed Termii verification is pending. | Termii corporate sender approval | Live SMS delivery test once approved. |
+| **Push Notification Sounds & Background Delivery** | Backend dependent | `BLOCKED BY EXTERNAL DEPENDENCY` | Token registration wired in `notificationApi.ts`. | APNs/FCM server credentials | Physical device background push QA. |
+| **Lawyer Franking Web Portal** | Not implemented | `OUTSTANDING` | `LEGAL PRACTITIONER` folder exists in Postman (6 ops); no web UI in `renta-admin`. | Separate web interface or Admin integration | Scope confirmation & build. |
+
+---
+
+## 15. Client-Requested Changes and Scope Classification
+
+Because the signed agreement was not available for direct inspection, items below are classified carefully and marked as **Potential scope expansion — subject to confirmation against the signed agreement** where contractual ambiguity exists.
+
+### 15.1 Granular Functional Distinctions
+
+1. **Guest Browsing Without Registration:**
+   - *Existing / Baseline-Adjacent:* Public `GET /properties` discovery endpoint and property detail views exist.
+   - *Incremental / Architectural Change:* Bypassing mandatory `(auth)` navigation guards in `src/app/_layout.tsx`, implementing guest session state, local guest favourites storage, and contextual auth-wall modals on restricted actions (booking inspections, messaging, applying).
+2. **Short-Let Properties:**
+   - *Implemented:* Short-let listing classification (`SHORT LET` badge) and `/night` pricing display in `(app)/property/details.tsx`.
+   - *Not Implemented (Hospitality Engine):* Check-in/check-out date-range selection, real-time availability calendar blocking, reservation lifecycle state machine, booking confirmation, cancellation/refund policy engine, host stay management, and check-in PIN generation.
+3. **Legal Documents:**
+   - *Implemented:* Core tenancy agreement workflow plus 7 additional document intake routes in `(app)/profile/legal-doc/` (`notice-to-quit.tsx`, `notice-of-owners-intention.tsx`, `final-notice-to-vacate.tsx`, `guarantor-form.tsx`, `property-inventory.tsx`, `rent-receipt.tsx`, `tenancy-agreement.tsx`), Document Vault (`vault/`), `documentsApi.ts` (13 ops), and 8 HTML templates in `/Users/macbook/devs/renta`.
+   - *Requires Validation / Expansion:* Server-side PDF rendering verification and the external Lawyer Franking/Review Web Portal (`LEGAL PRACTITIONER` Postman folder).
+4. **Artisan / Service Provider Marketplace:**
+   - *Baseline-Adjacent:* Service provider directory (`directory/service-provider/[id].tsx`), provider profiles, verification (`verification/service-provider.tsx`), and direct contact.
+   - *Implemented Marketplace Functionality:* Job listings (`profile/jobs.tsx`, `post-job.tsx`), job details (`service-provider/job-details.tsx`), proposal submissions, bidding, and 30-day free trial claims (`jobsApi.ts`, 19 ops).
+   - *Not Verified / Potential Expansion:* Automated milestone escrow release for artisan jobs and Admin job-moderation UI.
+5. **Admin Role-Based Access Control (RBAC):**
+   - *Implemented:* Standard Admin authentication, session boundary validation, and role assignment for consumer accounts (`UserActionModal.tsx`).
+   - *Not Implemented:* Granular multi-tier enterprise RBAC (Super Admin, Finance Admin, Legal Admin, Support Moderator) with per-tab route guards and permission-level backend enforcement.
+
+### 15.2 Scope Classification Matrix
+
+| Requested Change | Original Scope Relationship | Existing Implementation | Incremental Requirements | Classification | Evidence | Commercial Assessment |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Dedicated Public Marketing Website** | Outside mobile app & internal admin dashboard | Not present in either repository | Standalone public web app, SEO, landing pages, web search | **Category A — New Module** | `renta-admin` is strictly an authenticated admin portal. | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Property Video Uploads & Streaming** | M1 covered photo media via Cloudinary | Image picker & Cloudinary image arrays only | Video upload limits, transcoding, streaming player (`expo-video`) | **Category A — New Module** | `src/utils/cloudinary.ts`, `create-listing.tsx` (image-based). | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Short-Let Daily Reservation & Hospitality Engine** | Short-let listing & `/night` price display exist | `SHORT LET` badge & `/night` price display | Date-range picker, availability calendar locking, reservation lifecycle, refunds, check-in PINs | **Category B — Functional Expansion** | `(app)/property/details.tsx`, `booking.tsx` (inspection-focused). | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Expanded Statutory Legal Document Suite & Lawyer Portal** | M4 covered legal document generation | 8 mobile document screens + vault + 8 HTML templates exist | Server PDF validation + standalone Lawyer Franking Web Portal | **Category B — Functional Expansion** | `(app)/profile/legal-doc/*`, `/Users/macbook/devs/renta`, `LEGAL PRACTITIONER` Postman folder. | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Multi-Tier Enterprise Admin RBAC** | M5 covered standard Admin dashboard access | Single Admin portal view with session validation | Granular role matrix (Finance, Legal, Support), tab masking, API permission guards | **Category B — Functional Expansion** | `renta-admin/src/components/admin/Sidebar.tsx`, `AuthProvider.tsx`. | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Artisan Bidding & Proposal Marketplace** | M3/M4 included service provider directory | Directory, job posting, proposals, search, and trial implemented in mobile (`jobsApi.ts`) | Admin artisan approval UI + milestone escrow verification | **Category B — Functional Expansion / Category D Overlap** | `jobsApi.ts` (19 ops), `serviceProviderApi.ts` (5 ops), `profile/jobs.tsx`. | Potential scope expansion — subject to confirmation against the signed agreement (mobile portion already implemented). |
+| **Admin Two-Factor Authentication (2FA/TOTP)** | M5 covered standard email/password Admin login | `/login` and `/verify-otp` pages exist; no TOTP QR enrollment | TOTP enrollment, QR generation, recovery codes, login challenge flow | **Category B — Functional Expansion** | `renta-admin/src/app/login/page.tsx`. | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Guest Browsing Before Authentication** | Modifies M1 mandatory registration flow | Public listing UI exists behind `(app)` auth guard | Unauthenticated root routing, local guest favourites, modal auth prompts on restricted actions | **Category C — Architectural/Workflow Modification** | `src/app/_layout.tsx` auth redirect. | Potential scope expansion — subject to confirmation against the signed agreement. |
+| **Interactive Map Listing, Corporate Accounts, Rent Accounting Ledger** | Listed in `client-report.md` as future roadmap | Not implemented | Map clustering, multi-seat corporate accounts, automated rent ledger | **Category A / B — Future Roadmap** | `CLIENT_REVIEW_REMEDIATION_STATUS.md` (`FUT-01` to `FUT-03`). | Documented as future scope outside current delivery cycle. |
+
+---
+
+## 16. Outstanding Deliverables (Within Reconstructed Baseline)
+
+1. **Admin Portal Operational UI Tabs (`renta-admin`):**
+   - Build and connect UI views for the 21 existing service methods in `adminService.ts`:
+     - Financial Ledger (`getLedger`, `getLedgerById`)
+     - Reporting & Moderation Queue (`getReports`, `getReportById`, `assignReport`, `addReportNote`, `resolveReport`)
+     - Review Moderation (`getFlaggedReviews`, `deleteReview`)
+     - Service Provider Approvals (`getPendingServiceProviders`, `reviewServiceProvider`)
+     - Withdrawal Fee Setup (`getWithdrawalFeeSettings`, `updateWithdrawalFeeSettings`)
+     - Dynamic Billing & State Pricing (`getBillingPlans`, `createBillingPlan`, `getBillingServices`, `toggleServiceMonetization`, `getStatePrices`, `setStatePrice`, `deleteStatePrice`)
+2. **Admin Portal Proxy Route Fix (`renta-admin`):**
+   - Add `/api/v1/properties/[...path]/route.ts` (or configure `NEXT_PUBLIC_API_URL`) so `InspectionSlotsForm.tsx` can reach `/properties/:id/inspection-slots/batch` in default deployments.
+3. **Admin Branding Consistency:**
+   - Update remaining `"RENTA"` brand strings in `renta-admin/src/components/admin/Sidebar.tsx` to `"TapRent"` if required to match the mobile rebrand.
+4. **Live Staging & Physical Device End-to-End QA:**
+   - Execute full physical-device verification across iOS and Android for WebSocket chat, Cloudinary uploads, Paystack deposits/withdrawals, inspection escrow release, and legal PDF downloads.
+5. **Release Binary Generation & Store Submission:**
+   - Generate signed production AAB/IPA builds via EAS and complete Google Play / App Store submission.
+
+---
+
+## 17. External Dependencies
+
+| Dependency | Responsible Party (If Documented) | Required Action | Affected Functionality | Current Status | Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Termii SMS Corporate / DND Verification** | Backend team noted client is aware; corporate documentation required | Complete Termii sender ID and DND route verification | Live phone OTP SMS delivery during registration and password reset | `BLOCKED BY EXTERNAL DEPENDENCY` | Backend team feedback recorded in project notes (`CLIENT_REVIEW_REMEDIATION_STATUS.md`). |
+| **Paystack Live Keys & Admin Transfer OTP** | Backend / Account Holder (per Paystack corporate setup) | Confirm live Paystack credentials and admin OTP authorization workflow for transfers | Automated wallet withdrawals to Nigerian bank accounts | `IMPLEMENTED — VALIDATION REQUIRED` | Backend feedback noted pending admin approval reflects unverified KYC or Paystack OTP to admin account. |
+| **Apple APNs & Firebase FCM Credentials** | Project / Store Account Holder | Upload APNs `.p8` key and Firebase `google-services.json` to push service | Background push notification delivery and custom notification sounds | `BLOCKED BY EXTERNAL DEPENDENCY` | Mobile token registration exists (`notificationApi.ts`); server credentials not in repo. |
+| **Apple Developer & Google Play Store Accounts** | Store Account Holder | Provide signing credentials and store listing metadata for EAS Submit | Production signed binaries (AAB/IPA) and public store release | `BLOCKED BY EXTERNAL DEPENDENCY` | `eas.json` has empty `submit.production: {}`. |
+| **Backend Server Availability & Cron Jobs** | Backend Engineering Team | Verify production uptime, WebSocket `/ws/chat`, PDF generator, and match-alert cron jobs | Real-time chat, server PDF downloads, automated match alerts | `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` | Backend repository not present in workspace. |
+
+---
+
+## 18. Release Readiness Assessment
+
+| Release Stage | Mobile Application (`RENTA-MOBILE-APP`) | Admin/Web Portal (`renta-admin`) | Status |
+| :--- | :--- | :--- | :--- |
+| **1. Source Code Readiness** | 65 routes, 161 RTK Query ops implemented | 4 pages, 5 tabs implemented; 21/30 service methods lack UI | `PARTIALLY DELIVERED` (Admin UI gaps) |
+| **2. TypeScript Compilation** | `npx tsc --noEmit --incremental false` $\to$ **PASS (0 errors)** | `npx tsc --noEmit --incremental false` $\to$ **PASS (0 errors)** | `DELIVERED` |
+| **3. Automated Verification** | 58/58 static source-code assertions pass (no Jest/RNTL suite) | 52/52 Node session/proxy unit tests pass (`npm run test:session`) | `PARTIALLY DELIVERED` |
+| **4. Build Configuration** | `eas.json` configured (`development`, `preview`, `production`) | `next build` configured in `package.json` | `DELIVERED` |
+| **5. Development Build** | `expo run:android` / `expo run:ios` & EAS development profile ready | `next dev` / local preview ready | `IMPLEMENTED — VALIDATION REQUIRED` |
+| **6. Signed Release Build** | Not yet executed in workspace | Production environment variables & hosting unverified | `OUTSTANDING` |
+| **7. APK / AAB / IPA Generated** | No production release artifacts verified in workspace | N/A | `OUTSTANDING` |
+| **8. App Store / Play Store Submission** | `eas.json` `submit.production` is empty; store credentials required | N/A | `BLOCKED BY EXTERNAL DEPENDENCY` |
+| **9. Store Approval & Production Release** | Not reached | Not reached | `OUTSTANDING` |
+
+---
+
+## 19. Consolidated Evidence Matrix
+
+| Artifact / Repository | Verified Metric / Fact | Source Path |
+| :--- | :--- | :--- |
+| Mobile Route Inventory | 65 `.tsx`/`.ts` files under `src/app/` | `/Users/macbook/devs/RENTA-MOBILE-APP/src/app` |
+| Mobile RTK Query Slices | 18 active slices, 161 operations (66 queries, 95 mutations) + `locationApi.ts` | `/Users/macbook/devs/RENTA-MOBILE-APP/src/services` |
+| Mobile Static Verification | 48/48 (`test_milestones_all_fixes.mjs`) + 10/10 (`test_phase2_client_fixes.mjs`) = 58 static assertions | `/Users/macbook/devs/RENTA-MOBILE-APP/scripts` |
+| Mobile TypeScript Check | Exit code 0 (0 errors) | `npx tsc --noEmit --incremental false` |
+| Mobile Postman Collection | 51 folders, 210 request nodes, 183 unique normalized ops, 33 admin nodes | `/Users/macbook/devs/RENTA-MOBILE-APP/TapRent.postman_collection.json` |
+| Admin App Structure | 4 pages, 3 API proxy routes, 5 dashboard tabs | `/Users/macbook/devs/renta-admin/src/app` |
+| Admin Service vs. UI Wiring | 30 `adminService.ts` methods: 9 UI-wired, 21 service/hook-only | `/Users/macbook/devs/renta-admin/src/services/adminService.ts` |
+| Admin TypeScript Check | Exit code 0 (0 errors) | `cd /Users/macbook/devs/renta-admin && npx tsc --noEmit --incremental false` |
+| Admin Session/Proxy Tests | 52/52 passing (`npm run test:session`) | `/Users/macbook/devs/renta-admin/tests` |
+| Admin Postman Collection | 47 folders, 187 request nodes, 163 unique normalized ops, 32 admin nodes | `/Users/macbook/devs/renta-admin/Renta.postman_collection.json` |
+| Legal HTML Templates | 8 legal document templates + `index.html` | `/Users/macbook/devs/renta` |
+
+---
+
+## 20. Conclusion and Recommended Next Steps
+
+### 20.1 Objective Conclusion
+The TapRent Mobile Application contains an extensive, type-safe implementation across consumer personas, property discovery, inspections, messaging, wallet workflows, legal document intake, and artisan job feeds. The Admin/Web Portal provides a hardened authentication/session foundation (verified by 52 automated tests) and 5 operational management tabs, while 21 additional administrative service methods still require UI screens and a missing `/properties` proxy route requires resolution. Live staging/production validation and third-party provider approvals (Termii, Paystack live OTP, APNs/FCM, and store developer accounts) remain necessary before full production release.
+
+### 20.2 Recommended Next Steps
+1. **Reconcile Against the Signed Agreement:** Both parties should review this report alongside the signed ₦5,000,000 agreement and written change requests to formally confirm which items in Section 15 fall inside the original baseline versus a subsequent phase.
+2. **Complete Outstanding Admin UI Tabs & Proxy Fix:** Mount operational UI screens in `renta-admin` for the 21 already-coded service methods (Financial Ledger, Reports/Moderation, Flagged Reviews, Service Provider Approvals, Billing/Fees) and add the `/api/v1/properties/[...path]` proxy route.
+3. **Execute Joint Staging & Physical-Device UAT:** Conduct a structured User Acceptance Testing session on physical iOS and Android devices against the live staging backend to elevate `IMPLEMENTED — VALIDATION REQUIRED` items to formally accepted status.
+4. **Resolve External Dependencies:** Finalize Termii corporate SMS verification, confirm Paystack live withdrawal OTP handling, bind APNs/FCM push credentials, and provide Apple/Google store signing access for EAS production builds.
+
+---
+
+## Revision Log (Major Corrections Applied)
+
+1. **Added Mandatory Contractual Baseline Disclaimer (Section 3.1):** Explicitly disclosed that the signed ₦5,000,000 agreement was not located in the workspace and that M1–M5 scope was reconstructed from project documentation.
+2. **Removed All Unsupported Completion Percentages:** Eliminated arbitrary percentages (`90.2%`, `57.4%`, `84.3%`, `80.4%`, etc.) and replaced them with standardized, evidence-based status classifications.
+3. **Reconciled All Numerical Counts Directly Against Source Files:**
+   - Replaced conflicting mobile endpoint counts (`98`/`105`/`113`) with the directly verified **161 RTK Query operations (66 queries, 95 mutations across 18 active slices + `locationApi.ts`)**.
+   - Replaced inaccurate mobile route paths with the exact **65 verified files** in `src/app/`.
+   - Reconciled Postman counts across both snapshots: **210 request nodes / 183 unique normalized ops** in `TapRent.postman_collection.json` vs. **187 request nodes / 163 unique normalized ops** in `Renta.postman_collection.json`.
+   - Removed the unitemized "142 features" figure.
+4. **Corrected Backend Verification Claims (Section 12):** Replaced unsupported backend `DELIVERED` claims with `DOCUMENTED IN API CONTRACT — OPERATIONAL VALIDATION REQUIRED` and disclosed the absence of backend source code.
+5. **Audited Admin Portal UI vs. Service Layer Directly (Section 11):** Separated the **9 UI-wired methods** from the **21 service/hook-only methods** in `adminService.ts`, documented the missing `/api/v1/properties/*` proxy, and included the independently executed **52/52 passing `npm run test:session` tests**.
+6. **Corrected QA & Testing Descriptions (Section 13):** Accurately labeled the 58 mobile assertions (48 + 10, correcting the prior 30 + 28 split) as **automated static source-code verification assertions**, and documented independent `npx tsc --noEmit --incremental false` runs in both repositories.
+7. **Reclassified Client-Requested Scope Changes (Section 15):** Replaced binary "Additional Scope" labels with Categories A–D, added granular breakdowns for Guest Browsing, Short-Lets, Legal Documents, Artisan Marketplace, and Admin RBAC, and used neutral *"Potential scope expansion — subject to confirmation against the signed agreement"* framing.
+8. **Neutralized Tone & Removed Fabricated Designations:** Removed aggressive negotiation language, unsupported legal conclusions, and fabricated auditor/certification titles.
