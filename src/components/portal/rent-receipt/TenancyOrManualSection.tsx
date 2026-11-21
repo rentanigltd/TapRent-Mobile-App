@@ -64,7 +64,7 @@ export function TenancyOrManualSection({
     <LegalDocFormSection
       number="01"
       title={values.mode === 'tenancy' ? 'Tenancy selection' : 'Property & tenant details'}
-      description="Choose a tenancy on RENTA or enter the details yourself."
+      description="Choose a tenancy on TapRent or enter the details yourself."
     >
       <View style={styles.segmentWrap}>
         <TouchableOpacity

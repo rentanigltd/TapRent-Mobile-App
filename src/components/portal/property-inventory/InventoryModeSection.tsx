@@ -68,7 +68,7 @@ export function InventoryModeSection({
           ? 'Tenancy selection'
           : 'Blank vaulted checklist'
       }
-      description="Link to an active tenancy on RENTA or generate a blank vaulted checklist template."
+      description="Link to an active tenancy on TapRent or generate a blank vaulted checklist template."
     >
       <View style={styles.segmentWrap}>
         <TouchableOpacity

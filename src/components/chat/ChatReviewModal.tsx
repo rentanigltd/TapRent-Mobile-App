@@ -4,7 +4,9 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -53,9 +55,14 @@ export const ChatReviewModal: React.FC<ChatReviewModalProps> = React.memo(({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.overlay}
+      >
         <ScrollView
+          style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
@@ -142,7 +149,7 @@ export const ChatReviewModal: React.FC<ChatReviewModalProps> = React.memo(({
             </View>
           </View>
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 });
@@ -156,6 +163,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,
+  },
+  scrollView: {
+    width: '100%',
   },
   scrollContent: {
     flexGrow: 1,

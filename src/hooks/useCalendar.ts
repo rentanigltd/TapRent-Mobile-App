@@ -303,18 +303,26 @@ export function useCalendar() {
         };
       })
       .sort((a, b) => {
-        const isAUpcoming = a.computedStatus !== 'completed' && a.computedStatus !== 'cancelled';
-        const isBUpcoming = b.computedStatus !== 'completed' && b.computedStatus !== 'cancelled';
+        const parseInspectionTimestamp = (item: typeof a): number => {
+          const datePart = (item.computedDate || '').trim();
+          const timePart = (item.computedTime || '00:00').trim();
+          if (datePart) {
+            const combined = Date.parse(`${datePart}T${timePart.length === 5 ? `${timePart}:00` : timePart}`);
+            if (Number.isFinite(combined)) return combined;
+            const dateOnly = Date.parse(datePart);
+            if (Number.isFinite(dateOnly)) return dateOnly;
+          }
+          const created = Date.parse(item.booking?.created_at || item.created_at || '');
+          return Number.isFinite(created) ? created : 0;
+        };
 
-        if (isAUpcoming && !isBUpcoming) return -1;
-        if (!isAUpcoming && isBUpcoming) return 1;
+        const tsA = parseInspectionTimestamp(a);
+        const tsB = parseInspectionTimestamp(b);
+        if (tsB !== tsA) return tsB - tsA;
 
-        const dateA = a.computedDate || '';
-        const dateB = b.computedDate || '';
-        if (isAUpcoming) {
-          return dateA.localeCompare(dateB);
-        }
-        return dateB.localeCompare(dateA);
+        const createdA = Date.parse(a.booking?.created_at || a.created_at || '') || 0;
+        const createdB = Date.parse(b.booking?.created_at || b.created_at || '') || 0;
+        return createdB - createdA;
       });
   }, [rawInspections, dismissedInspectionIds, cancelledMap]);
 

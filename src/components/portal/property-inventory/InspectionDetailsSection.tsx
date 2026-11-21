@@ -97,7 +97,7 @@ export function InspectionDetailsSection({
       <View style={localStyles.scopeNoteBox}>
         <Ionicons name="information-circle-outline" size={17} color={C.muted} />
         <Text style={localStyles.scopeNoteText}>
-          This action generates the standardized RENTA Property Condition & Inventory Checklist template in your Document Vault (`DOC-YYYY-INV`). Room-by-room condition observations and remarks are recorded on the generated checklist during physical walk-through inspection.
+          This action generates the standardized TapRent Property Condition & Inventory Checklist template in your Document Vault (`DOC-YYYY-INV`). Room-by-room condition observations and remarks are recorded on the generated checklist during physical walk-through inspection.
         </Text>
       </View>
     </LegalDocFormSection>

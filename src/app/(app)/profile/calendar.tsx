@@ -213,7 +213,11 @@ export default function CalendarScreen() {
     handleCalendarPaystackClose,
   } = useCalendar();
 
-  const searchParams = useLocalSearchParams<{ verifyInspectionId?: string; reference?: string }>();
+  const searchParams = useLocalSearchParams<{
+    verifyInspectionId?: string;
+    reference?: string;
+    initialTab?: 'inspections' | 'schedule';
+  }>();
 
   // Touchpoint 3: Automatic payment verification on deep link or push notification tap
   useEffect(() => {
@@ -224,8 +228,22 @@ export default function CalendarScreen() {
 
   // Tab switch for users who want to toggle between Inspections and Job Schedule
   const [activeTab, setActiveTab] = useState<'inspections' | 'schedule'>(
-    isServiceProvider ? 'schedule' : 'inspections'
+    searchParams.initialTab === 'inspections'
+      ? 'inspections'
+      : searchParams.initialTab === 'schedule'
+        ? 'schedule'
+        : isServiceProvider
+          ? 'schedule'
+          : 'inspections'
   );
+
+  useEffect(() => {
+    if (searchParams.initialTab === 'inspections' || searchParams.verifyInspectionId) {
+      setActiveTab('inspections');
+    } else if (searchParams.initialTab === 'schedule') {
+      setActiveTab('schedule');
+    }
+  }, [searchParams.initialTab, searchParams.verifyInspectionId]);
 
   // Sub-filter for inspections list (All vs Selected Date)
   const [inspectionFilterMode, setInspectionFilterMode] = useState<'all' | 'selected'>('all');
@@ -419,13 +437,41 @@ export default function CalendarScreen() {
     const statusFormatted =
       rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase();
 
-    const timeDisplay = item.computedTime || item.slot?.start_time || '10:00 AM';
+    const rawStartTime = item.computedTime || item.slot?.start_time || '';
+    const rawEndTime = item.slot?.end_time || item.end_time || '';
+    const timeDisplay = rawStartTime
+      ? rawEndTime
+        ? `${rawStartTime} – ${rawEndTime}`
+        : rawStartTime
+      : 'Time TBD';
 
-    const propertyTitle =
-      item.property?.address?.street ||
-      item.property?.property_description ||
+    const formattedInspectionDate = (() => {
+      const rawDate = item.computedDate || item.slot?.slot_date || item.date;
+      if (!rawDate) return '';
+      const parsed = new Date(`${rawDate}T00:00:00`);
+      if (isNaN(parsed.getTime())) return rawDate;
+      return parsed.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    })();
+
+    const propertyName =
       item.property?.title ||
-      'Listed Property Inspection';
+      item.property?.property_description ||
+      item.property?.address?.street ||
+      'Property Inspection';
+
+    const propertyAddress = (() => {
+      const addr = item.property?.address;
+      if (addr && typeof addr === 'object') {
+        const parts = [addr.street, addr.area, addr.city, addr.state].filter(Boolean);
+        if (parts.length > 0) return parts.join(', ');
+      }
+      return item.property?.location || '';
+    })();
 
     const isTenant = accountType === 'Tenant';
     const isHost = accountType === 'Landlord' || accountType === 'Agent';
@@ -445,12 +491,9 @@ export default function CalendarScreen() {
       '';
 
     const counterpartName = isTenant ? hostName : tenantName;
+    const counterpartLabel = isTenant ? 'Host' : 'Tenant';
 
-    const cardTitle =
-      item.title ||
-      (counterpartName
-        ? `Inspection with ${counterpartName} for property at ${propertyTitle}`
-        : `Inspection for property at ${propertyTitle}`);
+    const propertyTitle = propertyName;
 
     const isCompleted = String(rawStatus).toLowerCase() === 'completed';
     const isCancelled = String(rawStatus).toLowerCase() === 'cancelled';
@@ -468,8 +511,10 @@ export default function CalendarScreen() {
       <View key={bookingId} style={styles.inspectionCard}>
         <View style={styles.timeHeaderRow}>
           <View style={styles.timeBadge}>
-            <Ionicons name="time-outline" size={14} color={Palette.primary.darkGreen} />
-            <Text style={styles.timeText}>{timeDisplay}</Text>
+            <Ionicons name="calendar-outline" size={14} color={Palette.primary.darkGreen} />
+            <Text style={styles.timeText}>
+              {formattedInspectionDate ? `${formattedInspectionDate} • ${timeDisplay}` : timeDisplay}
+            </Text>
           </View>
 
           <View
@@ -501,7 +546,27 @@ export default function CalendarScreen() {
           </View>
         </View>
 
-        <Text style={styles.inspectionTitle}>{cardTitle}</Text>
+        <Text style={styles.inspectionTitle} numberOfLines={2}>
+          {propertyName}
+        </Text>
+
+        {Boolean(counterpartName) && (
+          <View style={styles.scheduleMetaRow}>
+            <Ionicons name="person-outline" size={14} color="#4B5563" />
+            <Text style={styles.scheduleMetaText}>
+              {counterpartLabel}: {counterpartName}
+            </Text>
+          </View>
+        )}
+
+        {Boolean(propertyAddress) && (
+          <View style={styles.scheduleMetaRow}>
+            <Ionicons name="location-outline" size={14} color="#4B5563" />
+            <Text style={styles.scheduleMetaText} numberOfLines={2}>
+              {propertyAddress}
+            </Text>
+          </View>
+        )}
 
         {/* Dual Attendance Verification Status */}
         {!isCancelled && (

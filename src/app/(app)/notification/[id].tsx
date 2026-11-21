@@ -168,10 +168,23 @@ export default function NotificationDetailScreen() {
 
   const handleActionPress = () => {
     const lower = `${title} ${description} ${type}`.toLowerCase();
-    if (targetInspectionId || lower.includes('inspection') || lower.includes('calendar')) {
+    const isInspectionEvent =
+      Boolean(targetInspectionId) ||
+      params.entityType === 'inspection' ||
+      params.entityType === 'inspection_booking' ||
+      matched?.data?.entity_type === 'inspection' ||
+      matched?.data?.entity_type === 'inspection_booking' ||
+      lower.includes('inspection') ||
+      lower.includes('calendar') ||
+      lower.includes('booked') ||
+      lower.includes('booking') ||
+      lower.includes('schedule');
+
+    if (isInspectionEvent) {
       router.push({
         pathname: '/(app)/profile/calendar',
         params: {
+          initialTab: 'inspections',
           ...(targetInspectionId ? { verifyInspectionId: targetInspectionId } : {}),
           ...(targetPaymentRef ? { reference: targetPaymentRef } : {}),
         },
@@ -221,7 +234,13 @@ export default function NotificationDetailScreen() {
     if (targetInspectionId) {
       return targetPaymentRef ? 'Verify Inspection Payment' : 'View Inspection in Calendar';
     }
-    if (lower.includes('inspection') || lower.includes('calendar')) {
+    if (
+      lower.includes('inspection') ||
+      lower.includes('calendar') ||
+      lower.includes('booked') ||
+      lower.includes('booking') ||
+      lower.includes('schedule')
+    ) {
       return 'View Inspection Calendar';
     }
     if (targetPropertyId) {
