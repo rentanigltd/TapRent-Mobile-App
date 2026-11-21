@@ -217,6 +217,7 @@ const PropertyDetails = () => {
         handleCancelApplication,
         isRental,
         isForSale,
+        isPublisherVerified,
         handleFavToggle,
         handleShare,
         handleCallAgent,
@@ -474,14 +475,48 @@ const PropertyDetails = () => {
                                 {isForSale ? 'FOR SALE' : isShortLet ? 'SHORT LET' : 'FOR RENT'}
                             </Text>
                         </View>
-                        <View style={[styles.publisherBadge, isLandlord && styles.publisherBadgeLandlord]}>
+                        <View
+                            style={[
+                                styles.publisherBadge,
+                                isLandlord
+                                    ? styles.publisherBadgeLandlord
+                                    : isPublisherVerified
+                                        ? styles.publisherBadgeVerified
+                                        : styles.publisherBadgeUnverified,
+                            ]}
+                        >
                             <Ionicons
-                                name={isLandlord ? 'ribbon-outline' : 'business-outline'}
+                                name={
+                                    isLandlord
+                                        ? 'ribbon-outline'
+                                        : isPublisherVerified
+                                            ? 'shield-checkmark'
+                                            : 'shield-outline'
+                                }
                                 size={12}
-                                color={isLandlord ? '#B45309' : Palette.primary.darkGreen}
+                                color={
+                                    isLandlord
+                                        ? '#B45309'
+                                        : isPublisherVerified
+                                            ? '#059669'
+                                            : '#D97706'
+                                }
                             />
-                            <Text style={[styles.publisherBadgeText, isLandlord && styles.publisherBadgeTextLandlord]}>
-                                {isLandlord ? 'Direct Landlord' : 'Verified Agent'}
+                            <Text
+                                style={[
+                                    styles.publisherBadgeText,
+                                    isLandlord
+                                        ? styles.publisherBadgeTextLandlord
+                                        : isPublisherVerified
+                                            ? styles.publisherBadgeTextVerified
+                                            : styles.publisherBadgeTextUnverified,
+                                ]}
+                            >
+                                {isLandlord
+                                    ? 'Direct Landlord'
+                                    : isPublisherVerified
+                                        ? 'Verified Agent'
+                                        : 'Unverified Agent'}
                             </Text>
                         </View>
                     </View>
@@ -650,10 +685,21 @@ const PropertyDetails = () => {
                         <View style={styles.agentDetails}>
                             <View style={styles.agentNameRow}>
                                 <Text style={styles.agentName}>{property.agentName}</Text>
-                                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+                                <Ionicons
+                                    name={isPublisherVerified ? 'shield-checkmark' : 'shield-outline'}
+                                    size={16}
+                                    color={isPublisherVerified ? '#059669' : '#D97706'}
+                                />
                             </View>
-                            <Text style={styles.agentRole}>
-                                {property.agentRole || (isLandlord ? 'Verified Property Landlord' : 'Verified Property Agent')}
+                            <Text
+                                style={[
+                                    styles.agentRole,
+                                    !isPublisherVerified && { color: '#D97706' },
+                                ]}
+                            >
+                                {isLandlord
+                                    ? (isPublisherVerified ? 'Verified Property Landlord' : 'Unverified Landlord')
+                                    : (isPublisherVerified ? 'Verified Agent' : 'Unverified Agent')}
                             </Text>
                         </View>
                     </TouchableOpacity>
@@ -1160,12 +1206,26 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFFBEB',
         borderColor: '#FDE68A',
     },
+    publisherBadgeVerified: {
+        backgroundColor: '#ECFDF5',
+        borderColor: '#A7F3D0',
+    },
+    publisherBadgeUnverified: {
+        backgroundColor: '#FEF3C7',
+        borderColor: '#F59E0B',
+    },
     publisherBadgeText: {
         fontSize: 10,
         fontFamily: 'P600',
         color: Palette.primary.darkGreen,
     },
     publisherBadgeTextLandlord: {
+        color: '#B45309',
+    },
+    publisherBadgeTextVerified: {
+        color: '#059669',
+    },
+    publisherBadgeTextUnverified: {
         color: '#B45309',
     },
     pricePeriodText: {

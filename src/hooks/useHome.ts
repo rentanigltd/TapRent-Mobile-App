@@ -18,7 +18,7 @@ import {
 } from '@/utils/roles';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 const parseNumericPrice = (priceVal: unknown): number => {
@@ -70,9 +70,171 @@ export const DEFAULT_FILTERS: FilterState = {
   bedrooms: 'all',
   bathrooms: 'all',
   state: '',
+  city: '',
   lga: '',
   amenities: [],
 };
+
+export function filterPropertiesList(
+  properties: Property[],
+  targetFilters: FilterState,
+  targetSearchQuery: string,
+  excludedSponsoredIds?: Set<string>,
+): Property[] {
+  return (properties || []).filter((property) => {
+    if (!property) return false;
+
+    // Search query filter (matches title, location, city, area, or description)
+    if (targetSearchQuery.trim()) {
+      const query = targetSearchQuery.toLowerCase().trim();
+      const matchTitle = (property.title || '').toLowerCase().includes(query);
+      const matchLocation = (property.location || '').toLowerCase().includes(query);
+      const matchCity = (((property as any).address?.city || '') as string).toLowerCase().includes(query);
+      const matchArea = (((property as any).address?.area || '') as string).toLowerCase().includes(query);
+      const matchDescription = (property.description || '').toLowerCase().includes(query);
+      if (!matchTitle && !matchLocation && !matchCity && !matchArea && !matchDescription) return false;
+    }
+
+    // Listing Type filter (For Rent vs For Sale)
+    if (targetFilters.type !== 'all') {
+      const isForSaleRequested = targetFilters.type === 'For Sale';
+      const isSale = isPropertyForSale(property);
+
+      if (isForSaleRequested && !isSale) return false;
+      if (!isForSaleRequested && isSale) return false;
+    }
+
+    // Property Category filter (House, Land, Apartment, Duplex, etc.)
+    if (targetFilters.category !== 'all') {
+      const targetCategory = targetFilters.category.toLowerCase();
+      const titleLower = (property.title || '').toLowerCase();
+      const descLower = (property.description || '').toLowerCase();
+      const catLower = (property.listing_type || property.subtype || '').toLowerCase();
+
+      let isCategoryMatch =
+        titleLower.includes(targetCategory) ||
+        descLower.includes(targetCategory) ||
+        catLower.includes(targetCategory);
+
+      if (targetCategory === 'apartment') {
+        isCategoryMatch =
+          isCategoryMatch ||
+          titleLower.includes('flat') ||
+          descLower.includes('flat') ||
+          titleLower.includes('self-con') ||
+          descLower.includes('self-con');
+      } else if (targetCategory === 'house') {
+        isCategoryMatch =
+          isCategoryMatch ||
+          titleLower.includes('bungalow') ||
+          descLower.includes('bungalow') ||
+          titleLower.includes('villa') ||
+          descLower.includes('villa');
+      }
+
+      if (!isCategoryMatch) return false;
+    }
+
+    // Price range filter (realistic ranges: Under 200k, Under 500k, Above 500k)
+    if (targetFilters.price !== 'all') {
+      const price = parseNumericPrice(property.raw_price ?? property.price);
+      if (targetFilters.price === 'under200k' && price >= 200000) return false;
+      if (targetFilters.price === 'under500k' && price >= 500000) return false;
+      if (targetFilters.price === 'above500k' && price <= 500000) return false;
+    }
+
+    // Bedrooms filter
+    if (targetFilters.bedrooms !== 'all') {
+      const beds = property.bedrooms ?? 1;
+      if (targetFilters.bedrooms === '1' && beds !== 1) return false;
+      if (targetFilters.bedrooms === '2' && beds !== 2) return false;
+      if (targetFilters.bedrooms === '3+' && beds < 3) return false;
+      if (targetFilters.bedrooms === '4+' && beds < 4) return false;
+    }
+
+    // Bathrooms filter
+    if (targetFilters.bathrooms !== 'all') {
+      const baths = property.bathrooms ?? 1;
+      if (targetFilters.bathrooms === '1' && baths !== 1) return false;
+      if (targetFilters.bathrooms === '2' && baths !== 2) return false;
+      if (targetFilters.bathrooms === '3+' && baths < 3) return false;
+    }
+
+    // Location / State filter
+    if (targetFilters.state && targetFilters.state !== 'all') {
+      const stateTarget = targetFilters.state.toLowerCase();
+      const propLocation = (property.location || '').toLowerCase();
+      const addrState = (((property as any).address?.state || '') as string).toLowerCase();
+      const addrCity = (((property as any).address?.city || '') as string).toLowerCase();
+      if (
+        !propLocation.includes(stateTarget) &&
+        !addrState.includes(stateTarget) &&
+        !addrCity.includes(stateTarget)
+      ) {
+        return false;
+      }
+    }
+
+    // Location / City filter
+    if (targetFilters.city && targetFilters.city.trim() && targetFilters.city !== 'all') {
+      const cityTarget = targetFilters.city.toLowerCase().trim();
+      const propLocation = (property.location || '').toLowerCase();
+      const addrCity = (((property as any).address?.city || '') as string).toLowerCase();
+      const addrArea = (((property as any).address?.area || '') as string).toLowerCase();
+      const addrLga = (((property as any).address?.lga || '') as string).toLowerCase();
+      if (
+        !propLocation.includes(cityTarget) &&
+        !addrCity.includes(cityTarget) &&
+        !addrArea.includes(cityTarget) &&
+        !addrLga.includes(cityTarget)
+      ) {
+        return false;
+      }
+    }
+
+    // Amenities filter
+    if (targetFilters.amenities && targetFilters.amenities.length > 0) {
+      const descLower = (property.description || '').toLowerCase();
+      const titleLower = (property.title || '').toLowerCase();
+      const amenitiesList = Array.isArray(property.amenities)
+        ? property.amenities.map((a: string) => a.toLowerCase())
+        : [];
+      const allText = `${titleLower} ${descLower} ${amenitiesList.join(' ')}`;
+      const matchesAll = targetFilters.amenities.every((amenity) => {
+        const aLower = amenity.toLowerCase();
+        if (aLower.includes('furnish')) {
+          return allText.includes('furnish') || (property as any).is_furnished || (property as any).details?.is_furnished;
+        }
+        if (aLower.includes('fence')) {
+          return allText.includes('fence') || (property as any).is_fenced || (property as any).details?.is_fenced;
+        }
+        if (aLower.includes('parking')) {
+          return (
+            allText.includes('parking') ||
+            (property as any).has_parking ||
+            (property as any).details?.has_parking ||
+            (property as any).details?.parking_spaces > 0
+          );
+        }
+        if (aLower.includes('pool')) return allText.includes('pool');
+        if (aLower.includes('gym')) return allText.includes('gym');
+        if (aLower.includes('security')) return allText.includes('security') || allText.includes('fenced');
+        if (aLower.includes('generator')) return allText.includes('light') || allText.includes('generator') || allText.includes('power');
+        if (aLower.includes('water') || aLower.includes('borehole')) return allText.includes('water') || allText.includes('borehole');
+        if (aLower.includes('kitchen')) return allText.includes('kitchen');
+        return allText.includes(aLower);
+      });
+      if (!matchesAll) return false;
+    }
+
+    // Exclude properties already shown in top sponsored section to prevent repetition
+    if (excludedSponsoredIds && excludedSponsoredIds.size > 0) {
+      if (excludedSponsoredIds.has(String(property.id))) return false;
+    }
+
+    return true;
+  });
+}
 
 export function useHome() {
   const router = useRouter();
@@ -245,161 +407,22 @@ export function useHome() {
       }));
   }, [sponsoredProperties, allProperties]);
 
+  const sponsoredIdSet = useMemo(
+    () => new Set((sponsoredProperties || []).filter(Boolean).map((sp) => String(sp.id))),
+    [sponsoredProperties]
+  );
+
   // Dynamic Filter Engine listening directly to source property listing data
-  const filteredProperties = (sourceProperties || []).filter((property) => {
-    if (!property) return false;
+  const filteredProperties = useMemo(
+    () => filterPropertiesList(sourceProperties, filters, searchQuery, sponsoredIdSet),
+    [sourceProperties, filters, searchQuery, sponsoredIdSet]
+  );
 
-    // Search query filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      const matchTitle = (property.title || '').toLowerCase().includes(query);
-      const matchLocation = (property.location || '').toLowerCase().includes(query);
-      const matchDescription = (property.description || '').toLowerCase().includes(query);
-      if (!matchTitle && !matchLocation && !matchDescription) return false;
-    }
-
-
-    // Listing Type filter (For Rent vs For Sale)
-    if (filters.type !== 'all') {
-      const isForSaleRequested = filters.type === 'For Sale';
-      const isSale = isPropertyForSale(property);
-
-      if (isForSaleRequested && !isSale) return false;
-      if (!isForSaleRequested && isSale) return false;
-    }
-
-    // Property Category filter (House, Land, Apartment, Duplex, etc.)
-    if (filters.category !== 'all') {
-      const targetCategory = filters.category.toLowerCase();
-      const titleLower = (property.title || '').toLowerCase();
-      const descLower = (property.description || '').toLowerCase();
-      const catLower = (property.listing_type || property.subtype || '').toLowerCase();
-
-      let isCategoryMatch =
-        titleLower.includes(targetCategory) ||
-        descLower.includes(targetCategory) ||
-        catLower.includes(targetCategory);
-
-      // Handle category aliases
-      if (targetCategory === 'apartment') {
-        isCategoryMatch =
-          isCategoryMatch ||
-          titleLower.includes('flat') ||
-          descLower.includes('flat') ||
-          titleLower.includes('self-con') ||
-          descLower.includes('self-con');
-      } else if (targetCategory === 'house') {
-        isCategoryMatch =
-          isCategoryMatch ||
-          titleLower.includes('bungalow') ||
-          descLower.includes('bungalow') ||
-          titleLower.includes('villa') ||
-          descLower.includes('villa');
-      }
-
-      if (!isCategoryMatch) return false;
-    }
-
-    // Price range filter
-    if (filters.price !== 'all') {
-      const price = parseNumericPrice(property.price);
-      if (filters.price === 'under50k' && price >= 50000) return false;
-      if (filters.price === '50k-200k' && (price < 50000 || price > 200000)) return false;
-      if (filters.price === 'above200k' && price <= 200000) return false;
-    }
-
-    // Bedrooms filter
-    if (filters.bedrooms !== 'all') {
-      const beds = property.bedrooms ?? 1;
-      if (filters.bedrooms === '1' && beds !== 1) return false;
-      if (filters.bedrooms === '2' && beds !== 2) return false;
-      if (filters.bedrooms === '3+' && beds < 3) return false;
-      if (filters.bedrooms === '4+' && beds < 4) return false;
-    }
-
-    // Bathrooms filter
-    if (filters.bathrooms !== 'all') {
-      const baths = property.bathrooms ?? 1;
-      if (filters.bathrooms === '1' && baths !== 1) return false;
-      if (filters.bathrooms === '2' && baths !== 2) return false;
-      if (filters.bathrooms === '3+' && baths < 3) return false;
-    }
-
-    // Location / State filter
-    if (filters.state && filters.state !== 'all') {
-      const stateTarget = filters.state.toLowerCase();
-      const propLocation = (property.location || '').toLowerCase();
-      const addrState = (((property as any).address?.state || '') as string).toLowerCase();
-      const addrCity = (((property as any).address?.city || '') as string).toLowerCase();
-      if (
-        !propLocation.includes(stateTarget) &&
-        !addrState.includes(stateTarget) &&
-        !addrCity.includes(stateTarget)
-      ) {
-        return false;
-      }
-    }
-
-    // Location / LGA filter
-    if (filters.lga && filters.lga !== 'all') {
-      const lgaTarget = filters.lga.toLowerCase();
-      const propLocation = (property.location || '').toLowerCase();
-      const addrLga = (((property as any).address?.lga || '') as string).toLowerCase();
-      const addrArea = (((property as any).address?.area || '') as string).toLowerCase();
-      if (
-        !propLocation.includes(lgaTarget) &&
-        !addrLga.includes(lgaTarget) &&
-        !addrArea.includes(lgaTarget)
-      ) {
-        return false;
-      }
-    }
-
-    // Amenities filter
-    if (filters.amenities && filters.amenities.length > 0) {
-      const descLower = (property.description || '').toLowerCase();
-      const titleLower = (property.title || '').toLowerCase();
-      const amenitiesList = Array.isArray(property.amenities)
-        ? property.amenities.map((a: string) => a.toLowerCase())
-        : [];
-      const allText = `${titleLower} ${descLower} ${amenitiesList.join(' ')}`;
-      const matchesAll = filters.amenities.every((amenity) => {
-        const aLower = amenity.toLowerCase();
-        if (aLower.includes('furnish')) {
-          return allText.includes('furnish') || (property as any).is_furnished || (property as any).details?.is_furnished;
-        }
-        if (aLower.includes('fence')) {
-          return allText.includes('fence') || (property as any).is_fenced || (property as any).details?.is_fenced;
-        }
-        if (aLower.includes('parking')) {
-          return (
-            allText.includes('parking') ||
-            (property as any).has_parking ||
-            (property as any).details?.has_parking ||
-            (property as any).details?.parking_spaces > 0
-          );
-        }
-        if (aLower.includes('pool')) return allText.includes('pool');
-        if (aLower.includes('gym')) return allText.includes('gym');
-        if (aLower.includes('security')) return allText.includes('security') || allText.includes('fenced');
-        if (aLower.includes('generator')) return allText.includes('light') || allText.includes('generator') || allText.includes('power');
-        if (aLower.includes('water') || aLower.includes('borehole')) return allText.includes('water') || allText.includes('borehole');
-        if (aLower.includes('kitchen')) return allText.includes('kitchen');
-        return allText.includes(aLower);
-      });
-      if (!matchesAll) return false;
-    }
-
-    // Exclude properties already shown in top sponsored section to prevent repetition
-    if (sponsoredProperties && sponsoredProperties.length > 0) {
-      const isAlreadyInSponsored = sponsoredProperties.some(
-        (sp) => sp && String(sp.id) === String(property.id)
-      );
-      if (isAlreadyInSponsored) return false;
-    }
-
-    return true;
-  });
+  const computeMatchingCount = useCallback(
+    (draftFilters: FilterState) =>
+      filterPropertiesList(sourceProperties, draftFilters, searchQuery, sponsoredIdSet).length,
+    [sourceProperties, searchQuery, sponsoredIdSet]
+  );
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -501,6 +524,7 @@ export function useHome() {
     isRefreshing,
     handleRefresh,
     filteredProperties,
+    computeMatchingCount,
     filters,
     filterModalVisible,
     setFilterModalVisible,

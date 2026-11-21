@@ -27,6 +27,7 @@ const Home = () => {
         isRefreshing,
         handleRefresh,
         filteredProperties,
+        computeMatchingCount,
         filters,
         filterModalVisible,
         setFilterModalVisible,
@@ -177,6 +178,7 @@ const Home = () => {
                 onApplyFilters={handleApplyFilters}
                 onResetFilters={handleResetFilters}
                 matchingCount={filteredProperties.length}
+                computeMatchingCount={computeMatchingCount}
             />
 
             {/* Match Alert Preferences Modal */}

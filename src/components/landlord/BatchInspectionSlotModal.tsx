@@ -994,63 +994,6 @@ export function BatchInspectionSlotModal({
               </View>
             )}
 
-            {/* Batch Mode: Slot Duration & Break Duration */}
-            {scheduleMode === 'batch' && (
-              <>
-                {/* Slot Duration */}
-                <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Slot Duration (Minutes)</Text>
-                  <View style={styles.optionsRow}>
-                    {DURATION_OPTIONS.map((mins) => (
-                      <TouchableOpacity
-                        key={mins}
-                        style={[
-                          styles.optionChip,
-                          slotDuration === mins && styles.optionChipActive,
-                        ]}
-                        onPress={() => setSlotDuration(mins)}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            slotDuration === mins && styles.chipTextActive,
-                          ]}
-                        >
-                          {mins}m
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
-
-                {/* Break Duration Buffer */}
-                <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Rest Break Buffer Between Slots</Text>
-                  <View style={styles.optionsRow}>
-                    {BREAK_OPTIONS.map((opt) => (
-                      <TouchableOpacity
-                        key={opt.value}
-                        style={[
-                          styles.optionChip,
-                          breakDuration === opt.value && styles.optionChipActive,
-                        ]}
-                        onPress={() => setBreakDuration(opt.value)}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            breakDuration === opt.value && styles.chipTextActive,
-                          ]}
-                        >
-                          {opt.label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
-              </>
-            )}
-
             {/* Information Banner & Summary */}
             <View style={styles.infoBanner}>
               <Ionicons name="information-circle-outline" size={18} color={Palette.primary.darkGreen} />

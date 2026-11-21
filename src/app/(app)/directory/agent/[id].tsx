@@ -190,11 +190,11 @@ export default function PublicAgentProfileScreen() {
                   }
 
                   try {
+                    const defaultDraftMessage = `Hello ${profile.full_name}, I am reaching out to inquire about your real estate and property representation services on TapRent.`;
                     const res = await createConversation({
                       recipient_id: recipientUserId,
                       context_type: 'hire_agent',
                       context_id: `agent_${recipientUserId}`,
-                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your real estate and property representation services on TapRent.`,
                       media_urls: [],
                     }).unwrap();
 
@@ -206,6 +206,7 @@ export default function PublicAgentProfileScreen() {
                           id: convId,
                           userName: profile.full_name,
                           userAvatar: profile.avatar_url,
+                          prefillMessage: defaultDraftMessage,
                         },
                       });
                     } else {

@@ -45,7 +45,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 }) => {
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);
   const hasActiveState = Boolean(filters.state && filters.state !== 'all');
-  const hasActiveLga = Boolean(filters.lga && filters.lga !== 'all');
+  const hasActiveCity = Boolean(filters.city && filters.city.trim() && filters.city !== 'all');
   const activeCount =
     (filters.type !== 'all' ? 1 : 0) +
     (filters.category !== 'all' ? 1 : 0) +
@@ -53,7 +53,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
     (filters.bedrooms !== 'all' ? 1 : 0) +
     (filters.bathrooms !== 'all' ? 1 : 0) +
     (hasActiveState ? 1 : 0) +
-    (hasActiveLga ? 1 : 0) +
+    (hasActiveCity ? 1 : 0) +
     ((filters.amenities?.length || 0) > 0 ? 1 : 0);
 
   const getTypeLabel = () => {

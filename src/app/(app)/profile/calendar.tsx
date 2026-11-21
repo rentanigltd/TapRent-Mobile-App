@@ -427,20 +427,36 @@ export default function CalendarScreen() {
       item.property?.title ||
       'Listed Property Inspection';
 
-    const attendeeName =
-      item.tenant?.full_name || item.host?.full_name || 'Client';
+    const isTenant = accountType === 'Tenant';
+    const isHost = accountType === 'Landlord' || accountType === 'Agent';
+
+    const hostName =
+      item.host?.full_name ||
+      item.booking?.host?.full_name ||
+      item.landlord?.full_name ||
+      item.agent?.full_name ||
+      item.property?.owner?.full_name ||
+      item.property?.agent_contact?.name ||
+      '';
+
+    const tenantName =
+      item.tenant?.full_name ||
+      item.booking?.tenant?.full_name ||
+      '';
+
+    const counterpartName = isTenant ? hostName : tenantName;
 
     const cardTitle =
       item.title ||
-      `Inspection with ${attendeeName} for property at ${propertyTitle}`;
+      (counterpartName
+        ? `Inspection with ${counterpartName} for property at ${propertyTitle}`
+        : `Inspection for property at ${propertyTitle}`);
 
     const isCompleted = String(rawStatus).toLowerCase() === 'completed';
     const isCancelled = String(rawStatus).toLowerCase() === 'cancelled';
 
     const propertyId =
       item.property?.id || item.property_id || item.booking?.property_id || '';
-    const isTenant = accountType === 'Tenant';
-    const isHost = accountType === 'Landlord' || accountType === 'Agent';
     const hasTenantConfirmed = Boolean(
       item.tenantConfirmed || item.booking?.tenant_confirmed
     );

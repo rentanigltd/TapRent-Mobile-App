@@ -169,11 +169,11 @@ export default function PublicLandlordProfileScreen() {
                   }
 
                   try {
+                    const defaultDraftMessage = `Hello ${profile.full_name}, I am reaching out to inquire about your properties on TapRent.`;
                     const res = await createConversation({
                       recipient_id: recipientUserId,
                       context_type: 'direct',
                       context_id: `landlord_${recipientUserId}`,
-                      initial_message: `Hello ${profile.full_name}, I am reaching out to inquire about your properties on TapRent.`,
                       media_urls: [],
                     }).unwrap();
 
@@ -185,6 +185,7 @@ export default function PublicLandlordProfileScreen() {
                           id: convId,
                           userName: profile.full_name,
                           userAvatar: profile.avatar_url,
+                          prefillMessage: defaultDraftMessage,
                         },
                       });
                     } else {

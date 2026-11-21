@@ -113,6 +113,14 @@ export function usePropertyDetails() {
   const landlordData = landlordProfileRes?.data;
   const agentData = agentProfileRes?.data;
 
+  const isPublisherVerified = Boolean(
+    agentData?.verification_status === 'verified' ||
+    landlordData?.verification_status === 'verified' ||
+    (fetchedProperty as any)?.owner?.verification_status === 'verified' ||
+    (fetchedProperty as any)?.agent?.verification_status === 'verified' ||
+    (fetchedProperty as any)?.landlord?.verification_status === 'verified'
+  );
+
   const resolvedName =
     landlordData?.full_name ||
     agentData?.full_name ||
@@ -427,11 +435,11 @@ export function usePropertyDetails() {
     }
 
     try {
+      const defaultDraftMessage = `Hello, I'm interested in ${property.title}. Could you provide more details?`;
       const response = await createConversation({
         recipient_id: recipientId,
         context_type: 'property',
         context_id: property.id,
-        initial_message: `Hello, I'm interested in purchasing ${property.title}. Could you provide more details?`,
       }).unwrap();
 
       if ((response as any)?.error || (response as any)?.success === false) {
@@ -445,8 +453,9 @@ export function usePropertyDetails() {
           pathname: '/(app)/message/details',
           params: {
             id: convId,
-            userName: property.agentName || 'Verified Agent',
+            userName: property.agentName || 'Property Host',
             userAvatar: property.agentAvatar || '',
+            prefillMessage: defaultDraftMessage,
           },
         });
       }
@@ -586,6 +595,7 @@ export function usePropertyDetails() {
     handleCancelApplication,
     isRental,
     isForSale,
+    isPublisherVerified,
     handleFavToggle,
     handleShare,
     handleCallAgent,

@@ -42,6 +42,7 @@ export function useChatDetails() {
     avatar?: string;
     recipientPhone?: string;
     phone?: string;
+    prefillMessage?: string;
   }>();
 
   const [resolvedConvId, setResolvedConvId] = useState<string>(
@@ -121,7 +122,9 @@ export function useChatDetails() {
   );
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(
+    typeof params.prefillMessage === 'string' ? params.prefillMessage : ''
+  );
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [previewImageUri, setPreviewImageUri] = useState<string | null>(null);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);

@@ -9,11 +9,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 
-export type PriceOption = 'all' | 'under50k' | '50k-200k' | 'above200k';
+export type PriceOption = 'all' | 'under200k' | 'under500k' | 'above500k';
 export type TypeOption = 'all' | 'For Rent' | 'For Sale';
 export type CategoryOption =
   | 'all'
@@ -36,6 +37,7 @@ export interface FilterState {
   bedrooms: BedroomOption;
   bathrooms: BathroomOption;
   state?: string;
+  city?: string;
   lga?: string;
   amenities?: string[];
 }
@@ -61,6 +63,7 @@ interface FilterModalProps {
   onResetFilters: () => void;
   initialTab?: 'all' | 'type' | 'category';
   matchingCount?: number;
+  computeMatchingCount?: (draftFilters: FilterState) => number;
 }
 
 export const FilterModal: React.FC<FilterModalProps> = ({
@@ -70,13 +73,15 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   onApplyFilters,
   onResetFilters,
   matchingCount = 0,
+  computeMatchingCount,
 }) => {
   const normalizedState = filters.state && filters.state !== 'all' ? filters.state : '';
-  const normalizedLga = filters.lga && filters.lga !== 'all' ? filters.lga : '';
+  const normalizedCity = filters.city && filters.city !== 'all' ? filters.city : '';
   const [localFilters, setLocalFilters] = React.useState<FilterState>({
     ...filters,
     state: normalizedState,
-    lga: normalizedLga,
+    city: normalizedCity,
+    lga: '',
   });
   const [prevProps, setPrevProps] = React.useState({ filters, visible });
   if (prevProps.filters !== filters || prevProps.visible !== visible) {
@@ -84,7 +89,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     setLocalFilters({
       ...filters,
       state: normalizedState,
-      lga: normalizedLga,
+      city: normalizedCity,
+      lga: '',
     });
   }
 
@@ -92,11 +98,16 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
   React.useEffect(() => {
     const s = filters.state && filters.state !== 'all' ? filters.state : '';
-    const l = filters.lga && filters.lga !== 'all' ? filters.lga : '';
     locationPicker.setStateName(s);
-    locationPicker.setLga(l);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, visible]);
+
+  const liveMatchingCount = React.useMemo(() => {
+    if (typeof computeMatchingCount === 'function') {
+      return computeMatchingCount(localFilters);
+    }
+    return matchingCount;
+  }, [computeMatchingCount, localFilters, matchingCount]);
 
   const dynamicAmenities = React.useMemo(
     () => getAmenitiesForCategory(localFilters.category),
@@ -124,9 +135,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
   const priceOptions: { label: string; value: PriceOption }[] = [
     { label: 'All Prices', value: 'all' },
-    { label: 'Under ₦50k', value: 'under50k' },
-    { label: '₦50k - ₦200k', value: '50k-200k' },
-    { label: 'Above ₦200k', value: 'above200k' },
+    { label: 'Under ₦200k', value: 'under200k' },
+    { label: 'Under ₦500k', value: 'under500k' },
+    { label: 'Above ₦500k', value: 'above500k' },
   ];
 
   const bedroomOptions: { label: string; value: BedroomOption }[] = [
@@ -148,7 +159,8 @@ export const FilterModal: React.FC<FilterModalProps> = ({
     onApplyFilters({
       ...localFilters,
       state: localFilters.state || '',
-      lga: localFilters.lga || '',
+      city: (localFilters.city || '').trim(),
+      lga: '',
     });
     onClose();
   };
@@ -161,11 +173,11 @@ export const FilterModal: React.FC<FilterModalProps> = ({
       bedrooms: 'all',
       bathrooms: 'all',
       state: '',
+      city: '',
       lga: '',
       amenities: [],
     };
     locationPicker.setStateName('');
-    locationPicker.setLga('');
     setLocalFilters(resetState);
     onResetFilters();
   };
@@ -207,7 +219,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-            {/* Location (State & LGA) Section */}
+            {/* Location (State & City) Section */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
                 <Ionicons
@@ -215,13 +227,12 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   size={18}
                   color={Palette.primary.darkGreen}
                 />
-                <Text style={styles.sectionTitle}>Location (State & LGA)</Text>
-                {(Boolean(localFilters.state && localFilters.state !== 'all') || Boolean(localFilters.lga && localFilters.lga !== 'all')) ? (
+                <Text style={styles.sectionTitle}>Location (State & City)</Text>
+                {(Boolean(localFilters.state && localFilters.state !== 'all') || Boolean(localFilters.city && localFilters.city.trim())) ? (
                   <TouchableOpacity
                     onPress={() => {
                       locationPicker.setStateName('');
-                      locationPicker.setLga('');
-                      setLocalFilters((prev) => ({ ...prev, state: '', lga: '' }));
+                      setLocalFilters((prev) => ({ ...prev, state: '', city: '', lga: '' }));
                     }}
                     style={{ marginLeft: 'auto' }}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -246,7 +257,6 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                       setLocalFilters((prev) => ({
                         ...prev,
                         state: selected,
-                        lga: '',
                       }));
                     }}
                   />
@@ -254,8 +264,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                     <TouchableOpacity
                       onPress={() => {
                         locationPicker.setStateName('');
-                        locationPicker.setLga('');
-                        setLocalFilters((prev) => ({ ...prev, state: '', lga: '' }));
+                        setLocalFilters((prev) => ({ ...prev, state: '' }));
                       }}
                       style={styles.inlineClearBtn}
                     >
@@ -266,36 +275,31 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                 </View>
 
                 <View>
-                  <LocationPicker
-                    label="Local Government Area (LGA)"
-                    placeholder={
-                      localFilters.state && localFilters.state !== 'all'
-                        ? 'Select LGA'
-                        : 'Select a state first'
-                    }
-                    value={localFilters.lga && localFilters.lga !== 'all' ? localFilters.lga : ''}
-                    options={locationPicker.lgasList}
-                    isLoading={locationPicker.isLoadingLgas}
-                    onSelect={(selected) => {
-                      locationPicker.setLga(selected);
-                      setLocalFilters((prev) => ({
-                        ...prev,
-                        lga: selected,
-                      }));
-                    }}
-                  />
-                  {localFilters.lga && localFilters.lga !== 'all' ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        locationPicker.setLga('');
-                        setLocalFilters((prev) => ({ ...prev, lga: '' }));
-                      }}
-                      style={styles.inlineClearBtn}
-                    >
-                      <Ionicons name="close-circle-outline" size={14} color="#6B7280" />
-                      <Text style={styles.inlineClearText}>Clear LGA</Text>
-                    </TouchableOpacity>
-                  ) : null}
+                  <Text style={styles.cityLabel}>City</Text>
+                  <View style={styles.cityInputWrapper}>
+                    <Ionicons name="business-outline" size={16} color={Palette.primary.darkGreen} />
+                    <TextInput
+                      style={styles.cityInput}
+                      value={localFilters.city || ''}
+                      onChangeText={(text) =>
+                        setLocalFilters((prev) => ({
+                          ...prev,
+                          city: text,
+                        }))
+                      }
+                      placeholder="Enter city (e.g. Lekki, Ikeja, Wuse)"
+                      placeholderTextColor="#9CA3AF"
+                      returnKeyType="done"
+                    />
+                    {Boolean(localFilters.city && localFilters.city.trim()) ? (
+                      <TouchableOpacity
+                        onPress={() => setLocalFilters((prev) => ({ ...prev, city: '' }))}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
                 </View>
               </View>
             </View>
@@ -562,10 +566,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               onPress={handleApply}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel={`Show ${matchingCount} Properties`}
+              accessibilityLabel={`Show ${liveMatchingCount} ${liveMatchingCount === 1 ? 'Property' : 'Properties'}`}
             >
               <Text style={styles.applyButtonText}>
-                Show {matchingCount} Properties
+                Show {liveMatchingCount} {liveMatchingCount === 1 ? 'Property' : 'Properties'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -688,5 +692,29 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     color: '#6B7280',
     fontSize: 12,
+  },
+  cityLabel: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginBottom: 6,
+  },
+  cityInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    minHeight: 46,
+  },
+  cityInput: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+    paddingVertical: 10,
   },
 });
