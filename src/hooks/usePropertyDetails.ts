@@ -435,7 +435,6 @@ export function usePropertyDetails() {
     }
 
     try {
-      const defaultDraftMessage = `Hello, I'm interested in ${property.title}. Could you provide more details?`;
       const response = await createConversation({
         recipient_id: recipientId,
         context_type: 'property',
@@ -455,7 +454,6 @@ export function usePropertyDetails() {
             id: convId,
             userName: property.agentName || 'Property Host',
             userAvatar: property.agentAvatar || '',
-            prefillMessage: defaultDraftMessage,
           },
         });
       }
