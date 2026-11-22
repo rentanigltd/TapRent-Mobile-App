@@ -4,7 +4,7 @@
 **Repository:** `/Users/macbook/devs/RENTA-MOBILE-APP`  
 **Phase:** Client-R02  
 **Scope:** M-01, M-02, M-05, M-12  
-**Status:** Implementation & Automated QA Complete — **Pending Owner Manual QA (NOT ACCEPTED)**
+**Status:** **ACCEPTED — Automated QA & 10/10 Physical Device Manual QA Passed**
 
 ---
 
@@ -120,20 +120,22 @@ All automated checks passed with zero errors:
 
 ---
 
-## 5. Manual QA Checklist (Physical Device — Owner Execution Required)
+## 5. Manual QA Checklist (Physical Device — Owner Verified)
 
 | QA ID | Area | Verification Scenario | Status |
 |---|---|---|---|
-| **QA-01** | M-01 Create Description | Create a new property with a custom description (e.g., 120 chars), preview it in Step 3, publish, and confirm the saved description appears on Property Details. | **NOT RUN** |
-| **QA-02** | M-01 Edit & Reload | Open an existing listing in Edit mode, confirm existing description prepopulates, edit it, save, reload the app, and confirm updated description persists while category/subtype/price/images remain intact. | **NOT RUN** |
-| **QA-03** | M-01 Limit & Failed Save | Verify character counter enforces 500-char max and that a failed save (e.g., offline) preserves typed description and allows retry without losing inputs. | **NOT RUN** |
-| **QA-04** | M-02 Add & Crop (4:3) | Tap **Add & Crop (4:3)**, crop an image in the native crop UI, confirm upload completes and displays properly alongside multi-selected photos. | **NOT RUN** |
-| **QA-05** | M-02 Crop/Replace & Cancel Safety | Tap the crop icon on an existing photo, confirm modal appears, cancel inside the picker, and verify original photo is unchanged; then complete a crop replacement and verify only that slot updates. | **NOT RUN** |
-| **QA-06** | M-05 Infinite Scroll & Deduplication | On Homepage with >20 listings, scroll to bottom, confirm loading spinner appears, page 2 loads seamlessly with no duplicate cards, and scrolling stops with end-of-list message when `has_next` is false. | **NOT RUN** |
-| **QA-07** | M-05 Filter Reset & Retry | Apply a search term or state/city filter and verify pagination resets to page 1; disable network before triggering page 2, verify error + **Retry** footer appears, re-enable network, tap **Retry**, and verify page 2 loads. | **NOT RUN** |
-| **QA-08** | M-12 Pre-Trial Small Android Screen | Log in as a new Service Provider (unclaimed trial) on a small Android viewport (e.g., 360dp width); open a locked job and the More tab and verify zero clipped text, overlapping badges, or off-screen buttons. | **NOT RUN** |
-| **QA-09** | M-12 Large Accessibility Font Scale | Increase OS font size to Large/Largest and inspect `JobPaywallBanner`, `JobLockedCard`, `JobOverviewCard`, `JobClientCard`, `JobPlugPassModal`, and `MoreProfileCard`; verify all text wraps cleanly and remains tappable. | **NOT RUN** |
-| **QA-10** | Regressions (Client-R01 & Core) | Verify Hotel / Event Center listings still save without reverting to Retail Shop, unrated agents/SPs show no fabricated 5.0 rating, and inspection/favorite/job flows remain unaffected. | **NOT RUN** |
+| **QA-01** | M-01 Create Description | Create a new property with a custom description (e.g., 120 chars), preview it in Step 3, publish, and confirm the saved description appears on Property Details. | **PASS** |
+| **QA-02** | M-01 Edit & Reload | Open an existing listing in Edit mode, confirm existing description prepopulates, edit it, save, reload the app, and confirm updated description persists while category/subtype/price/images remain intact. | **PASS** |
+| **QA-03** | M-01 Limit & Failed Save | Verify character counter enforces 500-char max and that a failed save (e.g., offline) preserves typed description and allows retry without losing inputs. | **PASS** |
+| **QA-04** | M-02 Add & Crop (4:3) | Tap **Add & Crop (4:3)**, crop an image in the native crop UI, confirm upload completes and displays properly alongside multi-selected photos. | **PASS** |
+| **QA-05** | M-02 Crop/Replace & Cancel Safety | Tap the crop icon on an existing photo, confirm modal appears, cancel inside the picker, and verify original photo is unchanged; then complete a crop replacement and verify only that slot updates. | **PASS** |
+| **QA-06** | M-05 Infinite Scroll & Deduplication | On Homepage with >20 listings, scroll to bottom, confirm loading spinner appears, page 2 loads seamlessly with no duplicate cards, and scrolling stops with end-of-list message when `has_next` is false. | **PASS** |
+| **QA-07** | M-05 Filter Reset & Retry | Apply a search term or state/city filter and verify pagination resets to page 1; disable network before triggering page 2, verify error + **Retry** footer appears, re-enable network, tap **Retry**, and verify page 2 loads. | **PASS** |
+| **QA-08** | M-12 Pre-Trial Small Android Screen | Log in as a new Service Provider (unclaimed trial) on a small Android viewport (e.g., 360dp width); open a locked job and the More tab and verify zero clipped text, overlapping badges, or off-screen buttons. | **PASS** |
+| **QA-09** | M-12 Large Accessibility Font Scale | Increase OS font size to Large/Largest and inspect `JobPaywallBanner`, `JobLockedCard`, `JobOverviewCard`, `JobClientCard`, `JobPlugPassModal`, and `MoreProfileCard`; verify all text wraps cleanly and remains tappable. | **PASS** |
+| **QA-10** | Regressions (Client-R01 & Core) | Verify Hotel / Event Center listings still save without reverting to Retail Shop, unrated agents/SPs show no fabricated 5.0 rating, and inspection/favorite/job flows remain unaffected. | **PASS** |
+
+**Manual QA Observations:** None — all 10 groups passed cleanly on physical device.
 
 ---
 
@@ -149,6 +151,6 @@ All automated checks passed with zero errors:
 
 ## 7. Acceptance Recommendation
 
-- **Recommendation:** **HOLD — Pending Owner Manual QA (QA-01 through QA-10).**
-- Do **not** mark Client-R02 accepted or commit changes until physical device verification confirms all 10 Manual QA groups pass.
+- **Status:** **ACCEPTED** — Automated QA (`tsc --noEmit`, 17/17 Client-R02, 15/15 Client-R01, 10/10 Phase 2) and all **10/10 physical device Manual QA checks (QA-01 through QA-10)** passed with zero failures.
+- **Git State:** All changes remain unstaged and uncommitted on branch `devs` (`7d2f127bccfb5c2b4a51e16a4f5fe25a72d0a258`) for the project owner to review and commit.
 
