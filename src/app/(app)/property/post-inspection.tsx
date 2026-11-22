@@ -162,12 +162,6 @@ export default function PostInspectionScreen() {
           connected_to_grid: connectedToGrid,
           located_in_swamp_area: locatedInSwampArea,
           recommend_to_users: recommendToUsers,
-          // Backward-compatible legacy keys for current backend validator
-          running_water: accurateAsAdvertised,
-          dedicated_prepaid_meter: motorableAccessRoad,
-          tiled_floors: connectedToGrid,
-          security_guard: locatedInSwampArea,
-          dedicated_parking: recommendToUsers,
         },
         accuracy_score: accuracyScore,
         review: review.trim() || "Inspection completed cleanly.",

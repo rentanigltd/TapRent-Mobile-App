@@ -43,11 +43,11 @@ export interface ScheduleEventItem {
 }
 
 export interface InventoryChecklistData {
-  running_water: boolean;
-  dedicated_prepaid_meter: boolean;
-  tiled_floors: boolean;
-  security_guard: boolean;
-  dedicated_parking: boolean;
+  accurate_as_advertised: boolean;
+  motorable_access_road: boolean;
+  connected_to_grid: boolean;
+  located_in_swamp_area: boolean;
+  recommend_to_users: boolean;
   accuracy_score: number; // 1 to 10
   review: string;
 }
@@ -774,11 +774,11 @@ export function useCalendar() {
       const payload: InspectionInventoryLogPayload = {
         accuracy_score: clampedScore,
         checklist: {
-          running_water: Boolean(checklistData.running_water),
-          dedicated_prepaid_meter: Boolean(checklistData.dedicated_prepaid_meter),
-          tiled_floors: Boolean(checklistData.tiled_floors),
-          security_guard: Boolean(checklistData.security_guard),
-          dedicated_parking: Boolean(checklistData.dedicated_parking),
+          accurate_as_advertised: Boolean(checklistData.accurate_as_advertised),
+          motorable_access_road: Boolean(checklistData.motorable_access_road),
+          connected_to_grid: Boolean(checklistData.connected_to_grid),
+          located_in_swamp_area: Boolean(checklistData.located_in_swamp_area),
+          recommend_to_users: Boolean(checklistData.recommend_to_users),
         },
         review: checklistData.review?.trim() || undefined,
       };

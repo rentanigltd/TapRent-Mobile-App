@@ -287,11 +287,11 @@ export default function CalendarScreen() {
     setRatePropertyModalVisible(true);
   };
   const [inventoryLog, setInventoryLog] = useState<InventoryChecklistData>({
-    running_water: true,
-    dedicated_prepaid_meter: true,
-    tiled_floors: true,
-    security_guard: true,
-    dedicated_parking: false,
+    accurate_as_advertised: true,
+    motorable_access_road: true,
+    connected_to_grid: true,
+    located_in_swamp_area: false,
+    recommend_to_users: true,
     accuracy_score: 8,
     review: '',
   });
@@ -1487,11 +1487,11 @@ onRequestClose = {() => {
           {/* Universal 5-Point Post-Inspection Checklist Switches */}
           <View style={styles.checklistGroup}>
             {[
-              { key: 'running_water', label: 'Is the property accurate as advertised?' },
-              { key: 'dedicated_prepaid_meter', label: 'Is there a motorable access road to the property?' },
-              { key: 'tiled_floors', label: 'Is the property connected to the grid?' },
-              { key: 'security_guard', label: 'Is the property located in a swamp area?' },
-              { key: 'dedicated_parking', label: 'Would you recommend this property to other TapRent users?' },
+              { key: 'accurate_as_advertised', label: 'Is the property accurate as advertised?' },
+              { key: 'motorable_access_road', label: 'Is there a motorable access road to the property?' },
+              { key: 'connected_to_grid', label: 'Is the property connected to the grid?' },
+              { key: 'located_in_swamp_area', label: 'Is the property located in a swamp area?' },
+              { key: 'recommend_to_users', label: 'Would you recommend this property to other TapRent users?' },
             ].map((item) => (
               <View key={item.key} style={styles.checkRow}>
                 <Text style={styles.checkLabel}>{item.label}</Text>

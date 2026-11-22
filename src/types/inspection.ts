@@ -158,18 +158,18 @@ export interface RescheduleInspectionPayload {
 }
 
 export interface InspectionInventoryChecklist {
-    // Universal post-inspection checklist keys
+    // Universal 5-point post-inspection checklist keys (backend checklist is a dynamic map/object)
     accurate_as_advertised?: boolean;
     motorable_access_road?: boolean;
     connected_to_grid?: boolean;
     located_in_swamp_area?: boolean;
     recommend_to_users?: boolean;
-    // Legacy keys retained for backward compatibility with backend validator
-    running_water: boolean;
-    dedicated_prepaid_meter: boolean;
-    tiled_floors: boolean;
-    security_guard: boolean;
-    dedicated_parking: boolean;
+    // Optional legacy read-compatibility keys for historical logs
+    running_water?: boolean;
+    dedicated_prepaid_meter?: boolean;
+    tiled_floors?: boolean;
+    security_guard?: boolean;
+    dedicated_parking?: boolean;
     [key: string]: boolean | undefined;
 }
 
