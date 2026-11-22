@@ -151,12 +151,17 @@ export function useServiceRequest() {
       });
 
       const conversationId = res?.data?.id || (res as any)?.id;
+      const recipientDisplayName =
+        params.providerName ||
+        (res?.data as any)?.recipient?.full_name ||
+        (res?.data as any)?.participants?.find((p: any) => p.user_id === targetRecipientId)?.profile?.full_name ||
+        'Service Provider';
       if (conversationId) {
         router.replace({
           pathname: '/(app)/message/details',
           params: {
             id: conversationId,
-            userName: tradeLabel,
+            userName: recipientDisplayName,
           },
         });
       } else {

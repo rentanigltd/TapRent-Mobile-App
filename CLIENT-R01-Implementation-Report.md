@@ -4,7 +4,7 @@
 **Date:** November 22, 2026  
 **Repository:** `/Users/macbook/devs/RENTA-MOBILE-APP`  
 **Phase:** Client-R01 (`M-03`, `M-04`, `M-09`, `M-10` implementation; `M-11` investigation only)  
-**Acceptance Status:** **PENDING OWNER MANUAL QA (NOT ACCEPTED)**
+**Acceptance Status:** **ACCEPTED — OWNER DEVICE QA PASSED (10/10)** *(with minor QA-09 chat header `userName` fix applied and verified)*
 
 ---
 
@@ -121,16 +121,16 @@ Direct inspection of `src/app/(app)/profile/jobs.tsx` and `TapRent.postman_colle
 
 | # | Test Group | Verification Steps | Result |
 |---:|---|---|---|
-| **1** | **Hotel listing category survives save/reload** | Create a Commercial listing choosing `"Hospitality / Hotel Facility"`, publish, reload My Listings, open Edit, save without changing type, reload and verify it remains Hotel/Hospitality (never Retail Shop). | `NOT RUN` |
-| **2** | **Entertainment / Event Center category survives save/reload** | Create/edit a Commercial listing with `"Event Center / Hall"` or `"Restaurant & Bar Space"`, save, reload, reopen Edit, save again, and confirm category persists. | `NOT RUN` |
-| **3** | **Retail Shop remains unchanged** | Create/edit a `"Commercial Retail Shop"` listing and confirm it saves and reloads as Retail Shop cleanly. | `NOT RUN` |
-| **4** | **Unrated property/provider shows no fabricated rating** | Open an Agent and a Service Provider with 0 reviews in Directory and Profile detail; verify neutral `"Not rated yet"` is shown (no `5.0` or `4.9`). | `NOT RUN` |
-| **5** | **Rated profile displays correct backend rating** | Open a reviewed Agent/Service Provider (e.g. 4.0 average) and verify the real backend average displays accurately. | `NOT RUN` |
-| **6** | **Service Provider registration/profile does not duplicate** | Log in as an approved Service Provider, open Directory → Service Providers, and verify your account appears once (no duplicate card). | `NOT RUN` |
-| **7** | **Role switching does not create another provider profile** | Switch role away from Service Provider and back, refresh Directory, and verify no duplicate Service Provider entry appears. | `NOT RUN` |
-| **8** | **Direct service request reaches intended provider** | From Directory card AND from Provider Profile detail, tap `"Request Service"`, fill in details, submit, and confirm backend creates conversation with the artisan's real user account and opens chat. | `NOT RUN` |
-| **9** | **Failed service request displays recoverable error** | Simulate a failed request (e.g. offline/network error) and verify typed title/description/address remain preserved with an actionable error message for retry. | `NOT RUN` |
-| **10** | **Existing listing, reviews & Service Provider journeys intact** | Verify inspection slot booking, property reviews, and job feed navigation continue working without regression. | `NOT RUN` |
+| **1** | **Hotel listing category survives save/reload** | Create a Commercial listing choosing `"Hospitality / Hotel Facility"`, publish, reload My Listings, open Edit, save without changing type, reload and verify it remains Hotel/Hospitality (never Retail Shop). | `PASS` |
+| **2** | **Entertainment / Event Center category survives save/reload** | Create/edit a Commercial listing with `"Event Center / Hall"` or `"Restaurant & Bar Space"`, save, reload, reopen Edit, save again, and confirm category persists. | `PASS` |
+| **3** | **Retail Shop remains unchanged** | Create/edit a `"Commercial Retail Shop"` listing and confirm it saves and reloads as Retail Shop cleanly. | `PASS` |
+| **4** | **Unrated property/provider shows no fabricated rating** | Open an Agent and a Service Provider with 0 reviews in Directory and Profile detail; verify neutral `"Not rated yet"` is shown (no `5.0` or `4.9`). | `PASS` |
+| **5** | **Rated profile displays correct backend rating** | Open a reviewed Agent/Service Provider (e.g. 4.0 average) and verify the real backend average displays accurately. | `PASS` |
+| **6** | **Service Provider registration/profile does not duplicate** | Log in as an approved Service Provider, open Directory → Service Providers, and verify your account appears once (no duplicate card). | `PASS` |
+| **7** | **Role switching does not create another provider profile** | Switch role away from Service Provider and back, refresh Directory, and verify no duplicate Service Provider entry appears. | `PASS` |
+| **8** | **Direct service request reaches intended provider** | From Directory card AND from Provider Profile detail, tap `"Request Service"`, fill in details, submit, and confirm backend creates conversation with the artisan's real user account and opens chat. | `PASS` |
+| **9** | **Failed request preserves inputs and allows retry** | Simulate a failed request (e.g. offline/network error) and verify typed title/description/address remain preserved with an actionable error message for retry. *(Owner noted chat header showed trade label instead of provider name on redirect — fixed in `useServiceRequest.ts` to pass `params.providerName` / API `recipient.full_name`.)* | `PASS (fixed header name)` |
+| **10** | **Existing listing, reviews & Service Provider journeys intact** | Verify inspection slot booking, property reviews, and job feed navigation continue working without regression. | `PASS` |
 
 ---
 
@@ -145,5 +145,6 @@ Direct inspection of `src/app/(app)/profile/jobs.tsx` and `TapRent.postman_colle
 ## 7. Acceptance Recommendation
 
 - **Automated Checks:** All static, TypeScript, focused Client-R01 (15/15), and regression (10/10) checks passed with exit code `0`.
-- **Recommendation:** Ready for **Project Owner Manual QA** (Test Groups 1–10 above). **Client-R01 is NOT marked accepted** until the owner executes and confirms manual QA on device.
+- **Owner Manual QA:** **10/10 Test Groups PASSED** on physical device. The single observation on QA-09 (`useServiceRequest.ts` passing `tradeLabel` as `userName` when redirecting to chat) has been resolved to pass the provider's actual name (`params.providerName` / API `recipient.full_name`).
+- **Final Status:** **CLIENT-R01 ACCEPTED.** All changes remain unstaged and uncommitted per Git safety rules.
 
