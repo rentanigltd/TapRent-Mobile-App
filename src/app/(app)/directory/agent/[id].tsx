@@ -41,7 +41,6 @@ export default function PublicAgentProfileScreen() {
     verification_status: 'verified',
     is_email_verified: true,
     is_phone_verified: true,
-    rating: 5.0,
     experience_years: 3,
     member_since: '2024-01-01',
     avatar_url: avatar || undefined,
@@ -51,7 +50,19 @@ export default function PublicAgentProfileScreen() {
     profile?.is_email_verified ||
     profile?.is_phone_verified;
 
-  const rating = profile?.rating || 5.0;
+  const rawTotalReviews = (profile as any)?.total_reviews ?? (profile as any)?.reviews_count;
+  const rawRating =
+    typeof (profile as any)?.average_rating === 'number'
+      ? (profile as any).average_rating
+      : typeof profile?.rating === 'number'
+        ? profile.rating
+        : null;
+  const rating: number | null =
+    rawRating !== null &&
+    rawRating > 0 &&
+    (typeof rawTotalReviews !== 'number' || rawTotalReviews > 0)
+      ? rawRating
+      : null;
   const experienceYears = profile?.experience_years || 2;
 
   const memberDateStr = profile?.member_since
@@ -123,8 +134,10 @@ export default function PublicAgentProfileScreen() {
             {/* Rating & Stats Grid */}
             <View style={styles.statsGrid}>
               <View style={styles.gridCard}>
-                <Ionicons name="star" size={24} color="#F59E0B" />
-                <Text style={styles.gridValue}>{rating.toFixed(1)} / 5.0</Text>
+                <Ionicons name="star" size={24} color={rating !== null ? '#F59E0B' : Palette.neutrals.ash} />
+                <Text style={styles.gridValue}>
+                  {rating !== null ? `${rating.toFixed(1)} / 5.0` : 'Not rated yet'}
+                </Text>
                 <Text style={styles.gridLabel}>Client Rating</Text>
               </View>
 

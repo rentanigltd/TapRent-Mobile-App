@@ -3446,7 +3446,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"device_id\": \"device_9a81b72c3d4e\",\n    \"push_token\": \"fcm_device_push_token_placeholder\",\n    \"platform\": \"android\", // android, ios, ipad\n    \"device_name\": \"Samsung Galaxy S24\",\n    \"app_version\": \"1.2.0\"\n}",
+              "raw": "{\n    \"push_token\": \"fcm_device_push_token_placeholder\",\n    \"platform\": \"android\", // android, ios, ipad\n    \"device_name\": \"Samsung Galaxy S24\",\n    \"app_version\": \"1.2.0\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3581,14 +3581,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{apiUrl}}/user/devices/{{deviceId}}",
+              "raw": "{{apiUrl}}/user/devices/{{id}}",
               "host": [
                 "{{apiUrl}}"
               ],
               "path": [
                 "user",
                 "devices",
-                "{{deviceId}}"
+                "{{id}}"
               ]
             }
           },
@@ -11285,6 +11285,150 @@
                   ],
                   "cookie": [],
                   "body": "{\n  \"success\": false,\n  \"error\": \"Property listing has already been deleted\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "RE-VALIDATE PROPERTY",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/properties/{{property_id}}/revalidate",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties",
+                    "{{property_id}}",
+                    "revalidate"
+                  ]
+                },
+                "description": "### `POST /api/v1/properties/{id}/revalidate`\n\n**Authentication**\n\n- Requires JWT authentication.\n    \n- Protected by persona guard: `landlord`, `agent`, or `admin`.\n    \n\n**Authorization**\n\n- Only the property's owner or assigned agent is authorized to revalidate the listing.\n    \n- Admin users are subject to the applicable authorization policy.\n    \n\n**Behavior**\n\nUpon successful revalidation:\n\n1. Reset `revalidation_status` to `validated`.\n    \n2. Set `last_validated_at` to the current timestamp (`NOW()`).\n    \n3. Set `revalidation_due_at` to 30 days from the current timestamp (`NOW() + 30 days`).\n    \n4. Clear `revalidation_deadline` by setting it to `NULL`.\n    \n5. **Automatic Reactivation:** If the listing was previously deactivated due to stale revalidation (`deactivation_reason = 'stale_unrevalidated'`):\n    \n    - Set `deactivated_at = NULL`.\n        \n    - Set `deactivation_reason = NULL`.\n        \n    - Reactivate the listing and restore its visibility in public search.\n        \n\n**Expected Outcome**\n\nThe property is successfully revalidated, its next revalidation date is scheduled for 30 days later, and any listing previously hidden due to stale revalidation is automatically restored to public search."
+              },
+              "response": [
+                {
+                  "name": "200 - SUccess",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/revalidate",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "revalidate"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "0fa55c10-30ff-4cf8-abb7-9c92e1e8c94c"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Thu, 19 Nov 2026 11:21:52 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "372"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Property listing successfully revalidated\",\n  \"data\": {\n    \"property_id\": \"ad7f7a69-09fc-44e4-a5e5-15ceccd31701\",\n    \"listing_id\": \"APT-2026-ad7f7a\",\n    \"listing_type\": \"apartment\",\n    \"status\": \"for_sale\",\n    \"revalidation_status\": \"validated\",\n    \"last_validated_at\": \"2026-11-19T12:21:52.04267+01:00\",\n    \"revalidation_due_at\": \"2026-12-19T12:21:52.04267+01:00\",\n    \"is_active\": true\n  }\n}"
+                },
+                {
+                  "name": "404 - Not found",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}}/revalidate",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}}",
+                        "revalidate"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "5c10ef67-a56c-4736-8882-67cb74fe212d"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Thu, 19 Nov 2026 11:19:39 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "47"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Property not found\"\n}"
+                },
+                {
+                  "name": "400 - bad request",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/properties/{{property_id}}/revalidate",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties",
+                        "{{property_id}}",
+                        "revalidate"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "6fcef8ed-d178-4d8f-8329-9030dbea91c8"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Thu, 19 Nov 2026 11:21:15 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "152"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"cannot revalidate an occupied property; if the tenant has moved out, terminate the tenancy first to return it to the market\"\n}"
                 }
               ]
             }
@@ -22095,7 +22239,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"plan_id\": \"pln_ma_monthly_01\",\n  \"state\": \"Lagos\", // optional\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
+                  "raw": "{\n  \"plan_id\": \"pln_ma_monthly_01\",\n  \"state\": \"Lagos\", // optional\n  \"payment_method\": \"wallet\", // if omitted, paystack is the default but wallet is to use in-app balance\n  \"redirect_url\": \"https://app.renta.ng/billing/callback\" // optional\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -22454,7 +22598,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"plan_id\": \"{{boost_plan_id}}\",\n    \"state\": \"{{state}}\" // optional, but this handles the state of preference to boost the listing to\n}",
+                  "raw": "{\n    \"plan_id\": \"{{boost_plan_id}}\",\n    \"payment_method\": \"wallet\", // if omitted, paystack is the default but wallet is to use in-app balance\n    \"state\": \"{{state}}\" // optional, but this handles the state of preference to boost the listing to\n}",
                   "options": {
                     "raw": {
                       "language": "json"

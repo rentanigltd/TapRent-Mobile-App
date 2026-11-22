@@ -19,6 +19,8 @@ export default function PublicServiceProviderProfileScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
     id?: string | string[];
+    userId?: string;
+    profileId?: string;
     name?: string;
     avatar?: string;
     trade?: string;
@@ -60,12 +62,33 @@ export default function PublicServiceProviderProfileScreen() {
     providerData?.trade ||
     params.trade ||
     'Professional Artisan & Specialist';
-  const providerRating =
-    typeof providerData?.rating === 'number'
-      ? providerData.rating
-      : params.rating
-      ? parseFloat(params.rating)
-      : 4.9;
+  const rawTotalReviews =
+    typeof (providerData as any)?.total_reviews === 'number'
+      ? (providerData as any).total_reviews
+      : typeof (providerData as any)?.reviews_count === 'number'
+        ? (providerData as any).reviews_count
+        : undefined;
+  const rawProviderRating =
+    typeof (providerData as any)?.average_rating === 'number'
+      ? (providerData as any).average_rating
+      : typeof providerData?.rating === 'number'
+        ? providerData.rating
+        : params.rating && params.rating.trim() !== ''
+          ? parseFloat(params.rating)
+          : null;
+  const providerRating: number | null =
+    rawProviderRating !== null &&
+    Number.isFinite(rawProviderRating) &&
+    rawProviderRating > 0 &&
+    (rawTotalReviews === undefined || rawTotalReviews > 0)
+      ? rawProviderRating
+      : null;
+
+  const recipientUserId =
+    (typeof providerData?.user_id === 'string' && providerData.user_id.trim()) ||
+    (typeof params.userId === 'string' && params.userId.trim()) ||
+    '';
+
   const completedJobsCount =
     typeof providerData?.completed_jobs_count === 'number'
       ? providerData.completed_jobs_count
@@ -76,14 +99,15 @@ export default function PublicServiceProviderProfileScreen() {
       : params.location || params.state || 'Operational across Nigeria';
 
   const handleRequestService = () => {
-    if (!isValidProviderId) {
-      toast.error('Service provider details are unavailable.');
+    if (!recipientUserId) {
+      toast.error('Artisan user account is unavailable for direct requests. Please try again shortly.');
       return;
     }
     router.push({
       pathname: '/(app)/profile/service-request',
       params: {
-        providerId: providerId,
+        recipientId: recipientUserId,
+        providerId: providerData?.id || providerId,
         providerName: providerName,
         trade: providerTrade,
       },
@@ -145,8 +169,14 @@ export default function PublicServiceProviderProfileScreen() {
         {/* Rating & Stats Grid */}
         <View style={styles.statsGrid}>
           <View style={styles.gridCard}>
-            <Ionicons name="star" size={24} color="#F59E0B" />
-            <Text style={styles.gridValue}>{providerRating.toFixed(1)} / 5.0</Text>
+            <Ionicons
+              name="star"
+              size={24}
+              color={providerRating !== null ? '#F59E0B' : Palette.neutrals.ash}
+            />
+            <Text style={styles.gridValue}>
+              {providerRating !== null ? `${providerRating.toFixed(1)} / 5.0` : 'Not rated yet'}
+            </Text>
             <Text style={styles.gridLabel}>Client Rating</Text>
           </View>
 

@@ -155,7 +155,7 @@ export const DirectoryListContent: React.FC<DirectoryListContentProps> = React.m
           onToggleBookmark={() => onToggleBookmark(item.id, item.full_name)}
           onPress={() => onOpenServiceProviderProfile?.(item)}
           onRequestService={() =>
-            onRequestService(item.id, item.full_name, 'Service Provider')
+            onRequestService(item.user_id || '', item.full_name, 'Service Provider')
           }
         />
       )}

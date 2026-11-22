@@ -168,7 +168,11 @@ export function StepOneLocationForm({
   setLga,
   onNextStep,
 }: StepOneLocationFormProps) {
-  const currentSubtypes = SUBTYPES_BY_LISTING_TYPE[listingType] || SUBTYPES_BY_LISTING_TYPE.apartment;
+  const baseSubtypes = SUBTYPES_BY_LISTING_TYPE[listingType] || SUBTYPES_BY_LISTING_TYPE.apartment;
+  const currentSubtypes =
+    category && !baseSubtypes.includes(category)
+      ? [category, ...baseSubtypes]
+      : baseSubtypes;
 
   const handleTypeSelect = (selectedType: ListingType) => {
     setListingType?.(selectedType);

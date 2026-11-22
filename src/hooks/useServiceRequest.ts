@@ -108,13 +108,13 @@ export function useServiceRequest() {
       const categoryObj = TRADE_CATEGORIES.find((c) => c.id === selectedTrade);
       const tradeLabel = categoryObj?.label || selectedTrade;
 
-      // Determine recipient: from search params or active tenancy record
+      // Determine recipient user UUID strictly (recipientId is the authoritative user UUID)
       const targetRecipientId =
-        params.providerId ||
         params.recipientId ||
         params.landlordId ||
         activeTenancyRes?.data?.landlord_id ||
-        activeTenancyRes?.data?.landlord?.id;
+        activeTenancyRes?.data?.landlord?.id ||
+        params.providerId;
 
       if (!targetRecipientId) {
         modal.info({

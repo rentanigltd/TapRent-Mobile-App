@@ -33,7 +33,19 @@ export const DirectoryAgentCard: React.FC<DirectoryAgentCardProps> = React.memo(
     agent.verification_status === 'verified' ||
     agent.is_email_verified ||
     agent.is_phone_verified;
-  const rating = agent.rating || 5.0;
+  const rawTotalReviews = (agent as any)?.total_reviews ?? (agent as any)?.reviews_count;
+  const rawRating =
+    typeof (agent as any)?.average_rating === 'number'
+      ? (agent as any).average_rating
+      : typeof agent.rating === 'number'
+        ? agent.rating
+        : null;
+  const rating: number | null =
+    rawRating !== null &&
+      rawRating > 0 &&
+      (typeof rawTotalReviews !== 'number' || rawTotalReviews > 0)
+      ? rawRating
+      : null;
 
   return (
     <View style={styles.card}>
@@ -86,8 +98,10 @@ export const DirectoryAgentCard: React.FC<DirectoryAgentCardProps> = React.memo(
 
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
-            <Ionicons name="star" size={14} color="#F59E0B" />
-            <Text style={styles.statText}>{rating.toFixed(1)} Rating</Text>
+            <Ionicons name="star" size={14} color={rating !== null ? '#F59E0B' : Palette.neutrals.ash} />
+            <Text style={styles.statText}>
+              {rating !== null ? `${rating.toFixed(1)} Rating` : 'Not rated yet'}
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
@@ -181,8 +195,9 @@ const styles = StyleSheet.create({
   },
   cardName: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     color: Palette.neutrals.ink,
+    textTransform: 'capitalize',
   },
   verifiedBadge: {
     flexDirection: 'row',

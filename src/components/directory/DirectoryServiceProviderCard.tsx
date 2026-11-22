@@ -68,8 +68,16 @@ export const DirectoryServiceProviderCard: React.FC<DirectoryServiceProviderCard
 
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
-            <Ionicons name="star" size={14} color="#F59E0B" />
-            <Text style={styles.statText}>{serviceProvider.rating.toFixed(1)} Rating</Text>
+            <Ionicons
+              name="star"
+              size={14}
+              color={serviceProvider.rating !== null ? '#F59E0B' : Palette.neutrals.ash}
+            />
+            <Text style={styles.statText}>
+              {serviceProvider.rating !== null
+                ? `${serviceProvider.rating.toFixed(1)} Rating`
+                : 'Not rated yet'}
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>

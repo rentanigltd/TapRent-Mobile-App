@@ -39,6 +39,10 @@ import {
   splitBatchSlotConfigIntoChunks,
   validateDraftSlotConfig,
 } from "@/utils/listingSlots";
+import {
+  resolveBackendSubtype,
+  resolveCategoryDisplayLabel,
+} from "@/utils/listingSubtypes";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -384,17 +388,42 @@ export function useCreateListing() {
     if (isEditMode && propertyToEdit && !hasHydrated.current) {
       hasHydrated.current = true;
 
+      const hydratedListingType = (propertyToEdit.listing_type || "apartment") as ListingType;
       if (propertyToEdit.listing_type) {
-        setListingType(propertyToEdit.listing_type as ListingType);
+        setListingType(hydratedListingType);
       }
       if (propertyToEdit.status) {
         setListingStatus(propertyToEdit.status as ListingStatus);
       }
-      if (propertyToEdit.title) {
+
+      const rawDetails = (propertyToEdit.details || {}) as Record<string, any>;
+      const rawSubtype =
+        rawDetails.commercial_type ||
+        rawDetails.office_type ||
+        rawDetails.warehouse_type ||
+        rawDetails.apartment_type ||
+        rawDetails.house_type ||
+        rawDetails.zoning ||
+        propertyToEdit.subtype ||
+        "";
+
+      if (rawSubtype) {
+        setSubtype(String(rawSubtype));
+        if (hydratedListingType === "commercial") {
+          setCommercialType(String(rawSubtype));
+        } else if (hydratedListingType === "office") {
+          setOfficeType(String(rawSubtype));
+        } else if (hydratedListingType === "warehouse") {
+          setWarehouseType(String(rawSubtype));
+        } else if (hydratedListingType === "land") {
+          setZoning(String(rawSubtype));
+        }
+        const displayLabel = resolveCategoryDisplayLabel(hydratedListingType, String(rawSubtype));
+        if (displayLabel) {
+          setCategory(displayLabel);
+        }
+      } else if (propertyToEdit.title) {
         setCategory(propertyToEdit.title);
-      }
-      if (propertyToEdit.subtype) {
-        setSubtype(propertyToEdit.subtype);
       }
 
       // Address & Location
@@ -490,6 +519,23 @@ export function useCreateListing() {
   const handleSelectListingType = (newType: ListingType) => {
     isUserInteractingListingType.current = true;
     setListingType(newType);
+  };
+
+  const handleSelectCategory = (selectedLabel: string) => {
+    setCategory(selectedLabel);
+    const resolvedEnum = resolveBackendSubtype(listingType, selectedLabel);
+    if (resolvedEnum) {
+      setSubtype(resolvedEnum);
+      if (listingType === "commercial") {
+        setCommercialType(resolvedEnum);
+      } else if (listingType === "office") {
+        setOfficeType(resolvedEnum);
+      } else if (listingType === "warehouse") {
+        setWarehouseType(resolvedEnum);
+      } else if (listingType === "land") {
+        setZoning(resolvedEnum);
+      }
+    }
   };
 
   // Auto-sync category when listingType changes
@@ -977,12 +1023,17 @@ export function useCreateListing() {
           },
         },
       } as CreateLandListingPayload;
-    } else if (listingType === "commercial") {
+      } else if (listingType === "commercial") {
+      const resolvedCommercialType =
+        resolveBackendSubtype("commercial", category) ||
+        commercialType ||
+        subtype ||
+        "retail_shop";
       wrappedPayload = {
         commercial_listing: {
           ...basePayload,
           commercial_specifications: {
-            commercial_type: commercialType || "retail_shop",
+            commercial_type: resolvedCommercialType,
             floor_area_sqm: parseFloat(floorAreaSqm) || 100,
             layout_type: layoutType || "open_plan",
             has_main_road_frontage: hasMainRoadFrontage,
@@ -1130,8 +1181,13 @@ export function useCreateListing() {
           zoning: zoning,
         };
       } else if (listingType === "commercial") {
+        const resolvedCommercialType =
+          resolveBackendSubtype("commercial", category) ||
+          commercialType ||
+          subtype ||
+          "retail_shop";
         updatePayload.commercial_specifications = {
-          commercial_type: commercialType || "retail_shop",
+          commercial_type: resolvedCommercialType,
           floor_area_sqm: parseFloat(floorAreaSqm) || 100,
           layout_type: layoutType || "open_plan",
           has_main_road_frontage: hasMainRoadFrontage,
@@ -1527,7 +1583,7 @@ export function useCreateListing() {
     listingStatus,
     setListingStatus,
     category,
-    setCategory,
+    setCategory: handleSelectCategory,
     subtype,
     setSubtype,
     // Location

@@ -59,13 +59,17 @@ export function useDirectoryScreen() {
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
 
   const openServiceRequest = useCallback((id: string, name: string, role: string) => {
-    setSelectedRecipient({ id, name, role });
+    if (!id || !id.trim()) {
+      toast.error('Artisan account identifier is unavailable for direct service requests.');
+      return;
+    }
+    setSelectedRecipient({ id: id.trim(), name, role });
     setRequestTitle('');
     setRequestDescription('');
     setRequestUrgency('Normal');
     setRequestDate('Today');
     setRequestModalVisible(true);
-  }, []);
+  }, [toast]);
 
   const closeServiceRequest = useCallback(() => {
     setRequestModalVisible(false);
@@ -121,6 +125,7 @@ export function useDirectoryScreen() {
       modal.error({
         title: 'Request Failed',
         message:
+          err?.data?.error ||
           err?.data?.message ||
           err?.message ||
           'Failed to submit service request.',
@@ -255,11 +260,13 @@ export function useDirectoryScreen() {
     router.push({
       pathname: '/(app)/directory/service-provider/[id]',
       params: {
-        id: sp.id,
+        id: sp.user_id || sp.id,
+        userId: sp.user_id || '',
+        profileId: sp.id,
         name: sp.full_name,
         avatar: sp.avatar_url || '',
         trade: sp.trade,
-        rating: String(sp.rating),
+        rating: sp.rating !== null ? String(sp.rating) : '',
         location: sp.location,
       },
     } as any);
