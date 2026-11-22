@@ -399,17 +399,25 @@ export function useHome() {
   const displayedSponsoredProperties = useMemo(() => {
     if (!sponsoredProperties || sponsoredProperties.length === 0) return [];
     const favMap = new Map((allProperties || []).filter(Boolean).map((p) => [p.id, p.isFavorite]));
-    return (sponsoredProperties || [])
+    const hydratedSponsored = (sponsoredProperties || [])
       .filter(Boolean)
+      .filter((p) => {
+        if (selectedAgentFilter?.id) {
+          return String(p.owner_id || '') === String(selectedAgentFilter.id);
+        }
+        return true;
+      })
       .map((p) => ({
         ...p,
         isFavorite: Boolean(favMap.get(p.id) ?? p.isFavorite ?? false),
       }));
-  }, [sponsoredProperties, allProperties]);
+
+    return filterPropertiesList(hydratedSponsored, filters, searchQuery);
+  }, [sponsoredProperties, allProperties, selectedAgentFilter, filters, searchQuery]);
 
   const sponsoredIdSet = useMemo(
-    () => new Set((sponsoredProperties || []).filter(Boolean).map((sp) => String(sp.id))),
-    [sponsoredProperties]
+    () => new Set(displayedSponsoredProperties.map((sp) => String(sp.id))),
+    [displayedSponsoredProperties]
   );
 
   // Dynamic Filter Engine listening directly to source property listing data

@@ -68,8 +68,10 @@ export function PorterHeroCard({
                 numberOfLines={1}
               >
                 {leaseSummary?.hasActiveLease
-                  ? leaseSummary.paymentStatusShort || 'Unavailable'
-                  : '—'}
+                  ? leaseSummary.isPaymentVerified
+                    ? leaseSummary.paymentStatusShort || 'Coming soon…'
+                    : 'Coming soon…'
+                  : 'Coming soon…'}
               </Text>
               <Text style={styles.metricLabel}>Payment Status</Text>
             </View>

@@ -137,8 +137,10 @@ export function TenantLeaseCard({
           ? 'Tenancy ends today'
           : `Tenancy ends in ${days} day${days === 1 ? '' : 's'}`);
 
-  const paymentLabel = summary.paymentStatus || 'Payment status unavailable';
   const isPaymentVerified = Boolean(summary.isPaymentVerified);
+  const paymentLabel = isPaymentVerified
+    ? summary.paymentStatus || 'Coming soon…'
+    : 'Coming soon…';
   const paymentCode = summary.paymentStatusCode || 'unavailable';
 
   const handleMessageLandlord = () => {
@@ -237,7 +239,9 @@ export function TenantLeaseCard({
           <Text style={styles.detailSub}>
             {summary.paymentFrequency || 'Annually'} billing
           </Text>
-          <Text style={styles.detailSub}>{paymentLabel}</Text>
+          <Text style={styles.detailSub}>
+            Payment Status: {paymentLabel}
+          </Text>
         </View>
       </View>
 

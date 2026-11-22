@@ -1,3 +1,4 @@
+import { ReviewForm } from '@/components/review/ReviewForm';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import {
@@ -272,6 +273,19 @@ export default function CalendarScreen() {
 
   // 3. Inventory Log & Complete Modal
   const [inventoryModalVisible, setInventoryModalVisible] = useState(false);
+
+  // 4. Rate Property Modal (POST /reviews for listing)
+  const [ratePropertyModalVisible, setRatePropertyModalVisible] = useState(false);
+  const [targetRatePropertyId, setTargetRatePropertyId] = useState<string>('');
+
+  const openRatePropertyModal = (propId: string) => {
+    if (!propId) {
+      toast.error('Property details unavailable for rating.');
+      return;
+    }
+    setTargetRatePropertyId(propId);
+    setRatePropertyModalVisible(true);
+  };
   const [inventoryLog, setInventoryLog] = useState<InventoryChecklistData>({
     running_water: true,
     dedicated_prepaid_meter: true,
@@ -677,9 +691,9 @@ export default function CalendarScreen() {
         {
           !isCompleted && !isCancelled ? (
             <View style={styles.cardActionsContainer}>
-              {/* Primary Action Row: Post-Inspection Phase */}
+              {/* Primary Action Row: Rate This Property */}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-                {isTenant && (
+                {isTenant && Boolean(propertyId) && (
                   <TouchableOpacity
                     style={{
                       flexDirection: 'row',
@@ -691,21 +705,11 @@ export default function CalendarScreen() {
                       gap: 4,
                     }}
                     activeOpacity={0.85}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/(app)/property/post-inspection',
-                        params: {
-                          inspectionId: bookingId,
-                          propertyTitle: encodeURIComponent(propertyTitle),
-                          date: item.computedDate || selectedDateIso,
-                          time: timeDisplay,
-                        },
-                      } as any)
-                    }
+                    onPress={() => openRatePropertyModal(propertyId)}
                   >
-                    <Ionicons name="clipboard-outline" size={14} color="#FFFFFF" />
-                    <Text style={{ fontSize: 12, fontFamily: 'P700', color: Palette.neutrals.white, }}>
-                      Post-Inspection Phase
+                    <Ionicons name="star-outline" size={14} color="#FFFFFF" />
+                    <Text style={{ fontSize: 12, fontFamily: 'P700', color: Palette.neutrals.white }}>
+                      Rate This Property
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -776,14 +780,21 @@ export default function CalendarScreen() {
             </View>
           ) : (
             <View style={styles.finishedActionsRow}>
-              <InspectionAccuracyAction
-                bookingId={bookingId}
-                isCompleted={isCompleted}
-                isTenant={isTenant}
-                isLocallyReviewed={reviewedInspectionIds.includes(bookingId)}
-                onOpenInventoryModal={openInventoryModal}
-                onLogDetected={markInspectionReviewed}
-              />
+              {isTenant && isCompleted && Boolean(propertyId) && (
+                <TouchableOpacity
+                  style={styles.completeBtn}
+                  activeOpacity={0.85}
+                  onPress={() => openRatePropertyModal(propertyId)}
+                >
+                  <Ionicons
+                    name="star-outline"
+                    size={14}
+                    color="#FFFFFF"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.completeBtnText}>Rate This Property</Text>
+                </TouchableOpacity>
+              )}
 
               <TouchableOpacity
                 style={styles.dismissLinkBtn}
@@ -1711,6 +1722,17 @@ onClose = { handleCalendarPaystackClose }
 onCancel = { handleCalendarPaystackClose }
 onSuccess = { handleCalendarPaystackSuccess }
 onVerifyEntitlement = { handleCalendarPaystackVerify }
+  />
+
+  {/* Rate This Property Modal (POST /reviews) */}
+  <ReviewForm
+    visible={ratePropertyModalVisible}
+    onClose={() => {
+      setRatePropertyModalVisible(false);
+      setTargetRatePropertyId('');
+    }}
+    targetType="listing"
+    targetId={targetRatePropertyId}
   />
     </SafeAreaView >
   );
