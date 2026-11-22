@@ -28,6 +28,9 @@ interface StepOneLocationFormProps {
   setNearestBusStop: (val: string) => void;
   houseNumber: string;
   setHouseNumber: (val: string) => void;
+  propertyDescription?: string;
+  setPropertyDescription?: (val: string) => void;
+  maxDescriptionLength?: number;
   stateName: string;
   statesList: any[];
   isLoadingStates: boolean;
@@ -158,6 +161,9 @@ export function StepOneLocationForm({
   setNearestBusStop,
   houseNumber,
   setHouseNumber,
+  propertyDescription = "",
+  setPropertyDescription,
+  maxDescriptionLength = 500,
   stateName,
   statesList,
   isLoadingStates,
@@ -349,6 +355,40 @@ export function StepOneLocationForm({
         </View>
       </View>
 
+      {/* 5. PROPERTY DESCRIPTION (M-01) */}
+      {setPropertyDescription && (
+        <View style={styles.descriptionSection}>
+          <View style={styles.descriptionHeaderRow}>
+            <Text style={styles.label}>Property Description</Text>
+            <Text
+              style={[
+                styles.charCounter,
+                propertyDescription.length >= maxDescriptionLength &&
+                  styles.charCounterLimit,
+              ]}
+            >
+              {propertyDescription.length}/{maxDescriptionLength}
+            </Text>
+          </View>
+          <TextInput
+            style={styles.descriptionInput}
+            value={propertyDescription}
+            onChangeText={(text) =>
+              setPropertyDescription(text.slice(0, maxDescriptionLength))
+            }
+            placeholder="Describe key highlights, access roads, utilities, or terms..."
+            placeholderTextColor="#9CA3AF"
+            multiline
+            numberOfLines={4}
+            maxLength={maxDescriptionLength}
+            textAlignVertical="top"
+          />
+          <Text style={styles.descriptionHelper}>
+            Leave blank to auto-generate a summary from your property specs. Property title is generated from property type and area.
+          </Text>
+        </View>
+      )}
+
       <TouchableOpacity
         style={styles.postBtn}
         onPress={onNextStep}
@@ -516,6 +556,44 @@ const styles = StyleSheet.create({
     fontFamily: "P400",
     fontSize: 13,
     color: Palette.neutrals.ink,
+  },
+  descriptionSection: {
+    gap: 6,
+  },
+  descriptionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  charCounter: {
+    ...Typography.caption,
+    fontFamily: "P500",
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+  },
+  charCounterLimit: {
+    color: Palette.semantic.error,
+    fontFamily: "P700",
+  },
+  descriptionInput: {
+    minHeight: 96,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+    backgroundColor: "#F9FAFB",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: "P400",
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+  },
+  descriptionHelper: {
+    ...Typography.caption,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    fontSize: 11,
+    lineHeight: 16,
   },
   postBtn: {
     backgroundColor: Palette.primary.darkGreen,

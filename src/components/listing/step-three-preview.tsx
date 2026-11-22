@@ -37,6 +37,7 @@ export interface StepThreePreviewProps {
   street?: string;
   houseNumber?: string;
   nearestBusStop?: string;
+  propertyDescription?: string;
   // Residential
   hasModernFacilities: boolean;
   isStoreyBuilding: boolean;
@@ -114,6 +115,7 @@ export function StepThreePreviewForm({
   street,
   houseNumber,
   nearestBusStop,
+  propertyDescription = "",
   hasModernFacilities,
   isStoreyBuilding,
   stories = "1",
@@ -369,6 +371,15 @@ export function StepThreePreviewForm({
             />
             <Text style={styles.busStopText}>
               Landmark: Near {nearestBusStop}
+            </Text>
+          </View>
+        )}
+
+        {Boolean(propertyDescription && propertyDescription.trim()) && (
+          <View style={styles.descriptionPreviewBox}>
+            <Text style={styles.descriptionPreviewLabel}>Description</Text>
+            <Text style={styles.descriptionPreviewText}>
+              {propertyDescription.trim()}
             </Text>
           </View>
         )}
@@ -1464,5 +1475,26 @@ const styles = StyleSheet.create({
     fontFamily: "P400",
     color: Palette.neutrals.ash,
     lineHeight: 17,
+  },
+  descriptionPreviewBox: {
+    marginTop: SpacingScale.xs,
+    padding: SpacingScale.sm,
+    borderRadius: 10,
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    gap: 4,
+  },
+  descriptionPreviewLabel: {
+    ...Typography.caption,
+    fontFamily: "P700",
+    color: Palette.primary.darkGreen,
+    fontSize: 11,
+  },
+  descriptionPreviewText: {
+    ...Typography.bodyS,
+    fontFamily: "P400",
+    color: Palette.neutrals.charcoal,
+    lineHeight: 19,
   },
 });

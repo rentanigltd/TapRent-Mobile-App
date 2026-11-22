@@ -605,3 +605,17 @@ export interface GetPropertiesParams {
   max_floor_area_sqm?: number;
 }
 
+export interface PropertyPaginationMeta {
+  current_page: number;
+  per_page: number;
+  total_records: number;
+  total_pages: number;
+  has_next: boolean;
+  has_prev: boolean;
+}
+
+export interface PaginatedPropertiesResult {
+  properties: Property[];
+  pagination: PropertyPaginationMeta;
+}
+

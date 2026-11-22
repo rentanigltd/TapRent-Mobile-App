@@ -5,7 +5,9 @@ import {
   FavoritesResponseData,
   FavoriteStatusResponseData,
   GetPropertiesParams,
+  PaginatedPropertiesResult,
   Property,
+  PropertyPaginationMeta,
   RevalidatePropertyResponseData,
 } from '@/types/property';
 
@@ -298,84 +300,185 @@ export const normalizeProperty = (item: any): Property => {
   };
 };
 
+export function buildPropertiesQueryUrl(params?: GetPropertiesParams | void): string {
+  const queryParams = new URLSearchParams();
+  if (params?.search?.trim()) {
+    queryParams.append('search', params.search.trim());
+  }
+  if (params?.owner_id) {
+    queryParams.append('owner_id', params.owner_id);
+  }
+  if (params?.listing_type && params.listing_type !== 'all') {
+    queryParams.append('listing_type', params.listing_type);
+  }
+  if (params?.state && params.state !== 'all') {
+    queryParams.append('state', params.state);
+  }
+  if (params?.city && params.city !== 'all') {
+    queryParams.append('city', params.city);
+  }
+  if (params?.lga && params.lga !== 'all') {
+    queryParams.append('lga', params.lga);
+  }
+  if (params?.area) {
+    queryParams.append('area', params.area);
+  }
+  if (params?.min_price !== undefined) {
+    queryParams.append('min_price', String(params.min_price));
+  }
+  if (params?.max_price !== undefined) {
+    queryParams.append('max_price', String(params.max_price));
+  }
+  if (params?.bedrooms !== undefined) {
+    queryParams.append('bedrooms', String(params.bedrooms));
+  }
+  if (params?.bathrooms !== undefined) {
+    queryParams.append('bathrooms', String(params.bathrooms));
+  }
+  if (params?.is_serviced !== undefined) {
+    queryParams.append('is_serviced', String(params.is_serviced));
+  }
+  if (params?.has_bq !== undefined) {
+    queryParams.append('has_bq', String(params.has_bq));
+  }
+  if (params?.has_swimming_pool !== undefined) {
+    queryParams.append('has_swimming_pool', String(params.has_swimming_pool));
+  }
+  if (params?.title_type) {
+    queryParams.append('title_type', params.title_type);
+  }
+  if (params?.sort_by) {
+    queryParams.append('sort_by', params.sort_by);
+  }
+  if (params?.sort_order) {
+    queryParams.append('sort_order', params.sort_order);
+  }
+  if (params?.page !== undefined) {
+    queryParams.append('page', String(params.page));
+  }
+  if (params?.limit !== undefined) {
+    queryParams.append('limit', String(params.limit));
+  }
+
+  const queryString = queryParams.toString();
+  return `/properties${queryString ? `?${queryString}` : ''}`;
+}
+
+export function extractPropertiesPagination(
+  response: any,
+  requestedPage: number = 1,
+  requestedLimit: number = 20
+): PaginatedPropertiesResult {
+  let rawList: any[] = [];
+  if (Array.isArray(response)) {
+    rawList = response;
+  } else if (response?.data && Array.isArray(response.data.properties)) {
+    rawList = response.data.properties;
+  } else if (response?.data && Array.isArray(response.data)) {
+    rawList = response.data;
+  }
+
+  const properties = rawList.map(normalizeProperty);
+  const rawPagination = response?.data?.pagination || response?.pagination;
+
+  if (rawPagination && typeof rawPagination === 'object') {
+    const currentPage = Number(rawPagination.current_page) || requestedPage;
+    const perPage = Number(rawPagination.per_page) || requestedLimit;
+    const totalRecords =
+      typeof rawPagination.total_records === 'number'
+        ? rawPagination.total_records
+        : properties.length;
+    const totalPages =
+      Number(rawPagination.total_pages) ||
+      Math.max(1, Math.ceil(totalRecords / Math.max(1, perPage)));
+    const hasNext =
+      typeof rawPagination.has_next === 'boolean'
+        ? rawPagination.has_next
+        : currentPage < totalPages;
+    const hasPrev =
+      typeof rawPagination.has_prev === 'boolean'
+        ? rawPagination.has_prev
+        : currentPage > 1;
+
+    return {
+      properties,
+      pagination: {
+        current_page: currentPage,
+        per_page: perPage,
+        total_records: totalRecords,
+        total_pages: totalPages,
+        has_next: hasNext,
+        has_prev: hasPrev,
+      },
+    };
+  }
+
+  // Fallback if a legacy endpoint omits the pagination object
+  const fallbackPagination: PropertyPaginationMeta = {
+    current_page: requestedPage,
+    per_page: requestedLimit,
+    total_records: properties.length,
+    total_pages: requestedPage,
+    has_next: false,
+    has_prev: requestedPage > 1,
+  };
+  return { properties, pagination: fallbackPagination };
+}
+
+/**
+ * Merges an incoming page of properties into the existing accumulated list,
+ * deduplicating by `property.id` while preserving authoritative backend order.
+ */
+export function mergePaginatedProperties(
+  existing: Property[],
+  incoming: Property[]
+): Property[] {
+  if (!incoming || incoming.length === 0) return existing || [];
+  const merged: Property[] = [];
+  const seenIds = new Set<string>();
+
+  for (const item of existing || []) {
+    if (!item || !item.id) continue;
+    const key = String(item.id);
+    if (!seenIds.has(key)) {
+      seenIds.add(key);
+      merged.push(item);
+    }
+  }
+
+  for (const item of incoming) {
+    if (!item || !item.id) continue;
+    const key = String(item.id);
+    if (!seenIds.has(key)) {
+      seenIds.add(key);
+      merged.push(item);
+    }
+  }
+
+  return merged;
+}
+
 export const propertiesApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getProperties: builder.query<Property[], GetPropertiesParams | void>({
-      query: (params) => {
-        const queryParams = new URLSearchParams();
-        if (params?.search?.trim()) {
-          queryParams.append('search', params.search.trim());
-        }
-        if (params?.owner_id) {
-          queryParams.append('owner_id', params.owner_id);
-        }
-        if (params?.listing_type && params.listing_type !== 'all') {
-          queryParams.append('listing_type', params.listing_type);
-        }
-        if (params?.state && params.state !== 'all') {
-          queryParams.append('state', params.state);
-        }
-        if (params?.city && params.city !== 'all') {
-          queryParams.append('city', params.city);
-        }
-        if (params?.lga && params.lga !== 'all') {
-          queryParams.append('lga', params.lga);
-        }
-        if (params?.area) {
-          queryParams.append('area', params.area);
-        }
-        if (params?.min_price !== undefined) {
-          queryParams.append('min_price', String(params.min_price));
-        }
-        if (params?.max_price !== undefined) {
-          queryParams.append('max_price', String(params.max_price));
-        }
-        if (params?.bedrooms !== undefined) {
-          queryParams.append('bedrooms', String(params.bedrooms));
-        }
-        if (params?.bathrooms !== undefined) {
-          queryParams.append('bathrooms', String(params.bathrooms));
-        }
-        if (params?.is_serviced !== undefined) {
-          queryParams.append('is_serviced', String(params.is_serviced));
-        }
-        if (params?.has_bq !== undefined) {
-          queryParams.append('has_bq', String(params.has_bq));
-        }
-        if (params?.has_swimming_pool !== undefined) {
-          queryParams.append('has_swimming_pool', String(params.has_swimming_pool));
-        }
-        if (params?.title_type) {
-          queryParams.append('title_type', params.title_type);
-        }
-        if (params?.sort_by) {
-          queryParams.append('sort_by', params.sort_by);
-        }
-        if (params?.sort_order) {
-          queryParams.append('sort_order', params.sort_order);
-        }
-        if (params?.page !== undefined) {
-          queryParams.append('page', String(params.page));
-        }
-        if (params?.limit !== undefined) {
-          queryParams.append('limit', String(params.limit));
-        }
-
-        const queryString = queryParams.toString();
-        return `/properties${queryString ? `?${queryString}` : ''}`;
-      },
+      query: (params) => buildPropertiesQueryUrl(params),
       providesTags: ['Properties'],
-      transformResponse: (response: any) => {
-        let rawList: any[] = [];
-        if (Array.isArray(response)) {
-          rawList = response;
-        } else if (response?.data && Array.isArray(response.data.properties)) {
-          rawList = response.data.properties;
-        } else if (response?.data && Array.isArray(response.data)) {
-          rawList = response.data;
-        }
-        return rawList.map(normalizeProperty);
-      },
+      transformResponse: (response: any) =>
+        extractPropertiesPagination(response).properties,
+    }),
+
+    getPropertiesPaginated: builder.query<
+      PaginatedPropertiesResult,
+      GetPropertiesParams | void
+    >({
+      query: (params) => buildPropertiesQueryUrl(params),
+      providesTags: ['Properties'],
+      transformResponse: (response: any, _meta, arg) =>
+        extractPropertiesPagination(
+          response,
+          arg && typeof arg === 'object' && arg.page ? arg.page : 1,
+          arg && typeof arg === 'object' && arg.limit ? arg.limit : 20
+        ),
     }),
 
     getPropertyById: builder.query<Property, string>({
@@ -537,6 +640,7 @@ export const propertiesApi = api.injectEndpoints({
 
 export const {
   useGetPropertiesQuery,
+  useGetPropertiesPaginatedQuery,
   useGetPropertyByIdQuery,
   useGetFavoritesQuery,
   useGetFavoriteStatusQuery,

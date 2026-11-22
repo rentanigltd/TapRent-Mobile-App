@@ -517,6 +517,8 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.primary.darkGreen,
     fontSize: 11,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   trialHighlight: {
     fontFamily: 'P700',

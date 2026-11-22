@@ -10,7 +10,7 @@ import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Home = () => {
@@ -24,6 +24,12 @@ const Home = () => {
         handleCreateListingPress,
         greeting,
         isFetchingProperties,
+        isLoadingMore,
+        hasMoreProperties,
+        isPaginationError,
+        isInitialLoadError,
+        handleLoadMore,
+        handleRetryLoadMore,
         isRefreshing,
         handleRefresh,
         filteredProperties,
@@ -139,6 +145,8 @@ const Home = () => {
                                 onToggleFavorite={handleToggleFavorite}
                                 refreshing={isRefreshing}
                                 onRefresh={handleRefresh}
+                                onEndReached={handleLoadMore}
+                                onEndReachedThreshold={0.4}
                                 ListHeaderComponent={
                                     sponsoredProperties.length > 0 ? (
                                         <SponsoredSection
@@ -148,21 +156,65 @@ const Home = () => {
                                         />
                                     ) : null
                                 }
+                                ListFooterComponent={
+                                    isLoadingMore ? (
+                                        <View style={styles.paginationFooter}>
+                                            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+                                            <Text style={styles.paginationFooterText}>Loading more properties...</Text>
+                                        </View>
+                                    ) : isPaginationError ? (
+                                        <View style={styles.paginationFooter}>
+                                            <Text style={styles.paginationErrorText}>
+                                                Could not load more properties.
+                                            </Text>
+                                            <TouchableOpacity
+                                                style={styles.retryLoadMoreBtn}
+                                                onPress={handleRetryLoadMore}
+                                                activeOpacity={0.8}
+                                            >
+                                                <Text style={styles.retryLoadMoreBtnText}>Retry</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    ) : !hasMoreProperties && filteredProperties.length > 0 ? (
+                                        <View style={styles.paginationFooter}>
+                                            <Text style={styles.paginationEndText}>
+                                                You have reached the end of available listings
+                                            </Text>
+                                        </View>
+                                    ) : null
+                                }
                                 ListEmptyComponent={
-                                    <View style={styles.emptyContainer}>
-                                        <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
-                                        <Text style={styles.emptyTitle}>No Properties Found</Text>
-                                        <Text style={styles.emptySubtitle}>
-                                            Try adjusting your filters or search terms.
-                                        </Text>
-                                        <TouchableOpacity
-                                            style={styles.resetButton}
-                                            onPress={handleResetFilters}
-                                            activeOpacity={0.8}
-                                        >
-                                            <Text style={styles.resetButtonText}>Reset Filters</Text>
-                                        </TouchableOpacity>
-                                    </View>
+                                    isInitialLoadError ? (
+                                        <View style={styles.emptyContainer}>
+                                            <Ionicons name="cloud-offline-outline" size={48} color={Palette.semantic.error} />
+                                            <Text style={styles.emptyTitle}>Unable to Load Properties</Text>
+                                            <Text style={styles.emptySubtitle}>
+                                                Check your internet connection and try again.
+                                            </Text>
+                                            <TouchableOpacity
+                                                style={styles.resetButton}
+                                                onPress={handleRetryLoadMore}
+                                                activeOpacity={0.8}
+                                            >
+                                                <Text style={styles.resetButtonText}>Retry</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    ) : (
+                                        <View style={styles.emptyContainer}>
+                                            <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
+                                            <Text style={styles.emptyTitle}>No Properties Found</Text>
+                                            <Text style={styles.emptySubtitle}>
+                                                Try adjusting your filters or search terms.
+                                            </Text>
+                                            <TouchableOpacity
+                                                style={styles.resetButton}
+                                                onPress={handleResetFilters}
+                                                activeOpacity={0.8}
+                                            >
+                                                <Text style={styles.resetButtonText}>Reset Filters</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    )
                                 }
                             />
                         )}
@@ -237,6 +289,43 @@ const styles = StyleSheet.create({
         ...Typography.bodyS,
         fontFamily: 'P700',
         color: Palette.neutrals.white,
+    },
+    paginationFooter: {
+        paddingVertical: SpacingScale.md,
+        paddingHorizontal: SpacingScale.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: SpacingScale.xs,
+    },
+    paginationFooterText: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        color: Palette.neutrals.ash,
+    },
+    paginationErrorText: {
+        ...Typography.caption,
+        fontFamily: 'P600',
+        color: Palette.semantic.error,
+        textAlign: 'center',
+    },
+    paginationEndText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
+        textAlign: 'center',
+    },
+    retryLoadMoreBtn: {
+        backgroundColor: Palette.primary.paleGreen,
+        borderWidth: 1,
+        borderColor: Palette.primary.darkGreen,
+        paddingHorizontal: SpacingScale.md,
+        paddingVertical: SpacingScale.xs,
+        borderRadius: 8,
+    },
+    retryLoadMoreBtnText: {
+        ...Typography.caption,
+        fontFamily: 'P700',
+        color: Palette.primary.darkGreen,
     },
     agentFilterBanner: {
         flexDirection: 'row',

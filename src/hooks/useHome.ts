@@ -3,9 +3,10 @@ import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
 import {
+  mergePaginatedProperties,
   useAddFavoriteMutation,
   useGetFavoritesQuery,
-  useGetPropertiesQuery,
+  useGetPropertiesPaginatedQuery,
   useGetSponsoredPropertiesQuery,
   useRemoveFavoriteMutation,
 } from '@/services/propertiesApi';
@@ -262,6 +263,13 @@ export function useHome() {
     }
   };
 
+  const HOME_PAGE_LIMIT = 20;
+  const [page, setPage] = useState(1);
+  const [accumulatedProperties, setAccumulatedProperties] = useState<Property[]>([]);
+  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [matchAlertModalVisible, setMatchAlertModalVisible] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
 
@@ -272,16 +280,52 @@ export function useHome() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const propertyQueryParams = useMemo<GetPropertiesParams | undefined>(() => {
-    const params: GetPropertiesParams = {};
+  // Reset pagination to page 1 whenever search, agent filter, or server-side filters change
+  const filterResetKey = useMemo(
+    () =>
+      JSON.stringify({
+        agentId: selectedAgentFilter?.id || '',
+        search: debouncedSearchQuery,
+        category: filters.category,
+        state: filters.state,
+        city: filters.city,
+        lga: filters.lga,
+        type: filters.type,
+        price: filters.price,
+        bedrooms: filters.bedrooms,
+        bathrooms: filters.bathrooms,
+        amenities: filters.amenities,
+      }),
+    [selectedAgentFilter?.id, debouncedSearchQuery, filters]
+  );
+
+  useEffect(() => {
+    setPage(1);
+    setAccumulatedProperties([]);
+  }, [filterResetKey]);
+
+  const propertyQueryParams = useMemo<GetPropertiesParams>(() => {
+    const params: GetPropertiesParams = {
+      page,
+      limit: HOME_PAGE_LIMIT,
+    };
     if (selectedAgentFilter?.id) {
       params.owner_id = selectedAgentFilter.id;
     }
     if (debouncedSearchQuery) {
       params.search = debouncedSearchQuery;
     }
-    return Object.keys(params).length > 0 ? params : undefined;
-  }, [selectedAgentFilter, debouncedSearchQuery]);
+    if (filters.state && filters.state !== 'all') {
+      params.state = filters.state;
+    }
+    if (filters.city && filters.city.trim() && filters.city !== 'all') {
+      params.city = filters.city.trim();
+    }
+    if (filters.lga && filters.lga.trim() && filters.lga !== 'all') {
+      params.lga = filters.lga.trim();
+    }
+    return params;
+  }, [page, selectedAgentFilter, debouncedSearchQuery, filters.state, filters.city, filters.lga]);
 
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
@@ -301,11 +345,46 @@ export function useHome() {
     !isSupportedMobileRole(activeRole) || !isSupportedMobileRole(accountType);
 
   const {
-    data: liveProperties,
-    isLoading: isFetchingProperties,
+    data: paginatedPropertiesData,
+    isLoading: isInitialPropertiesLoading,
     isFetching: isFetchingPropertiesRaw,
+    isError: isPropertiesError,
     refetch: refetchProperties,
-  } = useGetPropertiesQuery(propertyQueryParams, { skip: isServiceProvider });
+  } = useGetPropertiesPaginatedQuery(propertyQueryParams, { skip: isServiceProvider });
+
+  const liveProperties = paginatedPropertiesData?.properties;
+  const paginationMeta = paginatedPropertiesData?.pagination;
+  const hasMoreProperties = Boolean(paginationMeta?.has_next);
+  const isLoadingMore = page > 1 && isFetchingPropertiesRaw;
+  const isPaginationError = page > 1 && isPropertiesError && !isFetchingPropertiesRaw;
+  const isInitialLoadError =
+    page === 1 && isPropertiesError && !isFetchingPropertiesRaw && accumulatedProperties.length === 0;
+  const isFetchingProperties =
+    isInitialPropertiesLoading || (page === 1 && isFetchingPropertiesRaw && accumulatedProperties.length === 0);
+
+  // Accumulate deduplicated pages as paginated results arrive
+  useEffect(() => {
+    if (!paginatedPropertiesData) return;
+    const incoming = paginatedPropertiesData.properties || [];
+    const currentPage = paginatedPropertiesData.pagination?.current_page ?? page;
+    if (currentPage <= 1) {
+      setAccumulatedProperties(mergePaginatedProperties([], incoming));
+    } else {
+      setAccumulatedProperties((prev) => mergePaginatedProperties(prev, incoming));
+    }
+  }, [paginatedPropertiesData, page]);
+
+  const handleLoadMore = useCallback(() => {
+    if (isServiceProvider || isFetchingPropertiesRaw || !hasMoreProperties || isPaginationError) {
+      return;
+    }
+    setPage((prev) => prev + 1);
+  }, [isServiceProvider, isFetchingPropertiesRaw, hasMoreProperties, isPaginationError]);
+
+  const handleRetryLoadMore = useCallback(() => {
+    if (isFetchingPropertiesRaw) return;
+    refetchProperties();
+  }, [isFetchingPropertiesRaw, refetchProperties]);
 
   const {
     data: sponsoredProperties = [],
@@ -325,10 +404,16 @@ export function useHome() {
     try {
       if (isServiceProvider) {
         await refetchProfile();
-      } else if (user) {
-        await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored(), refetchFavorites()]);
       } else {
-        await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored()]);
+        if (page !== 1) {
+          setPage(1);
+          setAccumulatedProperties([]);
+        }
+        if (user) {
+          await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored(), refetchFavorites()]);
+        } else {
+          await Promise.all([refetchProperties(), refetchProfile(), refetchSponsored()]);
+        }
       }
     } catch {
       // Ignore refresh error
@@ -339,20 +424,28 @@ export function useHome() {
 
   const allProperties = useSelector(selectAllProperties);
 
+  const hasActiveServerFilter = Boolean(
+    debouncedSearchQuery ||
+      selectedAgentFilter ||
+      (filters.state && filters.state !== 'all') ||
+      (filters.city && filters.city.trim() && filters.city !== 'all') ||
+      (filters.lga && filters.lga.trim() && filters.lga !== 'all')
+  );
+
   useEffect(() => {
-    if (!debouncedSearchQuery && !selectedAgentFilter && liveProperties && liveProperties.length > 0) {
+    if (!hasActiveServerFilter && accumulatedProperties.length > 0) {
       const serverFavIds = new Set(
         Array.isArray(favoritesRes?.data?.properties)
           ? favoritesRes.data.properties.map((p) => p.id)
           : []
       );
-      const merged = liveProperties.map((p) => ({
+      const merged = accumulatedProperties.map((p) => ({
         ...p,
         isFavorite: Boolean(p.isFavorite || serverFavIds.has(p.id)),
       }));
       dispatch(setProperties(merged));
     }
-  }, [liveProperties, favoritesRes, dispatch, debouncedSearchQuery, selectedAgentFilter]);
+  }, [accumulatedProperties, favoritesRes, dispatch, hasActiveServerFilter]);
 
   const [addFavorite] = useAddFavoriteMutation();
   const [removeFavorite] = useRemoveFavoriteMutation();
@@ -369,10 +462,6 @@ export function useHome() {
     return 'Good Evening';
   };
 
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
-  const [filterModalVisible, setFilterModalVisible] = useState(false);
-  const [matchAlertModalVisible, setMatchAlertModalVisible] = useState(false);
-
   const serverFavIds = useMemo(() => {
     return new Set(
       Array.isArray(favoritesRes?.data?.properties)
@@ -381,20 +470,23 @@ export function useHome() {
     );
   }, [favoritesRes]);
 
-  // Source property listing data: Read from live search query results when search/filter active, else fallback to Redux store
+  // Source property listing data: Read from accumulated paginated results, syncing favorite state from Redux/server
   const sourceProperties = useMemo(() => {
-    if (debouncedSearchQuery || selectedAgentFilter) {
-      return (liveProperties || [])
-        .filter(Boolean)
-        .map((p) => ({
-          ...p,
-          isFavorite: Boolean(p?.isFavorite || serverFavIds.has(p?.id)),
-        }));
-    }
-    return allProperties && allProperties.length > 0
-      ? allProperties.filter(Boolean)
-      : (liveProperties || []).filter(Boolean);
-  }, [debouncedSearchQuery, selectedAgentFilter, liveProperties, allProperties, serverFavIds]);
+    const reduxFavMap = new Map(
+      (allProperties || []).filter(Boolean).map((p) => [p.id, Boolean(p.isFavorite)])
+    );
+    const activeList =
+      accumulatedProperties.length > 0
+        ? accumulatedProperties
+        : !hasActiveServerFilter && allProperties.length > 0
+        ? allProperties
+        : liveProperties || [];
+
+    return activeList.filter(Boolean).map((p) => ({
+      ...p,
+      isFavorite: Boolean(reduxFavMap.get(p.id) ?? p.isFavorite ?? serverFavIds.has(p.id)),
+    }));
+  }, [accumulatedProperties, hasActiveServerFilter, allProperties, liveProperties, serverFavIds]);
 
   const displayedSponsoredProperties = useMemo(() => {
     if (!sponsoredProperties || sponsoredProperties.length === 0) return [];
@@ -529,6 +621,12 @@ export function useHome() {
     isUnsupportedRole,
     greeting: getGreeting(),
     isFetchingProperties,
+    isLoadingMore,
+    hasMoreProperties,
+    isPaginationError,
+    isInitialLoadError,
+    handleLoadMore,
+    handleRetryLoadMore,
     isRefreshing,
     handleRefresh,
     filteredProperties,

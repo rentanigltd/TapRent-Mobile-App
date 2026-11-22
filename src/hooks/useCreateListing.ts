@@ -27,7 +27,10 @@ import {
   ListingType,
   Property,
 } from "@/types/property";
-import { pickAndUploadMultipleImages } from "@/utils/cloudinary";
+import {
+  pickAndUploadImage,
+  pickAndUploadMultipleImages,
+} from "@/utils/cloudinary";
 import {
   DraftInspectionSlotConfig,
   MAX_AVAILABILITY_LIMIT,
@@ -52,6 +55,23 @@ export const FREE_LISTING_LIMIT_MODAL_TITLE = "Free Listing Limit Reached";
 export const FREE_LISTING_LIMIT_MODAL_MESSAGE =
   "You've reached your free property listing limit. Upgrade your subscription to publish more properties.";
 export const FREE_LISTING_LIMIT_UPGRADE_ROUTE = "/(app)/profile/premium";
+export const MAX_PROPERTY_DESCRIPTION_LENGTH = 500;
+
+/**
+ * Resolves the final `property_description` sent on POST /properties and PATCH /properties/:id.
+ * Preserves user-authored description (trimmed & capped at 500 chars) and falls back
+ * non-destructively to the existing/auto-generated description when left blank.
+ */
+export function resolveListingDescription(
+  userDescription: string | undefined | null,
+  fallbackDescription: string
+): string {
+  const trimmed = (userDescription || "").trim();
+  if (trimmed.length > 0) {
+    return trimmed.slice(0, MAX_PROPERTY_DESCRIPTION_LENGTH);
+  }
+  return (fallbackDescription || "").trim().slice(0, MAX_PROPERTY_DESCRIPTION_LENGTH);
+}
 
 /**
  * Extracts a user-friendly error message from RTK Query / backend API error shapes.
@@ -300,6 +320,7 @@ export function useCreateListing() {
   const [street, setStreet] = useState("");
   const [nearestBusStop, setNearestBusStop] = useState("");
   const [houseNumber, setHouseNumber] = useState("");
+  const [propertyDescription, setPropertyDescription] = useState("");
   const location = useLocationPicker("");
 
   // Media
@@ -438,6 +459,15 @@ export function useCreateListing() {
         const loc = propertyToEdit.location as any;
         if (loc.landmark) setNearestBusStop(loc.landmark);
         if (loc.estate_name) setEstateName(loc.estate_name);
+      }
+
+      // Description (M-01): prepopulate editable property_description from existing listing
+      const existingDesc =
+        typeof propertyToEdit.description === "string"
+          ? propertyToEdit.description.trim()
+          : "";
+      if (existingDesc && existingDesc.toLowerCase() !== "property listing") {
+        setPropertyDescription(existingDesc.slice(0, MAX_PROPERTY_DESCRIPTION_LENGTH));
       }
 
       // Remote Images (displayed without treating them as local newly-selected files)
@@ -642,6 +672,105 @@ export function useCreateListing() {
 
   const handleRemoveImage = (indexToRemove: number) => {
     setUploadedImages((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const handleAddCroppedImage = async () => {
+    if (uploadedImages.length >= 8) {
+      toast.info("Maximum 8 photos per property listing");
+      return;
+    }
+
+    let tempLocalUri: string | null = null;
+    try {
+      setIsUploadingImage(true);
+      setUploadProgress({ current: 0, total: 1 });
+
+      const secureUrl = await pickAndUploadImage({
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.85,
+        onImageSelected: (localUri) => {
+          tempLocalUri = localUri;
+          setUploadedImages((prev) => [...prev, localUri]);
+        },
+      });
+
+      if (!secureUrl) {
+        // User cancelled cropping/picking — leave existing photos untouched
+        if (tempLocalUri) {
+          setUploadedImages((prev) => prev.filter((item) => item !== tempLocalUri));
+        }
+        return;
+      }
+
+      setUploadedImages((prev) =>
+        tempLocalUri
+          ? prev.map((item) => (item === tempLocalUri ? secureUrl : item))
+          : [...prev, secureUrl]
+      );
+      setUploadProgress({ current: 1, total: 1 });
+      toast.success("Cropped photo uploaded");
+    } catch (err: any) {
+      if (tempLocalUri) {
+        setUploadedImages((prev) => prev.filter((item) => item !== tempLocalUri));
+      }
+      modal.error({
+        title: "Upload Failed",
+        message: err?.message || "Failed to crop and upload photo. Please try again.",
+      });
+    } finally {
+      setIsUploadingImage(false);
+      setUploadProgress(null);
+    }
+  };
+
+  const handleReplaceImageWithCrop = (indexToReplace: number) => {
+    if (indexToReplace < 0 || indexToReplace >= uploadedImages.length) {
+      return;
+    }
+    const previousUrl = uploadedImages[indexToReplace];
+
+    modal.info({
+      title: "Crop & Replace Photo",
+      message:
+        "Select and crop a new 4:3 photo to replace this image. Your current photo will stay unchanged if you cancel.",
+      confirmLabel: "Choose & Crop",
+      cancelLabel: "Cancel",
+      onConfirm: async () => {
+        try {
+          setIsUploadingImage(true);
+          setUploadProgress({ current: 0, total: 1 });
+
+          const secureUrl = await pickAndUploadImage({
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.85,
+          });
+
+          if (!secureUrl) {
+            // Cancelled — original image remains untouched
+            return;
+          }
+
+          setUploadedImages((prev) =>
+            prev.map((item, idx) =>
+              idx === indexToReplace && item === previousUrl ? secureUrl : item
+            )
+          );
+          setUploadProgress({ current: 1, total: 1 });
+          toast.success("Photo updated");
+        } catch (err: any) {
+          modal.error({
+            title: "Update Failed",
+            message:
+              err?.message || "Failed to replace photo. Your original photo was kept.",
+          });
+        } finally {
+          setIsUploadingImage(false);
+          setUploadProgress(null);
+        }
+      },
+    });
   };
 
   const handleOpenAddSlotModal = useCallback(() => {
@@ -912,6 +1041,25 @@ export function useCreateListing() {
           : Math.round((numericLegalFee / (numericPrice || 1)) * 100);
     }
 
+    const autoGeneratedDescription = `Newly listed ${category} in ${area}, ${city || location.lga}, ${location.stateName}. ${
+      listingType === "land"
+        ? `Size: ${landSizeSqm} sqm (${plotsCount} plot(s)). Title: ${titleType.toUpperCase()}. Topography: ${topography}.`
+        : listingType === "warehouse"
+        ? `Covered area: ${totalCoveredAreaSqm} sqm with ${clearCeilingHeight}m clear height and ${loadingDocksCount} loading docks.`
+        : listingType === "office"
+        ? `Office space: ${floorAreaSqm} sqm with ${workstationCapacity} workstations capacity.`
+        : listingType === "commercial"
+        ? `Commercial space: ${floorAreaSqm} sqm with main road frontage and ${footTrafficLevel} foot traffic.`
+        : `Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound || "secured compound"}.`
+    }`;
+
+    const resolvedPropertyDescription = resolveListingDescription(
+      propertyDescription,
+      isEditMode
+        ? propertyToEdit?.description || autoGeneratedDescription
+        : autoGeneratedDescription
+    );
+
     // Common Base Payload fields
     const basePayload = {
       status: listingStatus,
@@ -931,17 +1079,7 @@ export function useCreateListing() {
         phone: currentUserPhone,
         email: user?.email || "",
       },
-      property_description: `Newly listed ${category} in ${area}, ${city || location.lga}, ${location.stateName}. ${
-        listingType === "land"
-          ? `Size: ${landSizeSqm} sqm (${plotsCount} plot(s)). Title: ${titleType.toUpperCase()}. Topography: ${topography}.`
-          : listingType === "warehouse"
-          ? `Covered area: ${totalCoveredAreaSqm} sqm with ${clearCeilingHeight}m clear height and ${loadingDocksCount} loading docks.`
-          : listingType === "office"
-          ? `Office space: ${floorAreaSqm} sqm with ${workstationCapacity} workstations capacity.`
-          : listingType === "commercial"
-          ? `Commercial space: ${floorAreaSqm} sqm with main road frontage and ${footTrafficLevel} foot traffic.`
-          : `Features ${waterSystem}, ${hoursOfLight} power supply, and ${compound || "secured compound"}.`
-      }`,
+      property_description: resolvedPropertyDescription,
       images: {
         main: uploadedImages[0],
         gallery: uploadedImages.slice(1),
@@ -1262,12 +1400,20 @@ export function useCreateListing() {
             addProperty({
               ...propertyToEdit,
               status: listingStatus,
+              description: resolvedPropertyDescription,
               raw_price: numericPrice,
               inspection_fee: resolvedUpdatedFee,
               caution_fee: numericCautionFee,
               service_charge: numericServiceCharge,
               agency_fee_percent: agencyFeePercent,
               legal_fee_percent: legalFeePercent,
+              ...(uploadedImages.length > 0
+                ? {
+                    imageUrl: uploadedImages[0],
+                    images: uploadedImages,
+                    imageCount: uploadedImages.length,
+                  }
+                : {}),
             })
           );
         }
@@ -1737,10 +1883,14 @@ export function useCreateListing() {
     handleRemoveDraftSlot,
     handleDeletePersistedSlot,
     // Media & Lifecycle
+    propertyDescription,
+    setPropertyDescription,
     isUploadingImage,
     uploadProgress,
     isPostingApi: isSubmitting,
     handleAddImage,
+    handleAddCroppedImage,
+    handleReplaceImageWithCrop,
     handleRemoveImage,
     handleNextStep,
     handlePostListing,

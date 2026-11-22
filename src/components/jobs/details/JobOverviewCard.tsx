@@ -58,20 +58,24 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   jobTitle: {
     fontFamily: 'P700',
     fontSize: 18,
     color: Palette.primary.darkGreen,
     flex: 1,
+    flexShrink: 1,
   },
   timeBadge: {
     backgroundColor: Palette.primary.paleGreen,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
+    flexShrink: 0,
   },
   timeBadgeText: {
     fontFamily: 'P700',
@@ -80,6 +84,7 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
   },
@@ -92,11 +97,14 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 14,
     color: Palette.primary.darkGreen,
+    flexShrink: 1,
   },
   locationText: {
     fontFamily: 'P400',
     fontSize: 13,
     color: Palette.neutrals.charcoal,
+    flex: 1,
+    flexShrink: 1,
   },
   locationRedacted: {
     color: '#D97706',

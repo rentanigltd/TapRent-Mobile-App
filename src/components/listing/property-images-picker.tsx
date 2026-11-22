@@ -15,6 +15,8 @@ interface PropertyImagesPickerProps {
   isUploadingImage: boolean;
   uploadProgress?: { current: number; total: number } | null;
   onAddImage: () => void;
+  onAddCroppedImage?: () => void;
+  onReplaceImageWithCrop?: (index: number) => void;
   onRemoveImage?: (index: number) => void;
 }
 
@@ -23,6 +25,8 @@ export function PropertyImagesPicker({
   isUploadingImage,
   uploadProgress,
   onAddImage,
+  onAddCroppedImage,
+  onReplaceImageWithCrop,
   onRemoveImage,
 }: PropertyImagesPickerProps) {
   const maxImages = 8;
@@ -37,8 +41,40 @@ export function PropertyImagesPicker({
         </Text>
       </View>
       <Text style={styles.subTitleText}>
-        Select multiple photos at once (up to {maxImages} total).
+        Add multiple photos at once or crop individual photos (4:3) before uploading (up to {maxImages} total).
       </Text>
+
+      {/* Photo Action Controls: Multi-Select & Single Crop/Resize */}
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={[
+            styles.actionBtn,
+            (isUploadingImage || count >= maxImages) && styles.actionBtnDisabled,
+          ]}
+          onPress={onAddImage}
+          disabled={isUploadingImage || count >= maxImages}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="images-outline" size={16} color={Palette.primary.darkGreen} />
+          <Text style={styles.actionBtnText}>Add Multiple</Text>
+        </TouchableOpacity>
+
+        {onAddCroppedImage && (
+          <TouchableOpacity
+            style={[
+              styles.actionBtn,
+              styles.cropActionBtn,
+              (isUploadingImage || count >= maxImages) && styles.actionBtnDisabled,
+            ]}
+            onPress={onAddCroppedImage}
+            disabled={isUploadingImage || count >= maxImages}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="crop-outline" size={16} color={Palette.neutrals.white} />
+            <Text style={styles.cropActionBtnText}>Add & Crop (4:3)</Text>
+          </TouchableOpacity>
+        )}
+      </View>
 
       {/* Photo Quality Warning Banner */}
       <View style={styles.qualityNoticeBox}>
@@ -83,6 +119,19 @@ export function PropertyImagesPicker({
                     <View style={styles.coverBadge}>
                       <Text style={styles.coverBadgeText}>Cover</Text>
                     </View>
+                  )}
+                  {onReplaceImageWithCrop && !isSyncingCloud && (
+                    <TouchableOpacity
+                      style={styles.replaceCropBadge}
+                      onPress={() => onReplaceImageWithCrop(idx)}
+                      disabled={isUploadingImage}
+                      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Crop and replace photo ${idx + 1}`}
+                    >
+                      <Ionicons name="crop" size={11} color="#FFF" />
+                    </TouchableOpacity>
                   )}
                   {onRemoveImage && (
                     <TouchableOpacity
@@ -154,6 +203,56 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginBottom: SpacingScale.sm,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
+    marginBottom: SpacingScale.sm,
+  },
+  actionBtn: {
+    flex: 1,
+    minHeight: 38,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.paleGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  cropActionBtn: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  actionBtnDisabled: {
+    opacity: 0.5,
+  },
+  actionBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+    flexShrink: 1,
+  },
+  cropActionBtnText: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+    flexShrink: 1,
+  },
+  replaceCropBadge: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    backgroundColor: 'rgba(15, 23, 42, 0.78)',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   qualityNoticeBox: {
     backgroundColor: '#D1FAE5',

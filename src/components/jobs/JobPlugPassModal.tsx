@@ -1,7 +1,7 @@
 import { Palette, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface JobPlugPassModalProps {
   visible: boolean;
@@ -24,50 +24,55 @@ export function JobPlugPassModal({ visible, onClose }: JobPlugPassModalProps) {
         onPress={onClose}
       >
         <TouchableOpacity activeOpacity={1} style={styles.modalCard}>
-          <View style={{ alignItems: 'center', marginBottom: 12 }}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="hammer" size={26} color="#D97706" />
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.modalScrollContent}
+          >
+            <View style={{ alignItems: 'center', marginBottom: 12 }}>
+              <View style={styles.iconCircle}>
+                <Ionicons name="hammer" size={26} color="#D97706" />
+              </View>
+              <Text style={styles.modalTitle}>Job-Plug Pass Required</Text>
+              <Text style={styles.modalSubtitle}>
+                Direct service engagements with verified artisans and service providers require an active{' '}
+                <Text style={styles.highlightText}>Job-Plug Pass</Text> or proposals entitlement.
+              </Text>
             </View>
-            <Text style={styles.modalTitle}>Job-Plug Pass Required</Text>
-            <Text style={styles.modalSubtitle}>
-              Direct service engagements with verified artisans and service providers require an active{' '}
-              <Text style={styles.highlightText}>Job-Plug Pass</Text> or proposals entitlement.
-            </Text>
-          </View>
 
-          <View style={styles.benefitsBox}>
-            <View style={styles.benefitRow}>
-              <Ionicons name="checkmark-circle" size={16} color="#059669" />
-              <Text style={styles.benefitText}>Direct artisan hotline & proposal requests</Text>
+            <View style={styles.benefitsBox}>
+              <View style={styles.benefitRow}>
+                <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                <Text style={styles.benefitText}>Direct artisan hotline & proposal requests</Text>
+              </View>
+              <View style={styles.benefitRow}>
+                <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                <Text style={styles.benefitText}>Priority quotation and escrow safety guarantee</Text>
+              </View>
+              <View style={styles.benefitRow}>
+                <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                <Text style={styles.benefitText}>Auto-sync with Document Vault & Progress Tracking</Text>
+              </View>
             </View>
-            <View style={styles.benefitRow}>
-              <Ionicons name="checkmark-circle" size={16} color="#059669" />
-              <Text style={styles.benefitText}>Priority quotation and escrow safety guarantee</Text>
-            </View>
-            <View style={styles.benefitRow}>
-              <Ionicons name="checkmark-circle" size={16} color="#059669" />
-              <Text style={styles.benefitText}>Auto-sync with Document Vault & Progress Tracking</Text>
-            </View>
-          </View>
 
-          <View style={styles.modalActionsRow}>
-            <TouchableOpacity style={styles.modalCancelBtn} onPress={onClose}>
-              <Text style={styles.modalCancelBtnText}>Maybe Later</Text>
-            </TouchableOpacity>
+            <View style={styles.modalActionsRow}>
+              <TouchableOpacity style={styles.modalCancelBtn} onPress={onClose}>
+                <Text style={styles.modalCancelBtnText}>Maybe Later</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.modalSubmitBtn}
-              onPress={() => {
-                onClose();
-                router.push({
-                  pathname: '/(app)/profile/premium',
-                  params: { serviceCode: 'job_plug' },
-                });
-              }}
-            >
-              <Text style={styles.modalSubmitBtnText}>Get Job-Plug Pass</Text>
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity
+                style={styles.modalSubmitBtn}
+                onPress={() => {
+                  onClose();
+                  router.push({
+                    pathname: '/(app)/profile/premium',
+                    params: { serviceCode: 'job_plug' },
+                  });
+                }}
+              >
+                <Text style={styles.modalSubmitBtnText}>Get Job-Plug Pass</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </TouchableOpacity>
       </TouchableOpacity>
     </Modal>
@@ -88,6 +93,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     maxWidth: 380,
+    maxHeight: '85%',
+  },
+  modalScrollContent: {
+    flexGrow: 1,
   },
   iconCircle: {
     width: 52,
@@ -138,32 +147,43 @@ const styles = StyleSheet.create({
   },
   modalActionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
   modalCancelBtn: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: 110,
+    minHeight: 44,
     paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: '#F3F4F6',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   modalCancelBtnText: {
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
+    textAlign: 'center',
   },
   modalSubmitBtn: {
-    flex: 1.3,
+    flexGrow: 1.3,
+    minWidth: 130,
+    minHeight: 44,
     paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: Palette.primary.darkGreen,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   modalSubmitBtnText: {
     ...Typography.caption,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+    textAlign: 'center',
   },
 });

@@ -140,12 +140,18 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
     marginBottom: 2,
     textTransform: 'capitalize',
+    textAlign: 'center',
+    flexShrink: 1,
+    maxWidth: '100%',
   },
   userSubtitle: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginBottom: 6,
+    textAlign: 'center',
+    flexShrink: 1,
+    maxWidth: '100%',
   },
   badgesRow: {
     flexDirection: 'row',
@@ -188,13 +194,16 @@ const styles = StyleSheet.create({
   },
   trialBanner: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     backgroundColor: Palette.primary.paleGreen,
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 12,
     marginTop: 6,
+    maxWidth: '100%',
   },
 });
 

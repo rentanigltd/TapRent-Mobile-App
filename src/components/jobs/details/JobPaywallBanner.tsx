@@ -16,7 +16,7 @@ export function JobPaywallBanner({ isClaimingTrial, onClaimTrial }: JobPaywallBa
         <Text style={styles.paywallTitle}>Client Details Locked</Text>
       </View>
       <Text style={styles.paywallText}>
-        Client contact details, address, and proposal submissions are locked. Start your 30-day free trial or subscribe to access all leads.
+        Client contact details, address, and proposal submissions are locked. Activate your free trial or subscribe to access all leads.
       </Text>
       <TouchableOpacity
         style={[styles.claimTrialBtn, isClaimingTrial && { opacity: 0.7 }]}
@@ -29,7 +29,7 @@ export function JobPaywallBanner({ isClaimingTrial, onClaimTrial }: JobPaywallBa
         ) : (
           <>
             <Ionicons name="gift-outline" size={18} color={Palette.neutrals.white} />
-            <Text style={styles.claimTrialBtnText}>Claim 30-Day Free Trial</Text>
+            <Text style={styles.claimTrialBtnText}>Activate Free Trial</Text>
           </>
         )}
       </TouchableOpacity>
@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: SpacingScale.md,
     gap: 8,
+    width: '100%',
   },
   paywallHeader: {
     flexDirection: 'row',
@@ -55,26 +56,35 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     fontSize: 15,
     color: '#92400E',
+    flex: 1,
+    flexShrink: 1,
   },
   paywallText: {
     fontFamily: 'P400',
     fontSize: 12,
     color: '#78350F',
     lineHeight: 17,
+    flexShrink: 1,
   },
   claimTrialBtn: {
     backgroundColor: Palette.primary.darkGreen,
     borderRadius: 10,
-    height: 42,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     marginTop: 4,
+    width: '100%',
   },
   claimTrialBtnText: {
     fontFamily: 'P700',
     fontSize: 13,
     color: Palette.neutrals.white,
+    flexShrink: 1,
+    textAlign: 'center',
   },
 });

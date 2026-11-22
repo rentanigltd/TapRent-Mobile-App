@@ -103,22 +103,27 @@ const styles = StyleSheet.create({
   },
   clientNameRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   clientName: {
     fontFamily: 'P700',
     fontSize: 16,
     color: Palette.neutrals.ink,
+    flexShrink: 1,
   },
   clientSub: {
     fontFamily: 'P400',
     fontSize: 12,
     color: Palette.neutrals.ash,
     marginTop: 2,
+    flexShrink: 1,
   },
   ratingAndMessageColumn: {
     alignItems: 'flex-end',
+    flexShrink: 0,
     gap: 6,
   },
   ratingBadge: {

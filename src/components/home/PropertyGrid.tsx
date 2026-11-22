@@ -10,8 +10,11 @@ interface PropertyGridProps {
     onToggleFavorite?: (propertyId: string) => void;
     refreshing?: boolean;
     onRefresh?: () => void;
+    onEndReached?: () => void;
+    onEndReachedThreshold?: number;
     ListHeaderComponent?: React.ReactElement | null;
     ListEmptyComponent?: React.ReactElement | null;
+    ListFooterComponent?: React.ReactElement | null;
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
@@ -20,8 +23,11 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
     onToggleFavorite,
     refreshing = false,
     onRefresh,
+    onEndReached,
+    onEndReachedThreshold = 0.4,
     ListHeaderComponent,
     ListEmptyComponent,
+    ListFooterComponent,
 }) => {
     const renderItem: ListRenderItem<Property> = ({ item }) => (
         <PropertyCard
@@ -35,10 +41,13 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
         <FlatList
             data={properties}
             renderItem={renderItem}
-            keyExtractor={(item, index) => `${item.id}-${index}`}
+            keyExtractor={(item) => String(item.id)}
             numColumns={2}
             ListHeaderComponent={ListHeaderComponent}
             ListEmptyComponent={ListEmptyComponent}
+            ListFooterComponent={ListFooterComponent}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={onEndReachedThreshold}
             contentContainerStyle={[
                 styles.listContent,
                 properties.length === 0 && styles.emptyListContent,

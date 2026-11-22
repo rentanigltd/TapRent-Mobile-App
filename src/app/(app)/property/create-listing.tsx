@@ -50,6 +50,8 @@ export default function CreateListingScreen() {
     setNearestBusStop,
     houseNumber,
     setHouseNumber,
+    propertyDescription,
+    setPropertyDescription,
     location,
     // Residential & Specs
     hasModernFacilities,
@@ -167,6 +169,8 @@ export default function CreateListingScreen() {
     uploadProgress,
     isPostingApi,
     handleAddImage,
+    handleAddCroppedImage,
+    handleReplaceImageWithCrop,
     handleRemoveImage,
     handleNextStep,
     handlePostListing,
@@ -305,6 +309,8 @@ export default function CreateListingScreen() {
                 isUploadingImage={isUploadingImage}
                 uploadProgress={uploadProgress}
                 onAddImage={handleAddImage}
+                onAddCroppedImage={handleAddCroppedImage}
+                onReplaceImageWithCrop={handleReplaceImageWithCrop}
                 onRemoveImage={handleRemoveImage}
               />
 
@@ -326,6 +332,8 @@ export default function CreateListingScreen() {
                 setNearestBusStop={setNearestBusStop}
                 houseNumber={houseNumber}
                 setHouseNumber={setHouseNumber}
+                propertyDescription={propertyDescription}
+                setPropertyDescription={setPropertyDescription}
                 stateName={stateName}
                 statesList={statesList}
                 isLoadingStates={isLoadingStates}
@@ -490,6 +498,7 @@ export default function CreateListingScreen() {
               street={street}
               houseNumber={houseNumber}
               nearestBusStop={nearestBusStop}
+              propertyDescription={propertyDescription}
               hasModernFacilities={hasModernFacilities}
               isStoreyBuilding={isStoreyBuilding}
               stories={stories}
