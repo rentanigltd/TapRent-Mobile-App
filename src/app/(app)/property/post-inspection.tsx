@@ -51,13 +51,13 @@ export default function PostInspectionScreen() {
   const [updateStatus, { isLoading: isUpdatingStatus }] =
     useUpdateInspectionStatusMutation();
 
-  // Local Form State
+  // Local Form State (Universal 5-point post-inspection checklist)
   const [tenantConfirmed, setTenantConfirmed] = useState(false);
-  const [runningWater, setRunningWater] = useState(true);
-  const [prepaidMeter, setPrepaidMeter] = useState(true);
-  const [tiledFloors, setTiledFloors] = useState(true);
-  const [securityGuard, setSecurityGuard] = useState(true);
-  const [dedicatedParking, setDedicatedParking] = useState(false);
+  const [accurateAsAdvertised, setAccurateAsAdvertised] = useState(true);
+  const [motorableAccessRoad, setMotorableAccessRoad] = useState(true);
+  const [connectedToGrid, setConnectedToGrid] = useState(true);
+  const [locatedInSwampArea, setLocatedInSwampArea] = useState(false);
+  const [recommendToUsers, setRecommendToUsers] = useState(true);
   const [accuracyScore, setAccuracyScore] = useState(9);
   const [review, setReview] = useState("");
 
@@ -66,11 +66,21 @@ export default function PostInspectionScreen() {
     if (inventoryRes?.data) {
       const log = inventoryRes.data;
       if (log.checklist) {
-        setRunningWater(log.checklist.running_water);
-        setPrepaidMeter(log.checklist.dedicated_prepaid_meter);
-        setTiledFloors(log.checklist.tiled_floors);
-        setSecurityGuard(log.checklist.security_guard);
-        setDedicatedParking(log.checklist.dedicated_parking);
+        setAccurateAsAdvertised(
+          log.checklist.accurate_as_advertised ?? log.checklist.running_water ?? true
+        );
+        setMotorableAccessRoad(
+          log.checklist.motorable_access_road ?? log.checklist.dedicated_prepaid_meter ?? true
+        );
+        setConnectedToGrid(
+          log.checklist.connected_to_grid ?? log.checklist.tiled_floors ?? true
+        );
+        setLocatedInSwampArea(
+          log.checklist.located_in_swamp_area ?? log.checklist.security_guard ?? false
+        );
+        setRecommendToUsers(
+          log.checklist.recommend_to_users ?? log.checklist.dedicated_parking ?? true
+        );
       }
       if (log.accuracy_score) setAccuracyScore(log.accuracy_score);
       if (log.review) setReview(log.review);
@@ -147,11 +157,17 @@ export default function PostInspectionScreen() {
     try {
       const payload = {
         checklist: {
-          running_water: runningWater,
-          dedicated_prepaid_meter: prepaidMeter,
-          tiled_floors: tiledFloors,
-          security_guard: securityGuard,
-          dedicated_parking: dedicatedParking,
+          accurate_as_advertised: accurateAsAdvertised,
+          motorable_access_road: motorableAccessRoad,
+          connected_to_grid: connectedToGrid,
+          located_in_swamp_area: locatedInSwampArea,
+          recommend_to_users: recommendToUsers,
+          // Backward-compatible legacy keys for current backend validator
+          running_water: accurateAsAdvertised,
+          dedicated_prepaid_meter: motorableAccessRoad,
+          tiled_floors: connectedToGrid,
+          security_guard: locatedInSwampArea,
+          dedicated_parking: recommendToUsers,
         },
         accuracy_score: accuracyScore,
         review: review.trim() || "Inspection completed cleanly.",
@@ -323,78 +339,16 @@ export default function PostInspectionScreen() {
               <View style={styles.checkItem}>
                 <View style={styles.checkLabelWrap}>
                   <Ionicons
-                    name="water-outline"
+                    name="checkmark-done-circle-outline"
                     size={18}
                     color={Palette.primary.darkGreen}
                   />
-                  <Text style={styles.checkLabel}>Running Water Available</Text>
+                  <Text style={styles.checkLabel}>Is the property accurate as advertised?</Text>
                 </View>
                 <Switch
-                  value={runningWater}
+                  value={accurateAsAdvertised}
                   disabled={isAlreadyReviewed}
-                  onValueChange={setRunningWater}
-                  trackColor={{
-                    false: "#E5E7EB",
-                    true: Palette.primary.darkGreen,
-                  }}
-                />
-              </View>
-
-              <View style={styles.checkItem}>
-                <View style={styles.checkLabelWrap}>
-                  <Ionicons
-                    name="flash-outline"
-                    size={18}
-                    color={Palette.primary.darkGreen}
-                  />
-                  <Text style={styles.checkLabel}>
-                    Dedicated Prepaid Meter
-                  </Text>
-                </View>
-                <Switch
-                  value={prepaidMeter}
-                  disabled={isAlreadyReviewed}
-                  onValueChange={setPrepaidMeter}
-                  trackColor={{
-                    false: "#E5E7EB",
-                    true: Palette.primary.darkGreen,
-                  }}
-                />
-              </View>
-
-              <View style={styles.checkItem}>
-                <View style={styles.checkLabelWrap}>
-                  <Ionicons
-                    name="grid-outline"
-                    size={18}
-                    color={Palette.primary.darkGreen}
-                  />
-                  <Text style={styles.checkLabel}>Tiled / Clean Flooring</Text>
-                </View>
-                <Switch
-                  value={tiledFloors}
-                  disabled={isAlreadyReviewed}
-                  onValueChange={setTiledFloors}
-                  trackColor={{
-                    false: "#E5E7EB",
-                    true: Palette.primary.darkGreen,
-                  }}
-                />
-              </View>
-
-              <View style={styles.checkItem}>
-                <View style={styles.checkLabelWrap}>
-                  <Ionicons
-                    name="shield-outline"
-                    size={18}
-                    color={Palette.primary.darkGreen}
-                  />
-                  <Text style={styles.checkLabel}>Security Guard / Gate</Text>
-                </View>
-                <Switch
-                  value={securityGuard}
-                  disabled={isAlreadyReviewed}
-                  onValueChange={setSecurityGuard}
+                  onValueChange={setAccurateAsAdvertised}
                   trackColor={{
                     false: "#E5E7EB",
                     true: Palette.primary.darkGreen,
@@ -409,12 +363,76 @@ export default function PostInspectionScreen() {
                     size={18}
                     color={Palette.primary.darkGreen}
                   />
-                  <Text style={styles.checkLabel}>Dedicated Parking Space</Text>
+                  <Text style={styles.checkLabel}>
+                    Is there a motorable access road to the property?
+                  </Text>
                 </View>
                 <Switch
-                  value={dedicatedParking}
+                  value={motorableAccessRoad}
                   disabled={isAlreadyReviewed}
-                  onValueChange={setDedicatedParking}
+                  onValueChange={setMotorableAccessRoad}
+                  trackColor={{
+                    false: "#E5E7EB",
+                    true: Palette.primary.darkGreen,
+                  }}
+                />
+              </View>
+
+              <View style={styles.checkItem}>
+                <View style={styles.checkLabelWrap}>
+                  <Ionicons
+                    name="flash-outline"
+                    size={18}
+                    color={Palette.primary.darkGreen}
+                  />
+                  <Text style={styles.checkLabel}>Is the property connected to the grid?</Text>
+                </View>
+                <Switch
+                  value={connectedToGrid}
+                  disabled={isAlreadyReviewed}
+                  onValueChange={setConnectedToGrid}
+                  trackColor={{
+                    false: "#E5E7EB",
+                    true: Palette.primary.darkGreen,
+                  }}
+                />
+              </View>
+
+              <View style={styles.checkItem}>
+                <View style={styles.checkLabelWrap}>
+                  <Ionicons
+                    name="water-outline"
+                    size={18}
+                    color={Palette.primary.darkGreen}
+                  />
+                  <Text style={styles.checkLabel}>Is the property located in a swamp area?</Text>
+                </View>
+                <Switch
+                  value={locatedInSwampArea}
+                  disabled={isAlreadyReviewed}
+                  onValueChange={setLocatedInSwampArea}
+                  trackColor={{
+                    false: "#E5E7EB",
+                    true: Palette.primary.darkGreen,
+                  }}
+                />
+              </View>
+
+              <View style={styles.checkItem}>
+                <View style={styles.checkLabelWrap}>
+                  <Ionicons
+                    name="thumbs-up-outline"
+                    size={18}
+                    color={Palette.primary.darkGreen}
+                  />
+                  <Text style={styles.checkLabel}>
+                    Would you recommend this property to other TapRent users?
+                  </Text>
+                </View>
+                <Switch
+                  value={recommendToUsers}
+                  disabled={isAlreadyReviewed}
+                  onValueChange={setRecommendToUsers}
                   trackColor={{
                     false: "#E5E7EB",
                     true: Palette.primary.darkGreen,

@@ -59,7 +59,7 @@ export const reviewApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      invalidatesTags: ['Reviews'],
+      invalidatesTags: ['Reviews', 'Properties', 'Agent', 'Landlord', 'ServiceProvider', 'User'],
     }),
 
     // PATCH /reviews/{review_id}
@@ -69,7 +69,7 @@ export const reviewApi = api.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Reviews'],
+      invalidatesTags: ['Reviews', 'Properties', 'Agent', 'Landlord', 'ServiceProvider', 'User'],
     }),
 
     // DELETE /reviews/{review_id}
@@ -78,7 +78,7 @@ export const reviewApi = api.injectEndpoints({
         url: `/reviews/${reviewId}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Reviews'],
+      invalidatesTags: ['Reviews', 'Properties', 'Agent', 'Landlord', 'ServiceProvider', 'User'],
     }),
 
     // POST /reviews/{review_id}/flag
@@ -98,7 +98,7 @@ export const reviewApi = api.injectEndpoints({
         method: 'POST',
         body: { response_text },
       }),
-      invalidatesTags: ['Reviews'],
+      invalidatesTags: ['Reviews', 'Properties', 'Agent', 'Landlord', 'ServiceProvider'],
     }),
   }),
   overrideExisting: true,

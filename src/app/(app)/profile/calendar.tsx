@@ -1473,14 +1473,14 @@ onRequestClose = {() => {
             </Text>
           </View>
 
-          {/* Verified Amenity Checklist Switches */}
+          {/* Universal 5-Point Post-Inspection Checklist Switches */}
           <View style={styles.checklistGroup}>
             {[
-              { key: 'running_water', label: 'Running Water Active & Functional' },
-              { key: 'dedicated_prepaid_meter', label: 'Dedicated Prepaid Meter Present' },
-              { key: 'tiled_floors', label: 'Tiled Floors Intact & Undamaged' },
-              { key: 'security_guard', label: 'Security Guard On Duty' },
-              { key: 'dedicated_parking', label: 'Dedicated Parking Space Available' },
+              { key: 'running_water', label: 'Is the property accurate as advertised?' },
+              { key: 'dedicated_prepaid_meter', label: 'Is there a motorable access road to the property?' },
+              { key: 'tiled_floors', label: 'Is the property connected to the grid?' },
+              { key: 'security_guard', label: 'Is the property located in a swamp area?' },
+              { key: 'dedicated_parking', label: 'Would you recommend this property to other TapRent users?' },
             ].map((item) => (
               <View key={item.key} style={styles.checkRow}>
                 <Text style={styles.checkLabel}>{item.label}</Text>

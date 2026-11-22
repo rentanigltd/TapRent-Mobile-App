@@ -864,14 +864,32 @@ export default function MyJobsScreen() {
                     )}
 
                     {job.status === 'published' && (
-                      <TouchableOpacity
-                        style={styles.outlineActionBtn}
-                        activeOpacity={0.8}
-                        onPress={() => handleCloseApplications(job)}
-                      >
-                        <Ionicons name="lock-closed-outline" size={14} color={Palette.neutrals.charcoal} />
-                        <Text style={styles.outlineActionBtnText}>Close Bids</Text>
-                      </TouchableOpacity>
+                      <>
+                        <TouchableOpacity
+                          style={styles.outlineActionBtn}
+                          activeOpacity={0.8}
+                          onPress={() => {
+                            router.push({
+                              pathname: '/(app)/profile/post-job',
+                              params: {
+                                id: job.id,
+                                initialData: JSON.stringify(job),
+                              },
+                            } as any);
+                          }}
+                        >
+                          <Ionicons name="create-outline" size={14} color={Palette.primary.darkGreen} />
+                          <Text style={[styles.outlineActionBtnText, { color: Palette.primary.darkGreen }]}>Edit Job</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.outlineActionBtn}
+                          activeOpacity={0.8}
+                          onPress={() => handleCloseApplications(job)}
+                        >
+                          <Ionicons name="lock-closed-outline" size={14} color={Palette.neutrals.charcoal} />
+                          <Text style={styles.outlineActionBtnText}>Close Bids</Text>
+                        </TouchableOpacity>
+                      </>
                     )}
 
                     {job.status === 'in_progress' && (

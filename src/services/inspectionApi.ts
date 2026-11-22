@@ -19,12 +19,15 @@ import {
 export const inspectionApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getInspections: builder.query<InspectionBookingItem[], void>({
-      query: () => '/inspections',
+      query: () => '/inspections?limit=100',
       providesTags: ['Inspections'],
       transformResponse: (response: any): InspectionBookingItem[] => {
         if (Array.isArray(response)) return response;
         if (response?.data?.inspections && Array.isArray(response.data.inspections)) {
           return response.data.inspections;
+        }
+        if (response?.data?.items && Array.isArray(response.data.items)) {
+          return response.data.items;
         }
         if (response?.data && Array.isArray(response.data)) {
           return response.data;
@@ -133,7 +136,7 @@ export const inspectionApi = api.injectEndpoints({
         method: 'POST',
         body,
       }),
-      invalidatesTags: ['Inspections'],
+      invalidatesTags: ['Inspections', 'Properties', 'Reviews'],
       async onQueryStarted({ inspection_id }, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
