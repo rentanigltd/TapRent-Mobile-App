@@ -207,7 +207,7 @@ export const PropertySpecsRow: React.FC<PropertySpecsRowProps> = ({ property }) 
       {specs.map((item, index) => (
         <View key={index} style={styles.featureCard}>
           <Ionicons name={item.icon} size={20} color={Palette.primary.forestGreen} />
-          <Text style={styles.featureText} numberOfLines={1}>
+          <Text style={styles.featureText} numberOfLines={2}>
             {item.label}
           </Text>
         </View>
@@ -221,12 +221,16 @@ export default PropertySpecsRow;
 const styles = StyleSheet.create({
   featuresRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingHorizontal: SpacingScale.lg,
     gap: SpacingScale.sm,
     marginBottom: SpacingScale.lg,
   },
   featureCard: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '28%',
+    minWidth: 96,
     backgroundColor: Surface.canvas,
     paddingVertical: 12,
     paddingHorizontal: SpacingScale.sm,
@@ -241,6 +245,8 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     fontSize: 12,
+    lineHeight: 16,
     color: Palette.neutrals.ink,
+    textAlign: 'center',
   },
 });

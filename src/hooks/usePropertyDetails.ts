@@ -300,26 +300,42 @@ export function usePropertyDetails() {
     }
   };
 
+  const rawStatus = (property?.status || 'for_rent').toLowerCase().trim();
+  const isSold = rawStatus === 'sold';
+  const isRented = rawStatus === 'rented';
+  const isUnpublishedOrDeleted =
+    rawStatus === 'deleted' || rawStatus === 'unpublished' || rawStatus === 'draft';
+  const isInactive = property?.is_active === false;
+  const isListingUnavailable =
+    isSold || isRented || isUnpublishedOrDeleted || isInactive;
+  const unavailableReason = isSold
+    ? 'sold'
+    : isRented
+      ? 'rented'
+      : isListingUnavailable
+        ? 'unavailable'
+        : null;
+
+  const isForSale = rawStatus === 'for_sale';
+  const isRental =
+    !isListingUnavailable &&
+    (rawStatus === 'for_rent' ||
+      rawStatus === 'lease' ||
+      rawStatus === 'short_let' ||
+      !isForSale);
+
   const handleBookInspection = () => {
-    if (!property) return;
+    if (!property || isListingUnavailable) return;
     router.push({
       pathname: '/(app)/property/booking',
       params: { propertyId: property.id },
     });
   };
 
-  const rawStatus = (property?.status || 'for_rent').toLowerCase();
-  const isForSale = rawStatus === 'for_sale' || rawStatus === 'sold';
-  const isRental =
-    rawStatus === 'for_rent' ||
-    rawStatus === 'lease' ||
-    rawStatus === 'short_let' ||
-    (!isForSale && rawStatus !== 'rented');
-
   const [isInspectionModalVisible, setIsInspectionModalVisible] = useState(false);
 
   const handleApplyRent = () => {
-    if (!property) return;
+    if (!property || isListingUnavailable) return;
     if (isForSale) {
       modal.error({
         title: "Rental Application Unavailable",
@@ -423,7 +439,7 @@ export function usePropertyDetails() {
   };
 
   const handleInquirePurchase = async () => {
-    if (!property) return;
+    if (!property || isListingUnavailable) return;
     const recipientId =
       property.owner_id ||
       (property as any)?.agent_id ||
@@ -593,6 +609,8 @@ export function usePropertyDetails() {
     handleCancelApplication,
     isRental,
     isForSale,
+    isListingUnavailable,
+    unavailableReason,
     isPublisherVerified,
     handleFavToggle,
     handleShare,

@@ -221,6 +221,8 @@ const PropertyDetails = () => {
         handleCancelApplication,
         isRental,
         isForSale,
+        isListingUnavailable,
+        unavailableReason,
         isPublisherVerified,
         handleFavToggle,
         handleShare,
@@ -515,9 +517,37 @@ const PropertyDetails = () => {
                                 {property.category || (isLand ? 'Land' : isCommercial ? 'Commercial' : 'Residential')}
                             </Text>
                         </View>
-                        <View style={[styles.statusBadge, isForSale ? styles.statusBadgeSale : isShortLet ? styles.statusBadgeShortLet : null]}>
-                            <Text style={[styles.statusBadgeText, isForSale ? styles.statusBadgeTextSale : isShortLet ? styles.statusBadgeTextShortLet : null]}>
-                                {isForSale ? 'FOR SALE' : isShortLet ? 'SHORT LET' : 'FOR RENT'}
+                        <View
+                            style={[
+                                styles.statusBadge,
+                                isListingUnavailable
+                                    ? styles.statusBadgeUnavailable
+                                    : isForSale
+                                        ? styles.statusBadgeSale
+                                        : isShortLet
+                                            ? styles.statusBadgeShortLet
+                                            : null,
+                            ]}
+                        >
+                            <Text
+                                style={[
+                                    styles.statusBadgeText,
+                                    isListingUnavailable
+                                        ? styles.statusBadgeTextUnavailable
+                                        : isForSale
+                                            ? styles.statusBadgeTextSale
+                                            : isShortLet
+                                                ? styles.statusBadgeTextShortLet
+                                                : null,
+                                ]}
+                            >
+                                {isListingUnavailable
+                                    ? unavailableReason === 'sold'
+                                        ? 'SOLD'
+                                        : unavailableReason === 'rented'
+                                            ? 'RENTED'
+                                            : 'UNAVAILABLE'
+                                    : isForSale ? 'FOR SALE' : isShortLet ? 'SHORT LET' : 'FOR RENT'}
                             </Text>
                         </View>
                         <Text style={styles.timeMetaText}>· {displayTimePosted}</Text>
@@ -547,6 +577,22 @@ const PropertyDetails = () => {
                         <Ionicons name="location-outline" size={16} color={Palette.primary.forestGreen} />
                         <Text style={styles.locationText}>{property.location}</Text>
                     </View>
+
+                    {isListingUnavailable && (
+                        <View
+                            style={styles.unavailableBanner}
+                            accessibilityRole="alert"
+                        >
+                            <Ionicons name="information-circle-outline" size={18} color={Palette.neutrals.charcoal} />
+                            <Text style={styles.unavailableBannerText}>
+                                {unavailableReason === 'sold'
+                                    ? 'This property has been sold and is no longer accepting bookings or purchase inquiries.'
+                                    : unavailableReason === 'rented'
+                                        ? 'This property has been rented and is no longer accepting bookings or new applications.'
+                                        : 'This listing is currently unavailable for new bookings, applications, or inquiries.'}
+                            </Text>
+                        </View>
+                    )}
                 </View>
 
                 {/* Section 3: Specifications (Polymorphic by listing_type) */}
@@ -654,7 +700,12 @@ const PropertyDetails = () => {
                     </Text>
                 </View>
 
-                {/* Section 7: Host / Publisher Credibility */}
+                {/* Section 6: Reviews & Ratings */}
+                <View style={styles.sectionContainer}>
+                    <ReviewList targetType="listing" targetId={property.id} />
+                </View>
+
+                {/* Section 7: Host / Publisher Details & Contact Actions */}
                 <View style={styles.agentCard}>
                     <TouchableOpacity
                         style={styles.agentInfoRow}
@@ -665,28 +716,24 @@ const PropertyDetails = () => {
                     >
                         <UserAvatar name={property.agentName} avatarUrl={property.agentAvatar} size={48} />
                         <View style={styles.agentDetails}>
-                            <View style={styles.agentNameRow}>
-                                <Text style={styles.agentName} numberOfLines={1}>
-                                    {property.agentName}
+                            <Text style={styles.agentName} numberOfLines={1}>
+                                {property.agentName}
+                            </Text>
+                            <View style={styles.agentMetaRow}>
+                                <Text style={styles.agentRole}>
+                                    {isLandlord ? 'Direct Landlord' : 'Property Agent'}
                                 </Text>
                                 {isPublisherVerified && (
-                                    <Ionicons
-                                        name="shield-checkmark"
-                                        size={15}
-                                        color={Palette.primary.forestGreen}
-                                    />
+                                    <View style={styles.verifiedAccountBadge}>
+                                        <Ionicons
+                                            name="shield-checkmark"
+                                            size={12}
+                                            color={Palette.primary.forestGreen}
+                                        />
+                                        <Text style={styles.verifiedAccountText}>Verified Account</Text>
+                                    </View>
                                 )}
                             </View>
-                            <Text
-                                style={[
-                                    styles.agentRole,
-                                    isPublisherVerified && styles.agentRoleVerified,
-                                ]}
-                            >
-                                {isLandlord
-                                    ? (isPublisherVerified ? 'Verified Direct Landlord' : 'Direct Landlord')
-                                    : (isPublisherVerified ? 'Verified Agent' : 'Unverified Agent')}
-                            </Text>
                         </View>
                         <Ionicons name="chevron-forward" size={18} color={Palette.neutrals.ash} />
                     </TouchableOpacity>
@@ -716,11 +763,6 @@ const PropertyDetails = () => {
                             </Text>
                         </TouchableOpacity>
                     </View>
-                </View>
-
-                {/* Reviews & Ratings Section */}
-                <View style={styles.sectionContainer}>
-                    <ReviewList targetType="listing" targetId={property.id} />
                 </View>
 
                 {/* Similar Listings Carousel */}
@@ -865,72 +907,100 @@ const PropertyDetails = () => {
 
             {/* Bottom Sticky Action Bar — Safe-Area Aware */}
             <View style={[styles.bottomBar, { paddingBottom: bottomBarPadding }]}>
-                {isRental ? (
-                    <TouchableOpacity
-                        style={[
-                            styles.applyButton,
-                            isRejected
-                                ? styles.declinedButtonDisabled
-                                : hasApplied
-                                    ? styles.appliedButtonActive
-                                    : null,
-                        ]}
-                        onPress={
-                            hasApplied || isRejected
-                                ? () => setIsManageModalVisible(true)
-                                : handleApplyRent
-                        }
-                        disabled={isApplying || isCancellingApplication}
-                        activeOpacity={0.85}
-                        accessibilityRole="button"
-                    >
-                        {isApplying || isCancellingApplication ? (
-                            <ActivityIndicator color={Palette.primary.forestGreen} size="small" />
-                        ) : isRejected ? (
-                            <View style={styles.appliedButtonContent}>
-                                <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
-                                <Text style={styles.declinedButtonText} numberOfLines={1}>Declined</Text>
-                            </View>
-                        ) : hasApplied ? (
-                            <View style={styles.appliedButtonContent}>
-                                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
-                                <Text style={styles.appliedButtonText} numberOfLines={1}>
-                                    {isAccepted ? 'Accepted' : 'Applied'}
-                                </Text>
-                                {!isAccepted && (
-                                    <Ionicons
-                                        name="chevron-down"
-                                        size={14}
-                                        color={Palette.primary.forestGreen}
-                                    />
-                                )}
-                            </View>
-                        ) : (
-                            <Text style={styles.applyButtonText} numberOfLines={1}>
-                                {isWithdrawn ? 'Re-apply' : 'Apply for Rent'}
+                {isListingUnavailable ? (
+                    <>
+                        <View style={styles.unavailableBarInfo}>
+                            <Ionicons name="ban-outline" size={17} color={Palette.neutrals.ash} />
+                            <Text style={styles.unavailableBarText} numberOfLines={2}>
+                                {unavailableReason === 'sold'
+                                    ? 'Listing Sold'
+                                    : unavailableReason === 'rented'
+                                        ? 'Listing Rented'
+                                        : 'Listing Unavailable'}
                             </Text>
+                        </View>
+                        {(hasApplied || isRejected || Boolean(existingApplication?.id)) && (
+                            <TouchableOpacity
+                                style={styles.manageHistoryButton}
+                                onPress={() => setIsManageModalVisible(true)}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                                accessibilityLabel="View your existing application"
+                            >
+                                <Text style={styles.manageHistoryButtonText}>View Application</Text>
+                            </TouchableOpacity>
                         )}
-                    </TouchableOpacity>
-                ) : isForSale ? (
-                    <TouchableOpacity
-                        style={styles.applyButton}
-                        onPress={handleInquirePurchase}
-                        activeOpacity={0.85}
-                        accessibilityRole="button"
-                    >
-                        <Text style={styles.applyButtonText} numberOfLines={1}>Purchase Inquiry</Text>
-                    </TouchableOpacity>
-                ) : null}
+                    </>
+                ) : (
+                    <>
+                        {isRental ? (
+                            <TouchableOpacity
+                                style={[
+                                    styles.applyButton,
+                                    isRejected
+                                        ? styles.declinedButtonDisabled
+                                        : hasApplied
+                                            ? styles.appliedButtonActive
+                                            : null,
+                                ]}
+                                onPress={
+                                    hasApplied || isRejected
+                                        ? () => setIsManageModalVisible(true)
+                                        : handleApplyRent
+                                }
+                                disabled={isApplying || isCancellingApplication}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                            >
+                                {isApplying || isCancellingApplication ? (
+                                    <ActivityIndicator color={Palette.primary.forestGreen} size="small" />
+                                ) : isRejected ? (
+                                    <View style={styles.appliedButtonContent}>
+                                        <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
+                                        <Text style={styles.declinedButtonText} numberOfLines={1}>Declined</Text>
+                                    </View>
+                                ) : hasApplied ? (
+                                    <View style={styles.appliedButtonContent}>
+                                        <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+                                        <Text style={styles.appliedButtonText} numberOfLines={1}>
+                                            {isAccepted ? 'Accepted' : 'Applied'}
+                                        </Text>
+                                        {!isAccepted && (
+                                            <Ionicons
+                                                name="chevron-down"
+                                                size={14}
+                                                color={Palette.primary.forestGreen}
+                                            />
+                                        )}
+                                    </View>
+                                ) : (
+                                    <Text style={styles.applyButtonText} numberOfLines={1}>
+                                        {isWithdrawn ? 'Re-apply' : 'Apply for Rent'}
+                                    </Text>
+                                )}
+                            </TouchableOpacity>
+                        ) : isForSale ? (
+                            <TouchableOpacity
+                                style={styles.applyButton}
+                                onPress={handleInquirePurchase}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                            >
+                                <Text style={styles.applyButtonText} numberOfLines={1}>Purchase Inquiry</Text>
+                            </TouchableOpacity>
+                        ) : null}
 
-                <TouchableOpacity
-                    style={styles.bookButton}
-                    onPress={handleBookInspection}
-                    activeOpacity={0.85}
-                    accessibilityRole="button"
-                >
-                    <Ionicons name="calendar-outline" size={16} color={Palette.neutrals.white} />
-                    <Text style={styles.bookButtonText} numberOfLines={1}>Book Inspection</Text>
-                </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.bookButton}
+                            onPress={handleBookInspection}
+                            activeOpacity={0.85}
+                            accessibilityRole="button"
+                        >
+                            <Ionicons name="calendar-outline" size={16} color={Palette.neutrals.white} />
+                            <Text style={styles.bookButtonText} numberOfLines={1}>Book Inspection</Text>
+                        </TouchableOpacity>
+                    </>
+                )}
             </View>
 
             {/* Full-Screen Unobstructed Image Viewer Modal */}
@@ -1172,6 +1242,9 @@ const styles = StyleSheet.create({
     statusBadgeShortLet: {
         backgroundColor: '#EFF6FF',
     },
+    statusBadgeUnavailable: {
+        backgroundColor: Surface.muted,
+    },
     statusBadgeText: {
         fontSize: 10,
         fontFamily: 'P700',
@@ -1183,6 +1256,28 @@ const styles = StyleSheet.create({
     },
     statusBadgeTextShortLet: {
         color: '#1D4ED8',
+    },
+    statusBadgeTextUnavailable: {
+        color: Palette.neutrals.charcoal,
+    },
+    unavailableBanner: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: SpacingScale.sm,
+        backgroundColor: Surface.canvas,
+        borderWidth: 1,
+        borderColor: Surface.hairline,
+        borderRadius: Radii.md,
+        padding: SpacingScale.md,
+        marginTop: SpacingScale.md,
+    },
+    unavailableBannerText: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        fontSize: 13,
+        lineHeight: 19,
+        color: Palette.neutrals.charcoal,
+        flex: 1,
     },
     timeMetaText: {
         ...Typography.caption,
@@ -1394,26 +1489,38 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
     },
-    agentNameRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-    },
     agentName: {
         ...Typography.bodyM,
         fontFamily: 'P700',
         fontSize: 16,
         color: Palette.neutrals.ink,
-        flexShrink: 1,
+    },
+    agentMetaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: SpacingScale.sm,
+        marginTop: 3,
     },
     agentRole: {
         ...Typography.caption,
         fontFamily: 'P500',
         fontSize: 12,
         color: Palette.neutrals.ash,
-        marginTop: 2,
     },
-    agentRoleVerified: {
+    verifiedAccountBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: Surface.tint,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: Radii.pill,
+    },
+    verifiedAccountText: {
+        ...Typography.caption,
+        fontFamily: 'P600',
+        fontSize: 11,
         color: Palette.primary.forestGreen,
     },
     agentActionsRow: {
@@ -1638,6 +1745,39 @@ const styles = StyleSheet.create({
         fontFamily: 'P700',
         fontSize: 14,
         color: Palette.neutrals.white,
+    },
+    unavailableBarInfo: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: SpacingScale.sm,
+        minHeight: 48,
+        backgroundColor: Surface.subtle,
+        borderRadius: Radii.md,
+        paddingHorizontal: SpacingScale.md,
+    },
+    unavailableBarText: {
+        ...Typography.bodyS,
+        fontFamily: 'P600',
+        fontSize: 14,
+        color: Palette.neutrals.charcoal,
+    },
+    manageHistoryButton: {
+        minHeight: 48,
+        paddingHorizontal: SpacingScale.md,
+        borderRadius: Radii.md,
+        backgroundColor: Surface.tint,
+        borderWidth: 1,
+        borderColor: Palette.primary.forestGreen,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    manageHistoryButtonText: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        fontSize: 13,
+        color: Palette.primary.forestGreen,
     },
     similarSection: {
         paddingTop: SpacingScale.md,
