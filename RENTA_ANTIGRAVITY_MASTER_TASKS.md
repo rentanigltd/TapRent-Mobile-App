@@ -99,6 +99,9 @@ These items are **accepted and closed** based on prior reports and owner device-
 | 6 | **T32** Changes-requested / resubmission | **OUT OF SCOPE** | Dropped from scope per backend engineer & owner directive | No client implementation required |
 | 7 | **T33 Phase 2A** Release environment & preview build readiness | **ACCEPTED** | None (Owner accepted / deferred for personal audit) | Accepted and closed |
 | 8 | **T33 G5–G10** Release gates | **ACCEPTED** | None (All 10 release gates G1–G10 passed & signed off by owner) | Accepted and closed |
+| 9 | **Client-R04 Audit** Document UX & scope separation | **ACCEPTED** | Read-only audit & Track A/B separation completed (`CLIENT-R04-Document-UX-And-Scope-Audit.md`) | Accepted |
+| 10 | **Client-R04 Track A (A-1, A-2, A-3)** Rent Receipt preview, Property Inventory HTML layout, Notice card labels | **IMPLEMENTED — DEVICE QA PENDING** | Owner physical-device QA (`QA-01` through `QA-10`) and explicit acceptance required | Authorized Track A only; NOT ACCEPTED until device QA passes |
+| — | **Client-R04 Track B** Manual notice entry, signature upload, interactive inventory edit, legal-doc billing | **DEFERRED / NOT AUTHORIZED** | Separate backend/billing reconciliation & milestone authorization required | Do not implement |
 | — | **SP-007** Public SP directory | **BLOCKED — BACKEND** | Supported public directory contract | Do not implement |
 | — | **REM-03** Tickets | **DEFERRED BY OWNER** | Nothing until explicitly reopened | Do not touch |
 | — | **Demand Notice (portal ID 7)** | **BLOCKED — NO ENDPOINT** | Dedicated supported API contract | Keep unavailable |

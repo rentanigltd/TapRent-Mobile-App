@@ -130,20 +130,31 @@ export const DocumentHtmlPreviewModal = React.memo(
                 </TouchableOpacity>
               </View>
             ) : sanitizedHtml ? (
-              <WebView
-                originWhitelist={['about:blank', 'about:srcdoc']}
-                source={{ html: sanitizedHtml, baseUrl: 'about:blank' }}
-                javaScriptEnabled={false}
-                domStorageEnabled={false}
-                allowFileAccess={false}
-                allowUniversalAccessFromFileURLs={false}
-                setSupportMultipleWindows={false}
-                onShouldStartLoadWithRequest={(request) =>
-                  isAllowedPreviewNavigationUrl(request.url)
-                }
-                style={styles.webView}
-                showsVerticalScrollIndicator
-              />
+              <>
+                <View style={styles.previewHintBar}>
+                  <Ionicons name="resize-outline" size={13} color={Palette.primary.darkGreen} />
+                  <Text style={styles.previewHintText}>
+                    Scroll horizontally or pinch to zoom for full tables, or tap PDF to download.
+                  </Text>
+                </View>
+                <WebView
+                  originWhitelist={['about:blank', 'about:srcdoc']}
+                  source={{ html: sanitizedHtml, baseUrl: 'about:blank' }}
+                  javaScriptEnabled={false}
+                  domStorageEnabled={false}
+                  allowFileAccess={false}
+                  allowUniversalAccessFromFileURLs={false}
+                  setSupportMultipleWindows={false}
+                  scalesPageToFit
+                  nestedScrollEnabled
+                  onShouldStartLoadWithRequest={(request) =>
+                    isAllowedPreviewNavigationUrl(request.url)
+                  }
+                  style={styles.webView}
+                  showsVerticalScrollIndicator
+                  showsHorizontalScrollIndicator
+                />
+              </>
             ) : (
               <View style={styles.centerState}>
                 <Text style={styles.stateTitle}>Empty HTML Document</Text>
@@ -218,6 +229,23 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     backgroundColor: '#F9FAFB',
+  },
+  previewHintBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 7,
+    backgroundColor: Palette.primary.paleGreen,
+    borderBottomWidth: 1,
+    borderBottomColor: '#DCFCE7',
+  },
+  previewHintText: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 11,
+    color: Palette.primary.darkGreen,
+    flex: 1,
   },
   webView: {
     flex: 1,

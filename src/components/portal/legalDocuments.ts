@@ -75,7 +75,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
   },
   {
     id: '3',
-    title: '7-Day Notice to Quit',
+    title: 'Initial Notice to Quit',
     type: 'Statutory Notice',
     icon: 'warning-outline',
     description:
@@ -84,7 +84,7 @@ export const LEGAL_DOCUMENTS: LegalDocDef[] = [
   },
   {
     id: '4',
-    title: "30-Day Notice of Owner's Intention to Recover Possession",
+    title: "Notice of Owner's Intention to Recover Possession",
     type: 'Statutory Notice',
     icon: 'business-outline',
     description:

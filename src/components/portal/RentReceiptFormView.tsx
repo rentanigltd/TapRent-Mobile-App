@@ -2,6 +2,7 @@ import { LegalDocFooter } from '@/components/portal/legal-doc/LegalDocLayout';
 import { AllocationDeliverySection } from '@/components/portal/rent-receipt/AllocationDeliverySection';
 import { PaymentDetailsSection } from '@/components/portal/rent-receipt/PaymentDetailsSection';
 import { RentReceiptIntroHeader } from '@/components/portal/rent-receipt/RentReceiptIntroHeader';
+import { RentReceiptPreviewModal } from '@/components/portal/rent-receipt/RentReceiptPreviewModal';
 import {
   RentReceiptIneligibleView,
   RentReceiptSuccessView,
@@ -41,12 +42,30 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
     selectTenancy,
     selectPropertyForManual,
     selectRecipientForManual,
+    validateBeforePreview,
     handleSubmit,
     dismissSuccess,
     resetForAnother,
   } = useRentReceipt(true);
 
   const [showOptionalPartyFields, setShowOptionalPartyFields] = useState(false);
+  const [previewVisible, setPreviewVisible] = useState(false);
+
+  const handleOpenPreview = () => {
+    if (isSubmitting) return;
+    if (validateBeforePreview()) {
+      setPreviewVisible(true);
+    }
+  };
+
+  const handleConfirmIssue = async () => {
+    if (isSubmitting) return;
+    const succeeded = await handleSubmit();
+    setPreviewVisible(false);
+    if (!succeeded) {
+      // Keep user on form with all entered values preserved and error banner visible
+    }
+  };
 
   const handleDone = () => {
     if (issuedDocument) {
@@ -119,11 +138,22 @@ export function RentReceiptFormView({ onDone }: RentReceiptFormViewProps) {
       </ScrollView>
 
       <LegalDocFooter
-        hint="Please check the payment details before issuing."
-        actionLabel={isSubmitting ? 'Issuing receipt...' : 'Issue rent receipt'}
-        onPress={handleSubmit}
+        hint="Preview your payment details before issuing the official receipt."
+        actionLabel={isSubmitting ? 'Issuing receipt...' : 'Preview & Issue Receipt'}
+        onPress={handleOpenPreview}
         loading={isSubmitting}
         disabled={isSubmitting}
+      />
+
+      <RentReceiptPreviewModal
+        visible={previewVisible}
+        values={values}
+        selectedTenancy={selectedTenancy}
+        isSubmitting={isSubmitting}
+        onEdit={() => setPreviewVisible(false)}
+        onConfirm={() => {
+          void handleConfirmIssue();
+        }}
       />
     </View>
   );

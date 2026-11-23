@@ -2,8 +2,10 @@ import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
 import { rentReceiptStyles as styles } from '@/components/portal/rent-receipt/styles';
 import { AppButton } from '@/components/ui/app-button';
 import { PropertyInventoryDocumentContent, VaultDocument } from '@/types/documents';
+import { resolveDocumentVaultRoute } from '@/utils/documentVault';
 import { formatInspectionTypeLabel } from '@/utils/propertyInventoryForm';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
 interface PropertyInventoryIneligibleViewProps {
@@ -38,8 +40,14 @@ export function PropertyInventorySuccessView({
   onDone,
   onResetForAnother,
 }: PropertyInventorySuccessViewProps) {
+  const router = useRouter();
   const content = issuedDocument.content;
   const isBlankTemplate = Boolean(content?.is_blank_template);
+
+  const handleOpenInVault = () => {
+    const target = resolveDocumentVaultRoute(issuedDocument?.id);
+    router.push(target as any);
+  };
 
   return (
     <ScrollView
@@ -121,12 +129,13 @@ export function PropertyInventorySuccessView({
       </View>
 
       <View style={styles.successActions}>
-        <AppButton title="Done" onPress={onDone} />
+        <AppButton title="View in Document Vault" onPress={handleOpenInVault} />
         <AppButton
           title="Generate another checklist"
           variant="outline"
           onPress={onResetForAnother}
         />
+        <AppButton title="Done" variant="outline" onPress={onDone} />
       </View>
     </ScrollView>
   );

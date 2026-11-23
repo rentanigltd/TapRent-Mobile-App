@@ -254,6 +254,25 @@ export function useRentReceipt(visible: boolean) {
     setSubmitError(null);
   }, []);
 
+  const validateBeforePreview = useCallback((): boolean => {
+    if (!isEligibleRole) {
+      setSubmitError('Only Landlord and Agent accounts can issue rent receipts.');
+      return false;
+    }
+
+    const validation = buildAndValidateRentReceiptPayload(values);
+    if (!validation.valid || !validation.payload) {
+      setFieldErrors(validation.errors);
+      const firstError = Object.values(validation.errors)[0];
+      setSubmitError(firstError || 'Please complete all required fields accurately.');
+      return false;
+    }
+
+    setFieldErrors({});
+    setSubmitError(null);
+    return true;
+  }, [isEligibleRole, values]);
+
   const handleSubmit = useCallback(async (): Promise<boolean> => {
     if (!isEligibleRole) {
       setSubmitError('Only Landlord and Agent accounts can issue rent receipts.');
@@ -345,6 +364,7 @@ export function useRentReceipt(visible: boolean) {
     selectTenancy,
     selectPropertyForManual,
     selectRecipientForManual,
+    validateBeforePreview,
     handleSubmit,
     dismissSuccess,
     resetForAnother,

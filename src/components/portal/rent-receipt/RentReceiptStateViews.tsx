@@ -2,7 +2,9 @@ import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
 import { rentReceiptStyles as styles } from '@/components/portal/rent-receipt/styles';
 import { AppButton } from '@/components/ui/app-button';
 import { RentReceiptDocumentContent, VaultDocument } from '@/types/documents';
+import { resolveDocumentVaultRoute } from '@/utils/documentVault';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
 interface RentReceiptIneligibleViewProps {
@@ -39,7 +41,13 @@ export function RentReceiptSuccessView({
   onDone,
   onResetForAnother,
 }: RentReceiptSuccessViewProps) {
+  const router = useRouter();
   const content = issuedDocument.content;
+
+  const handleOpenInVault = () => {
+    const target = resolveDocumentVaultRoute(issuedDocument?.id);
+    router.push(target as any);
+  };
 
   return (
     <ScrollView
@@ -110,8 +118,9 @@ export function RentReceiptSuccessView({
       </View>
 
       <View style={styles.successActions}>
-        <AppButton title="Done" onPress={onDone} />
+        <AppButton title="View in Document Vault" onPress={handleOpenInVault} />
         <AppButton title="Issue another receipt" variant="outline" onPress={onResetForAnother} />
+        <AppButton title="Done" variant="outline" onPress={onDone} />
       </View>
     </ScrollView>
   );

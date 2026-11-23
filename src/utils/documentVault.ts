@@ -508,12 +508,36 @@ export function isAllowedPreviewNavigationUrl(url?: string | null): boolean {
   );
 }
 
+export const DOCUMENT_VAULT_LIST_ROUTE = '/(app)/profile/legal-doc/vault' as const;
+export const DOCUMENT_VAULT_DETAIL_ROUTE = '/(app)/profile/legal-doc/vault/[id]' as const;
+
+/**
+ * Resolves the safe Expo Router navigation target for viewing a newly issued document
+ * in the Document Vault. Navigates to the real document detail screen when a valid ID
+ * is present, or safely falls back to the Vault list without fabricating an ID.
+ */
+export function resolveDocumentVaultRoute(documentId?: string | null): {
+  pathname: typeof DOCUMENT_VAULT_DETAIL_ROUTE | typeof DOCUMENT_VAULT_LIST_ROUTE;
+  params?: { id: string };
+} {
+  const trimmedId = typeof documentId === 'string' ? documentId.trim() : '';
+  if (trimmedId) {
+    return {
+      pathname: DOCUMENT_VAULT_DETAIL_ROUTE,
+      params: { id: trimmedId },
+    };
+  }
+  return {
+    pathname: DOCUMENT_VAULT_LIST_ROUTE,
+  };
+}
+
 /**
  * Sanitizes raw backend HTML from `GET /documents/:id/html` for safe in-app rendering:
  * - Strips `<script>`, `<iframe>`, `<object>`, `<embed>`, `<applet>`, `<form>`, and `<meta http-equiv="refresh">`
  * - Strips inline `on*` event attributes (`onclick`, `onload`, `onerror`, etc.)
  * - Neutralizes `javascript:`, `vbscript:`, and `<a href="...">` navigation links
- * - Injects mobile viewport scaling and hides the desktop `.screen-toolbar` (`Download Official PDF` / `window.print()`)
+ * - Injects mobile viewport scaling, responsive table horizontal scrolling, and hides `.screen-toolbar`
  */
 export function sanitizeDocumentHtmlForPreview(rawHtml: string): string {
   const trimmed = typeof rawHtml === 'string' ? rawHtml.trim() : '';
@@ -538,21 +562,47 @@ export function sanitizeDocumentHtmlForPreview(rawHtml: string): string {
     // Neutralize javascript: and vbscript: URLs in href/src
     .replace(/(href|src|action)\s*=\s*["']?\s*(?:javascript|vbscript|file):[^"'\s>]*/gi, '$1="#"')
     // Neutralize anchor hrefs so tapping inside preview does not navigate to unauthenticated API URLs
-    .replace(/<a\b([^>]*?)\bhref\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)([^>]*)>/gi, '<a$1href="about:blank"$2>');
+    .replace(/<a\b([^>]*?)\bhref\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)([^>]*)>/gi, '<a$1href="about:blank"$2>')
+    // Wrap tables in a scrollable container so wide A4 checklists never clip horizontally on narrow phones
+    .replace(/<table\b/gi, '<div class="taprent-table-scroll"><table')
+    .replace(/<\/table>/gi, '</table></div>');
 
   const previewSafetyStyles = `
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes">
 <style id="taprent-mobile-preview-override">
   .screen-toolbar { display: none !important; }
+  html, body {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
   body {
     padding: 12px !important;
     margin: 0 !important;
     -webkit-text-size-adjust: 100%;
-    overflow-x: hidden;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
   }
-  .notice-container {
+  .notice-container, .page, .container, .sheet, .document-wrapper {
     margin: 0 auto !important;
     max-width: 100% !important;
+  }
+  .taprent-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 12px;
+  }
+  table {
+    border-collapse: collapse;
+    min-width: 100%;
+  }
+  th, td {
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
   img {
     max-width: 100% !important;

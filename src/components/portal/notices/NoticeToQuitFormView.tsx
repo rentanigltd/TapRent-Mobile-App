@@ -146,8 +146,7 @@ export const NoticeToQuitFormView: React.FC<NoticeToQuitFormViewProps> =
           <Ionicons name="information-circle-outline" size={16} color="#B45309" />
           <Text style={styles.disclaimerText}>
             The notice period shown in the generated document is determined by applicable Nigerian
-            landlord/tenant law and the nature of the tenancy — not by this form. The portal card
-            label "7-Day Notice to Quit" reflects a common short tenancy category only.
+            landlord/tenant law and the nature of the tenancy — not by this form.
           </Text>
         </View>
 
