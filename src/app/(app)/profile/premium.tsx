@@ -1,14 +1,23 @@
 import { PaystackCheckoutModal } from '@/components/billing';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   CategoryFilterChips,
   EntitlementCard,
   PlanCard,
   SubscriptionSummaryCard,
 } from '@/components/wallet';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -16,7 +25,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -34,7 +43,16 @@ export default function SubscriptionsAndServicesScreen() {
     subscriptions,
     handleCancelSubscription,
     isEntitlementsLoading,
+    isEntitlementsError,
     isCatalogLoading,
+    isCatalogError,
+    isSubscriptionsError,
+    isWalletLoaded,
+    walletAvailableBalance,
+    isWalletFrozen,
+    refetchEntitlements,
+    refetchCatalog,
+    refetchSubscriptions,
     isRefreshing,
     activeCount,
     filteredPlans,
@@ -48,7 +66,7 @@ export default function SubscriptionsAndServicesScreen() {
     handleCheckoutCancel,
     handleCloseCheckoutModal,
     verifyEntitlement,
-    modal
+    modal,
   } = useSubscriptions();
 
   const handleSelectServiceForUpgrade = (serviceCode: string) => {
@@ -58,21 +76,31 @@ export default function SubscriptionsAndServicesScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Minimal Header */}
+      <StatusBar style="dark" />
+
+      {/* Architectural Calm Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Subscriptions</Text>
-        <UserAvatar
-          name={user?.name || 'User'}
-          avatarUrl={user?.avatar || ''}
-          size={32}
-        />
+
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Subscriptions
+        </Text>
+
+        <View style={styles.headerAvatarWrap}>
+          <UserAvatar
+            name={user?.name || 'User'}
+            avatarUrl={user?.avatar || ''}
+            size={32}
+          />
+        </View>
       </View>
 
       <ScrollView
@@ -83,8 +111,8 @@ export default function SubscriptionsAndServicesScreen() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={Palette.primary.darkGreen}
-            colors={[Palette.primary.darkGreen]}
+            tintColor={Palette.primary.forestGreen}
+            colors={[Palette.primary.forestGreen]}
           />
         }
       >
@@ -97,28 +125,75 @@ export default function SubscriptionsAndServicesScreen() {
           onTabChange={setActiveTab}
         />
 
+        {/* Read-Only Authoritative Wallet Balance Context (shown only when loaded) */}
+        {isWalletLoaded && (
+          <TouchableOpacity
+            style={styles.walletContextStrip}
+            activeOpacity={0.8}
+            onPress={() => router.push('/(app)/wallet')}
+            accessibilityRole="button"
+            accessibilityLabel="Open RENTA Wallet"
+          >
+            <View style={styles.walletContextLeft}>
+              <Ionicons
+                name="wallet-outline"
+                size={16}
+                color={
+                  isWalletFrozen
+                    ? Palette.semantic.error
+                    : Palette.primary.forestGreen
+                }
+              />
+              <Text style={styles.walletContextText} numberOfLines={1}>
+                {isWalletFrozen
+                  ? 'RENTA Wallet Frozen'
+                  : `RENTA Wallet: ₦${walletAvailableBalance.toLocaleString('en-NG', {
+                      minimumFractionDigits: 2,
+                    })}`}
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color={Palette.neutrals.ash}
+            />
+          </TouchableOpacity>
+        )}
+
         {/* TAB 1: MY SERVICES */}
         {activeTab === 'entitlements' && (
           <View style={styles.sectionContainer}>
             {isEntitlementsLoading ? (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
-                <Text style={styles.loadingText}>Loading services...</Text>
+              <View style={styles.loadingCard}>
+                <ActivityIndicator
+                  size="small"
+                  color={Palette.primary.forestGreen}
+                />
+                <Text style={styles.loadingText}>Loading your services...</Text>
+              </View>
+            ) : isEntitlementsError && entitlements.length === 0 ? (
+              <View style={styles.stateSurface}>
+                <EmptyState
+                  variant="error"
+                  iconName="cloud-offline-outline"
+                  title="Could Not Load Services"
+                  subtitle="We couldn't fetch your active service entitlements. Please check your connection and retry."
+                  actionLabel="Retry"
+                  onAction={() => {
+                    void refetchEntitlements();
+                  }}
+                />
               </View>
             ) : entitlements.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <Ionicons name="cube-outline" size={36} color="#9CA3AF" />
-                <Text style={styles.emptyTitle}>No Subscriptions</Text>
-                <Text style={styles.emptySubtitle}>
-                  You do not have any active service passes yet.
-                </Text>
-                <TouchableOpacity
-                  style={styles.emptyBtn}
-                  onPress={() => setActiveTab('catalog')}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.emptyBtnText}>View Available Plans</Text>
-                </TouchableOpacity>
+              <View style={styles.stateSurface}>
+                <EmptyState
+                  variant="empty"
+                  iconName="cube-outline"
+                  title="No Active Services"
+                  subtitle="You do not have any active service passes yet."
+                  actionLabel="View Available Plans"
+                  onAction={() => setActiveTab('catalog')}
+                />
               </View>
             ) : (
               entitlements.map((item) => (
@@ -130,17 +205,35 @@ export default function SubscriptionsAndServicesScreen() {
               ))
             )}
 
+            {/* Recurring Subscriptions Error Banner */}
+            {isSubscriptionsError && subscriptions.length === 0 && (
+              <View style={styles.stateSurface}>
+                <EmptyState
+                  variant="error"
+                  iconName="alert-circle-outline"
+                  title="Subscriptions Unavailable"
+                  subtitle="Could not load your recurring subscription details."
+                  actionLabel="Retry"
+                  onAction={() => {
+                    void refetchSubscriptions();
+                  }}
+                />
+              </View>
+            )}
+
             {/* Recurring Subscriptions Block */}
             {subscriptions && subscriptions.length > 0 && (
               <View style={styles.subscriptionsBlock}>
-                <Text style={styles.subscriptionsBlockTitle}>Recurring Subscriptions</Text>
+                <Text style={styles.subscriptionsBlockTitle}>
+                  Recurring Subscriptions
+                </Text>
                 {subscriptions.map((sub) => {
                   const isCancelled = Boolean(
                     sub.is_cancelled ||
-                    sub.cancel_at_period_end ||
-                    sub.cancelled_at ||
-                    sub.auto_renew === false ||
-                    (sub.status || '').toLowerCase() === 'cancelled'
+                      sub.cancel_at_period_end ||
+                      sub.cancelled_at ||
+                      sub.auto_renew === false ||
+                      (sub.status || '').toLowerCase() === 'cancelled'
                   );
                   const displayName =
                     sub.plan_name ||
@@ -151,41 +244,43 @@ export default function SubscriptionsAndServicesScreen() {
                   const endDate = sub.valid_until || sub.current_period_end;
                   const formattedDate = endDate
                     ? new Date(endDate).toLocaleDateString(undefined, {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })
                     : null;
 
                   return (
                     <View key={sub.id} style={styles.subscriptionItemCard}>
-                      <View style={{ flex: 1 }}>
+                      <View style={styles.subInfoCol}>
                         <Text style={styles.subPlanName}>{displayName}</Text>
                         <Text style={styles.subStatusText}>
                           Status:{' '}
                           <Text
-                            style={{
-                              color: isCancelled
-                                ? Palette.semantic.warning
-                                : Palette.semantic.successGreen,
-                              fontFamily: 'P600',
-                            }}
+                            style={
+                              isCancelled
+                                ? styles.statusCancelledText
+                                : styles.statusActiveText
+                            }
                           >
                             {isCancelled ? 'Cancelled' : 'Active'}
                           </Text>
                           {formattedDate && (
-                            <Text style={{ color: Palette.neutrals.ash }}>
+                            <Text style={styles.subDateText}>
                               {isCancelled
-                                ? ` • Access until ${formattedDate}`
-                                : ` • Renews ${formattedDate}`}
+                                ? ` · Access until ${formattedDate}`
+                                : ` · Renews ${formattedDate}`}
                             </Text>
                           )}
                         </Text>
                       </View>
 
-                      {!isCancelled && (sub.status || '').toLowerCase() === 'active' ? (
+                      {!isCancelled &&
+                      (sub.status || '').toLowerCase() === 'active' ? (
                         <TouchableOpacity
                           style={styles.cancelSubBtn}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Cancel ${displayName}`}
                           onPress={() => {
                             modal.info({
                               title: 'Cancel Subscription',
@@ -209,7 +304,9 @@ export default function SubscriptionsAndServicesScreen() {
                             size={13}
                             color={Palette.neutrals.ash}
                           />
-                          <Text style={styles.cancelledBadgeText}>Non-Renewing</Text>
+                          <Text style={styles.cancelledBadgeText}>
+                            Non-Renewing
+                          </Text>
                         </View>
                       ) : null}
                     </View>
@@ -231,28 +328,69 @@ export default function SubscriptionsAndServicesScreen() {
             />
 
             {isCatalogLoading ? (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+              <View style={styles.loadingCard}>
+                <ActivityIndicator
+                  size="small"
+                  color={Palette.primary.forestGreen}
+                />
                 <Text style={styles.loadingText}>Loading plans...</Text>
               </View>
+            ) : isCatalogError && filteredPlans.length === 0 ? (
+              <View style={styles.stateSurface}>
+                <EmptyState
+                  variant="error"
+                  iconName="cloud-offline-outline"
+                  title="Could Not Load Plans"
+                  subtitle="Unable to fetch available subscription packages. Please retry."
+                  actionLabel="Retry"
+                  onAction={() => {
+                    void refetchCatalog();
+                  }}
+                />
+              </View>
             ) : filteredPlans.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <Ionicons name="pricetag-outline" size={36} color="#9CA3AF" />
-                <Text style={styles.emptyTitle}>No Plans Available</Text>
-                <Text style={styles.emptySubtitle}>
-                  No packages currently active in this category.
-                </Text>
+              <View style={styles.stateSurface}>
+                <EmptyState
+                  variant="empty"
+                  iconName="pricetag-outline"
+                  title="No Plans Available"
+                  subtitle="No packages are currently available in this category."
+                />
               </View>
             ) : (
-              filteredPlans.map(({ plan, serviceName }) => (
-                <PlanCard
-                  key={plan.id}
-                  plan={plan}
-                  serviceName={serviceName}
-                  isCheckingOut={checkingOutPlanId === plan.id}
-                  onCheckout={handleCheckout}
-                />
-              ))
+              <>
+                {isCatalogError && (
+                  <View style={styles.inlineWarningCard}>
+                    <Ionicons
+                      name="alert-circle-outline"
+                      size={16}
+                      color={Palette.semantic.warning}
+                    />
+                    <Text style={styles.inlineWarningText}>
+                      Live plan catalog could not be refreshed. Showing available options.
+                    </Text>
+                    <TouchableOpacity
+                      style={styles.inlineRetryBtn}
+                      onPress={() => {
+                        void refetchCatalog();
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Retry loading plans"
+                    >
+                      <Text style={styles.inlineRetryText}>Retry</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                {filteredPlans.map(({ plan, serviceName }) => (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    serviceName={serviceName}
+                    isCheckingOut={checkingOutPlanId === plan.id}
+                    onCheckout={handleCheckout}
+                  />
+                ))}
+              </>
             )}
           </View>
         )}
@@ -266,9 +404,9 @@ export default function SubscriptionsAndServicesScreen() {
         planName={selectedPlanForCheckout?.name || 'Subscription Plan'}
         amountFormatted={
           selectedPlanForCheckout?.price_ngn
-            ? `₦${selectedPlanForCheckout.price_ngn.toLocaleString()}`
+            ? `₦${selectedPlanForCheckout.price_ngn.toLocaleString('en-NG')}`
             : selectedPlanForCheckout?.price
-              ? `₦${selectedPlanForCheckout.price.toLocaleString()}`
+              ? `₦${selectedPlanForCheckout.price.toLocaleString('en-NG')}`
               : undefined
         }
         onClose={handleCloseCheckoutModal}
@@ -283,41 +421,83 @@ export default function SubscriptionsAndServicesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 54,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
+    paddingVertical: 6,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: 'P600',
-    color: Palette.neutrals.white,
-    fontSize: 17,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 18,
+  },
+  headerAvatarWrap: {
+    minWidth: TouchTarget.min,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   scrollView: {
     flex: 1,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
-    backgroundColor: '#FAFAFA',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
     paddingBottom: 40,
+    flexGrow: 1,
+  },
+  walletContextStrip: {
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    paddingHorizontal: SpacingScale.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SpacingScale.sm,
+  },
+  walletContextLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+    minWidth: 0,
+  },
+  walletContextText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    flexShrink: 1,
   },
   sectionContainer: {
     gap: SpacingScale.sm,
   },
-  loadingContainer: {
-    paddingVertical: 30,
+  loadingCard: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    paddingVertical: SpacingScale.xl,
     alignItems: 'center',
     gap: 8,
   },
@@ -325,61 +505,69 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
-    fontSize: 12,
+    fontSize: 12.5,
   },
-  emptyContainer: {
-    paddingVertical: 32,
+  stateSurface: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+  },
+  inlineWarningCard: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  emptyTitle: {
-    ...Typography.bodyM,
-    fontFamily: 'P600',
-    color: Palette.neutrals.ink,
-    fontSize: 14,
-  },
-  emptySubtitle: {
-    ...Typography.caption,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    fontSize: 12,
-  },
-  emptyBtn: {
-    marginTop: 8,
-    paddingHorizontal: 14,
+    gap: 8,
+    backgroundColor: Palette.semantic.warningBg,
+    borderWidth: 1,
+    borderColor: Palette.semantic.warningBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: Palette.primary.darkGreen,
   },
-  emptyBtnText: {
-    ...Typography.caption,
-    fontFamily: 'P600',
-    color: Palette.neutrals.white,
+  inlineWarningText: {
+    flex: 1,
     fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ink,
+  },
+  inlineRetryBtn: {
+    minHeight: TouchTarget.min - 8,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+  },
+  inlineRetryText: {
+    fontSize: 12.5,
+    fontFamily: 'P700',
+    color: Palette.primary.forestGreen,
   },
   subscriptionsBlock: {
-    marginTop: SpacingScale.md,
+    marginTop: SpacingScale.sm,
     gap: 8,
   },
   subscriptionsBlockTitle: {
-    fontSize: 13,
+    fontSize: 11.5,
     fontFamily: 'P600',
-    color: Palette.neutrals.ink,
+    color: Palette.neutrals.ash,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
+    marginLeft: 4,
   },
   subscriptionItemCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 12,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 12,
   },
+  subInfoCol: {
+    flex: 1,
+    minWidth: 0,
+  },
   subPlanName: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
@@ -389,32 +577,45 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     marginTop: 2,
   },
+  statusActiveText: {
+    color: Palette.primary.forestGreen,
+    fontFamily: 'P600',
+  },
+  statusCancelledText: {
+    color: Palette.semantic.warning,
+    fontFamily: 'P600',
+  },
+  subDateText: {
+    color: Palette.neutrals.ash,
+  },
   cancelSubBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#FEE2E2',
+    minHeight: TouchTarget.min,
+    paddingHorizontal: 14,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: Palette.semantic.errorBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cancelSubBtnText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P600',
-    color: '#DC2626',
+    color: Palette.semantic.error,
   },
   cancelledBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   cancelledBadgeText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
   },

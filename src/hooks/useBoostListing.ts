@@ -500,7 +500,7 @@ export function useBoostListing() {
   }, [refetchBoostStatus]);
 
   const handleRefresh = useCallback(async () => {
-    const tasks: Array<Promise<unknown>> = [
+    const tasks: Promise<unknown>[] = [
       refetchMyProperties(),
       refetchCatalog(),
       refetchEntitlements(),

@@ -11,12 +11,12 @@ interface CategoryFilterChipsProps {
   accountType?: string;
 }
 
-const ALL_CATEGORIES: Array<{
+const ALL_CATEGORIES: {
   code: string;
   label: string;
   icon: IconName;
   roles?: string[];
-}> = [
+}[] = [
   { code: 'all', label: 'All', icon: 'grid-outline' },
   {
     code: 'prime_access',

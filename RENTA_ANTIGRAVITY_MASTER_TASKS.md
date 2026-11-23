@@ -535,7 +535,8 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 ## Wave 3 — Architectural Calm Operational Experience Status (Updated 2026-11-23)
 
 - **Wave 3 — Checkpoint 1 (Messages & Inbox):** ACCEPTED (committed on `dev-v2` at `e7a5150`).
-- **Wave 3 — Checkpoint 2 (More & Role-Specific Navigation):** ACCEPTED (5/5 physical-device QA passed).
-- **Wave 3 — Checkpoint 3 (Wallet Audit — `WAVE3-CHECKPOINT3-WALLET-AUDIT.md`):** ACCEPTED.
-- **Wave 3 — Checkpoint 3 (Wallet Groups A & B Implementation — `WAVE3-CHECKPOINT3-WALLET-IMPLEMENTATION-REPORT.md`):** IMPLEMENTED — DEVICE QA PENDING (`QA-01` through `QA-10` NOT RUN; automated checks 28/28 Wallet + 13/13 Client-R03 + 21/21 More + 29/29 Messages + 0 TypeScript/ESLint errors).
-- **Wave 3 — Checkpoint 3 Group C (Undocumented Transfers, Loyalty Points, Split Payments, Refunds, Withdrawal Cancellation):** DEFERRED / NOT AUTHORIZED.
+- **Wave 3 — Checkpoint 2 (More & Role-Specific Navigation):** ACCEPTED (5/5 physical-device QA passed; committed on `dev-v2`).
+- **Wave 3 — Checkpoint 3 (Wallet — Groups A & B):** ACCEPTED (committed on `dev-v2` at `4452520`).
+- **Wave 3 — Checkpoint 4 Audit (`WAVE3-CHECKPOINT4-SCOPE-AUDIT.md`):** ACCEPTED.
+- **Wave 3 — Checkpoint 4 Implementation (Premium & Boost — `WAVE3-CHECKPOINT4-PREMIUM-BOOST-IMPLEMENTATION-REPORT.md`):** IMPLEMENTED — DEVICE QA PENDING (`QA-01` through `QA-10` NOT RUN; automated checks 34/34 Checkpoint 4 + 13/13 Client-R03 + 28/28 Wallet + 21/21 More + 29/29 Messages + 0 TypeScript/ESLint errors).
+- **Group C (Wallet & Billing Deferred Capabilities):** DEFERRED / NOT AUTHORIZED.
