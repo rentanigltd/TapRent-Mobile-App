@@ -132,7 +132,7 @@ export default function SubscriptionsAndServicesScreen() {
             activeOpacity={0.8}
             onPress={() => router.push('/(app)/wallet')}
             accessibilityRole="button"
-            accessibilityLabel="Open RENTA Wallet"
+            accessibilityLabel="Open Taprent Wallet"
           >
             <View style={styles.walletContextLeft}>
               <Ionicons
@@ -146,10 +146,10 @@ export default function SubscriptionsAndServicesScreen() {
               />
               <Text style={styles.walletContextText} numberOfLines={1}>
                 {isWalletFrozen
-                  ? 'RENTA Wallet Frozen'
-                  : `RENTA Wallet: ₦${walletAvailableBalance.toLocaleString('en-NG', {
-                      minimumFractionDigits: 2,
-                    })}`}
+                  ? 'TAPRENT Wallet Frozen'
+                  : `TAPRENT Wallet: ₦${walletAvailableBalance.toLocaleString('en-NG', {
+                    minimumFractionDigits: 2,
+                  })}`}
               </Text>
             </View>
             <Ionicons
@@ -230,10 +230,10 @@ export default function SubscriptionsAndServicesScreen() {
                 {subscriptions.map((sub) => {
                   const isCancelled = Boolean(
                     sub.is_cancelled ||
-                      sub.cancel_at_period_end ||
-                      sub.cancelled_at ||
-                      sub.auto_renew === false ||
-                      (sub.status || '').toLowerCase() === 'cancelled'
+                    sub.cancel_at_period_end ||
+                    sub.cancelled_at ||
+                    sub.auto_renew === false ||
+                    (sub.status || '').toLowerCase() === 'cancelled'
                   );
                   const displayName =
                     sub.plan_name ||
@@ -244,10 +244,10 @@ export default function SubscriptionsAndServicesScreen() {
                   const endDate = sub.valid_until || sub.current_period_end;
                   const formattedDate = endDate
                     ? new Date(endDate).toLocaleDateString(undefined, {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })
                     : null;
 
                   return (
@@ -276,7 +276,7 @@ export default function SubscriptionsAndServicesScreen() {
                       </View>
 
                       {!isCancelled &&
-                      (sub.status || '').toLowerCase() === 'active' ? (
+                        (sub.status || '').toLowerCase() === 'active' ? (
                         <TouchableOpacity
                           style={styles.cancelSubBtn}
                           accessibilityRole="button"
@@ -288,7 +288,7 @@ export default function SubscriptionsAndServicesScreen() {
                                 'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.\n\nRefund Policy: Pay-as-you-go services are non-refundable. Other subscriptions may be eligible for a partial refund subject to manual review by Support, less prorated charges and applicable processing fees. Cancelling does not guarantee a refund.',
                               cancelLabel: 'Keep Active',
                               confirmLabel: 'Yes, Cancel',
-                              onCancel: () => {},
+                              onCancel: () => { },
                               onConfirm: async () => {
                                 await handleCancelSubscription(sub.id);
                               },

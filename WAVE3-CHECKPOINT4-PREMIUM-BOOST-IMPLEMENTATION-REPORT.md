@@ -7,7 +7,7 @@
 **Approved Scope:** Group A + Group B ONLY  
 **Group C:** DEFERRED — NOT AUTHORIZED  
 **Date:** 2026-11-23  
-**Status:** `IMPLEMENTATION COMPLETE — MANUAL DEVICE QA PENDING`
+**Status:** `ACCEPTED — OWNER PHYSICAL-DEVICE QA PASSED (10/10)`
 
 ---
 
@@ -148,20 +148,20 @@ Confirmed via `git diff --name-only` and `W3C4-34`: **Zero inspection payment so
 
 ---
 
-## 16. Owner Physical-Device QA Gate (All Initially NOT RUN)
+## 16. Owner Physical-Device QA Gate (Owner Verified: 10/10 PASS)
 
 | ID | Scenario | Status |
 | :--- | :--- | :---: |
-| QA-01 | Premium opens from More with correct Architectural Calm styling and navigation | **NOT RUN** |
-| QA-02 | Premium current plan, entitlements and cancellation details display correctly | **NOT RUN** |
-| QA-03 | Premium plans and category filters work on narrow Android screens | **NOT RUN** |
-| QA-04 | Premium API failures show accurate error and Retry states | **NOT RUN** |
-| QA-05 | Boost opens with correct styling, navigation and accessible controls | **NOT RUN** |
-| QA-06 | Boost property selection and package cards remain functional on narrow screens | **NOT RUN** |
-| QA-07 | Boost catalog/property failures show accurate errors rather than false empty states | **NOT RUN** |
-| QA-08 | Boost pull-to-refresh works without clearing valid selections or initiating checkout | **NOT RUN** |
-| QA-09 | Prime boost credits, Wallet/Paystack options and period-end cancellation behavior remain correct | **NOT RUN** |
-| QA-10 | Checkpoints 1–3 and existing Premium/Boost flows show no regressions | **NOT RUN** |
+| QA-01 | Premium opens from More with correct Architectural Calm styling and navigation | **PASS** |
+| QA-02 | Premium current plan, entitlements and cancellation details display correctly | **PASS** |
+| QA-03 | Premium plans and category filters work on narrow Android screens | **PASS** |
+| QA-04 | Premium API failures show accurate error and Retry states | **PASS** |
+| QA-05 | Boost opens with correct styling, navigation and accessible controls | **PASS** |
+| QA-06 | Boost property selection and package cards remain functional on narrow screens | **PASS** |
+| QA-07 | Boost catalog/property failures show accurate errors rather than false empty states | **PASS** |
+| QA-08 | Boost pull-to-refresh works without clearing valid selections or initiating checkout | **PASS** |
+| QA-09 | Prime boost credits, Wallet/Paystack options and period-end cancellation behavior remain correct | **PASS** |
+| QA-10 | Checkpoints 1–3 and existing Premium/Boost flows show no regressions | **PASS** |
 
 ---
 
@@ -185,5 +185,5 @@ Confirmed deferred and unimplemented: new subscription tiers, undocumented boost
 - Live billing/boost checkout confirmation and webhook settlement remain staging/physical-device verification items (no live payments triggered during automated QA).
 - Fallback plans (`FALLBACK_PRIME_PLAN` ₦15,000 and `FALLBACK_PROFILE_BOOST_PLAN` ₦5,000) remain preserved pending backend catalog parity.
 
-**FINAL STATUS:** `IMPLEMENTATION COMPLETE — MANUAL DEVICE QA PENDING`
+**FINAL STATUS:** `ACCEPTED — WAVE 3 CHECKPOINT 4 CLOSED`
 
