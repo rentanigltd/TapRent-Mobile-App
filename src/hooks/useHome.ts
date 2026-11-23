@@ -10,6 +10,7 @@ import {
   useGetSponsoredPropertiesQuery,
   useRemoveFavoriteMutation,
 } from '@/services/propertiesApi';
+import { useGetNotificationsQuery } from '@/services/notificationApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { GetPropertiesParams, Property } from '@/types/property';
 import {
@@ -262,6 +263,18 @@ export function useHome() {
       setDismissedAgentId(queryAgentId);
     }
   };
+
+  const { data: notificationRes } = useGetNotificationsQuery();
+  const hasUnreadNotifications = useMemo(() => {
+    const rawList = Array.isArray(notificationRes)
+      ? notificationRes
+      : Array.isArray(notificationRes?.data)
+        ? notificationRes.data
+        : Array.isArray((notificationRes?.data as any)?.notifications)
+          ? (notificationRes?.data as any).notifications
+          : [];
+    return rawList.some((item: any) => item && item.is_read === false);
+  }, [notificationRes]);
 
   const HOME_PAGE_LIMIT = 20;
   const [page, setPage] = useState(1);
@@ -650,6 +663,7 @@ export function useHome() {
     handleResetFilters,
     handleApplyFilters,
     handleNotificationPress,
+    hasUnreadNotifications,
     handlePropertyPress,
     handleToggleFavorite,
     sponsoredProperties: displayedSponsoredProperties,

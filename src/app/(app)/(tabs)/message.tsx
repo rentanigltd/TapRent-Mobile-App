@@ -5,7 +5,7 @@ import {
   MessageOptionsModal,
   MessageSearchBar,
 } from '@/components/messages';
-import { Palette } from '@/constants/theme';
+import { Surface } from '@/constants/theme';
 import { useConversations } from '@/hooks/useConversations';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -102,10 +102,10 @@ export default Message;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   contentWrapper: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
   },
 });

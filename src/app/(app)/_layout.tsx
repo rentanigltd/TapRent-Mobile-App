@@ -1,4 +1,4 @@
-import { Palette } from '@/constants/theme';
+import { Palette, Surface } from '@/constants/theme';
 import { selectIsAuthenticated, selectIsAuthInitialized } from '@/features/auth/authSelectors';
 import { Redirect, Stack } from 'expo-router';
 import React from 'react';
@@ -75,7 +75,7 @@ export default function AppLayout() {
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.canvas,
     justifyContent: 'center',
     alignItems: 'center',
   },

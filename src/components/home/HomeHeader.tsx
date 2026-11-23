@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -29,8 +29,8 @@ interface HomeHeaderProps {
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({
-  userName = 'Mark',
-  greeting = 'Good Evening',
+  userName = 'User',
+  greeting = 'Welcome',
   avatarUrl = '',
   isServiceProvider = false,
   isLandlordOrAgent = false,
@@ -39,9 +39,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   onSearchChange,
   onClearSearch,
   isSearching = false,
-  onFilterPress,
   onNotificationPress,
-  hasUnreadNotifications = true,
+  hasUnreadNotifications = false,
 }) => {
   const router = useRouter();
 
@@ -52,34 +51,33 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   if (isServiceProvider) {
     return (
       <View style={styles.spHeaderContainer}>
-        {/* Avatar + Welcome Text */}
         <TouchableOpacity
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
+          style={styles.spProfileRow}
           activeOpacity={0.75}
           onPress={handleProfilePress}
+          accessibilityRole="button"
+          accessibilityLabel={`Open profile for ${userName}`}
         >
-          <UserAvatar name={userName} avatarUrl={avatarUrl} size={36} />
-          <View>
-            <Text style={{ fontSize: 11, fontFamily: 'P500', color: Palette.neutrals.ash }}>{greeting}</Text>
-            <Text style={{
-              fontSize: 15,
-              fontFamily: 'P700',
-              color: Palette.neutrals.ink,
-              textTransform: 'capitalize'
-            }}>
+          <UserAvatar name={userName} avatarUrl={avatarUrl} size={38} />
+          <View style={styles.greetingTextContainer}>
+            <Text style={styles.greetingSub}>{greeting}</Text>
+            <Text style={styles.spUserName} numberOfLines={1}>
               {userName}
             </Text>
           </View>
         </TouchableOpacity>
 
-        {/* Bell Button */}
         <TouchableOpacity
-          style={styles.spNotificationBtn}
+          style={styles.iconActionButton}
           activeOpacity={0.75}
           onPress={onNotificationPress}
+          accessibilityRole="button"
+          accessibilityLabel={
+            hasUnreadNotifications ? 'Notifications, unread items' : 'Notifications'
+          }
         >
-          <Ionicons name="notifications-outline" size={22} color={Palette.neutrals.ink} />
-          {hasUnreadNotifications && <View style={styles.spNotificationBadge} />}
+          <Ionicons name="notifications-outline" size={21} color={Palette.neutrals.ink} />
+          {hasUnreadNotifications && <View style={styles.notificationBadge} />}
         </TouchableOpacity>
       </View>
     );
@@ -87,52 +85,68 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Top Row: Profile Avatar + Greeting + Action Buttons (+ and Notification Bell) */}
+      {/* Top Row: Profile Avatar + Purposeful Greeting + Role Actions */}
       <View style={styles.topRow}>
         <TouchableOpacity
           style={styles.profileSection}
           activeOpacity={0.75}
           onPress={handleProfilePress}
+          accessibilityRole="button"
+          accessibilityLabel={`Open profile for ${userName}`}
         >
-          <UserAvatar name={userName} avatarUrl={avatarUrl} size={40} containerStyle={{ marginRight: SpacingScale.sm }} />
+          <UserAvatar
+            name={userName}
+            avatarUrl={avatarUrl}
+            size={38}
+            containerStyle={styles.avatarContainer}
+          />
           <View style={styles.greetingTextContainer}>
-            <Text style={styles.greetingSub}>{greeting},</Text>
-            <Text style={styles.userNameText} numberOfLines={1}>
+            <Text style={styles.greetingSub}>{greeting}</Text>
+            <Text style={styles.userNameText} numberOfLines={1} accessibilityRole="header">
               {userName}
             </Text>
           </View>
         </TouchableOpacity>
 
-        {/* Action Buttons: Quick Add Listing (+ for Landlords & Agents) + Notification Bell */}
         <View style={styles.topActionsRow}>
           {isLandlordOrAgent && (
             <TouchableOpacity
               style={styles.addListingButton}
               activeOpacity={0.75}
               onPress={onCreateListingPress}
+              accessibilityRole="button"
+              accessibilityLabel="Create new listing"
             >
-              <Ionicons name="add" size={24} color={Palette.primary.darkGreen} />
+              <Ionicons name="add" size={22} color={Palette.primary.forestGreen} />
             </TouchableOpacity>
           )}
 
-          {/* Notification Bell Button */}
           <TouchableOpacity
-            style={styles.notificationButton}
+            style={styles.iconActionButton}
             activeOpacity={0.75}
             onPress={onNotificationPress}
+            accessibilityRole="button"
+            accessibilityLabel={
+              hasUnreadNotifications ? 'Notifications, unread items' : 'Notifications'
+            }
           >
-            <Ionicons name="notifications-outline" size={22} color={Palette.primary.darkGreen} />
+            <Ionicons name="notifications-outline" size={21} color={Palette.neutrals.ink} />
             {hasUnreadNotifications && <View style={styles.notificationBadge} />}
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Second Row: Full Width Search Bar */}
+      {/* Search Row: Dedicated Search Input (filter controls live in FilterChips below) */}
       <View style={styles.searchRow}>
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color={Palette.neutrals.ash} style={styles.searchLeadingIcon} />
+          <Ionicons
+            name="search-outline"
+            size={18}
+            color={Palette.neutrals.ash}
+            style={styles.searchLeadingIcon}
+          />
           <TextInput
-            placeholder="Search properties, locations..."
+            placeholder="Search by city, area, or property..."
             placeholderTextColor={Palette.neutrals.silver}
             style={styles.searchInput}
             value={searchValue}
@@ -140,9 +154,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             returnKeyType="search"
             autoCapitalize="none"
             autoCorrect={false}
+            accessibilityLabel="Search properties"
           />
           {isSearching && (
-            <ActivityIndicator size="small" color={Palette.primary.darkGreen} style={{ marginRight: 4 }} />
+            <ActivityIndicator
+              size="small"
+              color={Palette.primary.forestGreen}
+              style={styles.searchSpinner}
+            />
           )}
           {Boolean(searchValue && searchValue.length > 0 && onClearSearch) && (
             <TouchableOpacity
@@ -150,17 +169,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               onPress={onClearSearch}
               style={styles.clearIconButton}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
             >
-              <Ionicons name="close-circle" size={16} color={Palette.neutrals.ash} />
+              <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
             </TouchableOpacity>
           )}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onFilterPress}
-            style={styles.filterIconButton}
-          >
-            <Ionicons name="options-outline" size={18} color={Palette.primary.darkGreen} />
-          </TouchableOpacity>
         </View>
       </View>
     </View>
@@ -171,15 +185,16 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.xs,
-    paddingBottom: SpacingScale.xs,
-    backgroundColor: Palette.neutrals.white,
-    gap: SpacingScale.xs,
+    paddingTop: SpacingScale.sm,
+    paddingBottom: SpacingScale.sm,
+    backgroundColor: Surface.card,
+    gap: SpacingScale.sm,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: TouchTarget.min,
   },
   profileSection: {
     flexDirection: 'row',
@@ -187,14 +202,8 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: SpacingScale.sm,
   },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  avatarContainer: {
     marginRight: SpacingScale.sm,
-    backgroundColor: Palette.neutrals.mist,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.paleGreen,
   },
   greetingTextContainer: {
     flex: 1,
@@ -205,113 +214,105 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
     fontSize: 12,
-    lineHeight: 14,
+    lineHeight: 16,
   },
   userNameText: {
     ...Typography.h3,
     fontFamily: 'P700',
-    fontSize: 18,
-    color: Palette.primary.darkGreen,
+    fontSize: 17,
+    color: Palette.neutrals.ink,
     lineHeight: 22,
-    textTransform: "capitalize"
+    textTransform: 'capitalize',
   },
   topActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   addListingButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Palette.primary.paleGreen,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
   },
-  notificationButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Palette.primary.paleGreen,
+  iconActionButton: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   notificationBadge: {
     position: 'absolute',
-    top: 8,
-    right: 9,
+    top: 10,
+    right: 11,
     width: 8,
     height: 8,
     borderRadius: 4,
     backgroundColor: Palette.semantic.error,
     borderWidth: 1.5,
-    borderColor: Palette.neutrals.white,
+    borderColor: Surface.card,
   },
   searchRow: {
     width: '100%',
-    marginTop: 4,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 42,
+    borderColor: Surface.hairline,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    minHeight: TouchTarget.min,
     width: '100%',
   },
   searchLeadingIcon: {
-    marginRight: 8,
+    marginRight: SpacingScale.sm,
   },
   searchInput: {
     flex: 1,
     fontFamily: 'P400',
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
-    paddingVertical: 0,
+    paddingVertical: SpacingScale.xs,
+  },
+  searchSpinner: {
+    marginLeft: SpacingScale.xs,
   },
   clearIconButton: {
-    padding: 4,
-    marginRight: 2,
+    padding: SpacingScale.xs,
+    marginLeft: SpacingScale.xs,
   },
-  filterIconButton: {
-    padding: 6,
-    marginLeft: 4,
-  },
-
-  // Service Provider Header Single Row Styling
   spHeaderContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: 8,
-    backgroundColor: Palette.neutrals.white,
-    gap: 8,
+    paddingVertical: SpacingScale.sm,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
-  spAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  spProfileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SpacingScale.sm,
+    flex: 1,
   },
-  spNotificationBtn: {
-    padding: 6,
-    position: 'relative',
-  },
-  spNotificationBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: Palette.semantic.error,
-  },
-  spHeaderIconBtn: {
-    padding: 6,
+  spUserName: {
+    fontSize: 16,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    textTransform: 'capitalize',
+    lineHeight: 20,
   },
 });

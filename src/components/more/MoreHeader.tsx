@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -10,7 +10,9 @@ export interface MoreHeaderProps {
 export const MoreHeader: React.FC<MoreHeaderProps> = React.memo(({ onSupportPress }) => {
   return (
     <View style={styles.headerBar}>
-      <Text style={styles.headerTitle}>Menu</Text>
+      <Text style={styles.headerTitle} accessibilityRole="header">
+        Menu
+      </Text>
       <TouchableOpacity
         style={styles.supportBtn}
         activeOpacity={0.7}
@@ -18,7 +20,7 @@ export const MoreHeader: React.FC<MoreHeaderProps> = React.memo(({ onSupportPres
         accessibilityRole="button"
         accessibilityLabel="Customer Support"
       >
-        <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
+        <Ionicons name="headset" size={20} color={Palette.primary.darkGreen} />
       </TouchableOpacity>
     </View>
   );
@@ -28,21 +30,29 @@ MoreHeader.displayName = 'MoreHeader';
 
 const styles = StyleSheet.create({
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.lg,
+    paddingVertical: SpacingScale.xs,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 18,
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
   },
   supportBtn: {
-    padding: 4,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

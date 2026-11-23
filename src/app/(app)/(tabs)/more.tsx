@@ -1,5 +1,5 @@
 import { MoreHeader, MoreMenuSection, MoreProfileCard } from '@/components/more';
-import { Palette, SpacingScale } from '@/constants/theme';
+import { SpacingScale, Surface } from '@/constants/theme';
 import { useMoreMenu } from '@/hooks/useMoreMenu';
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
@@ -55,10 +55,11 @@ export default More;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    flexGrow: 1,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,

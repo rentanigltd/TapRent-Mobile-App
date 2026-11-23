@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -14,7 +14,9 @@ export const MessageHeader: React.FC<MessageHeaderProps> = React.memo(
     return (
       <View style={styles.headerBar}>
         <View style={styles.headerTitleRow}>
-          <Text style={styles.headerTitle}>{title}</Text>
+          <Text style={styles.headerTitle} accessibilityRole="header">
+            {title}
+          </Text>
         </View>
 
         <View style={styles.headerActionsRow}>
@@ -25,7 +27,7 @@ export const MessageHeader: React.FC<MessageHeaderProps> = React.memo(
             accessibilityRole="button"
             accessibilityLabel="Customer Support"
           >
-            <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
+            <Ionicons name="headset" size={20} color={Palette.primary.darkGreen} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -35,7 +37,7 @@ export const MessageHeader: React.FC<MessageHeaderProps> = React.memo(
             accessibilityRole="button"
             accessibilityLabel="More options"
           >
-            <Ionicons name="ellipsis-vertical" size={22} color={Palette.neutrals.white} />
+            <Ionicons name="ellipsis-vertical" size={20} color={Palette.neutrals.ink} />
           </TouchableOpacity>
         </View>
       </View>
@@ -47,12 +49,15 @@ MessageHeader.displayName = 'MessageHeader';
 
 const styles = StyleSheet.create({
   headerBar: {
-    height: 54,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.lg,
+    paddingVertical: SpacingScale.xs,
   },
   headerTitleRow: {
     flex: 1,
@@ -61,15 +66,20 @@ const styles = StyleSheet.create({
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 18,
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
   },
   headerActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SpacingScale.sm,
   },
   headerIconBtn: {
-    padding: SpacingScale.xs,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

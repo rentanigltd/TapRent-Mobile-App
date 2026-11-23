@@ -5,8 +5,9 @@ import { MatchAlertModal } from '@/components/home/MatchAlertModal';
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { ServiceProviderJobFeed } from '@/components/home/ServiceProviderJobFeed';
 import { SponsoredSection } from '@/components/home/SponsoredSection';
+import { EmptyState } from '@/components/ui/empty-state';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -51,6 +52,7 @@ const Home = () => {
         handleResetFilters,
         handleApplyFilters,
         handleNotificationPress,
+        hasUnreadNotifications,
         handlePropertyPress,
         handleToggleFavorite,
         sponsoredProperties,
@@ -74,7 +76,7 @@ const Home = () => {
                 isSearching={isSearching}
                 onFilterPress={handleFilterPress}
                 onNotificationPress={handleNotificationPress}
-                hasUnreadNotifications={true}
+                hasUnreadNotifications={hasUnreadNotifications}
             />
 
             {/* Active Agent Filter Banner */}
@@ -107,7 +109,7 @@ const Home = () => {
                         <Text style={styles.unsupportedRoleBody}>
                             This account role is managed through the web Admin Portal and does not have dedicated mobile workspace features.
                             {'\n\n'}
-                            To use the TapRent mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
+                            To use the RENTA mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
                         </Text>
                         <TouchableOpacity
                             style={styles.switchRoleButton}
@@ -185,35 +187,23 @@ const Home = () => {
                                 }
                                 ListEmptyComponent={
                                     isInitialLoadError ? (
-                                        <View style={styles.emptyContainer}>
-                                            <Ionicons name="cloud-offline-outline" size={48} color={Palette.semantic.error} />
-                                            <Text style={styles.emptyTitle}>Unable to Load Properties</Text>
-                                            <Text style={styles.emptySubtitle}>
-                                                Check your internet connection and try again.
-                                            </Text>
-                                            <TouchableOpacity
-                                                style={styles.resetButton}
-                                                onPress={handleRetryLoadMore}
-                                                activeOpacity={0.8}
-                                            >
-                                                <Text style={styles.resetButtonText}>Retry</Text>
-                                            </TouchableOpacity>
-                                        </View>
+                                        <EmptyState
+                                            variant="error"
+                                            iconName="cloud-offline-outline"
+                                            title="Unable to Load Properties"
+                                            subtitle="Check your internet connection and try again."
+                                            actionLabel="Retry"
+                                            onAction={handleRetryLoadMore}
+                                        />
                                     ) : (
-                                        <View style={styles.emptyContainer}>
-                                            <Ionicons name="search-outline" size={48} color={Palette.primary.darkGreen} />
-                                            <Text style={styles.emptyTitle}>No Properties Found</Text>
-                                            <Text style={styles.emptySubtitle}>
-                                                Try adjusting your filters or search terms.
-                                            </Text>
-                                            <TouchableOpacity
-                                                style={styles.resetButton}
-                                                onPress={handleResetFilters}
-                                                activeOpacity={0.8}
-                                            >
-                                                <Text style={styles.resetButtonText}>Reset Filters</Text>
-                                            </TouchableOpacity>
-                                        </View>
+                                        <EmptyState
+                                            variant="empty"
+                                            iconName="search-outline"
+                                            title="No Properties Found"
+                                            subtitle="Try adjusting your filters or search terms."
+                                            actionLabel="Reset Filters"
+                                            onAction={handleResetFilters}
+                                        />
                                     )
                                 }
                             />
@@ -247,11 +237,11 @@ export default Home;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Surface.card,
     },
     gridWrapper: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Surface.canvas,
     },
     emptyScrollContent: {
         flexGrow: 1,

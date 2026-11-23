@@ -1,7 +1,7 @@
 import { PropertyGrid } from '@/components/home/PropertyGrid';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import { selectFavoriteProperties } from '@/features/properties/propertiesSelectors';
 import { clearAllFavorites, toggleFavorite } from '@/features/properties/propertiesSlice';
 import { useGetFavoritesQuery, useRemoveFavoriteMutation } from '@/services/propertiesApi';
@@ -60,15 +60,17 @@ const Favourites = () => {
         <SafeAreaView style={styles.container} edges={['top']}>
             {/* Top Favorites Header Bar */}
             <View style={styles.headerBar}>
-                <View style={styles.headerCenter}>
-                    <Text style={styles.headerTitle}>Favorites</Text>
-                </View>
+                <Text style={styles.headerTitle} accessibilityRole="header">
+                    Favorites
+                </Text>
                 <TouchableOpacity
                     style={styles.supportButton}
                     activeOpacity={0.7}
                     onPress={() => toast.info('Contact Support')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Customer Support"
                 >
-                    <Ionicons name="headset" size={22} color={Palette.neutrals.white} />
+                    <Ionicons name="headset" size={20} color={Palette.primary.darkGreen} />
                 </TouchableOpacity>
             </View>
 
@@ -99,33 +101,36 @@ export default Favourites;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Palette.primary.darkGreen,
+        backgroundColor: Surface.card,
     },
     headerBar: {
-        height: 54,
-        backgroundColor: Palette.primary.darkGreen,
+        minHeight: 56,
+        backgroundColor: Surface.card,
+        borderBottomWidth: 1,
+        borderBottomColor: Surface.hairline,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: SpacingScale.lg,
-    },
-    headerCenter: {
-        flex: 1,
-        alignItems: 'center',
-        marginLeft: 24, // Center align text balancing the clear button
+        paddingVertical: SpacingScale.xs,
     },
     headerTitle: {
         ...Typography.h3,
         fontFamily: 'P700',
         fontSize: 18,
-        color: Palette.neutrals.white,
+        color: Palette.neutrals.ink,
     },
     supportButton: {
-        padding: SpacingScale.xs,
+        minWidth: TouchTarget.min,
+        minHeight: TouchTarget.min,
+        borderRadius: Radii.pill,
+        backgroundColor: Surface.subtle,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     contentWrapper: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Surface.canvas,
         paddingTop: SpacingScale.sm,
     },
 });

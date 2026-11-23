@@ -2,30 +2,54 @@ import { selectAccountType } from '@/features/auth/authSelectors';
 import { isServiceProviderRole } from '@/utils/roles';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Tabs } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
-import { Colors } from '@/constants/theme';
+import { Palette, Surface } from '@/constants/theme';
 
 export default function TabsLayout() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+  const insets = useSafeAreaInsets();
+  const bottomPadding =
+    Platform.OS === 'ios'
+      ? Math.max(insets.bottom - 4, 8)
+      : Math.max(insets.bottom, 6);
 
   const rawAccountType = useSelector(selectAccountType);
   const isServiceProvider = isServiceProviderRole(rawAccountType);
   const hidePropertyFavourites = isServiceProvider;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: colors.background,
-        },
-      }}
-    >
+    <>
+      <StatusBar style="dark" />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarHideOnKeyboard: true,
+          tabBarActiveTintColor: Palette.primary.forestGreen,
+          tabBarInactiveTintColor: Palette.neutrals.ash,
+          tabBarStyle: {
+            backgroundColor: Surface.card,
+            borderTopWidth: 1,
+            borderTopColor: Surface.hairline,
+            height: 52 + bottomPadding,
+            paddingTop: 6,
+            paddingBottom: bottomPadding,
+            elevation: 0,
+            shadowOpacity: 0,
+          },
+          tabBarLabelStyle: {
+            fontFamily: 'P600',
+            fontSize: 11,
+            lineHeight: 14,
+            marginTop: 2,
+          },
+          tabBarItemStyle: {
+            paddingVertical: 2,
+          },
+        }}
+      >
       <Tabs.Screen
         name="index"
         options={{
@@ -63,6 +87,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-    </Tabs>
+      </Tabs>
+    </>
   );
 }

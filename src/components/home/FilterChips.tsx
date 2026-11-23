@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React, { useState } from 'react';
 import {
@@ -73,65 +73,56 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 
   return (
     <View style={styles.container}>
+      {/* Primary Filtering Controls */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Reset / All Chip */}
+        {/* Single Authoritative Filters Entry Point */}
         <TouchableOpacity
-          activeOpacity={0.7}
+          activeOpacity={0.75}
           style={[
             styles.chip,
-            activeCount === 0 ? styles.chipActive : styles.chipInactive,
+            activeCount > 0 ? styles.chipActive : styles.chipNeutral,
           ]}
-          onPress={onResetFilters}
+          onPress={onOpenAllFilters}
+          accessibilityRole="button"
+          accessibilityLabel={
+            activeCount > 0 ? `Filters, ${activeCount} active` : 'Open all filters'
+          }
         >
           <Ionicons
-            name="grid-outline"
-            size={14}
-            color={activeCount === 0 ? Palette.neutrals.white : Palette.primary.darkGreen}
+            name="options-outline"
+            size={15}
+            color={activeCount > 0 ? Palette.neutrals.white : Palette.neutrals.ink}
           />
           <Text
             style={[
               styles.chipText,
-              activeCount === 0 ? styles.chipTextActive : styles.chipTextInactive,
+              activeCount > 0 ? styles.chipTextActive : styles.chipTextInactive,
             ]}
           >
-            All
+            Filters
           </Text>
-        </TouchableOpacity>
-
-        {/* Match Alert Chip */}
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[styles.chip, styles.chipMatchAlert]}
-          onPress={onOpenMatchAlert}
-        >
-          <Ionicons
-            name="notifications-outline"
-            size={14}
-            color={Palette.primary.darkGreen}
-          />
-          <Text style={[styles.chipText, styles.chipTextInactive]}>
-            Match Alert
-          </Text>
+          {activeCount > 0 && (
+            <View style={styles.badgeCountContainer}>
+              <Text style={styles.badgeCountText}>{activeCount}</Text>
+            </View>
+          )}
         </TouchableOpacity>
 
         {/* Listing Type Chip ("For Rent" / "For Sale") */}
         <TouchableOpacity
-          activeOpacity={0.7}
+          activeOpacity={0.75}
           style={[
             styles.chip,
-            filters.type !== 'all' ? styles.chipActive : styles.chipInactive,
+            filters.type !== 'all' ? styles.chipActive : styles.chipNeutral,
           ]}
           onPress={onOpenTypeFilter}
+          accessibilityRole="button"
+          accessibilityLabel={`Listing type filter, ${getTypeLabel()}`}
         >
-          <Ionicons
-            name="swap-horizontal-outline"
-            size={14}
-            color={filters.type !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
-          />
           <Text
             style={[
               styles.chipText,
@@ -143,16 +134,16 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
           <Ionicons
             name="chevron-down"
             size={13}
-            color={filters.type !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
+            color={filters.type !== 'all' ? Palette.neutrals.white : Palette.neutrals.ash}
           />
         </TouchableOpacity>
 
-        {/* Category Chip (House, Land, Apartment, Duplex, etc.) */}
+        {/* Category Chip */}
         <TouchableOpacity
-          activeOpacity={0.7}
+          activeOpacity={0.75}
           style={[
             styles.chip,
-            filters.category !== 'all' ? styles.chipActive : styles.chipInactive,
+            filters.category !== 'all' ? styles.chipActive : styles.chipNeutral,
           ]}
           onPress={() => {
             if (onSelectCategory) {
@@ -161,12 +152,9 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
               onOpenCategoryFilter();
             }
           }}
+          accessibilityRole="button"
+          accessibilityLabel={`Property category filter, ${getCategoryLabel()}`}
         >
-          <Ionicons
-            name="home-outline"
-            size={14}
-            color={filters.category !== 'all' ? Palette.neutrals.white : Palette.primary.darkGreen}
-          />
           <Text
             style={[
               styles.chipText,
@@ -178,16 +166,16 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
           <Ionicons
             name="chevron-down"
             size={13}
-            color={filters.category !== 'all' ? Palette.neutrals.white : '#9CA3AF'}
+            color={filters.category !== 'all' ? Palette.neutrals.white : Palette.neutrals.ash}
           />
         </TouchableOpacity>
 
-        {/* Location / State Chip */}
+        {/* State / Location Chip */}
         <TouchableOpacity
-          activeOpacity={0.7}
+          activeOpacity={0.75}
           style={[
             styles.chip,
-            hasActiveState ? styles.chipActive : styles.chipInactive,
+            hasActiveState ? styles.chipActive : styles.chipNeutral,
           ]}
           onPress={onOpenAllFilters}
           accessibilityRole="button"
@@ -196,7 +184,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
           <Ionicons
             name="location-outline"
             size={14}
-            color={hasActiveState ? Palette.neutrals.white : Palette.primary.darkGreen}
+            color={hasActiveState ? Palette.neutrals.white : Palette.neutrals.ash}
           />
           <Text
             style={[
@@ -209,39 +197,45 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
           <Ionicons
             name="chevron-down"
             size={13}
-            color={hasActiveState ? Palette.neutrals.white : '#9CA3AF'}
+            color={hasActiveState ? Palette.neutrals.white : Palette.neutrals.ash}
           />
         </TouchableOpacity>
 
-        {/* Main Filter Action Button (Opens detailed filter modal) */}
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[
-            styles.filterButton,
-            activeCount > 0 && styles.filterButtonActive,
-          ]}
-          onPress={onOpenAllFilters}
-        >
-          <Ionicons
-            name="options-outline"
-            size={16}
-            color={activeCount > 0 ? Palette.neutrals.white : Palette.primary.darkGreen}
-          />
-          <Text
-            style={[
-              styles.filterButtonText,
-              activeCount > 0 && styles.filterButtonTextActive,
-            ]}
+        {/* Contextual Reset Chip — appears only when filters are active */}
+        {activeCount > 0 && (
+          <TouchableOpacity
+            activeOpacity={0.75}
+            style={styles.resetChip}
+            onPress={onResetFilters}
+            accessibilityRole="button"
+            accessibilityLabel="Reset all filters"
           >
-            Filters
-          </Text>
-          {activeCount > 0 && (
-            <View style={styles.badgeCountContainer}>
-              <Text style={styles.badgeCountText}>{activeCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
+            <Ionicons name="close-circle-outline" size={15} color={Palette.primary.forestGreen} />
+            <Text style={styles.resetChipText}>Reset</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
+
+      {/* Dedicated Match Alert Strip — visually separated from filtering controls */}
+      <TouchableOpacity
+        activeOpacity={0.75}
+        style={styles.matchAlertStrip}
+        onPress={onOpenMatchAlert}
+        accessibilityRole="button"
+        accessibilityLabel="Set up Match Alert for new listings"
+      >
+        <View style={styles.matchAlertLeft}>
+          <Ionicons
+            name="notifications-outline"
+            size={15}
+            color={Palette.primary.forestGreen}
+          />
+          <Text style={styles.matchAlertLabel} numberOfLines={1}>
+            Get alerted when matching properties are listed
+          </Text>
+        </View>
+        <Text style={styles.matchAlertAction}>Match Alert</Text>
+      </TouchableOpacity>
 
       {/* Category Dropdown Modal */}
       <Modal
@@ -259,13 +253,15 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Property Category</Text>
               <TouchableOpacity
+                style={styles.modalCloseBtn}
                 onPress={() => setCategoryModalVisible(false)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Close category selector"
               >
                 <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
               </TouchableOpacity>
             </View>
-            <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
               {CATEGORY_OPTIONS.map((opt) => {
                 const isSelected = filters.category === opt.value;
                 return (
@@ -279,11 +275,13 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
                       onSelectCategory?.(opt.value);
                       setCategoryModalVisible(false);
                     }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                   >
                     <Ionicons
                       name={opt.icon as any}
                       size={18}
-                      color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
+                      color={isSelected ? Palette.primary.forestGreen : Palette.neutrals.ash}
                     />
                     <Text
                       style={[
@@ -297,8 +295,8 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
                       <Ionicons
                         name="checkmark-circle"
                         size={18}
-                        color={Palette.primary.darkGreen}
-                        style={{ marginLeft: 'auto' }}
+                        color={Palette.primary.forestGreen}
+                        style={styles.checkIcon}
                       />
                     )}
                   </TouchableOpacity>
@@ -315,140 +313,168 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    paddingVertical: 10,
-    backgroundColor: Palette.neutrals.white,
+    paddingTop: SpacingScale.xs,
+    paddingBottom: SpacingScale.sm,
+    backgroundColor: Surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
   scrollContent: {
     paddingHorizontal: SpacingScale.md,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   chip: {
-    height: 38,
-    borderRadius: 20,
+    minHeight: 38,
+    borderRadius: Radii.pill,
     paddingHorizontal: 14,
+    paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   chipActive: {
-    backgroundColor: Palette.primary.darkGreen,
-    shadowColor: Palette.primary.darkGreen,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  chipInactive: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Palette.primary.forestGreen,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Palette.primary.forestGreen,
   },
-  chipMatchAlert: {
-    backgroundColor: '#E8F5E9',
+  chipNeutral: {
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.inputBorder,
   },
   chipText: {
     ...Typography.bodyS,
     fontSize: 13,
   },
   chipTextActive: {
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   chipTextInactive: {
-    fontFamily: 'P600',
+    fontFamily: 'P500',
     color: Palette.neutrals.ink,
   },
-  filterButton: {
-    height: 38,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    backgroundColor: Palette.primary.paleGreen,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+  resetChip: {
+    minHeight: 38,
+    borderRadius: Radii.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: Surface.tint,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginLeft: 4,
+    gap: 4,
   },
-  filterButtonActive: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderColor: Palette.primary.darkGreen,
-  },
-  filterButtonText: {
+  resetChipText: {
     ...Typography.bodyS,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     fontSize: 13,
-    color: Palette.primary.darkGreen,
-  },
-  filterButtonTextActive: {
-    color: Palette.neutrals.white,
+    color: Palette.primary.forestGreen,
   },
   badgeCountContainer: {
-    width: 18,
+    minWidth: 18,
     height: 18,
-    borderRadius: 9,
-    backgroundColor: Palette.primary.forestGreen,
+    borderRadius: Radii.pill,
+    paddingHorizontal: 5,
+    backgroundColor: Palette.neutrals.white,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 2,
   },
   badgeCountText: {
     ...Typography.caption,
     fontFamily: 'P700',
     fontSize: 10,
-    color: Palette.neutrals.white,
+    color: Palette.primary.forestGreen,
+  },
+  matchAlertStrip: {
+    marginHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
+    minHeight: 40,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.canvas,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SpacingScale.sm,
+  },
+  matchAlertLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SpacingScale.xs,
+    flex: 1,
+    minWidth: 0,
+  },
+  matchAlertLabel: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    flex: 1,
+  },
+  matchAlertAction: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.primary.forestGreen,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: SpacingScale.lg,
   },
   dropdownModalContent: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
+    maxWidth: 400,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
-    paddingBottom: 12,
+    marginBottom: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
   },
   modalTitle: {
     ...Typography.h4,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
+  modalCloseBtn: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -SpacingScale.sm,
+  },
+  modalScroll: {
+    maxHeight: 360,
+  },
   categoryOptionItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    gap: 12,
-    marginBottom: 4,
+    minHeight: TouchTarget.min,
+    paddingVertical: SpacingScale.sm,
+    paddingHorizontal: SpacingScale.sm,
+    borderRadius: Radii.md,
+    gap: SpacingScale.sm,
+    marginBottom: SpacingScale.xs,
   },
   categoryOptionItemSelected: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
   },
   categoryOptionText: {
     ...Typography.bodyM,
@@ -457,6 +483,9 @@ const styles = StyleSheet.create({
   },
   categoryOptionTextSelected: {
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.primary.forestGreen,
+  },
+  checkIcon: {
+    marginLeft: 'auto',
   },
 });
