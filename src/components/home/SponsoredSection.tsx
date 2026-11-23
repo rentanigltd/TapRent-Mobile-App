@@ -10,6 +10,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 
 interface SponsoredSectionProps {
@@ -20,9 +21,10 @@ interface SponsoredSectionProps {
 
 const SponsoredCardItem: React.FC<{
   prop: Property;
+  cardWidth: number;
   onPropertyPress: (property: Property) => void;
   onToggleFavorite?: (propertyId: string) => void;
-}> = memo(({ prop, onPropertyPress, onToggleFavorite }) => {
+}> = memo(({ prop, cardWidth, onPropertyPress, onToggleFavorite }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const [imageError, setImageError] = useState(false);
 
@@ -57,11 +59,11 @@ const SponsoredCardItem: React.FC<{
 
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, { width: cardWidth }]}
       activeOpacity={0.9}
       onPress={() => onPropertyPress(prop)}
       accessibilityRole="button"
-      accessibilityLabel={`Sponsored listing: ${prop.title}, ${priceDisplay}`}
+      accessibilityLabel={`Featured listing: ${prop.title}, ${priceDisplay}`}
     >
       {/* Image Container */}
       <View style={styles.imageBox}>
@@ -99,7 +101,7 @@ const SponsoredCardItem: React.FC<{
             <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
               <Ionicons
                 name={prop.isFavorite ? "heart" : "heart-outline"}
-                size={16}
+                size={17}
                 color={
                   prop.isFavorite
                     ? Palette.semantic.error
@@ -113,10 +115,15 @@ const SponsoredCardItem: React.FC<{
 
       {/* Details Box */}
       <View style={styles.detailsBox}>
-        <Text style={styles.cardPrice} numberOfLines={1}>
+        <Text
+          style={styles.cardPrice}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.84}
+        >
           {priceDisplay}
         </Text>
-        <Text style={styles.cardTitle} numberOfLines={1}>
+        <Text style={styles.cardTitle} numberOfLines={2} ellipsizeMode="tail">
           {prop.title}
         </Text>
         {Boolean(prop.location) && (
@@ -126,7 +133,7 @@ const SponsoredCardItem: React.FC<{
               size={12}
               color={Palette.neutrals.ash}
             />
-            <Text style={styles.locationText} numberOfLines={1}>
+            <Text style={styles.locationText} numberOfLines={1} ellipsizeMode="tail">
               {prop.location}
             </Text>
           </View>
@@ -140,18 +147,21 @@ SponsoredCardItem.displayName = "SponsoredCardItem";
 
 export const SponsoredSection: React.FC<SponsoredSectionProps> = memo(
   ({ properties, onPropertyPress, onToggleFavorite }) => {
+    const { width } = useWindowDimensions();
     if (!properties || properties.length === 0) return null;
 
     const uniqueProperties = properties.filter(
       (prop, idx, arr) => arr.findIndex((p) => p.id === prop.id) === idx
     );
+    const cardWidth = Math.min(280, Math.max(248, width - 72));
 
     return (
       <View style={styles.container}>
         <View style={styles.headerRow}>
           <Text style={styles.title} accessibilityRole="header">
-            Featured & Sponsored
+            Featured Listings
           </Text>
+          <Text style={styles.sponsoredMeta}>Sponsored</Text>
         </View>
 
         <ScrollView
@@ -163,11 +173,18 @@ export const SponsoredSection: React.FC<SponsoredSectionProps> = memo(
             <SponsoredCardItem
               key={`${prop.id}-${idx}`}
               prop={prop}
+              cardWidth={cardWidth}
               onPropertyPress={onPropertyPress}
               onToggleFavorite={onToggleFavorite}
             />
           ))}
         </ScrollView>
+
+        <View style={styles.feedDividerRow}>
+          <Text style={styles.feedDividerLabel} accessibilityRole="header">
+            All Listings
+          </Text>
+        </View>
       </View>
     );
   }
@@ -177,7 +194,7 @@ SponsoredSection.displayName = "SponsoredSection";
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: SpacingScale.lg,
+    marginBottom: SpacingScale.sm,
   },
   headerRow: {
     flexDirection: "row",
@@ -191,12 +208,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Palette.neutrals.ink,
   },
+  sponsoredMeta: {
+    ...Typography.caption,
+    fontFamily: "P500",
+    fontSize: 11,
+    color: Palette.neutrals.ash,
+  },
   scrollContent: {
-    gap: SpacingScale.md,
+    gap: 12,
     paddingRight: SpacingScale.md,
   },
   card: {
-    width: 244,
     borderRadius: Radii.lg,
     overflow: "hidden",
     backgroundColor: Surface.card,
@@ -210,7 +232,7 @@ const styles = StyleSheet.create({
   },
   imageBox: {
     width: "100%",
-    height: 136,
+    height: 140,
     position: "relative",
     backgroundColor: Surface.subtle,
   },
@@ -243,27 +265,30 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: SpacingScale.sm,
     right: SpacingScale.sm,
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: Radii.pill,
     backgroundColor: "rgba(255, 255, 255, 0.92)",
     alignItems: "center",
     justifyContent: "center",
   },
   detailsBox: {
-    padding: SpacingScale.md,
-    gap: 2,
+    padding: 12,
+    gap: 3,
   },
   cardPrice: {
     ...Typography.bodyM,
     fontFamily: "P700",
-    fontSize: 15,
+    fontSize: 16,
+    lineHeight: 21,
     color: Palette.neutrals.ink,
   },
   cardTitle: {
     ...Typography.bodyS,
     fontFamily: "P600",
-    fontSize: 13,
+    fontSize: 14,
+    lineHeight: 19,
+    minHeight: 38,
     color: Palette.neutrals.charcoal,
   },
   locationRow: {
@@ -278,5 +303,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Palette.neutrals.ash,
     flex: 1,
+  },
+  feedDividerRow: {
+    marginTop: SpacingScale.md,
+    paddingTop: SpacingScale.md,
+    borderTopWidth: 1,
+    borderTopColor: Surface.hairline,
+  },
+  feedDividerLabel: {
+    ...Typography.bodyM,
+    fontFamily: "P700",
+    fontSize: 15,
+    color: Palette.neutrals.ink,
   },
 });

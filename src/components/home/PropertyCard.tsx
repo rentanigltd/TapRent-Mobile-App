@@ -105,7 +105,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
         ? property.agentName.trim()
         : '';
 
-    const isValidated = property.revalidation_status === 'validated';
     const hasValidImage =
       !imageError && typeof property.imageUrl === 'string' && property.imageUrl.trim().length > 0;
     const badge = resolveListingBadge(property);
@@ -190,29 +189,23 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
 
         {/* Architectural Calm Details Box */}
         <View style={styles.detailsContainer}>
-          {/* Price & Genuine Verification Indicator */}
+          {/* Price Row (graceful scaling for very large amounts) */}
           <View style={styles.priceRow}>
             <View style={styles.priceGroup}>
-              <Text style={styles.price} numberOfLines={1}>
+              <Text
+                style={styles.price}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+              >
                 {priceDisplay}
               </Text>
               {isShortLet && <Text style={styles.priceUnit}>/night</Text>}
             </View>
-
-            {isValidated && (
-              <View style={styles.verifiedBadge}>
-                <Ionicons
-                  name="checkmark-circle"
-                  size={13}
-                  color={Palette.primary.forestGreen}
-                />
-                <Text style={styles.verifiedText}>Verified</Text>
-              </View>
-            )}
           </View>
 
           {/* Readable Property Title */}
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={styles.title} numberOfLines={2} ellipsizeMode="tail">
             {titleDisplay}
           </Text>
 
@@ -263,7 +256,7 @@ const styles = StyleSheet.create({
     backgroundColor: Surface.card,
     borderWidth: 1,
     borderColor: Surface.hairline,
-    marginBottom: SpacingScale.md,
+    marginBottom: 14,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -272,7 +265,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    aspectRatio: 16 / 10,
+    aspectRatio: 16 / 9.5,
     position: 'relative',
     backgroundColor: Surface.subtle,
   },
@@ -349,9 +342,9 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   detailsContainer: {
-    padding: 14,
+    padding: 12,
     backgroundColor: Surface.card,
-    gap: 4,
+    gap: 3,
   },
   priceRow: {
     flexDirection: 'row',
@@ -362,43 +355,32 @@ const styles = StyleSheet.create({
   priceGroup: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    flexShrink: 1,
+    flex: 1,
+    minWidth: 0,
     gap: 3,
   },
   price: {
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 18,
-    lineHeight: 24,
+    lineHeight: 23,
     color: Palette.neutrals.ink,
+    flexShrink: 1,
   },
   priceUnit: {
     ...Typography.caption,
     fontFamily: 'P500',
     fontSize: 12,
     color: Palette.neutrals.ash,
-  },
-  verifiedBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Surface.tint,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radii.pill,
-  },
-  verifiedText: {
-    ...Typography.caption,
-    fontFamily: 'P600',
-    fontSize: 11,
-    color: Palette.primary.forestGreen,
+    flexShrink: 0,
   },
   title: {
     ...Typography.bodyM,
     fontFamily: 'P600',
     fontSize: 15,
-    lineHeight: 21,
+    lineHeight: 20,
     color: Palette.neutrals.ink,
+    flexShrink: 1,
   },
   locationRow: {
     flexDirection: 'row',

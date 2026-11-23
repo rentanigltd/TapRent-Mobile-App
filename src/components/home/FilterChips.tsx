@@ -87,6 +87,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             activeCount > 0 ? styles.chipActive : styles.chipNeutral,
           ]}
           onPress={onOpenAllFilters}
+          hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
           accessibilityRole="button"
           accessibilityLabel={
             activeCount > 0 ? `Filters, ${activeCount} active` : 'Open all filters'
@@ -120,6 +121,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             filters.type !== 'all' ? styles.chipActive : styles.chipNeutral,
           ]}
           onPress={onOpenTypeFilter}
+          hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
           accessibilityRole="button"
           accessibilityLabel={`Listing type filter, ${getTypeLabel()}`}
         >
@@ -152,6 +154,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
               onOpenCategoryFilter();
             }
           }}
+          hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
           accessibilityRole="button"
           accessibilityLabel={`Property category filter, ${getCategoryLabel()}`}
         >
@@ -178,6 +181,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             hasActiveState ? styles.chipActive : styles.chipNeutral,
           ]}
           onPress={onOpenAllFilters}
+          hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
           accessibilityRole="button"
           accessibilityLabel={`State filter, ${hasActiveState ? filters.state : 'empty, tap to select state'}`}
         >
@@ -207,6 +211,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
             activeOpacity={0.75}
             style={styles.resetChip}
             onPress={onResetFilters}
+            hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
             accessibilityRole="button"
             accessibilityLabel="Reset all filters"
           >
@@ -216,7 +221,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
         )}
       </ScrollView>
 
-      {/* Dedicated Match Alert Strip — visually separated from filtering controls */}
+      {/* Dedicated Match Alert Strip — concise, non-truncating copy */}
       <TouchableOpacity
         activeOpacity={0.75}
         style={styles.matchAlertStrip}
@@ -227,14 +232,19 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
         <View style={styles.matchAlertLeft}>
           <Ionicons
             name="notifications-outline"
-            size={15}
+            size={16}
             color={Palette.primary.forestGreen}
           />
-          <Text style={styles.matchAlertLabel} numberOfLines={1}>
-            Get alerted when matching properties are listed
-          </Text>
+          <Text style={styles.matchAlertLabel}>New listing alerts</Text>
         </View>
-        <Text style={styles.matchAlertAction}>Match Alert</Text>
+        <View style={styles.matchAlertRight}>
+          <Text style={styles.matchAlertAction}>Set up</Text>
+          <Ionicons
+            name="chevron-forward"
+            size={14}
+            color={Palette.primary.forestGreen}
+          />
+        </View>
       </TouchableOpacity>
 
       {/* Category Dropdown Modal */}
@@ -321,19 +331,21 @@ const styles = StyleSheet.create({
     gap: SpacingScale.sm,
   },
   scrollContent: {
-    paddingHorizontal: SpacingScale.md,
+    paddingLeft: SpacingScale.md,
+    paddingRight: SpacingScale.lg,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SpacingScale.sm,
   },
   chip: {
-    minHeight: 38,
+    minHeight: 40,
     borderRadius: Radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
     gap: 6,
   },
   chipActive: {
@@ -359,13 +371,14 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   resetChip: {
-    minHeight: 38,
+    minHeight: 40,
     borderRadius: Radii.pill,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: Surface.tint,
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
     gap: 4,
   },
   resetChipText: {
@@ -393,7 +406,7 @@ const styles = StyleSheet.create({
     marginHorizontal: SpacingScale.md,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.sm,
-    minHeight: 40,
+    minHeight: TouchTarget.min,
     borderRadius: Radii.md,
     backgroundColor: Surface.canvas,
     borderWidth: 1,
@@ -406,21 +419,27 @@ const styles = StyleSheet.create({
   matchAlertLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SpacingScale.xs,
+    gap: SpacingScale.sm,
     flex: 1,
     minWidth: 0,
   },
   matchAlertLabel: {
-    ...Typography.caption,
-    fontFamily: 'P400',
-    fontSize: 12,
-    color: Palette.neutrals.ash,
-    flex: 1,
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+    flexShrink: 1,
+  },
+  matchAlertRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    flexShrink: 0,
   },
   matchAlertAction: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P600',
-    fontSize: 12,
+    fontSize: 13,
     color: Palette.primary.forestGreen,
   },
   modalOverlay: {

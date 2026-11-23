@@ -609,10 +609,10 @@ export function useHome() {
 
     try {
       if (!wasFavorite) {
-        toast.success(`Added ${item.title} to favorites`);
+        toast.success('Saved to favorites');
         await addFavorite(propertyId).unwrap();
       } else {
-        toast.info(`Removed ${item.title} from favorites`);
+        toast.info('Removed from favorites');
         await removeFavorite(propertyId).unwrap();
       }
     } catch {

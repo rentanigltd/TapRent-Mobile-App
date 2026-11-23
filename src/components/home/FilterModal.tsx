@@ -1,6 +1,6 @@
 import { LocationPicker } from '@/components/ui/location-picker';
 import { getAmenitiesForCategory } from '@/constants/propertyAmenities';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type PriceOption = 'all' | 'under200k' | 'under500k' | 'above500k';
 export type TypeOption = 'all' | 'For Rent' | 'For Sale';
@@ -75,6 +76,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   matchingCount = 0,
   computeMatchingCount,
 }) => {
+  const insets = useSafeAreaInsets();
   const normalizedState = filters.state && filters.state !== 'all' ? filters.state : '';
   const normalizedCity = filters.city && filters.city !== 'all' ? filters.city : '';
   const [localFilters, setLocalFilters] = React.useState<FilterState>({
@@ -203,15 +205,26 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           <View style={styles.handleBar} />
 
           <View style={styles.headerRow}>
-            <Text style={styles.headerTitle}>Filter Properties</Text>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Close filters"
+            >
+              <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle} accessibilityRole="header">
+              Filter Properties
+            </Text>
             <TouchableOpacity
               onPress={handleReset}
+              style={styles.resetBtn}
               activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel="Reset all filters"
             >
-              <Text style={styles.resetText}>Reset All</Text>
+              <Text style={styles.resetText}>Reset</Text>
             </TouchableOpacity>
           </View>
 
@@ -560,7 +573,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           </ScrollView>
 
           {/* Footer Apply Button */}
-          <View style={styles.footer}>
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, SpacingScale.md) }]}>
             <TouchableOpacity
               style={styles.applyButton}
               onPress={handleApply}
@@ -586,56 +599,73 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    backgroundColor: Palette.neutrals.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    maxHeight: '86%',
-    paddingBottom: 24,
+    backgroundColor: Surface.card,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '88%',
   },
   handleBar: {
-    width: 38,
+    width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Surface.inputBorder,
     alignSelf: 'center',
     marginTop: 10,
-    marginBottom: 12,
+    marginBottom: 6,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.lg,
-    paddingBottom: SpacingScale.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
+  },
+  closeBtn: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    ...Typography.h3,
+    ...Typography.h4,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
+  },
+  resetBtn: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.xs,
   },
   resetText: {
     ...Typography.bodyS,
     fontFamily: 'P600',
-    color: Palette.semantic.error,
+    color: Palette.primary.forestGreen,
   },
   scrollContent: {
     paddingHorizontal: SpacingScale.lg,
-    paddingVertical: SpacingScale.md,
+    paddingTop: SpacingScale.md,
+    paddingBottom: SpacingScale.md,
   },
   section: {
-    marginBottom: SpacingScale.xl,
+    marginBottom: SpacingScale.lg,
+    paddingBottom: SpacingScale.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     marginBottom: SpacingScale.sm,
   },
   sectionTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
+    fontSize: 15,
     color: Palette.neutrals.ink,
   },
   chipsWrap: {
@@ -644,21 +674,23 @@ const styles = StyleSheet.create({
     gap: SpacingScale.sm,
   },
   chip: {
+    minHeight: 38,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.inputBorder,
+    justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.forestGreen,
+    borderColor: Palette.primary.forestGreen,
   },
   chipText: {
     ...Typography.bodyS,
     fontFamily: 'P500',
-    color: Palette.neutrals.charcoal,
+    color: Palette.neutrals.ink,
     fontSize: 13,
   },
   chipTextActive: {
@@ -667,30 +699,33 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: SpacingScale.lg,
-    paddingTop: SpacingScale.sm,
+    paddingTop: SpacingScale.md,
+    borderTopWidth: 1,
+    borderTopColor: Surface.hairline,
+    backgroundColor: Surface.card,
   },
   applyButton: {
-    backgroundColor: Palette.primary.darkGreen,
-    height: 48,
-    borderRadius: 14,
+    backgroundColor: Palette.primary.forestGreen,
+    minHeight: 48,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   applyButtonText: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   inlineClearBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 4,
+    marginTop: 6,
     alignSelf: 'flex-end',
   },
   inlineClearText: {
-    ...Typography.bodyS,
-    color: '#6B7280',
+    ...Typography.caption,
+    color: Palette.neutrals.ash,
     fontSize: 12,
   },
   cityLabel: {
@@ -703,17 +738,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.md,
     paddingHorizontal: 12,
     minHeight: 46,
   },
   cityInput: {
     flex: 1,
     fontSize: 14,
-    fontFamily: 'P500',
+    fontFamily: 'P400',
     color: Palette.neutrals.ink,
     paddingVertical: 10,
   },

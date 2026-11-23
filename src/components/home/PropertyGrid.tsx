@@ -89,7 +89,7 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
 const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
+    paddingTop: 12,
     paddingBottom: 32,
   },
   columnWrapper: {

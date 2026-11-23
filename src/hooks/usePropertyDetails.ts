@@ -215,7 +215,7 @@ export function usePropertyDetails() {
     dispatch(toggleFavorite(property.id));
 
     if (!currentlyFav) {
-      toast.success(`Saved ${property.title} to favorites`);
+      toast.success('Saved to favorites');
       try {
         await addFavorite(property.id).unwrap();
       } catch {
@@ -223,7 +223,7 @@ export function usePropertyDetails() {
         toast.error('Failed to save to favorites');
       }
     } else {
-      toast.info(`Removed ${property.title} from favorites`);
+      toast.info('Removed from favorites');
       try {
         await removeFavorite(property.id).unwrap();
       } catch {
