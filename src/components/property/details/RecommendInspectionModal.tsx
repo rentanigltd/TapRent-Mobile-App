@@ -1,4 +1,4 @@
-import { Palette } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -37,14 +37,14 @@ export const RecommendInspectionModal: React.FC<RecommendInspectionModalProps> =
         <View style={styles.overlay}>
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
             <View style={styles.modalCard}>
-              {/* Header with Icon, Title and Close Button */}
+              {/* Header with Icon, Title and Accessible Close Button */}
               <View style={styles.header}>
                 <View style={styles.iconWrap}>
-                  <Ionicons name="home" size={20} color={Palette.neutrals.white} />
+                  <Ionicons name="calendar-outline" size={22} color={Palette.primary.forestGreen} />
                 </View>
 
-                <Text style={styles.title} numberOfLines={2}>
-                  Recommend Physical Inspection
+                <Text style={styles.title} numberOfLines={2} accessibilityRole="header">
+                  Inspect Before Applying
                 </Text>
 
                 <TouchableOpacity
@@ -54,38 +54,36 @@ export const RecommendInspectionModal: React.FC<RecommendInspectionModalProps> =
                   accessibilityRole="button"
                   accessibilityLabel="Close modal"
                 >
-                  <Ionicons name="close" size={20} color="rgba(255, 255, 255, 0.6)" />
+                  <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
                 </TouchableOpacity>
               </View>
 
               {/* Advisory Body Message */}
               <View style={styles.body}>
                 <Text style={styles.message}>
-                  We strongly recommend scheduling and completing an in-person physical
-                  inspection before applying for rent. Are you sure you want to proceed
-                  directly with your rental application?
+                  We strongly recommend completing an in-person inspection to verify the property condition before submitting a rental application.
                 </Text>
               </View>
 
-              {/* Action Buttons Row — Equal Width and Guaranteed Inside Container */}
+              {/* Action Buttons — Stacked for Full Readability on Narrow Screens */}
               <View style={styles.footer}>
                 <TouchableOpacity
-                  style={styles.btnSecondary}
+                  style={styles.btnPrimary}
                   onPress={onBookInspection}
-                  activeOpacity={0.75}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
                 >
-                  <Text style={styles.btnSecondaryText} numberOfLines={2}>
-                    Book Inspection First
-                  </Text>
+                  <Text style={styles.btnPrimaryText}>Book Inspection First</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.btnPrimary}
+                  style={styles.btnSecondary}
                   onPress={onProceedApply}
                   disabled={isApplying}
-                  activeOpacity={0.85}
+                  activeOpacity={0.75}
+                  accessibilityRole="button"
                 >
-                  <Text style={styles.btnPrimaryText} numberOfLines={2}>
+                  <Text style={styles.btnSecondaryText}>
                     {isApplying ? 'Submitting…' : 'Proceed with Application'}
                   </Text>
                 </TouchableOpacity>
@@ -101,7 +99,7 @@ export const RecommendInspectionModal: React.FC<RecommendInspectionModalProps> =
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -109,87 +107,83 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    padding: 20,
-    gap: 12,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.lg,
+    gap: SpacingScale.md,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SpacingScale.sm,
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    width: 44,
+    height: 44,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
+    ...Typography.h4,
     flex: 1,
-    fontSize: 16,
+    fontSize: 17,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
-    letterSpacing: -0.2,
+    color: Palette.neutrals.ink,
   },
   closeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: -SpacingScale.sm,
   },
   body: {
     paddingVertical: 2,
   },
   message: {
-    fontSize: 13.5,
+    ...Typography.bodyS,
+    fontSize: 14,
     fontFamily: 'P400',
-    color: 'rgba(240, 240, 245, 0.75)',
+    color: Palette.neutrals.charcoal,
     lineHeight: 21,
   },
   footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 6,
-  },
-  btnSecondary: {
-    flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 46,
-  },
-  btnSecondaryText: {
-    fontSize: 12.5,
-    fontFamily: 'P600',
-    color: 'rgba(240, 240, 245, 0.9)',
-    textAlign: 'center',
+    gap: SpacingScale.sm,
+    marginTop: SpacingScale.xs,
   },
   btnPrimary: {
-    flex: 1,
     backgroundColor: Palette.primary.forestGreen,
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    borderRadius: Radii.md,
+    minHeight: 48,
+    paddingHorizontal: SpacingScale.md,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 46,
   },
   btnPrimaryText: {
-    fontSize: 12.5,
+    ...Typography.bodyM,
+    fontSize: 14,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
+    textAlign: 'center',
+  },
+  btnSecondary: {
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    minHeight: 46,
+    paddingHorizontal: SpacingScale.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  btnSecondaryText: {
+    ...Typography.bodyM,
+    fontSize: 14,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
     textAlign: 'center',
   },
 });

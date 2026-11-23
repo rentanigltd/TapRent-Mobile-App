@@ -73,11 +73,46 @@ export function usePropertyBooking() {
   const { propertyId } = useLocalSearchParams<{ propertyId?: string }>();
   const { toast, modal } = useToast();
 
-  const targetPropertyId = propertyId || '81ccbb42-3789-4617-bdb1-d0be28ab6cf1';
+  const targetPropertyId = typeof propertyId === 'string' ? propertyId.trim() : '';
+  const isMissingPropertyId = !targetPropertyId;
 
-  const { data: propertyDetails, isLoading: isLoadingProperty } = useGetPropertyByIdQuery(targetPropertyId, {
-    skip: !targetPropertyId,
+  const {
+    data: propertyDetails,
+    isLoading: isLoadingProperty,
+    isError: isPropertyError,
+    refetch: refetchProperty,
+  } = useGetPropertyByIdQuery(targetPropertyId, {
+    skip: isMissingPropertyId,
   });
+
+  const handleRetryProperty = useCallback(() => {
+    if (!isMissingPropertyId) {
+      void refetchProperty();
+    }
+  }, [isMissingPropertyId, refetchProperty]);
+
+  const isPropertyReady = Boolean(!isMissingPropertyId && !isLoadingProperty && !isPropertyError && propertyDetails);
+
+  const { isListingUnavailable, unavailableReason } = useMemo(() => {
+    if (!propertyDetails) {
+      return { isListingUnavailable: false, unavailableReason: null as 'sold' | 'rented' | 'unavailable' | null };
+    }
+    const rawStatus = (propertyDetails.status || '').toLowerCase().trim();
+    const isSold = rawStatus === 'sold';
+    const isRented = rawStatus === 'rented';
+    const isUnpublishedOrDeleted =
+      rawStatus === 'deleted' || rawStatus === 'unpublished' || rawStatus === 'draft';
+    const isInactive = propertyDetails.is_active === false;
+    const unavailable = isSold || isRented || isUnpublishedOrDeleted || isInactive;
+    return {
+      isListingUnavailable: unavailable,
+      unavailableReason: (isSold ? 'sold' : isRented ? 'rented' : unavailable ? 'unavailable' : null) as
+        | 'sold'
+        | 'rented'
+        | 'unavailable'
+        | null,
+    };
+  }, [propertyDetails]);
 
   const inspectionFeeNum = useMemo(() => {
     if (!propertyDetails) return 0;
@@ -148,7 +183,7 @@ export function usePropertyBooking() {
       status: 'available',
       limit: MAX_AVAILABILITY_LIMIT,
     },
-    { skip: !targetPropertyId }
+    { skip: !isPropertyReady || isListingUnavailable }
   );
 
   // Query viewed calendar month window with explicit start_date & end_date and max documented limit (500)
@@ -168,7 +203,7 @@ export function usePropertyBooking() {
       status: 'available',
       limit: MAX_AVAILABILITY_LIMIT,
     },
-    { skip: !targetPropertyId }
+    { skip: !isPropertyReady || isListingUnavailable }
   );
 
   const effectiveMonthRes = currentMonthAvailabilityRes ?? upcomingAvailabilityRes;
@@ -208,7 +243,7 @@ export function usePropertyBooking() {
       status: 'available',
       limit: MAX_AVAILABILITY_LIMIT,
     },
-    { skip: !targetPropertyId || !continuationStartDateIso }
+    { skip: !isPropertyReady || isListingUnavailable || !continuationStartDateIso }
   );
 
   const effectiveContinuationRes = currentContinuationRes ?? continuationAvailabilityRes;
@@ -423,9 +458,31 @@ export function usePropertyBooking() {
   const [createdBookingDetails, setCreatedBookingDetails] = useState<{
     id: string;
     formattedDateStr: string;
+    status?: string;
   } | null>(null);
+  const isSubmittingBookingRef = useRef(false);
+  const confirmedPaymentBookingIdRef = useRef<string | null>(null);
+  const verifiedBookingStatusRef = useRef<string | undefined>(undefined);
 
   const handleConfirmSchedule = async () => {
+    if (isSubmittingBookingRef.current) return;
+
+    if (isMissingPropertyId || !isPropertyReady) {
+      modal.error({
+        title: 'Property Unavailable',
+        message: 'Property details could not be verified. Please return to the listing and try again.',
+      });
+      return;
+    }
+
+    if (isListingUnavailable) {
+      modal.error({
+        title: 'Listing Unavailable',
+        message: 'This property is no longer accepting inspection bookings.',
+      });
+      return;
+    }
+
     const slotIdToUse = effectiveSelectedSlotId || '';
 
     if (!slotIdToUse) {
@@ -446,6 +503,7 @@ export function usePropertyBooking() {
     }
     const timeNote = `${slotObj.start_time} - ${slotObj.end_time}`;
 
+    isSubmittingBookingRef.current = true;
     try {
       const res = await bookInspection({
         property_id: targetPropertyId,
@@ -455,27 +513,68 @@ export function usePropertyBooking() {
         },
       }).unwrap();
 
+      if ((res as any)?.success === false || (res as any)?.error) {
+        modal.error({
+          title: 'Inspection Booking Error',
+          message:
+            (res as any)?.error ||
+            (res as any)?.message ||
+            'Unable to create inspection booking. Please try again.',
+        });
+        return;
+      }
+
       const resData = (res as any)?.data || res;
       const createdBookingId =
-        resData?.booking?.id || resData?.id || (res as any)?.booking?.id || (res as any)?.data?.slot_id || '';
+        resData?.booking?.id || resData?.id || (res as any)?.booking?.id || '';
       const formattedDateStr = `${MONTH_NAMES[selectedMonth]} ${selectedDay}, ${selectedYear} at ${timeNote}`;
 
       const authUrl = resData?.authorization_url || (res as any)?.authorization_url;
-      const paymentStatus = resData?.payment_status || resData?.booking?.payment_status;
+      const paymentStatus = String(
+        resData?.payment_status || resData?.booking?.payment_status || ''
+      )
+        .toLowerCase()
+        .trim();
       const paymentRef = resData?.payment_reference || resData?.booking?.payment_reference;
+      const bookingStatus = String(resData?.booking?.status || resData?.status || '')
+        .toLowerCase()
+        .trim();
 
-      if (authUrl && (paymentStatus === 'pending_payment' || paymentStatus === 'pending')) {
-        // Paid inspection: launch Paystack verification flow
+      const requiresPayment =
+        paymentStatus === 'pending_payment' ||
+        paymentStatus === 'pending' ||
+        (inspectionFeeNum > 0 && Boolean(authUrl));
+
+      if (requiresPayment) {
+        if (!authUrl) {
+          modal.error({
+            title: 'Payment Checkout Unavailable',
+            message:
+              'This inspection requires payment, but the checkout session could not be initialized. Please try again.',
+          });
+          return;
+        }
+        // Paid inspection: launch Paystack checkout; confirmation happens ONLY after verification succeeds
+        confirmedPaymentBookingIdRef.current = null;
+        verifiedBookingStatusRef.current = undefined;
         setPendingBookingId(createdBookingId);
         setPendingFormattedDateStr(formattedDateStr);
         setPaystackReference(paymentRef || null);
         setPaystackCheckoutUrl(authUrl);
         setPaystackModalVisible(true);
       } else {
-        // Free inspection: immediate confirmation
+        if (!createdBookingId) {
+          modal.error({
+            title: 'Inspection Booking Error',
+            message: 'Booking confirmation was incomplete. Please check your calendar or try again.',
+          });
+          return;
+        }
+        // Free inspection: confirmed by backend creation response
         setCreatedBookingDetails({
           id: createdBookingId,
           formattedDateStr,
+          status: bookingStatus || 'pending',
         });
         setEscrowModalVisible(true);
       }
@@ -490,6 +589,8 @@ export function usePropertyBooking() {
         title: "Inspection Booking Error",
         message: errorMessage,
       });
+    } finally {
+      isSubmittingBookingRef.current = false;
     }
   };
 
@@ -506,7 +607,42 @@ export function usePropertyBooking() {
           body: refToUse ? { reference: refToUse } : {},
         }).unwrap();
 
-        return verifyRes?.success !== false;
+        if (!verifyRes || verifyRes.success === false || (verifyRes as any)?.error) {
+          return false;
+        }
+
+        const verifyData: any = verifyRes.data ?? verifyRes;
+        if (verifyData?.verified === false) {
+          return false;
+        }
+
+        // Verify returned booking ID matches the active checkout when present
+        const returnedBookingId = String(verifyData?.booking?.id || verifyData?.id || '').trim();
+        if (returnedBookingId && returnedBookingId !== String(bookingIdToVerify).trim()) {
+          return false;
+        }
+
+        const payStatus = String(
+          verifyData?.payment_status || verifyData?.booking?.payment_status || ''
+        )
+          .toLowerCase()
+          .trim();
+
+        const affirmativePaidStatuses = new Set(['paid', 'completed', 'verified', 'success']);
+        const hasAffirmativePayment =
+          verifyData?.verified === true || affirmativePaidStatuses.has(payStatus);
+
+        if (!hasAffirmativePayment) {
+          return false;
+        }
+
+        verifiedBookingStatusRef.current = String(
+          verifyData?.booking?.status || verifyData?.status || 'pending'
+        )
+          .toLowerCase()
+          .trim();
+
+        return true;
       } catch {
         return false;
       }
@@ -515,20 +651,24 @@ export function usePropertyBooking() {
   );
 
   const handlePaystackSuccess = useCallback(
-    (reference?: string) => {
+    () => {
+      const bookingId = pendingBookingId;
+      // Guard against duplicate callbacks for the same booking
+      if (!bookingId || confirmedPaymentBookingIdRef.current === bookingId) {
+        return;
+      }
+      confirmedPaymentBookingIdRef.current = bookingId;
+
       setPaystackModalVisible(false);
       setPaystackCheckoutUrl(null);
 
-      const bookingId = pendingBookingId;
       const dateStr = pendingFormattedDateStr;
-
-      if (bookingId) {
-        setCreatedBookingDetails({
-          id: bookingId,
-          formattedDateStr: dateStr,
-        });
-        setEscrowModalVisible(true);
-      }
+      setCreatedBookingDetails({
+        id: bookingId,
+        formattedDateStr: dateStr,
+        status: verifiedBookingStatusRef.current || 'pending',
+      });
+      setEscrowModalVisible(true);
 
       setPendingBookingId(null);
       setPaystackReference(null);
@@ -577,6 +717,12 @@ export function usePropertyBooking() {
     createdBookingDetails,
     // Paid Inspection Paystack Flow
     propertyDetails,
+    isMissingPropertyId,
+    isLoadingProperty,
+    isPropertyError,
+    handleRetryProperty,
+    isListingUnavailable,
+    unavailableReason,
     inspectionFeeNum,
     inspectionFeeDisplay,
     paystackModalVisible,

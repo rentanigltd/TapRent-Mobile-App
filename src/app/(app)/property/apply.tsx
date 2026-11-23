@@ -1,11 +1,14 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
-import { useToast } from '@omnitoast/native';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
 import { useApplyForRentMutation, useGetTenantApplicationsQuery } from '@/services/tenantApi';
 import { RentApplicationPayload } from '@/types/tenant';
+import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -26,17 +29,62 @@ export default function ApplyForRentScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { propertyId } = useLocalSearchParams<{ propertyId?: string }>();
-  const { toast, modal } = useToast();
+  const { modal } = useToast();
+
+  const targetPropertyId = typeof propertyId === 'string' ? propertyId.trim() : '';
+  const isMissingPropertyId = !targetPropertyId;
 
   const {
     data: property,
     isLoading: isLoadingProperty,
-  } = useGetPropertyByIdQuery(propertyId || '', {
-    skip: !propertyId,
+    isError: isPropertyError,
+    refetch: refetchProperty,
+  } = useGetPropertyByIdQuery(targetPropertyId, {
+    skip: isMissingPropertyId,
   });
 
   const [applyForRent, { isLoading: isSubmitting }] = useApplyForRentMutation();
-  const { refetch: refetchApplications } = useGetTenantApplicationsQuery();
+  const { data: applicationsRes, refetch: refetchApplications } = useGetTenantApplicationsQuery();
+
+  const isSubmittingRef = useRef(false);
+
+  const { isListingUnavailable, unavailableReason, isForSale } = useMemo(() => {
+    if (!property) {
+      return {
+        isListingUnavailable: false,
+        unavailableReason: null as 'sold' | 'rented' | 'unavailable' | null,
+        isForSale: false,
+      };
+    }
+    const rawStatus = (property.status || '').toLowerCase().trim();
+    const sold = rawStatus === 'sold';
+    const rented = rawStatus === 'rented';
+    const unpub = rawStatus === 'deleted' || rawStatus === 'unpublished' || rawStatus === 'draft';
+    const inactive = property.is_active === false;
+    const unavailable = sold || rented || unpub || inactive;
+    return {
+      isListingUnavailable: unavailable,
+      unavailableReason: (sold ? 'sold' : rented ? 'rented' : unavailable ? 'unavailable' : null) as
+        | 'sold'
+        | 'rented'
+        | 'unavailable'
+        | null,
+      isForSale: rawStatus === 'for_sale',
+    };
+  }, [property]);
+
+  const existingBlockingApplication = useMemo(() => {
+    if (!targetPropertyId) return null;
+    const raw = applicationsRes?.data;
+    const list = Array.isArray(raw) ? raw : Array.isArray(applicationsRes) ? (applicationsRes as any[]) : [];
+    const match = list.find(
+      (app: any) => app?.property_id === targetPropertyId || app?.property?.id === targetPropertyId
+    );
+    if (!match) return null;
+    const status = String(match.status || '').toLowerCase().trim();
+    if (status === 'withdrawn' || status === 'cancelled') return null;
+    return { status, id: match.id };
+  }, [applicationsRes, targetPropertyId]);
 
   // Default move-in date = 30 days from today
   const defaultMoveInDate = useMemo(() => {
@@ -53,16 +101,19 @@ export default function ApplyForRentScreen() {
   const [offeredRent, setOfferedRent] = useState('');
   const [notes, setNotes] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [imageError, setImageError] = useState(false);
 
   const handleDurationSelect = (months: number) => {
     setLeaseDurationMonths(months);
+    if (validationError) setValidationError(null);
   };
 
   const handleFormSubmit = async () => {
+    if (isSubmittingRef.current || isSubmitting) return;
     setValidationError(null);
 
-    if (!propertyId && !property?.id) {
-      setValidationError('Missing property information.');
+    if (isMissingPropertyId || !property || isListingUnavailable || isForSale || existingBlockingApplication) {
+      setValidationError('This property is not eligible for a new rental application.');
       return;
     }
 
@@ -70,12 +121,22 @@ export default function ApplyForRentScreen() {
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     const trimmedDate = proposedMoveInDate.trim();
     if (!trimmedDate || !dateRegex.test(trimmedDate)) {
-      setValidationError('Please specify a valid move-in date in YYYY-MM-DD format.');
+      setValidationError('Enter a valid move-in date in YYYY-MM-DD format.');
       return;
     }
 
     const [year, month, day] = trimmedDate.split('-').map(Number);
     const moveInDateObj = new Date(year, month - 1, day);
+    const isRealCalendarDate =
+      moveInDateObj.getFullYear() === year &&
+      moveInDateObj.getMonth() === month - 1 &&
+      moveInDateObj.getDate() === day;
+
+    if (!isRealCalendarDate) {
+      setValidationError('That calendar date does not exist. Please check the month and day.');
+      return;
+    }
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -85,7 +146,7 @@ export default function ApplyForRentScreen() {
     }
 
     if (!leaseDurationMonths || leaseDurationMonths < 1) {
-      setValidationError('Please select a valid lease duration of at least 1 month.');
+      setValidationError('Select a lease duration of at least 1 month.');
       return;
     }
 
@@ -94,7 +155,7 @@ export default function ApplyForRentScreen() {
       const sanitized = offeredRent.replace(/[^0-9.]/g, '');
       const num = parseFloat(sanitized);
       if (isNaN(num) || num <= 0) {
-        setValidationError('Please enter a valid positive offered rent amount, or leave blank.');
+        setValidationError('Enter a valid positive offered rent amount, or leave it blank.');
         return;
       }
       parsedOfferedRent = num;
@@ -107,18 +168,18 @@ export default function ApplyForRentScreen() {
       ...(notes.trim() ? { notes: notes.trim() } : {}),
     };
 
+    isSubmittingRef.current = true;
     try {
-      const targetId = propertyId || property!.id;
       const res = await applyForRent({
-        property_id: targetId,
+        property_id: targetPropertyId,
         body: payload,
       }).unwrap();
 
-      if ((res as any)?.error || (res as any)?.success === false) {
+      if (!res || (res as any)?.error || (res as any)?.success === false) {
         const errorMsg =
           (res as any)?.error ||
           (res as any)?.message ||
-          'Unable to submit tenancy application.';
+          'Unable to submit tenancy application. Please try again.';
         setValidationError(errorMsg);
         modal.error({
           title: 'Application Failed',
@@ -129,10 +190,10 @@ export default function ApplyForRentScreen() {
 
       refetchApplications();
       modal.success({
-        title: 'Application Submitted 🎉',
+        title: 'Application Submitted',
         message:
           res?.message ||
-          'Your tenancy application has been submitted successfully! The landlord will review your request.',
+          'Your rental application has been sent to the host for review. You can track or manage it from this listing.',
       });
       router.back();
     } catch (err: any) {
@@ -141,52 +202,147 @@ export default function ApplyForRentScreen() {
         err?.data?.message ||
         err?.error ||
         err?.message ||
-        'Failed to submit application. Please check your network and try again.';
+        'Could not submit your application. Your details are saved—please check your connection and try again.';
       setValidationError(errorMsg);
       modal.error({
         title: 'Submission Error',
         message: errorMsg,
       });
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 
+  if (isMissingPropertyId) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Apply for Rent" variant="light" onBack={() => router.back()} />
+        <View style={styles.centeredState}>
+          <EmptyState
+            variant="empty"
+            iconName="home-outline"
+            title="Property Not Selected"
+            subtitle="Open a rental listing first to submit an application."
+            actionLabel="Go Back"
+            onAction={() => router.back()}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isLoadingProperty && !property) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Apply for Rent" variant="light" onBack={() => router.back()} />
+        <View style={styles.centeredState}>
+          <ActivityIndicator size="large" color={Palette.primary.forestGreen} />
+          <Text style={styles.loadingLabel}>Loading property details...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isPropertyError || !property) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Apply for Rent" variant="light" onBack={() => router.back()} />
+        <View style={styles.centeredState}>
+          <EmptyState
+            variant="error"
+            iconName="cloud-offline-outline"
+            title="Unable to Load Property"
+            subtitle="We couldn't verify this listing's details. Check your connection and try again."
+            actionLabel="Retry"
+            onAction={() => refetchProperty()}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isListingUnavailable || isForSale) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Apply for Rent" variant="light" onBack={() => router.back()} />
+        <View style={styles.centeredState}>
+          <EmptyState
+            variant="empty"
+            iconName="ban-outline"
+            title={
+              isForSale
+                ? 'Listed for Sale'
+                : unavailableReason === 'sold'
+                  ? 'Property Sold'
+                  : unavailableReason === 'rented'
+                    ? 'Property Rented'
+                    : 'Listing Unavailable'
+            }
+            subtitle={
+              isForSale
+                ? 'This property is listed for sale. Rental applications are only accepted for rental listings.'
+                : 'This property is no longer accepting new rental applications.'
+            }
+            actionLabel="Back to Listing"
+            onAction={() => router.back()}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (existingBlockingApplication) {
+    const isDeclined =
+      existingBlockingApplication.status === 'rejected' ||
+      existingBlockingApplication.status === 'declined';
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Apply for Rent" variant="light" onBack={() => router.back()} />
+        <View style={styles.centeredState}>
+          <EmptyState
+            variant="empty"
+            iconName={isDeclined ? 'alert-circle-outline' : 'checkmark-circle-outline'}
+            title={isDeclined ? 'Application Declined' : 'Application Already Submitted'}
+            subtitle={
+              isDeclined
+                ? 'Your previous application for this property was declined. Return to the listing to view details.'
+                : 'You already have an active application for this property. Return to the listing to view or manage it.'
+            }
+            actionLabel="Back to Listing"
+            onAction={() => router.back()}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   const propertyImage =
-    property?.images?.[0] ||
-    property?.imageUrl ||
-    (property as any)?.image ||
-    (property as any)?.property_images?.[0]?.url ||
-    null;
+    !imageError
+      ? property.images?.[0] ||
+        property.imageUrl ||
+        (property as any)?.image ||
+        (property as any)?.property_images?.[0]?.url ||
+        null
+      : null;
 
   const displayLocation =
-    typeof property?.location === 'string' && property.location
-      ? property.location
-      : property?.address?.street
-      ? `${property.address.street}, ${property.address.city || property.address.state || ''}`
-      : property?.address?.city || property?.address?.state || 'Verified Property';
+    typeof property.location === 'string' && property.location.trim()
+      ? property.location.trim()
+      : property.address?.street
+        ? `${property.address.street}, ${property.address.city || property.address.state || ''}`
+        : property.address?.city || property.address?.state || '';
+
+  const bottomBarPadding = Math.max(insets.bottom, SpacingScale.md);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Top App Bar */}
-      <View style={styles.topBar}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-          activeOpacity={0.7}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={24} color={Palette.neutrals.ink} />
-        </TouchableOpacity>
-
-        <View style={styles.topBarCenter}>
-          <Text style={styles.topBarTitle}>Apply for Rent</Text>
-          <Text style={styles.topBarSubtitle} numberOfLines={1}>
-            {property?.title || 'Tenancy Application'}
-          </Text>
-        </View>
-
-        <View style={styles.topBarRightPlaceholder} />
-      </View>
+      <StatusBar style="dark" />
+      <ScreenHeader title="Apply for Rent" variant="light" onBack={() => router.back()} />
 
       <KeyboardAvoidingView
         style={styles.keyboardWrap}
@@ -197,70 +353,83 @@ export default function ApplyForRentScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Property Summary Header Card */}
+          {/* Property Context Summary Card */}
           <View style={styles.propertyCard}>
             {propertyImage ? (
-              <Image source={{ uri: propertyImage }} style={styles.propertyThumbnail} />
+              <Image
+                source={{ uri: propertyImage }}
+                style={styles.propertyThumbnail}
+                onError={() => setImageError(true)}
+              />
             ) : (
               <View style={styles.propertyThumbnailFallback}>
-                <Ionicons name="home-outline" size={24} color={Palette.primary.darkGreen} />
+                <Ionicons name="home-outline" size={24} color={Palette.neutrals.silver} />
               </View>
             )}
 
             <View style={styles.propertyDetails}>
-              <Text style={styles.propertyTitle} numberOfLines={1}>
-                {property?.title || 'Rental Listing'}
+              <Text style={styles.propertyTitle} numberOfLines={2}>
+                {property.title || 'Rental Listing'}
               </Text>
-              <Text style={styles.propertyLocation} numberOfLines={1}>
-                <Ionicons name="location-outline" size={12} color={Palette.neutrals.ash} />{' '}
-                {displayLocation}
-              </Text>
-
-              {Boolean(property?.price) && (
+              {Boolean(displayLocation) && (
+                <View style={styles.locationRow}>
+                  <Ionicons name="location-outline" size={12} color={Palette.neutrals.ash} />
+                  <Text style={styles.propertyLocation} numberOfLines={1}>
+                    {displayLocation}
+                  </Text>
+                </View>
+              )}
+              {Boolean(property.price) && (
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceLabel}>Listed Rent: </Text>
-                  <Text style={styles.priceAmount}>{property?.price}</Text>
+                  <Text style={styles.priceLabel}>Listed Rent:</Text>
+                  <Text style={styles.priceAmount}>{property.price}</Text>
                 </View>
               )}
             </View>
           </View>
 
-          {/* Validation Error Banner */}
+          {/* Inline Validation / Error Banner */}
           {Boolean(validationError) && (
-            <View style={styles.errorBanner}>
-              <Ionicons name="alert-circle" size={18} color="#DC2626" />
+            <View style={styles.errorBanner} accessibilityRole="alert">
+              <Ionicons name="alert-circle" size={18} color={Palette.semantic.error} />
               <Text style={styles.errorBannerText}>{validationError}</Text>
             </View>
           )}
 
-          {/* Form Card */}
+          {/* Application Details Form */}
           <View style={styles.formCard}>
-            <Text style={styles.sectionHeading}>Application Details</Text>
+            <Text style={styles.sectionHeading} accessibilityRole="header">
+              Lease Preferences
+            </Text>
             <Text style={styles.sectionSubtitle}>
-              Please provide your preferred lease terms for the landlord to review.
+              Share your preferred move-in date and lease terms for the host to review.
             </Text>
 
             {/* Proposed Move-In Date */}
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
                 <Text style={styles.inputLabel}>Proposed Move-In Date</Text>
-                <Text style={styles.requiredAsterisk}>*</Text>
+                <Text style={styles.requiredTag}>Required</Text>
               </View>
               <View style={styles.inputWithIcon}>
                 <Ionicons
                   name="calendar-outline"
                   size={18}
-                  color={Palette.primary.darkGreen}
+                  color={Palette.primary.forestGreen}
                   style={styles.fieldIcon}
                 />
                 <TextInput
                   style={styles.textInputWithIcon}
                   value={proposedMoveInDate}
-                  onChangeText={setProposedMoveInDate}
+                  onChangeText={(val) => {
+                    setProposedMoveInDate(val);
+                    if (validationError) setValidationError(null);
+                  }}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor={Palette.neutrals.ash}
+                  placeholderTextColor={Palette.neutrals.silver}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  accessibilityLabel="Proposed move-in date in YYYY-MM-DD format"
                 />
               </View>
               <Text style={styles.inputHint}>Format: YYYY-MM-DD (e.g. {defaultMoveInDate})</Text>
@@ -269,8 +438,8 @@ export default function ApplyForRentScreen() {
             {/* Lease Duration (Months) */}
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
-                <Text style={styles.inputLabel}>Lease Duration (Months)</Text>
-                <Text style={styles.requiredAsterisk}>*</Text>
+                <Text style={styles.inputLabel}>Lease Duration</Text>
+                <Text style={styles.requiredTag}>Required</Text>
               </View>
               <View style={styles.durationPillsRow}>
                 {LEASE_DURATION_OPTIONS.map((months) => {
@@ -281,15 +450,9 @@ export default function ApplyForRentScreen() {
                       style={[styles.durationPill, isSelected && styles.durationPillSelected]}
                       onPress={() => handleDurationSelect(months)}
                       activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
                     >
-                      {isSelected && (
-                        <Ionicons
-                          name="checkmark-circle"
-                          size={16}
-                          color={Palette.primary.darkGreen}
-                          style={{ marginRight: 4 }}
-                        />
-                      )}
                       <Text
                         style={[
                           styles.durationPillText,
@@ -304,7 +467,7 @@ export default function ApplyForRentScreen() {
               </View>
             </View>
 
-            {/* Offered Rent (Negotiated Amount) */}
+            {/* Offered Rent (Optional) */}
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
                 <Text style={styles.inputLabel}>Offered Rent (₦)</Text>
@@ -315,54 +478,59 @@ export default function ApplyForRentScreen() {
                 <TextInput
                   style={styles.textInputWithIcon}
                   value={offeredRent}
-                  onChangeText={setOfferedRent}
+                  onChangeText={(val) => {
+                    setOfferedRent(val);
+                    if (validationError) setValidationError(null);
+                  }}
                   placeholder="Leave blank to accept listed rent"
-                  placeholderTextColor={Palette.neutrals.ash}
+                  placeholderTextColor={Palette.neutrals.silver}
                   keyboardType="numeric"
+                  accessibilityLabel="Optional offered rent in Naira"
                 />
               </View>
               <Text style={styles.inputHint}>
-                Optionally propose a negotiated rent amount for the landlord to review.
+                Propose a different amount only if you wish to negotiate the listed rent.
               </Text>
             </View>
 
-            {/* Special Notes / Terms */}
-            <View style={styles.inputGroup}>
+            {/* Special Notes / Terms (Optional) */}
+            <View style={[styles.inputGroup, styles.inputGroupLast]}>
               <View style={styles.labelRow}>
-                <Text style={styles.inputLabel}>Notes / Terms</Text>
+                <Text style={styles.inputLabel}>Notes for the Host</Text>
                 <Text style={styles.optionalTag}>Optional</Text>
               </View>
               <TextInput
                 style={[styles.textInput, styles.textArea]}
                 value={notes}
                 onChangeText={setNotes}
-                placeholder="e.g. Move-in timing, pet details, or specific preferences..."
-                placeholderTextColor={Palette.neutrals.ash}
+                placeholder="Share move-in timing, occupant details, or questions..."
+                placeholderTextColor={Palette.neutrals.silver}
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
+                accessibilityLabel="Optional notes for the host"
               />
             </View>
           </View>
 
-          {/* Transparent Notice Card */}
+          {/* Reassuring No-Upfront-Charge Notice */}
           <View style={styles.noticeCard}>
-            <Ionicons name="shield-checkmark-outline" size={20} color={Palette.primary.darkGreen} />
+            <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.forestGreen} />
             <Text style={styles.noticeText}>
-              Applications are submitted directly to the verified landlord. You are not charged any
-              rental payments until your tenancy terms are accepted.
+              Submitting an application is free. No rent payment is charged until your tenancy terms are accepted.
             </Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Sticky Bottom Actions Bar */}
-      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+      {/* Safe-Area Aware Sticky Bottom Bar */}
+      <View style={[styles.bottomBar, { paddingBottom: bottomBarPadding }]}>
         <TouchableOpacity
           style={styles.cancelBtn}
           onPress={() => router.back()}
           disabled={isSubmitting}
           activeOpacity={0.75}
+          accessibilityRole="button"
         >
           <Text style={styles.cancelBtnText}>Cancel</Text>
         </TouchableOpacity>
@@ -370,8 +538,9 @@ export default function ApplyForRentScreen() {
         <TouchableOpacity
           style={[styles.submitBtn, isSubmitting && styles.submitBtnDisabled]}
           onPress={handleFormSubmit}
-          disabled={isSubmitting || isLoadingProperty}
+          disabled={isSubmitting}
           activeOpacity={0.85}
+          accessibilityRole="button"
         >
           {isSubmitting ? (
             <ActivityIndicator size="small" color={Palette.neutrals.white} />
@@ -387,216 +556,217 @@ export default function ApplyForRentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Surface.card,
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.sm,
-    backgroundColor: Palette.neutrals.white,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  centeredState: {
+    flex: 1,
+    backgroundColor: Surface.canvas,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1F5F9',
+    gap: SpacingScale.sm,
   },
-  topBarCenter: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: SpacingScale.xs,
-  },
-  topBarTitle: {
-    ...Typography.bodyL,
-    fontWeight: '700',
-    color: Palette.neutrals.ink,
-  },
-  topBarSubtitle: {
+  loadingLabel: {
     ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 13,
     color: Palette.neutrals.ash,
-    marginTop: 1,
-  },
-  topBarRightPlaceholder: {
-    width: 40,
   },
   keyboardWrap: {
     flex: 1,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
     padding: SpacingScale.md,
     paddingBottom: SpacingScale.xl,
+    gap: SpacingScale.md,
   },
   propertyCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.sm,
-    marginBottom: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.md,
   },
   propertyThumbnail: {
-    width: 70,
-    height: 70,
-    borderRadius: 12,
-    backgroundColor: '#E2E8F0',
+    width: 72,
+    height: 72,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
   },
   propertyThumbnailFallback: {
-    width: 70,
-    height: 70,
-    borderRadius: 12,
-    backgroundColor: '#ECFDF5',
+    width: 72,
+    height: 72,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   propertyDetails: {
     flex: 1,
-    marginLeft: SpacingScale.sm,
+    gap: 3,
   },
   propertyTitle: {
     ...Typography.bodyM,
-    fontWeight: '700',
+    fontFamily: 'P700',
+    fontSize: 15,
+    lineHeight: 20,
     color: Palette.neutrals.ink,
-    marginBottom: 2,
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   propertyLocation: {
     ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
     color: Palette.neutrals.ash,
-    marginBottom: 4,
+    flex: 1,
   },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
   },
   priceLabel: {
     ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   priceAmount: {
-    ...Typography.caption,
-    fontWeight: '700',
-    color: Palette.primary.darkGreen,
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    fontSize: 13,
+    color: Palette.primary.forestGreen,
   },
   errorBanner: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEE2E2',
+    alignItems: 'flex-start',
+    backgroundColor: '#FEF2F2',
     borderWidth: 1,
-    borderColor: '#FCA5A5',
-    borderRadius: 12,
-    padding: SpacingScale.sm,
-    marginBottom: SpacingScale.md,
-    gap: SpacingScale.xs,
+    borderColor: '#FECACA',
+    borderRadius: Radii.md,
+    padding: SpacingScale.md,
+    gap: SpacingScale.sm,
   },
   errorBannerText: {
     ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 13,
+    lineHeight: 18,
     color: '#991B1B',
     flex: 1,
-    fontWeight: '500',
   },
   formCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
-    marginBottom: SpacingScale.md,
+    borderColor: Surface.hairline,
   },
   sectionHeading: {
-    ...Typography.bodyM,
-    fontWeight: '700',
+    ...Typography.h4,
+    fontFamily: 'P700',
+    fontSize: 16,
     color: Palette.neutrals.ink,
     marginBottom: 2,
   },
   sectionSubtitle: {
     ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 13,
+    lineHeight: 19,
     color: Palette.neutrals.ash,
     marginBottom: SpacingScale.md,
   },
   inputGroup: {
     marginBottom: SpacingScale.md,
   },
+  inputGroupLast: {
+    marginBottom: 0,
+  },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: SpacingScale.xs,
+    justifyContent: 'space-between',
+    marginBottom: 6,
   },
   inputLabel: {
-    ...Typography.caption,
-    fontWeight: '600',
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    fontSize: 13,
     color: Palette.neutrals.ink,
   },
-  requiredAsterisk: {
-    color: '#DC2626',
-    marginLeft: 3,
-    fontWeight: '700',
+  requiredTag: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.primary.forestGreen,
   },
   optionalTag: {
     ...Typography.caption,
-    color: Palette.neutrals.ash,
-    marginLeft: 6,
+    fontFamily: 'P500',
     fontSize: 11,
+    color: Palette.neutrals.ash,
   },
   textInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: SpacingScale.sm,
-    paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    ...Typography.bodyM,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: Platform.OS === 'ios' ? 12 : 10,
+    minHeight: TouchTarget.min,
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
   inputWithIcon: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: SpacingScale.sm,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    minHeight: TouchTarget.min,
   },
   fieldIcon: {
-    marginRight: SpacingScale.xs,
+    marginRight: SpacingScale.sm,
   },
   nairaPrefix: {
     ...Typography.bodyM,
-    fontWeight: '700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.primary.forestGreen,
     marginRight: SpacingScale.xs,
   },
   textInputWithIcon: {
     flex: 1,
-    paddingVertical: Platform.OS === 'ios' ? 12 : 8,
-    ...Typography.bodyM,
+    paddingVertical: Platform.OS === 'ios' ? 12 : 10,
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
   textArea: {
-    minHeight: 88,
-    paddingTop: 10,
+    minHeight: 96,
+    paddingTop: 12,
   },
   inputHint: {
     ...Typography.caption,
+    fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    fontSize: 11,
-    marginTop: 4,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 5,
   },
   durationPillsRow: {
     flexDirection: 'row',
@@ -604,42 +774,43 @@ const styles = StyleSheet.create({
   },
   durationPill: {
     flex: 1,
-    flexDirection: 'row',
+    minHeight: TouchTarget.min,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    backgroundColor: Palette.neutrals.white,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.card,
   },
   durationPillSelected: {
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: '#ECFDF5',
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: Palette.primary.forestGreen,
   },
   durationPillText: {
-    ...Typography.caption,
-    fontWeight: '600',
-    color: Palette.neutrals.charcoal,
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
   },
   durationPillTextSelected: {
-    color: Palette.primary.darkGreen,
-    fontWeight: '700',
+    color: Palette.neutrals.white,
   },
   noticeCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Surface.tint,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: 12,
-    padding: SpacingScale.sm,
-    gap: SpacingScale.xs,
-    marginBottom: SpacingScale.md,
+    borderColor: Palette.primary.lightGreen,
+    borderRadius: Radii.md,
+    padding: SpacingScale.md,
+    gap: SpacingScale.sm,
   },
   noticeText: {
     ...Typography.caption,
-    color: '#166534',
+    fontFamily: 'P500',
+    fontSize: 12.5,
+    color: Palette.primary.darkGreen,
     flex: 1,
     lineHeight: 18,
   },
@@ -647,41 +818,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.sm,
-    backgroundColor: Palette.neutrals.white,
+    paddingTop: 12,
+    backgroundColor: Surface.card,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Surface.hairline,
     gap: SpacingScale.sm,
   },
   cancelBtn: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
+    minHeight: 48,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Palette.neutrals.white,
   },
   cancelBtnText: {
     ...Typography.bodyM,
-    fontWeight: '600',
+    fontFamily: 'P600',
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
   submitBtn: {
     flex: 2,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 48,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.primary.forestGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
   submitBtnDisabled: {
-    opacity: 0.6,
+    opacity: 0.65,
   },
   submitBtnText: {
     ...Typography.bodyM,
-    fontWeight: '700',
+    fontFamily: 'P600',
+    fontSize: 15,
     color: Palette.neutrals.white,
   },
 });

@@ -1,7 +1,10 @@
 import { PaystackCheckoutModal } from '@/components/billing';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import { DAYS_HEADER, usePropertyBooking } from '@/hooks/usePropertyBooking';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,11 +15,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function InspectionBookingScreen() {
   const [safetyModalVisible, setSafetyModalVisible] = useState(false);
   const [escrowPolicyAccepted, setEscrowPolicyAccepted] = useState(false);
+  const insets = useSafeAreaInsets();
+  const bottomBarPadding = Math.max(insets.bottom, SpacingScale.md);
+
   const {
     router,
     monthTitle,
@@ -42,6 +48,12 @@ export default function InspectionBookingScreen() {
     setEscrowModalVisible,
     createdBookingDetails,
     propertyDetails,
+    isMissingPropertyId,
+    isLoadingProperty,
+    isPropertyError,
+    handleRetryProperty,
+    isListingUnavailable,
+    unavailableReason,
     inspectionFeeNum,
     inspectionFeeDisplay,
     paystackModalVisible,
@@ -52,69 +64,184 @@ export default function InspectionBookingScreen() {
     handleVerifyInspectionPayment,
   } = usePropertyBooking();
 
+  const headerRightAction = (
+    <TouchableOpacity
+      style={styles.safetyHeaderBtn}
+      activeOpacity={0.75}
+      onPress={() => setSafetyModalVisible(true)}
+      accessibilityRole="button"
+      accessibilityLabel="Inspection safety guidelines"
+    >
+      <Ionicons name="shield-checkmark-outline" size={20} color={Palette.primary.forestGreen} />
+    </TouchableOpacity>
+  );
+
+  if (isMissingPropertyId) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Book Inspection" variant="light" onBack={() => router.back()} />
+        <View style={styles.unavailableContainer}>
+          <EmptyState
+            variant="empty"
+            iconName="home-outline"
+            title="Property Not Selected"
+            subtitle="Choose a property listing first before scheduling an inspection."
+            actionLabel="Go Back"
+            onAction={() => router.back()}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isLoadingProperty && !propertyDetails) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Book Inspection" variant="light" onBack={() => router.back()} />
+        <View style={styles.unavailableContainer}>
+          <ActivityIndicator size="large" color={Palette.primary.forestGreen} />
+          <Text style={styles.slotsLoadingText}>Loading property details...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isPropertyError || !propertyDetails) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Book Inspection" variant="light" onBack={() => router.back()} />
+        <View style={styles.unavailableContainer}>
+          <EmptyState
+            variant="error"
+            iconName="cloud-offline-outline"
+            title="Unable to Load Property"
+            subtitle="We couldn't verify this listing's details or inspection fee. Please check your connection and try again."
+            actionLabel="Retry"
+            onAction={handleRetryProperty}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isListingUnavailable) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
+        <ScreenHeader title="Book Inspection" variant="light" onBack={() => router.back()} />
+        <View style={styles.unavailableContainer}>
+          <EmptyState
+            variant="empty"
+            iconName="ban-outline"
+            title={
+              unavailableReason === 'sold'
+                ? 'Property Sold'
+                : unavailableReason === 'rented'
+                  ? 'Property Rented'
+                  : 'Listing Unavailable'
+            }
+            subtitle={
+              unavailableReason === 'sold'
+                ? 'This property has been sold and is no longer accepting inspection bookings.'
+                : unavailableReason === 'rented'
+                  ? 'This property has been rented and is no longer accepting inspection bookings.'
+                  : 'This listing is currently unavailable for inspection bookings.'
+            }
+            actionLabel="Back to Listing"
+            onAction={() => router.back()}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
-      <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Inspection Booking</Text>
-        <TouchableOpacity
-          style={styles.iconBtn}
-          activeOpacity={0.7}
-          onPress={() => setSafetyModalVisible(true)}
-        >
-          <Ionicons name="warning" size={20} color="#EF4444" />
-        </TouchableOpacity>
-      </View>
+      <StatusBar style="dark" />
+      <ScreenHeader
+        title="Book Inspection"
+        variant="light"
+        onBack={() => router.back()}
+        rightAction={headerRightAction}
+      />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: 112 + bottomBarPadding },
+        ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Inspection Scheduling Banner */}
-        <View style={styles.escrowBanner}>
-          <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
-          <View style={styles.escrowTextContent}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
-              <Text style={styles.escrowTitle}>Schedule Inspection</Text>
-              <View
-                style={{
-                  backgroundColor: inspectionFeeNum > 0 ? '#FEF3C7' : '#D1FAE5',
-                  paddingHorizontal: 8,
-                  paddingVertical: 2,
-                  borderRadius: 12,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontFamily: 'P700',
-                    color: inspectionFeeNum > 0 ? '#B45309' : '#047857',
-                  }}
-                >
-                  {inspectionFeeNum > 0 ? `Fee: ${inspectionFeeDisplay}` : 'Free Inspection'}
-                </Text>
-              </View>
+        {/* Property & Fee Context Card */}
+        <View style={styles.propertyContextCard}>
+          <View style={styles.propertyContextTop}>
+            <View style={styles.propertyContextMeta}>
+              <Text style={styles.propertyContextEyebrow}>Property to Inspect</Text>
+              <Text style={styles.propertyContextTitle} numberOfLines={2}>
+                {propertyDetails?.title || 'Property Inspection'}
+              </Text>
+              {Boolean(propertyDetails?.location) && (
+                <View style={styles.propertyLocationRow}>
+                  <Ionicons name="location-outline" size={13} color={Palette.neutrals.ash} />
+                  <Text style={styles.propertyLocationText} numberOfLines={1}>
+                    {propertyDetails?.location}
+                  </Text>
+                </View>
+              )}
             </View>
-            <Text style={styles.escrowSubtext}>
-              {propertyDetails?.title ? `${propertyDetails.title} • ` : ''}Select a date and an available daylight slot to visit and inspect the property.
-            </Text>
+          </View>
+
+          <View style={styles.feeDivider} />
+
+          <View style={styles.feeSummaryRow}>
+            <View style={styles.feeSummaryLeft}>
+              <Text style={styles.feeSummaryLabel}>Inspection Fee</Text>
+              <Text style={styles.feeSummarySub}>
+                {inspectionFeeNum > 0
+                  ? 'Held in RENTA Escrow until dual confirmation'
+                  : 'No charge for this inspection'}
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.feePill,
+                inspectionFeeNum > 0 ? styles.feePillPaid : styles.feePillFree,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.feePillText,
+                  inspectionFeeNum > 0 ? styles.feePillTextPaid : styles.feePillTextFree,
+                ]}
+              >
+                {inspectionFeeNum > 0 ? inspectionFeeDisplay : 'Free'}
+              </Text>
+            </View>
           </View>
         </View>
 
-        {/* Month Calendar Box */}
+        {/* Step 1: Select Date */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            Select Date
+          </Text>
+        </View>
+
         <View style={styles.calendarCard}>
           <View style={styles.monthHeader}>
             <Text style={styles.monthTitle}>{monthTitle}</Text>
             <View style={styles.arrowRow}>
               <TouchableOpacity
-                style={[styles.navBtn, isPrevDisabled && { opacity: 0.3 }]}
+                style={[styles.navBtn, isPrevDisabled && styles.navBtnDisabled]}
                 onPress={handlePrevMonth}
                 disabled={isPrevDisabled}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Previous month"
               >
                 <Ionicons name="chevron-back" size={18} color={Palette.neutrals.ink} />
               </TouchableOpacity>
@@ -122,6 +249,8 @@ export default function InspectionBookingScreen() {
                 style={styles.navBtn}
                 onPress={handleNextMonth}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Next month"
               >
                 <Ionicons name="chevron-forward" size={18} color={Palette.neutrals.ink} />
               </TouchableOpacity>
@@ -148,80 +277,89 @@ export default function InspectionBookingScreen() {
               return (
                 <TouchableOpacity
                   key={idx}
-                  activeOpacity={item.isPast ? 1 : 0.8}
+                  activeOpacity={item.isPast ? 1 : 0.75}
                   disabled={item.isOtherMonth || item.isPast}
                   onPress={() => handleSelectDay(item)}
                   style={[
                     styles.dateCell,
                     item.isOtherMonth && styles.dateCellMuted,
                     item.isPast && styles.dateCellPast,
-                    item.hasInspection && styles.dateCellHasInspection,
+                    item.hasInspection && !isSelected && styles.dateCellHasInspection,
                     isSelected && styles.dateCellSelected,
                   ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected, disabled: item.isOtherMonth || item.isPast }}
                 >
                   <Text
                     style={[
                       styles.dateCellText,
                       item.isOtherMonth && styles.dateCellTextMuted,
                       item.isPast && styles.dateCellTextPast,
-                      item.hasInspection && styles.dateCellTextHasInspection,
+                      item.hasInspection && !isSelected && styles.dateCellTextHasInspection,
                       isSelected && styles.dateCellTextSelected,
                     ]}
                   >
                     {item.date}
                   </Text>
+                  {item.hasInspection && (
+                    <View
+                      style={[
+                        styles.availabilityDot,
+                        isSelected && styles.availabilityDotSelected,
+                      ]}
+                    />
+                  )}
                 </TouchableOpacity>
               );
             })}
           </View>
 
-          {/* Legend */}
+          {/* Clear Legend */}
           <View style={styles.legendRow}>
-            <View style={styles.legendSquare} />
+            <View style={styles.legendDot} />
             <Text style={styles.legendText}>
-              The shaded date indicates that there is at least one inspection for the day
+              Dates with a green dot have available inspection slots
             </Text>
           </View>
         </View>
 
-        {/* Time Slot Section */}
-        <Text style={styles.sectionTitle}>Available Inspection Slots</Text>
+        {/* Step 2: Available Time Slots */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            Available Inspection Slots
+          </Text>
+        </View>
+
         {isLoadingAvailability ? (
           <View style={styles.slotsLoadingWrap}>
-            <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+            <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
             <Text style={styles.slotsLoadingText}>Checking available slots...</Text>
           </View>
         ) : isAvailabilityError ? (
-          <View style={[styles.noSlotsWrap, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
-            <Ionicons name="alert-circle-outline" size={24} color="#DC2626" />
-            <Text style={[styles.noSlotsTitle, { color: '#991B1B' }]}>
+          <View style={styles.errorSlotsWrap}>
+            <Ionicons name="cloud-offline-outline" size={24} color={Palette.semantic.error} />
+            <Text style={styles.errorSlotsTitle}>
               Unable to load inspection availability
             </Text>
-            <Text style={[styles.noSlotsSubtext, { color: '#B91C1C' }]}>
+            <Text style={styles.errorSlotsSubtext}>
               {availabilityErrorMessage || 'Could not retrieve inspection slots. Please try again.'}
             </Text>
             <TouchableOpacity
               onPress={handleRetryAvailability}
               activeOpacity={0.85}
-              style={{
-                marginTop: 8,
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                borderRadius: 8,
-                backgroundColor: '#DC2626',
-              }}
+              style={styles.retrySlotsBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading availability"
             >
-              <Text style={{ color: Palette.neutrals.white, fontFamily: 'P600', fontSize: 12 }}>
-                Retry
-              </Text>
+              <Text style={styles.retrySlotsBtnText}>Retry</Text>
             </TouchableOpacity>
           </View>
         ) : availableSlots.length === 0 ? (
           <View style={styles.noSlotsWrap}>
-            <Ionicons name="calendar-outline" size={24} color="#9CA3AF" />
+            <Ionicons name="calendar-outline" size={24} color={Palette.neutrals.silver} />
             <Text style={styles.noSlotsTitle}>No slots available for this date</Text>
             <Text style={styles.noSlotsSubtext}>
-              All inspection slots for this date are booked or have passed. Please pick another date on the calendar.
+              All inspection slots for this date are booked or have passed. Select another date with a green dot above.
             </Text>
           </View>
         ) : (
@@ -234,10 +372,17 @@ export default function InspectionBookingScreen() {
               return (
                 <TouchableOpacity
                   key={slot.id}
-                  activeOpacity={0.85}
+                  activeOpacity={0.8}
                   onPress={() => handleSelectSlot(slot)}
                   style={[styles.timeBtn, isSelected && styles.timeBtnSelected]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                 >
+                  <Ionicons
+                    name={isSelected ? 'checkmark-circle' : 'time-outline'}
+                    size={15}
+                    color={isSelected ? Palette.neutrals.white : Palette.neutrals.ash}
+                  />
                   <Text style={[styles.timeBtnText, isSelected && styles.timeBtnTextSelected]}>
                     {slotLabel}
                   </Text>
@@ -247,14 +392,18 @@ export default function InspectionBookingScreen() {
           </View>
         )}
 
-        {/* Selected Summary Card */}
+        {/* Selected Appointment Summary */}
         {selectedSlotId ? (
-          <Text style={styles.summaryText}>
-            {formattedSummary} is your preferred time for inspection
-          </Text>
+          <View style={styles.selectedSummaryCard}>
+            <Ionicons name="calendar-outline" size={18} color={Palette.primary.forestGreen} />
+            <View style={styles.selectedSummaryBody}>
+              <Text style={styles.selectedSummaryLabel}>Selected Appointment</Text>
+              <Text style={styles.selectedSummaryValue}>{formattedSummary}</Text>
+            </View>
+          </View>
         ) : (
-          <Text style={styles.summaryText}>
-            Select an available time slot above to proceed with booking
+          <Text style={styles.summaryHintText}>
+            Select an available time slot above to continue
           </Text>
         )}
 
@@ -262,7 +411,7 @@ export default function InspectionBookingScreen() {
         {inspectionFeeNum > 0 && (
           <View style={styles.policyCard}>
             <View style={styles.policyHeaderRow}>
-              <Ionicons name="shield-checkmark" size={18} color={Palette.primary.darkGreen} />
+              <Ionicons name="shield-checkmark" size={18} color={Palette.primary.forestGreen} />
               <Text style={styles.policyTitle}>Inspection Escrow & Protection Policy</Text>
             </View>
 
@@ -313,7 +462,13 @@ export default function InspectionBookingScreen() {
           </View>
         )}
 
-        {/* Action Button */}
+        <Text style={styles.footnoteText}>
+          Arrive on time during your daylight appointment and confirm attendance on your calendar once the host arrives.
+        </Text>
+      </ScrollView>
+
+      {/* Safe-Area Aware Sticky Confirm Bar */}
+      <View style={[styles.stickyFooter, { paddingBottom: bottomBarPadding }]}>
         <TouchableOpacity
           style={[
             styles.confirmBtn,
@@ -323,6 +478,7 @@ export default function InspectionBookingScreen() {
           activeOpacity={0.85}
           disabled={!selectedSlotId || isBooking || (inspectionFeeNum > 0 && !escrowPolicyAccepted)}
           onPress={handleConfirmSchedule}
+          accessibilityRole="button"
         >
           {isBooking ? (
             <ActivityIndicator color={Palette.neutrals.white} size="small" />
@@ -334,11 +490,7 @@ export default function InspectionBookingScreen() {
             </Text>
           )}
         </TouchableOpacity>
-
-        <Text style={styles.footnoteText}>
-          Inspection Guidelines: Please arrive on time during your daylight appointment. Confirm attendance on your calendar once the host arrives.
-        </Text>
-      </ScrollView>
+      </View>
 
       {/* Safety Terms & Inspection Guidelines Modal */}
       <Modal
@@ -352,20 +504,25 @@ export default function InspectionBookingScreen() {
           activeOpacity={1}
           onPress={() => setSafetyModalVisible(false)}
         >
-          <View style={styles.modalContent}>
+          <View style={styles.modalContent} onStartShouldSetResponder={() => true}>
             <View style={styles.modalHeader}>
               <View style={styles.modalTitleRow}>
-                <Ionicons name="shield-checkmark" size={22} color={Palette.primary.darkGreen} />
-                <Text style={styles.modalTitle}>Inspection Safety Terms</Text>
+                <Ionicons name="shield-checkmark" size={20} color={Palette.primary.forestGreen} />
+                <Text style={styles.modalTitle}>Inspection Safety Guidelines</Text>
               </View>
-              <TouchableOpacity onPress={() => setSafetyModalVisible(false)}>
+              <TouchableOpacity
+                style={styles.modalCloseIconBtn}
+                onPress={() => setSafetyModalVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Close safety guidelines"
+              >
                 <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 380 }}>
+            <ScrollView showsVerticalScrollIndicator={false} style={styles.modalScroll}>
               <View style={styles.safetyItem}>
-                <Ionicons name="sunny-outline" size={20} color="#D97706" style={styles.safetyIcon} />
+                <Ionicons name="sunny-outline" size={20} color="#B45309" style={styles.safetyIcon} />
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Daylight Inspections Only</Text>
                   <Text style={styles.safetyItemDesc}>
@@ -375,11 +532,11 @@ export default function InspectionBookingScreen() {
               </View>
 
               <View style={styles.safetyItem}>
-                <Ionicons name="lock-closed-outline" size={20} color={Palette.primary.darkGreen} style={styles.safetyIcon} />
+                <Ionicons name="lock-closed-outline" size={20} color={Palette.primary.forestGreen} style={styles.safetyIcon} />
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Never Pay Cash Directly</Text>
                   <Text style={styles.safetyItemDesc}>
-                    All inspection fees and rent commitments must be transacted through TapRent Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
+                    All inspection fees and rent commitments must be transacted through RENTA Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
                   </Text>
                 </View>
               </View>
@@ -395,11 +552,11 @@ export default function InspectionBookingScreen() {
               </View>
 
               <View style={styles.safetyItem}>
-                <Ionicons name="alert-circle-outline" size={20} color="#EF4444" style={styles.safetyIcon} />
+                <Ionicons name="alert-circle-outline" size={20} color={Palette.semantic.error} style={styles.safetyIcon} />
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Report Suspicious Listings</Text>
                   <Text style={styles.safetyItemDesc}>
-                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through TapRent.
+                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through RENTA.
                   </Text>
                 </View>
               </View>
@@ -409,8 +566,9 @@ export default function InspectionBookingScreen() {
               style={styles.modalCloseBtn}
               onPress={() => setSafetyModalVisible(false)}
               activeOpacity={0.85}
+              accessibilityRole="button"
             >
-              <Text style={styles.modalCloseBtnText}>I Understand & Agree</Text>
+              <Text style={styles.modalCloseBtnText}>Got It</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -431,10 +589,15 @@ export default function InspectionBookingScreen() {
           <View style={styles.escrowCardContainer} onStartShouldSetResponder={() => true}>
             <View style={styles.escrowCardHeader}>
               <View style={styles.escrowIconBadge}>
-                <Ionicons name="calendar-outline" size={24} color={Palette.primary.darkGreen} />
+                <Ionicons name="checkmark-circle" size={26} color={Palette.primary.forestGreen} />
               </View>
-              <TouchableOpacity onPress={() => setEscrowModalVisible(false)}>
-                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              <TouchableOpacity
+                style={styles.modalCloseIconBtn}
+                onPress={() => setEscrowModalVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Close confirmation"
+              >
+                <Ionicons name="close" size={20} color={Palette.neutrals.ink} />
               </TouchableOpacity>
             </View>
 
@@ -442,27 +605,29 @@ export default function InspectionBookingScreen() {
 
             <Text style={styles.escrowCardBody}>
               Your inspection for{' '}
-              <Text style={{ fontFamily: 'P700', color: Palette.neutrals.ink }}>
+              <Text style={styles.escrowCardDateHighlight}>
                 {createdBookingDetails?.formattedDateStr}
               </Text>{' '}
-              has been submitted. The host will review your request.
+              has been submitted. The host will review and confirm your appointment.
             </Text>
 
             <View style={styles.escrowProtectionPill}>
-              <Ionicons name="checkmark-circle" size={16} color="#059669" />
+              <Ionicons name="time-outline" size={16} color={Palette.primary.forestGreen} />
               <Text style={styles.escrowProtectionPillText}>
-                Status: Pending Host Confirmation
+                {createdBookingDetails?.status === 'confirmed'
+                  ? 'Status: Confirmed'
+                  : 'Status: Pending Host Confirmation'}
               </Text>
             </View>
 
-            {/* Two Equal-Width Well-Formatted Action Buttons */}
             <View style={styles.escrowActionRow}>
               <TouchableOpacity
                 style={styles.escrowOutlineBtn}
                 activeOpacity={0.8}
                 onPress={() => setEscrowModalVisible(false)}
+                accessibilityRole="button"
               >
-                <Text style={styles.escrowOutlineBtnText}>Dismiss</Text>
+                <Text style={styles.escrowOutlineBtnText}>Done</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -472,6 +637,7 @@ export default function InspectionBookingScreen() {
                   setEscrowModalVisible(false);
                   router.push('/(app)/profile/calendar');
                 }}
+                accessibilityRole="button"
               >
                 <Text style={styles.escrowPrimaryBtnText}>View in Calendar</Text>
               </TouchableOpacity>
@@ -492,77 +658,189 @@ export default function InspectionBookingScreen() {
         onSuccess={handlePaystackSuccess}
         onVerifyEntitlement={handleVerifyInspectionPayment}
       />
-    </SafeAreaView >
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
-  headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
-    flexDirection: 'row',
+  safetyHeaderBtn: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    justifyContent: 'center',
   },
-  iconBtn: {
-    padding: 6,
-  },
-  headerTitle: {
-    ...Typography.h3,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
+  unavailableContainer: {
+    flex: 1,
+    backgroundColor: Surface.canvas,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: SpacingScale.sm,
   },
   scrollContent: {
     flexGrow: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.lg,
+    paddingTop: SpacingScale.md,
     gap: SpacingScale.md,
   },
-  calendarCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+  propertyContextCard: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
+    padding: SpacingScale.md,
+    gap: SpacingScale.sm,
+  },
+  propertyContextTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  propertyContextMeta: {
+    flex: 1,
+    gap: 2,
+  },
+  propertyContextEyebrow: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.neutrals.ash,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  propertyContextTitle: {
+    ...Typography.bodyM,
+    fontFamily: 'P700',
+    fontSize: 16,
+    lineHeight: 22,
+    color: Palette.neutrals.ink,
+  },
+  propertyLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  propertyLocationText: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+    flex: 1,
+  },
+  feeDivider: {
+    height: 1,
+    backgroundColor: Surface.hairline,
+  },
+  feeSummaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SpacingScale.sm,
+  },
+  feeSummaryLeft: {
+    flex: 1,
+    gap: 2,
+  },
+  feeSummaryLabel: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+  },
+  feeSummarySub: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
+  },
+  feePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
+  },
+  feePillFree: {
+    backgroundColor: Surface.tint,
+  },
+  feePillPaid: {
+    backgroundColor: '#FEF3C7',
+  },
+  feePillText: {
+    fontSize: 13,
+    fontFamily: 'P700',
+  },
+  feePillTextFree: {
+    color: Palette.primary.forestGreen,
+  },
+  feePillTextPaid: {
+    color: '#92400E',
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  sectionTitle: {
+    ...Typography.h4,
+    fontFamily: 'P700',
+    fontSize: 15,
+    color: Palette.neutrals.ink,
+  },
+  calendarCard: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     padding: SpacingScale.md,
   },
   monthHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: SpacingScale.md,
+    marginBottom: SpacingScale.sm,
   },
   monthTitle: {
-    ...Typography.h3,
+    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
     fontSize: 16,
   },
   arrowRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: SpacingScale.xs,
   },
   navBtn: {
-    padding: 4,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navBtnDisabled: {
+    opacity: 0.35,
   },
   weekDaysRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-    paddingBottom: 8,
-    marginBottom: 8,
+    borderBottomColor: Surface.hairline,
+    paddingBottom: SpacingScale.sm,
+    marginBottom: SpacingScale.sm,
   },
   weekDayText: {
     ...Typography.caption,
     fontFamily: 'P600',
+    fontSize: 12,
     color: Palette.neutrals.ash,
-    width: 36,
+    width: 40,
     textAlign: 'center',
   },
   daysGrid: {
@@ -571,103 +849,106 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   dateCell: {
-    width: 38,
-    height: 38,
-    borderRadius: 6,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 3,
+    marginVertical: 2,
   },
   dateCellMuted: {
-    opacity: 0.3,
+    opacity: 0.25,
   },
   dateCellPast: {
-    backgroundColor: '#F3F4F6',
-    opacity: 0.3,
+    opacity: 0.35,
   },
   dateCellHasInspection: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.tint,
   },
   dateCellSelected: {
-    borderWidth: 2,
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Palette.primary.forestGreen,
   },
   dateCellText: {
     ...Typography.bodyS,
     fontFamily: 'P500',
+    fontSize: 13,
     color: Palette.neutrals.ink,
   },
   dateCellTextPast: {
-    color: '#9CA3AF',
-    textDecorationLine: 'line-through',
+    color: Palette.neutrals.silver,
   },
   dateCellTextMuted: {
     color: Palette.neutrals.ash,
   },
   dateCellTextHasInspection: {
-    color: Palette.neutrals.white,
+    color: Palette.primary.forestGreen,
     fontFamily: 'P700',
   },
   dateCellTextSelected: {
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.white,
     fontFamily: 'P700',
+  },
+  availabilityDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Palette.primary.forestGreen,
+    marginTop: 2,
+  },
+  availabilityDotSelected: {
+    backgroundColor: Palette.neutrals.white,
   },
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
     marginTop: SpacingScale.md,
     paddingTop: SpacingScale.sm,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: Surface.hairline,
   },
-  legendSquare: {
-    width: 16,
-    height: 16,
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 3,
+  legendDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Palette.primary.forestGreen,
   },
   legendText: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     flex: 1,
-    fontSize: 11,
-  },
-  sectionTitle: {
-    ...Typography.h3,
-    fontFamily: 'P700',
-    fontSize: 16,
-    color: Palette.neutrals.ink,
-    marginTop: 4,
+    fontSize: 12,
   },
   timeSlotsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   timeBtn: {
     minWidth: '47%',
     flexGrow: 1,
-    height: 42,
-    borderRadius: 10,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: Palette.neutrals.white,
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.card,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    gap: 6,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 10,
   },
   timeBtnSelected: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.forestGreen,
+    borderColor: Palette.primary.forestGreen,
   },
   timeBtnText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    fontSize: 12,
+    fontSize: 13,
   },
   timeBtnTextSelected: {
     color: Palette.neutrals.white,
@@ -676,29 +957,70 @@ const styles = StyleSheet.create({
     paddingVertical: SpacingScale.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   slotsLoadingText: {
     ...Typography.caption,
-    fontFamily: 'P400',
+    fontFamily: 'P500',
+    fontSize: 13,
     color: Palette.neutrals.ash,
   },
-  noSlotsWrap: {
+  errorSlotsWrap: {
     padding: SpacingScale.lg,
-    borderRadius: 12,
-    backgroundColor: '#F9FAFB',
+    borderRadius: Radii.lg,
+    backgroundColor: '#FEF2F2',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#FECACA',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    marginVertical: 4,
+  },
+  errorSlotsTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: '#991B1B',
+    textAlign: 'center',
+  },
+  errorSlotsSubtext: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: '#B91C1C',
+    textAlign: 'center',
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  retrySlotsBtn: {
+    marginTop: SpacingScale.xs,
+    minHeight: 40,
+    paddingHorizontal: SpacingScale.lg,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retrySlotsBtnText: {
+    color: Palette.neutrals.white,
+    fontFamily: 'P600',
+    fontSize: 13,
+  },
+  noSlotsWrap: {
+    padding: SpacingScale.lg,
+    borderRadius: Radii.lg,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
   noSlotsTitle: {
     ...Typography.bodyS,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    marginTop: 4,
   },
   noSlotsSubtext: {
     ...Typography.caption,
@@ -706,32 +1028,65 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     textAlign: 'center',
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 18,
   },
-  summaryText: {
+  selectedSummaryCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SpacingScale.sm,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    borderRadius: Radii.md,
+    padding: SpacingScale.md,
+  },
+  selectedSummaryBody: {
+    flex: 1,
+    gap: 2,
+  },
+  selectedSummaryLabel: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: Palette.primary.forestGreen,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+  },
+  selectedSummaryValue: {
+    ...Typography.bodyS,
+    fontFamily: 'P600',
+    fontSize: 13,
+    color: Palette.neutrals.ink,
+    lineHeight: 18,
+  },
+  summaryHintText: {
     ...Typography.caption,
     fontFamily: 'P500',
+    fontSize: 12,
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    marginVertical: 4,
   },
   policyCard: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Surface.hairline,
     padding: SpacingScale.md,
-    gap: 10,
+    gap: 12,
   },
   policyHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
+    paddingBottom: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   policyTitle: {
     ...Typography.bodyS,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontSize: 14,
+    color: Palette.neutrals.ink,
     flexShrink: 1,
   },
   policyBlock: {
@@ -741,138 +1096,134 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    fontSize: 12,
+    fontSize: 12.5,
   },
   policyBlockBody: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.charcoal,
-    fontSize: 11.5,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 18,
   },
   policyCheckboxRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    paddingTop: 6,
+    paddingTop: SpacingScale.sm,
+    minHeight: TouchTarget.min,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Surface.hairline,
   },
   policyCheckboxBox: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
+    width: 22,
+    height: 22,
+    borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.neutrals.white,
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: Surface.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   policyCheckboxBoxChecked: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.forestGreen,
   },
   policyCheckboxLabel: {
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    fontSize: 11.5,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 18,
     flex: 1,
-  },
-  confirmBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    height: 48,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
-  },
-  confirmBtnDisabled: {
-    backgroundColor: '#9CA3AF',
-    opacity: 0.7,
-  },
-  confirmBtnText: {
-    ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
   },
   footnoteText: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    fontSize: 11,
-    lineHeight: 16,
-    marginBottom: SpacingScale.lg,
+    fontSize: 12,
+    lineHeight: 18,
   },
-  escrowBanner: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 14,
-    padding: SpacingScale.md,
-    flexDirection: 'row',
+  stickyFooter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: Surface.card,
+    borderTopWidth: 1,
+    borderTopColor: Surface.hairline,
+    paddingHorizontal: SpacingScale.md,
+    paddingTop: 12,
+  },
+  confirmBtn: {
+    backgroundColor: Palette.primary.forestGreen,
+    minHeight: 48,
+    borderRadius: Radii.md,
     alignItems: 'center',
-    gap: 12,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.md,
   },
-  escrowTextContent: {
-    flex: 1,
+  confirmBtnDisabled: {
+    backgroundColor: Palette.neutrals.silver,
   },
-  escrowTitle: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
-  escrowSubtext: {
-    ...Typography.caption,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    fontSize: 11,
-    lineHeight: 15,
+  confirmBtnText: {
+    ...Typography.bodyM,
+    fontFamily: 'P600',
+    fontSize: 15,
+    color: Palette.neutrals.white,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
   },
   modalContent: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
+    maxWidth: 420,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
-    paddingBottom: 12,
+    marginBottom: SpacingScale.md,
+    paddingBottom: SpacingScale.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
   },
   modalTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
+    flex: 1,
   },
   modalTitle: {
     ...Typography.h4,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+    flexShrink: 1,
+  },
+  modalCloseIconBtn: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -SpacingScale.sm,
+  },
+  modalScroll: {
+    maxHeight: 380,
   },
   safetyItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    marginBottom: 16,
+    marginBottom: SpacingScale.md,
   },
   safetyIcon: {
     marginTop: 2,
@@ -881,118 +1232,117 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   safetyItemTitle: {
-    ...Typography.bodyM,
+    ...Typography.bodyS,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
     marginBottom: 2,
   },
   safetyItemDesc: {
-    ...Typography.bodyS,
+    ...Typography.caption,
     fontFamily: 'P400',
+    fontSize: 12.5,
     color: Palette.neutrals.charcoal,
     lineHeight: 18,
   },
   modalCloseBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 14,
-    paddingVertical: 14,
+    backgroundColor: Palette.primary.forestGreen,
+    borderRadius: Radii.md,
+    minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 12,
+    marginTop: SpacingScale.sm,
   },
   modalCloseBtnText: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   escrowCardContainer: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: 22,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
+    maxWidth: 420,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   escrowCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: SpacingScale.sm,
   },
   escrowIconBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 48,
+    height: 48,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   escrowCardTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    marginBottom: 8,
+    color: Palette.neutrals.ink,
+    marginBottom: SpacingScale.xs,
   },
   escrowCardBody: {
     ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.charcoal,
     lineHeight: 20,
-    marginBottom: 14,
+    marginBottom: SpacingScale.md,
+  },
+  escrowCardDateHighlight: {
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
   },
   escrowProtectionPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#ECFDF5',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
+    backgroundColor: Surface.tint,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
-    marginBottom: 20,
+    borderRadius: Radii.md,
+    marginBottom: SpacingScale.lg,
   },
   escrowProtectionPillText: {
     fontSize: 12.5,
     fontFamily: 'P600',
-    color: '#059669',
+    color: Palette.primary.forestGreen,
   },
   escrowActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: SpacingScale.sm,
   },
   escrowOutlineBtn: {
     flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
+    minHeight: 46,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
   },
   escrowOutlineBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'P600',
-    color: '#374151',
+    color: Palette.neutrals.ink,
   },
   escrowPrimaryBtn: {
     flex: 1.3,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 46,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.primary.forestGreen,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
   },
   escrowPrimaryBtnText: {
-    fontSize: 13,
-    fontFamily: 'P700',
+    fontSize: 14,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
 });
