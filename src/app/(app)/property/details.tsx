@@ -3,16 +3,18 @@ import { PropertySpecsRow } from '@/components/property/details/PropertySpecsRow
 import { RecommendInspectionModal } from '@/components/property/details/RecommendInspectionModal';
 import { TenancyApplicationModal } from '@/components/property/details/TenancyApplicationModal';
 import { ReviewList } from '@/components/review/ReviewList';
+import { EmptyState } from '@/components/ui/empty-state';
 import { PropertyDetailsSkeleton } from '@/components/ui/property-details-skeleton';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import { usePropertyDetails } from '@/hooks/usePropertyDetails';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
     ActivityIndicator,
     Animated,
-    Dimensions,
     FlatList,
     Image,
     Modal,
@@ -23,6 +25,7 @@ import {
     Text,
     TouchableOpacity,
     View,
+    useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -206,6 +209,7 @@ const PropertyDetails = () => {
         setActiveImageIndex,
         similarProperties,
         isLoadingProperty,
+        isPropertyError,
         refetchProperty,
         isApplying,
         hasApplied,
@@ -239,8 +243,11 @@ const PropertyDetails = () => {
 
     const [isViewerVisible, setIsViewerVisible] = useState(false);
     const [isManageModalVisible, setIsManageModalVisible] = useState(false);
+    const [heroImageError, setHeroImageError] = useState(false);
     const insets = useSafeAreaInsets();
+    const { width: screenWidth } = useWindowDimensions();
     const topInset = insets.top > 0 ? insets.top + 8 : (Platform.OS === 'ios' ? 52 : 24);
+    const bottomBarPadding = Math.max(insets.bottom, SpacingScale.md);
     const [favScaleAnim] = useState(() => new Animated.Value(1));
 
     const amenitiesList = property ? extractPropertyAmenities(property) : [];
@@ -316,84 +323,115 @@ const PropertyDetails = () => {
     if (!property) {
         return (
             <SafeAreaView style={styles.safeArea} edges={['top']}>
-                <View style={styles.errorHeaderBar}>
+                <ExpoStatusBar style="dark" />
+                <ScreenHeader title="Listing Details" variant="light" onBack={() => router.back()} />
+                <View style={styles.errorContainer}>
+                    <EmptyState
+                        variant={isPropertyError ? 'error' : 'empty'}
+                        iconName={isPropertyError ? 'cloud-offline-outline' : 'home-outline'}
+                        title={isPropertyError ? 'Unable to Load Listing' : 'Listing Not Found'}
+                        subtitle={
+                            isPropertyError
+                                ? 'Check your internet connection and try again.'
+                                : 'This property listing may have been removed or is no longer available.'
+                        }
+                        actionLabel="Retry"
+                        onAction={() => refetchProperty()}
+                    />
                     <TouchableOpacity
-                        style={styles.iconCircleButton}
-                        onPress={() => router.back()}
+                        style={styles.errorBackBtn}
                         activeOpacity={0.8}
+                        onPress={() => router.back()}
+                        accessibilityRole="button"
                         accessibilityLabel="Go back"
                     >
-                        <Ionicons name="arrow-back" size={20} color={Palette.primary.darkGreen} />
+                        <Text style={styles.errorBackBtnText}>Go Back</Text>
                     </TouchableOpacity>
-                    <Text style={styles.errorHeaderTitle}>Listing Details</Text>
-                    <View style={{ width: 40 }} />
-                </View>
-                <View style={styles.errorContainer}>
-                    <View style={styles.errorIconCircle}>
-                        <Ionicons name="home-outline" size={44} color={Palette.neutrals.ash} />
-                    </View>
-                    <Text style={styles.errorTitle}>Listing Not Found</Text>
-                    <Text style={styles.errorMessage}>
-                        The property listing you are looking for does not exist, has been removed, or could not be loaded.
-                    </Text>
-                    <View style={styles.errorActionsRow}>
-                        <TouchableOpacity
-                            style={styles.errorRetryBtn}
-                            activeOpacity={0.8}
-                            onPress={() => refetchProperty()}
-                        >
-                            <Ionicons name="refresh-outline" size={18} color={Palette.neutrals.white} />
-                            <Text style={styles.errorRetryBtnText}>Retry</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={styles.errorBackBtn}
-                            activeOpacity={0.8}
-                            onPress={() => router.back()}
-                        >
-                            <Ionicons name="arrow-back-outline" size={18} color={Palette.primary.darkGreen} />
-                            <Text style={styles.errorBackBtnText}>Go Back</Text>
-                        </TouchableOpacity>
-                    </View>
                 </View>
             </SafeAreaView>
         );
     }
 
+    const cautionVal = formatFeeValue(
+        (property as any).caution_fee ??
+        (property as any).caution_deposit ??
+        (property as any).price_breakdown?.caution_fee ??
+        (property as any).details?.caution_fee
+    );
+    const legalVal = formatFeeValue(
+        (property as any).legal_fee ??
+        (property as any).agreement_fee ??
+        (property as any).price_breakdown?.legal_fee ??
+        (property as any).details?.legal_fee,
+        (property as any).legal_fee_percent ??
+        (property as any).price_breakdown?.legal_fee_percent ??
+        (property as any).details?.legal_fee_percent
+    );
+    const agencyVal = formatFeeValue(
+        (property as any).agency_fee ??
+        (property as any).agent_fee ??
+        (property as any).price_breakdown?.agency_fee ??
+        (property as any).details?.agency_fee,
+        (property as any).agency_fee_percent ??
+        (property as any).price_breakdown?.agency_fee_percent ??
+        (property as any).details?.agency_fee_percent
+    );
+    const utilityVal = formatFeeValue(
+        (property as any).utility_cost ??
+        (property as any).utility_levy_cost ??
+        (property as any).levy_cost ??
+        (property as any).price_breakdown?.utility_cost
+    );
+    const serviceChargeVal = formatFeeValue(
+        (property as any).service_charge ??
+        (property as any).price_breakdown?.service_charge ??
+        (property as any).details?.service_charge
+    );
+
     return (
         <SafeAreaView style={styles.safeArea} edges={['top']}>
+            <ExpoStatusBar style="dark" />
             <ScrollView
-                contentContainerStyle={styles.scrollContent}
+                contentContainerStyle={[
+                    styles.scrollContent,
+                    { paddingBottom: 108 + bottomBarPadding },
+                ]}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Image Banner Header */}
+                {/* Hero Photography */}
                 <View style={styles.imageContainer}>
-                    {propertyImages.length > 0 && propertyImages[activeImageIndex] ? (
+                    {propertyImages.length > 0 && propertyImages[activeImageIndex] && !heroImageError ? (
                         <TouchableOpacity
                             activeOpacity={0.95}
                             onPress={() => setIsViewerVisible(true)}
                             style={styles.heroImageTouchable}
+                            accessibilityRole="button"
+                            accessibilityLabel={`View property photo ${activeImageIndex + 1} of ${propertyImages.length} full screen`}
                         >
                             <Image
                                 source={{ uri: propertyImages[activeImageIndex] }}
                                 style={styles.heroImage}
                                 resizeMode="cover"
+                                onError={() => setHeroImageError(true)}
                             />
                         </TouchableOpacity>
                     ) : (
                         <View style={styles.heroImagePlaceholder}>
-                            <Ionicons name="home-outline" size={52} color={Palette.neutrals.ash} />
-                            <Text style={styles.heroImagePlaceholderText}>No photos available</Text>
+                            <Ionicons name="home-outline" size={44} color={Palette.neutrals.silver} />
+                            <Text style={styles.heroImagePlaceholderText}>Photo unavailable</Text>
                         </View>
                     )}
 
-                    {/* Top Translucent Floating Actions Bar */}
+                    {/* Floating Top Controls (44x44 accessible targets) */}
                     <View style={styles.floatingActionBar}>
                         <TouchableOpacity
                             style={styles.iconCircleButton}
                             onPress={() => router.back()}
                             activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel="Go back"
                         >
-                            <Ionicons name="arrow-back" size={20} color={Palette.primary.darkGreen} />
+                            <Ionicons name="arrow-back" size={20} color={Palette.neutrals.ink} />
                         </TouchableOpacity>
 
                         <View style={styles.rightFloatingActions}>
@@ -401,68 +439,75 @@ const PropertyDetails = () => {
                                 style={styles.iconCircleButton}
                                 onPress={handleShare}
                                 activeOpacity={0.8}
+                                accessibilityRole="button"
+                                accessibilityLabel="Share listing"
                             >
-                                <Ionicons name="share-social-outline" size={20} color={Palette.primary.darkGreen} />
+                                <Ionicons name="share-social-outline" size={20} color={Palette.neutrals.ink} />
                             </TouchableOpacity>
 
                             <TouchableOpacity
                                 style={styles.iconCircleButton}
                                 onPress={onFavPress}
                                 activeOpacity={0.8}
+                                accessibilityRole="button"
+                                accessibilityLabel={
+                                    property.isFavorite ? 'Remove from favorites' : 'Save to favorites'
+                                }
+                                accessibilityState={{ selected: Boolean(property.isFavorite) }}
                             >
                                 <Animated.View style={{ transform: [{ scale: favScaleAnim }] }}>
                                     <Ionicons
                                         name={property.isFavorite ? 'heart' : 'heart-outline'}
                                         size={20}
-                                        color={property.isFavorite ? Palette.semantic.error : Palette.primary.darkGreen}
+                                        color={property.isFavorite ? Palette.semantic.error : Palette.neutrals.ink}
                                     />
                                 </Animated.View>
                             </TouchableOpacity>
                         </View>
                     </View>
 
-                    {/* Time Badge & Image Counter */}
-                    <View style={styles.imageOverlayBadges}>
-                        <View style={styles.timeBadge}>
-                            <Text style={styles.timeBadgeText}>{displayTimePosted}</Text>
+                    {/* Minimal Bottom-Right Photo Counter */}
+                    {propertyImages.length > 0 && (
+                        <View style={styles.imageCountBadge}>
+                            <Ionicons name="images-outline" size={12} color={Palette.neutrals.white} />
+                            <Text style={styles.imageCountText}>
+                                {activeImageIndex + 1}/{propertyImages.length}
+                            </Text>
                         </View>
-
-                        {propertyImages.length > 0 && (
-                            <View style={styles.imageCountBadge}>
-                                <Ionicons name="images-outline" size={12} color="#FFFFFF" />
-                                <Text style={styles.imageCountText}>
-                                    {activeImageIndex + 1}/{propertyImages.length}
-                                </Text>
-                            </View>
-                        )}
-                    </View>
-
-                    {/* Image Thumbnails Selector */}
-                    {propertyImages.length > 1 && (
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            style={styles.thumbnailsContainer}
-                            contentContainerStyle={styles.thumbnailsContent}
-                        >
-                            {propertyImages.map((img, idx) => (
-                                <TouchableOpacity
-                                    key={idx}
-                                    activeOpacity={0.8}
-                                    onPress={() => setActiveImageIndex(idx)}
-                                    style={[
-                                        styles.thumbnailWrapper,
-                                        activeImageIndex === idx && styles.thumbnailActive,
-                                    ]}
-                                >
-                                    <Image source={{ uri: img }} style={styles.thumbnailImage} />
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
                     )}
                 </View>
 
-                {/* Main Info Section with Prominent Listing Type Badge */}
+                {/* Unobstructed Gallery Thumbnail Strip */}
+                {propertyImages.length > 1 && (
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        style={styles.thumbnailsStrip}
+                        contentContainerStyle={styles.thumbnailsContent}
+                    >
+                        {propertyImages.map((img, idx) => (
+                            <TouchableOpacity
+                                key={idx}
+                                activeOpacity={0.8}
+                                onPress={() => {
+                                    setHeroImageError(false);
+                                    setActiveImageIndex(idx);
+                                }}
+                                style={[
+                                    styles.thumbnailWrapper,
+                                    activeImageIndex === idx && styles.thumbnailActive,
+                                ]}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Select photo ${idx + 1}`}
+                                accessibilityState={{ selected: activeImageIndex === idx }}
+                            >
+                                <Image source={{ uri: img }} style={styles.thumbnailImage} />
+                            </TouchableOpacity>
+                        ))}
+                    </ScrollView>
+                )}
+
+                {/* Main Info Section — Natural Continuation of Home PropertyCard */}
                 <View style={styles.mainInfoSection}>
                     <View style={styles.tagRow}>
                         <View style={styles.categoryBadge}>
@@ -475,63 +520,28 @@ const PropertyDetails = () => {
                                 {isForSale ? 'FOR SALE' : isShortLet ? 'SHORT LET' : 'FOR RENT'}
                             </Text>
                         </View>
-                        <View
-                            style={[
-                                styles.publisherBadge,
-                                isLandlord
-                                    ? styles.publisherBadgeLandlord
-                                    : isPublisherVerified
-                                        ? styles.publisherBadgeVerified
-                                        : styles.publisherBadgeUnverified,
-                            ]}
-                        >
-                            <Ionicons
-                                name={
-                                    isLandlord
-                                        ? 'ribbon-outline'
-                                        : isPublisherVerified
-                                            ? 'shield-checkmark'
-                                            : 'shield-outline'
-                                }
-                                size={12}
-                                color={
-                                    isLandlord
-                                        ? '#B45309'
-                                        : isPublisherVerified
-                                            ? '#059669'
-                                            : '#D97706'
-                                }
-                            />
-                            <Text
-                                style={[
-                                    styles.publisherBadgeText,
-                                    isLandlord
-                                        ? styles.publisherBadgeTextLandlord
-                                        : isPublisherVerified
-                                            ? styles.publisherBadgeTextVerified
-                                            : styles.publisherBadgeTextUnverified,
-                                ]}
-                            >
-                                {isLandlord
-                                    ? 'Direct Landlord'
-                                    : isPublisherVerified
-                                        ? 'Verified Agent'
-                                        : 'Unverified Agent'}
-                            </Text>
-                        </View>
+                        <Text style={styles.timeMetaText}>· {displayTimePosted}</Text>
                     </View>
 
-                    <View style={styles.titlePriceRow}>
-                        <Text style={styles.title}>{property.title}</Text>
-                        <View style={{ alignItems: 'flex-end' }}>
-                            <Text style={styles.price}>{property.price}</Text>
-                            {isShortLet ? (
-                                <Text style={styles.pricePeriodText}>/ night</Text>
-                            ) : isRental && property.pricing_model !== 'monthly' && property.pricing_model !== 'per_sqm_per_annum' ? (
-                                <Text style={styles.pricePeriodText}>/ year</Text>
-                            ) : null}
-                        </View>
+                    {/* Prominent Unobstructed Price Row */}
+                    <View style={styles.priceRow}>
+                        <Text
+                            style={styles.price}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.85}
+                        >
+                            {property.price}
+                        </Text>
+                        {isShortLet ? (
+                            <Text style={styles.pricePeriodText}>/ night</Text>
+                        ) : isRental && property.pricing_model !== 'monthly' && property.pricing_model !== 'per_sqm_per_annum' ? (
+                            <Text style={styles.pricePeriodText}>/ year</Text>
+                        ) : null}
                     </View>
+
+                    <Text style={styles.title}>{property.title}</Text>
 
                     <View style={styles.locationRow}>
                         <Ionicons name="location-outline" size={16} color={Palette.primary.forestGreen} />
@@ -549,7 +559,7 @@ const PropertyDetails = () => {
                         <View style={styles.amenitiesContainer}>
                             {amenitiesList.map((item, index) => (
                                 <View key={index} style={styles.amenityChip}>
-                                    <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+                                    <Ionicons name="checkmark-circle" size={15} color={Palette.primary.forestGreen} />
                                     <Text style={styles.amenityText}>{item}</Text>
                                 </View>
                             ))}
@@ -557,90 +567,60 @@ const PropertyDetails = () => {
                     </View>
                 )}
 
-                {/* Section 5: Complete price breakdown */}
+                {/* Section 5: Complete Price & Fee Transparency */}
                 <View style={styles.packageCard}>
                     <View style={styles.packageHeader}>
-                        <Ionicons name="receipt-outline" size={18} color={Palette.primary.darkGreen} />
-                        <Text style={styles.packageTitle}>Total Package Price Breakdown</Text>
+                        <Ionicons name="receipt-outline" size={18} color={Palette.primary.forestGreen} />
+                        <Text style={styles.packageTitle}>Cost Breakdown</Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>
                             {property.status === 'for_sale'
-                                ? 'Sale Price:'
+                                ? 'Sale Price'
                                 : property.pricing_model === 'monthly'
-                                    ? 'Monthly Rent:'
+                                    ? 'Monthly Rent'
                                     : property.pricing_model === 'per_sqm_per_annum'
-                                        ? 'Rate Per Sqm / Annum:'
-                                        : 'Annual Rent:'}
+                                        ? 'Rate Per Sqm / Annum'
+                                        : 'Annual Rent'}
                         </Text>
                         <Text style={styles.packageValue}>{property.price}</Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>
-                            {property.listing_type === 'land' ? 'Survey / Demarcation Fee:' : 'Caution Deposit:'}
+                            {property.listing_type === 'land' ? 'Survey / Demarcation Fee' : 'Caution Deposit'}
                         </Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).caution_fee ??
-                                (property as any).caution_deposit ??
-                                (property as any).price_breakdown?.caution_fee ??
-                                (property as any).details?.caution_fee
-                            )}
+                        <Text style={[styles.packageValue, cautionVal === 'Not specified' && styles.packageValueMuted]}>
+                            {cautionVal}
                         </Text>
                     </View>
                     <View style={styles.packageRow}>
                         <Text style={styles.packageLabel}>
-                            {property.listing_type === 'land' ? 'Deed / Legal Drafting:' : 'Legal Fee:'}
+                            {property.listing_type === 'land' ? 'Deed / Legal Drafting' : 'Legal Fee'}
                         </Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).legal_fee ??
-                                (property as any).agreement_fee ??
-                                (property as any).price_breakdown?.legal_fee ??
-                                (property as any).details?.legal_fee,
-                                (property as any).legal_fee_percent ??
-                                (property as any).price_breakdown?.legal_fee_percent ??
-                                (property as any).details?.legal_fee_percent
-                            )}
+                        <Text style={[styles.packageValue, legalVal === 'Not specified' && styles.packageValueMuted]}>
+                            {legalVal}
                         </Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Agency Fee:</Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).agency_fee ??
-                                (property as any).agent_fee ??
-                                (property as any).price_breakdown?.agency_fee ??
-                                (property as any).details?.agency_fee,
-                                (property as any).agency_fee_percent ??
-                                (property as any).price_breakdown?.agency_fee_percent ??
-                                (property as any).details?.agency_fee_percent
-                            )}
+                        <Text style={styles.packageLabel}>Agency Fee</Text>
+                        <Text style={[styles.packageValue, agencyVal === 'Not specified' && styles.packageValueMuted]}>
+                            {agencyVal}
                         </Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Utility / Levy Cost:</Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).utility_cost ??
-                                (property as any).utility_levy_cost ??
-                                (property as any).levy_cost ??
-                                (property as any).price_breakdown?.utility_cost
-                            )}
+                        <Text style={styles.packageLabel}>Utility / Levy Cost</Text>
+                        <Text style={[styles.packageValue, utilityVal === 'Not specified' && styles.packageValueMuted]}>
+                            {utilityVal}
                         </Text>
                     </View>
                     <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Service Charge:</Text>
-                        <Text style={styles.packageValue}>
-                            {formatFeeValue(
-                                (property as any).service_charge ??
-                                (property as any).price_breakdown?.service_charge ??
-                                (property as any).details?.service_charge
-                            )}
+                        <Text style={styles.packageLabel}>Service Charge</Text>
+                        <Text style={[styles.packageValue, serviceChargeVal === 'Not specified' && styles.packageValueMuted]}>
+                            {serviceChargeVal}
                         </Text>
                     </View>
-                    <View style={styles.packageRow}>
-                        <Text style={styles.packageLabel}>Inspection Fee:</Text>
+                    <View style={[styles.packageRow, !totalPackageFormatted && styles.packageRowLast]}>
+                        <Text style={styles.packageLabel}>Inspection Fee</Text>
                         <Text style={styles.packageValue}>
                             {typeof property.inspection_fee === 'number' && property.inspection_fee > 0
                                 ? `₦${property.inspection_fee.toLocaleString()}`
@@ -648,23 +628,23 @@ const PropertyDetails = () => {
                         </Text>
                     </View>
                     {totalPackageFormatted ? (
-                        <View style={[styles.packageRow, styles.packageTotalRow]}>
-                            <Text style={styles.packageTotalLabel}>Total Package Price:</Text>
+                        <View style={styles.packageTotalRow}>
+                            <Text style={styles.packageTotalLabel}>Total Package Price</Text>
                             <Text style={styles.packageTotalValue}>{totalPackageFormatted}</Text>
                         </View>
                     ) : null}
                 </View>
 
-                {/* Reporting Warning Disclaimer Banner */}
+                {/* Fee Safety Notice */}
                 <View style={styles.disclaimerBox}>
-                    <Ionicons name="warning" size={18} color="#D97706" />
+                    <Ionicons name="shield-outline" size={18} color="#B45309" />
                     <Text style={styles.disclaimerText}>
-                        <Text style={{ fontFamily: 'P700' }}>Warning: </Text>
-                        Do not pay unverified upfront fees. If an agent misleads you on total costs or pricing, report them to TapRent immediately.
+                        <Text style={styles.disclaimerBold}>Safety reminder: </Text>
+                        Do not pay unverified upfront fees. If a host or agent misleads you on total costs, report the listing to RENTA immediately.
                     </Text>
                 </View>
 
-                {/* Section 6: About information */}
+                {/* Section 6: About this Property */}
                 <View style={styles.sectionContainer}>
                     <Text style={styles.sectionTitle}>About this Property</Text>
                     <Text style={styles.descriptionText}>
@@ -674,34 +654,41 @@ const PropertyDetails = () => {
                     </Text>
                 </View>
 
-                {/* Section 7: Publisher information */}
+                {/* Section 7: Host / Publisher Credibility */}
                 <View style={styles.agentCard}>
                     <TouchableOpacity
                         style={styles.agentInfoRow}
                         onPress={handleOwnerPress}
-                        activeOpacity={0.8}
+                        activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`View profile for ${property.agentName}`}
                     >
-                        <UserAvatar name={property.agentName} avatarUrl={property.agentAvatar} size={44} />
+                        <UserAvatar name={property.agentName} avatarUrl={property.agentAvatar} size={48} />
                         <View style={styles.agentDetails}>
                             <View style={styles.agentNameRow}>
-                                <Text style={styles.agentName}>{property.agentName}</Text>
-                                <Ionicons
-                                    name={isPublisherVerified ? 'shield-checkmark' : 'shield-outline'}
-                                    size={16}
-                                    color={isPublisherVerified ? '#059669' : '#D97706'}
-                                />
+                                <Text style={styles.agentName} numberOfLines={1}>
+                                    {property.agentName}
+                                </Text>
+                                {isPublisherVerified && (
+                                    <Ionicons
+                                        name="shield-checkmark"
+                                        size={15}
+                                        color={Palette.primary.forestGreen}
+                                    />
+                                )}
                             </View>
                             <Text
                                 style={[
                                     styles.agentRole,
-                                    !isPublisherVerified && { color: '#D97706' },
+                                    isPublisherVerified && styles.agentRoleVerified,
                                 ]}
                             >
                                 {isLandlord
-                                    ? (isPublisherVerified ? 'Verified Property Landlord' : 'Unverified Landlord')
+                                    ? (isPublisherVerified ? 'Verified Direct Landlord' : 'Direct Landlord')
                                     : (isPublisherVerified ? 'Verified Agent' : 'Unverified Agent')}
                             </Text>
                         </View>
+                        <Ionicons name="chevron-forward" size={18} color={Palette.neutrals.ash} />
                     </TouchableOpacity>
 
                     <View style={styles.agentActionsRow}>
@@ -709,8 +696,9 @@ const PropertyDetails = () => {
                             style={styles.agentCallButton}
                             onPress={handleCallAgent}
                             activeOpacity={0.8}
+                            accessibilityRole="button"
                         >
-                            <Ionicons name="call-outline" size={16} color={Palette.primary.darkGreen} />
+                            <Ionicons name="call-outline" size={16} color={Palette.primary.forestGreen} />
                             <Text style={styles.agentCallText}>
                                 {isLandlord ? 'Call Landlord' : 'Call Agent'}
                             </Text>
@@ -720,6 +708,7 @@ const PropertyDetails = () => {
                             style={styles.agentMessageButton}
                             onPress={handleMessageAgent}
                             activeOpacity={0.8}
+                            accessibilityRole="button"
                         >
                             <Ionicons name="chatbubble-ellipses-outline" size={16} color={Palette.neutrals.white} />
                             <Text style={styles.agentMessageText}>
@@ -734,13 +723,12 @@ const PropertyDetails = () => {
                     <ReviewList targetType="listing" targetId={property.id} />
                 </View>
 
-                {/* PROPERTY YOU MAY ALSO LIKE (Boosted / Similar Listings Carousel) */}
+                {/* Similar Listings Carousel */}
                 {similarProperties && similarProperties.length > 0 && (
                     <View style={styles.similarSection}>
-                        <View style={styles.similarHeaderRow}>
-                            <Ionicons name="home-outline" size={16} color={Palette.primary.forestGreen} />
-                            <Text style={styles.similarSectionTitle}>PROPERTY YOU MAY ALSO LIKE</Text>
-                        </View>
+                        <Text style={styles.similarSectionTitle} accessibilityRole="header">
+                            Similar Properties
+                        </Text>
                         <ScrollView
                             horizontal
                             showsHorizontalScrollIndicator={false}
@@ -750,7 +738,7 @@ const PropertyDetails = () => {
                                 <TouchableOpacity
                                     key={item.id}
                                     style={styles.similarCard}
-                                    activeOpacity={0.85}
+                                    activeOpacity={0.88}
                                     onPress={() => router.push({
                                         pathname: '/(app)/property/details',
                                         params: { id: item.id },
@@ -760,19 +748,34 @@ const PropertyDetails = () => {
                                         <Image
                                             source={{ uri: item.imageUrl || item.images?.[0] }}
                                             style={styles.similarImage}
+                                            resizeMode="cover"
                                         />
                                     ) : (
                                         <View style={[styles.similarImage, styles.similarImagePlaceholder]}>
-                                            <Ionicons name="home-outline" size={28} color={Palette.neutrals.ash} />
+                                            <Ionicons name="home-outline" size={26} color={Palette.neutrals.silver} />
                                         </View>
                                     )}
-                                    <View style={styles.boostedPill}>
-                                        <Text style={styles.boostedPillText}>Featured</Text>
-                                    </View>
+                                    {(item.is_sponsored || item.is_boosted) && (
+                                        <View style={styles.boostedPill}>
+                                            <Text style={styles.boostedPillText}>Sponsored</Text>
+                                        </View>
+                                    )}
                                     <View style={styles.similarCardContent}>
-                                        <Text style={styles.similarPrice}>{item.price}</Text>
-                                        <Text style={styles.similarTitle} numberOfLines={1}>{item.title}</Text>
-                                        <Text style={styles.similarLocation} numberOfLines={1}>{item.location}</Text>
+                                        <Text
+                                            style={styles.similarPrice}
+                                            numberOfLines={1}
+                                            ellipsizeMode="tail"
+                                            adjustsFontSizeToFit
+                                            minimumFontScale={0.88}
+                                        >
+                                            {item.price}
+                                        </Text>
+                                        <Text style={styles.similarTitle} numberOfLines={2} ellipsizeMode="tail">
+                                            {item.title}
+                                        </Text>
+                                        <Text style={styles.similarLocation} numberOfLines={1} ellipsizeMode="tail">
+                                            {item.location}
+                                        </Text>
                                     </View>
                                 </TouchableOpacity>
                             ))}
@@ -860,8 +863,8 @@ const PropertyDetails = () => {
                 </TouchableOpacity>
             </ScrollView>
 
-            {/* Bottom Sticky Action Bar */}
-            <View style={styles.bottomBar}>
+            {/* Bottom Sticky Action Bar — Safe-Area Aware */}
+            <View style={[styles.bottomBar, { paddingBottom: bottomBarPadding }]}>
                 {isRental ? (
                     <TouchableOpacity
                         style={[
@@ -879,32 +882,32 @@ const PropertyDetails = () => {
                         }
                         disabled={isApplying || isCancellingApplication}
                         activeOpacity={0.85}
+                        accessibilityRole="button"
                     >
                         {isApplying || isCancellingApplication ? (
-                            <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                            <ActivityIndicator color={Palette.primary.forestGreen} size="small" />
                         ) : isRejected ? (
                             <View style={styles.appliedButtonContent}>
                                 <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
-                                <Text style={styles.declinedButtonText}>Application Declined</Text>
+                                <Text style={styles.declinedButtonText} numberOfLines={1}>Declined</Text>
                             </View>
                         ) : hasApplied ? (
                             <View style={styles.appliedButtonContent}>
-                                <Ionicons name="checkmark-circle" size={16} color={Palette.semantic.successGreen} />
-                                <Text style={styles.appliedButtonText}>
+                                <Ionicons name="checkmark-circle" size={16} color={Palette.primary.forestGreen} />
+                                <Text style={styles.appliedButtonText} numberOfLines={1}>
                                     {isAccepted ? 'Accepted' : 'Applied'}
                                 </Text>
                                 {!isAccepted && (
                                     <Ionicons
                                         name="chevron-down"
                                         size={14}
-                                        color={Palette.semantic.successGreen}
-                                        style={{ marginLeft: 2 }}
+                                        color={Palette.primary.forestGreen}
                                     />
                                 )}
                             </View>
                         ) : (
-                            <Text style={styles.applyButtonText}>
-                                {isWithdrawn ? 'Re-apply for Rent' : 'Apply for Rent'}
+                            <Text style={styles.applyButtonText} numberOfLines={1}>
+                                {isWithdrawn ? 'Re-apply' : 'Apply for Rent'}
                             </Text>
                         )}
                     </TouchableOpacity>
@@ -913,8 +916,9 @@ const PropertyDetails = () => {
                         style={styles.applyButton}
                         onPress={handleInquirePurchase}
                         activeOpacity={0.85}
+                        accessibilityRole="button"
                     >
-                        <Text style={styles.applyButtonText}>Purchase Inquiry</Text>
+                        <Text style={styles.applyButtonText} numberOfLines={1}>Purchase Inquiry</Text>
                     </TouchableOpacity>
                 ) : null}
 
@@ -922,9 +926,10 @@ const PropertyDetails = () => {
                     style={styles.bookButton}
                     onPress={handleBookInspection}
                     activeOpacity={0.85}
+                    accessibilityRole="button"
                 >
-                    <Ionicons name="calendar-outline" size={16} color={Palette.neutrals.white} style={{ marginRight: 6 }} />
-                    <Text style={styles.bookButtonText}>Book Inspection</Text>
+                    <Ionicons name="calendar-outline" size={16} color={Palette.neutrals.white} />
+                    <Text style={styles.bookButtonText} numberOfLines={1}>Book Inspection</Text>
                 </TouchableOpacity>
             </View>
 
@@ -949,6 +954,8 @@ const PropertyDetails = () => {
                             onPress={() => setIsViewerVisible(false)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                            accessibilityRole="button"
+                            accessibilityLabel="Close full screen image viewer"
                         >
                             <Ionicons name="close" size={22} color="#FFFFFF" />
                         </TouchableOpacity>
@@ -962,21 +969,21 @@ const PropertyDetails = () => {
                         pagingEnabled
                         initialScrollIndex={activeImageIndex}
                         getItemLayout={(_, index) => ({
-                            length: Dimensions.get('window').width,
-                            offset: Dimensions.get('window').width * index,
+                            length: screenWidth,
+                            offset: screenWidth * index,
                             index,
                         })}
                         showsHorizontalScrollIndicator={false}
                         onMomentumScrollEnd={(e) => {
                             const newIndex = Math.round(
-                                e.nativeEvent.contentOffset.x / Dimensions.get('window').width
+                                e.nativeEvent.contentOffset.x / screenWidth
                             );
                             if (newIndex >= 0 && newIndex < propertyImages.length) {
                                 setActiveImageIndex(newIndex);
                             }
                         }}
                         renderItem={({ item }) => (
-                            <View style={styles.fullscreenImageSlide}>
+                            <View style={[styles.fullscreenImageSlide, { width: screenWidth }]}>
                                 <Image
                                     source={{ uri: item }}
                                     style={styles.fullscreenImage}
@@ -1025,17 +1032,20 @@ export default PropertyDetails;
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: Palette.primary.darkGreen,
+        backgroundColor: Surface.card,
     },
     scrollContent: {
-        backgroundColor: Palette.neutrals.white,
-        paddingBottom: 90,
+        backgroundColor: Surface.card,
     },
     imageContainer: {
         width: '100%',
-        height: 280,
+        height: 290,
         position: 'relative',
-        backgroundColor: Palette.neutrals.cloud,
+        backgroundColor: Surface.subtle,
+    },
+    heroImageTouchable: {
+        width: '100%',
+        height: '100%',
     },
     heroImage: {
         width: '100%',
@@ -1044,14 +1054,15 @@ const styles = StyleSheet.create({
     heroImagePlaceholder: {
         width: '100%',
         height: '100%',
-        backgroundColor: Palette.neutrals.cloud,
+        backgroundColor: Surface.subtle,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 8,
+        gap: SpacingScale.xs,
     },
     heroImagePlaceholderText: {
         ...Typography.caption,
         fontFamily: 'P500',
+        fontSize: 12,
         color: Palette.neutrals.ash,
     },
     floatingActionBar: {
@@ -1068,43 +1079,26 @@ const styles = StyleSheet.create({
         gap: SpacingScale.sm,
     },
     iconCircleButton: {
-        width: 38,
-        height: 38,
-        borderRadius: 19,
-        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        minWidth: TouchTarget.min,
+        minHeight: TouchTarget.min,
+        borderRadius: Radii.pill,
+        backgroundColor: 'rgba(255, 255, 255, 0.94)',
         alignItems: 'center',
         justifyContent: 'center',
         shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.12,
         shadowRadius: 4,
-        elevation: 3,
-    },
-    imageOverlayBadges: {
-        position: 'absolute',
-        bottom: SpacingScale.md,
-        left: SpacingScale.md,
-        right: SpacingScale.md,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    timeBadge: {
-        backgroundColor: Palette.primary.deepForest,
-        paddingHorizontal: SpacingScale.md,
-        paddingVertical: 4,
-        borderRadius: 12,
-    },
-    timeBadgeText: {
-        ...Typography.caption,
-        fontFamily: 'P600',
-        color: Palette.neutrals.white,
+        elevation: 2,
     },
     imageCountBadge: {
-        backgroundColor: 'rgba(0, 0, 0, 0.65)',
-        paddingHorizontal: SpacingScale.md,
+        position: 'absolute',
+        bottom: SpacingScale.md,
+        right: SpacingScale.md,
+        backgroundColor: 'rgba(17, 24, 39, 0.72)',
+        paddingHorizontal: 10,
         paddingVertical: 4,
-        borderRadius: 12,
+        borderRadius: Radii.sm,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
@@ -1112,21 +1106,23 @@ const styles = StyleSheet.create({
     imageCountText: {
         ...Typography.caption,
         fontFamily: 'P600',
+        fontSize: 11,
         color: Palette.neutrals.white,
     },
-    thumbnailsContainer: {
-        position: 'absolute',
-        bottom: 40,
-        left: SpacingScale.md,
-        right: SpacingScale.md,
+    thumbnailsStrip: {
+        backgroundColor: Surface.card,
+        borderBottomWidth: 1,
+        borderBottomColor: Surface.hairline,
     },
     thumbnailsContent: {
-        gap: 8,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: SpacingScale.sm,
+        gap: SpacingScale.sm,
     },
     thumbnailWrapper: {
-        width: 44,
+        width: 56,
         height: 44,
-        borderRadius: 8,
+        borderRadius: Radii.sm,
         overflow: 'hidden',
         borderWidth: 2,
         borderColor: 'transparent',
@@ -1147,43 +1143,40 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         flexWrap: 'wrap',
-        gap: 8,
-        marginBottom: 10,
+        gap: SpacingScale.sm,
+        marginBottom: SpacingScale.sm,
     },
     categoryBadge: {
-        backgroundColor: Palette.primary.paleGreen,
+        backgroundColor: Surface.subtle,
         paddingHorizontal: 10,
         paddingVertical: 4,
-        borderRadius: 8,
+        borderRadius: Radii.sm,
         borderWidth: 1,
-        borderColor: Palette.primary.lightGreen,
+        borderColor: Surface.hairline,
     },
     categoryBadgeText: {
         ...Typography.caption,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
+        fontFamily: 'P600',
+        color: Palette.neutrals.charcoal,
         fontSize: 11,
     },
     statusBadge: {
-        backgroundColor: '#ECFDF5',
-        paddingHorizontal: 8,
+        backgroundColor: Surface.tint,
+        paddingHorizontal: 9,
         paddingVertical: 4,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#A7F3D0',
+        borderRadius: Radii.sm,
     },
     statusBadgeSale: {
         backgroundColor: '#FEF3C7',
-        borderColor: '#F59E0B',
     },
     statusBadgeShortLet: {
         backgroundColor: '#EFF6FF',
-        borderColor: '#93C5FD',
     },
     statusBadgeText: {
         fontSize: 10,
         fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
+        color: Palette.primary.forestGreen,
+        letterSpacing: 0.3,
     },
     statusBadgeTextSale: {
         color: '#B45309',
@@ -1191,271 +1184,291 @@ const styles = StyleSheet.create({
     statusBadgeTextShortLet: {
         color: '#1D4ED8',
     },
-    publisherBadge: {
+    timeMetaText: {
+        ...Typography.caption,
+        fontFamily: 'P400',
+        fontSize: 12,
+        color: Palette.neutrals.ash,
+    },
+    priceRow: {
         flexDirection: 'row',
-        alignItems: 'center',
+        alignItems: 'baseline',
         gap: 4,
-        backgroundColor: '#F3F4F6',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#E5E7EB',
+        marginBottom: 6,
     },
-    publisherBadgeLandlord: {
-        backgroundColor: '#FFFBEB',
-        borderColor: '#FDE68A',
-    },
-    publisherBadgeVerified: {
-        backgroundColor: '#ECFDF5',
-        borderColor: '#A7F3D0',
-    },
-    publisherBadgeUnverified: {
-        backgroundColor: '#FEF3C7',
-        borderColor: '#F59E0B',
-    },
-    publisherBadgeText: {
-        fontSize: 10,
-        fontFamily: 'P600',
-        color: Palette.primary.darkGreen,
-    },
-    publisherBadgeTextLandlord: {
-        color: '#B45309',
-    },
-    publisherBadgeTextVerified: {
-        color: '#059669',
-    },
-    publisherBadgeTextUnverified: {
-        color: '#B45309',
+    price: {
+        ...Typography.h2,
+        fontFamily: 'P700',
+        fontSize: 24,
+        lineHeight: 30,
+        color: Palette.neutrals.ink,
+        flexShrink: 1,
     },
     pricePeriodText: {
-        fontSize: 12,
+        fontSize: 13,
         fontFamily: 'P500',
         color: Palette.neutrals.ash,
-        marginTop: 2,
-    },
-    titlePriceRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        marginBottom: SpacingScale.xs,
+        flexShrink: 0,
     },
     title: {
         ...Typography.h3,
         fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-        flex: 1,
-        marginRight: SpacingScale.sm,
-    },
-    price: {
-        ...Typography.h3,
-        fontFamily: 'P700',
-        color: Palette.primary.forestGreen,
+        fontSize: 19,
+        lineHeight: 26,
+        color: Palette.neutrals.ink,
+        marginBottom: 6,
     },
     locationRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
+        gap: 5,
     },
     locationText: {
         ...Typography.bodyS,
         fontFamily: 'P400',
+        fontSize: 14,
+        lineHeight: 20,
         color: Palette.neutrals.ash,
+        flex: 1,
     },
     sectionContainer: {
         paddingHorizontal: SpacingScale.lg,
+        paddingTop: SpacingScale.md,
         marginBottom: SpacingScale.lg,
+        borderTopWidth: 1,
+        borderTopColor: Surface.hairline,
     },
     sectionTitle: {
-        ...Typography.h3,
+        ...Typography.h4,
         fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-        marginBottom: SpacingScale.xs,
+        fontSize: 16,
+        color: Palette.neutrals.ink,
+        marginBottom: SpacingScale.sm,
     },
     descriptionText: {
         ...Typography.bodyS,
         fontFamily: 'P400',
+        fontSize: 14,
         color: Palette.neutrals.charcoal,
-        lineHeight: 20,
+        lineHeight: 22,
     },
     amenitiesContainer: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: SpacingScale.sm,
-        marginTop: SpacingScale.xs,
     },
     amenityChip: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        backgroundColor: Palette.primary.paleGreen,
-        paddingHorizontal: SpacingScale.md,
-        paddingVertical: SpacingScale.xs,
-        borderRadius: 20,
+        backgroundColor: Surface.canvas,
+        borderWidth: 1,
+        borderColor: Surface.hairline,
+        paddingHorizontal: 12,
+        paddingVertical: 7,
+        borderRadius: Radii.pill,
     },
     amenityText: {
         ...Typography.bodyS,
         fontFamily: 'P500',
-        color: Palette.primary.darkGreen,
-    },
-    agentCard: {
-        marginHorizontal: SpacingScale.lg,
-        backgroundColor: Palette.primary.paleGreen,
-        borderRadius: 16,
-        padding: SpacingScale.lg,
-        borderWidth: 1,
-        borderColor: Palette.primary.lightGreen,
-        marginBottom: SpacingScale.lg,
-    },
-    agentInfoRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: SpacingScale.md,
-    },
-    agentAvatar: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        marginRight: SpacingScale.md,
-    },
-    agentDetails: {
-        flex: 1,
-        marginHorizontal: 10
-    },
-    agentNameRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    agentName: {
-        ...Typography.h3,
-        fontFamily: 'P700',
-        fontSize: 16,
-        color: Palette.primary.darkGreen,
-    },
-    agentRole: {
-        ...Typography.caption,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-    },
-    agentActionsRow: {
-        flexDirection: 'row',
-        gap: SpacingScale.md,
-    },
-    agentCallButton: {
-        flex: 1,
-        height: 40,
-        borderRadius: 10,
-        backgroundColor: Palette.neutrals.white,
-        borderWidth: 1,
-        borderColor: Palette.primary.forestGreen,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-    },
-    agentCallText: {
-        ...Typography.bodyS,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-    },
-    agentMessageButton: {
-        flex: 1,
-        height: 40,
-        borderRadius: 10,
-        backgroundColor: Palette.primary.darkGreen,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-    },
-    agentMessageText: {
-        ...Typography.bodyS,
-        fontFamily: 'P700',
-        color: Palette.neutrals.white,
+        fontSize: 13,
+        color: Palette.neutrals.ink,
     },
     packageCard: {
-        backgroundColor: '#F9FAFB',
-        borderRadius: 14,
+        marginHorizontal: SpacingScale.lg,
+        backgroundColor: Surface.canvas,
+        borderRadius: Radii.lg,
         padding: SpacingScale.md,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Surface.hairline,
         marginBottom: SpacingScale.md,
-        gap: 6,
     },
     packageHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 6,
-        marginBottom: 4,
+        gap: SpacingScale.sm,
+        marginBottom: SpacingScale.sm,
+        paddingBottom: SpacingScale.sm,
+        borderBottomWidth: 1,
+        borderBottomColor: Surface.hairline,
     },
     packageTitle: {
-        ...Typography.caption,
+        ...Typography.bodyM,
         fontFamily: 'P700',
-        fontSize: 13,
-        color: Palette.primary.darkGreen,
+        fontSize: 15,
+        color: Palette.neutrals.ink,
     },
     packageRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        paddingVertical: 2,
+        alignItems: 'center',
+        paddingVertical: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: Surface.hairline,
+        gap: SpacingScale.sm,
+    },
+    packageRowLast: {
+        borderBottomWidth: 0,
     },
     packageLabel: {
-        ...Typography.caption,
-        fontFamily: 'P500',
-        color: Palette.neutrals.ink,
+        ...Typography.bodyS,
+        fontFamily: 'P400',
+        fontSize: 13,
+        color: Palette.neutrals.ash,
+        flex: 1,
     },
     packageValue: {
-        ...Typography.caption,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
+        ...Typography.bodyS,
+        fontFamily: 'P600',
+        fontSize: 13,
+        color: Palette.neutrals.ink,
+        textAlign: 'right',
+    },
+    packageValueMuted: {
+        fontFamily: 'P400',
+        color: Palette.neutrals.silver,
     },
     packageTotalRow: {
-        borderTopWidth: 1,
-        borderTopColor: Palette.primary.lightGreen,
-        paddingTop: SpacingScale.sm,
-        marginTop: SpacingScale.xs,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        backgroundColor: Surface.tint,
+        borderRadius: Radii.md,
+        paddingHorizontal: SpacingScale.md,
+        paddingVertical: 10,
+        marginTop: SpacingScale.sm,
+        gap: SpacingScale.sm,
     },
     packageTotalLabel: {
-        ...Typography.bodyM,
+        ...Typography.bodyS,
         fontFamily: 'P700',
+        fontSize: 14,
         color: Palette.primary.darkGreen,
     },
     packageTotalValue: {
         ...Typography.bodyM,
         fontFamily: 'P700',
+        fontSize: 15,
         color: Palette.primary.forestGreen,
     },
     disclaimerBox: {
-        backgroundColor: '#FEF3C7',
-        borderRadius: 10,
+        marginHorizontal: SpacingScale.lg,
+        backgroundColor: '#FFFBEB',
+        borderRadius: Radii.md,
         padding: SpacingScale.md,
         flexDirection: 'row',
-        gap: 8,
-        alignItems: 'center',
-        marginBottom: SpacingScale.md,
+        gap: SpacingScale.sm,
+        alignItems: 'flex-start',
+        marginBottom: SpacingScale.lg,
         borderWidth: 1,
         borderColor: '#FDE68A',
+    },
+    disclaimerBold: {
+        fontFamily: 'P700',
+        color: '#92400E',
     },
     disclaimerText: {
         ...Typography.caption,
         fontFamily: 'P400',
         color: '#92400E',
         flex: 1,
-        fontSize: 11.5,
-        lineHeight: 16,
+        fontSize: 12,
+        lineHeight: 18,
+    },
+    agentCard: {
+        marginHorizontal: SpacingScale.lg,
+        backgroundColor: Surface.card,
+        borderRadius: Radii.lg,
+        padding: SpacingScale.md,
+        borderWidth: 1,
+        borderColor: Surface.hairline,
+        marginBottom: SpacingScale.lg,
+        gap: SpacingScale.md,
+    },
+    agentInfoRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SpacingScale.sm,
+    },
+    agentDetails: {
+        flex: 1,
+        minWidth: 0,
+    },
+    agentNameRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+    },
+    agentName: {
+        ...Typography.bodyM,
+        fontFamily: 'P700',
+        fontSize: 16,
+        color: Palette.neutrals.ink,
+        flexShrink: 1,
+    },
+    agentRole: {
+        ...Typography.caption,
+        fontFamily: 'P500',
+        fontSize: 12,
+        color: Palette.neutrals.ash,
+        marginTop: 2,
+    },
+    agentRoleVerified: {
+        color: Palette.primary.forestGreen,
+    },
+    agentActionsRow: {
+        flexDirection: 'row',
+        gap: SpacingScale.sm,
+    },
+    agentCallButton: {
+        flex: 1,
+        minHeight: TouchTarget.min,
+        borderRadius: Radii.md,
+        backgroundColor: Surface.card,
+        borderWidth: 1,
+        borderColor: Palette.primary.forestGreen,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        paddingHorizontal: SpacingScale.sm,
+    },
+    agentCallText: {
+        ...Typography.bodyS,
+        fontFamily: 'P600',
+        fontSize: 13,
+        color: Palette.primary.forestGreen,
+    },
+    agentMessageButton: {
+        flex: 1,
+        minHeight: TouchTarget.min,
+        borderRadius: Radii.md,
+        backgroundColor: Palette.primary.forestGreen,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        paddingHorizontal: SpacingScale.sm,
+    },
+    agentMessageText: {
+        ...Typography.bodyS,
+        fontFamily: 'P600',
+        fontSize: 13,
+        color: Palette.neutrals.white,
     },
     reportContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        paddingVertical: SpacingScale.md,
+        minHeight: TouchTarget.min,
+        paddingVertical: SpacingScale.sm,
         marginBottom: SpacingScale.md,
     },
     reportText: {
         ...Typography.caption,
         fontFamily: 'P500',
+        fontSize: 13,
         color: Palette.neutrals.ash,
         textDecorationLine: 'underline',
     },
@@ -1464,71 +1477,55 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         right: 0,
-        height: 74,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Surface.card,
         borderTopWidth: 1,
-        borderTopColor: Palette.neutrals.mist,
+        borderTopColor: Surface.hairline,
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: SpacingScale.lg,
-    },
-    bottomPriceContainer: {
-        justifyContent: 'center',
-    },
-    bottomPriceLabel: {
-        ...Typography.caption,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-    },
-    bottomPriceValue: {
-        ...Typography.h3,
-        fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
+        gap: SpacingScale.sm,
+        paddingHorizontal: SpacingScale.md,
+        paddingTop: 12,
     },
     applyButton: {
-        backgroundColor: Palette.primary.paleGreen,
-        paddingHorizontal: SpacingScale.lg,
-        height: 46,
-        borderRadius: 12,
+        flex: 1,
+        backgroundColor: Surface.tint,
+        paddingHorizontal: SpacingScale.md,
+        minHeight: 48,
+        borderRadius: Radii.md,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
         borderColor: Palette.primary.forestGreen,
     },
     applyButtonText: {
-        ...Typography.bodyM,
+        ...Typography.bodyS,
         fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-    },
-    appliedButtonDisabled: {
-        backgroundColor: '#E8F5E9',
-        borderColor: Palette.semantic.successGreen,
-        opacity: 0.9,
+        fontSize: 14,
+        color: Palette.primary.forestGreen,
     },
     appliedButtonActive: {
-        backgroundColor: '#E8F5E9',
-        borderColor: Palette.semantic.successGreen,
-        opacity: 1,
+        backgroundColor: Surface.tint,
+        borderColor: Palette.primary.forestGreen,
     },
     appliedButtonContent: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 6,
+        gap: 5,
     },
     appliedButtonText: {
-        ...Typography.bodyM,
+        ...Typography.bodyS,
         fontFamily: 'P700',
-        color: Palette.semantic.successGreen,
+        fontSize: 14,
+        color: Palette.primary.forestGreen,
     },
     declinedButtonDisabled: {
-        backgroundColor: '#FEE2E2',
+        backgroundColor: '#FEF2F2',
         borderColor: Palette.semantic.error,
-        opacity: 0.95,
     },
     declinedButtonText: {
-        ...Typography.bodyM,
+        ...Typography.bodyS,
         fontFamily: 'P700',
+        fontSize: 14,
         color: Palette.semantic.error,
     },
     declinedNoticeBanner: {
@@ -1537,9 +1534,9 @@ const styles = StyleSheet.create({
         backgroundColor: '#FEF2F2',
         borderWidth: 1,
         borderColor: '#FECACA',
-        borderRadius: 12,
+        borderRadius: Radii.md,
         padding: SpacingScale.md,
-        marginHorizontal: SpacingScale.md,
+        marginHorizontal: SpacingScale.lg,
         marginBottom: SpacingScale.md,
         gap: 10,
     },
@@ -1552,14 +1549,14 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P400',
         color: Palette.neutrals.charcoal,
-        lineHeight: 16,
+        lineHeight: 17,
         marginTop: 2,
     },
     declinedNoticeAction: {
         backgroundColor: Palette.semantic.error,
         paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 8,
+        paddingVertical: 7,
+        borderRadius: Radii.sm,
     },
     declinedNoticeActionText: {
         ...Typography.caption,
@@ -1569,12 +1566,12 @@ const styles = StyleSheet.create({
     appliedNoticeBanner: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F0FDF4',
+        backgroundColor: Surface.tint,
         borderWidth: 1,
-        borderColor: '#BBF7D0',
-        borderRadius: 12,
+        borderColor: Palette.primary.lightGreen,
+        borderRadius: Radii.md,
         padding: SpacingScale.md,
-        marginHorizontal: SpacingScale.md,
+        marginHorizontal: SpacingScale.lg,
         marginBottom: SpacingScale.md,
         gap: 10,
     },
@@ -1587,14 +1584,14 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P400',
         color: Palette.neutrals.charcoal,
-        lineHeight: 16,
+        lineHeight: 17,
         marginTop: 2,
     },
     appliedNoticeAction: {
         backgroundColor: Palette.primary.forestGreen,
         paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 8,
+        paddingVertical: 7,
+        borderRadius: Radii.sm,
     },
     appliedNoticeActionText: {
         ...Typography.caption,
@@ -1604,12 +1601,12 @@ const styles = StyleSheet.create({
     withdrawnNoticeBanner: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Surface.canvas,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
-        borderRadius: 12,
+        borderColor: Surface.hairline,
+        borderRadius: Radii.md,
         padding: SpacingScale.md,
-        marginHorizontal: SpacingScale.md,
+        marginHorizontal: SpacingScale.lg,
         marginBottom: SpacingScale.md,
         gap: 10,
     },
@@ -1622,121 +1619,97 @@ const styles = StyleSheet.create({
         ...Typography.caption,
         fontFamily: 'P400',
         color: Palette.neutrals.ash,
-        lineHeight: 16,
+        lineHeight: 17,
         marginTop: 2,
-    },
-    contactLandlordButton: {
-        flex: 1,
-        marginLeft: SpacingScale.sm,
-        backgroundColor: Palette.primary.darkGreen,
-        paddingHorizontal: SpacingScale.md,
-        height: 46,
-        borderRadius: 12,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    contactLandlordButtonText: {
-        ...Typography.bodyM,
-        fontFamily: 'P700',
-        color: Palette.neutrals.white,
     },
     bookButton: {
         flex: 1,
-        marginLeft: SpacingScale.sm,
-        backgroundColor: Palette.primary.darkGreen,
-        paddingHorizontal: SpacingScale.lg,
-        height: 46,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    bookButtonText: {
-        ...Typography.bodyM,
-        fontFamily: 'P700',
-        color: Palette.neutrals.white,
-    },
-    heroImageTouchable: {
-        width: '100%',
-        height: '100%',
-    },
-    similarSection: {
-        marginTop: SpacingScale.lg,
+        backgroundColor: Palette.primary.forestGreen,
         paddingHorizontal: SpacingScale.md,
-        marginBottom: SpacingScale.md,
-    },
-    similarHeaderRow: {
+        minHeight: 48,
+        borderRadius: Radii.md,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 6,
-        marginBottom: SpacingScale.sm,
+    },
+    bookButtonText: {
+        ...Typography.bodyS,
+        fontFamily: 'P700',
+        fontSize: 14,
+        color: Palette.neutrals.white,
+    },
+    similarSection: {
+        paddingTop: SpacingScale.md,
+        paddingHorizontal: SpacingScale.lg,
+        marginBottom: SpacingScale.lg,
+        borderTopWidth: 1,
+        borderTopColor: Surface.hairline,
     },
     similarSectionTitle: {
-        ...Typography.bodyM,
+        ...Typography.h4,
         fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-        fontSize: 14,
-        letterSpacing: 0.5,
+        fontSize: 16,
+        color: Palette.neutrals.ink,
+        marginBottom: SpacingScale.sm,
     },
     similarList: {
         gap: 12,
         paddingRight: SpacingScale.md,
     },
     similarCard: {
-        width: 170,
-        backgroundColor: Palette.neutrals.white,
-        borderRadius: 14,
+        width: 220,
+        backgroundColor: Surface.card,
+        borderRadius: Radii.lg,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Surface.hairline,
         overflow: 'hidden',
         position: 'relative',
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 4,
-        elevation: 2,
     },
     similarImage: {
         width: '100%',
-        height: 105,
+        height: 124,
+        backgroundColor: Surface.subtle,
     },
     similarImagePlaceholder: {
-        backgroundColor: Palette.neutrals.cloud,
+        backgroundColor: Surface.subtle,
         alignItems: 'center',
         justifyContent: 'center',
     },
     boostedPill: {
         position: 'absolute',
-        top: 6,
-        left: 6,
-        backgroundColor: 'rgba(16, 185, 129, 0.9)',
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 6,
+        top: SpacingScale.sm,
+        left: SpacingScale.sm,
+        backgroundColor: 'rgba(23, 23, 23, 0.78)',
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: Radii.sm,
     },
     boostedPillText: {
         ...Typography.caption,
-        fontFamily: 'P700',
-        fontSize: 9,
+        fontFamily: 'P600',
+        fontSize: 10,
         color: Palette.neutrals.white,
     },
     similarCardContent: {
-        padding: 8,
+        padding: 12,
+        gap: 2,
     },
     similarPrice: {
         fontFamily: 'P700',
-        fontSize: 13,
-        color: Palette.primary.darkGreen,
+        fontSize: 15,
+        color: Palette.neutrals.ink,
     },
     similarTitle: {
         fontFamily: 'P600',
-        fontSize: 11.5,
-        color: Palette.neutrals.ink,
-        marginTop: 2,
+        fontSize: 13,
+        lineHeight: 18,
+        minHeight: 36,
+        color: Palette.neutrals.charcoal,
     },
     similarLocation: {
         fontFamily: 'P400',
-        fontSize: 10.5,
+        fontSize: 12,
         color: Palette.neutrals.ash,
         marginTop: 2,
     },
@@ -1756,7 +1729,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255, 255, 255, 0.22)',
         paddingHorizontal: 12,
         paddingVertical: 5,
-        borderRadius: 14,
+        borderRadius: Radii.pill,
     },
     fullscreenCounter: {
         fontFamily: 'P600',
@@ -1764,15 +1737,14 @@ const styles = StyleSheet.create({
         color: Palette.neutrals.white,
     },
     fullscreenCloseBtn: {
-        width: 38,
-        height: 38,
-        borderRadius: 19,
+        minWidth: TouchTarget.min,
+        minHeight: TouchTarget.min,
+        borderRadius: Radii.pill,
         backgroundColor: 'rgba(255, 255, 255, 0.22)',
         alignItems: 'center',
         justifyContent: 'center',
     },
     fullscreenImageSlide: {
-        width: Dimensions.get('window').width,
         height: '100%',
         justifyContent: 'center',
         alignItems: 'center',
@@ -1781,85 +1753,23 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '80%',
     },
-    errorHeaderBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: SpacingScale.md,
-        paddingVertical: SpacingScale.sm,
-        backgroundColor: Palette.neutrals.offWhite,
-        borderBottomWidth: 1,
-        borderBottomColor: Palette.neutrals.border,
-    },
-    errorHeaderTitle: {
-        ...Typography.h3,
-        fontFamily: 'P700',
-        color: Palette.neutrals.ink,
-    },
     errorContainer: {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: SpacingScale.xl,
-        backgroundColor: Palette.neutrals.offWhite,
-        gap: SpacingScale.sm,
-    },
-    errorIconCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        backgroundColor: Palette.neutrals.mist,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: SpacingScale.xs,
-    },
-    errorTitle: {
-        ...Typography.h2,
-        fontFamily: 'P700',
-        color: Palette.neutrals.ink,
-        textAlign: 'center',
-    },
-    errorMessage: {
-        ...Typography.bodyM,
-        fontFamily: 'P400',
-        color: Palette.neutrals.ash,
-        textAlign: 'center',
-        lineHeight: 20,
-        marginBottom: SpacingScale.md,
-    },
-    errorActionsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: SpacingScale.md,
-    },
-    errorRetryBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        backgroundColor: Palette.primary.darkGreen,
-        paddingHorizontal: SpacingScale.lg,
-        paddingVertical: 12,
-        borderRadius: 12,
-    },
-    errorRetryBtnText: {
-        fontFamily: 'P600',
-        fontSize: 14,
-        color: Palette.neutrals.white,
+        backgroundColor: Surface.canvas,
+        paddingBottom: SpacingScale.xl,
     },
     errorBackBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        backgroundColor: Palette.neutrals.white,
         paddingHorizontal: SpacingScale.lg,
-        paddingVertical: 12,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: Palette.primary.darkGreen,
+        minHeight: TouchTarget.min,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: SpacingScale.xs,
     },
     errorBackBtnText: {
         fontFamily: 'P600',
         fontSize: 14,
-        color: Palette.primary.darkGreen,
+        color: Palette.neutrals.ash,
     },
 });

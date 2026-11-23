@@ -165,10 +165,10 @@ export function usePropertyDetails() {
         : (baseProperty as any)?.agent_contact?.company
           ? (baseProperty as any).agent_contact.company
           : landlordData
-            ? 'Verified Property Landlord'
+            ? 'Property Landlord'
             : agentData
-              ? 'Verified Property Agent'
-              : baseProperty?.agentRole || 'Verified Property Landlord';
+              ? 'Property Agent'
+              : baseProperty?.agentRole || 'Property Host';
 
   const isFavorite = reduxProperty?.isFavorite !== undefined
     ? reduxProperty.isFavorite
@@ -188,7 +188,7 @@ export function usePropertyDetails() {
       ...baseProperty,
       isFavorite,
       inspection_fee: resolvedInspectionFee,
-      agentName: resolvedName || 'Verified Property Landlord',
+      agentName: resolvedName || 'Property Host',
       agentAvatar: resolvedAvatar,
       agentPhone: resolvedPhone,
       agentRole: resolvedRole,

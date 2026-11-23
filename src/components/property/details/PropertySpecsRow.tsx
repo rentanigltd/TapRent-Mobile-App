@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { Property } from '@/types/property';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -206,7 +206,7 @@ export const PropertySpecsRow: React.FC<PropertySpecsRowProps> = ({ property }) 
     <View style={styles.featuresRow}>
       {specs.map((item, index) => (
         <View key={index} style={styles.featureCard}>
-          <Ionicons name={item.icon} size={20} color={Palette.primary.darkGreen} />
+          <Ionicons name={item.icon} size={20} color={Palette.primary.forestGreen} />
           <Text style={styles.featureText} numberOfLines={1}>
             {item.label}
           </Text>
@@ -222,24 +222,25 @@ const styles = StyleSheet.create({
   featuresRow: {
     flexDirection: 'row',
     paddingHorizontal: SpacingScale.lg,
-    gap: SpacingScale.md,
+    gap: SpacingScale.sm,
     marginBottom: SpacingScale.lg,
   },
   featureCard: {
     flex: 1,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingVertical: SpacingScale.md,
+    backgroundColor: Surface.canvas,
+    paddingVertical: 12,
     paddingHorizontal: SpacingScale.sm,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 5,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
   },
   featureText: {
     ...Typography.caption,
     fontFamily: 'P600',
-    color: Palette.primary.darkGreen,
+    fontSize: 12,
+    color: Palette.neutrals.ink,
   },
 });
