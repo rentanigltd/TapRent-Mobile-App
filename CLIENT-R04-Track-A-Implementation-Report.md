@@ -4,7 +4,7 @@
 **Repository:** `/Users/macbook/devs/RENTA-MOBILE-APP`  
 **Branch:** `devs`  
 **Milestone:** CLIENT-R04 (Track A-1, A-2, A-3 ONLY)  
-**Status:** **IMPLEMENTATION COMPLETE / MANUAL QA PENDING** *(NOT ACCEPTED until owner device QA passes)*
+**Status:** **COMPLETE & ACCEPTED — Automated QA & 10/10 Physical Device Manual QA Passed** *(Track B remains DEFERRED / NOT AUTHORIZED)*
 
 ---
 
@@ -89,25 +89,28 @@ All Git mutations were strictly prohibited and avoided. Every change remains uns
 
 ---
 
-## 4. Physical-Device Manual QA Checklist (Owner Execution Required)
+## 4. Physical-Device Manual QA Checklist (Owner Verified)
 
 | ID | Scenario | Status |
 |---|---|---|
-| **QA-01** | Complete Rent Receipt form → open preview → verify exact user-entered values and no document issued yet | **NOT RUN** |
-| **QA-02** | Preview → Edit Details → return with all inputs preserved; change a value and verify preview updates | **NOT RUN** |
-| **QA-03** | Confirm & Issue → exactly one issuance → successful receipt → View in Document Vault opens the correct record or safe list fallback | **NOT RUN** |
-| **QA-04** | Offline/server error during receipt issuance → no false success → inputs retained → retry works | **NOT RUN** |
-| **QA-05** | Generate/open Property Inventory HTML on a narrow Android phone → checklist columns accessible with scrolling/zoom | **NOT RUN** |
-| **QA-06** | Property Inventory success → View in Document Vault → correct document/list fallback; PDF download remains unchanged | **NOT RUN** |
-| **QA-07** | Other supported document HTML previews, including Guarantor Form, remain readable and functional | **NOT RUN** |
-| **QA-08** | Portal cards 3 and 4 show exact approved titles (`Initial Notice to Quit` & `Notice of Owner's Intention to Recover Possession`) | **NOT RUN** |
-| **QA-09** | Unsupported Card 7 & unknown IDs remain guarded; supported cards 2, 5, 6 still function | **NOT RUN** |
-| **QA-10** | Regression smoke test: Vault, receipt, inventory, Client-R01/R02/R03 and relevant document navigation remain intact | **NOT RUN** |
+| **QA-01** | Complete Rent Receipt form → open preview → verify exact user-entered values and no document issued yet | **PASS** |
+| **QA-02** | Preview → Edit Details → return with all inputs preserved; change a value and verify preview updates | **PASS** |
+| **QA-03** | Confirm & Issue → exactly one issuance → successful receipt → View in Document Vault opens the correct record or safe list fallback | **PASS** |
+| **QA-04** | Offline/server error during receipt issuance → no false success → inputs retained → retry works | **PASS** |
+| **QA-05** | Generate/open Property Inventory HTML on a narrow Android phone → checklist columns accessible with scrolling/zoom | **PASS** |
+| **QA-06** | Property Inventory success → View in Document Vault → correct document/list fallback; PDF download remains unchanged | **PASS** |
+| **QA-07** | Other supported document HTML previews, including Guarantor Form, remain readable and functional | **PASS** |
+| **QA-08** | Portal cards 3 and 4 show exact approved titles (`Initial Notice to Quit` & `Notice of Owner's Intention to Recover Possession`) | **PASS** |
+| **QA-09** | Unsupported Card 7 & unknown IDs remain guarded; supported cards 2, 5, 6 still function | **PASS** |
+| **QA-10** | Regression smoke test: Vault, receipt, inventory, Client-R01/R02/R03 and relevant document navigation remain intact | **PASS** |
+
+**Manual QA Observations:** None — all 10 groups passed cleanly on physical device.
 
 ---
 
-## 5. Acceptance Recommendation
+## 5. Acceptance Status
 
-- **Status:** **IMPLEMENTATION COMPLETE / MANUAL QA PENDING**
-- **Next Step:** Owner executes **QA-01 through QA-10** on a physical device and confirms acceptance before closing Client-R04.
+- **Status:** **COMPLETE & ACCEPTED (Track A)** — Automated QA, Pre-QA Verification, and **10/10 physical-device Manual QA checks (`QA-01` through `QA-10`)** passed with zero failures.
+- **Track B:** Remains **DEFERRED / NOT AUTHORIZED** for separate milestone scheduling.
+- **Git State:** All changes remain unstaged and uncommitted on branch `devs` for owner review and commit.
 
