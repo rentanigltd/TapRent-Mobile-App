@@ -118,8 +118,9 @@ const SponsoredCardItem: React.FC<{
         <Text
           style={styles.cardPrice}
           numberOfLines={1}
+          ellipsizeMode="tail"
           adjustsFontSizeToFit
-          minimumFontScale={0.84}
+          minimumFontScale={0.88}
         >
           {priceDisplay}
         </Text>

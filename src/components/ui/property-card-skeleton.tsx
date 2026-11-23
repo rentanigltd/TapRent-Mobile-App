@@ -65,7 +65,7 @@ export const PropertyGridSkeleton: React.FC<{ count?: number }> = ({ count = 4 }
 const styles = StyleSheet.create({
   gridContent: {
     paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
+    paddingTop: 12,
     paddingBottom: 32,
   },
   columnWrapper: {
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    marginBottom: SpacingScale.md,
+    marginBottom: 14,
     backgroundColor: Surface.card,
     borderRadius: Radii.lg,
     overflow: 'hidden',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     width: '100%',
-    aspectRatio: 16 / 10,
+    aspectRatio: 16 / 9.5,
     overflow: 'hidden',
     backgroundColor: Surface.subtle,
   },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   content: {
-    padding: 14,
+    padding: 12,
     gap: SpacingScale.sm,
   },
   priceSkeleton: {

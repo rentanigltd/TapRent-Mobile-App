@@ -195,8 +195,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
               <Text
                 style={styles.price}
                 numberOfLines={1}
+                ellipsizeMode="tail"
                 adjustsFontSizeToFit
-                minimumFontScale={0.82}
+                minimumFontScale={0.85}
               >
                 {priceDisplay}
               </Text>
