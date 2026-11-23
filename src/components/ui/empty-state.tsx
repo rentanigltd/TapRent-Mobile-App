@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -16,6 +16,7 @@ export interface EmptyStateProps {
   iconSize?: number;
   iconColor?: string;
   iconCircleColor?: string;
+  variant?: 'empty' | 'error';
   title: string;
   subtitle?: string;
   actionLabel?: string;
@@ -27,9 +28,10 @@ export interface EmptyStateProps {
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
   iconName = 'alert-circle-outline',
-  iconSize = 48,
-  iconColor = Palette.primary.darkGreen,
-  iconCircleColor = Palette.primary.paleGreen,
+  iconSize = 30,
+  iconColor,
+  iconCircleColor,
+  variant = 'empty',
   title,
   subtitle,
   actionLabel,
@@ -38,15 +40,23 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   titleStyle,
   subtitleStyle,
 }) => {
+  const isError = variant === 'error';
+  const resolvedIconColor =
+    iconColor ?? (isError ? Palette.semantic.error : Palette.primary.forestGreen);
+  const resolvedCircleColor =
+    iconCircleColor ?? (isError ? Palette.semantic.errorLight : Surface.tint);
+
   return (
     <View style={[styles.emptyContainer, style]}>
       {iconName ? (
-        <View style={[styles.emptyIconCircle, { backgroundColor: iconCircleColor }]}>
-          <Ionicons name={iconName} size={iconSize} color={iconColor} />
+        <View style={[styles.emptyIconCircle, { backgroundColor: resolvedCircleColor }]}>
+          <Ionicons name={iconName} size={iconSize} color={resolvedIconColor} />
         </View>
       ) : null}
 
-      <Text style={[styles.emptyTitle, titleStyle]}>{title}</Text>
+      <Text style={[styles.emptyTitle, isError && styles.errorTitle, titleStyle]}>
+        {title}
+      </Text>
 
       {subtitle ? (
         <Text style={[styles.emptySubtitle, subtitleStyle]}>{subtitle}</Text>
@@ -56,7 +66,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <TouchableOpacity
           style={styles.actionBtn}
           onPress={onAction}
-          activeOpacity={0.8}
+          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
         >
@@ -73,37 +83,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SpacingScale.xl,
+    paddingVertical: SpacingScale['2xl'],
   },
   emptyIconCircle: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: SpacingScale.md,
+    marginBottom: SpacingScale.base,
   },
   emptyTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
     marginBottom: SpacingScale.xs,
     textAlign: 'center',
   },
+  errorTitle: {
+    color: Palette.semantic.error,
+  },
   emptySubtitle: {
-    ...Typography.bodyS,
+    ...Typography.bodyM,
     fontFamily: 'P400',
+    fontSize: 13,
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
+    maxWidth: 300,
   },
   actionBtn: {
     marginTop: SpacingScale.lg,
     paddingHorizontal: SpacingScale.xl,
-    paddingVertical: SpacingScale.sm,
-    minHeight: 44,
+    paddingVertical: 11,
+    minHeight: TouchTarget.min,
     justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 8,
+    borderRadius: Radii.md,
   },
   actionBtnText: {
     ...Typography.labelL,

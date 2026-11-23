@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -16,6 +16,7 @@ export interface ScreenHeaderProps {
   onBack?: () => void;
   showBack?: boolean;
   rightAction?: React.ReactNode;
+  variant?: 'brand' | 'light';
   style?: StyleProp<ViewStyle>;
   titleStyle?: StyleProp<TextStyle>;
   tintColor?: string;
@@ -27,13 +28,24 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   onBack,
   showBack = true,
   rightAction,
+  variant = 'brand',
   style,
   titleStyle,
-  tintColor = Palette.neutrals.white,
+  tintColor,
   accessibilityLabel,
 }) => {
+  const isLight = variant === 'light';
+  const resolvedTint =
+    tintColor ?? (isLight ? Palette.neutrals.ink : Palette.neutrals.white);
+
   return (
-    <View style={[styles.headerBar, style]}>
+    <View
+      style={[
+        styles.headerBar,
+        isLight && styles.headerBarLight,
+        style,
+      ]}
+    >
       {showBack && onBack ? (
         <TouchableOpacity
           style={styles.backButton}
@@ -43,16 +55,17 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel || 'Go back'}
         >
-          <Ionicons name="arrow-back" size={24} color={tintColor} />
+          <Ionicons name="arrow-back" size={22} color={resolvedTint} />
         </TouchableOpacity>
       ) : (
         <View style={styles.placeholder} />
       )}
 
       <Text
-        style={[styles.headerTitle, { color: tintColor }, titleStyle]}
+        style={[styles.headerTitle, { color: resolvedTint }, titleStyle]}
         numberOfLines={1}
         ellipsizeMode="tail"
+        accessibilityRole="header"
       >
         {title}
       </Text>
@@ -68,34 +81,39 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
 
 const styles = StyleSheet.create({
   headerBar: {
-    height: 54,
+    minHeight: 56,
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.base,
+  },
+  headerBarLight: {
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   backButton: {
     padding: SpacingScale.xs,
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
-    fontFamily: 'P700',
-    fontSize: 18,
+    fontFamily: 'P600',
+    fontSize: 17,
     textAlign: 'center',
     flex: 1,
   },
   rightContainer: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
     alignItems: 'flex-end',
     justifyContent: 'center',
   },
   placeholder: {
-    width: 44,
+    width: TouchTarget.min,
   },
 });

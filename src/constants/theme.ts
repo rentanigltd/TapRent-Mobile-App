@@ -55,6 +55,31 @@ export const Palette = {
   }
 } as const;
 
+// Architectural Calm Semantic Surface & Border Tokens (Wave 1 Foundation)
+export const Surface = {
+  canvas: '#F7F8F6',       // Warm neutral page canvas
+  card: '#FFFFFF',         // Crisp elevated / bordered card surface
+  subtle: '#F3F4F2',       // Subtle secondary container / chip fill
+  muted: '#ECEEEB',        // Muted inactive surface
+  tint: '#F2F9F5',         // Gentle brand tint surface
+  hairline: '#E6E8E6',     // Restrained 1px divider / card hairline
+  inputBorder: '#D4D8D4',  // Calm unfocused form input border
+  inputFocus: '#1A5C3A',   // Authoritative focused form input border
+} as const;
+
+// Disciplined 4-Tier Radius Scale (Wave 1 Foundation)
+export const Radii = {
+  sm: 8,                   // Small tags, compact chips
+  md: 12,                  // Inputs, buttons, standard rows
+  lg: 16,                  // Cards, sheets, modals
+  pill: 9999,              // Avatars, circular icon buttons, pills
+} as const;
+
+// Minimum Accessible Touch Target
+export const TouchTarget = {
+  min: 44,
+} as const;
+
 // Backward Compatibility Colors object (keeping keys exact)
 export const Colors = {
   light: {

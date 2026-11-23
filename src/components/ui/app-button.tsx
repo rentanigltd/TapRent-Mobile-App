@@ -1,4 +1,4 @@
-import { BorderRadius, Palette, Typography } from '@/constants/theme';
+import { Palette, Radii, Surface, TouchTarget, Typography } from '@/constants/theme';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -10,7 +10,8 @@ import {
 
 interface AppButtonProps extends TouchableOpacityProps {
   title: string;
-  variant?: 'primary' | 'outline' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'md' | 'sm';
   loading?: boolean;
   disabled?: boolean;
 }
@@ -18,11 +19,15 @@ interface AppButtonProps extends TouchableOpacityProps {
 export const AppButton: React.FC<AppButtonProps> = ({
   title,
   variant = 'primary',
+  size = 'md',
   loading = false,
   disabled = false,
   style,
   ...props
 }) => {
+  const isLightSurface =
+    variant === 'outline' || variant === 'secondary' || variant === 'ghost';
+
   return (
     <TouchableOpacity
       activeOpacity={0.85}
@@ -32,7 +37,10 @@ export const AppButton: React.FC<AppButtonProps> = ({
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={[
         styles.button,
+        size === 'sm' && styles.buttonSmall,
+        variant === 'secondary' && styles.buttonSecondary,
         variant === 'outline' && styles.buttonOutline,
+        variant === 'ghost' && styles.buttonGhost,
         variant === 'danger' && styles.buttonDanger,
         disabled && styles.buttonDisabled,
         style,
@@ -40,12 +48,15 @@ export const AppButton: React.FC<AppButtonProps> = ({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? Palette.primary.darkGreen : Palette.neutrals.white} />
+        <ActivityIndicator
+          color={isLightSurface ? Palette.primary.forestGreen : Palette.neutrals.white}
+        />
       ) : (
         <Text
           style={[
             styles.buttonText,
-            variant === 'outline' && styles.buttonTextOutline,
+            size === 'sm' && styles.buttonTextSmall,
+            isLightSurface && styles.buttonTextBrand,
           ]}
         >
           {title}
@@ -62,27 +73,46 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: BorderRadius.md,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonSmall: {
+    minHeight: TouchTarget.min,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  buttonSecondary: {
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
   buttonOutline: {
-    backgroundColor: Palette.neutrals.white,
-    borderWidth: 1.5,
-    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Palette.primary.forestGreen,
+  },
+  buttonGhost: {
+    backgroundColor: 'transparent',
   },
   buttonDanger: {
-    backgroundColor: '#EF4444',
+    backgroundColor: Palette.semantic.error,
   },
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: 0.55,
   },
   buttonText: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
+    textAlign: 'center',
+    flexShrink: 1,
   },
-  buttonTextOutline: {
+  buttonTextSmall: {
+    ...Typography.labelM,
+    fontFamily: 'P600',
+  },
+  buttonTextBrand: {
     color: Palette.primary.darkGreen,
   },
 });

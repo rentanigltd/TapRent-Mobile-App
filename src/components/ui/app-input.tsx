@@ -11,7 +11,7 @@ import {
   TextStyle,
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Palette, Typography, BorderRadius, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 
 export interface AppInputProps extends TextInputProps {
   label?: string;
@@ -125,55 +125,57 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   label: {
-    ...Typography.labelL,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: Palette.primary.darkGreen,
-    marginBottom: SpacingScale.xs,
+    color: Palette.neutrals.charcoal,
+    marginBottom: 6,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 48,
-    backgroundColor: Palette.neutrals.white,
-    borderWidth: 1.5,
-    borderColor: '#48A174',
-    borderRadius: BorderRadius.md,
+    minHeight: 48,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.md,
     overflow: 'hidden',
-    paddingHorizontal: SpacingScale.sm,
+    paddingHorizontal: SpacingScale.md,
   },
   inputContainerFocused: {
-    borderColor: Palette.primary.forestGreen,
-    borderWidth: 2,
+    borderColor: Surface.inputFocus,
+    borderWidth: 1.5,
   },
   inputContainerError: {
     borderColor: Palette.semantic.error,
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,
-    height: '100%',
+    minHeight: 46,
     ...Typography.bodyM,
     fontFamily: 'P400',
     color: Palette.neutrals.ink,
+    paddingVertical: 10,
     paddingHorizontal: SpacingScale.xs,
   },
   eyeButton: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
     justifyContent: 'center',
     alignItems: 'center',
   },
   errorText: {
     ...Typography.bodyS,
-    fontFamily: 'P400',
+    fontFamily: 'P500',
     color: Palette.semantic.error,
-    marginTop: SpacingScale['2xs'],
-    marginLeft: SpacingScale.xs,
+    marginTop: SpacingScale.xs,
+    marginLeft: SpacingScale['2xs'],
   },
   hintText: {
     ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    marginTop: SpacingScale['2xs'],
-    marginLeft: SpacingScale.xs,
+    marginTop: SpacingScale.xs,
+    marginLeft: SpacingScale['2xs'],
   },
 });
