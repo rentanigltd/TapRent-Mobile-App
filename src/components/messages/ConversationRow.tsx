@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { ConversationListItem } from '@/types/message';
 import { UserAvatar } from '@/utils/avatar';
 import { getConversationContextBadge } from '@/utils/conversationUtils';
@@ -11,160 +11,158 @@ export interface ConversationRowProps {
   onPress?: (conversation: ConversationListItem) => void;
 }
 
-export const ConversationRow: React.FC<ConversationRowProps> = ({
-  conversation,
-  onPress,
-}) => {
-  const contextBadge = getConversationContextBadge(conversation.contextType);
+export const ConversationRow: React.FC<ConversationRowProps> = React.memo(
+  ({ conversation, onPress }) => {
+    const contextBadge = getConversationContextBadge(conversation.contextType);
 
-  return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      style={[styles.rowContainer, conversation.unread && styles.rowContainerUnread]}
-      onPress={() => onPress && onPress(conversation)}
-    >
-      {/* User Avatar */}
-      <View style={styles.avatarWrapper}>
-        <UserAvatar
-          name={conversation.userName}
-          avatarUrl={conversation.userAvatar}
-          size={44}
-        />
-      </View>
+    return (
+      <TouchableOpacity
+        activeOpacity={0.75}
+        style={[styles.rowContainer, conversation.unread && styles.rowContainerUnread]}
+        onPress={() => onPress?.(conversation)}
+        accessibilityRole="button"
+        accessibilityLabel={`${conversation.userName}${contextBadge ? `, ${contextBadge.label}` : ''}${conversation.unread ? `, ${conversation.unreadCount || 1} unread` : ''}, ${conversation.lastMessage}`}
+      >
+        <View style={styles.avatarWrapper}>
+          <UserAvatar
+            name={conversation.userName}
+            avatarUrl={conversation.userAvatar}
+            size={48}
+          />
+        </View>
 
-      {/* Message Info */}
-      <View style={styles.infoContainer}>
-        <View style={styles.topRow}>
-          <View style={styles.nameAndBadgeCol}>
-            <View style={styles.nameLine}>
-              <Text
-                style={[styles.userName, conversation.unread && styles.userNameUnread]}
-                numberOfLines={1}
-              >
-                {conversation.userName}
-              </Text>
-              {contextBadge && (
-                <View style={[styles.contextBadge, { backgroundColor: contextBadge.bgColor }]}>
-                  <Ionicons name={contextBadge.icon} size={10} color={contextBadge.color} />
-                  <Text style={[styles.contextBadgeText, { color: contextBadge.color }]}>
-                    {contextBadge.label}
-                  </Text>
-                </View>
-              )}
-            </View>
+        <View style={styles.infoContainer}>
+          {/* Top Row: Clear Participant Identity + Accurate Timestamp */}
+          <View style={styles.topRow}>
+            <Text
+              style={[styles.userName, conversation.unread && styles.userNameUnread]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {conversation.userName}
+            </Text>
+            <Text
+              style={[styles.timestamp, conversation.unread && styles.timestampUnread]}
+              numberOfLines={1}
+            >
+              {conversation.timestamp}
+            </Text>
           </View>
-          <Text
-            style={[styles.timestamp, conversation.unread && styles.timestampUnread]}
-          >
-            {conversation.timestamp}
-          </Text>
-        </View>
 
-        <View style={styles.bottomRow}>
-          <Text
-            style={[styles.lastMessage, conversation.unread && styles.lastMessageUnread]}
-            numberOfLines={1}
-          >
-            {conversation.lastMessage}
-          </Text>
-
-          {/* Numeric Unread Badge */}
-          {conversation.unread && conversation.unreadCount > 0 ? (
-            <View style={styles.unreadPillBadge}>
-              <Text style={styles.unreadPillBadgeText}>
-                {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
+          {/* Subtle Neutral Context Line (Property / Service Ticket) */}
+          {contextBadge && (
+            <View style={styles.contextLine}>
+              <Ionicons name={contextBadge.icon} size={11} color={Palette.neutrals.ash} />
+              <Text style={styles.contextLineText} numberOfLines={1}>
+                {contextBadge.label}
               </Text>
             </View>
-          ) : conversation.unread ? (
-            <View style={styles.unreadDot} />
-          ) : null}
-        </View>
+          )}
 
-        {/* Divider line */}
-        <View style={styles.divider} />
-      </View>
-    </TouchableOpacity>
-  );
-};
+          {/* Bottom Row: Readable Preview + Restrained Forest-Green Unread Indicator */}
+          <View style={styles.bottomRow}>
+            <Text
+              style={[styles.lastMessage, conversation.unread && styles.lastMessageUnread]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {conversation.lastMessage}
+            </Text>
+
+            {conversation.unread && conversation.unreadCount > 0 ? (
+              <View style={styles.unreadPillBadge}>
+                <Text style={styles.unreadPillBadgeText}>
+                  {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
+                </Text>
+              </View>
+            ) : conversation.unread ? (
+              <View style={styles.unreadDot} />
+            ) : null}
+          </View>
+
+          <View style={styles.divider} />
+        </View>
+      </TouchableOpacity>
+    );
+  }
+);
+
+ConversationRow.displayName = 'ConversationRow';
 
 const styles = StyleSheet.create({
   rowContainer: {
     flexDirection: 'row',
     paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
-    backgroundColor: Palette.neutrals.white,
+    paddingTop: 14,
+    backgroundColor: Surface.card,
   },
   rowContainerUnread: {
-    backgroundColor: '#FAFCFA',
+    backgroundColor: '#FAFDFB',
   },
   avatarWrapper: {
     marginRight: SpacingScale.md,
+    paddingTop: 2,
   },
   infoContainer: {
     flex: 1,
     justifyContent: 'center',
+    minWidth: 0,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
-  },
-  nameAndBadgeCol: {
-    flex: 1,
-    marginRight: SpacingScale.sm,
-  },
-  nameLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    gap: SpacingScale.sm,
+    marginBottom: 2,
   },
   userName: {
     ...Typography.bodyM,
     fontFamily: 'P600',
     fontSize: 15,
     color: Palette.neutrals.ink,
-    flexShrink: 1,
+    flex: 1,
   },
   userNameUnread: {
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-  },
-  contextBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    gap: 3,
-  },
-  contextBadgeText: {
-    fontSize: 10,
-    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
   },
   timestamp: {
     ...Typography.caption,
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
+    flexShrink: 0,
   },
   timestampUnread: {
-    color: Palette.primary.darkGreen,
+    color: Palette.primary.forestGreen,
     fontFamily: 'P600',
+  },
+  contextLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 3,
+  },
+  contextLineText: {
+    ...Typography.caption,
+    fontFamily: 'P500',
+    fontSize: 11.5,
+    color: Palette.neutrals.ash,
   },
   bottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingBottom: SpacingScale.md,
+    gap: SpacingScale.sm,
+    paddingBottom: 14,
   },
   lastMessage: {
     ...Typography.bodyS,
     fontFamily: 'P400',
-    fontSize: 13,
-    color: Palette.neutrals.charcoal,
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: Palette.neutrals.ash,
     flex: 1,
-    marginRight: SpacingScale.sm,
   },
   lastMessageUnread: {
     fontFamily: 'P600',
@@ -173,15 +171,15 @@ const styles = StyleSheet.create({
   unreadPillBadge: {
     minWidth: 20,
     height: 20,
-    borderRadius: 10,
-    backgroundColor: Palette.primary.darkGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.primary.forestGreen,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   unreadPillBadgeText: {
     color: Palette.neutrals.white,
-    fontSize: 10,
+    fontSize: 10.5,
     fontFamily: 'P700',
     textAlign: 'center',
   },
@@ -189,11 +187,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#EF4444',
+    backgroundColor: Palette.primary.forestGreen,
   },
   divider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.hairline,
     width: '100%',
   },
 });

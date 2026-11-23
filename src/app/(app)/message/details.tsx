@@ -11,7 +11,7 @@ import {
   ChatUncertainMessageModal,
 } from '@/components/chat';
 import { SwipeableMessageRow } from '@/components/messages/SwipeableMessageRow';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { useChatDetails } from '@/hooks/useChatDetails';
 import type { ChatMessage } from '@/types/message';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -94,7 +94,7 @@ export default function MessageDetailScreen() {
 
   return (
     <View style={styles.safeArea}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={styles.keyboardContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -140,7 +140,7 @@ export default function MessageDetailScreen() {
                     <Ionicons
                       name="chatbubble-ellipses-outline"
                       size={16}
-                      color={Palette.primary.darkGreen}
+                      color={Palette.primary.forestGreen}
                     />
                     <Text style={styles.typingText}>
                       {chat.userName} is typing...
@@ -243,21 +243,21 @@ export default function MessageDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerSafeTop: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   keyboardContainer: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Surface.canvas,
   },
   inputBarSafeBottom: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
   },
   chatBackground: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.canvas,
   },
   messagesListContent: {
     paddingVertical: SpacingScale.sm,
@@ -271,13 +271,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   typingText: {
     ...Typography.caption,

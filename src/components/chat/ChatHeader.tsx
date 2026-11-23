@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -33,14 +40,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
 }) => {
   if (isSelectionMode) {
     return (
-      <View style={styles.header}>
+      <View style={[styles.header, styles.selectionHeader]}>
         <TouchableOpacity
           onPress={onBack}
           style={styles.iconBtn}
           accessibilityRole="button"
           accessibilityLabel="Cancel selection"
         >
-          <Ionicons name="close" size={24} color={Palette.neutrals.white} />
+          <Ionicons name="close" size={22} color={Palette.primary.forestGreen} />
         </TouchableOpacity>
 
         <Text style={styles.selectionTitle}>
@@ -55,7 +62,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
               accessibilityRole="button"
               accessibilityLabel="Copy selected"
             >
-              <Ionicons name="copy-outline" size={20} color={Palette.neutrals.white} />
+              <Ionicons name="copy-outline" size={20} color={Palette.primary.forestGreen} />
             </TouchableOpacity>
           )}
           {onDeleteSelectedPress && (
@@ -65,7 +72,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
               accessibilityRole="button"
               accessibilityLabel="Delete selected"
             >
-              <Ionicons name="trash-outline" size={20} color="#FCA5A5" />
+              <Ionicons name="trash-outline" size={20} color={Palette.semantic.error} />
             </TouchableOpacity>
           )}
         </View>
@@ -81,7 +88,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
         accessibilityRole="button"
         accessibilityLabel="Go back"
       >
-        <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
       </TouchableOpacity>
 
       <View style={styles.userInfo}>
@@ -90,7 +97,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
           <Text style={styles.userName} numberOfLines={1}>
             {userName}
           </Text>
-          <Text style={styles.userStatus} numberOfLines={1}>
+          <Text
+            style={[
+              styles.userStatus,
+              (isTyping || isOnline) && styles.userStatusActive,
+            ]}
+            numberOfLines={1}
+          >
             {isTyping ? 'Typing...' : isOnline ? 'Online' : 'Offline'}
           </Text>
         </View>
@@ -104,7 +117,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
             accessibilityRole="button"
             accessibilityLabel="Call"
           >
-            <Ionicons name="call-outline" size={20} color={Palette.neutrals.white} />
+            <Ionicons name="call-outline" size={20} color={Palette.neutrals.ink} />
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -113,7 +126,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
           accessibilityRole="button"
           accessibilityLabel="More options"
         >
-          <Ionicons name="ellipsis-vertical" size={20} color={Palette.neutrals.white} />
+          <Ionicons name="ellipsis-vertical" size={20} color={Palette.neutrals.ink} />
         </TouchableOpacity>
       </View>
     </View>
@@ -124,16 +137,24 @@ ChatHeader.displayName = 'ChatHeader';
 
 const styles = StyleSheet.create({
   header: {
-    height: 60,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 6,
     gap: SpacingScale.xs,
   },
+  selectionHeader: {
+    backgroundColor: Surface.tint,
+    borderBottomColor: Palette.primary.lightGreen,
+  },
   iconBtn: {
-    padding: 8,
-    borderRadius: 20,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -150,15 +171,19 @@ const styles = StyleSheet.create({
   },
   userName: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
     fontSize: 15,
   },
   userStatus: {
     ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.primary.paleGreen,
+    color: Palette.neutrals.ash,
     fontSize: 11,
+  },
+  userStatusActive: {
+    color: Palette.primary.forestGreen,
+    fontFamily: 'P500',
   },
   headerActions: {
     flexDirection: 'row',
@@ -167,11 +192,11 @@ const styles = StyleSheet.create({
   },
   selectionTitle: {
     ...Typography.bodyM,
-    fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
     fontSize: 16,
     flex: 1,
-    marginLeft: 8,
+    marginLeft: 4,
   },
   selectionActions: {
     flexDirection: 'row',

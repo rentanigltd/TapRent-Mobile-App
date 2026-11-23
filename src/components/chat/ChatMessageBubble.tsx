@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import type { ChatMessage } from '@/types/message';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -46,7 +46,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           <Ionicons
             name="information-circle-outline"
             size={15}
-            color={Palette.primary.darkGreen}
+            color={Palette.primary.forestGreen}
             style={styles.systemIcon}
           />
           <Text style={styles.systemText}>
@@ -201,10 +201,10 @@ const styles = StyleSheet.create({
   systemCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Surface.tint,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
-    borderRadius: 12,
+    borderColor: Palette.primary.lightGreen,
+    borderRadius: Radii.md,
     paddingHorizontal: 12,
     paddingVertical: 6,
     maxWidth: '90%',
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   systemText: {
     ...Typography.caption,
-    color: Palette.primary.darkGreen,
+    color: Palette.primary.forestGreen,
     fontFamily: 'P500',
     fontSize: 12,
   },
@@ -236,28 +236,28 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   rowSelected: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: Surface.tint,
   },
   bubble: {
     maxWidth: '82%',
-    borderRadius: 16,
+    borderRadius: Radii.lg,
     paddingHorizontal: 12,
     paddingVertical: 8,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.03,
     shadowRadius: 2,
     elevation: 1,
   },
   bubbleSender: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.forestGreen,
     borderBottomRightRadius: 4,
   },
   bubbleReceiver: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     borderBottomLeftRadius: 4,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   bubbleDeleted: {
     opacity: 0.7,
@@ -271,11 +271,11 @@ const styles = StyleSheet.create({
   },
   replyQuoteSender: {
     borderLeftColor: Palette.primary.paleGreen,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
   replyQuoteReceiver: {
-    borderLeftColor: Palette.primary.darkGreen,
-    backgroundColor: '#F3F4F6',
+    borderLeftColor: Palette.primary.forestGreen,
+    backgroundColor: Surface.subtle,
   },
   replyQuoteText: {
     fontSize: 11,

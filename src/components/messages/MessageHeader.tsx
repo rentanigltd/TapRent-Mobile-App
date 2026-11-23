@@ -5,12 +5,13 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export interface MessageHeaderProps {
   title?: string;
+  onSearchPress?: () => void;
   onSupportPress: () => void;
   onOptionsPress: () => void;
 }
 
 export const MessageHeader: React.FC<MessageHeaderProps> = React.memo(
-  ({ title = 'Inbox', onSupportPress, onOptionsPress }) => {
+  ({ title = 'Inbox', onSearchPress, onSupportPress, onOptionsPress }) => {
     return (
       <View style={styles.headerBar}>
         <View style={styles.headerTitleRow}>
@@ -20,6 +21,18 @@ export const MessageHeader: React.FC<MessageHeaderProps> = React.memo(
         </View>
 
         <View style={styles.headerActionsRow}>
+          {onSearchPress && (
+            <TouchableOpacity
+              style={styles.headerIconBtn}
+              onPress={onSearchPress}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Search conversations"
+            >
+              <Ionicons name="search-outline" size={20} color={Palette.neutrals.ink} />
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             style={styles.headerIconBtn}
             onPress={onSupportPress}
@@ -27,7 +40,7 @@ export const MessageHeader: React.FC<MessageHeaderProps> = React.memo(
             accessibilityRole="button"
             accessibilityLabel="Customer Support"
           >
-            <Ionicons name="headset" size={20} color={Palette.primary.darkGreen} />
+            <Ionicons name="headset" size={20} color={Palette.primary.forestGreen} />
           </TouchableOpacity>
 
           <TouchableOpacity

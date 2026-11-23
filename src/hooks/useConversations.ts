@@ -171,7 +171,7 @@ export function useConversations(options?: UseConversationsOptions) {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'TapRent Customer Support',
+        userName: 'RENTA Customer Support',
       },
     });
   }, [router]);

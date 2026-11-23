@@ -1,5 +1,5 @@
 import { ConversationFilterType } from '@/components/messages/ConversationList';
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface } from '@/constants/theme';
 import { CONVERSATION_FILTER_TABS, UnreadFilterCounts } from '@/hooks/useConversations';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -74,32 +74,36 @@ ConversationFilterTabs.displayName = 'ConversationFilterTabs';
 
 const styles = StyleSheet.create({
   filterTabsContainer: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
     paddingVertical: 10,
   },
   filterTabsScrollContent: {
-    paddingHorizontal: SpacingScale.md,
-    gap: 8,
+    paddingLeft: SpacingScale.md,
+    paddingRight: SpacingScale.lg,
+    gap: SpacingScale.sm,
     flexDirection: 'row',
     alignItems: 'center',
   },
   filterPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    minHeight: 38,
+    paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: Radii.pill,
     gap: 6,
   },
   filterPillActive: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.forestGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.forestGreen,
   },
   filterPillInactive: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.inputBorder,
   },
   filterPillText: {
     fontSize: 13,
@@ -110,31 +114,31 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
   },
   filterPillTextInactive: {
-    color: '#374151',
+    color: Palette.neutrals.ink,
   },
   filterBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 10,
+    paddingVertical: 1,
+    borderRadius: Radii.pill,
     minWidth: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filterBadgeActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.24)',
   },
   filterBadgeInactive: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.tint,
   },
   filterBadgeText: {
     fontSize: 11,
-    fontFamily: 'P600',
+    fontFamily: 'P700',
   },
   filterBadgeTextActive: {
     color: Palette.neutrals.white,
   },
   filterBadgeTextInactive: {
-    color: Palette.neutrals.white,
+    color: Palette.primary.forestGreen,
   },
 });
 

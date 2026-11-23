@@ -1,4 +1,10 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+} from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -102,9 +108,9 @@ ChatInputBar.displayName = 'ChatInputBar';
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Surface.hairline,
     paddingHorizontal: SpacingScale.sm,
     paddingVertical: 8,
   },
@@ -114,20 +120,20 @@ const styles = StyleSheet.create({
   },
   imageThumbContainer: {
     position: 'relative',
-    borderRadius: 8,
+    borderRadius: Radii.sm,
     overflow: 'visible',
   },
   imageThumb: {
     width: 60,
     height: 60,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   removeImageBtn: {
     position: 'absolute',
     top: -8,
     right: -8,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 10,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.pill,
   },
   inputRow: {
     flexDirection: 'row',
@@ -135,36 +141,38 @@ const styles = StyleSheet.create({
     gap: SpacingScale.xs,
   },
   attachBtn: {
-    padding: 6,
-    borderRadius: 20,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   input: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 20,
+    minHeight: 42,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 9,
     maxHeight: 100,
     fontSize: 14,
     fontFamily: 'P400',
     color: Palette.neutrals.ink,
   },
   sendBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendBtnActive: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.primary.forestGreen,
   },
   sendBtnDisabled: {
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Surface.muted,
   },
 });
 

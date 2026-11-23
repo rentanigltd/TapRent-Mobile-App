@@ -42,6 +42,7 @@ const Message = () => {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Top Header Bar */}
       <MessageHeader
+        onSearchPress={handleToggleSearch}
         onSupportPress={handleSupportPress}
         onOptionsPress={() => setIsOptionsModalOpen(true)}
       />
