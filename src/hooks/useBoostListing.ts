@@ -415,7 +415,7 @@ export function useBoostListing() {
     ) {
       modal.info({
         title: "Choose Payment Method",
-        message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your Renta Wallet. Would you like to pay for ${activePkg.title} (${activePkg.price}) using your wallet balance or Paystack?`,
+        message: `Proceed with the ${activePkg.title} (${activePkg.price}) `,
         confirmLabel: "Pay with Wallet",
         cancelLabel: "Pay with Paystack",
         onConfirm: () => {
@@ -425,6 +425,18 @@ export function useBoostListing() {
           void executeBoostCheckout("paystack");
         },
       });
+      // modal.info({
+      //   title: "Choose Payment Method",
+      //   message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your Renta Wallet. Would you like to pay for ${activePkg.title} (${activePkg.price}) using your wallet balance or Paystack?`,
+      //   confirmLabel: "Pay with Wallet",
+      //   cancelLabel: "Pay with Paystack",
+      //   onConfirm: () => {
+      //     void executeBoostCheckout("wallet");
+      //   },
+      //   onCancel: () => {
+      //     void executeBoostCheckout("paystack");
+      //   },
+      // });
       return;
     }
 

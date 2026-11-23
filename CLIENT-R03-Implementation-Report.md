@@ -5,7 +5,7 @@
 **Branch:** `devs`  
 **Phase:** Client-R03  
 **Scope:** M-06, M-07, M-08, M-15  
-**Status:** Implementation & Automated QA Complete — **Pending Owner Manual QA (NOT COMPLETE)**
+**Status:** **COMPLETE & ACCEPTED — Business Rules Approved, Automated QA & 10/10 Physical Device Manual QA Passed**
 
 ---
 
@@ -79,20 +79,22 @@ Zero Git mutations were executed. All implementation changes remain unstaged and
 
 ---
 
-## 4. Manual QA Checklist (Physical Device — Owner Execution Required)
+## 4. Manual QA Checklist (Physical Device — Owner Verified)
 
 | QA ID | Area | Verification Scenario | Status |
 |---|---|---|---|
-| **QA-01** | M-06 Boost Credits Available | Log in as a Prime user with `prime_access.units_balance >= 1`; open Boost Listing and verify exact remaining credit count displays (no hardcoded `"7 Days"` / `"1 Credit"`). | **NOT RUN** |
-| **QA-02** | M-06 Boost Credits Exhausted | With `prime_access.units_balance === 0`, verify Prime card shows exhausted notice, button shows `"Prime Boost Credits Used"`, and tapping displays the exhausted-credits modal without calling `/boost/prime`. | **NOT RUN** |
-| **QA-03** | M-06 Entitlement Refresh After Boost | After applying a Prime boost (in a safe test environment), verify remaining credits and property boost status refresh automatically without relogging. | **NOT RUN** |
-| **QA-04** | M-07 Cancellation Disclosure Accuracy | Open Subscriptions → tap **Cancel** on an active recurring subscription; verify modal accurately states period-end access and the non-guaranteed refund policy. | **NOT RUN** |
-| **QA-05** | M-07 Cancellation Failure & Retry | Trigger a cancellation error (e.g., offline) and verify error modal title reads **"Cancellation Failed"** (not `"Subscription Cancelled"`) and allows retry once online. | **NOT RUN** |
-| **QA-06** | M-08 Wallet Balance Display | Verify Subscriptions and Boost checkout read real `available_balance` from `GET /user/wallet` in NGN (`₦`) with no `"wallet points"` copy. | **NOT RUN** |
-| **QA-07** | M-08 Insufficient / Frozen Wallet Funds | With wallet balance lower than plan price (or frozen wallet), verify checkout routes cleanly to Paystack without offering invalid wallet debit or client-side deduction. | **NOT RUN** |
-| **QA-08** | M-08 Authorized Checkout (Safe Test Env) | With sufficient wallet balance in a safe test environment, verify **Choose Payment Method** offers **Pay with Wallet** vs **Pay with Paystack**, sends `payment_method`, and refreshes wallet/entitlements on completion. | **NOT RUN** |
-| **QA-09** | M-15 Inspection Fee Before Confirmation | **Host:** Verify **Inspection Payout & Platform Fee** card calculates `platform_fee` & `net_payout` dynamically from `inspection_fee.freemium_rules` in Step 2 and host Calendar cards (and `₦0` for free inspections). **Tenant:** Verify **Inspection Escrow & Protection Policy** + checkbox appear before Pay & Confirm on paid inspections and disable payment until checked. | **NOT RUN** |
-| **QA-10** | M-15 Cancellation, Failure & Regressions | Cancel/close Paystack on paid inspection booking and verify booking is NOT marked paid; verify free inspections still confirm without escrow checkbox and REM-04/T24/Client-R01/R02 flows remain intact. | **NOT RUN** |
+| **QA-01** | M-06 Boost Credits Available | Log in as a Prime user with `prime_access.units_balance >= 1`; open Boost Listing and verify exact remaining credit count displays (no hardcoded `"7 Days"` / `"1 Credit"`). | **PASS** |
+| **QA-02** | M-06 Boost Credits Exhausted | With `prime_access.units_balance === 0`, verify Prime card shows exhausted notice, button shows `"Prime Boost Credits Used"`, and tapping displays the exhausted-credits modal without calling `/boost/prime`. | **PASS** |
+| **QA-03** | M-06 Entitlement Refresh After Boost | After applying a Prime boost (in a safe test environment), verify remaining credits and property boost status refresh automatically without relogging. | **PASS** |
+| **QA-04** | M-07 Cancellation Disclosure Accuracy | Open Subscriptions → tap **Cancel** on an active recurring subscription; verify modal accurately states period-end access and the non-guaranteed refund policy. | **PASS** |
+| **QA-05** | M-07 Cancellation Failure & Retry | Trigger a cancellation error (e.g., offline) and verify error modal title reads **"Cancellation Failed"** (not `"Subscription Cancelled"`) and allows retry once online. | **PASS** |
+| **QA-06** | M-08 Wallet Balance Display | Verify Subscriptions and Boost checkout read real `available_balance` from `GET /user/wallet` in NGN (`₦`) with no `"wallet points"` copy. | **PASS** |
+| **QA-07** | M-08 Insufficient / Frozen Wallet Funds | With wallet balance lower than plan price (or frozen wallet), verify checkout routes cleanly to Paystack without offering invalid wallet debit or client-side deduction. | **PASS** |
+| **QA-08** | M-08 Authorized Checkout (Safe Test Env) | With sufficient wallet balance in a safe test environment, verify **Choose Payment Method** offers **Pay with Wallet** vs **Pay with Paystack**, sends `payment_method`, and refreshes wallet/entitlements on completion. | **PASS** |
+| **QA-09** | M-15 Inspection Fee Before Confirmation | **Host:** Verify **Inspection Payout & Platform Fee** card calculates `platform_fee` & `net_payout` dynamically from `inspection_fee.freemium_rules` in Step 2 and host Calendar cards (and `₦0` for free inspections). **Tenant:** Verify **Inspection Escrow & Protection Policy** + checkbox appear before Pay & Confirm on paid inspections and disable payment until checked. | **PASS** |
+| **QA-10** | M-15 Cancellation, Failure & Regressions | Cancel/close Paystack on paid inspection booking and verify booking is NOT marked paid; verify free inspections still confirm without escrow checkbox and REM-04/T24/Client-R01/R02 flows remain intact. | **PASS** |
+
+**Manual QA Observations:** None — all 10 groups passed cleanly on physical device.
 
 ---
 
@@ -105,6 +107,6 @@ Zero Git mutations were executed. All implementation changes remain unstaged and
 
 ## 6. Acceptance Status
 
-- **Status:** **HOLD — Pending Owner Physical Device Manual QA (QA-01 through QA-10).**
-- Client-R03 will not be marked complete until Manual QA passes and is approved by the project owner.
+- **Status:** **COMPLETE & ACCEPTED** — Business rules approved, Automated QA (`tsc --noEmit`, 13/13 Client-R03, 17/17 Client-R02, 15/15 Client-R01, 10/10 Phase 2) and **10/10 physical device Manual QA checks (QA-01 through QA-10)** passed with zero failures.
+- **Git State:** All modified and new files remain unstaged and uncommitted on branch `devs` (`9e93c45e12a7c5cdba27f1f6d604752ef7086ccd`) for the project owner to review and commit.
 
