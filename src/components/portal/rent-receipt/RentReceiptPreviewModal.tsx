@@ -9,7 +9,6 @@ import {
   RentReceiptFormValues,
 } from '@/utils/rentReceiptForm';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
 import {
   Modal,
   ScrollView,
@@ -47,15 +46,15 @@ export function RentReceiptPreviewModal({
     values.paymentMethod === 'other' && values.paymentMethodOther.trim()
       ? values.paymentMethodOther.trim()
       : RENT_RECEIPT_PAYMENT_METHOD_OPTIONS.find(
-          (o) => o.value === values.paymentMethod
-        )?.label || values.paymentMethod;
+        (o) => o.value === values.paymentMethod
+      )?.label || values.paymentMethod;
 
   const appliedToLabel =
     values.amountAppliedTo === 'other' && values.amountAppliedToOther.trim()
       ? values.amountAppliedToOther.trim()
       : RENT_RECEIPT_AMOUNT_APPLIED_OPTIONS.find(
-          (o) => o.value === values.amountAppliedTo
-        )?.label || values.amountAppliedTo;
+        (o) => o.value === values.amountAppliedTo
+      )?.label || values.amountAppliedTo;
 
   const tenantDisplayName =
     values.mode === 'tenancy'
@@ -65,9 +64,9 @@ export function RentReceiptPreviewModal({
   const propertyDisplayAddress =
     values.mode === 'tenancy'
       ? selectedTenancy?.property_address ||
-        selectedTenancy?.property_title ||
-        values.rentalPropertyAddress ||
-        'Linked Tenancy Property'
+      selectedTenancy?.property_title ||
+      values.rentalPropertyAddress ||
+      'Linked Tenancy Property'
       : values.rentalPropertyAddress.trim();
 
   const hasOutstandingBalance =
@@ -113,12 +112,12 @@ export function RentReceiptPreviewModal({
           showsVerticalScrollIndicator={false}
         >
           {/* Draft Disclaimer Banner */}
-          <View style={styles.draftNotice}>
+          {/* <View style={styles.draftNotice}>
             <Ionicons name="information-circle-outline" size={18} color="#B45309" />
             <Text style={styles.draftNoticeText}>
               This is a pre-issue review of your entered details — not an official receipt or server PDF yet. Official receipt number and verification hash will be assigned by the server once you confirm.
             </Text>
-          </View>
+          </View> */}
 
           {/* Receipt Preview Card */}
           <View style={styles.receiptCard}>
@@ -202,7 +201,7 @@ export function RentReceiptPreviewModal({
             </View>
             <View style={styles.footerBtnHalf}>
               <AppButton
-                title={isSubmitting ? 'Issuing...' : 'Confirm & Issue Receipt'}
+                title={isSubmitting ? 'Issuing...' : 'Issue Receipt'}
                 onPress={onConfirm}
                 loading={isSubmitting}
                 disabled={isSubmitting}
