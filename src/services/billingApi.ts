@@ -47,7 +47,7 @@ export const billingApi = api.injectEndpoints({
         body,
       }),
       transformResponse: (response: ApiResponse<CheckoutResponse>) => response.data,
-      invalidatesTags: ['Billing'],
+      invalidatesTags: ['Billing', 'Wallet', 'Ledger'],
     }),
 
     // Property Boost Status (GET /properties/:property_id/boost)
@@ -68,7 +68,7 @@ export const billingApi = api.injectEndpoints({
         body,
       }),
       transformResponse: (response: ApiResponse<CheckoutResponse>) => response.data,
-      invalidatesTags: ['Billing', 'Properties'],
+      invalidatesTags: ['Billing', 'Properties', 'Wallet', 'Ledger'],
     }),
 
     // Apply Prime Listing Boost (POST /properties/:property_id/boost/prime)

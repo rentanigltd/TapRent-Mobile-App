@@ -4,6 +4,8 @@ import {
   useGetEntitlementsQuery,
   useInitiateCheckoutMutation,
 } from '@/services/billingApi';
+import { useGetWalletQuery } from '@/services/walletApi';
+import { extractAvailableWalletBalance } from '@/utils/billingHelpers';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -268,15 +270,19 @@ export function usePremium() {
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [checkoutReference, setCheckoutReference] = useState<string | null>(null);
 
-  // Points & Wallet Payment Checkout state (Document 3.17)
+  // Authoritative NGN Wallet balance for checkout (M-08)
+  const { data: walletRes, refetch: refetchWallet } = useGetWalletQuery();
+  const { availableBalance: walletCashBalance, isFrozen: isWalletFrozen } = useMemo(
+    () => extractAvailableWalletBalance(walletRes),
+    [walletRes]
+  );
   const [isPaymentOptionsModalVisible, setIsPaymentOptionsModalVisible] = useState(false);
   const [applyRewardPoints, setApplyRewardPoints] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'card' | 'wallet'>('card');
-  const walletCashBalance = 0;
   const userRewardPoints = 0;
 
-  const pointsDiscount = applyRewardPoints ? Math.min(plan.price, userRewardPoints) : 0;
-  const finalPriceNgn = Math.max(0, plan.price - pointsDiscount);
+  const pointsDiscount = 0;
+  const finalPriceNgn = Math.max(0, plan.price);
 
   // Active entitlement for current service (strictly server-authoritative)
   const currentEntitlement = entitlements?.find((e) => e.service_code === plan.serviceCode);
@@ -303,16 +309,27 @@ export function usePremium() {
     setIsPaymentOptionsModalVisible(false);
 
     if (selectedPaymentMethod === 'wallet') {
-      toast.error('Wallet payments are temporarily unavailable. Please pay with card via Paystack.');
-      return;
+      if (isWalletFrozen) {
+        toast.error('Your wallet is currently frozen. Please pay with Paystack.');
+        return;
+      }
+      if (walletCashBalance < plan.price) {
+        toast.error(
+          `Insufficient wallet balance (₦${walletCashBalance.toLocaleString()} available). Please top up or pay with Paystack.`
+        );
+        return;
+      }
     }
 
-    // Card / Paystack payment
+    const paymentMethod: 'wallet' | 'paystack' =
+      selectedPaymentMethod === 'wallet' ? 'wallet' : 'paystack';
+
     try {
       const planIdToUse = plan.id;
       const checkoutRes: any = await initiateCheckout({
         plan_id: planIdToUse,
         state: selectedState || 'Lagos',
+        payment_method: paymentMethod,
         redirect_url: 'https://taprent.ng/billing/callback',
       }).unwrap();
 
@@ -332,12 +349,22 @@ export function usePremium() {
         checkoutRes?.access_code ||
         null;
 
+      if (paymentMethod === 'wallet' && !url) {
+        modal.success({
+          title: 'Subscription Activated',
+          message:
+            checkoutRes?.message ||
+            `Your ${plan.title} is now active using your wallet balance.`,
+        });
+        await Promise.all([refetchEntitlements(), refetchWallet()]);
+        return;
+      }
+
       if (url && typeof url === 'string') {
         setCheckoutUrl(url);
         setCheckoutReference(ref);
         setIsCheckoutModalVisible(true);
       } else {
-        console.warn('No checkout URL returned:', checkoutRes);
         modal.error({
           title: 'Checkout Error',
           message: checkoutRes?.message || checkoutRes?.error || 'No payment checkout URL returned from server.',
@@ -345,7 +372,6 @@ export function usePremium() {
         refetchEntitlements();
       }
     } catch (err: any) {
-      console.error('[Checkout] Full error:', err);
       const errorMsg =
         err?.data?.error ||
         err?.data?.message ||

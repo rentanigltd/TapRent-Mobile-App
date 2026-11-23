@@ -187,17 +187,14 @@ export default function SubscriptionsAndServicesScreen() {
                         <TouchableOpacity
                           style={styles.cancelSubBtn}
                           onPress={() => {
-                            console.log('[Premium] Cancel button clicked for sub:', sub.id, sub);
                             modal.info({
                               title: 'Cancel Subscription',
-                              message: 'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.',
+                              message:
+                                'Are you sure you want to cancel this recurring subscription? You will retain access until the end of your current period.\n\nRefund Policy: Pay-as-you-go services are non-refundable. Other subscriptions may be eligible for a partial refund subject to manual review by Support, less prorated charges and applicable processing fees. Cancelling does not guarantee a refund.',
                               cancelLabel: 'Keep Active',
                               confirmLabel: 'Yes, Cancel',
-                              onCancel: () => {
-                                console.log('[Premium] Cancel modal dismissed by user');
-                              },
+                              onCancel: () => {},
                               onConfirm: async () => {
-                                console.log('[Premium] Modal onConfirm triggered for sub.id:', sub.id);
                                 await handleCancelSubscription(sub.id);
                               },
                             });

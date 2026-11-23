@@ -1,10 +1,13 @@
+import { InspectionPayoutNoticeCard } from "@/components/billing/InspectionPayoutNoticeCard";
 import { ConfigureSlotsCard } from "@/components/listing/ConfigureSlotsCard";
 import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import { useGetEntitlementsQuery } from "@/services/billingApi";
 import { InspectionSlot } from "@/types/inspection";
 import { ListingStatus, ListingType } from "@/types/property";
+import { extractInspectionFeeRules } from "@/utils/billingHelpers";
 import { DraftInspectionSlotConfig } from "@/utils/listingSlots";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -361,6 +364,17 @@ export function StepTwoFeaturesForm({
   const effectiveSetLegalFee = setLegalFee || setAgreementFee || (() => {});
   const effectiveUtilityCost = utilityCost ?? "";
   const effectiveSetUtilityCost = setUtilityCost || (() => {});
+
+  const { data: billingEntitlements = [] } = useGetEntitlementsQuery();
+  const inspectionFeeRules = useMemo(
+    () => extractInspectionFeeRules(billingEntitlements),
+    [billingEntitlements]
+  );
+  const parsedInspectionFee = useMemo(() => {
+    const cleaned = String(inspectionFee || "").replace(/[^0-9.]/g, "");
+    const num = parseFloat(cleaned);
+    return Number.isFinite(num) && num > 0 ? num : 0;
+  }, [inspectionFee]);
 
   const isSale = listingStatus === "for_sale";
   const priceHeroLabel = isSale
@@ -1177,6 +1191,12 @@ export function StepTwoFeaturesForm({
             />
           </View>
         </View>
+
+        {/* Host Inspection Payout & Platform Fee Disclosure (M-15) */}
+        <InspectionPayoutNoticeCard
+          grossFee={parsedInspectionFee}
+          feeRules={inspectionFeeRules}
+        />
       </View>
 
       {/* ============================================================== */}

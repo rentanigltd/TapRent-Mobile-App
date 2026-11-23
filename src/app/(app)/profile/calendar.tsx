@@ -11,10 +11,13 @@ import {
   useGetInspectionInventoryLogQuery,
 } from '@/services/inspectionApi';
 import { PaystackCheckoutModal } from '@/components/billing';
+import { InspectionPayoutNoticeCard } from '@/components/billing/InspectionPayoutNoticeCard';
+import { useGetEntitlementsQuery } from '@/services/billingApi';
+import { extractInspectionFeeRules } from '@/utils/billingHelpers';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
   ActivityIndicator,
@@ -213,6 +216,12 @@ export default function CalendarScreen() {
     handleCalendarPaystackSuccess,
     handleCalendarPaystackClose,
   } = useCalendar();
+
+  const { data: billingEntitlements = [] } = useGetEntitlementsQuery();
+  const inspectionFeeRules = useMemo(
+    () => extractInspectionFeeRules(billingEntitlements),
+    [billingEntitlements]
+  );
 
   const searchParams = useLocalSearchParams<{
     verifyInspectionId?: string;
@@ -687,6 +696,15 @@ export default function CalendarScreen() {
           </View>
         )
         }
+
+        {/* Host Inspection Payout & Platform Fee Notice (M-15) */}
+        {!isTenant && Number(item.inspectionFee) > 0 && !isCancelled && (
+          <InspectionPayoutNoticeCard
+            grossFee={Number(item.inspectionFee)}
+            feeRules={inspectionFeeRules}
+            compact
+          />
+        )}
 
         {
           !isCompleted && !isCancelled ? (

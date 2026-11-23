@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function InspectionBookingScreen() {
   const [safetyModalVisible, setSafetyModalVisible] = useState(false);
+  const [escrowPolicyAccepted, setEscrowPolicyAccepted] = useState(false);
   const {
     router,
     monthTitle,
@@ -257,14 +258,70 @@ export default function InspectionBookingScreen() {
           </Text>
         )}
 
+        {/* Pre-Confirmation Inspection Escrow & Protection Policy (M-15) */}
+        {inspectionFeeNum > 0 && (
+          <View style={styles.policyCard}>
+            <View style={styles.policyHeaderRow}>
+              <Ionicons name="shield-checkmark" size={18} color={Palette.primary.darkGreen} />
+              <Text style={styles.policyTitle}>Inspection Escrow & Protection Policy</Text>
+            </View>
+
+            <View style={styles.policyBlock}>
+              <Text style={styles.policyBlockHeading}>Escrow Protection</Text>
+              <Text style={styles.policyBlockBody}>
+                Your inspection fee of {inspectionFeeDisplay} is held securely in Renta Escrow. Funds are never released to the host upfront. Payout only happens after both you and the host confirm the inspection took place.
+              </Text>
+            </View>
+
+            <View style={styles.policyBlock}>
+              <Text style={styles.policyBlockHeading}>Non-Refundable Escrow & Community Rating</Text>
+              <Text style={styles.policyBlockBody}>
+                • In accordance with Renta platform rules, inspection fees are non-refundable once booked.{'\n'}
+                • If a host does not show up, misrepresents the property, or cancels unfairly, funds remain locked in escrow against unauthorized payout.{'\n'}
+                • You have direct platform enforcement: after your inspection window, submit a 1–10 Property Inventory Rating and review. Your rating directly alerts future renters, protects the community, and impacts the host&apos;s reputation.
+              </Text>
+            </View>
+
+            <View style={styles.policyBlock}>
+              <Text style={styles.policyBlockHeading}>Rescheduling</Text>
+              <Text style={styles.policyBlockBody}>
+                If your timing changes, please message the host in-app to agree on a new slot time before your scheduled window.
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.policyCheckboxRow}
+              activeOpacity={0.8}
+              onPress={() => setEscrowPolicyAccepted((prev) => !prev)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: escrowPolicyAccepted }}
+            >
+              <View
+                style={[
+                  styles.policyCheckboxBox,
+                  escrowPolicyAccepted && styles.policyCheckboxBoxChecked,
+                ]}
+              >
+                {escrowPolicyAccepted && (
+                  <Ionicons name="checkmark" size={14} color={Palette.neutrals.white} />
+                )}
+              </View>
+              <Text style={styles.policyCheckboxLabel}>
+                I understand that my inspection fee is held in escrow until dual confirmation and agree to Renta&apos;s Inspection & Rating Policy.
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Action Button */}
         <TouchableOpacity
           style={[
             styles.confirmBtn,
-            (!selectedSlotId || isBooking) && styles.confirmBtnDisabled,
+            (!selectedSlotId || isBooking || (inspectionFeeNum > 0 && !escrowPolicyAccepted)) &&
+              styles.confirmBtnDisabled,
           ]}
           activeOpacity={0.85}
-          disabled={!selectedSlotId || isBooking}
+          disabled={!selectedSlotId || isBooking || (inspectionFeeNum > 0 && !escrowPolicyAccepted)}
           onPress={handleConfirmSchedule}
         >
           {isBooking ? (
@@ -657,6 +714,71 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
     textAlign: 'center',
     marginVertical: 4,
+  },
+  policyCard: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    padding: SpacingScale.md,
+    gap: 10,
+  },
+  policyHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  policyTitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
+    flexShrink: 1,
+  },
+  policyBlock: {
+    gap: 3,
+  },
+  policyBlockHeading: {
+    ...Typography.caption,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    fontSize: 12,
+  },
+  policyBlockBody: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    color: Palette.neutrals.charcoal,
+    fontSize: 11.5,
+    lineHeight: 17,
+  },
+  policyCheckboxRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+  },
+  policyCheckboxBox: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.neutrals.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  policyCheckboxBoxChecked: {
+    backgroundColor: Palette.primary.darkGreen,
+  },
+  policyCheckboxLabel: {
+    ...Typography.caption,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    fontSize: 11.5,
+    lineHeight: 17,
+    flex: 1,
   },
   confirmBtn: {
     backgroundColor: Palette.primary.darkGreen,

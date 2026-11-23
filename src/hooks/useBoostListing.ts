@@ -8,12 +8,19 @@ import {
   billingApi,
   useBoostPrimeListingMutation,
   useGetCatalogQuery,
+  useGetEntitlementsQuery,
   useGetPropertyBoostStatusQuery,
   useInitiatePropertyBoostCheckoutMutation,
 } from "@/services/billingApi";
 import { useGetMyPropertiesQuery } from "@/services/propertiesApi";
 import { useGetUserProfileQuery } from "@/services/userApi";
+import { useGetWalletQuery } from "@/services/walletApi";
 import { Property } from "@/types/property";
+import {
+  extractAvailableWalletBalance,
+  isPrimeCreditExhaustedError,
+  resolvePrimeBoostCredits,
+} from "@/utils/billingHelpers";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -155,6 +162,24 @@ export function useBoostListing() {
     isPrimeUserFromAuth || userProfileRes?.data?.is_prime_user,
   );
 
+  // Authoritative Prime boost credits strictly from `prime_access.units_balance`
+  const {
+    data: entitlements = [],
+    isFetching: isEntitlementsLoading,
+    refetch: refetchEntitlements,
+  } = useGetEntitlementsQuery();
+  const {
+    primeCreditsRemaining,
+    isCreditsExhausted: isPrimeCreditsExhausted,
+  } = useMemo(() => resolvePrimeBoostCredits(entitlements), [entitlements]);
+
+  // Authoritative NGN wallet balance for wallet checkout (M-08)
+  const { data: walletRes, refetch: refetchWallet } = useGetWalletQuery();
+  const {
+    availableBalance: walletAvailableBalance,
+    isFrozen: isWalletFrozen,
+  } = useMemo(() => extractAvailableWalletBalance(walletRes), [walletRes]);
+
   const [boostPrimeListing, { isLoading: isApplyingPrimeBoost }] =
     useBoostPrimeListingMutation();
 
@@ -195,31 +220,54 @@ export function useBoostListing() {
       return;
     }
 
+    if (isPrimeCreditsExhausted) {
+      modal.info({
+        title: "Prime Boost Credits Exhausted",
+        message:
+          "You have used all available Prime boost credits for your current billing period. To boost another listing now, please choose one of the boost packages below.",
+      });
+      return;
+    }
+
     if (isApplyingPrimeBoost) {
       return;
     }
 
+    const creditNote =
+      primeCreditsRemaining !== null
+        ? ` (${primeCreditsRemaining} Prime boost credit${primeCreditsRemaining === 1 ? "" : "s"} remaining).`
+        : ".";
+
     modal.info({
       title: "Apply Prime Boost",
-      message: `Boost "${selectedProperty?.title || "your property"}" for 7 days using your Prime membership? (1 Prime Boost credit will be applied at ₦0).`,
+      message: `Boost "${selectedProperty?.title || "your property"}" using your Prime boost credit at ₦0${creditNote}`,
       confirmLabel: "Confirm Boost (₦0)",
       cancelLabel: "Cancel",
       onConfirm: async () => {
         try {
           const res: any = await boostPrimeListing(selectedPropertyId).unwrap();
           if (res && (res.success === false || res.error)) {
-            modal.error({
-              title: "Prime Boost Failed",
-              message:
-                res.error || res.message,
-            });
+            const errMsg = res.error || res.message || "Unable to apply Prime boost.";
+            await refetchEntitlements();
+            if (isPrimeCreditExhaustedError(errMsg)) {
+              modal.info({
+                title: "Prime Boost Credits Exhausted",
+                message:
+                  "You have used all available Prime boost credits for your current billing period. To boost another listing now, please choose one of the boost packages below.",
+              });
+            } else {
+              modal.error({
+                title: "Prime Boost Failed",
+                message: errMsg,
+              });
+            }
             return;
           }
           modal.success({
             title: "Prime Boost Activated!",
-            message: res?.message,
+            message: res?.message || "Your listing has been boosted with your Prime benefit.",
           });
-          refetchBoostStatus();
+          await Promise.all([refetchBoostStatus(), refetchEntitlements()]);
           dispatch(billingApi.util.invalidateTags(["Billing", "Properties"]));
           setTimeout(() => {
             router.back();
@@ -227,11 +275,20 @@ export function useBoostListing() {
         } catch (err: any) {
           console.error("[PrimeBoost] Error:", err);
           const errorMsg =
-            err?.data?.error || err?.data?.message || err?.message;
-          modal.error({
-            title: "Prime Boost Error",
-            message: errorMsg,
-          });
+            err?.data?.error || err?.data?.message || err?.message || "Unable to apply Prime boost.";
+          await refetchEntitlements();
+          if (isPrimeCreditExhaustedError(errorMsg)) {
+            modal.info({
+              title: "Prime Boost Credits Exhausted",
+              message:
+                "You have used all available Prime boost credits for your current billing period. To boost another listing now, please choose one of the boost packages below.",
+            });
+          } else {
+            modal.error({
+              title: "Prime Boost Error",
+              message: errorMsg,
+            });
+          }
         }
       },
     });
@@ -250,6 +307,84 @@ export function useBoostListing() {
       return false;
     }
   }, [refetchBoostStatus, selectedPropertyId]);
+
+  const executeBoostCheckout = async (paymentMethod: "paystack" | "wallet") => {
+    if (!selectedPropertyId || !activePkg) return;
+    if (isInitiatingCheckout || isCheckoutModalVisible) return;
+
+    try {
+      const targetState = selectedProperty?.address?.state || "Lagos";
+
+      const res: any = await initiateBoostCheckout({
+        property_id: selectedPropertyId,
+        plan_id: activePkg.id,
+        payment_method: paymentMethod,
+        state: targetState,
+      }).unwrap();
+
+      const url =
+        (typeof res === "string" ? res : null) ||
+        res?.authorization_url ||
+        res?.checkout_url ||
+        res?.payment_url ||
+        res?.url ||
+        res?.data?.authorization_url ||
+        res?.data?.checkout_url ||
+        res?.data?.payment_url;
+
+      const ref =
+        res?.reference || res?.data?.reference || res?.access_code || null;
+
+      if (paymentMethod === "wallet" && !url) {
+        modal.success({
+          title: "Boost Activated",
+          message:
+            res?.message ||
+            (activePkg?.title
+              ? `Your listing is now boosted with ${activePkg.title} using your wallet balance.`
+              : "Your listing is now boosted using your wallet balance."),
+        });
+        await Promise.all([
+          refetchBoostStatus(),
+          refetchEntitlements(),
+          refetchWallet(),
+        ]);
+        dispatch(
+          billingApi.util.invalidateTags(["Billing", "Properties", "Wallet", "Ledger"])
+        );
+        setTimeout(() => {
+          router.back();
+        }, 1200);
+        return;
+      }
+
+      if (url && typeof url === "string") {
+        setCheckoutUrl(url);
+        setCheckoutReference(ref);
+        setIsCheckoutModalVisible(true);
+      } else {
+        modal.error({
+          title: "Payment Error",
+          message:
+            res?.message ||
+            res?.error ||
+            "Failed to retrieve secure Paystack checkout authorization URL from server.",
+        });
+      }
+    } catch (err: any) {
+      console.error("[PropertyBoostCheckout] Error:", err);
+      const errorMessage =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Could not initiate boost checkout. Please try again.";
+
+      modal.error({
+        title: "Checkout Error",
+        message: errorMessage,
+      });
+    }
+  };
 
   const handleApplyBoost = async () => {
     if (!selectedPropertyId) {
@@ -273,59 +408,27 @@ export function useBoostListing() {
       return;
     }
 
-    try {
-      const targetState =
-        selectedProperty?.address?.state || "Lagos";
-
-      console.log(
-        `[Initiating Property Boost Checkout]: Property ${selectedPropertyId}, Plan ${activePkg.id}, State ${targetState}`
-      );
-
-      const res: any = await initiateBoostCheckout({
-        property_id: selectedPropertyId,
-        plan_id: activePkg.id,
-        state: targetState,
-      }).unwrap();
-
-      const url =
-        (typeof res === "string" ? res : null) ||
-        res?.authorization_url ||
-        res?.checkout_url ||
-        res?.payment_url ||
-        res?.url ||
-        res?.data?.authorization_url ||
-        res?.data?.checkout_url ||
-        res?.data?.payment_url;
-
-      const ref =
-        res?.reference || res?.data?.reference || res?.access_code || null;
-
-      if (url && typeof url === "string") {
-        setCheckoutUrl(url);
-        setCheckoutReference(ref);
-        setIsCheckoutModalVisible(true);
-      } else {
-        modal.error({
-          title: "Payment Error",
-          message:
-            res?.message ||
-            res?.error ||
-            "Failed to retrieve secure Paystack checkout authorization URL from server.",
-        });
-      }
-    } catch (err: any) {
-      console.error("[PropertyBoostCheckout] Error:", err);
-      const errorMessage =
-        err?.data?.error ||
-        err?.data?.message ||
-        err?.message ||
-        "Could not initiate Paystack checkout. Please verify property ownership permissions and try again.";
-
-      modal.error({
-        title: "Checkout Error",
-        message: errorMessage,
+    if (
+      !isWalletFrozen &&
+      activePkg.priceAmount > 0 &&
+      walletAvailableBalance >= activePkg.priceAmount
+    ) {
+      modal.info({
+        title: "Choose Payment Method",
+        message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your Renta Wallet. Would you like to pay for ${activePkg.title} (${activePkg.price}) using your wallet balance or Paystack?`,
+        confirmLabel: "Pay with Wallet",
+        cancelLabel: "Pay with Paystack",
+        onConfirm: () => {
+          void executeBoostCheckout("wallet");
+        },
+        onCancel: () => {
+          void executeBoostCheckout("paystack");
+        },
       });
+      return;
     }
+
+    await executeBoostCheckout("paystack");
   };
 
   const handleCheckoutSuccess = useCallback(() => {
@@ -380,6 +483,11 @@ export function useBoostListing() {
     isBoostStatusLoading,
     isInitiatingCheckout,
     isPrimeUser,
+    primeCreditsRemaining,
+    isPrimeCreditsExhausted,
+    isEntitlementsLoading,
+    walletAvailableBalance,
+    isWalletFrozen,
     isApplyingPrimeBoost,
     handleApplyPrimeBoost,
     // Paystack checkout modal props

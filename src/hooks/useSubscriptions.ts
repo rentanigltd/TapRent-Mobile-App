@@ -8,6 +8,7 @@ import {
 } from "@/services/billingApi";
 import { useGetWalletQuery } from "@/services/walletApi";
 import { BillingPlan } from "@/types/billing";
+import { extractAvailableWalletBalance } from "@/utils/billingHelpers";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -109,7 +110,11 @@ export function useSubscriptions() {
     useCancelSubscriptionMutation();
 
   const [initiateCheckout] = useInitiateCheckoutMutation();
-  const { data: walletRes } = useGetWalletQuery();
+  const { data: walletRes, refetch: refetchWallet } = useGetWalletQuery();
+  const {
+    availableBalance: walletAvailableBalance,
+    isFrozen: isWalletFrozen,
+  } = useMemo(() => extractAvailableWalletBalance(walletRes), [walletRes]);
 
   const isRefreshing =
     isEntitlementsFetching || isCatalogFetching || isSubscriptionsFetching;
@@ -119,25 +124,25 @@ export function useSubscriptions() {
       refetchEntitlements(),
       refetchCatalog(),
       refetchSubscriptions(),
+      refetchWallet(),
     ]);
   };
 
   const handleCancelSubscription = async (id: string, reason?: string) => {
-    console.log('[useSubscriptions] handleCancelSubscription called with id:', id, 'reason:', reason);
     try {
       const payload = {
         id,
         reason: reason || 'User requested cancellation',
       };
-      console.log('[useSubscriptions] Executing cancelSubscription with payload:', payload);
       const response = await cancelSubscription(payload).unwrap();
-      console.log('[useSubscriptions] cancel sub response:', response);
       if (response.success) {
         toast.success(response.message || 'Subscription cancelled successfully.');
         setTimeout(() => {
           modal.success({
             title: 'Subscription Cancelled',
-            message: response.message || 'Subscription cancelled successfully.',
+            message:
+              response.message ||
+              'Your subscription has been cancelled. You will retain access until the end of your current billing period.',
           });
         }, 350);
         await handleRefresh();
@@ -145,8 +150,8 @@ export function useSubscriptions() {
         toast.error(response.message || 'Failed to cancel subscription.');
         setTimeout(() => {
           modal.error({
-            title: 'Subscription Cancelled',
-            message: response.message || 'Failed to cancel subscription.',
+            title: 'Cancellation Failed',
+            message: response.message || 'Failed to cancel subscription. Please try again.',
           });
         }, 350);
       }
@@ -157,7 +162,7 @@ export function useSubscriptions() {
       toast.error(msg);
       setTimeout(() => {
         modal.error({
-          title: 'Subscription Cancelled',
+          title: 'Cancellation Failed',
           message: msg,
         });
       }, 350);
@@ -182,9 +187,7 @@ export function useSubscriptions() {
       return;
     }
 
-    const walletData = walletRes?.data as any;
-    const walletBalance = Number(walletData?.balance_amount ?? walletData?.balance ?? 0);
-    const planPrice = Number(plan.price || plan.price_ngn || 0);
+    const planPrice = Number(plan.price_ngn ?? plan.price ?? 0);
 
     const executeCheckout = async (paymentMethod: 'paystack' | 'wallet') => {
       try {
@@ -195,8 +198,7 @@ export function useSubscriptions() {
           plan_id: plan.id,
           redirect_url: "https://taprent.ng/billing/callback",
           payment_method: paymentMethod,
-          use_wallet_points: paymentMethod === 'wallet',
-        } as any).unwrap();
+        }).unwrap();
 
         const url =
           (typeof res === "string" ? res : null) ||
@@ -217,9 +219,15 @@ export function useSubscriptions() {
         if (paymentMethod === 'wallet' && !url) {
           modal.success({
             title: "Plan Activated",
-            message: `${plan.name} has been successfully activated using your wallet points!`,
+            message:
+              res?.message ||
+              `${plan.name} has been successfully activated using your wallet balance.`,
           });
-          await refetchEntitlements();
+          await Promise.all([
+            refetchEntitlements(),
+            refetchSubscriptions(),
+            refetchWallet(),
+          ]);
           return;
         }
 
@@ -235,9 +243,8 @@ export function useSubscriptions() {
           await refetchEntitlements();
         }
       } catch (err: any) {
-        console.log("checkout error", err);
         modal.error({
-          title: "Error",
+          title: "Checkout Error",
           message: err?.data?.message || err?.data?.error || err?.message || "Failed to initiate payment",
         });
       } finally {
@@ -245,17 +252,17 @@ export function useSubscriptions() {
       }
     };
 
-    if (walletBalance >= planPrice && planPrice > 0) {
+    if (!isWalletFrozen && walletAvailableBalance >= planPrice && planPrice > 0) {
       modal.info({
-        title: "Payment Option",
-        message: `You have ₦${walletBalance.toLocaleString()} available in your wallet. Would you like to use your wallet balance to pay for ${plan.name} (₦${planPrice.toLocaleString()})?`,
+        title: "Choose Payment Method",
+        message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your Renta Wallet. Would you like to pay for ${plan.name} (₦${planPrice.toLocaleString()}) using your wallet balance or Paystack?`,
         confirmLabel: "Pay with Wallet",
         cancelLabel: "Pay with Paystack",
         onConfirm: () => {
-          executeCheckout('wallet');
+          void executeCheckout('wallet');
         },
         onCancel: () => {
-          executeCheckout('paystack');
+          void executeCheckout('paystack');
         },
       });
       return;

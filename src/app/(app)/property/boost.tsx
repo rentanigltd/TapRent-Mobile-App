@@ -33,6 +33,10 @@ export default function BoostListingScreen() {
     boostStatus,
     isInitiatingCheckout,
     isPrimeUser,
+    primeCreditsRemaining,
+    isPrimeCreditsExhausted,
+    walletAvailableBalance,
+    isWalletFrozen,
     isApplyingPrimeBoost,
     handleApplyPrimeBoost,
     isCheckoutModalVisible,
@@ -183,19 +187,30 @@ export default function BoostListingScreen() {
                 <Ionicons name="flash" size={13} color="#B45309" />
                 <Text style={styles.primeBadgeText}>PRIME BENEFIT</Text>
               </View>
-              <Text style={styles.primeFreeTag}>₦0 / 1 Credit</Text>
+              <Text style={styles.primeFreeTag}>
+                {primeCreditsRemaining !== null
+                  ? `${primeCreditsRemaining} Credit${primeCreditsRemaining === 1 ? "" : "s"} Remaining`
+                  : "Prime Boost"}
+              </Text>
             </View>
             <Text style={styles.primeTitle}>Prime Listing Boost</Text>
             <Text style={styles.primeDescription}>
-              As a verified Prime member, boost your property to the top of search and sponsored feeds for 7 days at ₦0.
+              {isPrimeCreditsExhausted
+                ? "You have used all available Prime boost credits for your current billing period. Choose a boost package below to promote another listing."
+                : "As a verified Prime member, apply an available Prime boost credit to feature your listing at ₦0."}
             </Text>
             <TouchableOpacity
               style={[
                 styles.primeBoostBtn,
-                (isApplyingPrimeBoost || !selectedPropertyId) && styles.primeBoostBtnDisabled,
+                (isApplyingPrimeBoost || !selectedPropertyId || isPrimeCreditsExhausted) &&
+                  styles.primeBoostBtnDisabled,
               ]}
               activeOpacity={0.85}
               onPress={() => {
+                if (isPrimeCreditsExhausted) {
+                  handleApplyPrimeBoost();
+                  return;
+                }
                 if (!selectedPropertyId) {
                   if (myProperties.length > 0) {
                     setIsPropertyPickerOpen(true);
@@ -214,14 +229,20 @@ export default function BoostListingScreen() {
               {isApplyingPrimeBoost ? (
                 <ActivityIndicator size="small" color={Palette.neutrals.white} />
               ) : (
-                <Ionicons name="flash" size={16} color={Palette.neutrals.white} />
+                <Ionicons
+                  name={isPrimeCreditsExhausted ? "alert-circle-outline" : "flash"}
+                  size={16}
+                  color={Palette.neutrals.white}
+                />
               )}
               <Text style={styles.primeBoostBtnText}>
                 {isApplyingPrimeBoost
                   ? "Applying Boost..."
+                  : isPrimeCreditsExhausted
+                  ? "Prime Boost Credits Used"
                   : !selectedPropertyId
                   ? "Select Listing to Boost"
-                  : "Apply Prime Boost (7 Days)"}
+                  : "Apply Prime Boost (₦0)"}
               </Text>
             </TouchableOpacity>
           </View>

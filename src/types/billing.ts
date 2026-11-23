@@ -66,6 +66,7 @@ export interface ServiceAccess {
 export interface CheckoutPayload {
   plan_id: string;
   state?: string;
+  payment_method?: 'paystack' | 'wallet';
   redirect_url?: string;
 }
 
@@ -93,6 +94,7 @@ export interface PropertyBoostStatus {
 export interface PropertyBoostCheckoutPayload {
   property_id: string;
   plan_id: string;
+  payment_method?: 'paystack' | 'wallet';
   state?: string;
 }
 
