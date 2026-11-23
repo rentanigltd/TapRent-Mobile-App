@@ -1,4 +1,9 @@
-import { MoreHeader, MoreMenuSection, MoreProfileCard } from '@/components/more';
+import {
+  MoreHeader,
+  MoreMenuSection,
+  MoreProfileCard,
+  MoreQuickActions,
+} from '@/components/more';
 import { SpacingScale, Surface } from '@/constants/theme';
 import { useMoreMenu } from '@/hooks/useMoreMenu';
 import React from 'react';
@@ -18,6 +23,7 @@ const More = () => {
     handleSupportPress,
     handleProfilePress,
     handleWalletPress,
+    quickActions,
     menuSections,
   } = useMoreMenu();
 
@@ -42,6 +48,8 @@ const More = () => {
           onPressWallet={handleWalletPress}
         />
 
+        <MoreQuickActions actions={quickActions} />
+
         {menuSections.map((section) => (
           <MoreMenuSection key={section.id} section={section} />
         ))}
@@ -61,7 +69,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: SpacingScale.lg,
+    paddingVertical: SpacingScale.md,
     gap: SpacingScale.lg,
   },
 });

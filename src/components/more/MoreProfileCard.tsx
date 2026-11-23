@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -37,8 +44,23 @@ export const MoreProfileCard: React.FC<MoreProfileCardProps> = React.memo(({
       accessibilityRole="button"
       accessibilityLabel={`Profile for ${userName}`}
     >
-      <View style={styles.avatarHeaderRow}>
-        <UserAvatar name={userName} avatarUrl={userAvatar} size={54} />
+      <View style={styles.identityRow}>
+        <UserAvatar name={userName} avatarUrl={userAvatar} size={52} />
+
+        <View style={styles.identityCopy}>
+          <Text style={styles.userName} numberOfLines={2}>
+            {userName}
+          </Text>
+          <Text style={styles.userSubtitle} numberOfLines={2}>
+            {userEmail}
+          </Text>
+          {userPhone && userPhone !== 'No phone number' ? (
+            <Text style={styles.userPhone} numberOfLines={1}>
+              {userPhone}
+            </Text>
+          ) : null}
+        </View>
+
         <TouchableOpacity
           style={styles.walletIconBtn}
           activeOpacity={0.8}
@@ -52,29 +74,28 @@ export const MoreProfileCard: React.FC<MoreProfileCardProps> = React.memo(({
           <Ionicons
             name="wallet-outline"
             size={20}
-            color={Palette.primary.darkGreen}
+            color={Palette.primary.forestGreen}
           />
         </TouchableOpacity>
       </View>
-
-      <Text style={styles.userName}>{userName}</Text>
-      <Text style={styles.userSubtitle}>
-        {userEmail} | {userPhone}
-      </Text>
 
       <View style={styles.badgesRow}>
         <View style={styles.roleBadge}>
           <Ionicons
             name="shield-checkmark"
             size={12}
-            color={Palette.primary.darkGreen}
+            color={Palette.primary.forestGreen}
           />
           <Text style={styles.roleBadgeText}>{accountType}</Text>
         </View>
 
         {isServiceProvider && tradeCategoryLabel ? (
           <View style={styles.tradeBadge}>
-            <Ionicons name="construct" size={12} color="#D97706" />
+            <Ionicons
+              name="construct-outline"
+              size={12}
+              color={Palette.neutrals.charcoal}
+            />
             <Text style={styles.tradeBadgeText}>{tradeCategoryLabel}</Text>
           </View>
         ) : null}
@@ -86,7 +107,7 @@ export const MoreProfileCard: React.FC<MoreProfileCardProps> = React.memo(({
           <Ionicons
             name="time-outline"
             size={14}
-            color={Palette.primary.darkGreen}
+            color={Palette.primary.forestGreen}
           />
           {planStatusContent}
         </View>
@@ -99,57 +120,56 @@ MoreProfileCard.displayName = 'MoreProfileCard';
 
 const styles = StyleSheet.create({
   profileCard: {
-    backgroundColor: Palette.primary.lightGreen,
-    borderRadius: 20,
-    paddingVertical: SpacingScale.lg,
-    paddingHorizontal: SpacingScale.md,
-    alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#D1FAE5',
-    gap: 6,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
-  avatarHeaderRow: {
-    width: '100%',
-    position: 'relative',
+  identityRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
+    gap: SpacingScale.md,
+  },
+  identityCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   walletIconBtn: {
-    position: 'absolute',
-    right: 4,
-    top: 4,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: Palette.primary.paleGreen,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   userName: {
     ...Typography.h4,
     fontFamily: 'P700',
-    fontSize: 18,
-    color: Palette.primary.darkGreen,
-    marginBottom: 2,
+    fontSize: 17,
+    lineHeight: 22,
+    color: Palette.neutrals.ink,
     textTransform: 'capitalize',
-    textAlign: 'center',
     flexShrink: 1,
     maxWidth: '100%',
   },
   userSubtitle: {
     ...Typography.caption,
     fontFamily: 'P400',
+    fontSize: 12.5,
     color: Palette.neutrals.ash,
-    marginBottom: 6,
-    textAlign: 'center',
+    flexShrink: 1,
+    maxWidth: '100%',
+  },
+  userPhone: {
+    ...Typography.caption,
+    fontFamily: 'P400',
+    fontSize: 12,
+    color: Palette.neutrals.ash,
     flexShrink: 1,
     maxWidth: '100%',
   },
@@ -157,52 +177,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 8,
+    paddingTop: 2,
   },
   roleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    gap: 5,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
   },
   roleBadgeText: {
     ...Typography.caption,
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+    fontSize: 12,
+    color: Palette.primary.forestGreen,
   },
   tradeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 14,
+    gap: 5,
+    backgroundColor: Surface.subtle,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: Surface.hairline,
   },
   tradeBadgeText: {
     ...Typography.caption,
-    fontFamily: 'P700',
-    color: '#D97706',
+    fontFamily: 'P500',
+    fontSize: 12,
+    color: Palette.neutrals.charcoal,
   },
   trialBanner: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 14,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
-    marginTop: 6,
+    borderRadius: Radii.md,
+    marginTop: 2,
     maxWidth: '100%',
   },
 });

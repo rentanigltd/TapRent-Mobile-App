@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -9,75 +16,84 @@ interface WalletHeaderProps {
   title?: string;
 }
 
-export const WalletHeader: React.FC<WalletHeaderProps> = ({
-  onBack,
-  onPremiumPress,
-  title = 'My Wallet',
-}) => {
-  return (
-    <View style={styles.headerBar}>
-      <TouchableOpacity
-        onPress={onBack}
-        style={styles.headerIconBtn}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      >
-        <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
-      </TouchableOpacity>
+export const WalletHeader: React.FC<WalletHeaderProps> = React.memo(
+  ({ onBack, onPremiumPress, title = 'My Wallet' }) => {
+    return (
+      <View style={styles.headerBar}>
+        <TouchableOpacity
+          onPress={onBack}
+          style={styles.headerIconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
+        </TouchableOpacity>
 
-      <Text style={styles.headerTitle}>{title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
 
-      <TouchableOpacity
-        onPress={onPremiumPress}
-        style={styles.premiumBadgeBtn}
-        activeOpacity={0.8}
-        accessibilityRole="button"
-        accessibilityLabel="Prime membership"
-      >
-        <Ionicons name="diamond" size={16} color={Palette.accent.warmGold} />
-        <Text style={styles.premiumBadgeText}>Prime</Text>
-      </TouchableOpacity>
-    </View>
-  );
-};
+        <TouchableOpacity
+          onPress={onPremiumPress}
+          style={styles.premiumBadgeBtn}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Prime membership"
+        >
+          <Ionicons name="diamond-outline" size={15} color={Palette.primary.forestGreen} />
+          <Text style={styles.premiumBadgeText}>Prime</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+);
+
+WalletHeader.displayName = 'WalletHeader';
 
 const styles = StyleSheet.create({
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
+    paddingVertical: 6,
+    gap: SpacingScale.xs,
   },
   headerIconBtn: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 6,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    fontSize: 18,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   premiumBadgeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
+    justifyContent: 'center',
+    gap: 5,
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: 12,
+    borderRadius: Radii.pill,
     borderWidth: 1,
-    borderColor: 'rgba(229, 184, 11, 0.4)',
+    borderColor: Palette.primary.lightGreen,
   },
   premiumBadgeText: {
-    fontSize: 12,
-    fontFamily: 'P700',
-    color: Palette.accent.warmGold,
+    fontSize: 12.5,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
   },
 });

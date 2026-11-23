@@ -1,4 +1,10 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+} from '@/constants/theme';
 import { LedgerTransaction } from '@/types/wallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -10,13 +16,13 @@ interface WalletTransactionItemProps {
 }
 
 export const getStatusBadgeStyle = (status: string) => {
-  switch (status.toLowerCase()) {
+  switch ((status || '').toLowerCase()) {
     case 'completed':
     case 'successful':
     case 'success':
       return {
-        bg: Palette.semantic.successBg,
-        text: Palette.semantic.successGreen,
+        bg: Surface.tint,
+        text: Palette.primary.forestGreen,
         label: 'Completed',
       };
     case 'pending':
@@ -33,155 +39,175 @@ export const getStatusBadgeStyle = (status: string) => {
       };
     default:
       return {
-        bg: Palette.neutrals.border,
+        bg: Surface.subtle,
         text: Palette.neutrals.slate,
-        label: status,
+        label: status || 'Unknown',
       };
   }
 };
 
 const formatCategory = (cat: string) => {
+  if (!cat) return 'Transaction';
   return cat
     .split('_')
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
 };
 
-export const WalletTransactionItem: React.FC<WalletTransactionItemProps> = ({
-  transaction,
-  onPress,
-}) => {
-  const isCredit = transaction.entry_type === 'credit';
-  const badge = getStatusBadgeStyle(transaction.status);
-  const txTitle = transaction.narration || formatCategory(transaction.transaction_category);
+const formatTransactionDate = (rawDate: string): string => {
+  try {
+    const parsed = new Date(rawDate);
+    if (Number.isNaN(parsed.getTime())) return 'Date unavailable';
+    return parsed.toLocaleDateString('en-NG', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  } catch {
+    return 'Date unavailable';
+  }
+};
 
-  return (
-    <TouchableOpacity
-      style={styles.txCard}
-      onPress={() => onPress(transaction)}
-      activeOpacity={0.7}
-    >
-      <View
-        style={[
-          styles.txIconSquare,
-          isCredit ? styles.txIconCredit : styles.txIconDebit,
-        ]}
+export const WalletTransactionItem: React.FC<WalletTransactionItemProps> = React.memo(
+  ({ transaction, onPress }) => {
+    const isCredit = transaction.entry_type === 'credit';
+    const badge = getStatusBadgeStyle(transaction.status);
+    const txTitle =
+      transaction.narration || formatCategory(transaction.transaction_category);
+    const amountLabel = `${isCredit ? '+' : '-'}₦${transaction.amount.toLocaleString('en-NG')}`;
+    const shortRef = transaction.transaction_reference
+      ? transaction.transaction_reference.slice(0, 16)
+      : '';
+
+    return (
+      <TouchableOpacity
+        style={styles.txCard}
+        onPress={() => onPress(transaction)}
+        activeOpacity={0.75}
+        accessibilityRole="button"
+        accessibilityLabel={`${txTitle}, ${amountLabel}, ${badge.label}`}
       >
-        <Ionicons
-          name={isCredit ? 'arrow-down' : 'arrow-up'}
-          size={18}
-          color={isCredit ? Palette.semantic.successGreen : Palette.semantic.error}
-        />
-      </View>
-
-      <View style={styles.txInfoCol}>
-        <Text style={styles.txTitleText} numberOfLines={1}>
-          {txTitle}
-        </Text>
-        <Text style={styles.txMetaText}>
-          {new Date(transaction.created_at).toLocaleDateString('en-NG', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}{' '}
-          • {transaction.transaction_reference.slice(0, 16)}
-        </Text>
-        {Boolean(transaction.fee_amount && transaction.fee_amount > 0) && (
-          <Text style={styles.txFeeText}>
-            Fee: -₦{transaction.fee_amount.toLocaleString()}
-          </Text>
-        )}
-      </View>
-
-      <View style={styles.txAmountCol}>
-        <Text
+        <View
           style={[
-            styles.txAmountText,
-            isCredit ? styles.txAmountCredit : styles.txAmountDebit,
+            styles.txIconSquare,
+            isCredit ? styles.txIconCredit : styles.txIconDebit,
           ]}
         >
-          {isCredit ? '+' : '-'}₦{transaction.amount.toLocaleString()}
-        </Text>
-        <View style={[styles.txBadgePill, { backgroundColor: badge.bg }]}>
-          <Text style={[styles.txBadgeText, { color: badge.text }]}>
-            {badge.label}
-          </Text>
+          <Ionicons
+            name={isCredit ? 'arrow-down' : 'arrow-up'}
+            size={18}
+            color={isCredit ? Palette.primary.forestGreen : Palette.semantic.error}
+          />
         </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
+
+        <View style={styles.txInfoCol}>
+          <Text style={styles.txTitleText} numberOfLines={1}>
+            {txTitle}
+          </Text>
+          <Text style={styles.txMetaText} numberOfLines={1}>
+            {formatTransactionDate(transaction.created_at)}
+            {shortRef ? ` · ${shortRef}` : ''}
+          </Text>
+          {Boolean(transaction.fee_amount && transaction.fee_amount > 0) && (
+            <Text style={styles.txFeeText}>
+              Fee: -₦{transaction.fee_amount.toLocaleString('en-NG')}
+            </Text>
+          )}
+        </View>
+
+        <View style={styles.txAmountCol}>
+          <Text
+            style={[
+              styles.txAmountText,
+              isCredit ? styles.txAmountCredit : styles.txAmountDebit,
+            ]}
+            numberOfLines={1}
+          >
+            {amountLabel}
+          </Text>
+          <View style={[styles.txBadgePill, { backgroundColor: badge.bg }]}>
+            <Text style={[styles.txBadgeText, { color: badge.text }]}>
+              {badge.label}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  }
+);
+
+WalletTransactionItem.displayName = 'WalletTransactionItem';
 
 const styles = StyleSheet.create({
   txCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    minHeight: TouchTarget.min + 22,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 12,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.03,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
+    borderColor: Surface.hairline,
   },
   txIconSquare: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   txIconCredit: {
-    backgroundColor: Palette.semantic.successBg,
+    backgroundColor: Surface.tint,
   },
   txIconDebit: {
     backgroundColor: Palette.semantic.errorBg,
   },
   txInfoCol: {
     flex: 1,
+    minWidth: 0,
     marginLeft: 12,
     marginRight: 8,
   },
   txTitleText: {
-    fontSize: 13,
-    fontFamily: 'P700',
+    fontSize: 13.5,
+    fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
   txMetaText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginTop: 2,
   },
   txFeeText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontFamily: 'P500',
     color: Palette.semantic.error,
     marginTop: 2,
   },
   txAmountCol: {
     alignItems: 'flex-end',
+    flexShrink: 0,
   },
   txAmountText: {
     fontSize: 14,
     fontFamily: 'P700',
   },
   txAmountCredit: {
-    color: Palette.semantic.successGreen,
+    color: Palette.primary.forestGreen,
   },
   txAmountDebit: {
     color: Palette.neutrals.ink,
   },
   txBadgePill: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: Radii.pill,
     marginTop: 4,
   },
   txBadgeText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontFamily: 'P600',
     textTransform: 'capitalize',
   },

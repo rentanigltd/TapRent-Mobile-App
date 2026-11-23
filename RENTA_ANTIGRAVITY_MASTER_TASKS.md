@@ -528,3 +528,14 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 ## 11. FIRST INSTRUCTION TO ANTIGRAVITY
 
 **Read this file in full and use it as the persistent project task tracker.** First perform read-only Git inventory and inspect the five REV-04-R01 findings in the actual code. Report which findings still exist and provide the smallest implementation plan, affected files and QA/test plan. **Ask the owner once for permission to implement REV-04-R01.** After approval, implement and test it within scope, leave changes unstaged/uncommitted, prepare owner device QA, and wait for the owner's acceptance before advancing. Maintain this file so no ChatGPT handoff is required.
+
+
+---
+
+## Wave 3 — Architectural Calm Operational Experience Status (Updated 2026-11-23)
+
+- **Wave 3 — Checkpoint 1 (Messages & Inbox):** ACCEPTED (committed on `dev-v2` at `e7a5150`).
+- **Wave 3 — Checkpoint 2 (More & Role-Specific Navigation):** ACCEPTED (5/5 physical-device QA passed).
+- **Wave 3 — Checkpoint 3 (Wallet Audit — `WAVE3-CHECKPOINT3-WALLET-AUDIT.md`):** ACCEPTED.
+- **Wave 3 — Checkpoint 3 (Wallet Groups A & B Implementation — `WAVE3-CHECKPOINT3-WALLET-IMPLEMENTATION-REPORT.md`):** IMPLEMENTED — DEVICE QA PENDING (`QA-01` through `QA-10` NOT RUN; automated checks 28/28 Wallet + 13/13 Client-R03 + 21/21 More + 29/29 Messages + 0 TypeScript/ESLint errors).
+- **Wave 3 — Checkpoint 3 Group C (Undocumented Transfers, Loyalty Points, Split Payments, Refunds, Withdrawal Cancellation):** DEFERRED / NOT AUTHORIZED.

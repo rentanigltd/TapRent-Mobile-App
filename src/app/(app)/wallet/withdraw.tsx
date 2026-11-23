@@ -1,10 +1,18 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
 import { useWallet } from '@/hooks/useWallet';
 import { UserBankAccount } from '@/types/bank';
 import { WithdrawalPreviewResponse } from '@/types/wallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -19,13 +27,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-interface BackendFeeConfig {
-  fee_percentage: number;
-  fee_cap: number;
-  currency: string;
-}
-
-let cachedWithdrawFeeConfig: BackendFeeConfig | null = null;
+const PREVIEW_DEBOUNCE_MS = 350;
 
 export default function WalletWithdrawScreen() {
   const {
@@ -45,111 +47,125 @@ export default function WalletWithdrawScreen() {
   );
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [feeConfig, setFeeConfig] = useState<BackendFeeConfig | null>(
-    cachedWithdrawFeeConfig
-  );
-  const [isFeeLoading, setIsFeeLoading] = useState<boolean>(
-    !cachedWithdrawFeeConfig
-  );
+
+  // Authoritative server preview state (never falls back to hardcoded fee percentages/caps)
+  const [preview, setPreview] = useState<WithdrawalPreviewResponse | null>(null);
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState<boolean>(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isBankPickerOpen, setIsBankPickerOpen] = useState<boolean>(false);
   const [isAmountFocused, setIsAmountFocused] = useState<boolean>(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState<boolean>(false);
 
   const scrollViewRef = useRef<ScrollView>(null);
+  const previewRequestSeqRef = useRef<number>(0);
+  const isSubmittingRef = useRef<boolean>(false);
 
   const available = availableCash ?? 0;
   const selectedAccount = useMemo(() => {
     return verifiedAccounts.find((b) => b.id === selectedBankId) || defaultAccount;
   }, [verifiedAccounts, selectedBankId, defaultAccount]);
 
-  const handlePreviewFeeRef = useRef(handlePreviewFee);
-  useEffect(() => {
-    handlePreviewFeeRef.current = handlePreviewFee;
-  }, [handlePreviewFee]);
+  const numAmount = Number(amountStr) || 0;
+  const currentPreviewKey = `${numAmount}:${selectedAccount?.id || 'default'}`;
 
-  const hasRequestedFeeRef = useRef(false);
+  const fetchAuthoritativePreview = useCallback(
+    async (amount: number, targetKey: string) => {
+      const requestSeq = ++previewRequestSeqRef.current;
+      setIsPreviewLoading(true);
+      setPreviewError(null);
+      setPreview(null);
+      setPreviewKey(null);
 
-  // Request backend fee rules once on mount (skip if already cached)
-  useEffect(() => {
-    if (cachedWithdrawFeeConfig) {
-      console.log(
-        '[Withdrawal Preview] Backend fee rule already cached. Skipping backend request:',
-        cachedWithdrawFeeConfig
-      );
-      return;
-    }
-
-    if (hasRequestedFeeRef.current) {
-      console.log(
-        '[Withdrawal Preview] Backend fee rules request already in-flight or completed. Skipping duplicate call.'
-      );
-      return;
-    }
-    hasRequestedFeeRef.current = true;
-
-    console.log(
-      '[Withdrawal Preview] Requesting backend fee rules from server (one-time fetch)...'
-    );
-    handlePreviewFeeRef.current(1000)
-      .then((res) => {
-        if (res) {
-          const config: BackendFeeConfig = {
-            fee_percentage: res.fee_percentage,
-            fee_cap: res.fee_cap,
-            currency: res.currency || 'NGN',
-          };
-          cachedWithdrawFeeConfig = config;
-          console.log(
-            `[Withdrawal Preview] Backend fee rule received once: ${config.fee_percentage}% capped at ₦${config.fee_cap}. Caching rules locally:`,
-            config
-          );
-          setFeeConfig(config);
+      try {
+        const res = await handlePreviewFee(amount);
+        if (requestSeq !== previewRequestSeqRef.current) {
+          return;
         }
-      })
-      .catch((err) => {
-        console.warn('[Withdrawal Preview] Failed to fetch backend fee rules:', err);
-      })
-      .finally(() => {
-        setIsFeeLoading(false);
-      });
+
+        if (
+          res &&
+          typeof res.fee_amount === 'number' &&
+          typeof res.net_payout === 'number' &&
+          typeof res.requested_amount === 'number'
+        ) {
+          setPreview(res);
+          setPreviewKey(targetKey);
+          setPreviewError(null);
+        } else {
+          setPreview(null);
+          setPreviewKey(null);
+          setPreviewError(
+            'Unable to retrieve live withdrawal fee preview from server. Please retry before confirming.'
+          );
+        }
+      } catch {
+        if (requestSeq !== previewRequestSeqRef.current) {
+          return;
+        }
+        setPreview(null);
+        setPreviewKey(null);
+        setPreviewError(
+          'Unable to retrieve live withdrawal fee preview from server. Please retry before confirming.'
+        );
+      } finally {
+        if (requestSeq === previewRequestSeqRef.current) {
+          setIsPreviewLoading(false);
+        }
+      }
+    },
+    [handlePreviewFee]
+  );
+
+  const invalidatePreview = useCallback(() => {
+    previewRequestSeqRef.current += 1;
+    setPreview(null);
+    setPreviewKey(null);
+    setPreviewError(null);
+    setIsPreviewLoading(false);
   }, []);
 
-  const numAmount = Number(amountStr) || 0;
+  // Fetch a fresh authoritative preview from POST /user/wallet/withdraw/preview
+  // whenever amount or destination account changes. Stale previews are already
+  // excluded by `previewKey === currentPreviewKey`.
+  useEffect(() => {
+    previewRequestSeqRef.current += 1;
 
-  // Derive fee preview synchronously from backend fee rules without repeating network calls
-  const preview: WithdrawalPreviewResponse | null = useMemo(() => {
-    if (numAmount < 100) return null;
+    if (isFrozen || availableCash === null || numAmount < 100 || numAmount > available) {
+      return;
+    }
 
-    const percentage =
-      feeConfig?.fee_percentage ?? cachedWithdrawFeeConfig?.fee_percentage ?? 10;
-    const cap = feeConfig?.fee_cap ?? cachedWithdrawFeeConfig?.fee_cap ?? 500;
-    const currency =
-      feeConfig?.currency ?? cachedWithdrawFeeConfig?.currency ?? 'NGN';
+    const timer = setTimeout(() => {
+      fetchAuthoritativePreview(numAmount, currentPreviewKey);
+    }, PREVIEW_DEBOUNCE_MS);
 
-    const fee_amount = Math.min(Math.round((numAmount * percentage) / 100), cap);
-    const net_payout = Math.max(0, numAmount - fee_amount);
-
-    const calculated: WithdrawalPreviewResponse = {
-      requested_amount: numAmount,
-      fee_percentage: percentage,
-      fee_cap: cap,
-      fee_amount,
-      net_payout,
-      currency,
+    return () => {
+      clearTimeout(timer);
     };
+  }, [
+    available,
+    availableCash,
+    currentPreviewKey,
+    fetchAuthoritativePreview,
+    isFrozen,
+    numAmount,
+  ]);
 
-    console.log(
-      `[Withdrawal Preview] Response already given once. Calculated locally for ₦${numAmount} using backend rules (${percentage}% capped at ₦${cap}):`,
-      calculated
-    );
+  const handleRetryPreview = useCallback(() => {
+    if (numAmount >= 100 && numAmount <= available && !isFrozen && availableCash !== null) {
+      fetchAuthoritativePreview(numAmount, currentPreviewKey);
+    }
+  }, [available, availableCash, currentPreviewKey, fetchAuthoritativePreview, isFrozen, numAmount]);
 
-    return calculated;
-  }, [numAmount, feeConfig]);
+  const hasValidCurrentPreview = Boolean(
+    preview &&
+      previewKey === currentPreviewKey &&
+      !isPreviewLoading &&
+      !previewError
+  );
 
-  const isPreviewLoading = isFeeLoading && numAmount >= 100 && !feeConfig;
-
-  // Active percentage chip calculation
   const activePercent = useMemo(() => {
     if (available <= 0 || numAmount <= 0) return null;
     return [25, 50, 75, 100].find(
@@ -159,11 +175,11 @@ export default function WalletWithdrawScreen() {
 
   const handleQuickPercent = (percent: number) => {
     const calculated = Math.floor((available * percent) / 100);
+    invalidatePreview();
     setAmountStr(String(calculated));
     setErrorMsg(null);
   };
 
-  // Dynamic font sizing for amount input so large numbers don't push content off screen
   const amountFontSize = useMemo(() => {
     const len = amountStr.length;
     if (len > 8) return 18;
@@ -174,16 +190,19 @@ export default function WalletWithdrawScreen() {
 
   const handleAmountChange = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '');
+    invalidatePreview();
     setAmountStr(cleaned);
     setErrorMsg(null);
   };
 
   const handleSubmit = async () => {
+    if (isSubmittingRef.current || isWithdrawing) {
+      return;
+    }
     if (isFrozen) {
       setErrorMsg('Your wallet is frozen. Withdrawals are disabled.');
       return;
     }
-
     if (availableCash === null) {
       setErrorMsg('Wallet balance unavailable. Please check connection and try again.');
       return;
@@ -202,11 +221,18 @@ export default function WalletWithdrawScreen() {
       setErrorMsg('Please link and verify a bank account before withdrawing');
       return;
     }
+    if (!hasValidCurrentPreview) {
+      setErrorMsg(
+        'A valid live fee preview is required before submitting a withdrawal. Please retry fee preview.'
+      );
+      return;
+    }
     if (!password.trim()) {
       setErrorMsg('Password is required to confirm withdrawal authorization');
       return;
     }
 
+    isSubmittingRef.current = true;
     try {
       setErrorMsg(null);
       await handleExecuteWithdrawal({
@@ -221,16 +247,20 @@ export default function WalletWithdrawScreen() {
         err?.data?.message ||
         'Withdrawal request failed. Please check password and account balance.';
       setErrorMsg(msg);
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 
   const isFormReady = Boolean(
-    numAmount > 0 &&
-    numAmount <= available &&
-    password.trim().length > 0 &&
-    !isWithdrawing &&
-    !isFrozen &&
-    availableCash !== null
+    numAmount >= 100 &&
+      numAmount <= available &&
+      hasValidCurrentPreview &&
+      (selectedAccount || verifiedAccounts.length > 0) &&
+      password.trim().length > 0 &&
+      !isWithdrawing &&
+      !isFrozen &&
+      availableCash !== null
   );
 
   const getBankInitials = (name?: string) => {
@@ -245,23 +275,29 @@ export default function WalletWithdrawScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+
       {/* Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Withdraw Funds</Text>
-        <View style={{ width: 34 }} />
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Withdraw Funds
+        </Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        style={{ flex: 1 }}
+        style={styles.flexContainer}
       >
         <ScrollView
           ref={scrollViewRef}
@@ -275,14 +311,14 @@ export default function WalletWithdrawScreen() {
         >
           {/* Frozen Alert */}
           {isFrozen && (
-            <View style={styles.frozenBanner}>
+            <View style={styles.frozenBanner} accessibilityRole="alert">
               <View style={styles.frozenIconCircle}>
-                <Ionicons name="lock-closed" size={16} color="#DC2626" />
+                <Ionicons name="lock-closed" size={16} color={Palette.semantic.error} />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexContainer}>
                 <Text style={styles.frozenTitle}>Wallet Suspended</Text>
                 <Text style={styles.frozenBannerText}>
-                  Withdrawal disbursements are currently disabled on your account. Please contact TapRent support.
+                  Withdrawal disbursements are currently disabled on your account. Please contact RENTA support.
                 </Text>
               </View>
             </View>
@@ -292,7 +328,12 @@ export default function WalletWithdrawScreen() {
           <View style={styles.heroCard}>
             <View style={styles.heroTopRow}>
               <View style={styles.heroLabelRow}>
-                <View style={[styles.heroDot, isFrozen ? styles.heroDotFrozen : styles.heroDotActive]} />
+                <View
+                  style={[
+                    styles.heroDot,
+                    isFrozen ? styles.heroDotFrozen : styles.heroDotActive,
+                  ]}
+                />
                 <Text style={styles.heroLabel}>AVAILABLE TO WITHDRAW</Text>
               </View>
               <View style={styles.heroStatusPill}>
@@ -301,16 +342,23 @@ export default function WalletWithdrawScreen() {
                   size={12}
                   color={isFrozen ? '#FCA5A5' : '#86EFAC'}
                 />
-                <Text style={styles.heroStatusText}>{isFrozen ? 'Frozen' : 'Active Wallet'}</Text>
+                <Text style={styles.heroStatusText}>
+                  {isFrozen ? 'Frozen' : 'Active Wallet'}
+                </Text>
               </View>
             </View>
 
             <View style={styles.heroFigureRow}>
               <Text style={styles.heroCurrencySymbol}>₦</Text>
-              <Text style={styles.heroAmountText}>
+              <Text
+                style={styles.heroAmountText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
                 {availableCash !== null
                   ? availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })
-                  : '0.00'}
+                  : 'Unavailable'}
               </Text>
             </View>
 
@@ -319,10 +367,12 @@ export default function WalletWithdrawScreen() {
                 style={styles.heroQuickActionBtn}
                 onPress={() => handleQuickPercent(100)}
                 activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Use maximum available balance"
               >
                 <Ionicons name="flash" size={12} color="#A7F3D0" />
                 <Text style={styles.heroQuickActionText}>
-                  Use Maximum Balance (₦{available.toLocaleString()})
+                  Use Maximum Balance (₦{available.toLocaleString('en-NG')})
                 </Text>
               </TouchableOpacity>
             )}
@@ -334,7 +384,10 @@ export default function WalletWithdrawScreen() {
             {verifiedAccounts.length > 1 && (
               <TouchableOpacity
                 onPress={() => setIsBankPickerOpen(true)}
+                style={styles.switchBankBtn}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Switch settlement bank account"
               >
                 <Text style={styles.switchBankLink}>Switch Bank</Text>
               </TouchableOpacity>
@@ -346,11 +399,13 @@ export default function WalletWithdrawScreen() {
               style={styles.addBankPrompt}
               onPress={() => router.push('/(app)/wallet/add-bank')}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Link a verified bank account"
             >
               <View style={styles.addBankIconCircle}>
                 <Ionicons name="add" size={20} color={Palette.primary.forestGreen} />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flexContainer}>
                 <Text style={styles.addBankPromptTitle}>No Linked Bank Account</Text>
                 <Text style={styles.addBankPromptSub}>
                   Link your verified 10-digit NUBAN account to receive payouts.
@@ -367,6 +422,8 @@ export default function WalletWithdrawScreen() {
                 }
               }}
               activeOpacity={verifiedAccounts.length > 1 ? 0.75 : 1}
+              accessibilityRole="button"
+              accessibilityLabel={`Destination account ${selectedAccount?.bank_name || ''}`}
             >
               <View style={styles.bankAvatarCircle}>
                 <Text style={styles.bankAvatarText}>
@@ -380,26 +437,34 @@ export default function WalletWithdrawScreen() {
                     {selectedAccount?.bank_name}
                   </Text>
                   <View style={styles.verifiedBadge}>
-                    <Ionicons name="checkmark-circle" size={11} color={Palette.semantic.successGreen} />
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={11}
+                      color={Palette.primary.forestGreen}
+                    />
                     <Text style={styles.verifiedBadgeText}>Verified</Text>
                   </View>
                 </View>
 
                 <Text style={styles.bankAccountMeta} numberOfLines={1}>
-                  {selectedAccount?.masked_account_number} • {selectedAccount?.account_name}
+                  {selectedAccount?.masked_account_number} · {selectedAccount?.account_name}
                 </Text>
               </View>
 
               {verifiedAccounts.length > 1 && (
                 <View style={styles.switchIconBox}>
-                  <Ionicons name="swap-vertical" size={16} color={Palette.primary.forestGreen} />
+                  <Ionicons
+                    name="swap-vertical"
+                    size={16}
+                    color={Palette.primary.forestGreen}
+                  />
                 </View>
               )}
             </TouchableOpacity>
           )}
 
           {/* WITHDRAWAL AMOUNT INPUT */}
-          <Text style={[styles.sectionLabel, { marginTop: SpacingScale.lg }]}>
+          <Text style={[styles.sectionLabel, styles.sectionSpaced]}>
             WITHDRAWAL AMOUNT
           </Text>
 
@@ -420,6 +485,7 @@ export default function WalletWithdrawScreen() {
               editable={!isWithdrawing && !isFrozen}
               maxLength={12}
               returnKeyType="done"
+              accessibilityLabel="Withdrawal amount in Naira"
               onFocus={() => {
                 setIsAmountFocused(true);
                 setTimeout(() => {
@@ -433,6 +499,8 @@ export default function WalletWithdrawScreen() {
                 onPress={() => handleAmountChange('')}
                 style={styles.clearAmountBtn}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Clear withdrawal amount"
               >
                 <Ionicons name="close-circle" size={20} color={Palette.neutrals.silver} />
               </TouchableOpacity>
@@ -443,7 +511,7 @@ export default function WalletWithdrawScreen() {
           <View style={styles.percentRow}>
             {[25, 50, 75, 100].map((pct) => {
               const isSelected = activePercent === pct;
-              const label = pct === 100 ? 'Max (100%)' : `${pct}%`;
+              const label = pct === 100 ? 'Max' : `${pct}%`;
               return (
                 <TouchableOpacity
                   key={pct}
@@ -454,6 +522,8 @@ export default function WalletWithdrawScreen() {
                   onPress={() => handleQuickPercent(pct)}
                   disabled={isWithdrawing || isFrozen || available <= 0}
                   activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select ${pct} percent of balance`}
                 >
                   <Text
                     style={[
@@ -468,28 +538,51 @@ export default function WalletWithdrawScreen() {
             })}
           </View>
 
-          {/* UNIFIED SETTLEMENT & FEE CARD */}
+          {/* AUTHORITATIVE SERVER SETTLEMENT PREVIEW */}
           <View style={styles.summarySectionWrapper}>
             {isPreviewLoading ? (
               <View style={styles.previewLoadingBox}>
                 <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
-                <Text style={styles.previewLoadingText}>Calculating live payout fees...</Text>
+                <Text style={styles.previewLoadingText}>
+                  Fetching live withdrawal fee preview...
+                </Text>
               </View>
-            ) : preview ? (
+            ) : previewError ? (
+              <View style={styles.previewErrorCard} accessibilityRole="alert">
+                <View style={styles.previewErrorHeader}>
+                  <Ionicons name="alert-circle" size={18} color={Palette.semantic.error} />
+                  <Text style={styles.previewErrorTitle}>Fee Preview Unavailable</Text>
+                </View>
+                <Text style={styles.previewErrorText}>{previewError}</Text>
+                <TouchableOpacity
+                  style={styles.retryPreviewBtn}
+                  onPress={handleRetryPreview}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Retry fee preview"
+                >
+                  <Ionicons name="refresh" size={15} color={Palette.neutrals.white} />
+                  <Text style={styles.retryPreviewBtnText}>Retry Fee Preview</Text>
+                </TouchableOpacity>
+              </View>
+            ) : hasValidCurrentPreview && preview ? (
               <View style={styles.breakdownCard}>
                 <View style={styles.breakdownHeaderRow}>
                   <View style={styles.breakdownTitleRow}>
-                    <Ionicons name="receipt-outline" size={16} color={Palette.primary.forestGreen} />
-                    <Text style={styles.breakdownTitle}>Settlement Breakdown</Text>
+                    <Ionicons
+                      name="receipt-outline"
+                      size={16}
+                      color={Palette.primary.forestGreen}
+                    />
+                    <Text style={styles.breakdownTitle}>Server Fee Preview</Text>
                   </View>
                   <View style={styles.breakdownDirectPill}>
-                    <Ionicons name="flash" size={11} color={Palette.primary.forestGreen} />
-                    <Text style={styles.breakdownDirectText}>Instant Settlement</Text>
+                    <Text style={styles.breakdownDirectText}>Live Estimate</Text>
                   </View>
                 </View>
 
                 <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel} numberOfLines={1} ellipsizeMode="tail">
+                  <Text style={styles.breakdownLabel} numberOfLines={1}>
                     Gross Withdrawal Amount
                   </Text>
                   <Text style={styles.breakdownValue} numberOfLines={1}>
@@ -498,8 +591,9 @@ export default function WalletWithdrawScreen() {
                 </View>
 
                 <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel} numberOfLines={1} ellipsizeMode="tail">
-                    Platform Fee ({preview.fee_percentage}% capped at ₦{preview.fee_cap})
+                  <Text style={styles.breakdownLabel} numberOfLines={2}>
+                    Platform Fee ({preview.fee_percentage}% · cap ₦
+                    {preview.fee_cap.toLocaleString('en-NG')})
                   </Text>
                   <Text style={styles.breakdownFeeValue} numberOfLines={1}>
                     -₦{preview.fee_amount.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
@@ -510,13 +604,9 @@ export default function WalletWithdrawScreen() {
 
                 <View style={styles.breakdownTotalRow}>
                   <View style={styles.netPayoutCol}>
-                    <Text style={styles.netPayoutLabel}>Net Payout to Bank</Text>
-                    <Text
-                      style={styles.netPayoutSub}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      Disbursed to {selectedAccount?.bank_name || 'verified account'}
+                    <Text style={styles.netPayoutLabel}>Estimated Net Payout</Text>
+                    <Text style={styles.netPayoutSub} numberOfLines={1}>
+                      To {selectedAccount?.bank_name || 'verified account'}
                     </Text>
                   </View>
                   <Text
@@ -530,21 +620,29 @@ export default function WalletWithdrawScreen() {
                 </View>
 
                 <View style={styles.settlementNoteBox}>
-                  <Ionicons name="shield-checkmark" size={13} color={Palette.primary.forestGreen} />
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={14}
+                    color={Palette.primary.forestGreen}
+                  />
                   <Text style={styles.settlementNoteText}>
-                    Disbursed directly via Paystack transfer network.
+                    Preview estimate from server. Final settlement status is confirmed by RENTA after payout processing.
                   </Text>
                 </View>
               </View>
             ) : (
               <View style={styles.policyCard}>
                 <View style={styles.policyIconCircle}>
-                  <Ionicons name="shield-checkmark" size={18} color={Palette.primary.forestGreen} />
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={18}
+                    color={Palette.primary.forestGreen}
+                  />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.policyTitle}>Transparent 10% Platform Fee</Text>
+                <View style={styles.flexContainer}>
+                  <Text style={styles.policyTitle}>Live Server Fee Preview</Text>
                   <Text style={styles.policyText}>
-                    Withdrawals incur a 10% platform fee, capped at ₦500 maximum. Payouts disburse directly to your verified bank account via Paystack.
+                    Enter a withdrawal amount (minimum ₦100) to calculate the exact server-confirmed fee and net payout before submitting.
                   </Text>
                 </View>
               </View>
@@ -552,7 +650,7 @@ export default function WalletWithdrawScreen() {
           </View>
 
           {/* PASSWORD SECURITY CHALLENGE */}
-          <Text style={[styles.sectionLabel, { marginTop: SpacingScale.lg }]}>
+          <Text style={[styles.sectionLabel, styles.sectionSpaced]}>
             ACCOUNT PASSWORD AUTHORIZATION
           </Text>
 
@@ -566,7 +664,7 @@ export default function WalletWithdrawScreen() {
               name="lock-closed-outline"
               size={18}
               color={Palette.primary.forestGreen}
-              style={{ marginRight: 10 }}
+              style={styles.passwordIcon}
             />
             <TextInput
               style={styles.passwordInput}
@@ -581,6 +679,7 @@ export default function WalletWithdrawScreen() {
               editable={!isWithdrawing && !isFrozen}
               autoCapitalize="none"
               returnKeyType="done"
+              accessibilityLabel="Account password for withdrawal authorization"
               onFocus={() => {
                 setIsPasswordFocused(true);
                 setTimeout(() => {
@@ -593,6 +692,8 @@ export default function WalletWithdrawScreen() {
               onPress={() => setShowPassword(!showPassword)}
               style={styles.eyeBtn}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
             >
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -603,12 +704,12 @@ export default function WalletWithdrawScreen() {
           </View>
 
           <Text style={styles.securityHint}>
-            <Ionicons name="shield-checkmark-outline" size={12} color={Palette.neutrals.ash} /> Security check: protects against unauthorized disbursements.
+            Security check: protects against unauthorized disbursements.
           </Text>
 
           {/* ERROR ALERT */}
           {errorMsg && (
-            <View style={styles.errorBox}>
+            <View style={styles.errorBox} accessibilityRole="alert">
               <Ionicons name="alert-circle" size={18} color={Palette.semantic.error} />
               <Text style={styles.errorText}>{errorMsg}</Text>
             </View>
@@ -616,18 +717,18 @@ export default function WalletWithdrawScreen() {
 
           {/* SUBMIT ACTION BUTTON */}
           <TouchableOpacity
-            style={[
-              styles.submitBtn,
-              !isFormReady && styles.submitBtnDisabled,
-            ]}
+            style={[styles.submitBtn, !isFormReady && styles.submitBtnDisabled]}
             onPress={handleSubmit}
             disabled={!isFormReady}
             activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Confirm withdrawal"
+            accessibilityState={{ disabled: !isFormReady }}
           >
             {isWithdrawing ? (
               <View style={styles.btnRow}>
                 <ActivityIndicator size="small" color={Palette.neutrals.white} />
-                <Text style={styles.submitBtnText}>Authorizing Withdrawal...</Text>
+                <Text style={styles.submitBtnText}>Submitting Withdrawal...</Text>
               </View>
             ) : (
               <View style={styles.btnRow}>
@@ -637,8 +738,8 @@ export default function WalletWithdrawScreen() {
                   adjustsFontSizeToFit
                   minimumFontScale={0.85}
                 >
-                  {preview?.net_payout
-                    ? `Withdraw ₦${preview.net_payout.toLocaleString()}`
+                  {hasValidCurrentPreview && preview
+                    ? `Confirm Withdrawal (Net ₦${preview.net_payout.toLocaleString('en-NG')})`
                     : 'Confirm Withdrawal'}
                 </Text>
                 <Ionicons
@@ -666,22 +767,24 @@ export default function WalletWithdrawScreen() {
         >
           <View style={styles.modalSheet}>
             <View style={styles.modalHeaderRow}>
-              <View>
+              <View style={styles.flexContainer}>
                 <Text style={styles.modalTitle}>Choose Settlement Account</Text>
                 <Text style={styles.modalSubtitle}>
-                  Select which verified account to send funds to
+                  Select which verified account to receive funds
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setIsBankPickerOpen(false)}
                 style={styles.modalCloseBtn}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Close bank selector"
               >
                 <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
+            <ScrollView style={styles.modalList} showsVerticalScrollIndicator={false}>
               {verifiedAccounts.map((acc: UserBankAccount) => {
                 const isChosen = acc.id === selectedAccount?.id;
                 return (
@@ -692,10 +795,13 @@ export default function WalletWithdrawScreen() {
                       isChosen && styles.modalBankOptionChosen,
                     ]}
                     onPress={() => {
+                      invalidatePreview();
                       setSelectedBankId(acc.id);
                       setIsBankPickerOpen(false);
                     }}
                     activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Select ${acc.bank_name}`}
                   >
                     <View
                       style={[
@@ -713,10 +819,10 @@ export default function WalletWithdrawScreen() {
                       </Text>
                     </View>
 
-                    <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={styles.modalBankCopy}>
                       <Text style={styles.modalBankName}>{acc.bank_name}</Text>
                       <Text style={styles.modalAccountNum}>
-                        {acc.masked_account_number} • {acc.account_name}
+                        {acc.masked_account_number} · {acc.account_name}
                       </Text>
                     </View>
 
@@ -739,8 +845,14 @@ export default function WalletWithdrawScreen() {
                 router.push('/(app)/wallet/add-bank');
               }}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Link another bank account"
             >
-              <Ionicons name="add-circle-outline" size={18} color={Palette.primary.forestGreen} />
+              <Ionicons
+                name="add-circle-outline"
+                size={18}
+                color={Palette.primary.forestGreen}
+              />
               <Text style={styles.modalAddBankText}>Link Another Bank Account</Text>
             </TouchableOpacity>
           </View>
@@ -753,26 +865,40 @@ export default function WalletWithdrawScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
+  },
+  flexContainer: {
+    flex: 1,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
+    paddingVertical: 6,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    fontSize: 18,
+    color: Palette.neutrals.ink,
   },
   scrollContent: {
-    backgroundColor: '#F8FAF8',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.sm,
@@ -782,55 +908,50 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: Palette.semantic.errorBorder,
     padding: 14,
-    borderRadius: 16,
-    marginBottom: 6,
+    borderRadius: Radii.lg,
+    marginBottom: 4,
   },
   frozenIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#FEE2E2',
+    width: 34,
+    height: 34,
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   frozenTitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontFamily: 'P700',
-    color: '#991B1B',
-    marginBottom: 2,
+    color: Palette.semantic.error,
   },
   frozenBannerText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P400',
-    color: '#B91C1C',
-    lineHeight: 16,
+    color: '#991B1B',
+    marginTop: 2,
+    lineHeight: 17,
   },
   heroCard: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 22,
+    backgroundColor: Palette.primary.forestGreen,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    shadowColor: Palette.primary.darkGreen,
-    shadowOpacity: 0.18,
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 10,
-    marginBottom: SpacingScale.sm,
+    gap: 10,
   },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    gap: 8,
   },
   heroLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flex: 1,
   },
   heroDot: {
     width: 7,
@@ -838,112 +959,140 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   heroDotActive: {
-    backgroundColor: '#4ADE80',
+    backgroundColor: '#86EFAC',
   },
   heroDotFrozen: {
-    backgroundColor: '#F87171',
+    backgroundColor: '#FCA5A5',
   },
   heroLabel: {
     fontSize: 11,
     fontFamily: 'P600',
-    color: '#A7F3D0',
-    letterSpacing: 0.8,
+    color: Palette.primary.paleGreen,
+    letterSpacing: 0.6,
   },
   heroStatusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
   },
   heroStatusText: {
     fontSize: 11,
-    fontFamily: 'P500',
-    color: '#A7F3D0',
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
   },
   heroFigureRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginVertical: 4,
+    alignItems: 'baseline',
   },
   heroCurrencySymbol: {
     fontSize: 24,
     fontFamily: 'P700',
-    color: '#A7F3D0',
+    color: Palette.primary.paleGreen,
     marginRight: 4,
-    marginTop: 4,
   },
   heroAmountText: {
-    fontSize: 34,
+    fontSize: 30,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
-    letterSpacing: -0.5,
+    flexShrink: 1,
   },
   heroQuickActionBtn: {
+    minHeight: TouchTarget.min - 4,
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    marginTop: 6,
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    paddingHorizontal: 12,
+    borderRadius: Radii.pill,
   },
   heroQuickActionText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P600',
-    color: '#A7F3D0',
+    color: Palette.neutrals.white,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 6,
-    marginBottom: 6,
+    marginTop: SpacingScale.sm,
+  },
+  sectionSpaced: {
+    marginTop: SpacingScale.md,
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: 'P600',
-    color: Palette.neutrals.slate,
+    color: Palette.neutrals.ash,
     letterSpacing: 0.6,
   },
+  switchBankBtn: {
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
   switchBankLink: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P600',
     color: Palette.primary.forestGreen,
+  },
+  addBankPrompt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.md,
+    minHeight: 68,
+  },
+  addBankIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addBankPromptTitle: {
+    fontSize: 14,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  addBankPromptSub: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+    marginTop: 2,
   },
   bankCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    gap: 12,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.03,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.md,
   },
   bankAvatarCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 40,
+    height: 40,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
   },
   bankAvatarCircleChosen: {
     backgroundColor: Palette.primary.forestGreen,
-    borderColor: Palette.primary.forestGreen,
   },
   bankAvatarText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontFamily: 'P700',
     color: Palette.primary.forestGreen,
   },
@@ -952,14 +1101,12 @@ const styles = StyleSheet.create({
   },
   bankInfoCol: {
     flex: 1,
-    marginLeft: 12,
-    marginRight: 8,
+    minWidth: 0,
   },
   bankNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 2,
   },
   bankNameText: {
     fontSize: 14,
@@ -971,93 +1118,59 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: Palette.semantic.successBg,
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 6,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: Radii.pill,
   },
   verifiedBadgeText: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontFamily: 'P600',
-    color: Palette.semantic.successGreen,
+    color: Palette.primary.forestGreen,
   },
   bankAccountMeta: {
     fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
+    marginTop: 2,
   },
   switchIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 34,
+    height: 34,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  addBankPrompt: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
-    borderWidth: 1.5,
-    borderColor: '#C7EAD4',
-    borderStyle: 'dashed',
-    gap: 12,
-  },
-  addBankIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addBankPromptTitle: {
-    fontSize: 13,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
-  },
-  addBankPromptSub: {
-    fontSize: 11,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    marginTop: 1,
   },
   amountContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: Palette.neutrals.border,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.02,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
+    minHeight: 58,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    paddingHorizontal: 14,
   },
   amountContainerFocused: {
     borderColor: Palette.primary.forestGreen,
-    backgroundColor: '#FAFCFA',
   },
   amountPrefix: {
-    fontSize: 28,
     fontFamily: 'P700',
     color: Palette.primary.forestGreen,
-    marginRight: 8,
+    marginRight: 6,
   },
   amountInput: {
     flex: 1,
-    fontSize: 28,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    letterSpacing: -0.5,
-    padding: 0,
+    paddingVertical: 10,
   },
   clearAmountBtn: {
-    padding: 4,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   percentRow: {
     flexDirection: 'row',
@@ -1066,65 +1179,98 @@ const styles = StyleSheet.create({
   },
   percentChip: {
     flex: 1,
-    paddingVertical: 9,
-    borderRadius: 12,
-    backgroundColor: Palette.neutrals.white,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    paddingHorizontal: 6,
   },
   percentChipSelected: {
     backgroundColor: Palette.primary.forestGreen,
     borderColor: Palette.primary.forestGreen,
   },
   percentChipText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P600',
-    color: Palette.neutrals.slate,
+    color: Palette.neutrals.ink,
   },
   percentChipTextSelected: {
     color: Palette.neutrals.white,
-    fontFamily: 'P700',
   },
   summarySectionWrapper: {
-    marginTop: 6,
+    marginTop: SpacingScale.sm,
   },
   previewLoadingBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    gap: 10,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.lg,
   },
   previewLoadingText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
   },
-  breakdownCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 18,
-    padding: SpacingScale.md,
+  previewErrorCard: {
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.03,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
+    borderColor: Palette.semantic.errorBorder,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.md,
+    gap: 10,
+  },
+  previewErrorHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
+  },
+  previewErrorTitle: {
+    fontSize: 14,
+    fontFamily: 'P700',
+    color: Palette.semantic.error,
+  },
+  previewErrorText: {
+    fontSize: 12.5,
+    fontFamily: 'P400',
+    color: '#991B1B',
+    lineHeight: 18,
+  },
+  retryPreviewBtn: {
+    minHeight: TouchTarget.min,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: Palette.primary.forestGreen,
+    borderRadius: Radii.md,
+    paddingHorizontal: 16,
+  },
+  retryPreviewBtnText: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
+  },
+  breakdownCard: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.md,
+    gap: 10,
   },
   breakdownHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.mist,
+    gap: 8,
   },
   breakdownTitleRow: {
     flexDirection: 'row',
@@ -1132,195 +1278,179 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   breakdownTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
   breakdownDirectPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: Radii.pill,
   },
   breakdownDirectText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: 'P600',
     color: Palette.primary.forestGreen,
   },
   breakdownRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
-    marginTop: 2,
   },
   breakdownLabel: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.slate,
     flex: 1,
   },
   breakdownValue: {
     fontSize: 13,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    flexShrink: 0,
-    textAlign: 'right',
   },
   breakdownFeeValue: {
     fontSize: 13,
     fontFamily: 'P600',
     color: Palette.semantic.error,
-    flexShrink: 0,
-    textAlign: 'right',
   },
   breakdownDivider: {
     height: 1,
-    backgroundColor: Palette.neutrals.mist,
-    marginVertical: 4,
+    backgroundColor: Surface.hairline,
   },
   breakdownTotalRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
-    gap: 12,
+    justifyContent: 'space-between',
+    gap: 10,
   },
   netPayoutCol: {
     flex: 1,
-    marginRight: 8,
+    minWidth: 0,
   },
   netPayoutLabel: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
   },
   netPayoutSub: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginTop: 2,
   },
   netPayoutAmount: {
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: 'P700',
-    color: Palette.semantic.successGreen,
-    letterSpacing: -0.3,
-    flexShrink: 0,
-    textAlign: 'right',
+    color: Palette.primary.forestGreen,
   },
   settlementNoteBox: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    marginTop: 4,
+    backgroundColor: Surface.tint,
+    padding: 10,
+    borderRadius: Radii.md,
   },
   settlementNoteText: {
-    fontSize: 11,
-    fontFamily: 'P500',
-    color: Palette.primary.darkGreen,
+    flex: 1,
+    fontSize: 11.5,
+    fontFamily: 'P400',
+    color: Palette.neutrals.charcoal,
+    lineHeight: 16,
   },
   policyCard: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: Palette.primary.lightGreen,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: '#C7EAD4',
+    borderColor: Surface.hairline,
+    padding: SpacingScale.md,
   },
   policyIconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: Palette.neutrals.white,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   policyTitle: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    marginBottom: 2,
+    color: Palette.neutrals.ink,
   },
   policyText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P400',
-    color: Palette.primary.darkGreen,
-    lineHeight: 16,
+    color: Palette.neutrals.ash,
+    marginTop: 2,
+    lineHeight: 17,
   },
   passwordWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: Palette.neutrals.border,
+    minHeight: 52,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     paddingHorizontal: 14,
-    paddingVertical: 12,
   },
   passwordWrapperFocused: {
     borderColor: Palette.primary.forestGreen,
-    backgroundColor: '#FAFCFA',
+  },
+  passwordIcon: {
+    marginRight: 10,
   },
   passwordInput: {
     flex: 1,
     fontSize: 14,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
-    padding: 0,
+    paddingVertical: 10,
   },
   eyeBtn: {
-    padding: 4,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   securityHint: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    marginTop: 4,
-    marginLeft: 2,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Palette.semantic.errorBg,
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: Palette.semantic.errorBorder,
     padding: 12,
-    borderRadius: 12,
-    marginTop: 4,
+    borderRadius: Radii.md,
   },
   errorText: {
-    fontSize: 12,
+    flex: 1,
+    fontSize: 12.5,
     fontFamily: 'P500',
     color: Palette.semantic.error,
-    flex: 1,
   },
   submitBtn: {
+    minHeight: 52,
     backgroundColor: Palette.primary.forestGreen,
-    borderRadius: 16,
-    paddingVertical: 15,
+    borderRadius: Radii.md,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: SpacingScale.md,
-    marginBottom: SpacingScale.xl,
-    shadowColor: Palette.primary.forestGreen,
-    shadowOpacity: 0.25,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
+    marginTop: SpacingScale.sm,
   },
   submitBtnDisabled: {
-    backgroundColor: '#E5E7EB',
-    shadowOpacity: 0,
+    backgroundColor: Surface.muted,
   },
   btnRow: {
     flexDirection: 'row',
@@ -1328,9 +1458,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   submitBtnText: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
+    flexShrink: 1,
   },
   submitBtnTextDisabled: {
     color: Palette.neutrals.ash,
@@ -1341,24 +1472,20 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: Palette.neutrals.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: SpacingScale.lg,
-    paddingTop: SpacingScale.lg,
-    paddingBottom: SpacingScale.xl,
+    backgroundColor: Surface.card,
+    borderTopLeftRadius: Radii.lg,
+    borderTopRightRadius: Radii.lg,
+    padding: SpacingScale.lg,
     gap: SpacingScale.md,
   },
   modalHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: SpacingScale.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.mist,
+    gap: 8,
   },
   modalTitle: {
-    ...Typography.h3,
+    fontSize: 16,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
@@ -1369,23 +1496,31 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   modalCloseBtn: {
-    padding: 6,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 18,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalList: {
+    maxHeight: 320,
   },
   modalBankOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SpacingScale.md,
-    borderRadius: 14,
+    padding: 12,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     marginBottom: 8,
-    backgroundColor: Palette.neutrals.white,
   },
   modalBankOptionChosen: {
-    backgroundColor: Palette.primary.paleGreen,
     borderColor: Palette.primary.forestGreen,
+    backgroundColor: Surface.tint,
+  },
+  modalBankCopy: {
+    flex: 1,
+    marginLeft: 12,
   },
   modalBankName: {
     fontSize: 14,
@@ -1399,18 +1534,16 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   modalAddBankBtn: {
+    minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.paleGreen,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
+    gap: 8,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
   },
   modalAddBankText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontFamily: 'P600',
     color: Palette.primary.forestGreen,
   },

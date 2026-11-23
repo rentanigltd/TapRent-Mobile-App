@@ -1,8 +1,16 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
 import { SupportedBank } from '@/types/bank';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -98,6 +106,7 @@ export default function AddBankAccountScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
       {/* Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
@@ -105,10 +114,14 @@ export default function AddBankAccountScreen() {
           style={styles.backBtn}
           activeOpacity={0.7}
           disabled={isAddingAccount}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Settlement Account</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Add Settlement Account
+        </Text>
         <View style={styles.headerRightPlaceholder} />
       </View>
 
@@ -241,7 +254,7 @@ export default function AddBankAccountScreen() {
           <View style={styles.guaranteeCard}>
             <Ionicons name="lock-closed-outline" size={18} color={Palette.primary.forestGreen} />
             <Text style={styles.guaranteeText}>
-              256-Bit Bank-Grade Encryption. TapRent never stores your PIN or banking passwords. Account ownership is securely validated against Nigeria Inter-Bank Settlement System (NIBSS).
+              256-Bit Bank-Grade Encryption. RENTA never stores your PIN or banking passwords. Account ownership is securely validated against Nigeria Inter-Bank Settlement System (NIBSS).
             </Text>
           </View>
         </ScrollView>
@@ -358,29 +371,37 @@ export default function AddBankAccountScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
+    paddingVertical: 6,
   },
   backBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    fontSize: 18,
+    color: Palette.neutrals.ink,
   },
   headerRightPlaceholder: {
-    width: 34,
+    width: TouchTarget.min,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     flexGrow: 1,

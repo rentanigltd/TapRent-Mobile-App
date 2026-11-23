@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -43,7 +50,7 @@ export const MoreMenuItemRow: React.FC<MoreMenuItemRowProps> = React.memo(({
           color={
             item.isDanger
               ? '#EF4444'
-              : Palette.primary.darkGreen
+              : Palette.primary.forestGreen
           }
         />
       </View>
@@ -59,8 +66,8 @@ export const MoreMenuItemRow: React.FC<MoreMenuItemRowProps> = React.memo(({
 
       <Ionicons
         name="chevron-forward"
-        size={18}
-        color="#D1D5DB"
+        size={17}
+        color={Palette.neutrals.ash}
       />
     </TouchableOpacity>
   );
@@ -72,35 +79,36 @@ const styles = StyleSheet.create({
   menuItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    minHeight: TouchTarget.min + 8,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   menuItemRowLast: {
     borderBottomWidth: 0,
   },
   menuIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 34,
+    height: 34,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   menuIconCircleDanger: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#FEF2F2',
   },
   menuItemText: {
     ...Typography.bodyM,
-    fontFamily: 'P600',
-    fontSize: 14,
+    fontFamily: 'P500',
+    fontSize: 14.5,
     color: Palette.neutrals.ink,
     flex: 1,
   },
   menuItemTextDanger: {
     color: '#EF4444',
-    fontFamily: 'P700',
+    fontFamily: 'P600',
   },
 });
 

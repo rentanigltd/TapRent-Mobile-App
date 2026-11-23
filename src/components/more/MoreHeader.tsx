@@ -20,7 +20,7 @@ export const MoreHeader: React.FC<MoreHeaderProps> = React.memo(({ onSupportPres
         accessibilityRole="button"
         accessibilityLabel="Customer Support"
       >
-        <Ionicons name="headset" size={20} color={Palette.primary.darkGreen} />
+        <Ionicons name="headset" size={20} color={Palette.primary.forestGreen} />
       </TouchableOpacity>
     </View>
   );

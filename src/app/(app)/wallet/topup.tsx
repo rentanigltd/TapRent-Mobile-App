@@ -1,7 +1,15 @@
 import { PaystackCheckoutModal } from '@/components/billing';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -75,34 +83,41 @@ export default function WalletTopUpScreen() {
       setErrorMsg(null);
       await handleProceedToCheckout(amountNum);
     } catch (err: any) {
-      const msg = err?.data?.error || err?.data?.message || 'Failed to initialize payment';
+      const msg =
+        err?.data?.error || err?.data?.message || 'Failed to initialize payment';
       setErrorMsg(msg);
     }
   };
 
-  const handlePaystackSuccess = async (ref?: string) => {
+  const handlePaystackSuccess = async (_ref?: string) => {
     handleClosePaystack();
     router.back();
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+
       {/* Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Top-Up Wallet</Text>
-        <View style={{ width: 34 }} />
+        <Text style={styles.headerTitle} accessibilityRole="header">
+          Top-Up Wallet
+        </Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
+        style={styles.flexContainer}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -111,21 +126,26 @@ export default function WalletTopUpScreen() {
         >
           {/* Frozen Warning Banner */}
           {isFrozen && (
-            <View style={styles.frozenBanner}>
-              <Ionicons name="lock-closed" size={18} color="#DC2626" />
+            <View style={styles.frozenBanner} accessibilityRole="alert">
+              <Ionicons name="lock-closed" size={18} color={Palette.semantic.error} />
               <Text style={styles.frozenBannerText}>
-                Your wallet is currently frozen. Top-ups are restricted. Please contact TapRent support.
+                Your wallet is currently frozen. Top-ups are restricted. Please contact RENTA support.
               </Text>
             </View>
           )}
 
           {/* Current Balance Banner */}
           <View style={styles.balanceBanner}>
-            <Text style={styles.balanceBannerLabel}>Current Available Balance</Text>
-            <Text style={styles.balanceBannerAmount}>
+            <Text style={styles.balanceBannerLabel}>CURRENT AVAILABLE BALANCE</Text>
+            <Text
+              style={styles.balanceBannerAmount}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               {availableCash !== null
                 ? `₦${availableCash.toLocaleString('en-NG', { minimumFractionDigits: 2 })}`
-                : 'Unavailable'}
+                : 'Balance Unavailable'}
             </Text>
           </View>
 
@@ -141,9 +161,12 @@ export default function WalletTopUpScreen() {
                   onPress={() => handleSelectPreset(amt)}
                   disabled={isTopupLoading || isFrozen}
                   activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Select ${amt.toLocaleString()} Naira`}
+                  accessibilityState={{ selected: isSelected, disabled: isTopupLoading || isFrozen }}
                 >
                   <Text style={[styles.presetText, isSelected && styles.presetTextSelected]}>
-                    ₦{amt.toLocaleString()}
+                    ₦{amt.toLocaleString('en-NG')}
                   </Text>
                 </TouchableOpacity>
               );
@@ -151,7 +174,7 @@ export default function WalletTopUpScreen() {
           </View>
 
           {/* Custom Amount Input */}
-          <Text style={[styles.sectionLabel, { marginTop: SpacingScale.lg }]}>
+          <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>
             Or Enter Specific Amount (₦)
           </Text>
           <View style={styles.inputWrapper}>
@@ -164,22 +187,27 @@ export default function WalletTopUpScreen() {
               value={customAmount}
               onChangeText={handleCustomChange}
               editable={!isTopupLoading && !isFrozen}
+              accessibilityLabel="Top-up amount in Naira"
             />
           </View>
 
           {/* Error message */}
           {errorMsg && (
-            <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={16} color="#DC2626" />
+            <View style={styles.errorBox} accessibilityRole="alert">
+              <Ionicons name="alert-circle" size={16} color={Palette.semantic.error} />
               <Text style={styles.errorText}>{errorMsg}</Text>
             </View>
           )}
 
           {/* Paystack Info Box */}
           <View style={styles.noticeBox}>
-            <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.forestGreen} />
+            <Ionicons
+              name="shield-checkmark-outline"
+              size={18}
+              color={Palette.primary.forestGreen}
+            />
             <Text style={styles.noticeText}>
-              Transactions are secured by 256-bit SSL encryption via Paystack. Your balance updates automatically upon confirmed payment authorization.
+              Transactions are secured by 256-bit SSL encryption via Paystack. Your balance updates automatically after confirmed server verification.
             </Text>
           </View>
 
@@ -192,16 +220,16 @@ export default function WalletTopUpScreen() {
             onPress={handleProceed}
             disabled={!customAmount || isTopupLoading || isFrozen}
             activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Top-up wallet"
           >
             {isTopupLoading ? (
               <View style={styles.loadingRow}>
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={Palette.neutrals.white} />
                 <Text style={styles.proceedBtnText}>Initializing Checkout...</Text>
               </View>
             ) : (
-              <Text style={styles.proceedBtnText}>
-                Topup Wallet
-              </Text>
+              <Text style={styles.proceedBtnText}>Continue to Paystack</Text>
             )}
           </TouchableOpacity>
         </ScrollView>
@@ -226,74 +254,94 @@ export default function WalletTopUpScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
+  },
+  flexContainer: {
+    flex: 1,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
+    paddingVertical: 6,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    fontSize: 18,
+    color: Palette.neutrals.ink,
   },
   scrollContent: {
-    backgroundColor: '#F8FAF8',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
+    paddingBottom: SpacingScale.xl,
     flexGrow: 1,
   },
   frozenBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#FEE2E2',
+    gap: 10,
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#FCA5A5',
+    borderColor: Palette.semantic.errorBorder,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     marginBottom: SpacingScale.md,
   },
   frozenBannerText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P500',
     color: '#991B1B',
+    lineHeight: 18,
   },
   balanceBanner: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     alignItems: 'center',
-    marginBottom: SpacingScale.xl,
+    marginBottom: SpacingScale.lg,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Surface.hairline,
   },
   balanceBannerLabel: {
-    fontSize: 12,
-    fontFamily: 'P500',
-    color: Palette.primary.forestGreen,
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+    letterSpacing: 0.6,
   },
   balanceBannerAmount: {
-    fontSize: 26,
+    fontSize: 28,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     marginTop: 4,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontFamily: 'P600',
-    color: Palette.neutrals.slate,
+    color: Palette.neutrals.ash,
     marginBottom: 8,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
+  },
+  sectionLabelSpaced: {
+    marginTop: SpacingScale.lg,
   },
   presetGrid: {
     flexDirection: 'row',
@@ -301,12 +349,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   presetChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: Palette.neutrals.white,
+    minHeight: TouchTarget.min,
+    paddingHorizontal: 16,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   presetChipSelected: {
     backgroundColor: Palette.primary.forestGreen,
@@ -323,12 +373,13 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
+    minHeight: 54,
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    borderRadius: 14,
+    borderColor: Surface.hairline,
+    borderRadius: Radii.md,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   currencyPrefix: {
     fontSize: 20,
@@ -345,44 +396,49 @@ const styles = StyleSheet.create({
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEE2E2',
-    padding: 10,
-    borderRadius: 8,
+    gap: 8,
+    backgroundColor: Palette.semantic.errorLight,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+    padding: 12,
+    borderRadius: Radii.md,
     marginTop: 12,
   },
   errorText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P500',
-    color: '#DC2626',
+    color: Palette.semantic.error,
     flex: 1,
   },
   noticeBox: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     marginTop: SpacingScale.lg,
   },
   noticeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P400',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.charcoal,
     flex: 1,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   proceedBtn: {
+    minHeight: 50,
     backgroundColor: Palette.primary.forestGreen,
-    borderRadius: 14,
-    paddingVertical: 16,
+    borderRadius: Radii.md,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: SpacingScale.xl,
   },
   proceedBtnDisabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   loadingRow: {
     flexDirection: 'row',

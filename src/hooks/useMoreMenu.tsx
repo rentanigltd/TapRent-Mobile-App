@@ -1,5 +1,6 @@
 import type { MenuItem } from '@/components/more/MoreMenuItemRow';
 import type { MenuSection } from '@/components/more/MoreMenuSection';
+import type { QuickActionItem } from '@/components/more/MoreQuickActions';
 import { formatServiceProviderCategoryLabel } from '@/constants/serviceProviderTaxonomy';
 import { Palette, Typography } from '@/constants/theme';
 import {
@@ -128,7 +129,7 @@ export const useMoreMenu = () => {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'TapRent Customer Support',
+        userName: 'RENTA Customer Support',
       },
     });
   }, [router]);
@@ -140,6 +141,122 @@ export const useMoreMenu = () => {
   const handleWalletPress = useCallback(() => {
     router.push('/(app)/wallet');
   }, [router]);
+
+  const quickActions = useMemo<QuickActionItem[]>(() => {
+    if (accountType === 'Landlord' || accountType === 'Agent') {
+      return [
+        {
+          id: 'qa-listings',
+          label: 'Listings',
+          icon: 'business-outline',
+          onPress: () => router.push('/(app)/property/listings'),
+        },
+        {
+          id: 'qa-calendar',
+          label: 'Calendar',
+          icon: 'calendar-outline',
+          onPress: () => router.push('/(app)/profile/calendar'),
+        },
+        {
+          id: 'qa-portal',
+          label: 'My Portal',
+          icon: 'shield-checkmark-outline',
+          onPress: () => router.push('/(app)/profile/porter'),
+        },
+        {
+          id: 'qa-wallet',
+          label: 'Wallet',
+          icon: 'wallet-outline',
+          onPress: handleWalletPress,
+        },
+      ];
+    }
+
+    if (accountType === 'Service Provider') {
+      return [
+        {
+          id: 'qa-jobs',
+          label: 'My Jobs',
+          icon: 'briefcase-outline',
+          onPress: () => router.push('/(app)/profile/jobs' as any),
+        },
+        {
+          id: 'qa-schedule',
+          label: 'Schedule',
+          icon: 'calendar-outline',
+          onPress: () => router.push('/(app)/profile/calendar'),
+        },
+        {
+          id: 'qa-wallet',
+          label: 'Wallet',
+          icon: 'wallet-outline',
+          onPress: handleWalletPress,
+        },
+        {
+          id: 'qa-profile',
+          label: 'Profile',
+          icon: 'person-outline',
+          onPress: handleProfilePress,
+        },
+      ];
+    }
+
+    if (accountType === 'Tenant') {
+      return [
+        {
+          id: 'qa-portal',
+          label: 'My Portal',
+          icon: 'grid-outline',
+          onPress: () => router.push('/(app)/profile/porter'),
+        },
+        {
+          id: 'qa-inspections',
+          label: 'Calendar',
+          icon: 'calendar-outline',
+          onPress: () => router.push('/(app)/profile/calendar'),
+        },
+        {
+          id: 'qa-wallet',
+          label: 'Wallet',
+          icon: 'wallet-outline',
+          onPress: handleWalletPress,
+        },
+        {
+          id: 'qa-vault',
+          label: 'Documents',
+          icon: 'folder-open-outline',
+          onPress: () => router.push('/(app)/profile/legal-doc/vault' as any),
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'qa-profile',
+        label: 'Profile',
+        icon: 'person-outline',
+        onPress: handleProfilePress,
+      },
+      {
+        id: 'qa-wallet',
+        label: 'Wallet',
+        icon: 'wallet-outline',
+        onPress: handleWalletPress,
+      },
+      {
+        id: 'qa-calendar',
+        label: 'Calendar',
+        icon: 'calendar-outline',
+        onPress: () => router.push('/(app)/profile/calendar'),
+      },
+      {
+        id: 'qa-vault',
+        label: 'Documents',
+        icon: 'folder-open-outline',
+        onPress: () => router.push('/(app)/profile/legal-doc/vault' as any),
+      },
+    ];
+  }, [accountType, handleProfilePress, handleWalletPress, router]);
 
   // Role-Aware Sectioned Menu Items Construction
   const roleSectionTitle = useMemo(() => {
@@ -428,14 +545,14 @@ export const useMoreMenu = () => {
 
     return [
       {
-        id: 'account',
-        title: 'Account & Identity',
-        items: accountSectionItems,
-      },
-      {
         id: 'roleSpecific',
         title: roleSectionTitle,
         items: roleItems,
+      },
+      {
+        id: 'account',
+        title: 'Account & Identity',
+        items: accountSectionItems,
       },
       {
         id: 'activities',
@@ -507,6 +624,7 @@ export const useMoreMenu = () => {
     handleSupportPress,
     handleProfilePress,
     handleWalletPress,
+    quickActions,
     menuSections,
   };
 };
@@ -515,13 +633,13 @@ const styles = StyleSheet.create({
   trialBannerText: {
     ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.primary.darkGreen,
-    fontSize: 11,
+    color: Palette.primary.forestGreen,
+    fontSize: 12,
     flexShrink: 1,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   trialHighlight: {
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.primary.forestGreen,
   },
 });

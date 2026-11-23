@@ -23,14 +23,6 @@ import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-interface CachedBackendFeeConfig {
-  fee_percentage: number;
-  fee_cap: number;
-  currency: string;
-}
-
-let cachedWalletFeeConfig: CachedBackendFeeConfig | null = null;
-
 export function useWallet() {
   const router = useRouter();
   const { toast } = useToast();
@@ -53,6 +45,7 @@ export function useWallet() {
     isLoading: isLedgerLoading,
     isFetching: isLedgerFetching,
     isError: isLedgerError,
+    error: ledgerError,
     refetch: refetchLedger,
   } = useGetLedgerQuery({ page: ledgerPage, limit: 20 });
 
@@ -106,8 +99,27 @@ export function useWallet() {
   const isFrozen: boolean = Boolean(wallet?.is_frozen);
 
   const inspectionEarnings: number | null =
-    earningsByCategory ? earningsByCategory.inspection_payout : null;
+    earningsByCategory && typeof earningsByCategory.inspection_payout === 'number'
+      ? earningsByCategory.inspection_payout
+      : null;
+  const serviceJobEarnings: number | null =
+    earningsByCategory && typeof earningsByCategory.service_job_payout === 'number'
+      ? earningsByCategory.service_job_payout
+      : null;
+  const rentEarnings: number | null =
+    earningsByCategory && typeof earningsByCategory.rent_payout === 'number'
+      ? earningsByCategory.rent_payout
+      : null;
+  const referralEarnings: number | null =
+    earningsByCategory && typeof earningsByCategory.referral_cashout === 'number'
+      ? earningsByCategory.referral_cashout
+      : null;
   const rewardPoints: number | null = null;
+
+  const ledgerErrorMessage: string | null =
+    (ledgerError as any)?.data?.error ||
+    (ledgerError as any)?.data?.message ||
+    null;
 
   const transactions: LedgerTransaction[] | null =
     ledgerResponse?.data?.transactions ?? null;
@@ -193,44 +205,8 @@ export function useWallet() {
 
   const handlePreviewFee = useCallback(
     async (amount: number): Promise<WithdrawalPreviewResponse | null> => {
-      // If fee configuration is already received once from backend, return calculation without re-requesting
-      if (cachedWalletFeeConfig) {
-        const fee_amount = Math.min(
-          Math.round((amount * cachedWalletFeeConfig.fee_percentage) / 100),
-          cachedWalletFeeConfig.fee_cap
-        );
-        const net_payout = Math.max(0, amount - fee_amount);
-        const cachedResult: WithdrawalPreviewResponse = {
-          requested_amount: amount,
-          fee_percentage: cachedWalletFeeConfig.fee_percentage,
-          fee_cap: cachedWalletFeeConfig.fee_cap,
-          fee_amount,
-          net_payout,
-          currency: cachedWalletFeeConfig.currency,
-        };
-        console.log(
-          `[useWallet] Fee rule already received once from backend (${cachedWalletFeeConfig.fee_percentage}% capped at ₦${cachedWalletFeeConfig.fee_cap}). Returning preview for ₦${amount} locally without backend request:`,
-          cachedResult
-        );
-        return cachedResult;
-      }
-
-      console.log(`[useWallet] Requesting withdrawal fee preview from backend for ₦${amount}...`);
       try {
         const res = await previewWithdrawal({ amount }).unwrap();
-        console.log('[useWallet] Backend withdrawal preview response received:', res);
-
-        if (res?.data) {
-          cachedWalletFeeConfig = {
-            fee_percentage: res.data.fee_percentage,
-            fee_cap: res.data.fee_cap,
-            currency: res.data.currency || 'NGN',
-          };
-          console.log(
-            `[useWallet] Cached backend fee rules for future requests: ${cachedWalletFeeConfig.fee_percentage}% capped at ₦${cachedWalletFeeConfig.fee_cap}`
-          );
-        }
-
         return res.data ?? null;
       } catch (err) {
         console.warn('[useWallet] Failed to fetch withdrawal preview from backend:', err);
@@ -302,6 +278,9 @@ export function useWallet() {
     totalToppedUp,
     isFrozen,
     inspectionEarnings,
+    serviceJobEarnings,
+    rentEarnings,
+    referralEarnings,
     rewardPoints,
     transactions,
     ledgerSummary,
@@ -310,6 +289,7 @@ export function useWallet() {
     isWalletError,
     isLedgerLoading,
     isLedgerError,
+    ledgerErrorMessage,
     ledgerPage,
     setLedgerPage,
     totalLedgerPages: ledgerResponse?.data?.total_pages ?? 1,

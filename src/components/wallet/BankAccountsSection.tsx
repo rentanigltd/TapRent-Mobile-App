@@ -1,4 +1,12 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { EmptyState } from '@/components/ui/empty-state';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useBankAccounts } from '@/hooks/useBankAccounts';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -11,7 +19,7 @@ import {
   View,
 } from 'react-native';
 
-export const BankAccountsSection: React.FC = () => {
+export const BankAccountsSection: React.FC = React.memo(() => {
   const router = useRouter();
   const {
     accounts,
@@ -44,8 +52,10 @@ export const BankAccountsSection: React.FC = () => {
           style={styles.addBtn}
           onPress={handleNavigateToAddBank}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Add settlement bank account"
         >
-          <Ionicons name="add" size={16} color="#FFFFFF" />
+          <Ionicons name="add" size={17} color={Palette.neutrals.white} />
           <Text style={styles.addBtnText}>Add</Text>
         </TouchableOpacity>
       </View>
@@ -53,34 +63,32 @@ export const BankAccountsSection: React.FC = () => {
       {/* Content states */}
       {isLoading ? (
         <View style={styles.stateCard}>
-          <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
+          <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
           <Text style={styles.stateText}>Loading settlement accounts...</Text>
         </View>
       ) : isError ? (
-        <View style={[styles.stateCard, styles.errorCard]}>
-          <Ionicons name="alert-circle-outline" size={24} color={Palette.semantic.error} />
-          <Text style={styles.errorTitle}>Could not load bank accounts</Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={() => refetch()}>
-            <Text style={styles.retryBtnText}>Tap to Retry</Text>
-          </TouchableOpacity>
+        <View style={styles.stateSurface}>
+          <EmptyState
+            variant="error"
+            iconName="alert-circle-outline"
+            title="Could not load bank accounts"
+            subtitle="Please check your connection and account verification status, then try again."
+            actionLabel="Tap to Retry"
+            onAction={() => refetch()}
+            style={styles.embeddedEmptyState}
+          />
         </View>
       ) : accounts.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <View style={styles.emptyIconCircle}>
-            <Ionicons name="business" size={28} color={Palette.primary.forestGreen} />
-          </View>
-          <Text style={styles.emptyTitle}>No Bank Accounts Linked</Text>
-          <Text style={styles.emptyDescription}>
-            Add a verified settlement bank account to receive immediate withdrawal payouts and rental earnings.
-          </Text>
-          <TouchableOpacity
-            style={styles.emptyActionBtn}
-            onPress={handleNavigateToAddBank}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
-            <Text style={styles.emptyActionText}>Add Bank Account</Text>
-          </TouchableOpacity>
+        <View style={styles.stateSurface}>
+          <EmptyState
+            variant="empty"
+            iconName="business-outline"
+            title="No Bank Accounts Linked"
+            subtitle="Add a verified 10-digit NUBAN account to receive withdrawal payouts."
+            actionLabel="Add Bank Account"
+            onAction={handleNavigateToAddBank}
+            style={styles.embeddedEmptyState}
+          />
         </View>
       ) : (
         <View style={styles.accountsList}>
@@ -96,8 +104,10 @@ export const BankAccountsSection: React.FC = () => {
                         {acc.bank_name ? acc.bank_name.slice(0, 2).toUpperCase() : 'BK'}
                       </Text>
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.bankName} numberOfLines={1}>{acc.bank_name}</Text>
+                    <View style={styles.bankCopyCol}>
+                      <Text style={styles.bankName} numberOfLines={1}>
+                        {acc.bank_name}
+                      </Text>
                       <Text style={styles.accountNumber}>
                         {acc.masked_account_number}
                       </Text>
@@ -108,13 +118,21 @@ export const BankAccountsSection: React.FC = () => {
                   <View style={styles.badgeContainer}>
                     {acc.is_default && (
                       <View style={styles.defaultBadge}>
-                        <Ionicons name="checkmark-circle" size={12} color="#065F46" />
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={12}
+                          color={Palette.primary.forestGreen}
+                        />
                         <Text style={styles.defaultBadgeText}>Default</Text>
                       </View>
                     )}
                     {acc.is_verified && (
                       <View style={styles.verifiedBadge}>
-                        <Ionicons name="shield-checkmark" size={11} color={Palette.primary.forestGreen} />
+                        <Ionicons
+                          name="shield-checkmark"
+                          size={11}
+                          color={Palette.primary.forestGreen}
+                        />
                         <Text style={styles.verifiedBadgeText}>Verified</Text>
                       </View>
                     )}
@@ -123,7 +141,7 @@ export const BankAccountsSection: React.FC = () => {
 
                 {/* Account Holder Name */}
                 <View style={styles.cardBody}>
-                  <Text style={styles.accountHolderLabel}>Account Holder Name</Text>
+                  <Text style={styles.accountHolderLabel}>Account Holder</Text>
                   <Text style={styles.accountHolderName} numberOfLines={1}>
                     {acc.account_name}
                   </Text>
@@ -136,13 +154,22 @@ export const BankAccountsSection: React.FC = () => {
                       style={styles.makeDefaultBtn}
                       onPress={() => handleSetDefault(acc)}
                       disabled={isProcessingThis}
-                      activeOpacity={0.7}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Set ${acc.bank_name} as default account`}
                     >
                       {isProcessingThis && isSettingDefault ? (
-                        <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
+                        <ActivityIndicator
+                          size="small"
+                          color={Palette.primary.forestGreen}
+                        />
                       ) : (
                         <View style={styles.actionBtnRow}>
-                          <Ionicons name="star-outline" size={14} color={Palette.primary.forestGreen} />
+                          <Ionicons
+                            name="star-outline"
+                            size={15}
+                            color={Palette.primary.forestGreen}
+                          />
                           <Text style={styles.makeDefaultBtnText}>Make Default</Text>
                         </View>
                       )}
@@ -153,13 +180,19 @@ export const BankAccountsSection: React.FC = () => {
                     style={styles.deleteBtn}
                     onPress={() => handleDelete(acc)}
                     disabled={isProcessingThis}
-                    activeOpacity={0.7}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${acc.bank_name} account`}
                   >
                     {isProcessingThis && isDeleting ? (
                       <ActivityIndicator size="small" color={Palette.semantic.error} />
                     ) : (
                       <View style={styles.deleteBtnRow}>
-                        <Ionicons name="trash-outline" size={14} color={Palette.semantic.error} />
+                        <Ionicons
+                          name="trash-outline"
+                          size={15}
+                          color={Palette.semantic.error}
+                        />
                         <Text style={styles.deleteBtnText}>Remove</Text>
                       </View>
                     )}
@@ -172,7 +205,9 @@ export const BankAccountsSection: React.FC = () => {
       )}
     </View>
   );
-};
+});
+
+BankAccountsSection.displayName = 'BankAccountsSection';
 
 const styles = StyleSheet.create({
   container: {
@@ -182,48 +217,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 4,
+    gap: SpacingScale.sm,
   },
   headerTitleGroup: {
     flex: 1,
+    minWidth: 0,
   },
   sectionTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
+    fontSize: 16,
     color: Palette.neutrals.ink,
   },
   sectionSubtitle: {
     fontSize: 12,
-    fontFamily: 'P500',
+    fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    marginTop: 1,
+    marginTop: 2,
   },
   addBtn: {
+    minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
     backgroundColor: Palette.primary.forestGreen,
     paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 10,
-    shadowColor: Palette.primary.forestGreen,
-    shadowOpacity: 0.15,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
+    borderRadius: Radii.pill,
   },
   addBtnText: {
     color: Palette.neutrals.white,
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P600',
   },
   stateCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.xl,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 8,
   },
   stateText: {
@@ -231,130 +265,63 @@ const styles = StyleSheet.create({
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
   },
-  errorCard: {
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
-  },
-  errorTitle: {
-    fontSize: 13,
-    fontFamily: 'P600',
-    color: Palette.semantic.error,
-  },
-  retryBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: Palette.primary.forestGreen,
-    marginTop: 4,
-  },
-  retryBtnText: {
-    fontSize: 12,
-    fontFamily: 'P600',
-    color: Palette.neutrals.white,
-  },
-  emptyCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 18,
-    padding: SpacingScale.xl,
-    alignItems: 'center',
+  stateSurface: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.03,
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 6,
+    borderColor: Surface.hairline,
   },
-  emptyIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: Palette.primary.paleGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SpacingScale.sm,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-  },
-  emptyTitle: {
-    fontSize: 15,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
-    marginBottom: 4,
-  },
-  emptyDescription: {
-    fontSize: 12,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginBottom: SpacingScale.lg,
-    maxWidth: 280,
-  },
-  emptyActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.primary.forestGreen,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-    shadowColor: Palette.primary.forestGreen,
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 6,
-  },
-  emptyActionText: {
-    fontSize: 14,
-    fontFamily: 'P600',
-    color: Palette.neutrals.white,
+  embeddedEmptyState: {
+    paddingVertical: SpacingScale.lg,
+    paddingHorizontal: SpacingScale.md,
   },
   accountsList: {
-    gap: SpacingScale.md,
+    gap: SpacingScale.sm,
   },
   accountCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 5,
+    borderColor: Surface.hairline,
   },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   bankInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flex: 1,
+    minWidth: 0,
+  },
+  bankCopyCol: {
+    flex: 1,
+    minWidth: 0,
   },
   bankAvatarCircle: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
   },
   bankAvatarText: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontFamily: 'P700',
     color: Palette.primary.forestGreen,
   },
   bankName: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
   accountNumber: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontFamily: 'P500',
     color: Palette.neutrals.slate,
     letterSpacing: 0.5,
@@ -362,47 +329,51 @@ const styles = StyleSheet.create({
   },
   badgeContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: 6,
   },
   defaultBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Surface.tint,
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
   },
   defaultBadgeText: {
     fontSize: 11,
     fontFamily: 'P600',
-    color: '#065F46',
+    color: Palette.primary.forestGreen,
   },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: Palette.primary.lightGreen,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
   },
   verifiedBadgeText: {
     fontSize: 11,
     fontFamily: 'P600',
-    color: Palette.primary.forestGreen,
+    color: Palette.neutrals.charcoal,
   },
   cardBody: {
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: Palette.neutrals.mist,
+    borderTopColor: Surface.hairline,
   },
   accountHolderLabel: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontFamily: 'P500',
-    color: Palette.neutrals.silver,
+    color: Palette.neutrals.ash,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -414,44 +385,49 @@ const styles = StyleSheet.create({
   },
   cardActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: SpacingScale.sm,
     marginTop: 12,
   },
   makeDefaultBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: Palette.primary.paleGreen,
+    minHeight: TouchTarget.min,
+    paddingHorizontal: 14,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Palette.primary.lightGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actionBtnRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   makeDefaultBtnText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P600',
     color: Palette.primary.forestGreen,
   },
   deleteBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#FEF2F2',
+    minHeight: TouchTarget.min,
+    paddingHorizontal: 14,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Palette.semantic.errorBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   deleteBtnRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   deleteBtnText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontFamily: 'P600',
     color: Palette.semantic.error,
   },

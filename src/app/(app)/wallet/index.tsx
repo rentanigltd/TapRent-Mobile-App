@@ -7,10 +7,11 @@ import {
   WalletHeader,
   WalletLedgerSummaryCard,
 } from '@/components/wallet';
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, SpacingScale, Surface } from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
 import { useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -32,12 +33,16 @@ export default function MyWalletScreen() {
     escrowBalance,
     isFrozen,
     inspectionEarnings,
+    serviceJobEarnings,
+    rentEarnings,
+    referralEarnings,
     transactions,
     ledgerSummary,
     isWalletLoading,
     isWalletError,
     isLedgerLoading,
     isLedgerError,
+    ledgerErrorMessage,
     totalLedgerCount,
     isRefreshing,
     handleRefresh,
@@ -46,8 +51,20 @@ export default function MyWalletScreen() {
 
   const isLandlordOrAgent = accountType === 'Landlord' || accountType === 'Agent';
 
+  const handleContactSupport = useCallback(() => {
+    router.push({
+      pathname: '/(app)/message/details',
+      params: {
+        id: 'cnv_support',
+        userName: 'RENTA Customer Support',
+      },
+    });
+  }, [router]);
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+
       {/* Top Header */}
       <WalletHeader
         onBack={() => router.back()}
@@ -67,7 +84,7 @@ export default function MyWalletScreen() {
         }
       >
         {/* Frozen Alert Banner */}
-        {isFrozen && <WalletFrozenBanner />}
+        {isFrozen && <WalletFrozenBanner onContactSupport={handleContactSupport} />}
 
         {/* Escrow Deposit Notice Banner */}
         {showEscrowNotice && (
@@ -88,6 +105,10 @@ export default function MyWalletScreen() {
           pendingBalance={pendingBalance}
           escrowBalance={escrowBalance}
           inspectionEarnings={inspectionEarnings}
+          serviceJobEarnings={serviceJobEarnings}
+          rentEarnings={rentEarnings}
+          referralEarnings={referralEarnings}
+          accountType={accountType}
           isFrozen={isFrozen}
           isWalletLoading={isWalletLoading}
           isWalletError={isWalletError}
@@ -97,7 +118,7 @@ export default function MyWalletScreen() {
           onWithdrawPress={() => router.push('/(app)/wallet/withdraw')}
         />
 
-        {/* Ledger Financial Summary Card (Inflow / Outflow) */}
+        {/* Ledger Financial Summary Card (Inflow / Outflow / Pending Debits) */}
         <WalletLedgerSummaryCard summary={ledgerSummary} />
 
         {/* Settlement Bank Accounts Section */}
@@ -109,6 +130,7 @@ export default function MyWalletScreen() {
           totalLedgerCount={totalLedgerCount}
           isLoading={isLedgerLoading}
           isError={isLedgerError}
+          errorMessage={ledgerErrorMessage}
           onRefresh={handleRefresh}
           onSelectTransaction={handleOpenTxDetail}
           onViewAllPress={() => router.push('/(app)/wallet/transactions')}
@@ -121,12 +143,13 @@ export default function MyWalletScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
+    paddingBottom: SpacingScale.xl,
     gap: SpacingScale.md,
     flexGrow: 1,
   },

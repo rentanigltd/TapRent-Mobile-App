@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface } from '@/constants/theme';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MenuItem, MoreMenuItemRow } from './MoreMenuItemRow';
@@ -44,28 +44,22 @@ MoreMenuSection.displayName = 'MoreMenuSection';
 
 const styles = StyleSheet.create({
   sectionGroup: {
-    gap: 6,
+    gap: 8,
   },
   sectionHeading: {
-    fontFamily: 'P700',
-    fontSize: 12,
-    color: Palette.primary.darkGreen,
-    letterSpacing: 0.5,
+    fontFamily: 'P600',
+    fontSize: 11.5,
+    color: Palette.neutrals.ash,
+    letterSpacing: 0.7,
     marginLeft: 4,
-    marginBottom: 2,
   },
   menuList: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    paddingVertical: SpacingScale.xs,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    paddingVertical: 2,
     paddingHorizontal: SpacingScale.md,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
 });
 

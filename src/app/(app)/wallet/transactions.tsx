@@ -2,10 +2,16 @@ import {
   WalletLedgerSummaryCard,
   WalletTransactionHistory,
 } from '@/components/wallet';
-import { Palette, SpacingScale } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+} from '@/constants/theme';
 import { useWallet } from '@/hooks/useWallet';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import { StatusBar } from 'expo-status-bar';
 import {
   RefreshControl,
   ScrollView,
@@ -23,6 +29,7 @@ export default function WalletTransactionsScreen() {
     ledgerSummary,
     isLedgerLoading,
     isLedgerError,
+    ledgerErrorMessage,
     ledgerPage,
     setLedgerPage,
     totalLedgerPages,
@@ -34,6 +41,8 @@ export default function WalletTransactionsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
+
       {/* Top Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
@@ -43,12 +52,14 @@ export default function WalletTransactionsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Transaction History</Text>
-          <Text style={styles.headerSubtitle}>
+          <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
+            Transaction History
+          </Text>
+          <Text style={styles.headerSubtitle} numberOfLines={1}>
             {totalLedgerCount > 0
               ? `${totalLedgerCount} total transactions recorded`
               : 'Audit trail and ledger entries'}
@@ -62,7 +73,7 @@ export default function WalletTransactionsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Refresh transactions"
         >
-          <Ionicons name="refresh-outline" size={20} color={Palette.neutrals.white} />
+          <Ionicons name="refresh-outline" size={20} color={Palette.neutrals.ink} />
         </TouchableOpacity>
       </View>
 
@@ -78,7 +89,7 @@ export default function WalletTransactionsScreen() {
           />
         }
       >
-        {/* Ledger Inflow / Outflow Summary */}
+        {/* Ledger Inflow / Outflow / Pending Debits Summary */}
         <WalletLedgerSummaryCard summary={ledgerSummary} />
 
         {/* Full Filterable & Paginated Transaction History */}
@@ -87,6 +98,7 @@ export default function WalletTransactionsScreen() {
           totalLedgerCount={totalLedgerCount}
           isLoading={isLedgerLoading}
           isError={isLedgerError}
+          errorMessage={ledgerErrorMessage}
           ledgerPage={ledgerPage}
           totalLedgerPages={totalLedgerPages}
           onPageChange={setLedgerPage}
@@ -101,23 +113,25 @@ export default function WalletTransactionsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
-    paddingVertical: 14,
-    backgroundColor: Palette.primary.darkGreen,
+    paddingVertical: 8,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   headerTitleWrap: {
     flex: 1,
@@ -128,16 +142,16 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
   },
   headerSubtitle: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontFamily: 'P400',
-    color: 'rgba(255, 255, 255, 0.7)',
-    marginTop: 2,
+    color: Palette.neutrals.ash,
+    marginTop: 1,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
