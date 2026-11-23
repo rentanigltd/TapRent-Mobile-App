@@ -31,10 +31,10 @@ export const WalletFrozenBanner: React.FC<WalletFrozenBannerProps> = React.memo(
             onPress={onContactSupport}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel="Contact RENTA Support"
+            accessibilityLabel="Contact TAPRENT Support"
           >
             <Ionicons name="headset-outline" size={15} color={Palette.semantic.error} />
-            <Text style={styles.supportBtnText}>Contact RENTA Support</Text>
+            <Text style={styles.supportBtnText}>Contact TAPRENT Support</Text>
           </TouchableOpacity>
         ) : null}
       </View>

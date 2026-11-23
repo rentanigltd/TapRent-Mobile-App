@@ -85,7 +85,7 @@ export function ManualEntryPanel({
         autoCapitalize="none"
       />
       <AppInput
-        label="Rental property address *"
+        label="Taprent property address *"
         value={values.rentalPropertyAddress}
         onChangeText={(t) => onChangeField('rentalPropertyAddress', t)}
         placeholder="12 Admiralty Way, Lekki Phase 1, Lagos"

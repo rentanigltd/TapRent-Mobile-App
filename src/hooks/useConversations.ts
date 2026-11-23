@@ -171,7 +171,7 @@ export function useConversations(options?: UseConversationsOptions) {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'RENTA Customer Support',
+        userName: 'TAPRENT Customer Support',
       },
     });
   }, [router]);
@@ -194,8 +194,8 @@ export function useConversations(options?: UseConversationsOptions) {
 
   const errorMessage = error
     ? ((error as { data?: { message?: string }; error?: string })?.data?.message ||
-       (error as { data?: { message?: string }; error?: string })?.error ||
-       'Failed to load conversations')
+      (error as { data?: { message?: string }; error?: string })?.error ||
+      'Failed to load conversations')
     : undefined;
 
   const isFetchingMore = isFetching && currentPage > 1;

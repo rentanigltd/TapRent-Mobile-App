@@ -39,7 +39,7 @@ export const PremiumHeroCard: React.FC<PremiumHeroCardProps> = ({
       <View style={styles.headerSection}>
         <View style={styles.diamondBadge}>
           <Ionicons name="diamond-outline" size={14} color={Palette.primary.darkGreen} />
-          <Text style={styles.diamondBadgeText}>RENTAL PRO</Text>
+          <Text style={styles.diamondBadgeText}>TAPRENT PRO</Text>
         </View>
         <Text style={styles.headerTitle}>Choose Your Plan</Text>
         <Text style={styles.headerSubtitle}>

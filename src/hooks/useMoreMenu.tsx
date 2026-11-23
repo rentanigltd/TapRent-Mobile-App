@@ -13,7 +13,7 @@ import { useGetServiceProviderProfileQuery } from '@/services/serviceProviderApi
 import { clearAppSessionAndCache } from '@/utils/authStorage';
 import { useToast } from '@omnitoast/native';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -44,10 +44,10 @@ export const useMoreMenu = () => {
   const tradeCategoryLabel = rawTradeCategory
     ? formatServiceProviderCategoryLabel(rawTradeCategory)
     : isLoadingSpProfile
-    ? "Loading trade..."
-    : spProfileError
-    ? "Trade info unavailable"
-    : "Trade setup incomplete";
+      ? "Loading trade..."
+      : spProfileError
+        ? "Trade info unavailable"
+        : "Trade setup incomplete";
 
   const renderPlanStatusText = useCallback(() => {
     if (isLoadingSpProfile && !spProfile) {
@@ -129,7 +129,7 @@ export const useMoreMenu = () => {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'RENTA Customer Support',
+        userName: 'TAPRENT Customer Support',
       },
     });
   }, [router]);
@@ -263,12 +263,12 @@ export const useMoreMenu = () => {
     return accountType === 'Landlord'
       ? 'Landlord Management'
       : accountType === 'Agent'
-      ? 'Agent Workspace'
-      : accountType === 'Tenant'
-      ? 'Tenant Services'
-      : accountType === 'Service Provider'
-      ? 'Service Provider Hub'
-      : 'Account Services';
+        ? 'Agent Workspace'
+        : accountType === 'Tenant'
+          ? 'Tenant Services'
+          : accountType === 'Service Provider'
+            ? 'Service Provider Hub'
+            : 'Account Services';
   }, [accountType]);
 
   const roleItems = useMemo<MenuItem[]>(() => {

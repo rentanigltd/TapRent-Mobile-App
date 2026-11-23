@@ -9,7 +9,7 @@ import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -71,7 +71,7 @@ const Favourites = () => {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'RENTA Customer Support',
+        userName: 'TAPRENT Customer Support',
       },
     });
   }, [router]);

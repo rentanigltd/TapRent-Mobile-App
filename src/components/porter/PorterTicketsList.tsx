@@ -3,7 +3,6 @@ import { MaintenanceTicket } from '@/types/porter';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import {
   StyleSheet,
   Text,
@@ -102,7 +101,7 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
           </View>
           <Text style={styles.emptyTitle}>No Open Requests</Text>
           <Text style={styles.emptySubtitle}>
-            Your rental property has no ongoing repair or service tickets at this time.
+            Your taprent property has no ongoing repair or service tickets at this time.
           </Text>
           {canCreate && (
             <TouchableOpacity
