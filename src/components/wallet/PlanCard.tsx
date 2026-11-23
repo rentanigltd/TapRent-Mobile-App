@@ -1,8 +1,21 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { BillingPlan } from '@/types/billing';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 interface PlanCardProps {
   plan: BillingPlan;
@@ -11,92 +24,117 @@ interface PlanCardProps {
   onCheckout: (plan: BillingPlan) => void;
 }
 
-export function PlanCard({
-  plan,
-  serviceName,
-  isCheckingOut,
-  onCheckout,
-}: PlanCardProps) {
-  const price = plan.price ?? plan.price_ngn ?? 0;
+export const PlanCard: React.FC<PlanCardProps> = React.memo(
+  ({ plan, serviceName, isCheckingOut, onCheckout }) => {
+    const price = plan.price ?? plan.price_ngn ?? 0;
 
-  return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.serviceName}>{serviceName.toUpperCase()}</Text>
-          <Text style={styles.planTitle}>{plan.name}</Text>
-        </View>
-
-        <View style={styles.durationTag}>
-          <Text style={styles.durationText}>
-            {plan.duration_days && plan.duration_days > 0
-              ? `${plan.duration_days}d access`
-              : plan.billing_type === 'pay_per_use'
-              ? 'single use'
-              : plan.billing_type || 'pass'}
-          </Text>
-        </View>
-      </View>
-
-      <Text style={styles.priceText}>₦{price.toLocaleString()}</Text>
-
-      {plan.description ? (
-        <Text style={styles.descriptionText}>{plan.description}</Text>
-      ) : null}
-
-      {/* Feature checklist */}
-      {plan.features && typeof plan.features === 'object' && (
-        <View style={styles.featuresList}>
-          {Array.isArray(plan.features)
-            ? plan.features.map((feat, idx) => (
-                <View key={idx} style={styles.featureRow}>
-                  <Ionicons name="checkmark-sharp" size={13} color="#059669" />
-                  <Text style={styles.featureLabel}>{feat}</Text>
-                </View>
-              ))
-            : Object.entries(plan.features).map(([key, val], idx) => {
-                if (!val) return null;
-                return (
-                  <View key={idx} style={styles.featureRow}>
-                    <Ionicons name="checkmark-sharp" size={13} color="#059669" />
-                    <Text style={styles.featureLabel}>
-                      {key.replace(/_/g, ' ')}
-                    </Text>
-                  </View>
-                );
-              })}
-        </View>
-      )}
-
-      {/* Action Button */}
-      <TouchableOpacity
-        style={styles.subscribeBtn}
-        activeOpacity={0.85}
-        onPress={() => onCheckout(plan)}
-        disabled={isCheckingOut}
-      >
-        {isCheckingOut ? (
-          <ActivityIndicator color="#FFF" size="small" />
-        ) : (
-          <View style={styles.btnContent}>
-            <Ionicons name="card-outline" size={14} color="#FFF" />
-            <Text style={styles.subscribeBtnText}>
-              Get Pass • ₦{price.toLocaleString()}
+    return (
+      <View style={styles.card}>
+        <View style={styles.header}>
+          <View style={styles.headerCopy}>
+            <Text style={styles.serviceName} numberOfLines={1}>
+              {serviceName.toUpperCase()}
+            </Text>
+            <Text style={styles.planTitle} numberOfLines={2}>
+              {plan.name}
             </Text>
           </View>
+
+          <View style={styles.durationTag}>
+            <Text style={styles.durationText}>
+              {plan.duration_days && plan.duration_days > 0
+                ? `${plan.duration_days}d access`
+                : plan.billing_type === 'pay_per_use'
+                  ? 'Single use'
+                  : plan.billing_type || 'Pass'}
+            </Text>
+          </View>
+        </View>
+
+        <Text
+          style={styles.priceText}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
+          ₦{price.toLocaleString('en-NG')}
+        </Text>
+
+        {plan.description ? (
+          <Text style={styles.descriptionText}>{plan.description}</Text>
+        ) : null}
+
+        {/* Feature checklist */}
+        {plan.features && typeof plan.features === 'object' && (
+          <View style={styles.featuresList}>
+            {Array.isArray(plan.features)
+              ? plan.features.map((feat, idx) => (
+                  <View key={idx} style={styles.featureRow}>
+                    <Ionicons
+                      name="checkmark-sharp"
+                      size={14}
+                      color={Palette.primary.forestGreen}
+                    />
+                    <Text style={styles.featureLabel}>{feat}</Text>
+                  </View>
+                ))
+              : Object.entries(plan.features).map(([key, val], idx) => {
+                  if (!val) return null;
+                  return (
+                    <View key={idx} style={styles.featureRow}>
+                      <Ionicons
+                        name="checkmark-sharp"
+                        size={14}
+                        color={Palette.primary.forestGreen}
+                      />
+                      <Text style={styles.featureLabel}>
+                        {key.replace(/_/g, ' ')}
+                      </Text>
+                    </View>
+                  );
+                })}
+          </View>
         )}
-      </TouchableOpacity>
-    </View>
-  );
-}
+
+        {/* Action Button */}
+        <TouchableOpacity
+          style={[styles.subscribeBtn, isCheckingOut && styles.subscribeBtnBusy]}
+          activeOpacity={0.85}
+          onPress={() => onCheckout(plan)}
+          disabled={isCheckingOut}
+          accessibilityRole="button"
+          accessibilityLabel={`Get ${plan.name} for ${price.toLocaleString()} Naira`}
+          accessibilityState={{ disabled: isCheckingOut, busy: isCheckingOut }}
+        >
+          {isCheckingOut ? (
+            <ActivityIndicator color={Palette.neutrals.white} size="small" />
+          ) : (
+            <View style={styles.btnContent}>
+              <Ionicons
+                name="card-outline"
+                size={16}
+                color={Palette.neutrals.white}
+              />
+              <Text style={styles.subscribeBtnText} numberOfLines={1}>
+                Get Pass · ₦{price.toLocaleString('en-NG')}
+              </Text>
+            </View>
+          )}
+        </TouchableOpacity>
+      </View>
+    );
+  }
+);
+
+PlanCard.displayName = 'PlanCard';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 12,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 10,
   },
   header: {
@@ -105,69 +143,79 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  headerCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
   serviceName: {
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 0.5,
   },
   planTitle: {
     ...Typography.bodyM,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    fontSize: 14,
+    fontSize: 15,
     marginTop: 2,
   },
   durationTag: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
   },
   durationText: {
     ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ink,
-    fontSize: 10,
-    textTransform: 'lowercase',
+    color: Palette.neutrals.charcoal,
+    fontSize: 11,
   },
   priceText: {
     ...Typography.h2,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    fontSize: 20,
+    fontSize: 22,
   },
   descriptionText: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 12.5,
+    lineHeight: 18,
   },
   featuresList: {
     gap: 6,
-    paddingTop: 4,
+    paddingTop: 2,
   },
   featureRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    alignItems: 'flex-start',
+    gap: 8,
   },
   featureLabel: {
     ...Typography.caption,
     fontFamily: 'P400',
     color: Palette.neutrals.ink,
-    fontSize: 12,
-    textTransform: 'capitalize',
+    fontSize: 12.5,
+    lineHeight: 18,
+    flex: 1,
   },
   subscribeBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 10,
-    paddingVertical: 10,
+    minHeight: TouchTarget.min + 2,
+    backgroundColor: Palette.primary.forestGreen,
+    borderRadius: Radii.md,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
+  },
+  subscribeBtnBusy: {
+    opacity: 0.7,
   },
   btnContent: {
     flexDirection: 'row',
@@ -178,6 +226,6 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
-    fontSize: 13,
+    fontSize: 13.5,
   },
 });

@@ -26,7 +26,7 @@ const FALLBACK_PRIME_PLAN: EnrichedPlanItem = {
     service_code: "prime_access",
     name: "Prime Access All-Inclusive",
     description:
-      "Full monthly access to all TapRent features: legal docs, listing boosts, advanced alerts, and quoting passes.",
+      "Full monthly access to all RENTA features: legal docs, listing boosts, advanced alerts, and quoting passes.",
     price: 15000,
     price_ngn: 15000,
     duration_days: 30,
@@ -89,6 +89,7 @@ export function useSubscriptions() {
     data: entitlements = [],
     isLoading: isEntitlementsLoading,
     isFetching: isEntitlementsFetching,
+    isError: isEntitlementsError,
     refetch: refetchEntitlements,
   } = useGetEntitlementsQuery();
 
@@ -96,6 +97,7 @@ export function useSubscriptions() {
     data: catalog = [],
     isLoading: isCatalogLoading,
     isFetching: isCatalogFetching,
+    isError: isCatalogError,
     refetch: refetchCatalog,
   } = useGetCatalogQuery();
 
@@ -103,6 +105,7 @@ export function useSubscriptions() {
     data: subscriptions = [],
     isLoading: isSubscriptionsLoading,
     isFetching: isSubscriptionsFetching,
+    isError: isSubscriptionsError,
     refetch: refetchSubscriptions,
   } = useGetSubscriptionsQuery();
 
@@ -110,7 +113,12 @@ export function useSubscriptions() {
     useCancelSubscriptionMutation();
 
   const [initiateCheckout] = useInitiateCheckoutMutation();
-  const { data: walletRes, refetch: refetchWallet } = useGetWalletQuery();
+  const {
+    data: walletRes,
+    isError: isWalletError,
+    refetch: refetchWallet,
+  } = useGetWalletQuery();
+  const isWalletLoaded = Boolean(walletRes?.data?.wallet && !isWalletError);
   const {
     availableBalance: walletAvailableBalance,
     isFrozen: isWalletFrozen,
@@ -364,7 +372,9 @@ export function useSubscriptions() {
     entitlements,
     catalog,
     isEntitlementsLoading,
+    isEntitlementsError,
     isCatalogLoading,
+    isCatalogError,
     isRefreshing,
     activeCount,
     filteredPlans,
@@ -374,6 +384,13 @@ export function useSubscriptions() {
     selectedPlanForCheckout,
     subscriptions,
     isSubscriptionsLoading,
+    isSubscriptionsError,
+    isWalletLoaded,
+    walletAvailableBalance,
+    isWalletFrozen,
+    refetchEntitlements,
+    refetchCatalog,
+    refetchSubscriptions,
     handleCancelSubscription,
     isCancelling,
     handleRefresh,

@@ -52,6 +52,8 @@ export function useBoostListing() {
   const {
     data: myOwnedProperties,
     isLoading: isPropertiesLoading,
+    isFetching: isPropertiesFetching,
+    isError: isPropertiesError,
     refetch: refetchMyProperties,
   } = useGetMyPropertiesQuery();
 
@@ -106,8 +108,13 @@ export function useBoostListing() {
   }, [myProperties, selectedPropertyId]);
 
   // Fetch catalog for listing_boost plans
-  const { data: catalog = [], isLoading: isCatalogLoading } =
-    useGetCatalogQuery();
+  const {
+    data: catalog = [],
+    isLoading: isCatalogLoading,
+    isFetching: isCatalogFetching,
+    isError: isCatalogError,
+    refetch: refetchCatalog,
+  } = useGetCatalogQuery();
   const boostCatalogItem = catalog.find(
     (c) => c.service.code === "listing_boost",
   );
@@ -174,11 +181,27 @@ export function useBoostListing() {
   } = useMemo(() => resolvePrimeBoostCredits(entitlements), [entitlements]);
 
   // Authoritative NGN wallet balance for wallet checkout (M-08)
-  const { data: walletRes, refetch: refetchWallet } = useGetWalletQuery();
+  const {
+    data: walletRes,
+    isError: isWalletError,
+    refetch: refetchWallet,
+  } = useGetWalletQuery();
+  const isWalletLoaded = Boolean(walletRes?.data?.wallet && !isWalletError);
   const {
     availableBalance: walletAvailableBalance,
     isFrozen: isWalletFrozen,
   } = useMemo(() => extractAvailableWalletBalance(walletRes), [walletRes]);
+
+  const isSelectedPropertyInvalid = Boolean(
+    selectedPropertyId &&
+      !isPropertiesLoading &&
+      !isPropertiesError &&
+      !selectedProperty
+  );
+
+  const isRefreshing = Boolean(
+    isPropertiesFetching || isCatalogFetching || isEntitlementsLoading
+  );
 
   const [boostPrimeListing, { isLoading: isApplyingPrimeBoost }] =
     useBoostPrimeListingMutation();
@@ -476,21 +499,47 @@ export function useBoostListing() {
     refetchBoostStatus();
   }, [refetchBoostStatus]);
 
+  const handleRefresh = useCallback(async () => {
+    const tasks: Array<Promise<unknown>> = [
+      refetchMyProperties(),
+      refetchCatalog(),
+      refetchEntitlements(),
+      refetchWallet(),
+    ];
+    if (selectedPropertyId) {
+      tasks.push(refetchBoostStatus());
+    }
+    await Promise.allSettled(tasks);
+  }, [
+    refetchBoostStatus,
+    refetchCatalog,
+    refetchEntitlements,
+    refetchMyProperties,
+    refetchWallet,
+    selectedPropertyId,
+  ]);
+
   return {
     router,
     toast,
     modal,
     boostPackages,
     isCatalogLoading,
+    isCatalogError,
+    refetchCatalog,
     selectedPackage,
     setSelectedPackage,
     activePkg,
     selectedProperty,
     selectedPropertyId,
     setSelectedPropertyId,
+    isSelectedPropertyInvalid,
     myProperties,
     isPropertiesLoading,
+    isPropertiesError,
     refetchMyProperties,
+    isRefreshing,
+    handleRefresh,
     boostStatus,
     isBoostStatusLoading,
     isInitiatingCheckout,
@@ -498,6 +547,7 @@ export function useBoostListing() {
     primeCreditsRemaining,
     isPrimeCreditsExhausted,
     isEntitlementsLoading,
+    isWalletLoaded,
     walletAvailableBalance,
     isWalletFrozen,
     isApplyingPrimeBoost,

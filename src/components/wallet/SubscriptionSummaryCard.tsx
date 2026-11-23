@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -11,130 +18,158 @@ interface SubscriptionSummaryCardProps {
   onTabChange: (tab: 'entitlements' | 'catalog') => void;
 }
 
-export function SubscriptionSummaryCard({
-  activeCount,
-  totalServicesCount,
-  accountType,
-  activeTab,
-  onTabChange,
-}: SubscriptionSummaryCardProps) {
-  return (
-    <View style={styles.summaryCard}>
-      <View style={styles.topRow}>
-        <View style={styles.titleGroup}>
-          <Ionicons
-            name="layers-outline"
-            size={16}
-            color={Palette.primary.darkGreen}
-            style={styles.labelIcon}
-          />
-          <Text style={styles.summaryLabel}>Account Services</Text>
+export const SubscriptionSummaryCard: React.FC<SubscriptionSummaryCardProps> = React.memo(
+  ({
+    activeCount,
+    totalServicesCount,
+    accountType,
+    activeTab,
+    onTabChange,
+  }) => {
+    return (
+      <View style={styles.summaryCard}>
+        <View style={styles.topRow}>
+          <View style={styles.titleGroup}>
+            <Ionicons
+              name="layers-outline"
+              size={16}
+              color={Palette.primary.forestGreen}
+            />
+            <Text style={styles.summaryLabel}>Account Services</Text>
+          </View>
+          <View style={styles.roleBadge}>
+            <Text style={styles.roleText}>
+              {accountType ? accountType.toUpperCase() : 'MEMBER'}
+            </Text>
+          </View>
         </View>
-        <View style={styles.roleBadge}>
-          <Text style={styles.roleText}>
-            {accountType ? accountType.toUpperCase() : 'MEMBER'}
+
+        <View style={styles.metricRow}>
+          <Text style={styles.summaryMetric}>
+            {activeCount} {activeCount === 1 ? 'Active Service' : 'Active Services'}
           </Text>
+          {totalServicesCount > 0 ? (
+            <Text style={styles.summarySubmetric}>
+              of {totalServicesCount} tracked
+            </Text>
+          ) : null}
+        </View>
+
+        {/* Segmented Tab Switcher */}
+        <View style={styles.tabContainer} accessibilityRole="tablist">
+          <TouchableOpacity
+            style={[
+              styles.tabButton,
+              activeTab === 'entitlements' && styles.tabButtonActive,
+            ]}
+            onPress={() => onTabChange('entitlements')}
+            activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'entitlements' }}
+            accessibilityLabel="My Services"
+          >
+            <Ionicons
+              name="grid-outline"
+              size={15}
+              color={
+                activeTab === 'entitlements'
+                  ? Palette.neutrals.white
+                  : Palette.neutrals.slate
+              }
+            />
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'entitlements' && styles.tabTextActive,
+              ]}
+              numberOfLines={1}
+            >
+              My Services
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.tabButton,
+              activeTab === 'catalog' && styles.tabButtonActive,
+            ]}
+            onPress={() => onTabChange('catalog')}
+            activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'catalog' }}
+            accessibilityLabel="Plans and Pricing"
+          >
+            <Ionicons
+              name="pricetag-outline"
+              size={15}
+              color={
+                activeTab === 'catalog'
+                  ? Palette.neutrals.white
+                  : Palette.neutrals.slate
+              }
+            />
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === 'catalog' && styles.tabTextActive,
+              ]}
+              numberOfLines={1}
+            >
+              Plans & Pricing
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
+    );
+  }
+);
 
-      <Text style={styles.summaryMetric}>
-        {activeCount} {activeCount === 1 ? 'Active Service' : 'Active Services'}
-      </Text>
-
-      {/* Segmented Tab Switcher */}
-      <View style={styles.tabContainer}>
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'entitlements' && styles.tabButtonActive]}
-          onPress={() => onTabChange('entitlements')}
-          activeOpacity={0.8}
-        >
-          <Ionicons
-            name="grid-outline"
-            size={14}
-            color={
-              activeTab === 'entitlements'
-                ? Palette.primary.darkGreen
-                : Palette.neutrals.ash
-            }
-          />
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === 'entitlements' && styles.tabTextActive,
-            ]}
-          >
-            My Services
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.tabButton, activeTab === 'catalog' && styles.tabButtonActive]}
-          onPress={() => onTabChange('catalog')}
-          activeOpacity={0.8}
-        >
-          <Ionicons
-            name="pricetag-outline"
-            size={14}
-            color={
-              activeTab === 'catalog'
-                ? Palette.primary.darkGreen
-                : Palette.neutrals.ash
-            }
-          />
-          <Text
-            style={[
-              styles.tabText,
-              activeTab === 'catalog' && styles.tabTextActive,
-            ]}
-          >
-            Plans & Pricing
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
+SubscriptionSummaryCard.displayName = 'SubscriptionSummaryCard';
 
 const styles = StyleSheet.create({
   summaryCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 14,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 12,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: SpacingScale.sm,
   },
   titleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  labelIcon: {
-    marginTop: 1,
-  },
   summaryLabel: {
     ...Typography.caption,
-    fontFamily: 'P500',
+    fontFamily: 'P600',
     color: Palette.neutrals.ash,
     fontSize: 12,
   },
   roleBadge: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
   },
   roleText: {
     ...Typography.caption,
     fontFamily: 'P600',
-    color: Palette.primary.darkGreen,
-    fontSize: 10,
-    letterSpacing: 0.5,
+    color: Palette.primary.forestGreen,
+    fontSize: 11,
+    letterSpacing: 0.4,
+  },
+  metricRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   summaryMetric: {
     ...Typography.h2,
@@ -142,38 +177,40 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
     fontSize: 22,
   },
+  summarySubmetric: {
+    fontSize: 12.5,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
+  },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 10,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    borderRadius: Radii.md,
     padding: 3,
-    gap: 2,
+    gap: 4,
   },
   tabButton: {
     flex: 1,
+    minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    borderRadius: Radii.sm,
   },
   tabButtonActive: {
-    backgroundColor: Palette.neutrals.white,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 2,
-    elevation: 1,
+    backgroundColor: Palette.primary.forestGreen,
   },
   tabText: {
     ...Typography.caption,
-    fontFamily: 'P500',
-    color: Palette.neutrals.ash,
-    fontSize: 12,
+    fontFamily: 'P600',
+    color: Palette.neutrals.slate,
+    fontSize: 12.5,
   },
   tabTextActive: {
-    color: Palette.primary.darkGreen,
-    fontFamily: 'P600',
+    color: Palette.neutrals.white,
   },
 });
