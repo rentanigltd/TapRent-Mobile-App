@@ -131,7 +131,7 @@ export default function BoostListingScreen() {
             activeOpacity={0.8}
             onPress={() => router.push('/(app)/wallet')}
             accessibilityRole="button"
-            accessibilityLabel="Open RENTA Wallet"
+            accessibilityLabel="Open TAPRENT Wallet"
           >
             <View style={styles.walletContextLeft}>
               <Ionicons
@@ -145,10 +145,10 @@ export default function BoostListingScreen() {
               />
               <Text style={styles.walletContextText} numberOfLines={1}>
                 {isWalletFrozen
-                  ? 'RENTA Wallet Frozen'
-                  : `RENTA Wallet: ₦${walletAvailableBalance.toLocaleString('en-NG', {
-                      minimumFractionDigits: 2,
-                    })}`}
+                  ? 'TAPRENT Wallet Frozen'
+                  : `TAPRENT Wallet: ₦${walletAvailableBalance.toLocaleString('en-NG', {
+                    minimumFractionDigits: 2,
+                  })}`}
               </Text>
             </View>
             <Ionicons
@@ -313,7 +313,7 @@ export default function BoostListingScreen() {
                 (isApplyingPrimeBoost ||
                   !hasValidPropertySelection ||
                   isPrimeCreditsExhausted) &&
-                  styles.primeBoostBtnDisabled,
+                styles.primeBoostBtnDisabled,
               ]}
               activeOpacity={0.85}
               accessibilityRole="button"

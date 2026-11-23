@@ -26,7 +26,7 @@ const FALLBACK_PRIME_PLAN: EnrichedPlanItem = {
     service_code: "prime_access",
     name: "Prime Access All-Inclusive",
     description:
-      "Full monthly access to all RENTA features: legal docs, listing boosts, advanced alerts, and quoting passes.",
+      "Full monthly access to all TAPRENT features: legal docs, listing boosts, advanced alerts, and quoting passes.",
     price: 15000,
     price_ngn: 15000,
     duration_days: 30,
@@ -263,7 +263,7 @@ export function useSubscriptions() {
     if (!isWalletFrozen && walletAvailableBalance >= planPrice && planPrice > 0) {
       modal.info({
         title: "Choose Payment Method",
-        message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your Renta Wallet. Would you like to pay for ${plan.name} (₦${planPrice.toLocaleString()}) using your wallet balance or Paystack?`,
+        message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your TapRent Wallet. Would you like to pay for ${plan.name} (₦${planPrice.toLocaleString()}) using your wallet balance or Paystack?`,
         confirmLabel: "Pay with Wallet",
         cancelLabel: "Pay with Paystack",
         onConfirm: () => {
