@@ -56,7 +56,7 @@ export default function MyWalletScreen() {
       pathname: '/(app)/message/details',
       params: {
         id: 'cnv_support',
-        userName: 'RENTA Customer Support',
+        userName: 'TAPRENT Customer Support',
       },
     });
   }, [router]);

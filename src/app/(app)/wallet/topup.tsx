@@ -129,7 +129,7 @@ export default function WalletTopUpScreen() {
             <View style={styles.frozenBanner} accessibilityRole="alert">
               <Ionicons name="lock-closed" size={18} color={Palette.semantic.error} />
               <Text style={styles.frozenBannerText}>
-                Your wallet is currently frozen. Top-ups are restricted. Please contact RENTA support.
+                Your wallet is currently frozen. Top-ups are restricted. Please contact TAPRENT support.
               </Text>
             </View>
           )}

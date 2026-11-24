@@ -391,7 +391,7 @@ export const PaystackCheckoutModal: React.FC<PaystackCheckoutModalProps> = ({
               <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
               <Text style={styles.statusTitle}>Verifying Payment...</Text>
               <Text style={styles.statusSubtitle}>
-                Synchronizing your subscription with TapRent server (attempt {verificationAttempt} of 5)...
+                Synchronizing your subscription with TAPRENT server (attempt {verificationAttempt} of 5)...
               </Text>
               <Text style={styles.statusHint}>
                 Please do not close the app while we confirm your activation.

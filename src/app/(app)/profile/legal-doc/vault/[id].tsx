@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import {
   DocumentDetailActionsCard,
@@ -17,7 +18,14 @@ import {
   DocumentDetailPartiesCard,
   DocumentHtmlPreviewModal,
 } from '@/components/portal/document-vault';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useDocumentDetail } from '@/hooks/useDocumentDetail';
 
 export default function DocumentDetailScreen() {
@@ -55,6 +63,7 @@ export default function DocumentDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <StatusBar style="dark" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={styles.header}>
@@ -62,6 +71,8 @@ export default function DocumentDetailScreen() {
           onPress={() => router.back()}
           style={styles.backBtn}
           activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
@@ -81,6 +92,8 @@ export default function DocumentDetailScreen() {
             disabled={isFetchingDetail}
             style={styles.refreshBtn}
             activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh document details"
           >
             {isFetchingDetail ? (
               <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
@@ -117,7 +130,7 @@ export default function DocumentDetailScreen() {
                     : 'alert-circle-outline'
               }
               size={34}
-              color="#B91C1C"
+              color={Palette.semantic.error}
             />
           </View>
           <Text style={styles.stateTitle}>
@@ -220,24 +233,23 @@ export default function DocumentDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Surface.card,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: 12,
-    backgroundColor: Palette.neutrals.white,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 8,
+    backgroundColor: Surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.border,
-    gap: 10,
+    borderBottomColor: Surface.hairline,
+    gap: 8,
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F3F4F6',
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -253,22 +265,25 @@ const styles = StyleSheet.create({
   },
   headerSub: {
     ...Typography.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   refreshBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.paleGreen,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerRightSpacer: {
-    width: 38,
+    width: TouchTarget.min,
   },
   scroll: {
     flex: 1,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
     padding: SpacingScale.md,
@@ -277,6 +292,7 @@ const styles = StyleSheet.create({
   },
   centerState: {
     flex: 1,
+    backgroundColor: Surface.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SpacingScale.xl,
@@ -285,8 +301,8 @@ const styles = StyleSheet.create({
   errorIconCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
-    backgroundColor: '#FEF2F2',
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.errorLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -300,7 +316,7 @@ const styles = StyleSheet.create({
   stateSubtitle: {
     ...Typography.bodyS,
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -313,11 +329,13 @@ const styles = StyleSheet.create({
   retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: Radii.md,
   },
   retryBtnText: {
     ...Typography.bodyS,
@@ -328,13 +346,15 @@ const styles = StyleSheet.create({
   secondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: Radii.md,
   },
   secondaryBtnText: {
     ...Typography.bodyS,

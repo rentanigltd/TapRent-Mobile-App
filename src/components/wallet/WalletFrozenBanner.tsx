@@ -10,7 +10,7 @@ interface WalletFrozenBannerProps {
 
 export const WalletFrozenBanner: React.FC<WalletFrozenBannerProps> = React.memo(
   ({
-    message = 'Top-ups and withdrawal disbursements are currently restricted on your account. Please contact RENTA support for verification assistance.',
+    message = 'Top-ups and withdrawal disbursements are currently restricted on your account. Please contact TAPRENT support for verification assistance.',
     onContactSupport,
   }) => {
     return (

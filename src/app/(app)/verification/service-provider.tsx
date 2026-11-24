@@ -6,7 +6,15 @@ import {
   resolveServiceProviderCategory,
   SERVICE_PROVIDER_CATEGORIES,
 } from '@/constants/serviceProviderTaxonomy';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
+import { StatusBar } from 'expo-status-bar';
 import { selectUser } from '@/features/auth/authSelectors';
 import { setTradeCategory, updateUserProfile } from '@/features/auth/authSlice';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
@@ -407,10 +415,13 @@ export default function ServiceProviderVerificationScreen() {
   if (spVerificationState === 'loading') {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1}>Artisan Verification</Text>
+          <View style={styles.headerSpacer} />
         </View>
         <View style={styles.statusContainer}>
           <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
@@ -423,14 +434,17 @@ export default function ServiceProviderVerificationScreen() {
   if (spVerificationState === 'error') {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1}>Artisan Verification</Text>
+          <View style={styles.headerSpacer} />
         </View>
         <View style={styles.statusContainer}>
-          <View style={[styles.statusBadge, { backgroundColor: '#FEF2F2' }]}>
-            <Ionicons name="cloud-offline-outline" size={44} color="#DC2626" />
+          <View style={[styles.statusBadge, { backgroundColor: Palette.semantic.errorLight }]}>
+            <Ionicons name="cloud-offline-outline" size={44} color={Palette.semantic.error} />
           </View>
           <Text style={styles.statusTitleText}>Unable to Load Verification Status</Text>
           <Text style={styles.statusSubText}>
@@ -454,14 +468,17 @@ export default function ServiceProviderVerificationScreen() {
   if (!isResubmitting && spVerificationState === 'approved') {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1}>Artisan Verification</Text>
+          <View style={styles.headerSpacer} />
         </View>
         <View style={styles.statusContainer}>
-          <View style={[styles.statusBadge, { backgroundColor: '#DCFCE7' }]}>
-            <Ionicons name="checkmark-circle" size={48} color="#16A34A" />
+          <View style={[styles.statusBadge, { backgroundColor: Palette.semantic.successBg }]}>
+            <Ionicons name="checkmark-circle" size={48} color={Palette.semantic.successGreen} />
           </View>
           <Text style={styles.statusTitleText}>Service Provider Verified</Text>
           <Text style={styles.statusSubText}>
@@ -482,14 +499,17 @@ export default function ServiceProviderVerificationScreen() {
   if (!isResubmitting && spVerificationState === 'pending' && hasSubmittedKycAndProfile) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1}>Artisan Verification</Text>
+          <View style={styles.headerSpacer} />
         </View>
         <View style={styles.statusContainer}>
-          <View style={[styles.statusBadge, { backgroundColor: '#FEF3C7' }]}>
-            <Ionicons name="time" size={48} color="#D97706" />
+          <View style={[styles.statusBadge, { backgroundColor: Palette.semantic.warningBg }]}>
+            <Ionicons name="time" size={48} color={Palette.semantic.warning} />
           </View>
           <Text style={styles.statusTitleText}>Verification Under Review</Text>
           <Text style={styles.statusSubText}>
@@ -510,14 +530,17 @@ export default function ServiceProviderVerificationScreen() {
   if (!isResubmitting && spVerificationState === 'rejected') {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1}>Artisan Verification</Text>
+          <View style={styles.headerSpacer} />
         </View>
         <View style={styles.statusContainer}>
-          <View style={[styles.statusBadge, { backgroundColor: '#FEE2E2' }]}>
-            <Ionicons name="alert-circle" size={48} color="#DC2626" />
+          <View style={[styles.statusBadge, { backgroundColor: Palette.semantic.errorBg }]}>
+            <Ionicons name="alert-circle" size={48} color={Palette.semantic.error} />
           </View>
           <Text style={styles.statusTitleText}>Verification Declined</Text>
           <Text style={styles.statusSubText}>
@@ -538,14 +561,19 @@ export default function ServiceProviderVerificationScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Back Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => (step > 1 ? setStep((step - 1) as any) : router.back())}
           style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.primary.darkGreen} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
+        <Text style={styles.headerTitle} numberOfLines={1}>Artisan Verification</Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       <KeyboardAvoidingView
@@ -562,7 +590,7 @@ export default function ServiceProviderVerificationScreen() {
           {/* Top App Logo & Screen Title */}
           <View style={styles.titleSection}>
             <View style={styles.logoBadge}>
-              <Text style={styles.logoText}>R</Text>
+              <Text style={styles.logoText}>T</Text>
             </View>
             <Text style={styles.screenTitle}>
               {step === 3 ? 'Take a Selfie' : 'Verify as a Service Provider'}
@@ -588,7 +616,7 @@ export default function ServiceProviderVerificationScreen() {
                 <TextInput
                   style={styles.textInput}
                   placeholder="Enter your personal ID number"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   value={governmentIdNumber}
                   onChangeText={setGovernmentIdNumber}
                 />
@@ -644,7 +672,7 @@ export default function ServiceProviderVerificationScreen() {
               {lockedBackendCategory ? (
                 <View style={styles.inputGroup}>
                   <Text style={styles.inputLabel}>Trade Category (Locked)</Text>
-                  <View style={[styles.textInput, { backgroundColor: '#F3F4F6', justifyContent: 'center' }]}>
+                  <View style={[styles.textInput, { backgroundColor: Surface.subtle, justifyContent: 'center' }]}>
                     <Text style={{ fontFamily: 'P600', fontSize: 14, color: Palette.neutrals.ink }}>
                       🔒 {formatServiceProviderCategoryLabel(lockedBackendCategory)}
                     </Text>
@@ -674,7 +702,7 @@ export default function ServiceProviderVerificationScreen() {
                 <TextInput
                   style={styles.textInput}
                   placeholder="e.g ABC Business Enterprises"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   value={businessName}
                   onChangeText={setBusinessName}
                 />
@@ -685,7 +713,7 @@ export default function ServiceProviderVerificationScreen() {
                 <TextInput
                   style={styles.textInput}
                   placeholder="e.g RC1234567 (optional)"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   value={businessIdNumber}
                   onChangeText={setBusinessIdNumber}
                 />
@@ -793,17 +821,37 @@ export default function ServiceProviderVerificationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 48,
-    paddingHorizontal: SpacingScale.md,
-    justifyContent: 'center',
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   backBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
+  },
+  headerTitle: {
+    ...Typography.h3,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
   },
   scrollContent: {
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.lg,
     paddingVertical: SpacingScale.md,
     alignItems: 'center',
@@ -817,8 +865,10 @@ const styles = StyleSheet.create({
   logoBadge: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SpacingScale.sm,
@@ -832,19 +882,24 @@ const styles = StyleSheet.create({
     ...Typography.h2,
     fontFamily: 'P700',
     fontSize: 22,
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     textAlign: 'center',
   },
   screenSubtitle: {
     fontFamily: 'P400',
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     marginTop: 4,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   formContainer: {
     width: '100%',
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.md,
     gap: SpacingScale.md,
   },
   inputGroup: {
@@ -853,13 +908,14 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontFamily: 'P600',
     fontSize: 13,
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
   },
   textInput: {
-    backgroundColor: Palette.neutrals.white,
+    minHeight: 46,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: Palette.primary.darkGreen,
-    borderRadius: 12,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.sm,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: 12,
     fontFamily: 'P400',
@@ -867,10 +923,11 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   uploadBox: {
-    backgroundColor: Palette.neutrals.white,
-    borderWidth: 1,
+    backgroundColor: Surface.tint,
+    borderWidth: 1.5,
     borderColor: Palette.primary.darkGreen,
-    borderRadius: 16,
+    borderStyle: 'dashed',
+    borderRadius: Radii.md,
     paddingVertical: SpacingScale.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -880,11 +937,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    backgroundColor: Surface.card,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: Radii.sm,
   },
   uploadBtnBadgeText: {
     fontFamily: 'P600',
@@ -899,7 +957,7 @@ const styles = StyleSheet.create({
   },
   uploadTextSub: {
     fontFamily: 'P400',
-    fontSize: 10,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   uploadedPreview: {
@@ -913,8 +971,8 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: Palette.primary.darkGreen,
-    height: 48,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: SpacingScale.md,
@@ -926,14 +984,19 @@ const styles = StyleSheet.create({
   },
   selfieContainer: {
     width: '100%',
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.lg,
     alignItems: 'center',
     gap: SpacingScale.lg,
   },
   selfieCircle: {
     width: 180,
     height: 180,
-    borderRadius: 90,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -961,11 +1024,11 @@ const styles = StyleSheet.create({
   bulletText: {
     fontFamily: 'P400',
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
   },
   termsFooter: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
     textAlign: 'center',
     marginTop: 'auto',
@@ -978,6 +1041,7 @@ const styles = StyleSheet.create({
   },
   statusContainer: {
     flex: 1,
+    backgroundColor: Surface.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SpacingScale.xl,
@@ -986,7 +1050,7 @@ const styles = StyleSheet.create({
   statusBadge: {
     width: 84,
     height: 84,
-    borderRadius: 42,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1000,7 +1064,7 @@ const styles = StyleSheet.create({
   statusSubText: {
     fontFamily: 'P400',
     fontSize: 14,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     lineHeight: 20,
   },

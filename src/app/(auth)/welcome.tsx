@@ -401,7 +401,7 @@ const Welcome = () => {
           keyboardShouldPersistTaps="handled"
           bounces={true}
         >
-          {/* Quiet RENTA Brand Emblem */}
+          {/* Quiet TAPRENT Brand Emblem */}
           <View style={styles.logoContainer}>
             <RENTALOGO />
           </View>
@@ -409,7 +409,7 @@ const Welcome = () => {
           {/* Title & Subtitle */}
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>
-            Sign in to continue managing your RENTA experience.
+            Sign in to continue managing your TAPRENT experience.
           </Text>
 
           {/* Reusable Social Auth Buttons */}

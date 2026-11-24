@@ -4,8 +4,9 @@ import { ProfileActions } from '@/components/profile/ProfileActions';
 import { ProfileAvatarHero } from '@/components/profile/ProfileAvatarHero';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { TenantGuarantorCard } from '@/components/profile/TenantGuarantorCard';
-import { Palette, SpacingScale } from '@/constants/theme';
+import { SpacingScale, Surface } from '@/constants/theme';
 import { useProfile } from '@/hooks/useProfile';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -84,7 +85,8 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <ProfileHeader
         isEditing={isEditing}
         isSavingProfile={isSavingProfile}
@@ -243,17 +245,17 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
 container: {
   flex: 1,
-  backgroundColor: Palette.primary.darkGreen,
+  backgroundColor: Surface.card,
 },
 keyboardContainer: {
   flex: 1,
 },
 scrollView: {
   flex: 1,
-  backgroundColor: '#F7F9F7',
+  backgroundColor: Surface.canvas,
 },
 scrollContent: {
-  backgroundColor: '#F7F9F7',
+  backgroundColor: Surface.canvas,
   paddingHorizontal: SpacingScale.md,
   paddingVertical: SpacingScale.lg,
   gap: SpacingScale.md,

@@ -6,7 +6,7 @@ import {
   ReportTabs,
   ReportTargetCard,
 } from "@/components/report";
-import { Palette, SpacingScale } from "@/constants/theme";
+import { SpacingScale, Surface } from "@/constants/theme";
 import {
   useGetMyReportsQuery,
   useSubmitReportMutation,
@@ -209,8 +209,8 @@ const REASON_CATEGORY_MAP: Record<string, string> = {
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar
-        barStyle="light-content"
-        backgroundColor={Palette.primary.darkGreen}
+        barStyle="dark-content"
+        backgroundColor={Surface.card}
         translucent={false}
       />
 
@@ -282,13 +282,11 @@ const REASON_CATEGORY_MAP: Record<string, string> = {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   scrollContent: {
     flexGrow: 1,
-    backgroundColor: Palette.neutrals.offWhite,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.lg,

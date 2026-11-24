@@ -4,7 +4,15 @@ import {
   resolveServiceProviderCategory,
   SERVICE_PROVIDER_CATEGORIES,
 } from '@/constants/serviceProviderTaxonomy';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
+import { StatusBar } from 'expo-status-bar';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { setAccountType, setAuthSuccess, setTradeCategory } from '@/features/auth/authSlice';
 import { useUpdateAgentProfileMutation } from '@/services/agentApi';
@@ -510,13 +518,20 @@ export default function SwitchTypeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Switch Account Type</Text>
-        <View style={{ width: 22 }} />
+        <Text style={styles.headerTitle} numberOfLines={1}>Switch Account Type</Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -693,7 +708,7 @@ export default function SwitchTypeScreen() {
                 activeOpacity={0.8}
               >
                 {isUpdatingTenant ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <ActivityIndicator color={Palette.neutrals.white} size="small" />
                 ) : (
                   <Text style={styles.confirmBtnText}>Save Profile & Switch to Tenant</Text>
                 )}
@@ -818,7 +833,7 @@ export default function SwitchTypeScreen() {
                 activeOpacity={0.8}
               >
                 {isUpdatingLandlord ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <ActivityIndicator color={Palette.neutrals.white} size="small" />
                 ) : (
                   <Text style={styles.confirmBtnText}>Save Profile & Switch to Landlord</Text>
                 )}
@@ -903,7 +918,7 @@ export default function SwitchTypeScreen() {
                 activeOpacity={0.8}
               >
                 {isUpdatingAgent ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <ActivityIndicator color={Palette.neutrals.white} size="small" />
                 ) : (
                   <Text style={styles.confirmBtnText}>Save Profile & Switch to Agent</Text>
                 )}
@@ -952,7 +967,7 @@ export default function SwitchTypeScreen() {
               </View>
 
               <View style={styles.warningBox}>
-                <Ionicons name="alert-circle" size={20} color="#B45309" />
+                <Ionicons name="alert-circle" size={20} color={Palette.semantic.warning} />
                 <Text style={styles.warningText}>
                   Important: Once submitted, your primary trade category is permanently locked to your artisan profile and cannot be modified.
                 </Text>
@@ -1074,7 +1089,7 @@ export default function SwitchTypeScreen() {
                 activeOpacity={0.8}
               >
                 {isUpdatingSp ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <ActivityIndicator color={Palette.neutrals.white} size="small" />
                 ) : (
                   <Text style={styles.confirmBtnText}>Save Profile & Switch to Service Provider</Text>
                 )}
@@ -1090,26 +1105,37 @@ export default function SwitchTypeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -1129,25 +1155,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: SpacingScale.md,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FAFAF9',
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    backgroundColor: Surface.card,
     gap: SpacingScale.md,
   },
   roleCardActive: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1.5,
+    backgroundColor: Surface.tint,
   },
   iconCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: Palette.neutrals.white,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   iconCircleActive: {
     backgroundColor: Palette.primary.darkGreen,
@@ -1173,21 +1200,22 @@ const styles = StyleSheet.create({
   },
   activeBadge: {
     backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: Radii.pill,
   },
   activeBadgeText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 10,
+    fontSize: 12,
     color: Palette.neutrals.white,
   },
   roleDesc: {
     ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    lineHeight: 16,
+    fontSize: 12,
+    color: Palette.neutrals.charcoal,
+    lineHeight: 17,
   },
   modalOverlay: {
     flex: 1,
@@ -1201,9 +1229,9 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Surface.card,
+    borderTopLeftRadius: Radii.lg,
+    borderTopRightRadius: Radii.lg,
     paddingHorizontal: SpacingScale.lg,
     paddingTop: SpacingScale.lg,
     maxHeight: '100%',
@@ -1227,10 +1255,10 @@ const styles = StyleSheet.create({
   warningBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
     borderWidth: 1,
-    borderColor: '#FDE68A',
-    borderRadius: 12,
+    borderColor: Palette.semantic.warningBorder,
+    borderRadius: Radii.md,
     padding: SpacingScale.sm,
     gap: 8,
     marginVertical: SpacingScale.sm,
@@ -1239,16 +1267,16 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontFamily: 'P500',
-    color: '#92400E',
-    lineHeight: 16,
+    color: Palette.semantic.warning,
+    lineHeight: 17,
   },
   modalSubtitle: {
     fontSize: 13,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     marginTop: 4,
     marginBottom: 12,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   modalScrollForm: {
     flexShrink: 1,
@@ -1269,15 +1297,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   chipPill: {
+    minHeight: TouchTarget.min,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chipPillActive: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
   },
   chipText: {
@@ -1296,17 +1327,18 @@ const styles = StyleSheet.create({
   radioItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget.min,
     gap: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: 10,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: Surface.hairline,
+    backgroundColor: Surface.subtle,
   },
   radioItemActive: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
   },
   radioItemText: {
     fontSize: 13,
@@ -1318,11 +1350,11 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   textInput: {
-    height: 48,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.subtle,
     paddingHorizontal: 14,
     fontSize: 14,
     fontFamily: 'P500',
@@ -1336,16 +1368,17 @@ const styles = StyleSheet.create({
   typeOptionCard: {
     flex: 1,
     padding: 12,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     gap: 4,
   },
   typeOptionCardActive: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1.5,
+    backgroundColor: Surface.tint,
   },
   typeOptionTitle: {
     fontSize: 14,
@@ -1356,7 +1389,7 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   typeOptionDesc: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
@@ -1368,29 +1401,29 @@ const styles = StyleSheet.create({
   spCategoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
-    borderRadius: 12,
+    padding: 12,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: Surface.hairline,
+    backgroundColor: Surface.subtle,
     gap: 10,
   },
   spCategoryCardActive: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
   },
   spCategoryIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Palette.neutrals.white,
+    width: 34,
+    height: 34,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   spCategoryIconBoxActive: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
   },
   spCategoryTitle: {
@@ -1403,16 +1436,18 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
   },
   spCategoryDesc: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     marginTop: 1,
   },
   confirmBtn: {
     backgroundColor: Palette.primary.darkGreen,
+    minHeight: 50,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: Radii.md,
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 16,
   },
   confirmBtnDisabled: {

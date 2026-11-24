@@ -109,7 +109,7 @@ const Home = () => {
                         <Text style={styles.unsupportedRoleBody}>
                             This account role is managed through the web Admin Portal and does not have dedicated mobile workspace features.
                             {'\n\n'}
-                            To use the RENTA mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
+                            To use the TAPRENT mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
                         </Text>
                         <TouchableOpacity
                             style={styles.switchRoleButton}

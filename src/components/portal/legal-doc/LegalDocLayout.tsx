@@ -1,6 +1,8 @@
 import { AppButton } from '@/components/ui/app-button';
 import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
+import { Palette, Radii, Surface, TouchTarget } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React, { type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -18,21 +20,24 @@ export function LegalDocTopBar({
   onBack: () => void;
 }) {
   return (
-    <View style={styles.topBar}>
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        activeOpacity={0.75}
-      >
-        <Ionicons name="arrow-back" size={21} color={C.ink} />
-      </TouchableOpacity>
-      <Text style={styles.topBarTitle} numberOfLines={1}>
-        {title}
-      </Text>
-      <View style={styles.backButton} />
-    </View>
+    <>
+      <StatusBar style="dark" />
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          activeOpacity={0.75}
+        >
+          <Ionicons name="arrow-back" size={22} color={C.ink} />
+        </TouchableOpacity>
+        <Text style={styles.topBarTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <View style={styles.backButton} />
+      </View>
+    </>
   );
 }
 
@@ -161,24 +166,25 @@ export function LegalDocNotFound({
 
 const styles = StyleSheet.create({
   topBar: {
-    height: 58,
-    paddingHorizontal: 18,
+    minHeight: 56,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: C.paper,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: C.line,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   backButton: {
-    width: 40,
-    height: 40,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
     justifyContent: 'center',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    borderRadius: Radii.pill,
   },
   topBarTitle: {
-    fontFamily: 'P600',
-    fontSize: 15,
+    fontFamily: 'P700',
+    fontSize: 16,
     color: C.ink,
     flex: 1,
     textAlign: 'center',
@@ -201,7 +207,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: 'P600',
-    fontSize: 11,
+    fontSize: 12,
     color: C.green,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
@@ -278,24 +284,24 @@ const styles = StyleSheet.create({
   legalNoticeBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Surface.tint,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: 8,
-    padding: 8,
+    borderColor: Surface.hairline,
+    borderRadius: Radii.sm,
+    padding: 10,
     gap: 8,
     marginBottom: 8,
   },
   legalNoticeText: {
     flex: 1,
     fontFamily: 'P400',
-    fontSize: 11,
-    color: '#166534',
-    lineHeight: 15,
+    fontSize: 12,
+    color: Palette.primary.darkGreen,
+    lineHeight: 17,
   },
   footerHint: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: C.muted,
     textAlign: 'center',
     marginBottom: 10,

@@ -8,9 +8,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { DocumentVaultList } from '@/components/porter/DocumentVaultList';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 
 export default function DocumentVaultScreen() {
   const router = useRouter();
@@ -26,6 +34,7 @@ export default function DocumentVaultScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <StatusBar style="dark" />
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={styles.header}>
@@ -33,13 +42,15 @@ export default function DocumentVaultScreen() {
           onPress={() => router.back()}
           style={styles.backBtn}
           activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
           <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
 
         <View style={styles.headerTitleCol}>
-          <Text style={styles.headerTitle}>Document Vault</Text>
-          <Text style={styles.headerSubtitle}>
+          <Text style={styles.headerTitle} numberOfLines={1}>Document Vault</Text>
+          <Text style={styles.headerSubtitle} numberOfLines={1}>
             Issued receipts, checklists & legal notices
           </Text>
         </View>
@@ -48,6 +59,8 @@ export default function DocumentVaultScreen() {
           style={styles.portalShortcutBtn}
           onPress={() => router.push('/(app)/profile/portal' as any)}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Open Legal Document Templates"
         >
           <Ionicons
             name="add-circle-outline"
@@ -76,24 +89,23 @@ export default function DocumentVaultScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Surface.card,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: 12,
-    backgroundColor: Palette.neutrals.white,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 8,
+    backgroundColor: Surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.border,
-    gap: 10,
+    borderBottomColor: Surface.hairline,
+    gap: 8,
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F3F4F6',
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -109,28 +121,30 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     ...Typography.caption,
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   portalShortcutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 38,
     gap: 4,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderWidth: 1,
-    borderColor: Palette.primary.darkGreen,
+    borderColor: Surface.hairline,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: Radii.sm,
   },
   portalShortcutText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.primary.darkGreen,
   },
   scroll: {
     flex: 1,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
     padding: SpacingScale.md,

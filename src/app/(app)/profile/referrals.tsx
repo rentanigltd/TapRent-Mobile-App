@@ -2,9 +2,17 @@ import { ReferralHeroCard } from '@/components/profile/ReferralHeroCard';
 import { ReferralHistoryCard } from '@/components/profile/ReferralHistoryCard';
 import { ReferralHowItWorksCard } from '@/components/profile/ReferralHowItWorksCard';
 import { ReferralStatsCard } from '@/components/profile/ReferralStatsCard';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useReferrals } from '@/hooks/useReferrals';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   RefreshControl,
@@ -33,14 +41,27 @@ export default function ReferralsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={handleGoBack} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={handleGoBack}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Refer & Earn</Text>
-        <TouchableOpacity onPress={handleShowInfo} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="gift-outline" size={22} color={Palette.neutrals.white} />
+        <Text style={styles.headerTitle} numberOfLines={1}>Refer & Earn</Text>
+        <TouchableOpacity
+          onPress={handleShowInfo}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="How referrals work"
+        >
+          <Ionicons name="gift-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -94,26 +115,34 @@ export default function ReferralsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,

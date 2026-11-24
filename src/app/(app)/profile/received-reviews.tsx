@@ -1,5 +1,13 @@
 import { ReviewList } from '@/components/review/ReviewList';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
+import { StatusBar } from 'expo-status-bar';
 import {
   selectAccountType,
   selectIsAuthenticated,
@@ -233,51 +241,59 @@ interface HeaderBarProps {
 
 function HeaderBar({ title, onBack }: HeaderBarProps) {
   return (
-    <View style={styles.headerBar}>
-      <TouchableOpacity
-        onPress={onBack}
-        style={styles.iconBtn}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-      >
-        <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
-      </TouchableOpacity>
-      <Text style={styles.headerTitle}>{title}</Text>
-      {/* Spacer to keep title centred */}
-      <View style={styles.iconBtn} />
-    </View>
+    <>
+      <StatusBar style="dark" />
+      <View style={styles.headerBar}>
+        <TouchableOpacity
+          onPress={onBack}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
+        {/* Spacer to keep title centred */}
+        <View style={styles.iconBtn} />
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.lg,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 18,
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   iconBtn: {
-    width: 36,
-    height: 36,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   scrollContent: {
     flexGrow: 1,
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -286,16 +302,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 12,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
   },
   contextBannerText: {
     ...Typography.caption,
     fontFamily: 'P400',
+    fontSize: 12,
     color: Palette.primary.darkGreen,
     flex: 1,
   },
@@ -305,7 +322,7 @@ const styles = StyleSheet.create({
   },
   centeredState: {
     flex: 1,
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SpacingScale.lg,
@@ -326,11 +343,13 @@ const styles = StyleSheet.create({
   retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
-    backgroundColor: Palette.primary.forestGreen,
+    backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: SpacingScale.lg,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     marginTop: 4,
   },
   retryText: {

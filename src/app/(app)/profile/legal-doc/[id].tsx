@@ -1,6 +1,6 @@
 import { LegalDocTopBar } from '@/components/portal/legal-doc/LegalDocLayout';
 import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
-import { Palette } from '@/constants/theme';
+import { Radii, Surface } from '@/constants/theme';
 import {
   getLegalDocumentAvailability,
   LEGAL_DOC_UNAVAILABLE_BADGE_LABEL,
@@ -11,6 +11,7 @@ import {
 import { AppButton } from '@/components/ui/app-button';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -52,6 +53,7 @@ export default function LegalDocumentTemplatePage() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <StatusBar style="dark" />
       <LegalDocTopBar title={screenTitle} onBack={() => router.back()} />
 
       <ScrollView
@@ -104,19 +106,19 @@ export default function LegalDocumentTemplatePage() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: C.paper,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
     paddingTop: 18,
     paddingBottom: 40,
     gap: 18,
   },
   noticeCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: Surface.hairline,
     padding: 18,
     gap: 12,
   },
@@ -125,14 +127,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 999,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   badgeText: {
     fontFamily: 'P600',
-    fontSize: 11,
+    fontSize: 12,
     color: C.ink,
   },
   noticeTitle: {
@@ -150,12 +152,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: C.line,
+    borderTopColor: Surface.hairline,
     gap: 4,
   },
   docSummaryLabel: {
     fontFamily: 'P600',
-    fontSize: 11,
+    fontSize: 12,
     color: C.muted,
     textTransform: 'uppercase',
   },

@@ -62,7 +62,7 @@ export const ChatReportModal: React.FC<ChatReportModalProps> = React.memo(({
               </View>
               <Text style={styles.title}>Report {userName}</Text>
               <Text style={styles.subtitle}>
-                Help us keep TapRent safe by telling us what went wrong.
+                Help us keep TAPRENT safe by telling us what went wrong.
               </Text>
             </View>
 

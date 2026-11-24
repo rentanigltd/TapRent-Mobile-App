@@ -1,16 +1,15 @@
-import { Palette } from '@/constants/theme';
+import { Palette, Surface } from '@/constants/theme';
 
 export const LEGAL_DOC_COLORS = {
-  paper: Palette.neutrals.white,
-  canvas: '#FAFBF9',
-  ink: '#17241E',
-  muted: '#6C7770',
-  subtle: '#929B95',
-  line: '#E9EDE9',
+  paper: Surface.card,
+  canvas: Surface.canvas,
+  ink: Palette.neutrals.ink,
+  muted: Palette.neutrals.charcoal,
+  subtle: Palette.neutrals.ash,
+  line: Surface.hairline,
   green: Palette.primary.darkGreen,
-  tint: '#F2F6F2',
+  tint: Surface.tint,
   error: Palette.semantic.error,
-  errorBg: '#FEF2F2',
-  errorBorder: '#FECACA',
+  errorBg: Palette.semantic.errorLight,
+  errorBorder: Palette.semantic.errorBorder,
 } as const;
-

@@ -8,7 +8,7 @@ import {
   SettingsProfileCard,
   SettingsSecuritySection,
 } from "@/components/settings";
-import { Palette, SpacingScale } from "@/constants/theme";
+import { SpacingScale, Surface } from "@/constants/theme";
 import { selectUser } from "@/features/auth/authSelectors";
 import { logout } from "@/features/auth/authSlice";
 import { useForgotPasswordMutation } from "@/services/authApi";
@@ -132,10 +132,10 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safeContainer} edges={["top", "bottom"]}>
-      {/* Native Dark Green Status Bar */}
+      {/* Architectural Calm Light Status Bar */}
       <StatusBar
-        barStyle="light-content"
-        backgroundColor={Palette.primary.darkGreen}
+        barStyle="dark-content"
+        backgroundColor={Surface.card}
         translucent={false}
       />
 
@@ -207,14 +207,11 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   contentSurface: {
     flex: 1,
-    backgroundColor: Palette.neutrals.offWhite,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    overflow: "hidden",
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
     paddingHorizontal: SpacingScale.md,

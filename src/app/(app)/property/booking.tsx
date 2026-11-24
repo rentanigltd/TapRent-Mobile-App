@@ -202,7 +202,7 @@ export default function InspectionBookingScreen() {
               <Text style={styles.feeSummaryLabel}>Inspection Fee</Text>
               <Text style={styles.feeSummarySub}>
                 {inspectionFeeNum > 0
-                  ? 'Held in RENTA Escrow until dual confirmation'
+                  ? 'Held in TAPRENT Escrow until dual confirmation'
                   : 'No charge for this inspection'}
               </Text>
             </View>
@@ -418,14 +418,14 @@ export default function InspectionBookingScreen() {
             <View style={styles.policyBlock}>
               <Text style={styles.policyBlockHeading}>Escrow Protection</Text>
               <Text style={styles.policyBlockBody}>
-                Your inspection fee of {inspectionFeeDisplay} is held securely in Renta Escrow. Funds are never released to the host upfront. Payout only happens after both you and the host confirm the inspection took place.
+                Your inspection fee of {inspectionFeeDisplay} is held securely in TAPRENT Escrow. Funds are never released to the host upfront. Payout only happens after both you and the host confirm the inspection took place.
               </Text>
             </View>
 
             <View style={styles.policyBlock}>
               <Text style={styles.policyBlockHeading}>Non-Refundable Escrow & Community Rating</Text>
               <Text style={styles.policyBlockBody}>
-                • In accordance with Renta platform rules, inspection fees are non-refundable once booked.{'\n'}
+                • In accordance with TAPRENT platform rules, inspection fees are non-refundable once booked.{'\n'}
                 • If a host does not show up, misrepresents the property, or cancels unfairly, funds remain locked in escrow against unauthorized payout.{'\n'}
                 • You have direct platform enforcement: after your inspection window, submit a 1–10 Property Inventory Rating and review. Your rating directly alerts future renters, protects the community, and impacts the host&apos;s reputation.
               </Text>
@@ -456,7 +456,7 @@ export default function InspectionBookingScreen() {
                 )}
               </View>
               <Text style={styles.policyCheckboxLabel}>
-                I understand that my inspection fee is held in escrow until dual confirmation and agree to Renta&apos;s Inspection & Rating Policy.
+                I understand that my inspection fee is held in escrow until dual confirmation and agree to TAPRENT&apos;s Inspection & Rating Policy.
               </Text>
             </TouchableOpacity>
           </View>
@@ -536,7 +536,7 @@ export default function InspectionBookingScreen() {
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Never Pay Cash Directly</Text>
                   <Text style={styles.safetyItemDesc}>
-                    All inspection fees and rent commitments must be transacted through RENTA Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
+                    All inspection fees and rent commitments must be transacted through TAPRENT Escrow. Never send funds to an agent or landlord&apos;s private bank account directly.
                   </Text>
                 </View>
               </View>
@@ -556,7 +556,7 @@ export default function InspectionBookingScreen() {
                 <View style={styles.safetyTextWrap}>
                   <Text style={styles.safetyItemTitle}>Report Suspicious Listings</Text>
                   <Text style={styles.safetyItemDesc}>
-                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through RENTA.
+                    If the property does not match descriptions or the host demands unapproved fees, report the host immediately through TAPRENT.
                   </Text>
                 </View>
               </View>

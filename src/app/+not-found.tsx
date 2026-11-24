@@ -1,6 +1,14 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Link, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 
 /**
@@ -9,10 +17,13 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function NotFoundScreen() {
   return (
     <>
+      <StatusBar style="dark" />
       <Stack.Screen options={{ title: 'Not Found', headerShown: false }} />
       <View style={styles.container}>
         <View style={styles.card}>
-          <Ionicons name="alert-circle-outline" size={48} color={Palette.primary.forestGreen} />
+          <View style={styles.iconCircle}>
+            <Ionicons name="alert-circle-outline" size={36} color={Palette.primary.darkGreen} />
+          </View>
           <Text style={styles.title}>{"This screen doesn't exist."}</Text>
           <Text style={styles.body}>
             The link you followed may be outdated or the page has been moved.
@@ -32,15 +43,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: SpacingScale.xl,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.canvas,
   },
   card: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     padding: SpacingScale.xl,
     alignItems: 'center',
     width: '100%',
     maxWidth: 360,
+  },
+  iconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     ...Typography.h3,
@@ -53,16 +74,17 @@ const styles = StyleSheet.create({
   body: {
     ...Typography.bodyM,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: SpacingScale.lg,
   },
   link: {
-    backgroundColor: Palette.primary.forestGreen,
+    backgroundColor: Palette.primary.darkGreen,
+    minHeight: TouchTarget.min,
     paddingHorizontal: SpacingScale.xl,
     paddingVertical: SpacingScale.md,
-    borderRadius: 12,
+    borderRadius: Radii.md,
   },
   linkText: {
     ...Typography.bodyM,

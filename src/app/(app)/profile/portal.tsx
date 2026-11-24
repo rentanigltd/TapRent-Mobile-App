@@ -8,7 +8,14 @@ import {
   LEGAL_DOCUMENTS,
   LegalDocDef,
 } from '@/components/portal/legalDocuments';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { useLegalDocBilling } from '@/hooks/useLegalDocBilling';
 import { isEligibleForGuarantorFormRole } from '@/utils/guarantorFormDoc';
@@ -18,6 +25,7 @@ import { isLandlordOrAgentRole } from '@/utils/roles';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import {
   RefreshControl,
   ScrollView,
@@ -151,7 +159,8 @@ export default function GenerateLegalDocumentScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -160,15 +169,17 @@ export default function GenerateLegalDocumentScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Generate Legal Document</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Generate Legal Document</Text>
         <TouchableOpacity
           style={styles.iconBtn}
           onPress={() => router.push('/(app)/profile/legal-doc/vault' as any)}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Open Document Vault"
         >
-          <Ionicons name="folder-open-outline" size={21} color={Palette.neutrals.white} />
+          <Ionicons name="folder-open-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -302,27 +313,35 @@ export default function GenerateLegalDocumentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
-    fontSize: 18,
+    color: Palette.neutrals.ink,
+    fontSize: 17,
+    flex: 1,
+    textAlign: 'center',
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -330,18 +349,18 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   infoBanner: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 14,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
   },
   vaultBanner: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 16,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -352,8 +371,8 @@ const styles = StyleSheet.create({
   vaultBannerIcon: {
     width: 42,
     height: 42,
-    borderRadius: 12,
-    backgroundColor: Palette.neutrals.white,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -370,9 +389,9 @@ const styles = StyleSheet.create({
   vaultBannerSub: {
     ...Typography.caption,
     fontFamily: 'P500',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.primary.forestGreen,
-    lineHeight: 15,
+    lineHeight: 16,
   },
   infoBannerText: {
     ...Typography.caption,
@@ -380,7 +399,7 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
     flex: 1,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   sectionTitle: {
     ...Typography.bodyM,
@@ -393,25 +412,20 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
   },
   docCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
   },
   docIconBox: {
     width: 48,
     height: 48,
-    borderRadius: 14,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -428,39 +442,41 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.primary.forestGreen,
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 2,
   },
   docDesc: {
     ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    fontSize: 11,
+    color: Palette.neutrals.charcoal,
+    fontSize: 12,
     marginTop: 2,
-    lineHeight: 14,
+    lineHeight: 16,
   },
   generateBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   generateBadgeText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
-    fontSize: 11,
+    fontSize: 12,
   },
   docCardUnavailable: {
-    backgroundColor: Palette.neutrals.offWhite,
-    borderColor: Palette.neutrals.border,
+    backgroundColor: Surface.subtle,
+    borderColor: Surface.hairline,
     opacity: 0.9,
   },
   docIconBoxUnavailable: {
-    backgroundColor: Palette.neutrals.border,
+    backgroundColor: Surface.muted,
   },
   docTitleUnavailable: {
     color: Palette.neutrals.charcoal,
@@ -478,10 +494,11 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
-    fontSize: 11,
+    fontSize: 12,
   },
   unavailableBadge: {
-    backgroundColor: Palette.neutrals.border,
+    backgroundColor: Surface.muted,
+    borderColor: Surface.hairline,
   },
   unavailableBadgeText: {
     color: Palette.neutrals.ash,

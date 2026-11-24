@@ -686,7 +686,7 @@ const PropertyDetails = () => {
                     <Ionicons name="shield-outline" size={18} color="#B45309" />
                     <Text style={styles.disclaimerText}>
                         <Text style={styles.disclaimerBold}>Safety reminder: </Text>
-                        Do not pay unverified upfront fees. If a host or agent misleads you on total costs, report the listing to RENTA immediately.
+                        Do not pay unverified upfront fees. If a host or agent misleads you on total costs, report the listing to TAPRENT immediately.
                     </Text>
                 </View>
 

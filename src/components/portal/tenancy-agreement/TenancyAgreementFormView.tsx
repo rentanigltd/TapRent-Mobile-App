@@ -187,7 +187,7 @@ export const TenancyAgreementFormView: React.FC<
       <LegalDocFormSection
         number="01"
         title="Tenancy Source"
-        description="Select an active tenancy on TapRent or enter custom property details"
+        description="Select an active tenancy on TAPRENT or enter custom property details"
       >
         <View style={styles.segmentWrap}>
           <TouchableOpacity

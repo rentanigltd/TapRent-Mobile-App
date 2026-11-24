@@ -45,7 +45,7 @@ export function InspectionPayoutNoticeCard({
           breakdown.netPayout !== null ? (
             <>
               <Text style={styles.chargeText}>
-                Platform Service Charge: Renta deducts {breakdown.platformPercentage}% (min. ₦
+                Platform Service Charge: TAPRENT deducts {breakdown.platformPercentage}% (min. ₦
                 {breakdown.minFeeNgn.toLocaleString()}) for escrow security, slot management, and platform verification.
               </Text>
               <View style={styles.netRow}>
@@ -68,7 +68,7 @@ export function InspectionPayoutNoticeCard({
       )}
 
       <Text style={styles.conditionText}>
-        Payout Condition: Funds are held safely in platform escrow and will be credited to your Renta wallet immediately once both you and the tenant confirm that the physical inspection took place. Free inspections (₦0.00) incur no platform charges.
+        Payout Condition: Funds are held safely in platform escrow and will be credited to your TAPRENT wallet immediately once both you and the tenant confirm that the physical inspection took place. Free inspections (₦0.00) incur no platform charges.
       </Text>
     </View>
   );

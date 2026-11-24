@@ -97,7 +97,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     useCreateMatchAlertMutation();
   const [deleteMatchAlert] = useDeleteMatchAlertMutation();
 
-  // Entitlement checking: determine whether user has TapRent Premium for match alerts
+  // Entitlement checking: determine whether user has TAPRENT Premium for match alerts
   const { data: entitlementsRes } = useGetEntitlementsQuery();
   const entitlements: any[] = Array.isArray(entitlementsRes)
     ? entitlementsRes
@@ -227,9 +227,9 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
 
   const handlePromptUpgrade = () => {
     modal.info({
-      title: "TapRent Premium Feature",
+      title: "TAPRENT Premium Feature",
       message:
-        "Granular filters including price range bounds (Min & Max), neighborhood search, bedroom count, furnishing, and amenities require a TapRent Premium subscription.",
+        "Granular filters including price range bounds (Min & Max), neighborhood search, bedroom count, furnishing, and amenities require a TAPRENT Premium subscription.",
       confirmLabel: "Upgrade to Premium",
       cancelLabel: "Not Now",
       onConfirm: () => {
@@ -377,7 +377,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           modal.info({
             title: "Premium Feature Required",
             message:
-              "Advanced filters (price bounds, amenities, detailed features, neighborhood) require a TapRent Premium subscription.",
+              "Advanced filters (price bounds, amenities, detailed features, neighborhood) require a TAPRENT Premium subscription.",
             confirmLabel: "Upgrade to Premium",
             cancelLabel: "Dismiss",
             onConfirm: () => {
@@ -392,7 +392,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           modal.info({
             title: "Match Alert Limit Reached",
             message:
-              "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to TapRent Premium for up to 10 alerts.",
+              "Free accounts can have 1 active match alert. You can manage or delete existing alerts in My Alerts, or upgrade to TAPRENT Premium for up to 10 alerts.",
             confirmLabel: "View My Alerts",
             cancelLabel: "Upgrade Now",
             onConfirm: () => {
@@ -501,7 +501,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
             <View style={styles.infoBox}>
               <Text style={styles.infoText}>
                 <Text style={{ fontFamily: "P700" }}>How it works: </Text>
-                Save your location and preferences. TapRent will automatically
+                Save your location and preferences. TAPRENT will automatically
                 send instant push and email alerts the moment a matching
                 property is listed!
               </Text>
@@ -597,7 +597,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                         size={11}
                         color={Palette.accent.gold}
                       />
-                      <Text style={styles.lockedBadgeText}>TapRent Premium</Text>
+                      <Text style={styles.lockedBadgeText}>TAPRENT Premium</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -782,7 +782,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                       <Text style={styles.teaserSubtitle}>
                         Price bounds (Min/Max), Neighborhoods, Bedrooms,
                         Furnishing, and Amenities (24/7 Power, Borehole, Pool)
-                        require TapRent Premium.
+                        require TAPRENT Premium.
                       </Text>
                     </View>
                   </View>

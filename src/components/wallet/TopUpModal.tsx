@@ -96,7 +96,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({
           </View>
 
           <Text style={styles.subtitle}>
-            Fund your TapRent wallet balance via secure card or bank transfer checkout.
+            Fund your TAPRENT wallet balance via secure card or bank transfer checkout.
           </Text>
 
           {/* Quick Amount Chips */}

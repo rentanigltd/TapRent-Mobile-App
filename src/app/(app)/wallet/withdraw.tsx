@@ -318,7 +318,7 @@ export default function WalletWithdrawScreen() {
               <View style={styles.flexContainer}>
                 <Text style={styles.frozenTitle}>Wallet Suspended</Text>
                 <Text style={styles.frozenBannerText}>
-                  Withdrawal disbursements are currently disabled on your account. Please contact RENTA support.
+                  Withdrawal disbursements are currently disabled on your account. Please contact TAPRENT support.
                 </Text>
               </View>
             </View>
@@ -626,7 +626,7 @@ export default function WalletWithdrawScreen() {
                     color={Palette.primary.forestGreen}
                   />
                   <Text style={styles.settlementNoteText}>
-                    Preview estimate from server. Final settlement status is confirmed by RENTA after payout processing.
+                    Preview estimate from server. Final settlement status is confirmed by TAPRENT after payout processing.
                   </Text>
                 </View>
               </View>

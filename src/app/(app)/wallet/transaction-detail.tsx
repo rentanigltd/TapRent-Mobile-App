@@ -176,13 +176,13 @@ export default function TransactionDetailScreen() {
   const handleShareReceipt = async () => {
     if (!tx) return;
     try {
-      const shareText = `RENTA Transaction Receipt\n\nReference: ${
+      const shareText = `TAPRENT Transaction Receipt\n\nReference: ${
         hasCopyableReference ? cleanReference : 'Unavailable'
       }\nType: ${isCredit ? 'Credit / Inflow' : 'Debit / Outflow'}\nAmount: ₦${(
         tx.amount || 0
       ).toLocaleString('en-NG')} ${tx.currency}\nStatus: ${statusStyle.label.toUpperCase()}\nCategory: ${formatCategory(
         tx.transaction_category
-      )}\nDate: ${formattedDate}\n\nProcessed securely via RENTA.`;
+      )}\nDate: ${formattedDate}\n\nProcessed securely via TAPRENT.`;
       await Share.share({
         message: shareText,
         title: `Transaction Receipt${hasCopyableReference ? ` - ${cleanReference}` : ''}`,
@@ -438,7 +438,7 @@ export default function TransactionDetailScreen() {
                   color={Palette.primary.forestGreen}
                 />
                 <Text style={styles.securityNoteText}>
-                  Recorded on the RENTA Financial Ledger. Status reflects the latest server-confirmed settlement state.
+                  Recorded on the TAPRENT Financial Ledger. Status reflects the latest server-confirmed settlement state.
                 </Text>
               </View>
             </View>
