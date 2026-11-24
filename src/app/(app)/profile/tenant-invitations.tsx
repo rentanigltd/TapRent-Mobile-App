@@ -2,9 +2,17 @@ import { LandlordApplicationReviewModal } from '@/components/profile/tenant-invi
 import { TenantApplicationCard } from '@/components/profile/tenant-invitations/TenantApplicationCard';
 import { TenantInviteFormCard } from '@/components/profile/tenant-invitations/TenantInviteFormCard';
 import { ManageApplicationModal } from '@/components/property/details/ManageApplicationModal';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useTenantInvitations } from '@/hooks/useTenantInvitations';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -49,21 +57,24 @@ export default function TenantInvitationsScreen() {
   if (!isOwnerReviewer && !isTenantViewer) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
           <TouchableOpacity
             onPress={() => router.back()}
             style={styles.iconBtn}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Tenancy Applications</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>Tenancy Applications</Text>
           <View style={styles.headerPlaceholder} />
         </View>
 
         <View style={styles.restrictedWrapper}>
           <View style={styles.emptyCard}>
-            <View style={[styles.emptyIconBox, { backgroundColor: '#FEE2E2' }]}>
+            <View style={[styles.emptyIconBox, { backgroundColor: Palette.semantic.errorBg }]}>
               <Ionicons
                 name="lock-closed-outline"
                 size={30}
@@ -79,6 +90,8 @@ export default function TenantInvitationsScreen() {
               style={styles.primaryActionBtn}
               onPress={() => router.back()}
               activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
             >
               <Text style={styles.primaryActionBtnText}>Go Back</Text>
             </TouchableOpacity>
@@ -92,22 +105,26 @@ export default function TenantInvitationsScreen() {
   if (isTenantViewer) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.headerBar}>
           <TouchableOpacity
             onPress={() => router.back()}
             style={styles.iconBtn}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>My Applications</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>My Applications</Text>
           <TouchableOpacity
             onPress={refetch}
             style={styles.iconBtn}
             activeOpacity={0.7}
+            accessibilityRole="button"
             accessibilityLabel="Refresh applications"
           >
-            <Ionicons name="refresh-outline" size={22} color={Palette.neutrals.white} />
+            <Ionicons name="refresh-outline" size={22} color={Palette.primary.darkGreen} />
           </TouchableOpacity>
         </View>
 
@@ -139,11 +156,11 @@ export default function TenantInvitationsScreen() {
             </View>
           ) : errorInfo ? (
             <View style={styles.emptyCard}>
-              <View style={[styles.emptyIconBox, { backgroundColor: '#FEF3C7' }]}>
+              <View style={[styles.emptyIconBox, { backgroundColor: Palette.semantic.warningBg }]}>
                 <Ionicons
                   name="alert-circle-outline"
                   size={30}
-                  color="#D97706"
+                  color={Palette.semantic.warning}
                 />
               </View>
               <Text style={styles.emptyTitle}>{errorInfo.title}</Text>
@@ -287,23 +304,27 @@ export default function TenantInvitationsScreen() {
   // Role View 3: Landlord & Agent Application Review Experience
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Tenant Invitations</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Tenant Invitations</Text>
         <TouchableOpacity
           onPress={handleNavigateToAssignTenant}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
           accessibilityLabel="Assign Tenant"
         >
-          <Ionicons name="person-add-outline" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="person-add-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -345,8 +366,8 @@ export default function TenantInvitationsScreen() {
               style={[
                 styles.emptyIconBox,
                 errorInfo.kind === 'forbidden'
-                  ? { backgroundColor: '#FEE2E2' }
-                  : { backgroundColor: '#FEF3C7' },
+                  ? { backgroundColor: Palette.semantic.errorBg }
+                  : { backgroundColor: Palette.semantic.warningBg },
               ]}
             >
               <Ionicons
@@ -359,7 +380,7 @@ export default function TenantInvitationsScreen() {
                 color={
                   errorInfo.kind === 'forbidden'
                     ? Palette.semantic.error
-                    : '#D97706'
+                    : Palette.semantic.warning
                 }
               />
             </View>
@@ -425,35 +446,43 @@ export default function TenantInvitationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerPlaceholder: {
-    width: 34,
+    width: TouchTarget.min,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   restrictedWrapper: {
     flex: 1,
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     justifyContent: 'center',
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -471,10 +500,12 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   countBadge: {
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   countBadgeText: {
     fontFamily: 'P700',
@@ -494,23 +525,24 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     ...Typography.caption,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   emptyCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 18,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.xl,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 8,
     marginVertical: SpacingScale.sm,
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -523,17 +555,19 @@ const styles = StyleSheet.create({
   },
   emptySub: {
     ...Typography.caption,
-    color: Palette.neutrals.ash,
+    fontSize: 12,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     lineHeight: 18,
     paddingHorizontal: SpacingScale.md,
   },
   primaryActionBtn: {
     marginTop: 8,
+    minHeight: TouchTarget.min,
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -545,11 +579,11 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   tenantAppCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 18,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 10,
   },
   tenantAppTopRow: {
@@ -568,26 +602,26 @@ const styles = StyleSheet.create({
   },
   tenantAppLocation: {
     fontFamily: 'P400',
-    fontSize: 11.5,
+    fontSize: 12,
     color: Palette.neutrals.ash,
     marginTop: 2,
   },
   tenantStatusPill: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   tenantStatusPillText: {
     fontFamily: 'P700',
-    fontSize: 10.5,
+    fontSize: 12,
   },
   tenantTermsGrid: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Surface.hairline,
     gap: 8,
   },
   tenantTermItem: {
@@ -596,7 +630,7 @@ const styles = StyleSheet.create({
   },
   tenantTermLabel: {
     fontFamily: 'P500',
-    fontSize: 10,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   tenantTermValue: {
@@ -608,13 +642,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 4,
+    paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: Palette.neutrals.mist,
+    borderTopColor: Surface.hairline,
   },
   tenantAppDate: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   viewDetailLink: {

@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget } from '@/constants/theme';
 import { ApplicationItem } from '@/hooks/useTenantInvitations';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -98,7 +98,7 @@ export function TenantApplicationCard({
             <Text
               style={[
                 styles.offerProposedValue,
-                app.comparisonStatus === 'below_asking' && { color: '#B45309' },
+                app.comparisonStatus === 'below_asking' && { color: Palette.semantic.warning },
                 !app.hasOfferedRent && styles.offerNeutralValue,
               ]}
             >
@@ -160,11 +160,11 @@ export function TenantApplicationCard({
 
 const styles = StyleSheet.create({
   appCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 18,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.sm,
   },
   appHeader: {
@@ -175,8 +175,8 @@ const styles = StyleSheet.create({
   appAvatarBox: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -190,22 +190,22 @@ const styles = StyleSheet.create({
   },
   appPhone: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
     marginTop: 2,
   },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: Radii.sm,
   },
   statusText: {
     fontFamily: 'P700',
-    fontSize: 11,
+    fontSize: 12,
   },
   appDivider: {
     height: 1,
-    backgroundColor: Palette.neutrals.mist,
+    backgroundColor: Surface.hairline,
   },
   propertyInfoRow: {
     flexDirection: 'row',
@@ -220,15 +220,15 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   offerSummaryBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Surface.hairline,
     gap: 8,
   },
   offerColumns: {
@@ -242,12 +242,12 @@ const styles = StyleSheet.create({
   offerColDivider: {
     width: 1,
     height: 28,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Surface.hairline,
     marginHorizontal: 10,
   },
   offerLabel: {
     fontFamily: 'P500',
-    fontSize: 10.5,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   offerAskingValue: {
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   offerNeutralValue: {
     fontFamily: 'P500',
-    fontSize: 11.5,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   termsMetaRow: {
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Surface.hairline,
     gap: 8,
   },
   termChip: {
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   termChipText: {
     fontFamily: 'P500',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.charcoal,
   },
   actionRow: {
@@ -292,15 +292,17 @@ const styles = StyleSheet.create({
   reviewBtn: {
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
-    height: 40,
-    borderRadius: 12,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   reviewBtnSecondary: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   reviewBtnText: {
     fontFamily: 'P700',

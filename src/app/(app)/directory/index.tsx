@@ -5,8 +5,9 @@ import {
   DirectoryTabs,
   ServiceRequestModal,
 } from '@/components/directory';
-import { Palette } from '@/constants/theme';
+import { Surface } from '@/constants/theme';
 import { useDirectoryScreen } from '@/hooks/useDirectoryScreen';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -52,8 +53,8 @@ export default function DirectoryScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <StatusBar style="dark" />
       <DirectoryHeader onBack={handleGoBack} />
-
       <View style={styles.content}>
         <DirectorySearchBar
           searchQuery={searchQuery}
@@ -61,12 +62,7 @@ export default function DirectoryScreen() {
           onChangeSearchQuery={setSearchQuery}
           onClearSearchQuery={handleClearSearch}
         />
-
-        <DirectoryTabs
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-        />
-
+        <DirectoryTabs activeTab={activeTab} onSelectTab={setActiveTab} />
         <DirectoryListContent
           activeTab={activeTab}
           searchQuery={searchQuery}
@@ -110,10 +106,10 @@ export default function DirectoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   content: {
     flex: 1,
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
   },
 });

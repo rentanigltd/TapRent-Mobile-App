@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface } from '@/constants/theme';
 import React from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -28,7 +28,7 @@ export function RequestDetailsCard({
         <TextInput
           style={styles.textInput}
           placeholder="e.g. Apt 4B, Victoria Island, Lagos"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Palette.neutrals.ash}
           value={address}
           onChangeText={onAddressChange}
         />
@@ -39,7 +39,7 @@ export function RequestDetailsCard({
         <TextInput
           style={styles.textInput}
           placeholder="e.g. 08012345678"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Palette.neutrals.ash}
           keyboardType="phone-pad"
           value={contactPhone}
           onChangeText={onContactPhoneChange}
@@ -51,7 +51,7 @@ export function RequestDetailsCard({
         <TextInput
           style={[styles.textInput, styles.textArea]}
           placeholder="Describe the issue in detail (e.g. leaking sink under kitchen pipe, needs urgent seal)..."
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Palette.neutrals.ash}
           multiline
           numberOfLines={4}
           textAlignVertical="top"
@@ -65,11 +65,11 @@ export function RequestDetailsCard({
 
 const styles = StyleSheet.create({
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   sectionTitle: {
@@ -86,10 +86,11 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   textInput: {
-    backgroundColor: '#F9FAFB',
+    minHeight: 46,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.sm,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: 12,
     fontFamily: 'P400',
@@ -97,6 +98,6 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   textArea: {
-    height: 100,
+    minHeight: 100,
   },
 });

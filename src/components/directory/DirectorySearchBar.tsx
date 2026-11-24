@@ -1,4 +1,10 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+} from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
@@ -52,22 +58,21 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     marginHorizontal: SpacingScale.md,
     marginTop: SpacingScale.md,
     marginBottom: SpacingScale.sm,
     paddingHorizontal: SpacingScale.md,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    height: 44,
+    borderColor: Surface.inputBorder,
+    minHeight: TouchTarget.min,
     gap: SpacingScale.sm,
   },
   searchInput: {
     flex: 1,
     fontFamily: 'P400',
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
 });
-

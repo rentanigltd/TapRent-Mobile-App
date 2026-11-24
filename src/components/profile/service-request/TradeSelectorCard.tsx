@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget } from '@/constants/theme';
 import { TradeCategory } from '@/hooks/useServiceRequest';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -27,10 +27,13 @@ export function TradeSelectorCard({
               style={[styles.tradeCard, isSelected && styles.tradeCardSelected]}
               activeOpacity={0.8}
               onPress={() => onSelectTrade(cat.id)}
+              accessibilityRole="radio"
+              accessibilityLabel={cat.label}
+              accessibilityState={{ selected: isSelected }}
             >
               <Ionicons
                 name={cat.icon as any}
-                size={22}
+                size={20}
                 color={isSelected ? Palette.primary.darkGreen : Palette.neutrals.ash}
               />
               <Text style={[styles.tradeLabel, isSelected && styles.tradeLabelSelected]}>
@@ -46,11 +49,11 @@ export function TradeSelectorCard({
 
 const styles = StyleSheet.create({
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   sectionTitle: {
@@ -65,23 +68,25 @@ const styles = StyleSheet.create({
   },
   tradeCard: {
     width: '48%',
-    backgroundColor: '#F9FAFB',
-    borderRadius: 14,
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: SpacingScale.sm,
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   tradeCardSelected: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
+    borderWidth: 1.5,
   },
   tradeLabel: {
     fontFamily: 'P600',
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     flex: 1,
   },
   tradeLabelSelected: {

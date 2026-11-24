@@ -1,10 +1,18 @@
 import { ReviewList } from '@/components/review/ReviewList';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useGetServiceProviderByIdQuery } from '@/services/serviceProviderApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
   ScrollView,
@@ -116,22 +124,27 @@ export default function PublicServiceProviderProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Provider Profile</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Provider Profile</Text>
         <TouchableOpacity
           style={styles.iconBtn}
           activeOpacity={0.7}
-          onPress={() => toast.info('Verified Service Provider on TapRent')}
+          onPress={() => toast.info('Verified Service Provider on TAPRENT')}
+          accessibilityRole="button"
+          accessibilityLabel="Verified service provider info"
         >
-          <Ionicons name="shield-checkmark" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="shield-checkmark-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -144,7 +157,7 @@ export default function PublicServiceProviderProfileScreen() {
           <View style={styles.avatarWrapper}>
             <UserAvatar name={providerName} avatarUrl={providerAvatar} size={84} />
             <View style={styles.verifiedCheckBadge}>
-              <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+              <Ionicons name="checkmark" size={14} color={Palette.neutrals.white} />
             </View>
           </View>
 
@@ -156,12 +169,12 @@ export default function PublicServiceProviderProfileScreen() {
 
           <View style={styles.badgeRow}>
             <View style={styles.verifiedBadge}>
-              <Ionicons name="shield-checkmark" size={14} color="#059669" />
+              <Ionicons name="shield-checkmark" size={14} color={Palette.semantic.successGreen} />
               <Text style={styles.verifiedBadgeText}>Verified Artisan</Text>
             </View>
             <View style={styles.guaranteeBadge}>
-              <Ionicons name="ribbon-outline" size={14} color="#2563EB" />
-              <Text style={styles.guaranteeBadgeText}>TapRent Escrow Protected</Text>
+              <Ionicons name="ribbon-outline" size={14} color={Palette.semantic.info} />
+              <Text style={styles.guaranteeBadgeText}>TAPRENT Escrow Protected</Text>
             </View>
           </View>
         </View>
@@ -172,7 +185,7 @@ export default function PublicServiceProviderProfileScreen() {
             <Ionicons
               name="star"
               size={24}
-              color={providerRating !== null ? '#F59E0B' : Palette.neutrals.ash}
+              color={providerRating !== null ? Palette.accent.gold : Palette.neutrals.ash}
             />
             <Text style={styles.gridValue}>
               {providerRating !== null ? `${providerRating.toFixed(1)} / 5.0` : 'Not rated yet'}
@@ -189,7 +202,7 @@ export default function PublicServiceProviderProfileScreen() {
           </View>
 
           <View style={styles.gridCard}>
-            <Ionicons name="time" size={24} color="#2563EB" />
+            <Ionicons name="time" size={24} color={Palette.semantic.info} />
             <Text style={styles.gridValue}>Available</Text>
             <Text style={styles.gridLabel}>Avg Response</Text>
           </View>
@@ -210,7 +223,7 @@ export default function PublicServiceProviderProfileScreen() {
           <View style={styles.infoDivider} />
 
           <View style={styles.infoRow}>
-            <Ionicons name="flash-outline" size={20} color="#D97706" />
+            <Ionicons name="flash-outline" size={20} color={Palette.semantic.warning} />
             <View style={styles.infoTextContainer}>
               <Text style={styles.infoTitle}>Emergency Callouts</Text>
               <Text style={styles.infoValue}>Available for 24/7 urgent repair calls</Text>
@@ -252,45 +265,48 @@ export default function PublicServiceProviderProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
     fontSize: 17,
+    flex: 1,
+    textAlign: 'center',
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
     flexGrow: 1,
   },
   profileHeroCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 2,
   },
   avatarWrapper: {
     position: 'relative',
@@ -300,14 +316,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 2,
     right: 2,
-    backgroundColor: '#059669',
+    backgroundColor: Palette.semantic.successGreen,
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: Palette.neutrals.white,
+    borderColor: Surface.card,
   },
   providerName: {
     fontSize: 20,
@@ -318,10 +334,12 @@ const styles = StyleSheet.create({
   tradeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     gap: 6,
   },
   tradeBadgeText: {
@@ -339,30 +357,30 @@ const styles = StyleSheet.create({
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Palette.semantic.successBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: Radii.pill,
     gap: 4,
   },
   verifiedBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P600',
-    color: '#059669',
+    color: Palette.semantic.successGreen,
   },
   guaranteeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Palette.semantic.infoLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: Radii.pill,
     gap: 4,
   },
   guaranteeBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P600',
-    color: '#2563EB',
+    color: Palette.semantic.info,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -370,33 +388,34 @@ const styles = StyleSheet.create({
   },
   gridCard: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 4,
   },
   gridValue: {
     fontSize: 15,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
+    textAlign: 'center',
   },
   gridLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
   },
   infoCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 12,
   },
   infoRow: {
@@ -420,14 +439,14 @@ const styles = StyleSheet.create({
   },
   infoDivider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.hairline,
   },
   reviewsSection: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   sectionHeaderTitle: {
     fontSize: 15,
@@ -446,11 +465,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderWidth: 1.5,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
-    borderRadius: 12,
-    height: 46,
+    borderRadius: Radii.md,
+    minHeight: 50,
     gap: 6,
   },
   secondaryActionText: {
@@ -463,11 +482,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
-    borderRadius: 12,
-    height: 46,
+    borderRadius: Radii.md,
+    minHeight: 50,
     gap: 6,
   },
   messageActionText: {
@@ -481,8 +500,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 12,
-    height: 46,
+    borderRadius: Radii.md,
+    minHeight: 50,
     gap: 6,
   },
   primaryActionText: {
@@ -491,10 +510,10 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   unavailableReviewsCard: {
-    backgroundColor: Palette.neutrals.snow,
-    borderRadius: 12,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.mist,
+    borderColor: Surface.hairline,
     padding: SpacingScale.lg,
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -27,7 +27,7 @@ export function TenantInviteFormCard({
       {/* Supported Workflow 1: Direct Property Assignment */}
       <View style={styles.optionBox}>
         <View style={styles.optionHeader}>
-          <Ionicons name="checkmark-circle" size={16} color="#059669" />
+          <Ionicons name="checkmark-circle" size={16} color={Palette.semantic.successGreen} />
           <Text style={styles.optionTitle}>Direct Property Assignment</Text>
         </View>
         <Text style={styles.optionDescription}>
@@ -38,6 +38,8 @@ export function TenantInviteFormCard({
             style={styles.assignBtn}
             activeOpacity={0.85}
             onPress={onNavigateToAssignTenant}
+            accessibilityRole="button"
+            accessibilityLabel="Assign Tenant to Property"
           >
             <Ionicons name="key-outline" size={16} color={Palette.neutrals.white} />
             <Text style={styles.assignBtnText}>Assign Tenant to Property</Text>
@@ -58,7 +60,7 @@ export function TenantInviteFormCard({
 
       {/* Notice on External Invitation Links */}
       <View style={styles.noticeBox}>
-        <Ionicons name="information-circle-outline" size={16} color="#92400E" />
+        <Ionicons name="information-circle-outline" size={16} color={Palette.semantic.warning} />
         <Text style={styles.noticeText}>
           Direct link invitation token generation is currently unavailable. Please onboard tenants via Direct Property Assignment above or direct them to apply on your listing page.
         </Text>
@@ -69,11 +71,11 @@ export function TenantInviteFormCard({
 
 const styles = StyleSheet.create({
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   headerRow: {
@@ -84,8 +86,8 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: '#E8F5E9',
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -97,16 +99,16 @@ const styles = StyleSheet.create({
   sectionSub: {
     fontFamily: 'P400',
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     lineHeight: 18,
     marginTop: 2,
   },
   optionBox: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 14,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 8,
   },
   optionHeader: {
@@ -122,13 +124,13 @@ const styles = StyleSheet.create({
   optionDescription: {
     fontFamily: 'P400',
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     lineHeight: 18,
   },
   assignBtn: {
     backgroundColor: Palette.primary.darkGreen,
-    height: 44,
-    borderRadius: 12,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -141,20 +143,20 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   noticeBox: {
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
-    padding: 10,
+    backgroundColor: Palette.semantic.warningBg,
+    borderRadius: Radii.md,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Palette.semantic.warningBorder,
   },
   noticeText: {
     flex: 1,
     fontFamily: 'P400',
-    fontSize: 11,
-    color: '#92400E',
-    lineHeight: 16,
+    fontSize: 12,
+    color: Palette.semantic.warning,
+    lineHeight: 17,
   },
 });

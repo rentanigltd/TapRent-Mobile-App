@@ -4,9 +4,10 @@ import { ServiceRequestHeader } from '@/components/profile/service-request/Servi
 import { ServiceRequestSubmitButton } from '@/components/profile/service-request/ServiceRequestSubmitButton';
 import { TradeSelectorCard } from '@/components/profile/service-request/TradeSelectorCard';
 import { UrgencySelectorCard } from '@/components/profile/service-request/UrgencySelectorCard';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { useServiceRequest } from '@/hooks/useServiceRequest';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   KeyboardAvoidingView,
@@ -46,7 +47,8 @@ export default function ServiceRequestScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <ServiceRequestHeader
         onBack={() => router.back()}
         onInfoPress={() => toast.info('Verified artisans in your LGA will be notified.')}
@@ -110,10 +112,10 @@ export default function ServiceRequestScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -121,7 +123,7 @@ const styles = StyleSheet.create({
   },
   restrictedContainer: {
     flex: 1,
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SpacingScale.xl,
@@ -130,12 +132,12 @@ const styles = StyleSheet.create({
   restrictedTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: '#1F2937',
+    color: Palette.neutrals.ink,
     marginTop: 8,
   },
   restrictedMessage: {
     ...Typography.bodyM,
-    color: '#6B7280',
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: Radii.md,
   },
   backButtonText: {
     ...Typography.bodyM,

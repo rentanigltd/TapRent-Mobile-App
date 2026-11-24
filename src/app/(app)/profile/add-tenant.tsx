@@ -1,9 +1,17 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useAssignOfflineTenantMutation } from '@/services/landlordApi';
 import { useGetMyPropertiesQuery } from '@/services/propertiesApi';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -119,7 +127,7 @@ export default function AddTenantScreen() {
     if (!targetContact) {
       modal.error({
         title: 'Missing Tenant Info',
-        message: 'Please enter the tenant phone number, email address, or TapRent ID.',
+        message: 'Please enter the tenant phone number, email address, or TAPRENT ID.',
       });
       return;
     }
@@ -182,10 +190,10 @@ export default function AddTenantScreen() {
         onConfirm: async () => {
           try {
             const statusSummary = isActive ? 'active' : tenancyStatus;
-            const messageText = `Hello! A tenancy record (${statusSummary}) has been created for ${propName} on TapRent.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your TapRent app to review your tenancy details and payment schedule.`;
+            const messageText = `Hello! A tenancy record (${statusSummary}) has been created for ${propName} on TAPRENT.\nAnnual Rent: ${formattedRentDisplay || 'Agreed Rate'}\nLease Period: ${leaseStart} to ${leaseEnd}.\nYou can log in to your TAPRENT app to review your tenancy details and payment schedule.`;
             await Share.share({
               message: messageText,
-              title: 'TapRent Tenancy Notification',
+              title: 'TAPRENT Tenancy Notification',
             });
           } catch {}
           router.back();
@@ -199,7 +207,7 @@ export default function AddTenantScreen() {
         modal.error({
           title: 'Tenant Not Found (Invitation Blocked)',
           message:
-            `No registered TapRent user was found for "${targetContact}". Direct assignment requires a registered user account.\n\nNote: Inviting unregistered tenants with tokenized links is pending backend implementation (GAP-07). Please ask the tenant to create an account first.`,
+            `No registered TAPRENT user was found for "${targetContact}". Direct assignment requires a registered user account.\n\nNote: Inviting unregistered tenants with tokenized links is pending backend implementation (GAP-07). Please ask the tenant to create an account first.`,
         });
         return;
       }
@@ -219,16 +227,19 @@ export default function AddTenantScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Tenant to Roster</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Add Tenant to Roster</Text>
         <TouchableOpacity
           onPress={() =>
             modal.info({
@@ -239,8 +250,10 @@ export default function AddTenantScreen() {
           }
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="About adding a tenant to roster"
         >
-          <Ionicons name="help-circle-outline" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="help-circle-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -277,14 +290,14 @@ export default function AddTenantScreen() {
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>
-                Phone Number, Email, or TapRent ID <Text style={styles.requiredMark}>*</Text>
+                Phone Number, Email, or TAPRENT ID <Text style={styles.requiredMark}>*</Text>
               </Text>
               <TextInput
                 style={styles.textInput}
                 value={tenantInput}
                 onChangeText={setTenantInput}
                 placeholder="e.g. +234 803 123 4567 or TAPRENT-1029"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
                 autoCapitalize="none"
               />
             </View>
@@ -296,7 +309,7 @@ export default function AddTenantScreen() {
                 value={tenantName}
                 onChangeText={setTenantName}
                 placeholder="e.g. Tunde Bakare"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             </View>
           </View>
@@ -353,7 +366,7 @@ export default function AddTenantScreen() {
                   setSelectedPropertyId('');
                 }}
                 placeholder="e.g. Lekki Phase 1 Luxury Flat (Unit 3B)"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             </View>
           </View>
@@ -376,7 +389,7 @@ export default function AddTenantScreen() {
                   value={rentAmount}
                   onChangeText={(text) => setRentAmount(text.replace(/[^0-9]/g, ''))}
                   placeholder="2,500,000"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -394,7 +407,7 @@ export default function AddTenantScreen() {
                   value={cautionFee}
                   onChangeText={(text) => setCautionFee(text.replace(/[^0-9]/g, ''))}
                   placeholder="e.g. 250,000"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -448,7 +461,7 @@ export default function AddTenantScreen() {
                     if (durationPreset !== 'custom') handleDurationPreset(durationPreset);
                   }}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                 />
               </View>
               <View style={{ flex: 1 }}>
@@ -460,7 +473,7 @@ export default function AddTenantScreen() {
                   value={leaseEnd}
                   onChangeText={setLeaseEnd}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                 />
               </View>
             </View>
@@ -473,7 +486,7 @@ export default function AddTenantScreen() {
                 value={notes}
                 onChangeText={setNotes}
                 placeholder="e.g. Includes monthly service charge and designated parking slot."
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
                 multiline
                 numberOfLines={3}
               />
@@ -515,26 +528,34 @@ export default function AddTenantScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -544,18 +565,18 @@ const styles = StyleSheet.create({
   bannerCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 12,
   },
   bannerIconCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -567,16 +588,17 @@ const styles = StyleSheet.create({
   bannerSub: {
     ...Typography.caption,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    lineHeight: 16,
+    color: Palette.neutrals.charcoal,
+    fontSize: 12,
+    lineHeight: 17,
     marginTop: 2,
   },
   formCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 12,
   },
   sectionHeaderRow: {
@@ -585,7 +607,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
   },
   sectionTitle: {
     ...Typography.bodyM,
@@ -596,35 +618,38 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   inputLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.charcoal,
+    fontSize: 12,
   },
   requiredMark: {
-    color: '#DC2626',
+    color: Palette.semantic.error,
     fontFamily: 'P700',
   },
   textInput: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 10,
+    minHeight: 46,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.inputBorder,
     paddingHorizontal: 12,
     paddingVertical: 10,
     ...Typography.bodyS,
     color: Palette.neutrals.ink,
   },
   textArea: {
-    minHeight: 70,
+    minHeight: 84,
     textAlignVertical: 'top',
   },
   currencyInputWrap: {
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
-    borderRadius: 10,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.inputBorder,
     paddingHorizontal: 12,
   },
   currencyPrefix: {
@@ -643,6 +668,7 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
+    fontSize: 12,
     marginTop: 2,
   },
   propertyPillsRow: {
@@ -652,22 +678,24 @@ const styles = StyleSheet.create({
   propPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   propPillActive: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
   },
   propPillText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P500',
     color: Palette.neutrals.charcoal,
+    fontSize: 12,
   },
   propPillTextActive: {
     fontFamily: 'P700',
@@ -679,21 +707,24 @@ const styles = StyleSheet.create({
   },
   presetBtn: {
     flex: 1,
+    minHeight: TouchTarget.min,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    justifyContent: 'center',
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   presetBtnActive: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
   },
   presetBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
+    fontSize: 12,
   },
   presetBtnTextActive: {
     color: Palette.primary.darkGreen,
@@ -709,17 +740,13 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 14,
+    minHeight: 50,
+    borderRadius: Radii.md,
     paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    shadowColor: Palette.primary.darkGreen,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
   submitButtonDisabled: {
     opacity: 0.6,
@@ -730,6 +757,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   cancelButton: {
+    minHeight: TouchTarget.min,
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',

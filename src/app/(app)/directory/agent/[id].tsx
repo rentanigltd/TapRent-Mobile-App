@@ -1,11 +1,19 @@
 import { ReviewList } from '@/components/review/ReviewList';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
 import { useCreateConversationMutation } from '@/services/chatApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
   ScrollView,
@@ -74,18 +82,27 @@ export default function PublicAgentProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Agent Profile</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Agent Profile</Text>
         <TouchableOpacity
           style={styles.iconBtn}
           activeOpacity={0.7}
           onPress={() => toast.info('Verified Agent Profile')}
+          accessibilityRole="button"
+          accessibilityLabel="Agent profile verification info"
         >
-          <Ionicons name="briefcase" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="briefcase-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -97,9 +114,9 @@ export default function PublicAgentProfileScreen() {
           </View>
         ) : error || !profile ? (
           <View style={styles.centerContainer}>
-            <Ionicons name="alert-circle-outline" size={48} color="#DC2626" />
+            <Ionicons name="alert-circle-outline" size={48} color={Palette.semantic.error} />
             <Text style={styles.errorTitle}>Agent Profile Not Found</Text>
-            <TouchableOpacity style={styles.retryBtn} onPress={() => refetch()}>
+            <TouchableOpacity style={styles.retryBtn} onPress={() => refetch()} accessibilityRole="button" accessibilityLabel="Retry loading agent profile">
               <Text style={styles.retryBtnText}>Retry</Text>
             </TouchableOpacity>
           </View>
@@ -119,12 +136,12 @@ export default function PublicAgentProfileScreen() {
               <View style={styles.badgeRow}>
                 {isVerified ? (
                   <View style={styles.verifiedBadge}>
-                    <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                    <Ionicons name="checkmark-circle" size={14} color={Palette.semantic.successGreen} />
                     <Text style={styles.verifiedBadgeText}>Verified Agent</Text>
                   </View>
                 ) : (
                   <View style={styles.unverifiedBadge}>
-                    <Ionicons name="ellipse" size={8} color="#D97706" />
+                    <Ionicons name="ellipse" size={8} color={Palette.semantic.warning} />
                     <Text style={styles.unverifiedBadgeText}>Pending Verification</Text>
                   </View>
                 )}
@@ -134,7 +151,7 @@ export default function PublicAgentProfileScreen() {
             {/* Rating & Stats Grid */}
             <View style={styles.statsGrid}>
               <View style={styles.gridCard}>
-                <Ionicons name="star" size={24} color={rating !== null ? '#F59E0B' : Palette.neutrals.ash} />
+                <Ionicons name="star" size={24} color={rating !== null ? Palette.accent.gold : Palette.neutrals.ash} />
                 <Text style={styles.gridValue}>
                   {rating !== null ? `${rating.toFixed(1)} / 5.0` : 'Not rated yet'}
                 </Text>
@@ -271,26 +288,34 @@ export default function PublicAgentProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   scrollContent: {
-    backgroundColor: '#F7F9F7',
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
@@ -304,6 +329,7 @@ const styles = StyleSheet.create({
   loadingText: {
     ...Typography.caption,
     fontFamily: 'P500',
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   errorTitle: {
@@ -312,30 +338,33 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   retryBtn: {
+    minHeight: TouchTarget.min,
     paddingHorizontal: SpacingScale.lg,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 10,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   retryBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
   },
   profileHeroCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 4,
   },
   avatarLarge: {
     width: 80,
     height: 80,
-    borderRadius: 40,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
@@ -350,7 +379,8 @@ const styles = StyleSheet.create({
   agencyName: {
     ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ash,
+    fontSize: 12,
+    color: Palette.neutrals.charcoal,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -362,31 +392,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Palette.semantic.successBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: Radii.pill,
   },
   verifiedBadgeText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
-    color: '#059669',
-    fontSize: 11,
+    color: Palette.semantic.successGreen,
+    fontSize: 12,
   },
   unverifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: Radii.pill,
   },
   unverifiedBadgeText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: '#D97706',
-    fontSize: 11,
+    color: Palette.semantic.warning,
+    fontSize: 12,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -394,34 +424,35 @@ const styles = StyleSheet.create({
   },
   gridCard: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 4,
   },
   gridValue: {
     ...Typography.h3,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    fontSize: 16,
+    fontSize: 15,
+    textAlign: 'center',
   },
   gridLabel: {
     ...Typography.caption,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
-    fontSize: 10,
+    fontSize: 12,
   },
   infoCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: SpacingScale.sm,
   },
   infoTextContainer: {
@@ -429,12 +460,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   infoTitle: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
   infoValue: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
   },
@@ -442,12 +473,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: SpacingScale.sm,
     marginTop: SpacingScale.sm,
+    marginBottom: SpacingScale.lg,
   },
   secondaryActionBtn: {
     flex: 1,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: Palette.neutrals.white,
+    minHeight: 50,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.card,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     flexDirection: 'row',
@@ -456,15 +488,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   secondaryActionText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
-    fontSize: 12,
+    fontSize: 13,
   },
   primaryActionBtn: {
     flex: 1,
-    height: 48,
-    borderRadius: 14,
+    minHeight: 50,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
@@ -472,17 +504,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   primaryActionText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.neutrals.white,
-    fontSize: 12,
+    fontSize: 13,
   },
   reviewsSection: {
-    marginTop: SpacingScale.md,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    marginTop: SpacingScale.xs,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
   },
 });

@@ -1,4 +1,10 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  Typography,
+} from '@/constants/theme';
 import type { DirectoryTab } from '@/hooks/useDirectories';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
@@ -110,12 +116,12 @@ DirectoryTabs.displayName = 'DirectoryTabs';
 const styles = StyleSheet.create({
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     marginHorizontal: SpacingScale.md,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     padding: 4,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     marginBottom: SpacingScale.sm,
   },
   tabBtn: {

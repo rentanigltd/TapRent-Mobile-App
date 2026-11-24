@@ -2,7 +2,15 @@ import { JobApplicationsModal } from '@/components/jobs/JobApplicationsModal';
 import { JobAuditEventsModal } from '@/components/jobs/JobAuditEventsModal';
 import { JobPlugPassModal } from '@/components/jobs/JobPlugPassModal';
 import { formatServiceProviderCategoryLabel } from '@/constants/serviceProviderTaxonomy';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
+import { StatusBar } from 'expo-status-bar';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { useGetEntitlementsQuery } from '@/services/billingApi';
 import {
@@ -383,21 +391,21 @@ export default function MyJobsScreen() {
     switch (status) {
       case 'published':
       case 'accepted':
-        return { bg: Palette.primary.paleGreen, text: Palette.primary.darkGreen, label: status === 'accepted' ? 'Accepted' : 'Published' };
+        return { bg: Surface.tint, text: Palette.primary.darkGreen, label: status === 'accepted' ? 'Accepted' : 'Published' };
       case 'in_progress':
       case 'pending':
-        return { bg: '#DBEAFE', text: '#1D4ED8', label: status === 'pending' ? 'Pending Review' : 'In Progress' };
+        return { bg: Palette.semantic.infoLight, text: Palette.semantic.info, label: status === 'pending' ? 'Pending Review' : 'In Progress' };
       case 'completed':
-        return { bg: '#DCFCE7', text: '#15803D', label: 'Completed' };
+        return { bg: Palette.semantic.successBg, text: Palette.semantic.successGreen, label: 'Completed' };
       case 'cancelled':
       case 'rejected':
-        return { bg: '#FEE2E2', text: Palette.semantic.error, label: status === 'rejected' ? 'Rejected' : 'Cancelled' };
+        return { bg: Palette.semantic.errorBg, text: Palette.semantic.error, label: status === 'rejected' ? 'Rejected' : 'Cancelled' };
       case 'withdrawn':
-        return { bg: '#F3F4F6', text: Palette.neutrals.ash, label: 'Withdrawn' };
+        return { bg: Surface.subtle, text: Palette.neutrals.ash, label: 'Withdrawn' };
       case 'applications_closed':
-        return { bg: '#FEF3C7', text: '#B45309', label: 'Bids Closed' };
+        return { bg: Palette.semantic.warningBg, text: Palette.semantic.warning, label: 'Bids Closed' };
       default:
-        return { bg: '#F3F4F6', text: Palette.neutrals.charcoal, label: 'Draft' };
+        return { bg: Surface.subtle, text: Palette.neutrals.charcoal, label: 'Draft' };
     }
   };
 
@@ -434,12 +442,19 @@ export default function MyJobsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
+        <Text style={styles.headerTitle} numberOfLines={1}>
           {isArtisan ? 'My Proposals' : 'My Jobs'}
         </Text>
         {!isArtisan ? (
@@ -447,6 +462,8 @@ export default function MyJobsScreen() {
             onPress={() => router.push('/(app)/profile/post-job' as any)}
             style={styles.postBtn}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Post a new job"
           >
             <Ionicons name="add" size={18} color={Palette.primary.darkGreen} />
             <Text style={styles.postBtnText}>Post Job</Text>
@@ -456,6 +473,8 @@ export default function MyJobsScreen() {
             onPress={() => router.push('/(app)/(tabs)')}
             style={styles.postBtn}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Find jobs"
           >
             <Ionicons name="search" size={16} color={Palette.primary.darkGreen} />
             <Text style={styles.postBtnText}>Find Jobs</Text>
@@ -474,6 +493,9 @@ export default function MyJobsScreen() {
                 style={[styles.tabPill, isActive && styles.tabPillActive]}
                 onPress={() => setActiveTab(tab.value)}
                 activeOpacity={0.8}
+                accessibilityRole="tab"
+                accessibilityLabel={tab.label}
+                accessibilityState={{ selected: isActive }}
               >
                 <Text style={[styles.tabText, isActive && styles.tabTextActive]}>{tab.label}</Text>
               </TouchableOpacity>
@@ -484,17 +506,22 @@ export default function MyJobsScreen() {
 
       {/* Search Input for Posted Jobs & Proposals */}
       <View style={styles.searchBarWrapper}>
-        <Ionicons name="search-outline" size={18} color="#9CA3AF" style={{ marginRight: 8 }} />
+        <Ionicons name="search-outline" size={18} color={Palette.neutrals.ash} style={{ marginRight: 8 }} />
         <TextInput
           style={styles.searchInput}
           placeholder={isArtisan ? "Search my proposals..." : "Search my posted jobs..."}
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Palette.neutrals.ash}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
         {searchQuery ? (
-          <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+          <TouchableOpacity
+            onPress={() => setSearchQuery('')}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+          >
+            <Ionicons name="close-circle" size={18} color={Palette.neutrals.ash} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -523,7 +550,7 @@ export default function MyJobsScreen() {
             !hasJobPlugAccess ? (
               <View style={styles.paywallLockedCard}>
                 <View style={styles.paywallIconCircle}>
-                  <Ionicons name="hammer" size={28} color="#D97706" />
+                  <Ionicons name="hammer" size={28} color={Palette.semantic.warning} />
                 </View>
                 <Text style={styles.paywallTitle}>Job-Plug Pass Required</Text>
                 <Text style={styles.paywallSub}>
@@ -562,20 +589,20 @@ export default function MyJobsScreen() {
                       style={[
                         styles.statusBadge,
                         req.status === 'accepted'
-                          ? { backgroundColor: '#DCFCE7' }
+                          ? { backgroundColor: Palette.semantic.successBg }
                           : req.status === 'rejected'
-                            ? { backgroundColor: '#FEE2E2' }
-                            : { backgroundColor: '#FEF3C7' },
+                            ? { backgroundColor: Palette.semantic.errorBg }
+                            : { backgroundColor: Palette.semantic.warningBg },
                       ]}
                     >
                       <Text
                         style={[
                           styles.statusText,
                           req.status === 'accepted'
-                            ? { color: '#15803D' }
+                            ? { color: Palette.semantic.successGreen }
                             : req.status === 'rejected'
-                              ? { color: '#DC2626' }
-                              : { color: '#B45309' },
+                              ? { color: Palette.semantic.error }
+                              : { color: Palette.semantic.warning },
                         ]}
                       >
                         {req.status === 'accepted'
@@ -1101,32 +1128,43 @@ export default function MyJobsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   header: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   headerBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   postBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 36,
     gap: 4,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: Radii.pill,
   },
   postBtnText: {
     fontFamily: 'P700',
@@ -1134,22 +1172,23 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   tabsWrapper: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.border,
+    borderBottomColor: Surface.hairline,
   },
   searchBarWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    paddingHorizontal: 12,
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.card,
+    paddingHorizontal: SpacingScale.md,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: Palette.neutrals.border,
+    borderBottomColor: Surface.hairline,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'P400',
     color: Palette.neutrals.ink,
     paddingVertical: 0,
@@ -1160,13 +1199,19 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tabPill: {
+    minHeight: 36,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 20,
-    backgroundColor: Palette.neutrals.lightGrey,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tabPillActive: {
     backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
   },
   tabText: {
     fontFamily: 'P600',
@@ -1177,7 +1222,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
@@ -1195,12 +1240,12 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   emptyCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.xl,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 8,
     marginTop: 20,
   },
@@ -1213,19 +1258,20 @@ const styles = StyleSheet.create({
   emptySub: {
     fontFamily: 'P400',
     fontSize: 13,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
     paddingHorizontal: 10,
   },
   emptyCta: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     marginTop: 10,
   },
   emptyCtaText: {
@@ -1234,11 +1280,11 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   jobCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 18,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 8,
   },
   cardHeader: {
@@ -1252,24 +1298,24 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   categoryPill: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: Radii.sm,
   },
   categoryText: {
     fontFamily: 'P700',
-    fontSize: 10,
+    fontSize: 12,
     color: Palette.primary.darkGreen,
   },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: Radii.pill,
   },
   statusText: {
     fontFamily: 'P700',
-    fontSize: 11,
+    fontSize: 12,
   },
   jobTitle: {
     fontFamily: 'P700',
@@ -1280,7 +1326,7 @@ const styles = StyleSheet.create({
     fontFamily: 'P400',
     fontSize: 13,
     color: Palette.neutrals.charcoal,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   metaRow: {
     flexDirection: 'row',
@@ -1304,16 +1350,16 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   quoteHighlightBox: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 12,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
     padding: 10,
     gap: 2,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
   },
   quoteHighlightLabel: {
     fontFamily: 'P600',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.primary.darkGreen,
   },
   quoteHighlightAmount: {
@@ -1323,21 +1369,24 @@ const styles = StyleSheet.create({
   },
   quoteHighlightDuration: {
     fontFamily: 'P500',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.charcoal,
   },
   proposalsBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     padding: 8,
-    borderRadius: 12,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     marginTop: 4,
   },
   proposalsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 36,
     gap: 6,
   },
   proposalsBtnText: {
@@ -1348,19 +1397,23 @@ const styles = StyleSheet.create({
   auditIconBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 34,
     gap: 4,
-    backgroundColor: Palette.neutrals.white,
-    paddingHorizontal: 8,
+    backgroundColor: Surface.card,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   auditIconText: {
     fontFamily: 'P600',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.charcoal,
   },
   actionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
@@ -1369,11 +1422,12 @@ const styles = StyleSheet.create({
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 38,
     gap: 4,
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
+    paddingVertical: 8,
+    borderRadius: Radii.sm,
   },
   primaryActionBtnText: {
     fontFamily: 'P700',
@@ -1383,12 +1437,14 @@ const styles = StyleSheet.create({
   outlineActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 38,
     gap: 4,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
+    backgroundColor: Surface.subtle,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
+    paddingVertical: 8,
+    borderRadius: Radii.sm,
   },
   outlineActionBtnText: {
     fontFamily: 'P600',
@@ -1398,11 +1454,12 @@ const styles = StyleSheet.create({
   completeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 38,
     gap: 4,
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
+    paddingVertical: 8,
+    borderRadius: Radii.sm,
   },
   completeBtnText: {
     fontFamily: 'P700',
@@ -1412,9 +1469,10 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 38,
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
   cancelBtnText: {
     fontFamily: 'P600',
@@ -1424,9 +1482,10 @@ const styles = StyleSheet.create({
   deleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 38,
     gap: 4,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
   deleteBtnText: {
     fontFamily: 'P600',
@@ -1442,8 +1501,8 @@ const styles = StyleSheet.create({
   },
   dialogCard: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     gap: 10,
   },
@@ -1455,13 +1514,14 @@ const styles = StyleSheet.create({
   dialogSub: {
     fontFamily: 'P400',
     fontSize: 13,
-    color: Palette.neutrals.ash,
-    lineHeight: 18,
+    color: Palette.neutrals.charcoal,
+    lineHeight: 19,
   },
   dialogInput: {
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    borderRadius: 12,
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: 12,
     fontFamily: 'P400',
     fontSize: 14,
@@ -1476,11 +1536,14 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   dialogCancelBtn: {
+    minHeight: TouchTarget.min,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dialogCancelText: {
     fontFamily: 'P600',
@@ -1488,9 +1551,10 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   dialogSubmitBtn: {
+    minHeight: TouchTarget.min,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: Radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 130,
@@ -1501,20 +1565,20 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   paywallLockedCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: 10,
     marginTop: 10,
   },
   paywallIconCircle: {
     width: 56,
     height: 56,
-    borderRadius: 28,
-    backgroundColor: '#FFFBEB',
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.warningBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1526,18 +1590,20 @@ const styles = StyleSheet.create({
   paywallSub: {
     ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
     lineHeight: 20,
   },
   paywallCtaBtn: {
     backgroundColor: Palette.primary.darkGreen,
+    minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     marginTop: 6,
   },
   paywallCtaBtnText: {
@@ -1548,8 +1614,8 @@ const styles = StyleSheet.create({
   requesterAvatarCircle: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },

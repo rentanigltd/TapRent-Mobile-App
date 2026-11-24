@@ -3,7 +3,15 @@ import {
   resolveServiceProviderCategory,
   SERVICE_PROVIDER_CATEGORIES,
 } from '@/constants/serviceProviderTaxonomy';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
+import { StatusBar } from 'expo-status-bar';
 import { useLocationPicker } from '@/hooks/useLocationPicker';
 import {
   useCreateJobMutation,
@@ -167,16 +175,19 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.headerBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
+        <Text style={styles.headerTitle} numberOfLines={1}>
           {isEditing ? 'Edit Job Lead' : 'Post a Job Lead'}
         </Text>
         <TouchableOpacity
@@ -189,8 +200,10 @@ function PostJobForm({ initialJob, isEditing, jobId }: PostJobFormProps) {
           }
           style={styles.headerBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="About posting a job lead"
         >
-          <Ionicons name="help-circle-outline" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="help-circle-outline" size={22} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -434,19 +447,22 @@ export default function PostJobScreen() {
   if (isEditing && isLoadingJob && !activeJob) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        <StatusBar style="dark" />
         <View style={styles.header}>
           <TouchableOpacity
             onPress={() => router.back()}
             style={styles.headerBtn}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Edit Job Lead</Text>
-          <View style={{ width: 34 }} />
+          <View style={styles.headerSpacer} />
         </View>
         <View style={styles.centerLoading}>
-          <ActivityIndicator size="large" color={Palette.neutrals.white} />
+          <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
           <Text style={styles.loadingText}>Loading job specifications...</Text>
         </View>
       </SafeAreaView>
@@ -466,27 +482,38 @@ export default function PostJobScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   header: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   headerBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   centerLoading: {
     flex: 1,
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
@@ -497,7 +524,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ash,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.md,
     gap: SpacingScale.md,
@@ -506,18 +533,18 @@ const styles = StyleSheet.create({
   heroCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     padding: SpacingScale.md,
-    borderRadius: 16,
+    borderRadius: Radii.lg,
     gap: 12,
     borderWidth: 1,
-    borderColor: Palette.neutrals.mist,
+    borderColor: Surface.hairline,
   },
   heroIconCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -529,16 +556,16 @@ const styles = StyleSheet.create({
   heroSub: {
     fontFamily: 'P400',
     fontSize: 12,
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     marginTop: 2,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.mist,
+    borderColor: Surface.hairline,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -564,14 +591,15 @@ const styles = StyleSheet.create({
   categoryPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    minHeight: TouchTarget.min,
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     marginRight: 6,
     gap: 6,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
   },
   categoryPillSelected: {
     backgroundColor: Palette.primary.darkGreen,
@@ -593,18 +621,19 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   textInput: {
+    minHeight: 46,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    borderRadius: 12,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontFamily: 'P400',
     fontSize: 14,
     color: Palette.neutrals.ink,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.subtle,
   },
   textArea: {
-    minHeight: 90,
+    minHeight: 96,
   },
   budgetInputRow: {
     flexDirection: 'row',
@@ -612,24 +641,24 @@ const styles = StyleSheet.create({
   },
   currencyBadge: {
     width: 44,
-    height: 44,
-    backgroundColor: Palette.neutrals.lightGrey,
+    minHeight: 46,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
     borderRightWidth: 0,
-    borderColor: Palette.neutrals.border,
-    borderTopLeftRadius: 12,
-    borderBottomLeftRadius: 12,
+    borderColor: Surface.inputBorder,
+    borderTopLeftRadius: Radii.sm,
+    borderBottomLeftRadius: Radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   currencyBadgeText: {
     fontFamily: 'P700',
     fontSize: 16,
-    color: Palette.neutrals.charcoal,
+    color: Palette.primary.darkGreen,
   },
   helperText: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
     marginTop: 4,
   },
@@ -647,11 +676,11 @@ const styles = StyleSheet.create({
   },
   draftBtn: {
     flex: 1,
-    height: 48,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    backgroundColor: Palette.neutrals.white,
+    borderColor: Surface.hairline,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -664,8 +693,8 @@ const styles = StyleSheet.create({
   },
   publishBtn: {
     flex: 2,
-    height: 48,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',

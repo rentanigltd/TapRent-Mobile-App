@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import {
   ActivityIndicator,
@@ -39,8 +39,10 @@ export function IssuePhotosCard({
                 style={styles.removeBtn}
                 onPress={() => onRemovePhoto(idx)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove photo ${idx + 1}`}
               >
-                <Ionicons name="close-circle" size={20} color="#EF4444" />
+                <Ionicons name="close-circle" size={20} color={Palette.semantic.error} />
               </TouchableOpacity>
             </View>
           ))}
@@ -54,6 +56,8 @@ export function IssuePhotosCard({
           activeOpacity={0.8}
           onPress={onPickImages}
           disabled={isUploading}
+          accessibilityRole="button"
+          accessibilityLabel={photos.length === 0 ? 'Attach photos of issue' : 'Add another photo'}
         >
           <Ionicons name="camera-outline" size={26} color={Palette.primary.darkGreen} />
           <Text style={styles.uploadTitle}>
@@ -68,11 +72,11 @@ export function IssuePhotosCard({
 
 const styles = StyleSheet.create({
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   photoHeaderRow: {
@@ -94,29 +98,29 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: 80,
     height: 80,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     overflow: 'hidden',
   },
   thumbnailImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 12,
+    borderRadius: Radii.md,
   },
   removeBtn: {
     position: 'absolute',
     top: 2,
     right: 2,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 10,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.pill,
   },
   uploadCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: Palette.primary.lightGreen,
+    borderWidth: 1.5,
+    borderColor: Palette.primary.darkGreen,
     borderStyle: 'dashed',
     gap: 4,
   },
@@ -128,7 +132,7 @@ const styles = StyleSheet.create({
   },
   uploadSub: {
     fontFamily: 'P400',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ash,
   },
 });

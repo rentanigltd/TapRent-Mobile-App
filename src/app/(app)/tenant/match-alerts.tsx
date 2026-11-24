@@ -1,5 +1,12 @@
 import { MatchAlertModal } from '@/components/home/MatchAlertModal';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import {
   useDeleteMatchAlertMutation,
   useGetMatchAlertsQuery,
@@ -9,6 +16,7 @@ import { MatchAlert } from '@/types/matchAlert';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -27,7 +35,7 @@ export default function TenantMatchAlertsScreen() {
   const router = useRouter();
   const { toast, modal } = useToast();
 
-  const { data: responseData, isLoading, isFetching, refetch } = useGetMatchAlertsQuery();
+  const { data: responseData, isLoading, isFetching, isError, refetch } = useGetMatchAlertsQuery();
   const [toggleAlertApi] = useToggleMatchAlertMutation();
   const [deleteAlertApi] = useDeleteMatchAlertMutation();
 
@@ -53,7 +61,7 @@ export default function TenantMatchAlertsScreen() {
     } catch (err: any) {
       const errorMsg = err?.data?.message || err?.data?.error || 'Failed to update alert';
       if (err?.status === 403) {
-        toast.info('Active alerts limit reached. Upgrade to TapRent Premium for up to 10 alerts!');
+        toast.info('Active alerts limit reached. Upgrade to TAPRENT Premium for up to 10 alerts!');
       } else {
         modal.error({
           title: "Error",
@@ -90,7 +98,8 @@ export default function TenantMatchAlertsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Top Header */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           style={styles.iconBtn}
@@ -100,10 +109,10 @@ export default function TenantMatchAlertsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={24} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Match Alerts</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Match Alerts</Text>
 
         <View style={styles.headerRightActions}>
           <TouchableOpacity
@@ -118,7 +127,7 @@ export default function TenantMatchAlertsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Upgrade match alerts"
           >
-            <Ionicons name="ribbon-outline" size={13} color={Palette.accent.gold} />
+            <Ionicons name="ribbon-outline" size={14} color={Palette.accent.darkGold} />
             <Text style={styles.upgradeHeaderBtnText}>Upgrade</Text>
           </TouchableOpacity>
 
@@ -132,7 +141,7 @@ export default function TenantMatchAlertsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Create new match alert"
           >
-            <Ionicons name="add" size={24} color={Palette.neutrals.white} />
+            <Ionicons name="add" size={24} color={Palette.primary.darkGreen} />
           </TouchableOpacity>
         </View>
       </View>
@@ -140,7 +149,7 @@ export default function TenantMatchAlertsScreen() {
       <View style={styles.body}>
         {/* Info Banner */}
         <View style={styles.infoBox}>
-          <Ionicons name="notifications-circle-outline" size={22} color="#92400E" />
+          <Ionicons name="notifications-circle-outline" size={22} color={Palette.semantic.warning} />
           <Text style={styles.infoText}>
             Get notified the moment a property matching your preferences is listed.
           </Text>
@@ -160,6 +169,26 @@ export default function TenantMatchAlertsScreen() {
           <View style={styles.loadingBox}>
             <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
             <Text style={styles.loadingText}>Loading match preferences...</Text>
+          </View>
+        ) : isError && alertsList.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <View style={[styles.emptyIconCircle, { backgroundColor: Palette.semantic.warningBg }]}>
+              <Ionicons name="cloud-offline-outline" size={36} color={Palette.semantic.warning} />
+            </View>
+            <Text style={styles.emptyTitle}>Unable to Load Match Alerts</Text>
+            <Text style={styles.emptySub}>
+              We couldn&apos;t load your saved match alerts right now. Please check your connection and try again.
+            </Text>
+            <TouchableOpacity
+              style={styles.createAlertBtn}
+              activeOpacity={0.85}
+              onPress={() => refetch()}
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading match alerts"
+            >
+              <Ionicons name="refresh-outline" size={18} color={Palette.neutrals.white} />
+              <Text style={styles.createAlertBtnText}>Retry</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <FlatList
@@ -307,8 +336,8 @@ export default function TenantMatchAlertsScreen() {
                         <Switch
                           value={item.is_active}
                           onValueChange={() => handleToggleActive(item)}
-                          trackColor={{ false: '#D1D5DB', true: '#A7F3D0' }}
-                          thumbColor={item.is_active ? Palette.primary.darkGreen : '#9CA3AF'}
+                          trackColor={{ false: Surface.inputBorder, true: Palette.primary.lightGreen }}
+                          thumbColor={item.is_active ? Palette.primary.darkGreen : Palette.neutrals.ash}
                         />
                       )}
                     </View>
@@ -376,7 +405,7 @@ export default function TenantMatchAlertsScreen() {
               <Ionicons
                 name={selectedAlertForAction?.is_active ? "pause-circle-outline" : "play-circle-outline"}
                 size={20}
-                color={selectedAlertForAction?.is_active ? "#D97706" : Palette.primary.darkGreen}
+                color={selectedAlertForAction?.is_active ? Palette.semantic.warning : Palette.primary.darkGreen}
               />
               <Text style={styles.sheetOptionText}>
                 {selectedAlertForAction?.is_active ? "Cancel Alert (Pause)" : "Activate Alert"}
@@ -395,8 +424,8 @@ export default function TenantMatchAlertsScreen() {
                 }
               }}
             >
-              <Ionicons name="trash-outline" size={20} color="#EF4444" />
-              <Text style={[styles.sheetOptionText, { color: "#EF4444" }]}>Delete alert</Text>
+              <Ionicons name="trash-outline" size={20} color={Palette.semantic.error} />
+              <Text style={[styles.sheetOptionText, { color: Palette.semantic.error }]}>Delete alert</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -418,78 +447,85 @@ export default function TenantMatchAlertsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: SpacingScale.xs,
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
     fontSize: 18,
   },
   headerRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   upgradeHeaderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 36,
     backgroundColor: Palette.accent.paleGold,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 20,
+    borderRadius: Radii.pill,
     gap: 4,
     borderWidth: 1,
     borderColor: Palette.accent.gold,
   },
   upgradeHeaderBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.accent.darkGold,
-    fontSize: 11,
+    fontSize: 12,
   },
   headerAddBtn: {
-    padding: SpacingScale.xs,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
   },
   body: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
     paddingTop: SpacingScale.md,
   },
   infoBox: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
     marginHorizontal: SpacingScale.md,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     marginBottom: SpacingScale.sm,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Palette.semantic.warningBorder,
   },
   infoText: {
     ...Typography.caption,
     fontFamily: 'P400',
-    color: '#92400E',
+    color: Palette.semantic.warning,
     flex: 1,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -502,14 +538,14 @@ const styles = StyleSheet.create({
   sectionHeaderTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     fontSize: 15,
   },
   sectionHeaderSubtitle: {
     ...Typography.caption,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
-    fontSize: 11,
+    fontSize: 12,
   },
   loadingBox: {
     flex: 1,
@@ -528,21 +564,16 @@ const styles = StyleSheet.create({
     gap: SpacingScale.md,
   },
   alertCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     gap: 10,
   },
   alertCardInactive: {
-    backgroundColor: '#F9FAFB',
-    borderColor: '#F3F4F6',
+    backgroundColor: Surface.subtle,
+    borderColor: Surface.hairline,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -559,18 +590,18 @@ const styles = StyleSheet.create({
   statusDot: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: Radii.pill,
   },
   statusDotActive: {
-    backgroundColor: '#10B981',
+    backgroundColor: Palette.semantic.successGreen,
   },
   statusDotPaused: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: Palette.neutrals.ash,
   },
   alertTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     fontSize: 14,
     flexShrink: 1,
   },
@@ -579,20 +610,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: Palette.accent.paleGold,
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 0.8,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
     borderColor: Palette.accent.gold,
   },
   cardPremiumBadgeText: {
-    fontSize: 9.5,
+    fontSize: 12,
     fontFamily: 'P700',
     color: Palette.accent.darkGold,
   },
   moreOptionsBtn: {
-    padding: 6,
-    marginRight: -4,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -8,
   },
   chipsRow: {
     flexDirection: 'row',
@@ -602,8 +636,10 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     paddingHorizontal: 8,
     paddingVertical: 4,
     gap: 4,
@@ -611,7 +647,7 @@ const styles = StyleSheet.create({
   chipText: {
     ...Typography.caption,
     fontFamily: 'P500',
-    fontSize: 11,
+    fontSize: 12,
     color: Palette.neutrals.ink,
     textTransform: 'capitalize',
   },
@@ -621,7 +657,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: Surface.hairline,
   },
   footerLabel: {
     ...Typography.caption,
@@ -641,8 +677,8 @@ const styles = StyleSheet.create({
   emptyIconCircle: {
     width: 72,
     height: 72,
-    borderRadius: 36,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -652,22 +688,24 @@ const styles = StyleSheet.create({
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
     marginBottom: 6,
+    textAlign: 'center',
   },
   emptySub: {
     ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
     marginBottom: 20,
   },
   createAlertBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget.min,
     backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     gap: 8,
   },
   createAlertBtnText: {
@@ -682,9 +720,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: Surface.card,
+    borderTopLeftRadius: Radii.lg,
+    borderTopRightRadius: Radii.lg,
     padding: SpacingScale.lg,
     gap: SpacingScale.xs,
   },
@@ -694,23 +732,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: SpacingScale.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
     marginBottom: 4,
   },
   sheetTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     flex: 1,
     marginRight: 10,
   },
   sheetOptionRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget.min,
     gap: 12,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F9FAFB',
+    borderBottomColor: Surface.hairline,
   },
   sheetOptionText: {
     ...Typography.bodyM,

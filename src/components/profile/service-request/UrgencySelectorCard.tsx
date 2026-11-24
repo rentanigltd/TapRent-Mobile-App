@@ -1,4 +1,4 @@
-import { Palette, SpacingScale } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget } from '@/constants/theme';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -17,9 +17,12 @@ export function UrgencySelectorCard({ urgency, onSelectUrgency }: UrgencySelecto
         <TouchableOpacity
           style={[
             styles.urgencyBtn,
-            urgency === 'normal' && { backgroundColor: Palette.primary.paleGreen, borderColor: Palette.primary.lightGreen },
+            urgency === 'normal' && { backgroundColor: Surface.tint, borderColor: Palette.primary.darkGreen },
           ]}
           onPress={() => onSelectUrgency('normal')}
+          accessibilityRole="radio"
+          accessibilityLabel="Standard urgency"
+          accessibilityState={{ selected: urgency === 'normal' }}
         >
           <Text style={[styles.urgencyBtnText, urgency === 'normal' && { color: Palette.primary.darkGreen }]}>
             Standard
@@ -29,11 +32,14 @@ export function UrgencySelectorCard({ urgency, onSelectUrgency }: UrgencySelecto
         <TouchableOpacity
           style={[
             styles.urgencyBtn,
-            urgency === 'urgent' && { backgroundColor: '#FEF3C7', borderColor: '#FCD34D' },
+            urgency === 'urgent' && { backgroundColor: Palette.semantic.warningBg, borderColor: Palette.semantic.warningBorder },
           ]}
           onPress={() => onSelectUrgency('urgent')}
+          accessibilityRole="radio"
+          accessibilityLabel="Urgent within 24 hours"
+          accessibilityState={{ selected: urgency === 'urgent' }}
         >
-          <Text style={[styles.urgencyBtnText, urgency === 'urgent' && { color: '#D97706' }]}>
+          <Text style={[styles.urgencyBtnText, urgency === 'urgent' && { color: Palette.semantic.warning }]}>
             Urgent (24h)
           </Text>
         </TouchableOpacity>
@@ -41,11 +47,14 @@ export function UrgencySelectorCard({ urgency, onSelectUrgency }: UrgencySelecto
         <TouchableOpacity
           style={[
             styles.urgencyBtn,
-            urgency === 'emergency' && { backgroundColor: '#FEE2E2', borderColor: '#FCA5A5' },
+            urgency === 'emergency' && { backgroundColor: Palette.semantic.errorBg, borderColor: Palette.semantic.errorBorder },
           ]}
           onPress={() => onSelectUrgency('emergency')}
+          accessibilityRole="radio"
+          accessibilityLabel="Emergency urgency"
+          accessibilityState={{ selected: urgency === 'emergency' }}
         >
-          <Text style={[styles.urgencyBtnText, urgency === 'emergency' && { color: '#DC2626' }]}>
+          <Text style={[styles.urgencyBtnText, urgency === 'emergency' && { color: Palette.semantic.error }]}>
             Emergency
           </Text>
         </TouchableOpacity>
@@ -56,11 +65,11 @@ export function UrgencySelectorCard({ urgency, onSelectUrgency }: UrgencySelecto
 
 const styles = StyleSheet.create({
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   sectionTitle: {
@@ -74,12 +83,14 @@ const styles = StyleSheet.create({
   },
   urgencyBtn: {
     flex: 1,
+    minHeight: TouchTarget.min,
     paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    justifyContent: 'center',
+    backgroundColor: Surface.subtle,
   },
   urgencyBtnText: {
     fontFamily: 'P700',

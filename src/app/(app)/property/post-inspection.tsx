@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from "@/constants/theme";
 import {
   useConfirmTenantInspectionMutation,
   useCreateInspectionInventoryLogMutation,
@@ -9,6 +16,7 @@ import {
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -205,17 +213,20 @@ export default function PostInspectionScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Post Inspection Phase</Text>
-        <View style={{ width: 36 }} />
+        <Text style={styles.headerTitle} numberOfLines={1}>Post Inspection Phase</Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       <KeyboardAvoidingView
@@ -243,7 +254,7 @@ export default function PostInspectionScreen() {
             </View>
 
             <View style={styles.infoRow}>
-              <Ionicons name="calendar-outline" size={16} color="#4B5563" />
+              <Ionicons name="calendar-outline" size={16} color={Palette.neutrals.charcoal} />
               <Text style={styles.infoText}>
                 {displayDate} • {displayTime}
               </Text>
@@ -260,7 +271,7 @@ export default function PostInspectionScreen() {
 
             {isAlreadyReviewed && (
               <View style={styles.completedNoticeBanner}>
-                <Ionicons name="checkmark-circle" size={18} color="#059669" />
+                <Ionicons name="checkmark-circle" size={18} color={Palette.semantic.successGreen} />
                 <Text style={styles.completedNoticeText}>
                   This inspection has already been completed and the inventory accuracy log recorded.
                 </Text>
@@ -293,7 +304,7 @@ export default function PostInspectionScreen() {
               onPress={handleConfirmAttendanceClick}
             >
               {isConfirmingAttendance ? (
-                <ActivityIndicator color="#FFF" size="small" />
+                <ActivityIndicator color={Palette.neutrals.white} size="small" />
               ) : (
                 <>
                   <Ionicons
@@ -303,7 +314,7 @@ export default function PostInspectionScreen() {
                         : "radio-button-off-outline"
                     }
                     size={20}
-                    color="#FFFFFF"
+                    color={Palette.neutrals.white}
                   />
                   <Text style={styles.attendanceBtnText}>
                     {tenantConfirmed
@@ -344,7 +355,7 @@ export default function PostInspectionScreen() {
                   disabled={isAlreadyReviewed}
                   onValueChange={setAccurateAsAdvertised}
                   trackColor={{
-                    false: "#E5E7EB",
+                    false: Surface.hairline,
                     true: Palette.primary.darkGreen,
                   }}
                 />
@@ -366,7 +377,7 @@ export default function PostInspectionScreen() {
                   disabled={isAlreadyReviewed}
                   onValueChange={setMotorableAccessRoad}
                   trackColor={{
-                    false: "#E5E7EB",
+                    false: Surface.hairline,
                     true: Palette.primary.darkGreen,
                   }}
                 />
@@ -386,7 +397,7 @@ export default function PostInspectionScreen() {
                   disabled={isAlreadyReviewed}
                   onValueChange={setConnectedToGrid}
                   trackColor={{
-                    false: "#E5E7EB",
+                    false: Surface.hairline,
                     true: Palette.primary.darkGreen,
                   }}
                 />
@@ -406,7 +417,7 @@ export default function PostInspectionScreen() {
                   disabled={isAlreadyReviewed}
                   onValueChange={setLocatedInSwampArea}
                   trackColor={{
-                    false: "#E5E7EB",
+                    false: Surface.hairline,
                     true: Palette.primary.darkGreen,
                   }}
                 />
@@ -420,7 +431,7 @@ export default function PostInspectionScreen() {
                     color={Palette.primary.darkGreen}
                   />
                   <Text style={styles.checkLabel}>
-                    Would you recommend this property to other TapRent users?
+                    Would you recommend this property to other TAPRENT users?
                   </Text>
                 </View>
                 <Switch
@@ -428,7 +439,7 @@ export default function PostInspectionScreen() {
                   disabled={isAlreadyReviewed}
                   onValueChange={setRecommendToUsers}
                   trackColor={{
-                    false: "#E5E7EB",
+                    false: Surface.hairline,
                     true: Palette.primary.darkGreen,
                   }}
                 />
@@ -475,6 +486,9 @@ export default function PostInspectionScreen() {
                     ]}
                     disabled={isAlreadyReviewed}
                     onPress={() => setAccuracyScore(score)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`Accuracy rating ${score} out of 10`}
+                    accessibilityState={{ selected: isSelected }}
                   >
                     <Text
                       style={[
@@ -491,9 +505,12 @@ export default function PostInspectionScreen() {
 
             <Text style={styles.inputLabel}>Inspection Notes & Review</Text>
             <TextInput
-              style={[styles.reviewInput, isAlreadyReviewed && { backgroundColor: '#F3F4F6', color: '#6B7280' }]}
+              style={[
+                styles.reviewInput,
+                isAlreadyReviewed && { backgroundColor: Surface.subtle, color: Palette.neutrals.ash },
+              ]}
               placeholder="Add any specific observations (e.g., condition of fixtures, neighbourhood noise, water pressure)..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
               multiline
               numberOfLines={4}
               editable={!isAlreadyReviewed}
@@ -527,7 +544,7 @@ export default function PostInspectionScreen() {
             onPress={handleSubmitPostInspection}
           >
             {isSubmitting ? (
-              <ActivityIndicator color="#FFF" size="small" />
+              <ActivityIndicator color={Palette.neutrals.white} size="small" />
             ) : (
               <Text style={styles.submitBtnText}>
                 {isAlreadyReviewed
@@ -545,35 +562,48 @@ export default function PostInspectionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.neutrals.lightGrey,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SpacingScale.lg,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: Radii.pill,
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: "P700",
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: "center",
   },
   scrollContent: {
+    flexGrow: 1,
+    backgroundColor: Surface.canvas,
     padding: SpacingScale.lg,
     paddingBottom: 140,
   },
   summaryCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     marginBottom: SpacingScale.lg,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Surface.hairline,
   },
   summaryHeader: {
     flexDirection: "row",
@@ -584,7 +614,7 @@ const styles = StyleSheet.create({
   summaryTitle: {
     ...Typography.h3,
     fontFamily: "P700",
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     flex: 1,
   },
   infoRow: {
@@ -596,17 +626,19 @@ const styles = StyleSheet.create({
   infoText: {
     ...Typography.bodyS,
     fontFamily: "P500",
-    color: "#4B5563",
+    color: Palette.neutrals.charcoal,
   },
   escrowBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     alignSelf: "flex-start",
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   escrowBadgeText: {
     fontSize: 12,
@@ -614,12 +646,12 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     marginBottom: SpacingScale.lg,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Surface.hairline,
   },
   sectionHeaderRow: {
     flexDirection: "row",
@@ -630,7 +662,7 @@ const styles = StyleSheet.create({
   stepCircle: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: Radii.pill,
     backgroundColor: Palette.primary.darkGreen,
     alignItems: "center",
     justifyContent: "center",
@@ -648,12 +680,14 @@ const styles = StyleSheet.create({
   sectionDesc: {
     ...Typography.caption,
     fontFamily: "P400",
-    color: "#6B7280",
+    color: Palette.neutrals.charcoal,
+    fontSize: 12,
+    lineHeight: 17,
     marginBottom: SpacingScale.md,
   },
   attendanceBtn: {
-    height: 46,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: "row",
     alignItems: "center",
@@ -661,7 +695,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   attendanceBtnDone: {
-    backgroundColor: "#059669",
+    backgroundColor: Palette.semantic.successGreen,
   },
   attendanceBtnText: {
     ...Typography.bodyS,
@@ -677,9 +711,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: Surface.hairline,
+    gap: 12,
   },
   checkLabelWrap: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -688,6 +724,7 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     fontFamily: "P500",
     color: Palette.neutrals.ink,
+    flex: 1,
   },
   scoreRow: {
     flexDirection: "row",
@@ -703,23 +740,27 @@ const styles = StyleSheet.create({
   scoreLabel: {
     fontSize: 13,
     fontFamily: "P600",
-    color: "#059669",
+    color: Palette.semantic.successGreen,
   },
   ratingBarWrap: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: SpacingScale.lg,
+    gap: 4,
   },
   ratingPill: {
-    width: 28,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: "#F3F4F6",
+    flex: 1,
+    minHeight: 38,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: "center",
     justifyContent: "center",
   },
   ratingPillActive: {
     backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
   },
   ratingPillText: {
     fontSize: 13,
@@ -730,32 +771,33 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.white,
   },
   inputLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: "P700",
     color: Palette.neutrals.ink,
+    fontSize: 12,
     marginBottom: 6,
   },
   reviewInput: {
-    backgroundColor: "#F9FAFB",
-    borderRadius: 10,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Surface.inputBorder,
     padding: 12,
     ...Typography.bodyS,
     fontFamily: "P400",
     color: Palette.neutrals.ink,
     textAlignVertical: "top",
-    minHeight: 80,
+    minHeight: 88,
   },
   policyBox: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 12,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     flexDirection: "row",
     gap: 10,
     marginBottom: SpacingScale.xl,
     borderWidth: 1,
-    borderColor: "#A7F3D0",
+    borderColor: Surface.hairline,
   },
   policyText: {
     ...Typography.caption,
@@ -766,8 +808,8 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   submitBtn: {
-    height: 50,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
     alignItems: "center",
     justifyContent: "center",
@@ -781,26 +823,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#ECFDF5",
+    backgroundColor: Palette.semantic.successLight,
     borderWidth: 1,
-    borderColor: "#A7F3D0",
-    borderRadius: 8,
+    borderColor: Surface.hairline,
+    borderRadius: Radii.sm,
     padding: SpacingScale.sm,
     marginTop: SpacingScale.sm,
   },
   completedNoticeText: {
     ...Typography.caption,
     fontFamily: "P500",
-    color: "#065F46",
+    color: Palette.primary.darkGreen,
     flex: 1,
     fontSize: 12,
   },
   attendanceBtnCompleted: {
-    backgroundColor: "#059669",
+    backgroundColor: Palette.semantic.successGreen,
     opacity: 0.85,
   },
   submitBtnDisabled: {
-    backgroundColor: "#9CA3AF",
+    backgroundColor: Palette.neutrals.ash,
     opacity: 0.7,
   },
 });
