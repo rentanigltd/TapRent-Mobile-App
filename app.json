@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "TAPRENT",
-    "slug": "renta-mobile-app",
+    "slug": "taprent",
     "owner": "rentas-nig-ltd",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -26,7 +26,10 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.renta.mobileapp",
-      "permissions": []
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "splash": {
       "image": "./assets/images/splash-logo.png",
@@ -71,8 +74,9 @@
     },
     "extra": {
       "eas": {
-        "projectId": "c4334d5a-9521-4d37-8781-e1634a22fa73"
-      }
+        "projectId": "bba3685d-49a3-414c-9f59-2091fe966616"
+      },
+      "router": {}
     },
     "runtimeVersion": {
       "policy": "appVersion"
