@@ -1,4 +1,4 @@
-import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -20,8 +20,15 @@ export const SocialAuthButtons: React.FC<SocialAuthButtonsProps> = ({
         style={styles.socialButton}
         activeOpacity={0.8}
         onPress={onApplePress}
+        accessibilityRole="button"
+        accessibilityLabel="Continue with Apple"
       >
-        <Ionicons name="logo-apple" size={20} color="#FFFFFF" style={styles.socialIcon} />
+        <Ionicons
+          name="logo-apple"
+          size={20}
+          color={Palette.neutrals.ink}
+          style={styles.socialIcon}
+        />
         <Text style={styles.socialButtonText}>Continue with Apple</Text>
       </TouchableOpacity>
 
@@ -29,8 +36,15 @@ export const SocialAuthButtons: React.FC<SocialAuthButtonsProps> = ({
         style={styles.socialButton}
         activeOpacity={0.8}
         onPress={onGooglePress}
+        accessibilityRole="button"
+        accessibilityLabel="Continue with Google"
       >
-        <Ionicons name="logo-google" size={20} color="#FFFFFF" style={styles.socialIcon} />
+        <Ionicons
+          name="logo-google"
+          size={19}
+          color={Palette.neutrals.ink}
+          style={styles.socialIcon}
+        />
         <Text style={styles.socialButtonText}>Continue with Google</Text>
       </TouchableOpacity>
 
@@ -53,11 +67,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     width: '100%',
-    height: 48,
-    borderRadius: BorderRadius.md,
-    marginBottom: SpacingScale.md,
+    minHeight: 48,
+    paddingVertical: SpacingScale.md,
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
+    marginBottom: SpacingScale.sm,
   },
   socialIcon: {
     marginRight: SpacingScale.sm,
@@ -65,21 +83,21 @@ const styles = StyleSheet.create({
   socialButtonText: {
     ...Typography.bodyM,
     fontFamily: 'P600',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
   },
   dividerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    marginVertical: SpacingScale.lg,
+    marginVertical: SpacingScale.base,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Surface.hairline,
   },
   dividerText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     paddingHorizontal: SpacingScale.sm,

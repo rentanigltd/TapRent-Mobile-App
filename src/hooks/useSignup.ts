@@ -12,7 +12,7 @@ export interface SignupErrors {
 
 export function useSignup() {
   const router = useRouter();
-  const { toast, modal } = useToast();
+  const { toast } = useToast();
 
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -103,11 +103,11 @@ export function useSignup() {
   };
 
   const handleAppleSignIn = () => {
-    toast.success("Connected to Apple!");
+    toast.info("Apple Sign-In is not yet available. Please sign up with your details below.");
   };
 
   const handleGoogleSignIn = () => {
-    toast.info("Connecting to Google...");
+    toast.info("Google Sign-In is not yet available. Please sign up with your details below.");
   };
 
   return {

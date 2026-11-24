@@ -1,52 +1,49 @@
 import SLIDES from "@/components/mock/onboarding/onboard-slice";
+import { AppButton } from "@/components/ui/app-button";
 import {
-    BorderRadius,
-    Palette,
-    SpacingScale,
-    Typography,
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
 } from "@/constants/theme";
 import {
-    getOnboardingCompleted,
-    setOnboardingCompleted,
+  getOnboardingCompleted,
+  setOnboardingCompleted,
 } from "@/utils/onboardingStorage";
 import { Redirect, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useRef, useState } from "react";
 import {
-    ActivityIndicator,
-    Dimensions,
-    Image,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
 } from "react-native";
 import {
-    Gesture,
-    GestureDetector,
-    GestureHandlerRootView,
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import Animated, {
-    runOnJS,
-    useAnimatedStyle,
-    useSharedValue,
-    withSpring,
-    withTiming,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
 } from "react-native-reanimated";
-
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const IMAGE_AREA_HEIGHT = SCREEN_HEIGHT * 0.44;
-const BUBBLE_SIZE = SCREEN_WIDTH * 0.78;
-
-type Slide = { image: any; title: string; description: string };
 
 // Isolated component so useAnimatedStyle respects Rules of Hooks
 function Dot({ isActive }: { isActive: boolean }) {
   const style = useAnimatedStyle(() => ({
     width: withTiming(isActive ? 24 : 8, { duration: 250 }),
     backgroundColor: withTiming(
-      isActive ? Palette.primary.darkGreen : "#CCCCCC",
+      isActive ? Palette.primary.darkGreen : Palette.neutrals.fog,
       { duration: 250 },
     ),
   }));
@@ -55,9 +52,15 @@ function Dot({ isActive }: { isActive: boolean }) {
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const imageAreaHeight = Math.min(screenHeight * 0.42, 340);
+  const bubbleSize = Math.min(screenWidth * 0.74, 290);
+
   const [isLoading, setIsLoading] = useState(true);
   const [hasCompleted, setHasCompleted] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [isCompleting, setIsCompleting] = useState(false);
+  const isCompletingRef = useRef(false);
 
   const translateX = useSharedValue(0);
   const contextX = useSharedValue(0);
@@ -82,6 +85,9 @@ export default function OnboardingScreen() {
   const isLastSlide = currentSlideIndex === SLIDES.length - 1;
 
   const handleGetStarted = async () => {
+    if (isCompletingRef.current) return;
+    isCompletingRef.current = true;
+    setIsCompleting(true);
     try {
       await setOnboardingCompleted();
     } catch (error) {
@@ -91,20 +97,13 @@ export default function OnboardingScreen() {
   };
 
   const handleNextSlide = async () => {
+    if (isCompletingRef.current) return;
     if (currentSlideIndex < SLIDES.length - 1) {
       const next = currentSlideIndex + 1;
       setCurrentSlideIndex(next);
-      translateX.value = withSpring(-next * SCREEN_WIDTH, { damping: 200 });
+      translateX.value = withSpring(-next * screenWidth, { damping: 200 });
     } else {
       await handleGetStarted();
-    }
-  };
-
-  const handlePrevSlide = () => {
-    if (currentSlideIndex > 0) {
-      const prev = currentSlideIndex - 1;
-      setCurrentSlideIndex(prev);
-      translateX.value = withSpring(-prev * SCREEN_WIDTH, { damping: 200 });
     }
   };
 
@@ -114,7 +113,7 @@ export default function OnboardingScreen() {
     })
     .onUpdate((e) => {
       const newX = contextX.value + e.translationX;
-      const minX = -(SLIDES.length - 1) * SCREEN_WIDTH;
+      const minX = -(SLIDES.length - 1) * screenWidth;
       const maxX = 0;
       translateX.value =
         newX > maxX
@@ -134,12 +133,12 @@ export default function OnboardingScreen() {
           0,
           Math.min(
             SLIDES.length - 1,
-            Math.round(-translateX.value / SCREEN_WIDTH),
+            Math.round(-translateX.value / screenWidth),
           ),
         );
       }
       runOnJS(setCurrentSlideIndex)(targetIndex);
-      translateX.value = withSpring(-targetIndex * SCREEN_WIDTH, {
+      translateX.value = withSpring(-targetIndex * screenWidth, {
         damping: 200,
       });
     });
@@ -155,6 +154,7 @@ export default function OnboardingScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
+        <StatusBar style="dark" />
         <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
       </View>
     );
@@ -162,18 +162,56 @@ export default function OnboardingScreen() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
+      <StatusBar style="dark" />
       <SafeAreaView style={styles.safeArea}>
+        {/* Top Utility Row: Skip on non-final slides */}
+        <View style={styles.header}>
+          {!isLastSlide ? (
+            <TouchableOpacity
+              style={styles.skipBtn}
+              onPress={handleGetStarted}
+              disabled={isCompleting}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Skip onboarding"
+              accessibilityState={{ disabled: isCompleting }}
+            >
+              <Text style={styles.skipBtnText}>Skip</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.skipPlaceholder} />
+          )}
+        </View>
+
         {/* Carousel */}
         <GestureDetector gesture={panGesture}>
-          <Animated.View style={[styles.carousel, animatedContainerStyle]}>
+          <Animated.View
+            style={[
+              styles.carousel,
+              { width: screenWidth * SLIDES.length },
+              animatedContainerStyle,
+            ]}
+          >
             {SLIDES.map((slide, index) => (
-              <View key={index} style={styles.slide}>
+              <View key={index} style={[styles.slide, { width: screenWidth }]}>
                 {/* Illustration area */}
-                <View style={styles.imageArea}>
-                  <View style={styles.bubble} />
+                <View style={[styles.imageArea, { height: imageAreaHeight }]}>
+                  <View
+                    style={[
+                      styles.bubble,
+                      {
+                        width: bubbleSize,
+                        height: bubbleSize,
+                        borderRadius: bubbleSize / 2,
+                      },
+                    ]}
+                  />
                   <Image
                     source={slide.image}
-                    style={styles.slideImage}
+                    style={{
+                      width: Math.min(screenWidth * 0.76, 300),
+                      height: imageAreaHeight * 0.88,
+                    }}
                     resizeMode="contain"
                   />
                 </View>
@@ -191,22 +229,30 @@ export default function OnboardingScreen() {
         {/* Footer */}
         <View style={styles.footer}>
           {/* Pagination dots */}
-          <View style={styles.pagination}>
+          <View
+            style={styles.pagination}
+            accessibilityLabel={`Slide ${currentSlideIndex + 1} of ${SLIDES.length}`}
+          >
             {SLIDES.map((_, i) => (
               <Dot key={i} isActive={currentSlideIndex === i} />
             ))}
           </View>
 
-          {/* Nav row */}
+          {/* Primary Navigation Action */}
           <View style={styles.navRow}>
-            {/* Next / Get Started */}
-            {isLastSlide && (
-              <Pressable
-                style={[styles.nextBtn, styles.nextBtnFull]}
+            {isLastSlide ? (
+              <AppButton
+                title="Get Started"
                 onPress={handleGetStarted}
-              >
-                <Text style={styles.nextBtnText}>Get Started</Text>
-              </Pressable>
+                loading={isCompleting}
+                disabled={isCompleting}
+              />
+            ) : (
+              <AppButton
+                title="Next"
+                onPress={handleNextSlide}
+                disabled={isCompleting}
+              />
             )}
           </View>
         </View>
@@ -218,98 +264,77 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
   },
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
     justifyContent: "space-between",
   },
   header: {
-    height: 56,
+    minHeight: TouchTarget.min + SpacingScale.sm,
     paddingHorizontal: SpacingScale.xl,
+    paddingTop: SpacingScale.xs,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  skipBtn: {
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    paddingHorizontal: SpacingScale.sm,
+    alignItems: "center",
     justifyContent: "center",
   },
-  backBtn: {
-    width: 36,
-    height: 36,
-    justifyContent: "center",
-    alignItems: "center",
+  skipBtnText: {
+    ...Typography.bodyM,
+    fontFamily: "P600",
+    color: Palette.neutrals.ash,
+  },
+  skipPlaceholder: {
+    minHeight: TouchTarget.min,
   },
   carousel: {
     flexDirection: "row",
-    width: SCREEN_WIDTH * SLIDES.length,
     flex: 1,
   },
   slide: {
-    width: SCREEN_WIDTH,
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
   },
   imageArea: {
-    height: IMAGE_AREA_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
   },
   bubble: {
     position: "absolute",
-    width: BUBBLE_SIZE,
-    height: BUBBLE_SIZE,
-    borderRadius: BUBBLE_SIZE / 2,
-    backgroundColor: "#EEF3ED",
-  },
-  slideImage: {
-    width: SCREEN_WIDTH * 0.78,
-    height: IMAGE_AREA_HEIGHT * 0.88,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
   },
   content: {
     paddingHorizontal: SpacingScale.xl,
     paddingTop: SpacingScale.xl,
     alignItems: "center",
+    maxWidth: 420,
   },
   title: {
-    fontFamily: Typography.h1.fontFamily,
-    fontSize: Typography.h1.fontSize,
-    lineHeight: Typography.h1.lineHeight,
-    color: "#1A1A1A",
+    ...Typography.h1,
+    fontFamily: "P700",
+    color: Palette.neutrals.ink,
     marginBottom: SpacingScale.sm,
     textAlign: "center",
   },
   description: {
-    fontFamily: Typography.bodyM.fontFamily,
-    fontSize: Typography.bodyM.fontSize,
-    lineHeight: Typography.bodyM.lineHeight,
-    color: "#666666",
-    textAlign: "center",
-  },
-  badgesRow: {
-    flexDirection: "row",
-    marginTop: SpacingScale.lg,
-    gap: SpacingScale.md,
-  },
-  badge: {
-    flex: 1,
-    alignItems: "center",
-    gap: SpacingScale.xs,
-  },
-  badgeIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.md,
-    backgroundColor: "#EEF3ED",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badgeLabel: {
-    fontFamily: Typography.caption.fontFamily,
-    fontSize: Typography.caption.fontSize,
-    color: "#444444",
+    ...Typography.bodyM,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
     textAlign: "center",
   },
   footer: {
     paddingHorizontal: SpacingScale.xl,
-    paddingBottom: SpacingScale["2xl"],
+    paddingBottom: SpacingScale.xl,
     paddingTop: SpacingScale.md,
     gap: SpacingScale.lg,
   },
@@ -321,36 +346,15 @@ const styles = StyleSheet.create({
   },
   dot: {
     height: 8,
-    borderRadius: BorderRadius.sm,
+    borderRadius: Radii.pill,
   },
   navRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    width: "100%",
     minHeight: 48,
-  },
-  nextBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: SpacingScale.xl,
-    paddingVertical: SpacingScale.md,
-    borderRadius: BorderRadius.full,
-  },
-  nextBtnFull: {
-    flex: 1,
-    justifyContent: "center",
-  },
-  nextBtnText: {
-    fontFamily: Typography.bodyM.fontFamily,
-    fontSize: Typography.bodyM.fontSize,
-    color: "#FFFFFF",
-    fontWeight: "600",
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Surface.canvas,
     justifyContent: "center",
     alignItems: "center",
   },

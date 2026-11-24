@@ -4,11 +4,19 @@ import { OtpIllustration } from '@/components/auth/otp-illustration';
 import { AppButton } from '@/components/ui/app-button';
 import { AppInput } from '@/components/ui/app-input';
 import { OtpInput } from '@/components/ui/otp-input';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+    Palette,
+    Radii,
+    SpacingScale,
+    Surface,
+    TouchTarget,
+    Typography,
+} from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import {
     KeyboardAvoidingView,
     Platform,
@@ -32,10 +40,13 @@ import { saveAuthSession } from '@/utils/authStorage';
 import { setOnboardingCompleted } from '@/utils/onboardingStorage';
 import { useDispatch } from 'react-redux';
 
+// UI-only resend cooldown interval (presentation safeguard; does not represent a server retry policy)
+const RESEND_COOLDOWN_SECONDS = 30;
+
 const VerifyOTP = () => {
     const router = useRouter();
     const dispatch = useDispatch();
-    const { toast, modal } = useToast();
+    const { modal } = useToast();
     const params = useLocalSearchParams<{
         token?: string;
         userId?: string;
@@ -64,6 +75,27 @@ const VerifyOTP = () => {
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [errors, setErrors] = useState<{ otp?: string; newPassword?: string; confirmPassword?: string }>({});
+    const [resendCooldownState, setResendCooldownState] = useState<{
+        mode: 'signup' | 'reset-password';
+        seconds: number;
+    }>({ mode, seconds: 0 });
+
+    // Mode-scoped UI cooldown so timers never leak across verification modes
+    const resendCooldown = resendCooldownState.mode === mode ? resendCooldownState.seconds : 0;
+
+    // Tick UI-only resend cooldown and clean up interval on unmount or mode change
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const intervalId = setInterval(() => {
+            setResendCooldownState((prev) => {
+                if (prev.mode !== mode || prev.seconds <= 1) {
+                    return { mode, seconds: 0 };
+                }
+                return { mode, seconds: prev.seconds - 1 };
+            });
+        }, 1000);
+        return () => clearInterval(intervalId);
+    }, [mode, resendCooldown]);
 
     const validateOtp = () => {
         const newErrors: { otp?: string; newPassword?: string; confirmPassword?: string } = {};
@@ -202,6 +234,8 @@ const VerifyOTP = () => {
     };
 
     const handleResendOTP = async () => {
+        if (isResending || resendCooldown > 0) return;
+
         if (isSignupMode) {
             const phone = params.phoneNumber || '';
             if (!phone) {
@@ -218,6 +252,7 @@ const VerifyOTP = () => {
                 }).unwrap();
 
                 if (response.success) {
+                    setResendCooldownState({ mode, seconds: RESEND_COOLDOWN_SECONDS });
                     modal.success({
                         title: "Success",
                         message: response.message || 'Verification code sent successfully!',
@@ -262,12 +297,20 @@ const VerifyOTP = () => {
                     email,
                 }).unwrap();
 
-                modal.success({
-                    title: "Code Resent",
-                    message:
-                        response.message ||
-                        'A new password reset code has been sent to your email.',
-                });
+                if (response.success !== false) {
+                    setResendCooldownState({ mode, seconds: RESEND_COOLDOWN_SECONDS });
+                    modal.success({
+                        title: "Code Resent",
+                        message:
+                            response.message ||
+                            'A new password reset code has been sent to your email.',
+                    });
+                } else {
+                    modal.error({
+                        title: "Resend Failed",
+                        message: response.error || 'Failed to resend reset code. Please try again.',
+                    });
+                }
             } catch (err: any) {
                 const errorMessage =
                     err?.data?.error ||
@@ -282,8 +325,15 @@ const VerifyOTP = () => {
         }
     };
 
+    const destinationLabel = isSignupMode
+        ? params.phoneNumber?.trim() || 'your phone number'
+        : params.email?.trim() || 'your email address';
+
+    const isResendDisabled = isResending || resendCooldown > 0;
+
     return (
         <SafeAreaView style={styles.safeArea}>
+            <StatusBar style="dark" />
             <KeyboardAvoidingView
                 style={styles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -301,8 +351,10 @@ const VerifyOTP = () => {
                             style={styles.backButton}
                             onPress={() => router.back()}
                             activeOpacity={0.7}
+                            accessibilityRole="button"
+                            accessibilityLabel="Go back"
                         >
-                            <Ionicons name="arrow-back" size={24} color={Palette.primary.darkGreen} />
+                            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
                         </TouchableOpacity>
                     </View>
 
@@ -316,14 +368,13 @@ const VerifyOTP = () => {
                         {isSignupMode ? 'Verify Phone' : 'Reset Password'}
                     </Text>
 
-                    {/* Reusable Security Illustration */}
+                    {/* Calm Security Emblem */}
                     <OtpIllustration />
 
-                    {/* Subtitle */}
+                    {/* Subtitle with clear destination */}
                     <Text style={styles.subtitle}>
-                        {isSignupMode
-                            ? "We sent a 6-digit code to your phone"
-                            : `We sent a 6-digit code to\n${params.email || 'your email'}`}
+                        We sent a 6-digit code to{'\n'}
+                        <Text style={styles.destinationText}>{destinationLabel}</Text>
                     </Text>
 
                     {/* Reusable OTP Input Component */}
@@ -337,16 +388,33 @@ const VerifyOTP = () => {
                         error={errors.otp}
                     />
 
-                    {/* Resend Code Link */}
+                    {/* Resend Code Action */}
                     <TouchableOpacity
                         onPress={handleResendOTP}
-                        disabled={isResending}
+                        disabled={isResendDisabled}
+                        activeOpacity={0.7}
                         style={styles.resendContainer}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                            resendCooldown > 0
+                                ? `Resend code available in ${resendCooldown} seconds`
+                                : 'Resend verification code'
+                        }
+                        accessibilityState={{ disabled: isResendDisabled, busy: isResending }}
                     >
                         <Text style={styles.resendText}>
-                            Didn't receive a code?{' '}
-                            <Text style={styles.resendHighlight}>
-                                {isResending ? 'Sending...' : 'Resend Code'}
+                            Didn&apos;t receive a code?{' '}
+                            <Text
+                                style={[
+                                    styles.resendHighlight,
+                                    isResendDisabled && styles.resendHighlightDisabled,
+                                ]}
+                            >
+                                {isResending
+                                    ? 'Sending...'
+                                    : resendCooldown > 0
+                                        ? `Resend in ${resendCooldown}s`
+                                        : 'Resend Code'}
                             </Text>
                         </Text>
                     </TouchableOpacity>
@@ -402,7 +470,7 @@ export default VerifyOTP;
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: Palette.neutrals.white,
+        backgroundColor: Surface.canvas,
     },
     keyboardAvoidingView: {
         flex: 1,
@@ -421,8 +489,12 @@ const styles = StyleSheet.create({
         marginBottom: SpacingScale['2xs'],
     },
     backButton: {
-        padding: SpacingScale.xs,
-        marginLeft: -SpacingScale.xs,
+        width: TouchTarget.min,
+        height: TouchTarget.min,
+        marginLeft: -SpacingScale.sm,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: Radii.pill,
     },
     logoContainer: {
         marginBottom: SpacingScale.xs,
@@ -431,36 +503,45 @@ const styles = StyleSheet.create({
     title: {
         ...Typography.h2,
         fontFamily: 'P700',
-        color: Palette.primary.darkGreen,
-        fontSize: 22,
+        color: Palette.neutrals.ink,
         marginBottom: SpacingScale.xs,
         textAlign: 'center',
     },
     subtitle: {
         ...Typography.bodyS,
-        fontFamily: 'P600',
-        color: Palette.primary.darkGreen,
+        fontFamily: 'P400',
+        color: Palette.neutrals.ash,
         textAlign: 'center',
         marginVertical: SpacingScale.md,
         lineHeight: 20,
     },
+    destinationText: {
+        fontFamily: 'P600',
+        color: Palette.neutrals.ink,
+    },
     resendContainer: {
+        minHeight: TouchTarget.min,
+        justifyContent: 'center',
+        paddingHorizontal: SpacingScale.sm,
         marginVertical: SpacingScale.xs,
     },
     resendText: {
-        ...Typography.caption,
+        ...Typography.bodyS,
         fontFamily: 'P400',
         color: Palette.neutrals.ash,
-        fontSize: 12,
+        textAlign: 'center',
     },
     resendHighlight: {
         fontFamily: 'P700',
         color: Palette.primary.darkGreen,
     },
+    resendHighlightDisabled: {
+        color: Palette.neutrals.silver,
+    },
     divider: {
         width: '100%',
         height: 1,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Surface.hairline,
         marginVertical: SpacingScale.md,
     },
     passwordFieldsSection: {
@@ -468,6 +549,6 @@ const styles = StyleSheet.create({
     },
     continueButton: {
         marginTop: SpacingScale.md,
-        marginBottom: SpacingScale.md,
+        marginBottom: SpacingScale.base,
     },
 });

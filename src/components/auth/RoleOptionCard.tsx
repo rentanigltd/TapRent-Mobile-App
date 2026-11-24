@@ -1,4 +1,4 @@
-import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, TouchTarget, Typography } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -23,13 +23,19 @@ export function RoleOptionCard({
       activeOpacity={0.85}
       style={[styles.optionCard, isSelected && styles.optionCardSelected]}
       onPress={() => onSelect(id)}
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityHint={description}
+      accessibilityState={{ selected: isSelected }}
     >
       <View style={styles.cardHeaderRow}>
         <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
           {label}
         </Text>
-        {isSelected && (
+        {isSelected ? (
           <Ionicons name="checkmark-circle" size={22} color={Palette.primary.darkGreen} />
+        ) : (
+          <View style={styles.unselectedRing} />
         )}
       </View>
       <Text style={styles.optionDescription}>{description}</Text>
@@ -40,43 +46,48 @@ export function RoleOptionCard({
 const styles = StyleSheet.create({
   optionCard: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1.5,
-    borderColor: Palette.neutrals.border,
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: 14,
-    gap: 4,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.base,
+    gap: SpacingScale.xs,
   },
   optionCardSelected: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
-    borderWidth: 2,
+    backgroundColor: Surface.tint,
+    borderWidth: 1.5,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: SpacingScale.sm,
   },
   optionText: {
-    ...Typography.h3,
-    fontFamily: 'P700',
-    fontSize: 18,
-    color: Palette.primary.darkGreen,
+    ...Typography.h4,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    flexShrink: 1,
   },
   optionTextSelected: {
+    fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
+  unselectedRing: {
+    width: 20,
+    height: 20,
+    borderRadius: Radii.pill,
+    borderWidth: 1.5,
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.card,
+  },
   optionDescription: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 18,
   },
 });

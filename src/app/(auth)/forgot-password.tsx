@@ -1,18 +1,21 @@
 import RENTALOGO from "@/assets/renta-log";
+import { AppButton } from "@/components/ui/app-button";
 import { AppInput } from "@/components/ui/app-input";
 import {
-  BorderRadius,
   Palette,
+  Radii,
   SpacingScale,
+  Surface,
+  TouchTarget,
   Typography,
 } from "@/constants/theme";
 import { useForgotPasswordMutation } from "@/services/authApi";
 import { useToast } from "@omnitoast/native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -81,6 +84,7 @@ const ForgotPassword = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -98,11 +102,13 @@ const ForgotPassword = () => {
               style={styles.backButton}
               onPress={() => router.back()}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
             >
               <Ionicons
                 name="arrow-back"
-                size={24}
-                color={Palette.primary.darkGreen}
+                size={22}
+                color={Palette.neutrals.ink}
               />
             </TouchableOpacity>
           </View>
@@ -135,25 +141,27 @@ const ForgotPassword = () => {
           />
 
           {/* Send Code Button */}
-          <TouchableOpacity
-            style={[styles.continueButton, isLoading && styles.continueButtonDisabled]}
-            activeOpacity={0.85}
+          <AppButton
+            title="Send Code"
             onPress={handleSendOTP}
+            loading={isLoading}
             disabled={isLoading}
-          >
-            {isLoading ? (
-              <ActivityIndicator size="small" color={Palette.neutrals.white} />
-            ) : (
-              <Text style={styles.continueButtonText}>Send Code</Text>
-            )}
-          </TouchableOpacity>
+            style={styles.continueButton}
+          />
 
           {/* Back to Login Link */}
           <View style={styles.accountLinkContainer}>
             <Text style={styles.accountLinkPrompt}>
               Remember your password?{" "}
             </Text>
-            <TouchableOpacity onPress={() => router.replace("/(auth)/welcome")}>
+            <TouchableOpacity
+              onPress={() => router.replace("/(auth)/welcome")}
+              activeOpacity={0.7}
+              style={styles.accountLinkButton}
+              hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Log in"
+            >
               <Text style={styles.accountLinkHighlight}>Log in</Text>
             </TouchableOpacity>
           </View>
@@ -168,7 +176,7 @@ export default ForgotPassword;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
   },
   keyboardAvoidingView: {
     flex: 1,
@@ -177,7 +185,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     width: "100%",
     paddingHorizontal: SpacingScale.xl,
-    paddingTop: SpacingScale.sm,
+    paddingTop: SpacingScale.xs,
     paddingBottom: SpacingScale["2xl"],
     alignItems: "center",
   },
@@ -187,8 +195,12 @@ const styles = StyleSheet.create({
     marginBottom: SpacingScale.xs,
   },
   backButton: {
-    padding: SpacingScale.xs,
-    marginLeft: -SpacingScale.xs,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    marginLeft: -SpacingScale.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: Radii.pill,
   },
   logoContainer: {
     marginBottom: SpacingScale.sm,
@@ -197,7 +209,7 @@ const styles = StyleSheet.create({
   title: {
     ...Typography.h2,
     fontFamily: "P700",
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
     marginBottom: SpacingScale.xs,
     textAlign: "center",
   },
@@ -209,45 +221,27 @@ const styles = StyleSheet.create({
     marginBottom: SpacingScale.xl,
     paddingHorizontal: SpacingScale.md,
   },
-  countryCodeBadge: {
-    paddingRight: SpacingScale.xs,
-    marginRight: SpacingScale.xs,
-    borderRightWidth: 1,
-    borderRightColor: "#D1D5DB",
-    justifyContent: "center",
-  },
-  countryCodeText: {
-    ...Typography.bodyM,
-    fontFamily: "P600",
-    color: Palette.primary.darkGreen,
-  },
   continueButton: {
-    backgroundColor: Palette.primary.darkGreen,
-    width: 180,
-    height: 44,
-    borderRadius: BorderRadius.md,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: SpacingScale.lg,
-    marginBottom: SpacingScale.lg,
-  },
-  continueButtonDisabled: {
-    opacity: 0.7,
-  },
-  continueButtonText: {
-    ...Typography.bodyM,
-    fontFamily: "P700",
-    color: Palette.neutrals.white,
+    marginTop: SpacingScale.md,
+    marginBottom: SpacingScale.base,
   },
   accountLinkContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: SpacingScale.md,
+    justifyContent: "center",
+    flexWrap: "wrap",
+    marginTop: SpacingScale.sm,
   },
   accountLinkPrompt: {
     ...Typography.bodyS,
     fontFamily: "P400",
     color: Palette.neutrals.ash,
+  },
+  accountLinkButton: {
+    minHeight: TouchTarget.min,
+    minWidth: TouchTarget.min,
+    justifyContent: "center",
+    paddingHorizontal: SpacingScale.xs,
   },
   accountLinkHighlight: {
     ...Typography.bodyS,

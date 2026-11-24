@@ -3,8 +3,17 @@ import { RoleOptionCard } from '@/components/auth/RoleOptionCard';
 import { ACCOUNT_TYPES, TRADE_CATEGORY_OPTIONS } from '@/components/mock/onboarding/account-type';
 import { AppButton } from '@/components/ui/app-button';
 import { normalizeServiceProviderCategory } from '@/constants/serviceProviderTaxonomy';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useAccountType } from '@/hooks/useAccountType';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   ScrollView,
@@ -17,6 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SelectAccountType = () => {
   const {
+    router,
     selectedType,
     setSelectedType,
     selectedTrade,
@@ -25,12 +35,35 @@ const SelectAccountType = () => {
     handleContinue,
   } = useAccountType();
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(auth)/signup');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="dark" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
+        {/* Top Back Navigation (returns to mounted Signup screen preserving Step 1 & 2 state) */}
+        <View style={styles.topNavigation}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={handleBack}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Back to registration"
+          >
+            <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
+          </TouchableOpacity>
+        </View>
+
         {/* Logo */}
         <View style={styles.logoContainer}>
           <RENTALOGO />
@@ -39,7 +72,7 @@ const SelectAccountType = () => {
         {/* Title & Subtitle */}
         <Text style={styles.title}>Select Account Type</Text>
         <Text style={styles.subtitle}>
-          Choose how you want to use TapRent.
+          Choose how you want to use RENTA.
         </Text>
 
         {/* Account Type Option Cards */}
@@ -77,6 +110,9 @@ const SelectAccountType = () => {
                       isTradeSelected && styles.tradeChipSelected,
                     ]}
                     onPress={() => setSelectedTrade(trade.id)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={trade.label}
+                    accessibilityState={{ selected: isTradeSelected }}
                   >
                     <Text
                       style={[
@@ -105,7 +141,7 @@ const SelectAccountType = () => {
         {/* Terms Footer */}
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>
-            By signing up to create an account, I accept the company's{' '}
+            By signing up to create an account, I accept the company&apos;s{' '}
             <Text style={styles.footerHighlight}>Terms of Use and Privacy Policies</Text>
           </Text>
         </View>
@@ -119,30 +155,43 @@ export default SelectAccountType;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: SpacingScale.xl,
-    paddingTop: SpacingScale['2xl'],
-    paddingBottom: SpacingScale.xl,
+    paddingTop: SpacingScale.xs,
+    paddingBottom: SpacingScale['2xl'],
     alignItems: 'center',
   },
+  topNavigation: {
+    width: '100%',
+    alignItems: 'flex-start',
+    marginBottom: SpacingScale.xs,
+  },
+  backButton: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    marginLeft: -SpacingScale.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
+  },
   logoContainer: {
-    marginBottom: SpacingScale.xl,
+    marginBottom: SpacingScale.base,
     alignItems: 'center',
   },
   title: {
     ...Typography.h2,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    marginBottom: SpacingScale['2xs'],
+    color: Palette.neutrals.ink,
+    marginBottom: SpacingScale.xs,
     textAlign: 'center',
   },
   subtitle: {
     ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.silver,
+    color: Palette.neutrals.ash,
     textAlign: 'center',
     marginBottom: SpacingScale.xl,
     paddingHorizontal: SpacingScale.md,
@@ -154,76 +203,69 @@ const styles = StyleSheet.create({
   },
   tradeSection: {
     width: '100%',
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     marginBottom: SpacingScale.xl,
     borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
-    gap: 6,
+    gap: SpacingScale.xs,
   },
   tradeTitle: {
-    ...Typography.bodyS,
+    ...Typography.labelL,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
   tradeSubtitle: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    fontSize: 11,
-    lineHeight: 15,
-    marginBottom: 6,
+    marginBottom: SpacingScale.sm,
   },
   tradeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: SpacingScale.sm,
   },
   tradeChip: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    backgroundColor: Surface.card,
+    borderRadius: Radii.pill,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.sm,
     borderWidth: 1,
-    borderColor: Palette.neutrals.fog,
+    borderColor: Surface.inputBorder,
   },
   tradeChipSelected: {
     backgroundColor: Palette.primary.darkGreen,
     borderColor: Palette.primary.darkGreen,
   },
   tradeChipText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
-    fontSize: 11,
   },
   tradeChipTextSelected: {
     color: Palette.neutrals.white,
-    fontFamily: 'P700',
+    fontFamily: 'P600',
   },
   continueButton: {
-    backgroundColor: Palette.primary.darkGreen,
-    width: '100%',
-    height: 48,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SpacingScale.xl,
+    marginBottom: SpacingScale.lg,
   },
   footerContainer: {
-    paddingHorizontal: SpacingScale.lg,
+    paddingHorizontal: SpacingScale.md,
     alignItems: 'center',
   },
   footerText: {
     ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.silver,
+    color: Palette.neutrals.ash,
     textAlign: 'center',
     lineHeight: 18,
   },
   footerHighlight: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+    color: Palette.neutrals.charcoal,
   },
 });

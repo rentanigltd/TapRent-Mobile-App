@@ -1,6 +1,6 @@
 import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
 import { AppInput } from '@/components/ui/app-input';
-import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { SignupErrors } from '@/hooks/useSignup';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -65,19 +65,19 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   countryCodeBadge: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.tint,
     paddingHorizontal: SpacingScale.md,
     justifyContent: 'center',
     alignItems: 'center',
-    height: '100%',
-    marginLeft: -SpacingScale.sm,
-    marginRight: SpacingScale.xs,
-    borderTopLeftRadius: BorderRadius.md - 1.5,
-    borderBottomLeftRadius: BorderRadius.md - 1.5,
+    alignSelf: 'stretch',
+    marginLeft: -SpacingScale.md,
+    marginRight: SpacingScale.sm,
+    borderRightWidth: 1,
+    borderRightColor: Surface.hairline,
   },
   countryCodeText: {
     ...Typography.bodyM,
     fontFamily: 'P600',
-    color: Palette.neutrals.white,
+    color: Palette.primary.darkGreen,
   },
 });

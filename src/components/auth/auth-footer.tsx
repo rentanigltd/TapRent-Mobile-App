@@ -1,4 +1,4 @@
-import { Palette, Typography } from '@/constants/theme';
+import { Palette, SpacingScale, TouchTarget, Typography } from '@/constants/theme';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -25,6 +25,7 @@ export const AuthFooter: React.FC<AuthFooterProps> = ({
   const defaultPrompt = isLoginMode ? "Don't have an account? " : 'Already have an account? ';
   const defaultAction = isLoginMode ? 'Sign up' : 'Log in';
   const defaultTarget = isLoginMode ? '/(auth)/signup' : '/(auth)/welcome';
+  const resolvedAction = actionText || defaultAction;
 
   const handlePress = () => {
     if (onActionPress) {
@@ -40,13 +41,20 @@ export const AuthFooter: React.FC<AuthFooterProps> = ({
     <View style={styles.container}>
       <View style={styles.accountLinkContainer}>
         <Text style={styles.accountLinkPrompt}>{promptText || defaultPrompt}</Text>
-        <TouchableOpacity onPress={handlePress}>
-          <Text style={styles.accountLinkHighlight}>{actionText || defaultAction}</Text>
+        <TouchableOpacity
+          onPress={handlePress}
+          activeOpacity={0.7}
+          style={styles.accountLinkButton}
+          hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={resolvedAction}
+        >
+          <Text style={styles.accountLinkHighlight}>{resolvedAction}</Text>
         </TouchableOpacity>
       </View>
 
       <Text style={styles.termsText}>
-        By signing up to create an account, I accept the company's{' '}
+        By signing up to create an account, I accept the company&apos;s{' '}
         <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
       </Text>
     </View>
@@ -61,29 +69,36 @@ const styles = StyleSheet.create({
   accountLinkContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    marginBottom: SpacingScale.sm,
   },
   accountLinkPrompt: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
+  accountLinkButton: {
+    minHeight: TouchTarget.min,
+    minWidth: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.xs,
+  },
   accountLinkHighlight: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
   termsText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    paddingHorizontal: 20,
-    lineHeight: 16,
-    fontSize: 11,
+    paddingHorizontal: SpacingScale.md,
+    lineHeight: 18,
   },
   termsBold: {
-    fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    fontFamily: 'P600',
+    color: Palette.neutrals.charcoal,
   },
 });

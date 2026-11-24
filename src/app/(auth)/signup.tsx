@@ -3,9 +3,17 @@ import { AuthFooter } from '@/components/auth/auth-footer';
 import { SignupStepOne } from '@/components/auth/signup-step-one';
 import { SignupStepTwo } from '@/components/auth/signup-step-two';
 import { AppButton } from '@/components/ui/app-button';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useSignup } from '@/hooks/useSignup';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   KeyboardAvoidingView,
@@ -43,6 +51,7 @@ const Signup = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -54,24 +63,63 @@ const Signup = () => {
           keyboardShouldPersistTaps="handled"
           bounces={true}
         >
-          {/* Top Bar / Back button for Step 2 */}
-          {step === 2 && (
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => setStep(1)}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="arrow-back" size={24} color={Palette.primary.darkGreen} />
-            </TouchableOpacity>
-          )}
+          {/* Top Bar: Step 2 Back Action & Step Counter */}
+          <View style={styles.topNavigation}>
+            {step === 2 ? (
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={() => setStep(1)}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Back to step 1"
+              >
+                <Ionicons
+                  name="arrow-back"
+                  size={22}
+                  color={Palette.neutrals.ink}
+                />
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.backPlaceholder} />
+            )}
+
+            <Text style={styles.stepLabel}>Step {step} of 2</Text>
+
+            <View style={styles.backPlaceholder} />
+          </View>
+
+          {/* Restrained Two-Segment Progress Indicator */}
+          <View
+            style={styles.progressTrack}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+          >
+            <View
+              style={[
+                styles.progressSegment,
+                styles.progressSegmentActive,
+              ]}
+            />
+            <View
+              style={[
+                styles.progressSegment,
+                step === 2 && styles.progressSegmentActive,
+              ]}
+            />
+          </View>
 
           {/* Top Logo */}
           <View style={styles.logoContainer}>
             <RENTALOGO />
           </View>
 
-          {/* Title */}
+          {/* Title & Subtitle */}
           <Text style={styles.title}>Create Account</Text>
+          <Text style={styles.subtitle}>
+            {step === 1
+              ? 'Enter your name and phone number to get started.'
+              : 'Add your email and create a secure password.'}
+          </Text>
 
           {/* STEP 1 FLOW */}
           {step === 1 && (
@@ -136,7 +184,7 @@ export default Signup;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
   },
   keyboardAvoidingView: {
     flex: 1,
@@ -145,14 +193,49 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     width: '100%',
     paddingHorizontal: SpacingScale.xl,
-    paddingTop: SpacingScale.base,
+    paddingTop: SpacingScale.xs,
     paddingBottom: SpacingScale['2xl'],
     alignItems: 'center',
   },
-  backButton: {
-    alignSelf: 'flex-start',
-    padding: SpacingScale.xs,
+  topNavigation: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: TouchTarget.min,
     marginBottom: SpacingScale.xs,
+  },
+  backButton: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    marginLeft: -SpacingScale.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radii.pill,
+  },
+  backPlaceholder: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+  },
+  stepLabel: {
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+  },
+  progressTrack: {
+    width: '100%',
+    flexDirection: 'row',
+    gap: SpacingScale.sm,
+    marginBottom: SpacingScale.lg,
+  },
+  progressSegment: {
+    flex: 1,
+    height: 4,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.muted,
+  },
+  progressSegmentActive: {
+    backgroundColor: Palette.primary.darkGreen,
   },
   logoContainer: {
     marginBottom: SpacingScale.sm,
@@ -161,12 +244,20 @@ const styles = StyleSheet.create({
   title: {
     ...Typography.h2,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    marginBottom: SpacingScale.xl,
+    color: Palette.neutrals.ink,
+    marginBottom: SpacingScale.xs,
     textAlign: 'center',
   },
-  continueButton: {
-    marginTop: SpacingScale.md,
+  subtitle: {
+    ...Typography.bodyS,
+    fontFamily: 'P400',
+    color: Palette.neutrals.ash,
     marginBottom: SpacingScale.lg,
+    textAlign: 'center',
+    paddingHorizontal: SpacingScale.md,
+  },
+  continueButton: {
+    marginTop: SpacingScale.sm,
+    marginBottom: SpacingScale.base,
   },
 });

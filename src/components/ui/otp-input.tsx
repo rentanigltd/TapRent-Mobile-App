@@ -1,4 +1,4 @@
-import { Palette, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -15,12 +15,10 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   onChangeOtp,
   error,
 }) => {
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const inputRefs = useRef<(TextInput | null)[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
 
   const isSixDigits = length >= 6;
-  const boxWidth = isSixDigits ? 46 : 52;
-  const boxHeight = isSixDigits ? 50 : 52;
   const gapSize = isSixDigits ? 8 : 12;
 
   const handleTextChange = (text: string, index: number) => {
@@ -73,7 +71,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
               }}
               style={[
                 styles.otpBox,
-                { width: boxWidth, height: boxHeight },
                 Boolean(digit) && styles.otpBoxFilled,
                 isFocused && styles.otpBoxFocused,
                 Boolean(error) && styles.otpBoxError,
@@ -84,9 +81,13 @@ export const OtpInput: React.FC<OtpInputProps> = ({
               onFocus={() => setFocusedIndex(index)}
               onBlur={() => setFocusedIndex((prev) => (prev === index ? null : prev))}
               keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete="sms-otp"
               maxLength={length}
               selectTextOnFocus
               selectionColor={Palette.primary.darkGreen}
+              accessibilityLabel={`Verification code digit ${index + 1} of ${length}`}
+              aria-invalid={Boolean(error)}
             />
           );
         })}
@@ -105,35 +106,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 8,
+    width: '100%',
+    maxWidth: 340,
+    marginVertical: SpacingScale.sm,
   },
   otpBox: {
-    borderWidth: 1.5,
-    borderColor: '#D1D5DB',
-    borderRadius: 10,
+    flex: 1,
+    minWidth: 38,
+    maxWidth: 48,
+    height: 52,
+    borderWidth: 1,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.md,
     textAlign: 'center',
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
-    backgroundColor: '#FAFAFA',
+    color: Palette.neutrals.ink,
+    backgroundColor: Surface.card,
   },
   otpBoxFilled: {
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: '#F3F9F5',
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: Surface.tint,
+    color: Palette.primary.darkGreen,
   },
   otpBoxFocused: {
-    borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.neutrals.white,
-    borderWidth: 2,
+    borderColor: Surface.inputFocus,
+    backgroundColor: Surface.card,
+    borderWidth: 1.5,
   },
   otpBoxError: {
     borderColor: Palette.semantic.error,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Palette.semantic.errorLight,
   },
   errorText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
+    fontFamily: 'P500',
     color: Palette.semantic.error,
-    marginTop: 4,
+    marginTop: SpacingScale.xs,
     textAlign: 'center',
   },
 });

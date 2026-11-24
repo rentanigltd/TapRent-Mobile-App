@@ -4,7 +4,14 @@ import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { AppButton } from "@/components/ui/app-button";
 import { AppInput } from "@/components/ui/app-input";
 import { normalizeServiceProviderCategory } from "@/constants/serviceProviderTaxonomy";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from "@/constants/theme";
 import { setAuthSuccess } from "@/features/auth/authSlice";
 import { useBiometric } from "@/hooks/useBiometric";
 import { api } from "@/services/api";
@@ -18,6 +25,7 @@ import {
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -368,15 +376,20 @@ const Welcome = () => {
   };
 
   const handleAppleSignIn = () => {
-    toast.info("Connecting to Apple...");
+    toast.info(
+      "Apple Sign-In is not yet available. Please sign in with your email and password."
+    );
   };
 
   const handleGoogleSignIn = () => {
-    toast.info("Connecting to Google...");
+    toast.info(
+      "Google Sign-In is not yet available. Please sign in with your email and password."
+    );
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -388,18 +401,22 @@ const Welcome = () => {
           keyboardShouldPersistTaps="handled"
           bounces={true}
         >
-          {/* Top Logo */}
+          {/* Quiet RENTA Brand Emblem */}
           <View style={styles.logoContainer}>
             <RENTALOGO />
           </View>
 
-          {/* Title */}
+          {/* Title & Subtitle */}
           <Text style={styles.title}>Welcome Back</Text>
+          <Text style={styles.subtitle}>
+            Sign in to continue managing your RENTA experience.
+          </Text>
 
           {/* Reusable Social Auth Buttons */}
           <SocialAuthButtons
             onApplePress={handleAppleSignIn}
             onGooglePress={handleGoogleSignIn}
+            dividerText="Or sign in with email"
           />
 
           {/* Form Inputs */}
@@ -436,6 +453,8 @@ const Welcome = () => {
             onPress={() => {
               router.push("/(auth)/forgot-password");
             }}
+            accessibilityRole="button"
+            accessibilityLabel="Forgot Password"
           >
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </TouchableOpacity>
@@ -454,6 +473,8 @@ const Welcome = () => {
               activeOpacity={0.7}
               style={styles.biometricButton}
               onPress={handleBiometricLogin}
+              accessibilityRole="button"
+              accessibilityLabel="Login with Biometrics"
             >
               <Ionicons
                 name="finger-print"
@@ -474,12 +495,22 @@ const Welcome = () => {
             <View style={styles.biometricToggleContainer}>
               <TouchableOpacity
                 activeOpacity={0.7}
-                style={styles.biometricToggleBtn}
+                style={[
+                  styles.biometricToggleBtn,
+                  biometricEnabled && styles.biometricToggleBtnActive,
+                ]}
                 onPress={() => toggleBiometricEnabled(!biometricEnabled)}
+                accessibilityRole="switch"
+                accessibilityLabel={
+                  biometricEnabled
+                    ? "Disable biometric login"
+                    : "Enable biometric login"
+                }
+                accessibilityState={{ checked: biometricEnabled }}
               >
                 <MaterialIcons
                   name="fingerprint"
-                  size={56}
+                  size={34}
                   color={
                     biometricEnabled
                       ? Palette.primary.forestGreen
@@ -505,7 +536,7 @@ export default Welcome;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.canvas,
   },
   keyboardAvoidingView: {
     flex: 1,
@@ -514,15 +545,17 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     width: "100%",
     paddingHorizontal: SpacingScale.xl,
-    paddingTop: SpacingScale.base,
+    paddingTop: SpacingScale.lg,
     paddingBottom: SpacingScale["2xl"],
     alignItems: "center",
   },
   logoContainer: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: Palette.primary.darkGreen,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.sm,
+    borderRadius: Radii.lg,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: SpacingScale.md,
@@ -530,13 +563,24 @@ const styles = StyleSheet.create({
   title: {
     ...Typography.h2,
     fontFamily: "P700",
-    color: Palette.primary.darkGreen,
-    marginBottom: SpacingScale.xl,
+    color: Palette.neutrals.ink,
+    marginBottom: SpacingScale.xs,
     textAlign: "center",
+  },
+  subtitle: {
+    ...Typography.bodyS,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+    marginBottom: SpacingScale.lg,
+    textAlign: "center",
+    paddingHorizontal: SpacingScale.md,
   },
   forgotPasswordContainer: {
     alignSelf: "flex-end",
-    marginBottom: SpacingScale.lg,
+    minHeight: TouchTarget.min,
+    justifyContent: "center",
+    paddingHorizontal: SpacingScale.xs,
+    marginBottom: SpacingScale.sm,
     marginTop: -SpacingScale.xs,
   },
   forgotPasswordText: {
@@ -545,21 +589,23 @@ const styles = StyleSheet.create({
     color: Palette.primary.forestGreen,
   },
   continueButton: {
-    marginTop: SpacingScale.md,
-    marginBottom: SpacingScale.lg,
+    marginTop: SpacingScale.xs,
+    marginBottom: SpacingScale.base,
   },
   biometricButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1.5,
+    minHeight: 48,
+    paddingVertical: SpacingScale.md,
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
+    borderWidth: 1,
     borderColor: Palette.primary.forestGreen,
-    backgroundColor: "transparent",
+    backgroundColor: Surface.card,
     gap: SpacingScale.sm,
-    marginBottom: SpacingScale.lg,
+    marginBottom: SpacingScale.base,
   },
   biometricButtonText: {
     ...Typography.bodyM,
@@ -569,19 +615,30 @@ const styles = StyleSheet.create({
   biometricToggleContainer: {
     alignItems: "center",
     justifyContent: "center",
-    marginTop: SpacingScale.xl,
+    marginTop: SpacingScale.lg,
     paddingBottom: SpacingScale.sm,
   },
   biometricToggleBtn: {
-    padding: SpacingScale.xs,
+    width: 60,
+    height: 60,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: "center",
     justifyContent: "center",
   },
+  biometricToggleBtnActive: {
+    backgroundColor: Surface.tint,
+    borderColor: Palette.primary.forestGreen,
+  },
   biometricToggleCaption: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: "P500",
-    color: Palette.neutrals.charcoal,
-    marginTop: SpacingScale.xs,
+    color: Palette.neutrals.ash,
+    marginTop: SpacingScale.sm,
     textAlign: "center",
   },
 });
