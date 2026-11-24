@@ -1,6 +1,13 @@
 import { InspectionPayoutNoticeCard } from "@/components/billing/InspectionPayoutNoticeCard";
 import { ConfigureSlotsCard } from "@/components/listing/ConfigureSlotsCard";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from "@/constants/theme";
 import { useGetEntitlementsQuery } from "@/services/billingApi";
 import { InspectionSlot } from "@/types/inspection";
 import { ListingStatus, ListingType } from "@/types/property";
@@ -413,7 +420,7 @@ export function StepTwoFeaturesForm({
                   value={landSizeSqm}
                   onChangeText={setLandSizeSqm}
                   placeholder="e.g. 600"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -428,7 +435,7 @@ export function StepTwoFeaturesForm({
                   value={plotsCount}
                   onChangeText={setPlotsCount}
                   placeholder="e.g. 1"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -491,7 +498,7 @@ export function StepTwoFeaturesForm({
                 value={estateName}
                 onChangeText={setEstateName}
                 placeholder="e.g. Carlton Gate"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             </View>
             <View style={styles.fieldHalf}>
@@ -526,7 +533,7 @@ export function StepTwoFeaturesForm({
                 value={roadAccess}
                 onChangeText={setRoadAccess}
                 placeholder="e.g. Tarred / Interlocked"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             </View>
           </View>
@@ -554,7 +561,7 @@ export function StepTwoFeaturesForm({
                   value={floorAreaSqm}
                   onChangeText={setFloorAreaSqm}
                   placeholder="e.g. 120"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -610,7 +617,7 @@ export function StepTwoFeaturesForm({
                 value={parkingSpaces}
                 onChangeText={setParkingSpaces}
                 placeholder="e.g. 6"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
                 keyboardType="numeric"
               />
             </View>
@@ -650,7 +657,7 @@ export function StepTwoFeaturesForm({
                   value={floorAreaSqm}
                   onChangeText={setFloorAreaSqm}
                   placeholder="e.g. 150"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -665,7 +672,7 @@ export function StepTwoFeaturesForm({
                   value={workstationCapacity}
                   onChangeText={setWorkstationCapacity}
                   placeholder="e.g. 15"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -680,7 +687,7 @@ export function StepTwoFeaturesForm({
                 value={meetingRooms}
                 onChangeText={setMeetingRooms}
                 placeholder="e.g. 2"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
                 keyboardType="numeric"
               />
             </View>
@@ -735,7 +742,7 @@ export function StepTwoFeaturesForm({
                   value={totalCoveredAreaSqm}
                   onChangeText={setTotalCoveredAreaSqm}
                   placeholder="e.g. 800"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -750,7 +757,7 @@ export function StepTwoFeaturesForm({
                   value={clearCeilingHeight}
                   onChangeText={setClearCeilingHeight}
                   placeholder="e.g. 9"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -765,7 +772,7 @@ export function StepTwoFeaturesForm({
                 value={loadingDocksCount}
                 onChangeText={setLoadingDocksCount}
                 placeholder="e.g. 2"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
                 keyboardType="numeric"
               />
             </View>
@@ -776,7 +783,7 @@ export function StepTwoFeaturesForm({
                 value={trailerParkingSpaces}
                 onChangeText={setTrailerParkingSpaces}
                 placeholder="e.g. 4"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
                 keyboardType="numeric"
               />
             </View>
@@ -861,7 +868,7 @@ export function StepTwoFeaturesForm({
                   value={bathrooms}
                   onChangeText={setBathrooms}
                   placeholder="e.g. 2"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                   keyboardType="numeric"
                 />
               </View>
@@ -879,7 +886,7 @@ export function StepTwoFeaturesForm({
                     value={stories}
                     onChangeText={setStories}
                     placeholder="e.g. 2"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={Palette.neutrals.ash}
                     keyboardType="numeric"
                   />
                 </View>
@@ -907,7 +914,7 @@ export function StepTwoFeaturesForm({
                   value={hoursOfLight}
                   onChangeText={setHoursOfLight}
                   placeholder="e.g. 20 Hours"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={Palette.neutrals.ash}
                 />
               </View>
             </View>
@@ -919,7 +926,7 @@ export function StepTwoFeaturesForm({
                 value={waterSystem}
                 onChangeText={setWaterSystem}
                 placeholder="e.g. Borehole Water"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             </View>
           </View>
@@ -1042,7 +1049,7 @@ export function StepTwoFeaturesForm({
                 value={compound}
                 onChangeText={setCompound}
                 placeholder="e.g. Gated & Paved"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             </View>
           </View>
@@ -1097,7 +1104,7 @@ export function StepTwoFeaturesForm({
               value={rent}
               onChangeText={setRent}
               placeholder={isSale ? "e.g. 45,000,000" : "e.g. 1,500,000"}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
               keyboardType="numeric"
             />
           </View>
@@ -1115,7 +1122,7 @@ export function StepTwoFeaturesForm({
               value={cautionFee}
               onChangeText={setCautionFee}
               placeholder={listingType === "land" ? "e.g. ₦150,000" : "e.g. ₦50,000"}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
             />
           </View>
 
@@ -1134,7 +1141,7 @@ export function StepTwoFeaturesForm({
                 value={effectiveAgencyFee}
                 onChangeText={effectiveSetAgencyFee}
                 placeholder="e.g. ₦50,000 or 10%"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Palette.neutrals.ash}
               />
             )}
           </View>
@@ -1150,7 +1157,7 @@ export function StepTwoFeaturesForm({
               value={effectiveLegalFee}
               onChangeText={effectiveSetLegalFee}
               placeholder="e.g. ₦50,000 or 5%"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
             />
           </View>
 
@@ -1163,7 +1170,7 @@ export function StepTwoFeaturesForm({
               value={serviceCharge}
               onChangeText={setServiceCharge}
               placeholder="e.g. ₦20,000"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
             />
           </View>
         </View>
@@ -1176,7 +1183,7 @@ export function StepTwoFeaturesForm({
               value={effectiveUtilityCost}
               onChangeText={effectiveSetUtilityCost}
               placeholder="e.g. ₦15,000"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
             />
           </View>
 
@@ -1187,7 +1194,7 @@ export function StepTwoFeaturesForm({
               value={inspectionFee}
               onChangeText={setInspectionFee}
               placeholder="e.g. ₦2,000"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Palette.neutrals.ash}
             />
           </View>
         </View>
@@ -1267,45 +1274,40 @@ const styles = StyleSheet.create({
     paddingBottom: SpacingScale.lg,
   },
   sectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     gap: SpacingScale.md,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+    borderColor: Surface.hairline,
   },
   cardHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: Surface.hairline,
     paddingBottom: SpacingScale.xs + 2,
     marginBottom: 2,
   },
   headerIconBg: {
     width: 36,
     height: 36,
-    borderRadius: 10,
-    backgroundColor: Palette.primary.lightGreen,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.tint,
     alignItems: "center",
     justifyContent: "center",
   },
   cardTitle: {
     ...Typography.bodyM,
     fontFamily: "P700",
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
   },
   cardSubtitle: {
     ...Typography.caption,
     fontFamily: "P400",
     color: Palette.neutrals.ash,
-    fontSize: 11,
+    fontSize: 12,
   },
   fieldBlock: {
     gap: 6,
@@ -1319,13 +1321,13 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   label: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: "P600",
     color: Palette.neutrals.ink,
     fontSize: 12,
   },
   subHeading: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
     marginTop: 4,
@@ -1333,22 +1335,22 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   input: {
-    height: 44,
-    borderRadius: 10,
+    minHeight: 46,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    backgroundColor: "#F9FAFB",
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.subtle,
     paddingHorizontal: 12,
     fontFamily: "P400",
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
   inputIconWrapper: {
-    height: 44,
-    borderRadius: 10,
+    minHeight: 46,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    backgroundColor: "#F9FAFB",
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.subtle,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 10,
@@ -1359,7 +1361,7 @@ const styles = StyleSheet.create({
   inputWithIcon: {
     flex: 1,
     fontFamily: "P400",
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
     paddingVertical: 0,
   },
@@ -1367,8 +1369,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    borderColor: Palette.primary.lightGreen,
+    backgroundColor: Surface.tint,
+    borderColor: Surface.hairline,
   },
   disabledInputText: {
     ...Typography.caption,
@@ -1382,13 +1384,13 @@ const styles = StyleSheet.create({
   },
   bedroomChip: {
     flex: 1,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: "#F3F4F6",
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Surface.hairline,
   },
   bedroomChipActive: {
     backgroundColor: Palette.primary.darkGreen,
@@ -1400,7 +1402,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   bedroomChipTextActive: {
-    color: "#FFFFFF",
+    color: Palette.neutrals.white,
     fontFamily: "P700",
   },
   chipsWrap: {
@@ -1409,19 +1411,22 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   chipPill: {
+    minHeight: 38,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: "#F3F4F6",
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Surface.hairline,
+    alignItems: "center",
+    justifyContent: "center",
   },
   chipPillActive: {
     backgroundColor: Palette.primary.darkGreen,
     borderColor: Palette.primary.darkGreen,
   },
   chipPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: "P600",
     color: Palette.neutrals.ink,
   },
@@ -1431,29 +1436,24 @@ const styles = StyleSheet.create({
   },
   segmentedContainer: {
     flexDirection: "row",
-    height: 44,
-    backgroundColor: "#F3F4F6",
-    borderRadius: 10,
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.sm,
     padding: 3,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Surface.hairline,
   },
   segmentedBtn: {
     flex: 1,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
     alignItems: "center",
     justifyContent: "center",
   },
   segmentedBtnActive: {
     backgroundColor: Palette.primary.darkGreen,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 1,
   },
   segmentedText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: "P600",
     color: Palette.neutrals.ash,
   },
@@ -1462,15 +1462,15 @@ const styles = StyleSheet.create({
     fontFamily: "P700",
   },
   heroRentCard: {
-    backgroundColor: Palette.primary.paleGreen,
-    borderRadius: 12,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.md,
     padding: SpacingScale.sm + 2,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
     gap: 6,
   },
   heroRentLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: "P700",
     color: Palette.primary.darkGreen,
     fontSize: 12,
@@ -1481,9 +1481,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   currencyBadge: {
-    width: 38,
-    height: 44,
-    borderRadius: 10,
+    width: 40,
+    minHeight: 46,
+    borderRadius: Radii.sm,
     backgroundColor: Palette.primary.darkGreen,
     alignItems: "center",
     justifyContent: "center",
@@ -1495,11 +1495,11 @@ const styles = StyleSheet.create({
   },
   heroRentInput: {
     flex: 1,
-    height: 44,
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 10,
+    minHeight: 46,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.inputBorder,
     paddingHorizontal: 12,
     fontFamily: "P700",
     fontSize: 16,
@@ -1511,16 +1511,16 @@ const styles = StyleSheet.create({
     marginTop: SpacingScale.xs,
   },
   backStepBtn: {
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    minHeight: 50,
+    borderRadius: Radii.md,
+    borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     paddingHorizontal: SpacingScale.md,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
   },
   backStepBtnText: {
     ...Typography.bodyM,
@@ -1529,11 +1529,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   previewBtn: {
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    minHeight: 50,
+    borderRadius: Radii.md,
+    borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     paddingHorizontal: SpacingScale.md,
     flexDirection: "row",
     alignItems: "center",
@@ -1549,17 +1549,12 @@ const styles = StyleSheet.create({
   postBtnFlex: {
     flex: 1,
     backgroundColor: Palette.primary.darkGreen,
-    height: 48,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: Radii.md,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: Palette.primary.darkGreen,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
   },
   postBtnText: {
     ...Typography.bodyM,

@@ -4,9 +4,17 @@ import { StepHeader } from "@/components/listing/step-header";
 import { StepOneLocationForm } from "@/components/listing/step-one-location-form";
 import { StepThreePreviewForm } from "@/components/listing/step-three-preview";
 import { StepTwoFeaturesForm } from "@/components/listing/step-two-features-form";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from "@/constants/theme";
 import { useCreateListing } from "@/hooks/useCreateListing";
 import Ionicons from "@react-native-vector-icons/ionicons";
+import { StatusBar } from "expo-status-bar";
 import React from "react";
 import {
   ActivityIndicator,
@@ -211,7 +219,8 @@ export default function CreateListingScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+      {/* Architectural Calm Light Header Bar */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() =>
@@ -219,14 +228,16 @@ export default function CreateListingScreen() {
           }
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={step > 1 ? "Previous step" : "Go back"}
         >
           <Ionicons
             name="arrow-back"
             size={22}
-            color={Palette.neutrals.white}
+            color={Palette.neutrals.ink}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
+        <Text style={styles.headerTitle} numberOfLines={1}>
           {isEditMode
             ? step === 3
               ? "Preview Changes"
@@ -241,11 +252,19 @@ export default function CreateListingScreen() {
             style={styles.iconBtn}
             activeOpacity={0.7}
             disabled={isPostingApi}
+            accessibilityRole="button"
+            accessibilityLabel={
+              step < 3
+                ? "Next step"
+                : isEditMode
+                ? "Save listing changes"
+                : "Publish listing"
+            }
           >
             <Ionicons
               name={step < 3 ? "arrow-forward" : "checkmark-sharp"}
               size={22}
-              color={Palette.neutrals.white}
+              color={Palette.primary.darkGreen}
             />
           </TouchableOpacity>
         ) : (
@@ -255,36 +274,50 @@ export default function CreateListingScreen() {
 
       {!canConfigureSlots ? (
         <View style={styles.statusStateContainer}>
-          <Ionicons name="lock-closed-outline" size={48} color={Palette.neutrals.white} />
-          <Text style={styles.statusStateTitle}>Access Restricted</Text>
-          <Text style={styles.statusStateText}>
-            Only Landlord or Agent accounts can create property listings or configure inspection slots.
-          </Text>
-          <TouchableOpacity
-            style={styles.retryBtn}
-            onPress={() => router.back()}
-          >
-            <Text style={styles.retryBtnText}>Go Back</Text>
-          </TouchableOpacity>
+          <View style={styles.statusStateCard}>
+            <View style={styles.statusIconWrap}>
+              <Ionicons name="lock-closed-outline" size={32} color={Palette.primary.darkGreen} />
+            </View>
+            <Text style={styles.statusStateTitle}>Access Restricted</Text>
+            <Text style={styles.statusStateText}>
+              Only Landlord or Agent accounts can create property listings or configure inspection slots.
+            </Text>
+            <TouchableOpacity
+              style={styles.retryBtn}
+              onPress={() => router.back()}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <Text style={styles.retryBtnText}>Go Back</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       ) : isEditMode && isLoadingProperty && !existingProperty ? (
         <View style={styles.statusStateContainer}>
-          <ActivityIndicator size="large" color={Palette.neutrals.white} />
+          <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
           <Text style={styles.statusStateText}>Loading property details for editing...</Text>
         </View>
       ) : isEditMode && isPropertyError && !existingProperty ? (
         <View style={styles.statusStateContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color={Palette.semantic.error} />
-          <Text style={styles.statusStateTitle}>Unable to Load Property</Text>
-          <Text style={styles.statusStateText}>
-            Could not retrieve listing details. Please check your network connection.
-          </Text>
-          <TouchableOpacity
-            style={styles.retryBtn}
-            onPress={() => refetchProperty?.()}
-          >
-            <Text style={styles.retryBtnText}>Retry</Text>
-          </TouchableOpacity>
+          <View style={styles.statusStateCard}>
+            <View style={[styles.statusIconWrap, styles.statusIconWrapError]}>
+              <Ionicons name="alert-circle-outline" size={32} color={Palette.semantic.error} />
+            </View>
+            <Text style={styles.statusStateTitle}>Unable to Load Property</Text>
+            <Text style={styles.statusStateText}>
+              Could not retrieve listing details. Please check your network connection.
+            </Text>
+            <TouchableOpacity
+              style={styles.retryBtn}
+              onPress={() => refetchProperty?.()}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading property"
+            >
+              <Text style={styles.retryBtnText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       ) : (
         <>
@@ -579,61 +612,95 @@ export default function CreateListingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
   },
   iconBtn: {
-    padding: 6,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: Radii.pill,
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: "P700",
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: "center",
   },
   scrollContent: {
     flexGrow: 1,
-    backgroundColor: "#F7F9F7",
+    backgroundColor: Surface.canvas,
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.lg,
     gap: SpacingScale.md,
   },
   statusStateContainer: {
     flex: 1,
+    backgroundColor: Surface.canvas,
     alignItems: "center",
     justifyContent: "center",
     padding: SpacingScale.xl,
     gap: SpacingScale.md,
   },
+  statusStateCard: {
+    width: "100%",
+    maxWidth: 340,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    padding: SpacingScale.lg,
+    alignItems: "center",
+    gap: SpacingScale.sm,
+  },
+  statusIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: SpacingScale.xs,
+  },
+  statusIconWrapError: {
+    backgroundColor: Surface.subtle,
+  },
   statusStateTitle: {
     ...Typography.h3,
     fontFamily: "P700",
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
     textAlign: "center",
   },
   statusStateText: {
     ...Typography.bodyM,
-    color: Palette.neutrals.white,
-    opacity: 0.85,
+    color: Palette.neutrals.charcoal,
     textAlign: "center",
     maxWidth: 280,
   },
   retryBtn: {
     marginTop: SpacingScale.sm,
-    backgroundColor: Palette.neutrals.white,
+    minHeight: TouchTarget.min,
+    backgroundColor: Palette.primary.darkGreen,
     paddingHorizontal: SpacingScale.lg,
     paddingVertical: SpacingScale.sm,
-    borderRadius: 8,
+    borderRadius: Radii.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
   retryBtnText: {
     ...Typography.bodyM,
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.white,
     fontFamily: "P600",
   },
 });

@@ -8,7 +8,14 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 
 interface PropertyImagesPickerProps {
   uploadedImages: string[];
@@ -36,9 +43,11 @@ export function PropertyImagesPicker({
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.sectionTitle}>Property Images</Text>
-        <Text style={styles.counterBadge}>
-          {count}/{maxImages}
-        </Text>
+        <View style={styles.counterBadge}>
+          <Text style={styles.counterBadgeText}>
+            {count}/{maxImages}
+          </Text>
+        </View>
       </View>
       <Text style={styles.subTitleText}>
         Add multiple photos at once or crop individual photos (4:3) before uploading (up to {maxImages} total).
@@ -54,6 +63,8 @@ export function PropertyImagesPicker({
           onPress={onAddImage}
           disabled={isUploadingImage || count >= maxImages}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Add multiple property photos"
         >
           <Ionicons name="images-outline" size={16} color={Palette.primary.darkGreen} />
           <Text style={styles.actionBtnText}>Add Multiple</Text>
@@ -69,6 +80,8 @@ export function PropertyImagesPicker({
             onPress={onAddCroppedImage}
             disabled={isUploadingImage || count >= maxImages}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Add and crop photo to 4 by 3 aspect ratio"
           >
             <Ionicons name="crop-outline" size={16} color={Palette.neutrals.white} />
             <Text style={styles.cropActionBtnText}>Add & Crop (4:3)</Text>
@@ -76,11 +89,11 @@ export function PropertyImagesPicker({
         )}
       </View>
 
-      {/* Photo Quality Warning Banner */}
+      {/* Photo Quality Notice Banner */}
       <View style={styles.qualityNoticeBox}>
-        <Ionicons name="information-circle" size={16} color="#047857" />
+        <Ionicons name="information-circle" size={16} color={Palette.primary.darkGreen} />
         <Text style={styles.qualityNoticeText}>
-          <Text style={{ fontFamily: 'P700' }}>Photo Tip: </Text>
+          <Text style={styles.qualityNoticeLead}>Photo Tip: </Text>
           Please upload bright, high-resolution photos. Clear pictures attract up to 3x more renter inquiries!
         </Text>
       </View>
@@ -105,14 +118,16 @@ export function PropertyImagesPicker({
                 }
               }}
               activeOpacity={imgUri ? 1 : 0.8}
+              accessibilityRole={imgUri ? undefined : 'button'}
+              accessibilityLabel={imgUri ? `Property photo ${idx + 1}` : `Add photo slot ${idx + 1}`}
             >
               {imgUri ? (
                 <View style={styles.imageContainer}>
                   <Image source={{ uri: imgUri }} style={styles.slotImage} />
                   {isSyncingCloud && (
                     <View style={styles.syncOverlay}>
-                      <ActivityIndicator size="small" color="#FFF" />
-                      <Ionicons name="cloud-upload" size={14} color="#FFF" style={{ marginTop: 2 }} />
+                      <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                      <Ionicons name="cloud-upload" size={14} color={Palette.neutrals.white} style={{ marginTop: 2 }} />
                     </View>
                   )}
                   {idx === 0 && !isSyncingCloud && (
@@ -130,7 +145,7 @@ export function PropertyImagesPicker({
                       accessibilityRole="button"
                       accessibilityLabel={`Crop and replace photo ${idx + 1}`}
                     >
-                      <Ionicons name="crop" size={11} color="#FFF" />
+                      <Ionicons name="crop" size={11} color={Palette.neutrals.white} />
                     </TouchableOpacity>
                   )}
                   {onRemoveImage && (
@@ -139,8 +154,10 @@ export function PropertyImagesPicker({
                       onPress={() => onRemoveImage(idx)}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove photo ${idx + 1}`}
                     >
-                      <Ionicons name="close-sharp" size={12} color="#FFF" />
+                      <Ionicons name="close-sharp" size={12} color={Palette.neutrals.white} />
                     </TouchableOpacity>
                   )}
                 </View>
@@ -158,11 +175,11 @@ export function PropertyImagesPicker({
               ) : isAddSlot ? (
                 <View style={styles.uploadPlaceholder}>
                   <Ionicons name="add-circle-outline" size={24} color={Palette.primary.darkGreen} />
-                  <Text style={styles.addLabel}>Add Photos</Text>
+                  <Text style={styles.addLabel}>Add</Text>
                 </View>
               ) : (
                 <View style={styles.uploadPlaceholder}>
-                  <Ionicons name="image-outline" size={18} color="#94A3B8" />
+                  <Ionicons name="image-outline" size={18} color={Palette.neutrals.ash} />
                 </View>
               )}
             </TouchableOpacity>
@@ -175,33 +192,42 @@ export function PropertyImagesPicker({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: SpacingScale.sm,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   sectionTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 16,
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
   },
   counterBadge: {
+    backgroundColor: Surface.tint,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+  },
+  counterBadgeText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 13,
+    fontSize: 12,
     color: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
   },
   subTitleText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
     marginBottom: SpacingScale.sm,
   },
   actionRow: {
@@ -212,13 +238,13 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     flex: 1,
-    minHeight: 38,
-    paddingHorizontal: 10,
+    minHeight: TouchTarget.min,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -232,13 +258,13 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   actionBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
     flexShrink: 1,
   },
   cropActionBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
     flexShrink: 1,
@@ -250,56 +276,60 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(15, 23, 42, 0.78)',
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   qualityNoticeBox: {
-    backgroundColor: '#D1FAE5',
-    borderRadius: 8,
+    backgroundColor: Surface.tint,
+    borderRadius: Radii.sm,
     paddingHorizontal: 10,
     paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     marginBottom: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Surface.hairline,
+  },
+  qualityNoticeLead: {
+    fontFamily: 'P700',
+    color: Palette.primary.darkGreen,
   },
   qualityNoticeText: {
     ...Typography.caption,
     fontFamily: 'P400',
-    color: '#065F46',
-    fontSize: 11,
+    color: Palette.neutrals.charcoal,
+    fontSize: 12,
+    lineHeight: 17,
     flex: 1,
   },
   imageGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: SpacingScale.sm,
-    marginBottom: SpacingScale.sm,
   },
   imageSlot: {
     width: '23%',
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: Radii.md,
     overflow: 'hidden',
   },
   imageSlotFilled: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Surface.hairline,
   },
   imageSlotActive: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderWidth: 1.5,
     borderColor: Palette.primary.darkGreen,
     borderStyle: 'dashed',
   },
   imageSlotDisabled: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Surface.hairline,
   },
   imageContainer: {
     width: '100%',
@@ -327,7 +357,7 @@ const styles = StyleSheet.create({
   },
   coverBadgeText: {
     fontFamily: 'P600',
-    fontSize: 9,
+    fontSize: 12,
     color: Palette.neutrals.white,
   },
   deleteBadge: {
@@ -337,7 +367,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.9)',
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -348,16 +378,15 @@ const styles = StyleSheet.create({
     padding: 2,
   },
   addLabel: {
-    fontFamily: 'P500',
-    fontSize: 10,
+    fontFamily: 'P600',
+    fontSize: 12,
     color: Palette.primary.darkGreen,
     marginTop: 2,
   },
   progressText: {
     fontFamily: 'P600',
-    fontSize: 10,
+    fontSize: 12,
     color: Palette.primary.darkGreen,
     marginTop: 2,
   },
 });
-

@@ -11,7 +11,13 @@ export function useListings() {
   const accountType = useSelector(selectAccountType);
   const reduxProperties = useSelector(selectAllProperties);
 
-  const { data: apiProperties, isLoading, refetch } = useGetMyPropertiesQuery();
+  const {
+    data: apiProperties,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useGetMyPropertiesQuery();
 
   const currentUserName = user?.name || (accountType === 'Landlord' ? 'Property Owner' : 'Verified Agent');
   const currentUserAvatar = user?.avatar || '';
@@ -55,6 +61,8 @@ export function useListings() {
   return {
     properties: displayProperties,
     isLoading,
+    isFetching,
+    isError,
     refetch,
     handlePropertyPress,
     handleCreatePress,

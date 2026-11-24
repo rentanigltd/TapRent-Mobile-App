@@ -541,3 +541,18 @@ Do not put required deliverables solely in an ephemeral Antigravity brain folder
 - **Wave 3 — Checkpoint 4 Implementation (Premium & Boost — `WAVE3-CHECKPOINT4-PREMIUM-BOOST-IMPLEMENTATION-REPORT.md`):** ACCEPTED (10/10 owner physical-device QA passed; automated checks 34/34 Checkpoint 4 + 13/13 Client-R03 + 28/28 Wallet + 21/21 More + 29/29 Messages + 0 TypeScript/ESLint errors).
 - **Wave 3 — Architectural Calm Operational Experience (Checkpoints 1–4):** COMPLETE & ACCEPTED.
 - **Group C (Wallet & Billing Deferred Capabilities):** DEFERRED / NOT AUTHORIZED.
+
+---
+
+## Wave 4 — Architectural Calm Status (Updated 2026-11-24)
+
+- **WAVE 4 CHECKPOINT 1 — AUTH & ONBOARDING: ACCEPTED & CLOSED**
+  - **Group A (Architectural Calm UI & Accessibility):** COMPLETE & ACCEPTED.
+  - **Group B (Existing-Backend UX Improvements):** COMPLETE & ACCEPTED.
+  - **Routes Redesigned (6):** `src/app/(auth)/index.tsx`, `welcome.tsx`, `signup.tsx`, `account-type.tsx`, `verify-otp.tsx`, `forgot-password.tsx` (plus approved shared Auth components and `useSignup.ts`).
+  - **Owner QA:** 10/10 PASS (owner-reported; QA-01 initially blocked by persisted onboarding state on iPhone 17 simulator, retested after resetting simulator application data and verified PASS alongside QA-02 through QA-10).
+  - **Automated Verification:** `scripts/test_wave4_checkpoint1_auth_onboarding.mjs` 52/52 PASS; `tsc --noEmit --incremental false` PASS; targeted ESLint 0 errors / 0 warnings; `test_legal_practitioner_removal.mjs` 30/30 PASS; `test_client_r03.mjs` 13/13 PASS; `test_more_refactor.mjs` 21/21 PASS; `test_message_refactor.mjs` 29/29 PASS. *(Pre-existing Wave 3 static test-debt exceptions `W3C4-28` and `W3C3-26` remain documented separately in `WAVE4-CHECKPOINT1-AUTH-ONBOARDING-IMPLEMENTATION-REPORT.md`.)*
+  - **Contracts Preserved:** Existing auth API endpoints, dual-mode OTP contracts, `BiometricProvider` / `Expo SecureStore` keys, session persistence, and four-role taxonomy (`Tenant`, `Landlord`, `Agent`, `Service Provider`) preserved verbatim.
+  - **Defects / Pending Work:** No reported functional defects; no further Checkpoint 1 implementation pending.
+  - **Acceptance Date:** 2026-11-24.
+  - **Reports:** `WAVE4-CHECKPOINT1-AUTH-ONBOARDING-SCOPE-AUDIT.md`, `WAVE4-CHECKPOINT1-AUTH-ONBOARDING-IMPLEMENTATION-REPORT.md`.

@@ -212,6 +212,7 @@ export function useCalendar() {
     data: rawInspections = [],
     isLoading,
     isFetching,
+    isError: isInspectionsError,
     refetch,
   } = useGetInspectionsQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -944,6 +945,7 @@ export function useCalendar() {
     }, [scheduleEvents]),
     isScheduleHydrated,
     isLoading: isLoading || isFetching,
+    isInspectionsError,
     isActionLoading:
       isUpdatingStatus ||
       isCancelling ||

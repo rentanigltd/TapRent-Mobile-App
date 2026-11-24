@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { PorterLeaseSummary } from '@/types/porter';
 import { ClassifiedTenancyError } from '@/utils/tenancyNormalizer';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -38,7 +45,7 @@ export function TenantLeaseCard({
           <Ionicons
             name={isForbidden ? 'lock-closed-outline' : 'alert-circle-outline'}
             size={30}
-            color={isForbidden ? '#B45309' : '#B91C1C'}
+            color={isForbidden ? Palette.semantic.warning : Palette.semantic.error}
           />
         </View>
         <Text style={styles.emptyTitle}>{errorInfo.title}</Text>
@@ -49,6 +56,8 @@ export function TenantLeaseCard({
             style={styles.retryBtn}
             activeOpacity={0.8}
             onPress={onRetry}
+            accessibilityRole="button"
+            accessibilityLabel="Retry loading active lease"
           >
             <Ionicons name="refresh-outline" size={16} color={Palette.neutrals.white} />
             <Text style={styles.exploreBtnText}>Retry</Text>
@@ -64,7 +73,7 @@ export function TenantLeaseCard({
         <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
         <Text style={styles.emptyTitle}>Loading Active Lease...</Text>
         <Text style={styles.emptySubtitle}>
-          Synchronizing your tenancy details from TapRent.
+          Synchronizing your tenancy details from TAPRENT.
         </Text>
       </View>
     );
@@ -77,11 +86,11 @@ export function TenantLeaseCard({
       <View style={{ gap: SpacingScale.md }}>
         <View style={styles.emptyCard}>
           <View style={styles.emptyIconBox}>
-            <Ionicons name="home-outline" size={32} color={Palette.primary.darkGreen} />
+            <Ionicons name="home-outline" size={30} color={Palette.primary.darkGreen} />
           </View>
           <Text style={styles.emptyTitle}>No Active Lease</Text>
           <Text style={styles.emptySubtitle}>
-            You do not have an active tenancy registered on TapRent right now.
+            You do not have an active tenancy registered on TAPRENT right now.
           </Text>
 
           <View style={styles.emptyActionsRow}>
@@ -89,6 +98,8 @@ export function TenantLeaseCard({
               style={styles.exploreBtn}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/(tabs)')}
+              accessibilityRole="button"
+              accessibilityLabel="Find Property"
             >
               <Ionicons name="search-outline" size={16} color={Palette.neutrals.white} />
               <Text style={styles.exploreBtnText}>Find Property</Text>
@@ -99,6 +110,8 @@ export function TenantLeaseCard({
                 style={styles.pendingAppsBtn}
                 activeOpacity={0.8}
                 onPress={() => router.push('/(app)/profile/tenant-invitations')}
+                accessibilityRole="button"
+                accessibilityLabel={`${pendingAppsCount} Pending Applications`}
               >
                 <Text style={styles.pendingAppsText}>
                   {pendingAppsCount} Application{pendingAppsCount > 1 ? 's' : ''} Pending
@@ -118,14 +131,14 @@ export function TenantLeaseCard({
   const countdownColor = isExpired
     ? Palette.semantic.error
     : isExpiringSoon
-      ? '#D97706'
+      ? Palette.semantic.warning
       : Palette.primary.darkGreen;
 
   const countdownBg = isExpired
-    ? '#FEF2F2'
+    ? Palette.semantic.errorLight
     : isExpiringSoon
-      ? '#FFFBEB'
-      : Palette.primary.paleGreen;
+      ? Palette.semantic.warningLight
+      : Surface.tint;
 
   const countdownLabel =
     summary.leaseCountdownLabel ||
@@ -208,7 +221,7 @@ export function TenantLeaseCard({
             {summary.propertyTitle}
           </Text>
           <View style={styles.locationRow}>
-            <Ionicons name="location-outline" size={13} color={Palette.neutrals.ash} />
+            <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
             <Text style={styles.locationText} numberOfLines={1}>
               {summary.propertyAddress}
             </Text>
@@ -269,6 +282,8 @@ export function TenantLeaseCard({
           style={styles.messageBtn}
           activeOpacity={0.8}
           onPress={handleMessageLandlord}
+          accessibilityRole="button"
+          accessibilityLabel={`Message ${summary.landlordName || 'Landlord'}`}
         >
           <Ionicons name="chatbubble-ellipses-outline" size={16} color={Palette.primary.darkGreen} />
           <Text style={styles.messageBtnText}>Message</Text>
@@ -280,36 +295,36 @@ export function TenantLeaseCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   emptyCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.xl,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.sm,
   },
   errorCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.xl,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Palette.semantic.errorBorder,
     gap: SpacingScale.sm,
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -317,14 +332,14 @@ const styles = StyleSheet.create({
   errorIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: '#FEF2F2',
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.errorLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
   restrictedIconBox: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
   },
   emptyTitle: {
     ...Typography.h3,
@@ -336,49 +351,57 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
     paddingHorizontal: SpacingScale.md,
   },
   emptyActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: SpacingScale.sm,
     marginTop: SpacingScale.sm,
   },
   exploreBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
     backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.sm,
+    borderRadius: Radii.md,
   },
   retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
     backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
-    marginTop: 6,
+    paddingHorizontal: SpacingScale.lg,
+    paddingVertical: SpacingScale.sm,
+    borderRadius: Radii.md,
+    marginTop: SpacingScale.xs,
   },
   exploreBtnText: {
-    ...Typography.bodyS,
+    ...Typography.labelL,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   pendingAppsBtn: {
-    backgroundColor: Palette.neutrals.lightGrey,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    backgroundColor: Surface.subtle,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.sm,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
   },
   pendingAppsText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
@@ -390,8 +413,8 @@ const styles = StyleSheet.create({
   propertyThumb: {
     width: 76,
     height: 76,
-    borderRadius: 14,
-    backgroundColor: Palette.neutrals.lightGrey,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
   },
   propertyMeta: {
     flex: 1,
@@ -407,54 +430,54 @@ const styles = StyleSheet.create({
   activeTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
+    gap: 5,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
   },
   activeDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radii.pill,
     backgroundColor: Palette.primary.darkGreen,
   },
   activeTagText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 10,
     color: Palette.primary.darkGreen,
   },
   statusTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
   },
   neutralPaymentTag: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   paidTag: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Palette.semantic.successBg,
   },
   dueTag: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
   },
   overdueTag: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Palette.semantic.errorBg,
   },
   statusTagText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 10,
   },
   neutralPaymentText: {
-    color: '#4B5563',
+    color: Palette.neutrals.slate,
   },
   paidText: {
     color: Palette.semantic.successGreen,
   },
   dueText: {
-    color: '#B45309',
+    color: Palette.semantic.warning,
   },
   overdueText: {
     color: Palette.semantic.error,
@@ -470,7 +493,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   locationText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
     flex: 1,
   },
@@ -480,50 +503,50 @@ const styles = StyleSheet.create({
   },
   detailCard: {
     flex: 1,
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     padding: SpacingScale.md,
-    gap: 2,
+    gap: 3,
   },
   detailLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
-    fontSize: 11,
   },
   detailValue: {
     ...Typography.bodyL,
     fontFamily: 'P700',
-    fontSize: 16,
+    fontSize: 15,
     marginVertical: 2,
   },
   detailSub: {
-    ...Typography.caption,
-    fontSize: 10,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
   },
   landlordCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: SpacingScale.sm,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    gap: 8,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
   landlordInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SpacingScale.sm,
     flex: 1,
   },
   avatarPlaceholder: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 38,
+    height: 38,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -532,10 +555,8 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   landlordTitle: {
-    ...Typography.caption,
-    fontSize: 10,
+    ...Typography.labelM,
     color: Palette.neutrals.ash,
-    textTransform: 'uppercase',
   },
   landlordName: {
     ...Typography.bodyS,
@@ -543,23 +564,23 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   landlordContactSub: {
-    ...Typography.caption,
-    fontSize: 11,
+    ...Typography.bodyS,
     color: Palette.neutrals.charcoal,
   },
   messageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Palette.neutrals.white,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    gap: 6,
+    backgroundColor: Surface.card,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
   },
   messageBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },

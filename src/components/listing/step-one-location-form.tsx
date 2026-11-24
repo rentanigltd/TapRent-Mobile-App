@@ -1,5 +1,12 @@
 import { LocationPicker } from "@/components/ui/location-picker";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from "@/constants/theme";
 import { ListingStatus, ListingType } from "@/types/property";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React from "react";
@@ -208,6 +215,9 @@ export function StepOneLocationForm({
               style={[styles.typeCard, isSelected && styles.typeCardActive]}
               onPress={() => handleTypeSelect(item.type)}
               activeOpacity={0.8}
+              accessibilityRole="radio"
+              accessibilityLabel={`${item.label}, ${item.hint}`}
+              accessibilityState={{ selected: isSelected }}
             >
               <View style={[styles.typeIconWrapper, isSelected && styles.typeIconWrapperActive]}>
                 <Ionicons
@@ -239,6 +249,9 @@ export function StepOneLocationForm({
                 style={[styles.statusChip, isSelected && styles.statusChipActive]}
                 onPress={() => setListingStatus?.(statusOpt.value)}
                 activeOpacity={0.8}
+                accessibilityRole="radio"
+                accessibilityLabel={statusOpt.label}
+                accessibilityState={{ selected: isSelected }}
               >
                 <Text style={[styles.statusChipText, isSelected && styles.statusChipTextActive]}>
                   {statusOpt.label}
@@ -304,7 +317,7 @@ export function StepOneLocationForm({
             value={city}
             onChangeText={setCity}
             placeholder="e.g. Ikeja, Ibadan"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Palette.neutrals.ash}
           />
         </View>
         <View style={styles.fieldHalf}>
@@ -314,7 +327,7 @@ export function StepOneLocationForm({
             value={area}
             onChangeText={setArea}
             placeholder="e.g. Lekki Phase 1"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Palette.neutrals.ash}
           />
         </View>
       </View>
@@ -327,7 +340,7 @@ export function StepOneLocationForm({
             value={street}
             onChangeText={setStreet}
             placeholder="e.g. Admiralty Way"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Palette.neutrals.ash}
           />
         </View>
         <View style={styles.fieldHalf}>
@@ -337,7 +350,7 @@ export function StepOneLocationForm({
             value={houseNumber}
             onChangeText={setHouseNumber}
             placeholder="e.g. 14B or Plot 5"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Palette.neutrals.ash}
           />
         </View>
       </View>
@@ -350,7 +363,7 @@ export function StepOneLocationForm({
             value={nearestBusStop}
             onChangeText={setNearestBusStop}
             placeholder="e.g. Near Ebeano Supermarket"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Palette.neutrals.ash}
           />
         </View>
       </View>
@@ -377,7 +390,7 @@ export function StepOneLocationForm({
               setPropertyDescription(text.slice(0, maxDescriptionLength))
             }
             placeholder="Describe key highlights, access roads, utilities, or terms..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Palette.neutrals.ash}
             multiline
             numberOfLines={4}
             maxLength={maxDescriptionLength}
@@ -403,45 +416,40 @@ export function StepOneLocationForm({
 
 const styles = StyleSheet.create({
   formContainer: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.md,
     gap: SpacingScale.md,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+    borderColor: Surface.hairline,
   },
   sectionHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: Surface.hairline,
     paddingBottom: SpacingScale.xs + 2,
     marginBottom: 2,
   },
   headerIconBg: {
     width: 34,
     height: 34,
-    borderRadius: 10,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.tint,
     alignItems: "center",
     justifyContent: "center",
   },
   formSectionHeading: {
     ...Typography.bodyM,
     fontFamily: "P700",
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.ink,
   },
   sectionSubtext: {
     ...Typography.caption,
     fontFamily: "P400",
     color: Palette.neutrals.ash,
-    fontSize: 11,
+    fontSize: 12,
   },
   typeGrid: {
     flexDirection: "row",
@@ -450,10 +458,10 @@ const styles = StyleSheet.create({
   },
   typeCard: {
     width: "31.5%",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: "#E5E7EB",
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     paddingVertical: 10,
     paddingHorizontal: 6,
     alignItems: "center",
@@ -462,18 +470,14 @@ const styles = StyleSheet.create({
   },
   typeCardActive: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: Palette.primary.paleGreen,
-    shadowColor: Palette.primary.darkGreen,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1.5,
+    backgroundColor: Surface.tint,
   },
   typeIconWrapper: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -490,7 +494,7 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   typeHint: {
-    fontSize: 9,
+    fontSize: 12,
     fontFamily: "P400",
     color: Palette.neutrals.ash,
     textAlign: "center",
@@ -507,13 +511,14 @@ const styles = StyleSheet.create({
   },
   statusChip: {
     flex: 1,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: "#F3F4F6",
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Surface.hairline,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 4,
   },
   statusChipActive: {
     backgroundColor: Palette.primary.darkGreen,
@@ -541,20 +546,20 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: "P600",
     color: Palette.neutrals.ink,
     fontSize: 12,
   },
   input: {
-    height: 42,
-    borderRadius: 10,
+    minHeight: 46,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
-    backgroundColor: "#F9FAFB",
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.subtle,
     paddingHorizontal: 12,
     fontFamily: "P400",
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
   descriptionSection: {
@@ -570,44 +575,39 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     fontFamily: "P500",
     color: Palette.neutrals.ash,
-    fontSize: 11,
+    fontSize: 12,
   },
   charCounterLimit: {
     color: Palette.semantic.error,
     fontFamily: "P700",
   },
   descriptionInput: {
-    minHeight: 96,
-    borderRadius: 10,
+    minHeight: 100,
+    borderRadius: Radii.sm,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
-    backgroundColor: "#F9FAFB",
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.subtle,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontFamily: "P400",
-    fontSize: 13,
+    fontSize: 14,
     color: Palette.neutrals.ink,
   },
   descriptionHelper: {
     ...Typography.caption,
     fontFamily: "P400",
     color: Palette.neutrals.ash,
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 12,
+    lineHeight: 17,
   },
   postBtn: {
     backgroundColor: Palette.primary.darkGreen,
-    height: 48,
-    borderRadius: 12,
+    minHeight: 50,
+    borderRadius: Radii.md,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     marginTop: SpacingScale.sm,
-    shadowColor: Palette.primary.darkGreen,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
   },
   postBtnText: {
     ...Typography.bodyM,

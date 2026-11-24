@@ -1,15 +1,25 @@
-import { BorderRadius, Palette, SpacingScale, Typography } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { EmptyState } from '@/components/ui/empty-state';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import {
   useGetNotificationsQuery,
   useMarkNotificationReadMutation,
 } from '@/services/notificationApi';
-import { UserNotificationItem } from '@/types/notification';
+import { findNotificationById } from '@/utils/notificationNormalizer';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import React, { useEffect, useRef } from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -20,7 +30,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function NotificationDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
-    id: string;
+    id?: string;
     title?: string;
     description?: string;
     time?: string;
@@ -33,28 +43,30 @@ export default function NotificationDetailScreen() {
     isRead?: string;
   }>();
 
-  const { data: notificationRes } = useGetNotificationsQuery();
+  const {
+    data: notificationRes,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useGetNotificationsQuery();
   const [markRead] = useMarkNotificationReadMutation();
+  const markedReadIdRef = useRef<string | null>(null);
 
-  // Find exact notification from cached query if available
-  let apiNotifications: UserNotificationItem[] = [];
-  if (Array.isArray(notificationRes)) {
-    apiNotifications = notificationRes;
-  } else if (Array.isArray(notificationRes?.data)) {
-    apiNotifications = notificationRes.data;
-  } else if (
-    notificationRes?.data &&
-    Array.isArray((notificationRes.data as any).notifications)
-  ) {
-    apiNotifications = (notificationRes.data as any).notifications;
-  }
+  const notificationId = typeof params.id === 'string' ? params.id.trim() : '';
+  const matched = findNotificationById(notificationRes, notificationId);
 
-  const matched = apiNotifications.find((n) => n.id === params.id);
+  const hasRouteContent = Boolean(
+    (typeof params.title === 'string' && params.title.trim().length > 0) ||
+      (typeof params.description === 'string' && params.description.trim().length > 0),
+  );
+  const hasRenderableNotification = Boolean(matched || hasRouteContent);
 
   const title = matched?.title || params.title || 'Notification';
   const description = matched?.message || params.description || '';
   const rawTime = matched?.created_at || params.time || '';
   const type = matched?.type || params.type || '';
+  const isRead = matched ? Boolean(matched.is_read) : params.isRead === 'true';
 
   // Resolve property ID for match alerts and property events
   const targetPropertyId =
@@ -70,8 +82,13 @@ export default function NotificationDetailScreen() {
     params.inspectionId ||
     matched?.data?.inspection_id ||
     matched?.data?.booking_id ||
-    (params.entityType === 'inspection' || params.entityType === 'inspection_booking' ? params.entityId : undefined) ||
-    (matched?.data?.entity_type === 'inspection' || matched?.data?.entity_type === 'inspection_booking' ? matched.data.entity_id : undefined);
+    (params.entityType === 'inspection' || params.entityType === 'inspection_booking'
+      ? params.entityId
+      : undefined) ||
+    (matched?.data?.entity_type === 'inspection' ||
+    matched?.data?.entity_type === 'inspection_booking'
+      ? matched.data.entity_id
+      : undefined);
 
   const targetPaymentRef =
     params.reference ||
@@ -87,12 +104,16 @@ export default function NotificationDetailScreen() {
     title.toLowerCase().includes('matching property') ||
     description.toLowerCase().includes('matching your alert');
 
-  // Mark notification as read immediately upon opening
+  // Mark notification as read once on direct/deep-link open (avoids duplicate mutation when already marked from list)
   useEffect(() => {
-    if (params.id) {
-      markRead(params.id).catch(() => {});
-    }
-  }, [params.id, markRead]);
+    if (!notificationId) return;
+    if (!hasRenderableNotification) return;
+    if (params.isRead === 'true' || matched?.is_read) return;
+    if (markedReadIdRef.current === notificationId) return;
+
+    markedReadIdRef.current = notificationId;
+    markRead(notificationId).unwrap().catch(() => {});
+  }, [hasRenderableNotification, markRead, matched?.is_read, notificationId, params.isRead]);
 
   // Determine category icon and branding
   const getCategoryMeta = () => {
@@ -102,14 +123,14 @@ export default function NotificationDetailScreen() {
         icon: 'home-outline' as const,
         label: 'Property Match Alert',
         color: Palette.primary.forestGreen,
-        bg: Palette.primary.paleGreen,
+        bg: Surface.tint,
       };
     }
     if (lower.includes('boost')) {
       return {
         icon: 'rocket-outline' as const,
         label: 'Listing Boost',
-        color: Palette.accent.gold,
+        color: Palette.accent.darkGold,
         bg: Palette.accent.paleGold,
       };
     }
@@ -118,7 +139,7 @@ export default function NotificationDetailScreen() {
         icon: 'chatbubbles-outline' as const,
         label: 'Direct Message',
         color: Palette.primary.forestGreen,
-        bg: Palette.primary.paleGreen,
+        bg: Surface.tint,
       };
     }
     if (lower.includes('inspection') || lower.includes('booked') || lower.includes('schedule')) {
@@ -141,7 +162,7 @@ export default function NotificationDetailScreen() {
       icon: 'notifications-outline' as const,
       label: 'System Alert',
       color: Palette.primary.forestGreen,
-      bg: Palette.primary.paleGreen,
+      bg: Surface.tint,
     };
   };
 
@@ -270,86 +291,128 @@ export default function NotificationDetailScreen() {
     return 'Back to Notifications';
   };
 
+  const actionLabel = getActionLabel();
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor={Palette.primary.darkGreen}
-        translucent={false}
-      />
+      <StatusBar style="dark" />
 
-      {/* Header Bar */}
+      {/* Architectural Calm Route-Local Light Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.backButton}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={24} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Notification</Text>
-        <View style={{ width: 28 }} />
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          Notification
+        </Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       {/* Content Surface */}
       <View style={styles.contentSurface}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Main Card */}
-          <View style={styles.mainCard}>
-            <View style={styles.cardHeaderRow}>
-              <View style={[styles.iconCircle, { backgroundColor: meta.bg }]}>
-                <Ionicons name={meta.icon} size={28} color={meta.color} />
-              </View>
-              <View style={styles.headerMeta}>
-                <View style={styles.badgeRow}>
-                  <View style={[styles.categoryBadge, { backgroundColor: meta.bg }]}>
-                    <Text style={[styles.categoryBadgeText, { color: meta.color }]}>
-                      {meta.label}
-                    </Text>
-                  </View>
-                  <View style={styles.readBadge}>
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={14}
-                      color={Palette.semantic.successGreen}
-                    />
-                    <Text style={styles.readBadgeText}>Read</Text>
-                  </View>
-                </View>
-                <Text style={styles.timeText}>{formattedDate}</Text>
-              </View>
-            </View>
-
-            <View style={styles.divider} />
-
-            <Text style={styles.notificationTitle}>{title}</Text>
-
-            <View style={styles.messageBox}>
-              <Text style={styles.messageText}>{description || 'No additional details.'}</Text>
-            </View>
+        {!hasRenderableNotification && (isLoading || isFetching) ? (
+          <View style={styles.loadingState}>
+            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+            <Text style={styles.loadingText}>Loading notification...</Text>
           </View>
-
-          {/* Context Action Button */}
-          <TouchableOpacity
-            style={styles.actionBtn}
-            activeOpacity={0.85}
-            onPress={handleActionPress}
+        ) : !hasRenderableNotification && isError ? (
+          <EmptyState
+            variant="error"
+            iconName="cloud-offline-outline"
+            title="Unable to Load Notification"
+            subtitle="We couldn't load this notification right now. Check your connection and try again."
+            actionLabel="Retry"
+            onAction={() => refetch()}
+          />
+        ) : !hasRenderableNotification ? (
+          <EmptyState
+            iconName="notifications-off-outline"
+            title="Notification Unavailable"
+            subtitle="This notification is no longer available."
+            actionLabel="Back to Notifications"
+            onAction={() => router.back()}
+          />
+        ) : (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.actionBtnText}>{getActionLabel()}</Text>
-            <Ionicons name="arrow-forward" size={18} color={Palette.neutrals.white} />
-          </TouchableOpacity>
+            {/* Main Card */}
+            <View style={styles.mainCard}>
+              <View style={styles.cardHeaderRow}>
+                <View style={[styles.iconCircle, { backgroundColor: meta.bg }]}>
+                  <Ionicons name={meta.icon} size={24} color={meta.color} />
+                </View>
+                <View style={styles.headerMeta}>
+                  <View style={styles.badgeRow}>
+                    <View style={[styles.categoryBadge, { backgroundColor: meta.bg }]}>
+                      <Text style={[styles.categoryBadgeText, { color: meta.color }]}>
+                        {meta.label}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.readBadge,
+                        !isRead && styles.unreadBadge,
+                      ]}
+                    >
+                      <Ionicons
+                        name={isRead ? 'checkmark-circle' : 'ellipse'}
+                        size={isRead ? 14 : 8}
+                        color={isRead ? Palette.semantic.successGreen : Palette.primary.forestGreen}
+                      />
+                      <Text
+                        style={[
+                          styles.readBadgeText,
+                          !isRead && styles.unreadBadgeText,
+                        ]}
+                      >
+                        {isRead ? 'Read' : 'Unread'}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.timeText}>{formattedDate}</Text>
+                </View>
+              </View>
 
-          <TouchableOpacity
-            style={styles.secondaryBtn}
-            activeOpacity={0.7}
-            onPress={() => router.back()}
-          >
-            <Text style={styles.secondaryBtnText}>Back to Notifications</Text>
-          </TouchableOpacity>
-        </ScrollView>
+              <View style={styles.divider} />
+
+              <Text style={styles.notificationTitle}>{title}</Text>
+
+              <View style={styles.messageBox}>
+                <Text style={styles.messageText}>
+                  {description || 'No additional details.'}
+                </Text>
+              </View>
+            </View>
+
+            {/* Primary Context Action */}
+            <AppButton
+              title={actionLabel}
+              onPress={handleActionPress}
+              accessibilityLabel={actionLabel}
+            />
+
+            {/* Secondary Back Action */}
+            {actionLabel !== 'Back to Notifications' ? (
+              <TouchableOpacity
+                style={styles.secondaryBtn}
+                activeOpacity={0.7}
+                onPress={() => router.back()}
+                accessibilityRole="button"
+                accessibilityLabel="Back to Notifications"
+              >
+                <Text style={styles.secondaryBtnText}>Back to Notifications</Text>
+              </TouchableOpacity>
+            ) : null}
+          </ScrollView>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -358,146 +421,154 @@ export default function NotificationDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
   },
   backButton: {
-    padding: SpacingScale.xs,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    fontSize: 18,
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: TouchTarget.min,
+    height: TouchTarget.min,
   },
   contentSurface: {
     flex: 1,
-    backgroundColor: Palette.neutrals.offWhite,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    overflow: 'hidden',
+    backgroundColor: Surface.canvas,
+  },
+  loadingState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SpacingScale.md,
+    paddingHorizontal: SpacingScale.xl,
+  },
+  loadingText: {
+    ...Typography.bodyM,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
   },
   scrollContent: {
-    paddingHorizontal: SpacingScale.md,
+    paddingHorizontal: SpacingScale.base,
     paddingTop: SpacingScale.lg,
     paddingBottom: SpacingScale['2xl'],
-    gap: SpacingScale.lg,
+    gap: SpacingScale.base,
   },
   mainCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     padding: SpacingScale.lg,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    shadowColor: Palette.neutrals.ink,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   cardHeaderRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: SpacingScale.md,
   },
   iconCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 48,
+    height: 48,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   headerMeta: {
     flex: 1,
-    gap: 4,
+    gap: SpacingScale.xs,
   },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
   },
   categoryBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
-    borderRadius: BorderRadius.sm,
+    borderRadius: Radii.sm,
   },
   categoryBadgeText: {
-    fontFamily: 'P700',
-    fontSize: 11,
+    ...Typography.labelM,
+    fontFamily: 'P600',
   },
   readBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.semantic.successBg,
-    paddingHorizontal: 8,
+    backgroundColor: Palette.semantic.successLight,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
-    borderRadius: BorderRadius.full,
+    borderRadius: Radii.pill,
     gap: 4,
   },
+  unreadBadge: {
+    backgroundColor: Surface.tint,
+  },
   readBadgeText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 11,
     color: Palette.semantic.successGreen,
   },
+  unreadBadgeText: {
+    color: Palette.primary.darkGreen,
+  },
   timeText: {
+    ...Typography.bodyS,
     fontFamily: 'P400',
-    fontSize: 12,
     color: Palette.neutrals.ash,
   },
   divider: {
     height: 1,
-    backgroundColor: Palette.neutrals.mist,
+    backgroundColor: Surface.hairline,
   },
   notificationTitle: {
-    ...Typography.h2,
+    ...Typography.h3,
     fontFamily: 'P700',
-    fontSize: 18,
     color: Palette.neutrals.ink,
-    lineHeight: 24,
   },
   messageBox: {
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 12,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.mist,
+    borderColor: Surface.hairline,
   },
   messageText: {
+    ...Typography.bodyM,
     fontFamily: 'P400',
-    fontSize: 14,
     color: Palette.neutrals.charcoal,
-    lineHeight: 22,
-  },
-  actionBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 14,
-    height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  actionBtnText: {
-    fontFamily: 'P700',
-    fontSize: 15,
-    color: Palette.neutrals.white,
   },
   secondaryBtn: {
+    minHeight: TouchTarget.min,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SpacingScale.xs,
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
   },
   secondaryBtnText: {
+    ...Typography.labelL,
     fontFamily: 'P600',
-    fontSize: 13,
     color: Palette.neutrals.ash,
   },
 });

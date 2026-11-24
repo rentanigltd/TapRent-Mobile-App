@@ -1,5 +1,13 @@
 import { ReviewForm } from '@/components/review/ReviewForm';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { EmptyState } from '@/components/ui/empty-state';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import {
   useCalendar,
@@ -17,6 +25,7 @@ import { extractInspectionFeeRules } from '@/utils/billingHelpers';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -189,6 +198,7 @@ export default function CalendarScreen() {
     filteredScheduleEvents,
     allInspections,
     isLoading,
+    isInspectionsError,
     refreshing,
     handleRefresh,
     handlePrevWeek,
@@ -945,26 +955,33 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+
+      {/* Architectural Calm Light Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>{title}</Text>
         <TouchableOpacity
           style={styles.addHeaderBtn}
           activeOpacity={0.8}
           onPress={openAddEventModal}
+          accessibilityRole="button"
+          accessibilityLabel="Add schedule event"
         >
-          <Ionicons name="add-circle" size={26} color={Palette.neutrals.white} />
+          <Ionicons name="add-circle-outline" size={24} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -983,8 +1000,10 @@ export default function CalendarScreen() {
               onPress={handlePrevWeek}
               style={styles.navArrowBtn}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Previous week"
             >
-              <Ionicons name="chevron-back" size={18} color="rgba(255,255,255,0.9)" />
+              <Ionicons name="chevron-back" size={20} color={Palette.neutrals.ink} />
             </TouchableOpacity>
 
             <View style={styles.monthTitleContainer}>
@@ -993,6 +1012,8 @@ export default function CalendarScreen() {
                 style={styles.todayPill}
                 activeOpacity={0.8}
                 onPress={handleGoToToday}
+                accessibilityRole="button"
+                accessibilityLabel="Jump to today"
               >
                 <Text style={styles.todayPillText}>Today</Text>
               </TouchableOpacity>
@@ -1002,8 +1023,10 @@ export default function CalendarScreen() {
               onPress={handleNextWeek}
               style={styles.navArrowBtn}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Next week"
             >
-              <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.9)" />
+              <Ionicons name="chevron-forward" size={20} color={Palette.neutrals.ink} />
             </TouchableOpacity>
           </View>
 
@@ -1018,6 +1041,9 @@ export default function CalendarScreen() {
                   item.isToday && !item.isSelected && styles.dayCardToday,
                 ]}
                 onPress={() => setSelectedDateIso(item.isoDate)}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.dayLabel} ${item.dateNum}`}
+                accessibilityState={{ selected: item.isSelected }}
               >
                 <Text
                   style={[
@@ -1050,7 +1076,7 @@ export default function CalendarScreen() {
         </View>
 
         {/* View Switcher Tabs (Inspections vs Schedule) */}
-        <View style={styles.tabToggleRow}>
+        <View style={styles.tabToggleRow} accessibilityRole="tablist">
           <TouchableOpacity
             style={[
               styles.tabToggleBtn,
@@ -1058,11 +1084,14 @@ export default function CalendarScreen() {
             ]}
             onPress={() => setActiveTab('inspections')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityLabel={`Inspections (${allInspections.length})`}
+            accessibilityState={{ selected: activeTab === 'inspections' }}
           >
             <Ionicons
               name="home-outline"
               size={15}
-              color={activeTab === 'inspections' ? Palette.primary.darkGreen : '#6B7280'}
+              color={activeTab === 'inspections' ? Palette.neutrals.white : Palette.neutrals.ash}
             />
             <Text
               style={[
@@ -1081,11 +1110,14 @@ export default function CalendarScreen() {
             ]}
             onPress={() => setActiveTab('schedule')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityLabel={`Job Schedule (${filteredScheduleEvents.length})`}
+            accessibilityState={{ selected: activeTab === 'schedule' }}
           >
             <Ionicons
               name="briefcase-outline"
               size={15}
-              color={activeTab === 'schedule' ? Palette.primary.darkGreen : '#6B7280'}
+              color={activeTab === 'schedule' ? Palette.neutrals.white : Palette.neutrals.ash}
             />
             <Text
               style={[
@@ -1100,80 +1132,104 @@ export default function CalendarScreen() {
 
         {/* Sub-Filter for Inspections View Mode */}
         {activeTab === 'inspections' && (
-          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12, paddingHorizontal: 4 }}>
+          <View style={styles.subFilterRow}>
             <TouchableOpacity
-              style={{
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-                borderRadius: 16,
-                backgroundColor: inspectionFilterMode === 'all' ? Palette.primary.darkGreen : '#F3F4F6',
-              }}
+              style={[
+                styles.subFilterPill,
+                inspectionFilterMode === 'all' && styles.subFilterPillActive,
+              ]}
               onPress={() => setInspectionFilterMode('all')}
               activeOpacity={0.8}
+              accessibilityRole="radio"
+              accessibilityLabel={`All Scheduled (${allInspections.length})`}
+              accessibilityState={{ selected: inspectionFilterMode === 'all' }}
             >
               <Text
-                style={{
-                  fontSize: 12,
-                  fontFamily: 'P600',
-                  color: inspectionFilterMode === 'all' ? Palette.neutrals.white : '#4B5563',
-                }}
+                style={[
+                  styles.subFilterPillText,
+                  inspectionFilterMode === 'all' && styles.subFilterPillTextActive,
+                ]}
               >
                 All Scheduled ({allInspections.length})
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={{
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-                borderRadius: 16,
-                backgroundColor: inspectionFilterMode === 'selected' ? Palette.primary.darkGreen : '#F3F4F6',
-              }}
+              style={[
+                styles.subFilterPill,
+                inspectionFilterMode === 'selected' && styles.subFilterPillActive,
+              ]}
               onPress={() => setInspectionFilterMode('selected')}
               activeOpacity={0.8}
+              accessibilityRole="radio"
+              accessibilityLabel={`Selected Date (${filteredInspections.length})`}
+              accessibilityState={{ selected: inspectionFilterMode === 'selected' }}
             >
               <Text
-                style={{
-                  fontSize: 12,
-                  fontFamily: 'P600',
-                  color: inspectionFilterMode === 'selected' ? Palette.neutrals.white : '#4B5563',
-                }}
+                style={[
+                  styles.subFilterPillText,
+                  inspectionFilterMode === 'selected' && styles.subFilterPillTextActive,
+                ]}
               >
                 Selected Date ({filteredInspections.length})
               </Text>
             </TouchableOpacity>
-    </View>
-  )
-}
+          </View>
+        )}
 
-{/* List Content */ }
-{
-  isLoading ? (
-    <View style={styles.loadingContainer}>
-      <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
-      <Text style={styles.loadingText}>Fetching calendar events...</Text>
-    </View>
-  ) : activeTab === 'inspections' ? (
-    (inspectionFilterMode === 'all' ? allInspections : filteredInspections).length > 0 ? (
-      <View style={styles.inspectionsList}>
-        {(inspectionFilterMode === 'all' ? allInspections : filteredInspections).map(renderInspectionCard)}
-      </View>
-    ) : (
-      <View style={styles.emptyStateContainer}>
-        <View style={styles.emptyGraphic}>
-          <Ionicons
-            name="calendar-outline"
-            size={48}
-            color={Palette.primary.darkGreen}
-          />
-        </View>
-        <Text style={styles.emptyTitle}>No inspections scheduled</Text>
-        <Text style={styles.emptySubtitle}>
-          There are no property inspections booked for {selectedDateIso}
-        </Text>
-      </View>
-    )
-  ) : (
+        {/* List Content */}
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={Palette.primary.darkGreen} />
+            <Text style={styles.loadingText}>Fetching calendar events...</Text>
+          </View>
+        ) : activeTab === 'inspections' ? (
+          isInspectionsError && allInspections.length === 0 ? (
+            <EmptyState
+              variant="error"
+              iconName="cloud-offline-outline"
+              title="Unable to Load Inspections"
+              subtitle="We couldn't load your inspection schedule right now. Check your connection and try again."
+              actionLabel="Retry"
+              onAction={handleRefresh}
+            />
+          ) : (inspectionFilterMode === 'all' ? allInspections : filteredInspections).length > 0 ? (
+            <View style={styles.inspectionsList}>
+              {isInspectionsError ? (
+                <View style={styles.inlineErrorBanner}>
+                  <Ionicons name="cloud-offline-outline" size={18} color={Palette.semantic.error} />
+                  <Text style={styles.inlineErrorText}>
+                    Unable to refresh inspections. Showing last loaded schedule.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.inlineRetryBtn}
+                    onPress={handleRefresh}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry loading inspections"
+                  >
+                    <Text style={styles.inlineRetryText}>Retry</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              {(inspectionFilterMode === 'all' ? allInspections : filteredInspections).map(renderInspectionCard)}
+            </View>
+          ) : (
+            <View style={styles.emptyStateContainer}>
+              <View style={styles.emptyGraphic}>
+                <Ionicons
+                  name="calendar-outline"
+                  size={40}
+                  color={Palette.primary.darkGreen}
+                />
+              </View>
+              <Text style={styles.emptyTitle}>No inspections scheduled</Text>
+              <Text style={styles.emptySubtitle}>
+                There are no property inspections booked for {selectedDateIso}
+              </Text>
+            </View>
+          )
+        ) : (
     /* Service Provider / Job Schedule Tab */
     <View>
       <View style={styles.scheduleHeaderRow}>
@@ -1509,7 +1565,7 @@ onRequestClose = {() => {
               { key: 'motorable_access_road', label: 'Is there a motorable access road to the property?' },
               { key: 'connected_to_grid', label: 'Is the property connected to the grid?' },
               { key: 'located_in_swamp_area', label: 'Is the property located in a swamp area?' },
-              { key: 'recommend_to_users', label: 'Would you recommend this property to other TapRent users?' },
+              { key: 'recommend_to_users', label: 'Would you recommend this property to other TAPRENT users?' },
             ].map((item) => (
               <View key={item.key} style={styles.checkRow}>
                 <Text style={styles.checkLabel}>{item.label}</Text>
@@ -1759,37 +1815,55 @@ onVerifyEntitlement = { handleCalendarPaystackVerify }
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
-    padding: 6,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   addHeaderBtn: {
-    padding: 6,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
-    paddingHorizontal: SpacingScale.md,
+    backgroundColor: Surface.canvas,
+    paddingHorizontal: SpacingScale.base,
     paddingVertical: SpacingScale.lg,
-    gap: SpacingScale.md,
+    gap: SpacingScale.base,
     flexGrow: 1,
   },
   calendarStrip: {
-    backgroundColor: Palette.primary.darkGreen,
-    borderRadius: 20,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     padding: SpacingScale.md,
   },
   monthHeader: {
@@ -1797,147 +1871,214 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: SpacingScale.md,
-    paddingHorizontal: SpacingScale.xs,
   },
   monthTitleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   monthTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
   },
   todayPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    minHeight: 30,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.sm,
+    borderRadius: Radii.pill,
   },
   todayPillText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: Palette.neutrals.white,
-    fontSize: 10,
+    color: Palette.primary.darkGreen,
   },
   navArrowBtn: {
-    padding: 6,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   daysRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 4,
   },
   dayCard: {
-    width: 42,
-    height: 60,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    flex: 1,
+    minHeight: 62,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
     position: 'relative',
   },
   dayCardToday: {
-    borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: Surface.tint,
   },
   dayCardSelected: {
-    backgroundColor: Palette.neutrals.white,
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
   },
   dayLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P500',
-    color: Palette.primary.lightGreen,
-    fontSize: 11,
+    color: Palette.neutrals.ash,
   },
   dateText: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
   },
   dayTextSelected: {
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.white,
   },
   dotIndicator: {
     width: 5,
     height: 5,
-    borderRadius: 2.5,
+    borderRadius: Radii.pill,
     marginTop: 2,
   },
   dotDefault: {
     backgroundColor: Palette.semantic.successGreen,
   },
   dotSelected: {
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Palette.neutrals.white,
   },
   tabToggleRow: {
     flexDirection: 'row',
-    backgroundColor: '#E5E7EB',
-    borderRadius: 12,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    borderRadius: Radii.md,
     padding: 4,
-    gap: 6,
+    gap: 4,
   },
   tabToggleBtn: {
     flex: 1,
+    minHeight: TouchTarget.min,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
     gap: 6,
+    paddingHorizontal: SpacingScale.xs,
   },
   tabToggleBtnActive: {
-    backgroundColor: Palette.neutrals.white,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
+    backgroundColor: Palette.primary.darkGreen,
   },
   tabToggleText: {
-    fontSize: 12,
-    fontFamily: 'P500',
-    color: '#6B7280',
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
   },
   tabToggleTextActive: {
     fontFamily: 'P700',
-    color: Palette.primary.darkGreen,
+    color: Palette.neutrals.white,
+  },
+  subFilterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
+  },
+  subFilterPill: {
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+  },
+  subFilterPillActive: {
+    backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
+  },
+  subFilterPillText: {
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.neutrals.charcoal,
+  },
+  subFilterPillTextActive: {
+    color: Palette.neutrals.white,
+  },
+  inlineErrorBanner: {
+    backgroundColor: Palette.semantic.errorLight,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SpacingScale.sm,
+  },
+  inlineErrorText: {
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.semantic.error,
+    flex: 1,
+  },
+  inlineRetryBtn: {
+    minHeight: TouchTarget.min,
+    minWidth: TouchTarget.min,
+    paddingHorizontal: SpacingScale.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+  },
+  inlineRetryText: {
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.semantic.error,
   },
   inspectionsList: {
     gap: SpacingScale.md,
   },
   inspectionCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.sm,
   },
   timeHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: SpacingScale.sm,
   },
   timeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 8,
+    gap: 5,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   timeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },
   statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
   },
   statusUpcoming: {
     backgroundColor: Palette.semantic.warningBg,
@@ -1949,9 +2090,8 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.semantic.errorBg,
   },
   statusText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 11,
   },
   statusTextUpcoming: {
     color: Palette.semantic.warning,
@@ -1963,39 +2103,41 @@ const styles = StyleSheet.create({
     color: Palette.semantic.error,
   },
   inspectionTitle: {
-    ...Typography.bodyS,
-    fontFamily: 'P500',
+    ...Typography.bodyM,
+    fontFamily: 'P600',
     color: Palette.neutrals.ink,
-    lineHeight: 20,
   },
   cancellationNoticeBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEE2E2',
-    padding: 8,
-    borderRadius: 8,
+    backgroundColor: Palette.semantic.errorLight,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+    padding: SpacingScale.sm,
+    borderRadius: Radii.sm,
     gap: 6,
   },
   cancellationNoticeText: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P500',
-    color: '#B91C1C',
+    color: Palette.semantic.error,
+    flex: 1,
   },
   inventoryLoggedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
-    padding: 8,
-    borderRadius: 8,
+    backgroundColor: Palette.semantic.successLight,
+    padding: SpacingScale.sm,
+    borderRadius: Radii.sm,
     gap: 6,
   },
   inventoryLoggedText: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P600',
-    color: '#059669',
+    color: Palette.semantic.successGreen,
   },
   cardActionsContainer: {
-    gap: 8,
+    gap: SpacingScale.sm,
     marginTop: 4,
   },
   cardActionsRow: {
@@ -2004,52 +2146,52 @@ const styles = StyleSheet.create({
   },
   completeBtn: {
     flex: 1.2,
-    height: 38,
-    borderRadius: 10,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: SpacingScale.sm,
   },
   completeBtnText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
-    fontSize: 12,
   },
   completedBadge: {
     flex: 1.2,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: '#ECFDF5',
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.successLight,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Palette.primary.lightGreen,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: SpacingScale.sm,
   },
   completedBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    color: '#065F46',
-    fontSize: 12,
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
   },
   rescheduleBtn: {
     flex: 1,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: Palette.neutrals.white,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.card,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: SpacingScale.sm,
   },
   rescheduleBtnText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.primary.darkGreen,
-    fontSize: 12,
   },
   secondaryActionsRow: {
     flexDirection: 'row',
@@ -2066,57 +2208,60 @@ const styles = StyleSheet.create({
   cancelLinkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
+    minHeight: TouchTarget.min,
+    gap: 5,
+    paddingHorizontal: SpacingScale.xs,
   },
   cancelLinkText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: '#EF4444',
+    color: Palette.semantic.error,
   },
   dismissLinkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
+    minHeight: TouchTarget.min,
+    gap: 5,
+    paddingHorizontal: SpacingScale.xs,
   },
   dismissLinkText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P500',
-    color: '#9CA3AF',
+    color: Palette.neutrals.ash,
   },
   deleteLinkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
+    minHeight: TouchTarget.min,
+    gap: 5,
+    paddingHorizontal: SpacingScale.xs,
   },
   deleteLinkText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P500',
-    color: '#9CA3AF',
+    color: Palette.neutrals.ash,
   },
   scheduleCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    gap: 8,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
   scheduleTimeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 8,
+    gap: 5,
+    backgroundColor: Palette.semantic.infoLight,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   scheduleTimeText: {
-    fontSize: 11,
-    fontFamily: 'P700',
-    color: '#2563EB',
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.semantic.brandBlue,
   },
   badgesRightRow: {
     flexDirection: 'row',
@@ -2126,33 +2271,33 @@ const styles = StyleSheet.create({
   sourceBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: Radii.sm,
     gap: 4,
   },
   sourceBadgeLocal: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Surface.hairline,
   },
   sourceBadgeVerified: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
   },
   sourceBadgeText: {
-    fontSize: 10,
+    ...Typography.labelM,
     fontFamily: 'P600',
   },
   sourceBadgeTextLocal: {
-    color: '#475569',
+    color: Palette.neutrals.slate,
   },
   sourceBadgeTextVerified: {
     color: Palette.primary.forestGreen,
   },
   scheduleTitle: {
-    fontSize: 15,
+    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
@@ -2162,33 +2307,33 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   scheduleMetaText: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P500',
-    color: '#4B5563',
+    color: Palette.neutrals.charcoal,
     flex: 1,
   },
   schedulePhoneText: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P400',
-    color: '#6B7280',
+    color: Palette.neutrals.ash,
   },
   scheduleNotesBox: {
-    backgroundColor: '#F8FAFC',
-    padding: 8,
-    borderRadius: 8,
+    backgroundColor: Surface.subtle,
+    padding: SpacingScale.sm,
+    borderRadius: Radii.sm,
     borderLeftWidth: 3,
-    borderLeftColor: '#3B82F6',
+    borderLeftColor: Palette.semantic.brandBlue,
   },
   scheduleNotesText: {
-    fontSize: 11,
+    ...Typography.bodyS,
     fontFamily: 'P400',
-    color: '#64748B',
+    color: Palette.neutrals.slate,
     fontStyle: 'italic',
   },
   scheduleActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
     marginTop: 6,
   },
   scheduleToggleBtn: {
@@ -2196,39 +2341,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: '#059669',
+    gap: 5,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.successGreen,
   },
   scheduleToggleBtnDone: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Surface.muted,
   },
   scheduleToggleBtnText: {
-    fontSize: 12,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   scheduleEditBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    paddingHorizontal: 12,
-    height: 36,
-    borderRadius: 8,
+    paddingHorizontal: SpacingScale.md,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
   },
   scheduleEditBtnText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },
   scheduleDeleteBtn: {
-    paddingHorizontal: 10,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: '#FEE2E2',
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2236,38 +2382,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: SpacingScale.sm,
   },
   sectionHeaderTitle: {
-    fontSize: 14,
+    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
   addScheduleSmallBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: TouchTarget.min,
     gap: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
   },
   addScheduleSmallBtnText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },
   primaryAddBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
     backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    marginTop: 8,
+    paddingHorizontal: SpacingScale.lg,
+    borderRadius: Radii.md,
+    marginTop: SpacingScale.sm,
   },
   primaryAddBtnText: {
-    fontSize: 13,
-    fontFamily: 'P700',
+    ...Typography.labelL,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   loadingContainer: {
@@ -2277,7 +2424,7 @@ const styles = StyleSheet.create({
     gap: SpacingScale.sm,
   },
   loadingText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
   },
@@ -2285,25 +2432,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: SpacingScale['2xl'],
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   emptyGraphic: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 72,
+    height: 72,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: SpacingScale.xs,
   },
   emptyTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    fontSize: 18,
   },
   emptySubtitle: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
@@ -2314,7 +2460,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SpacingScale.base,
   },
   modalCenterKeyboardContainer: {
     width: '100%',
@@ -2324,14 +2470,14 @@ const styles = StyleSheet.create({
   inventoryScrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 24,
+    paddingVertical: SpacingScale.xl,
   },
   modalCard: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: 20,
-    gap: 12,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.lg,
+    gap: SpacingScale.md,
   },
   modalHeaderRow: {
     alignItems: 'center',
@@ -2341,111 +2487,114 @@ const styles = StyleSheet.create({
   modalIconCircle: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalTitle: {
-    fontSize: 17,
+    ...Typography.h4,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
   modalSub: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P400',
-    color: '#6B7280',
+    color: Palette.neutrals.ash,
     textAlign: 'center',
   },
   fieldLabel: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
     marginTop: 4,
   },
   inputField: {
-    height: 42,
-    borderRadius: 10,
-    backgroundColor: '#F9FAFB',
+    minHeight: 46,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    paddingHorizontal: 12,
-    fontSize: 13,
-    fontFamily: 'P500',
+    borderColor: Surface.inputBorder,
+    paddingHorizontal: SpacingScale.md,
+    fontSize: 14,
+    fontFamily: 'P400',
     color: Palette.neutrals.ink,
   },
   twoColumnRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: SpacingScale.sm,
   },
   timeSlotRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   timeSlotPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   timeSlotPillActive: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
   },
   timeSlotText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P500',
-    color: '#4B5563',
+    color: Palette.neutrals.charcoal,
   },
   timeSlotTextActive: {
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
   reasonList: {
-    gap: 8,
+    gap: SpacingScale.sm,
     marginVertical: 6,
   },
   reasonOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    padding: 10,
-    borderRadius: 10,
-    backgroundColor: '#F9FAFB',
+    minHeight: TouchTarget.min,
+    gap: SpacingScale.sm,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   reasonOptionActive: {
-    borderColor: '#EF4444',
-    backgroundColor: '#FEF2F2',
+    borderColor: Palette.semantic.error,
+    backgroundColor: Palette.semantic.errorLight,
   },
   reasonOptionText: {
-    fontSize: 13,
+    ...Typography.bodyS,
     fontFamily: 'P500',
-    color: '#4B5563',
+    color: Palette.neutrals.charcoal,
   },
   reasonOptionTextActive: {
-    color: '#B91C1C',
+    color: Palette.semantic.error,
     fontFamily: 'P700',
   },
   checklistGroup: {
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Surface.hairline,
   },
   checkLabel: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P500',
-    color: '#374151',
+    color: Palette.neutrals.charcoal,
     flex: 1,
   },
   ratingRow: {
@@ -2453,112 +2602,115 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   ratingNumberBox: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    backgroundColor: '#F3F4F6',
+    width: 30,
+    height: 36,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   ratingNumberBoxActive: {
-    backgroundColor: '#059669',
+    backgroundColor: Palette.semantic.successGreen,
   },
   ratingNumberText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: '#4B5563',
+    color: Palette.neutrals.charcoal,
   },
   ratingNumberTextActive: {
     color: Palette.neutrals.white,
     fontFamily: 'P700',
   },
   inventoryTextArea: {
-    height: 64,
-    borderRadius: 10,
-    backgroundColor: '#F9FAFB',
+    minHeight: 72,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    padding: 10,
-    fontSize: 12,
+    borderColor: Surface.inputBorder,
+    padding: SpacingScale.md,
+    fontSize: 13,
     fontFamily: 'P400',
     color: Palette.neutrals.ink,
     textAlignVertical: 'top',
   },
   modalActionsRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginTop: 8,
+    gap: SpacingScale.sm,
+    marginTop: SpacingScale.sm,
   },
   modalCancelBtn: {
     flex: 1,
-    height: 42,
-    borderRadius: 10,
-    backgroundColor: '#F3F4F6',
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalCancelBtnText: {
-    fontSize: 13,
+    ...Typography.labelL,
     fontFamily: 'P600',
-    color: '#4B5563',
+    color: Palette.neutrals.charcoal,
   },
   modalConfirmBtn: {
     flex: 1.4,
-    height: 42,
-    borderRadius: 10,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalConfirmBtnText: {
-    fontSize: 13,
-    fontFamily: 'P700',
+    ...Typography.labelL,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   attendanceStatusRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginVertical: 8,
+    gap: SpacingScale.sm,
+    marginVertical: SpacingScale.sm,
   },
   attendeePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 5,
-    borderRadius: 14,
-    backgroundColor: '#F3F4F6',
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   attendeePillDone: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#A7F3D0',
+    backgroundColor: Palette.semantic.successLight,
+    borderColor: Palette.primary.lightGreen,
   },
   attendeePillPending: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
+    backgroundColor: Palette.semantic.warningLight,
+    borderColor: Palette.semantic.warningBorder,
   },
   attendeePillText: {
-    fontSize: 11,
+    ...Typography.labelM,
     fontFamily: 'P500',
-    color: '#6B7280',
+    color: Palette.neutrals.ash,
   },
   attendeePillTextDone: {
-    color: '#059669',
+    color: Palette.semantic.successGreen,
     fontFamily: 'P600',
   },
   confirmAttendanceBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#059669',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    backgroundColor: Palette.semantic.successGreen,
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
   },
   confirmAttendanceBtnText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
   },

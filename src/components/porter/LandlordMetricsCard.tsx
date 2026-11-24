@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { LandlordMetricsSummary } from '@/types/porter';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -26,7 +33,7 @@ export function LandlordMetricsCard({ metrics }: LandlordMetricsCardProps) {
     <View style={styles.container}>
       {/* Top Title Bar */}
       <View style={styles.headerRow}>
-        <View>
+        <View style={styles.headerTextCol}>
           <Text style={styles.sectionTitle}>Portfolio Performance</Text>
           <Text style={styles.sectionSub}>Live metrics from verified listings</Text>
         </View>
@@ -35,8 +42,10 @@ export function LandlordMetricsCard({ metrics }: LandlordMetricsCardProps) {
             style={styles.pendingBadge}
             activeOpacity={0.8}
             onPress={() => router.push('/(app)/profile/tenant-invitations')}
+            accessibilityRole="button"
+            accessibilityLabel={`${metrics.pendingApplications} pending applications`}
           >
-            <Ionicons name="mail-unread-outline" size={12} color={Palette.primary.darkGreen} />
+            <Ionicons name="mail-unread-outline" size={14} color={Palette.primary.darkGreen} />
             <Text style={styles.pendingBadgeText}>
               {metrics.pendingApplications} Pending
             </Text>
@@ -49,7 +58,7 @@ export function LandlordMetricsCard({ metrics }: LandlordMetricsCardProps) {
         <View style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Properties</Text>
           <Text style={styles.kpiValue}>{metrics.totalProperties}</Text>
-          <Text style={styles.kpiSub}>Listed on TapRent</Text>
+          <Text style={styles.kpiSub}>Listed on TAPRENT</Text>
         </View>
 
         <View style={styles.kpiCard}>
@@ -105,17 +114,21 @@ export function LandlordMetricsCard({ metrics }: LandlordMetricsCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SpacingScale.sm,
+  },
+  headerTextCol: {
+    flex: 1,
   },
   sectionTitle: {
     ...Typography.bodyM,
@@ -123,25 +136,26 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   sectionSub: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
-    fontSize: 11,
     marginTop: 1,
   },
   pendingBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    gap: 5,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
   },
   pendingBadgeText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
-    fontSize: 11,
   },
   grid: {
     flexDirection: 'row',
@@ -151,18 +165,17 @@ const styles = StyleSheet.create({
   kpiCard: {
     flexBasis: '48%',
     flexGrow: 1,
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: 2,
   },
   kpiLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
-    fontSize: 11,
   },
   kpiValue: {
     ...Typography.h3,
@@ -172,21 +185,19 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   kpiSub: {
-    ...Typography.caption,
-    fontSize: 10,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
   },
   activitiesContainer: {
     paddingTop: SpacingScale.sm,
     borderTopWidth: 1,
-    borderTopColor: Palette.neutrals.border,
+    borderTopColor: Surface.hairline,
     gap: 8,
   },
   activitiesHeader: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
-    fontSize: 12,
   },
   activitiesList: {
     gap: 8,
@@ -199,23 +210,22 @@ const styles = StyleSheet.create({
   activityDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: Radii.pill,
     backgroundColor: Palette.primary.darkGreen,
-    marginTop: 5,
+    marginTop: 6,
   },
   activityTextFlex: {
     flex: 1,
     gap: 2,
   },
   activityDesc: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.ink,
-    lineHeight: 16,
+    lineHeight: 18,
   },
   activityDate: {
-    ...Typography.caption,
-    fontSize: 10,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
   },
 });

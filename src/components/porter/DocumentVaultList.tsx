@@ -12,7 +12,14 @@ import {
   DocumentVaultFilterBar,
   DocumentVaultPaginationFooter,
 } from '@/components/portal/document-vault';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useDocumentVault } from '@/hooks/useDocumentVault';
 import { PorterLeaseSummary } from '@/types/porter';
 
@@ -80,6 +87,9 @@ export function DocumentVaultList({
           onPress={refreshVault}
           disabled={isLoading || isRefreshing}
           activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel="Refresh Document Vault"
+          accessibilityState={{ disabled: isLoading || isRefreshing, busy: isRefreshing }}
         >
           {isRefreshing ? (
             <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
@@ -115,7 +125,7 @@ export function DocumentVaultList({
       ) : isError && documents.length === 0 ? (
         <View style={styles.stateContainer}>
           <View style={styles.errorIconCircle}>
-            <Ionicons name="alert-circle-outline" size={32} color="#B91C1C" />
+            <Ionicons name="alert-circle-outline" size={32} color={Palette.semantic.error} />
           </View>
           <Text style={styles.stateTitle}>Unable to Load Vault</Text>
           <Text style={styles.stateSubtitle}>
@@ -125,6 +135,8 @@ export function DocumentVaultList({
             style={styles.retryBtn}
             onPress={retryVault}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Retry loading Document Vault"
           >
             <Ionicons
               name="refresh-outline"
@@ -157,6 +169,8 @@ export function DocumentVaultList({
               style={styles.secondaryActionBtn}
               onPress={clearFilters}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Reset Filters"
             >
               <Ionicons
                 name="close-circle-outline"
@@ -170,6 +184,8 @@ export function DocumentVaultList({
               style={styles.secondaryActionBtn}
               onPress={onOpenGeneratorPortal}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Open Legal & Document Portal"
             >
               <Ionicons
                 name="add-circle-outline"
@@ -177,7 +193,7 @@ export function DocumentVaultList({
                 color={Palette.primary.darkGreen}
               />
               <Text style={styles.secondaryActionText}>
-                Open Legal & Document Portal
+                Open Legal &amp; Document Portal
               </Text>
             </TouchableOpacity>
           ) : null}
@@ -186,11 +202,17 @@ export function DocumentVaultList({
         <View style={styles.listContainer}>
           {isError && errorMessage ? (
             <View style={styles.inlineErrorBanner}>
-              <Ionicons name="alert-circle-outline" size={16} color="#B91C1C" />
+              <Ionicons name="alert-circle-outline" size={16} color={Palette.semantic.error} />
               <Text style={styles.inlineErrorText} numberOfLines={2}>
                 {errorMessage}
               </Text>
-              <TouchableOpacity onPress={retryVault} activeOpacity={0.75}>
+              <TouchableOpacity
+                onPress={retryVault}
+                activeOpacity={0.75}
+                style={styles.inlineRetryBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading Document Vault"
+              >
                 <Text style={styles.inlineRetryText}>Retry</Text>
               </TouchableOpacity>
             </View>
@@ -220,18 +242,18 @@ export function DocumentVaultList({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: SpacingScale.md,
   },
   headerTextCol: {
     flex: 1,
@@ -243,16 +265,17 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   subtitle: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
-    fontSize: 11,
-    lineHeight: 16,
+    lineHeight: 18,
   },
   refreshBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: Palette.primary.paleGreen,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -267,13 +290,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: SpacingScale.xl,
     paddingHorizontal: SpacingScale.md,
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: '#F3F4F6',
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -281,8 +304,8 @@ const styles = StyleSheet.create({
   errorIconCircle: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: '#FEF2F2',
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.errorLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -290,70 +313,75 @@ const styles = StyleSheet.create({
   stateTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
-    color: '#374151',
+    color: Palette.neutrals.charcoal,
     textAlign: 'center',
   },
   stateSubtitle: {
     ...Typography.bodyS,
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    lineHeight: 18,
-    fontSize: 12,
+    lineHeight: 19,
   },
   retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
     backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
-    marginTop: 6,
+    paddingHorizontal: SpacingScale.lg,
+    borderRadius: Radii.md,
+    marginTop: SpacingScale.xs,
   },
   retryBtnText: {
-    ...Typography.bodyS,
-    fontFamily: 'P700',
-    fontSize: 12,
+    ...Typography.labelL,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   secondaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderWidth: 1,
     borderColor: Palette.primary.darkGreen,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 12,
-    marginTop: 6,
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
+    marginTop: SpacingScale.xs,
   },
   secondaryActionText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    fontSize: 12,
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },
   inlineErrorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#FEF2F2',
+    gap: SpacingScale.sm,
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: 12,
-    padding: 10,
+    borderColor: Palette.semantic.errorBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
   },
   inlineErrorText: {
-    ...Typography.caption,
-    fontSize: 11,
-    color: '#B91C1C',
+    ...Typography.bodyS,
+    color: Palette.semantic.error,
     flex: 1,
   },
+  inlineRetryBtn: {
+    minHeight: TouchTarget.min,
+    minWidth: TouchTarget.min,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: SpacingScale.sm,
+  },
   inlineRetryText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P700',
-    fontSize: 11,
-    color: '#B91C1C',
+    color: Palette.semantic.error,
   },
 });

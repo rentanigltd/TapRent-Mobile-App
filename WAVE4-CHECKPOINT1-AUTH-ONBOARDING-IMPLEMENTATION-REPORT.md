@@ -5,7 +5,7 @@
 **Milestone:** Wave 4 — Checkpoint 1 (Auth & Onboarding)  
 **Authorization:** GROUP A + GROUP B APPROVED  
 **Design Language:** Architectural Calm  
-**Status:** `IMPLEMENTATION COMPLETE — MANUAL DEVICE QA PENDING`  
+**Status:** `ACCEPTED — OWNER QA PASSED (10/10) — CHECKPOINT CLOSED`
 
 ---
 
@@ -13,7 +13,7 @@
 
 Wave 4 Checkpoint 1 aligns all six RENTA authentication and onboarding routes and their six supporting shared Auth components with the accepted **Architectural Calm** design system from Waves 1–3, while delivering the owner-approved **Group B** usability improvements (onboarding Skip/Next navigation, two-step signup progress indicator, safe account-type back navigation, responsive OTP input with native iOS/Android autofill hints and UI-only resend cooldown, and honest social-auth placeholder messaging).
 
-All existing backend authentication API contracts, `Expo SecureStore` session and biometric keys, `BiometricProvider` security invariants, dual-mode OTP verification flows, and the four-role taxonomy (`Tenant`, `Landlord`, `Agent`, `Service Provider`) remain 100% preserved. Automated verification passed (`tsc` exit `0`, targeted ESLint `0` errors / `0` warnings, `test_wave4_checkpoint1_auth_onboarding.mjs` `52/52`, `test_legal_practitioner_removal.mjs` `30/30`, `test_client_r03.mjs` `13/13`, `test_more_refactor.mjs` `21/21`, `test_message_refactor.mjs` `29/29`), with two pre-existing Wave 3 static assertions documented transparently in Section 20. Physical-device QA (`QA-01` through `QA-10`) remains `NOT RUN` pending owner execution.
+All existing backend authentication API contracts, `Expo SecureStore` session and biometric keys, `BiometricProvider` security invariants, dual-mode OTP verification flows, and the four-role taxonomy (`Tenant`, `Landlord`, `Agent`, `Service Provider`) remain 100% preserved. Automated verification passed (`tsc` exit `0`, targeted ESLint `0` errors / `0` warnings, `test_wave4_checkpoint1_auth_onboarding.mjs` `52/52`, `test_legal_practitioner_removal.mjs` `30/30`, `test_client_r03.mjs` `13/13`, `test_more_refactor.mjs` `21/21`, `test_message_refactor.mjs` `29/29`), with two pre-existing Wave 3 static assertions documented transparently in Section 20. Owner QA (`QA-01` through `QA-10`) passed **10/10** with zero observations or defects, and Wave 4 Checkpoint 1 is **ACCEPTED & CLOSED** as of **2026-11-24**.
 
 ---
 
@@ -208,20 +208,22 @@ Recorded via read-only Git commands prior to any edits:
 
 ---
 
-## 21. Physical-Device QA Gate (All Initially `NOT RUN`)
+## 21. Physical-Device / Simulator QA Gate (Owner QA: 10/10 PASS)
 
-| ID | Physical-Device Scenario | Status |
+| ID | Physical-Device / Simulator Scenario | Final Result |
 |---|---|---|
-| QA-01 | Fresh installation shows the four onboarding slides; Next, Skip and Get Started work; returning user skips onboarding | **NOT RUN** |
-| QA-02 | Login works with valid/invalid credentials; errors and keyboard behavior are correct; Apple/Google taps show honest informational toasts | **NOT RUN** |
-| QA-03 | Biometric sign-in works when supported; cancellation does not loop; manual login remains available | **NOT RUN** |
-| QA-04 | Deleted-account restoration remains functional using an appropriate test account | **NOT RUN** |
-| QA-05 | Signup Step 1 and Step 2 display correctly, validate correctly, show `Step 1/2 of 2`, and preserve entered information on Step 2 back | **NOT RUN** |
-| QA-06 | Account Type displays four correct roles, RENTA branding, accessible trades and safe back navigation preserving Signup state | **NOT RUN** |
-| QA-07 | Signup phone OTP verification, six-digit entry, paste/autofill and 30s UI resend cooldown work | **NOT RUN** |
-| QA-08 | Forgot Password → reset OTP → new password → login completes correctly | **NOT RUN** |
-| QA-09 | Six Auth screens remain readable, accessible and keyboard-safe on narrow Android and iOS viewports (`320px–360px`) | **NOT RUN** |
-| QA-10 | Existing authenticated redirects, session persistence, role-specific navigation and accepted Waves 1–3 behavior remain unchanged | **NOT RUN** |
+| QA-01 | Fresh installation shows the four onboarding slides; Next, Skip and Get Started work; returning user skips onboarding | **PASS** |
+| QA-02 | Login works with valid/invalid credentials; errors and keyboard behavior are correct; Apple/Google taps show honest informational toasts | **PASS** |
+| QA-03 | Biometric sign-in works when supported; cancellation does not loop; manual login remains available | **PASS** |
+| QA-04 | Deleted-account restoration remains functional using an appropriate test account | **PASS** |
+| QA-05 | Signup Step 1 and Step 2 display correctly, validate correctly, show `Step 1/2 of 2`, and preserve entered information on Step 2 back | **PASS** |
+| QA-06 | Account Type displays four correct roles, RENTA branding, accessible trades and safe back navigation preserving Signup state | **PASS** |
+| QA-07 | Signup phone OTP verification, six-digit entry, paste/autofill and 30s UI resend cooldown work | **PASS** |
+| QA-08 | Forgot Password → reset OTP → new password → login completes correctly | **PASS** |
+| QA-09 | Six Auth screens remain readable, accessible and keyboard-safe on narrow Android and iOS viewports (`320px–360px`) | **PASS** |
+| QA-10 | Existing authenticated redirects, session persistence, role-specific navigation and accepted Waves 1–3 behavior remain unchanged | **PASS** |
+
+**QA-01 Note:** Initially BLOCKED because onboarding had already been completed and persisted on the iPhone 17 simulator. The owner reset simulator application data and successfully verified all four slides, Next, Skip, Get Started, and returning-user persistence. Final result: PASS. *(Test-environment access issue only; not an application defect. Note: QA-01 retest was executed on the iPhone 17 simulator; this record does not claim additional unexecuted physical-hardware coverage beyond owner-reported QA.)*
 
 ---
 
@@ -261,7 +263,12 @@ Captured via read-only Git commands after all edits and verification:
 
 ## 25. Owner Acceptance Gate
 
-Wave 4 Checkpoint 1 implementation is complete and verified against all automated checks. Final acceptance requires owner execution of **QA-01 through QA-10** on physical iOS and Android devices. No tracker updates or Wave 4 Checkpoint 2 work will begin until owner sign-off.
+- **Accepted scope:** Group A + Group B (six Auth routes completed: `index`, `welcome`, `signup`, `account-type`, `verify-otp`, `forgot-password`).
+- **Owner QA:** **10/10 PASS** (`QA-01` verified on iPhone 17 simulator after resetting application data; `QA-02` through `QA-10` PASS).
+- **Observations:** None.
+- **Corrective implementation required:** None.
+- **Final status:** **ACCEPTED & CLOSED**.
+- **Acceptance date:** `2026-11-24`.
 
-**IMPLEMENTATION COMPLETE — MANUAL DEVICE QA PENDING**
+**ACCEPTED — OWNER QA PASSED (10/10) — CHECKPOINT CLOSED**
 

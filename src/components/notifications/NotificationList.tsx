@@ -1,18 +1,24 @@
 import { NotificationCard } from "@/components/notifications/NotificationCard";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SpacingScale } from "@/constants/theme";
+import { Palette, SpacingScale } from "@/constants/theme";
 import { AppNotification } from "@/types/notification";
 import React from "react";
-import { FlatList, ListRenderItem, StyleSheet } from "react-native";
+import { FlatList, ListRenderItem, RefreshControl, StyleSheet } from "react-native";
 
 interface NotificationListProps {
   notifications: AppNotification[];
   onNotificationPress?: (notification: AppNotification) => void;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  listHeaderComponent?: React.ReactElement | null;
 }
 
 export const NotificationList: React.FC<NotificationListProps> = ({
   notifications,
   onNotificationPress,
+  refreshing = false,
+  onRefresh,
+  listHeaderComponent = null,
 }) => {
   const renderItem: ListRenderItem<AppNotification> = ({ item }) => (
     <NotificationCard notification={item} onPress={onNotificationPress} />
@@ -23,27 +29,38 @@ export const NotificationList: React.FC<NotificationListProps> = ({
       data={notifications}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
+      ListHeaderComponent={listHeaderComponent}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Palette.primary.darkGreen}
+            colors={[Palette.primary.darkGreen]}
+          />
+        ) : undefined
+      }
       contentContainerStyle={[
         styles.listContent,
         notifications.length === 0 && styles.emptyListContent,
       ]}
       showsVerticalScrollIndicator={false}
-      ListEmptyComponent={() => (
+      ListEmptyComponent={
         <EmptyState
           iconName="notifications-off-outline"
-          iconSize={42}
-          title="All Caught Up!"
-          subtitle="You have no new notifications. We'll alert you when there are updates."
+          iconSize={34}
+          title="You're all caught up."
+          subtitle="You have no notifications right now. We'll alert you when there are updates."
         />
-      )}
+      }
     />
   );
 };
 
 const styles = StyleSheet.create({
   listContent: {
-    paddingHorizontal: SpacingScale.md,
-    paddingTop: SpacingScale.md,
+    paddingHorizontal: SpacingScale.base,
+    paddingTop: SpacingScale.base,
     paddingBottom: SpacingScale["3xl"],
   },
   emptyListContent: {

@@ -1,12 +1,21 @@
 import { BatchInspectionSlotModal } from '@/components/landlord/BatchInspectionSlotModal';
+import { EmptyState } from '@/components/ui/empty-state';
 import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
 import { useListings } from '@/hooks/useListings';
 import { useDeletePropertyMutation, useRevalidatePropertyMutation } from '@/services/propertiesApi';
 import { Property } from '@/types/property';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -39,6 +48,8 @@ export default function ListingsScreen() {
   const {
     properties: allProperties,
     isLoading,
+    isFetching,
+    isError,
     refetch,
     handlePropertyPress,
     handleCreatePress,
@@ -203,14 +214,28 @@ export default function ListingsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+
+      {/* Architectural Calm Light Header */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Listings</Text>
-        <TouchableOpacity onPress={handleCreatePress} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="add" size={24} color={Palette.neutrals.white} />
+        <Text style={styles.headerTitle} numberOfLines={1}>My Listings</Text>
+        <TouchableOpacity
+          onPress={handleCreatePress}
+          style={styles.iconBtn}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Add new property listing"
+        >
+          <Ionicons name="add" size={24} color={Palette.primary.darkGreen} />
         </TouchableOpacity>
       </View>
 
@@ -221,6 +246,10 @@ export default function ListingsScreen() {
             key={tab}
             style={[styles.filterChip, statusFilter === tab && styles.filterChipActive]}
             onPress={() => setStatusFilter(tab)}
+            activeOpacity={0.8}
+            accessibilityRole="radio"
+            accessibilityLabel={`${tab.charAt(0).toUpperCase() + tab.slice(1)} listings`}
+            accessibilityState={{ selected: statusFilter === tab }}
           >
             <Text style={[styles.filterChipText, statusFilter === tab && styles.filterChipTextActive]}>
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -236,6 +265,9 @@ export default function ListingsScreen() {
             style={styles.selectAllRow}
             onPress={handleToggleSelectAll}
             activeOpacity={0.7}
+            accessibilityRole="checkbox"
+            accessibilityLabel="Select all listings"
+            accessibilityState={{ checked: allSelected }}
           >
             <Ionicons
               name={allSelected ? 'checkbox' : 'square-outline'}
@@ -253,28 +285,58 @@ export default function ListingsScreen() {
       <View style={styles.content}>
         {isLoading ? (
           <PropertyGridSkeleton count={4} />
+        ) : isError && visibleProperties.length === 0 ? (
+          <EmptyState
+            variant="error"
+            iconName="cloud-offline-outline"
+            title="Unable to Load Listings"
+            subtitle="We couldn't load your TAPRENT listings right now. Check your connection and try again."
+            actionLabel={isFetching ? 'Retrying...' : 'Retry'}
+            onAction={() => refetch()}
+          />
         ) : visibleProperties.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="business-outline" size={48} color={Palette.neutrals.ash} />
-            <Text style={styles.emptyTitle}>No Listings Found</Text>
-            <Text style={styles.emptySubtitle}>
-              {statusFilter === 'all'
+          <EmptyState
+            iconName="business-outline"
+            title="No Listings Found"
+            subtitle={
+              statusFilter === 'all'
                 ? "You haven't posted any property listings yet."
-                : `No listings found in ${statusFilter} tab.`}
-            </Text>
-            <TouchableOpacity style={styles.addPropertyBtn} onPress={handleCreatePress}>
-              <Text style={styles.addPropertyBtnText}>+ Add New Property</Text>
-            </TouchableOpacity>
-          </View>
+                : `No listings found in ${statusFilter} tab.`
+            }
+            actionLabel="+ Add New Property"
+            onAction={handleCreatePress}
+          />
         ) : (
           <FlatList
             data={visibleProperties}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            ListHeaderComponent={
+              isError ? (
+                <View style={styles.staleErrorBanner}>
+                  <Ionicons name="cloud-offline-outline" size={18} color={Palette.semantic.error} />
+                  <Text style={styles.staleErrorText}>
+                    Unable to refresh listings. Showing last loaded items.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.inlineRetryBtn}
+                    onPress={() => refetch()}
+                    disabled={isFetching}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry loading listings"
+                  >
+                    <Text style={styles.inlineRetryText}>
+                      {isFetching ? 'Retrying...' : 'Retry'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null
+            }
             refreshControl={
               <RefreshControl
-                refreshing={isLoading}
+                refreshing={isFetching && !isLoading}
                 onRefresh={refetch}
                 tintColor={Palette.primary.darkGreen}
                 colors={[Palette.primary.darkGreen]}
@@ -299,6 +361,9 @@ export default function ListingsScreen() {
                       <TouchableOpacity
                         onPress={() => handleToggleSelectOne(item.id)}
                         style={styles.checkboxTouchable}
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={`Select ${displayTitle}`}
+                        accessibilityState={{ checked: isSelected }}
                       >
                         <Ionicons
                           name={isSelected ? 'checkbox' : 'square-outline'}
@@ -339,7 +404,7 @@ export default function ListingsScreen() {
 
                           {hasActiveBoost && !isUnpublished && !isUnavailable && (
                             <View style={styles.boostPill}>
-                              <Ionicons name="flash" size={10} color="#B45309" />
+                              <Ionicons name="flash" size={12} color={Palette.semantic.warning} />
                               <Text style={styles.boostPillText}>Boosted</Text>
                             </View>
                           )}
@@ -359,11 +424,11 @@ export default function ListingsScreen() {
                                     ? 'checkmark-circle'
                                     : 'time-outline'
                                 }
-                                size={10}
+                                size={12}
                                 color={
                                   item.revalidation_status === 'validated'
-                                    ? '#047857'
-                                    : '#B45309'
+                                    ? Palette.semantic.successGreen
+                                    : Palette.semantic.warning
                                 }
                               />
                               <Text
@@ -408,8 +473,10 @@ export default function ListingsScreen() {
                         style={styles.actionPillBtn}
                         onPress={() => handleEditProperty(item)}
                         activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${displayTitle}`}
                       >
-                        <Ionicons name="create-outline" size={14} color={Palette.primary.darkGreen} />
+                        <Ionicons name="create-outline" size={15} color={Palette.primary.darkGreen} />
                         <Text style={styles.actionPillText}>Edit</Text>
                       </TouchableOpacity>
 
@@ -417,8 +484,10 @@ export default function ListingsScreen() {
                         style={styles.actionPillBtn}
                         onPress={() => handleOpenSlotModal(item)}
                         activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Configure inspection slots for ${displayTitle}`}
                       >
-                        <Ionicons name="calendar-outline" size={14} color={Palette.primary.darkGreen} />
+                        <Ionicons name="calendar-outline" size={15} color={Palette.primary.darkGreen} />
                         <Text style={styles.actionPillText}>Slots</Text>
                       </TouchableOpacity>
 
@@ -426,9 +495,11 @@ export default function ListingsScreen() {
                         style={[styles.actionPillBtn, styles.actionPillBoost]}
                         onPress={() => handleBoostListing(item)}
                         activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Boost ${displayTitle}`}
                       >
-                        <Ionicons name="flash-outline" size={14} color="#D97706" />
-                        <Text style={[styles.actionPillText, { color: '#B45309' }]}>Boost</Text>
+                        <Ionicons name="flash-outline" size={15} color={Palette.semantic.warning} />
+                        <Text style={[styles.actionPillText, { color: Palette.semantic.warning }]}>Boost</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -436,13 +507,16 @@ export default function ListingsScreen() {
                         onPress={() => handleRevalidateProperty(item)}
                         disabled={revalidatingId === item.id}
                         activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Revalidate ${displayTitle}`}
+                        accessibilityState={{ disabled: revalidatingId === item.id, busy: revalidatingId === item.id }}
                       >
                         {revalidatingId === item.id ? (
                           <ActivityIndicator size="small" color={Palette.primary.darkGreen} />
                         ) : (
                           <Ionicons
                             name="checkmark-done-outline"
-                            size={14}
+                            size={15}
                             color={Palette.primary.darkGreen}
                           />
                         )}
@@ -457,8 +531,10 @@ export default function ListingsScreen() {
                         style={[styles.actionIconOnlyBtn, styles.actionIconDelete]}
                         onPress={() => handleDeleteProperty(item)}
                         activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Remove ${displayTitle}`}
                       >
-                        <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                        <Ionicons name="trash-outline" size={18} color={Palette.semantic.error} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -488,46 +564,58 @@ export default function ListingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
-    padding: 6,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
   },
   filterBar: {
     flexDirection: 'row',
-    backgroundColor: Palette.neutrals.white,
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: 10,
-    gap: 8,
+    backgroundColor: Surface.card,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.sm,
+    gap: SpacingScale.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Surface.hairline,
   },
   filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   filterChipActive: {
     backgroundColor: Palette.primary.darkGreen,
+    borderColor: Palette.primary.darkGreen,
   },
   filterChipText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P500',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
   },
   filterChipTextActive: {
     color: Palette.neutrals.white,
@@ -537,65 +625,103 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.neutrals.white,
-    paddingHorizontal: SpacingScale.md,
-    paddingVertical: 10,
+    backgroundColor: Surface.card,
+    paddingHorizontal: SpacingScale.base,
+    paddingVertical: SpacingScale.xs,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Surface.hairline,
   },
   selectAllRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    minHeight: TouchTarget.min,
+    gap: SpacingScale.sm,
   },
   selectAllText: {
-    fontSize: 13,
+    ...Typography.labelL,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
   content: {
     flex: 1,
-    backgroundColor: '#F8FAF8',
+    backgroundColor: Surface.canvas,
   },
   listContent: {
-    padding: SpacingScale.md,
+    padding: SpacingScale.base,
     gap: SpacingScale.md,
   },
-  listingCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+  staleErrorBanner: {
+    backgroundColor: Palette.semantic.errorLight,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    gap: 12,
+    borderColor: Palette.semantic.errorBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SpacingScale.sm,
+  },
+  staleErrorText: {
+    ...Typography.bodyS,
+    fontFamily: 'P500',
+    color: Palette.semantic.error,
+    flex: 1,
+  },
+  inlineRetryBtn: {
+    minHeight: TouchTarget.min,
+    minWidth: TouchTarget.min,
+    paddingHorizontal: SpacingScale.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.card,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+  },
+  inlineRetryText: {
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.semantic.error,
+  },
+  listingCard: {
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.md,
   },
   listingCardSelected: {
     borderColor: Palette.primary.darkGreen,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Surface.tint,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SpacingScale.sm,
   },
   cardContentTouchable: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SpacingScale.md,
   },
   checkboxTouchable: {
-    padding: 4,
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: -SpacingScale.sm,
   },
   propertyThumb: {
     width: 80,
     height: 80,
-    borderRadius: 12,
-    backgroundColor: '#E5E7EB',
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
   },
   propertyMetaCol: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   statusBadgeRow: {
     flexDirection: 'row',
@@ -603,38 +729,38 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
   },
   statusBadgeAvailable: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: Palette.semantic.successBg,
   },
   statusBadgeUnavailable: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Palette.semantic.errorBg,
   },
   statusBadgeText: {
-    fontSize: 10,
+    ...Typography.labelM,
     fontFamily: 'P600',
   },
   statusBadgeTextAvailable: {
-    color: '#065F46',
+    color: Palette.primary.darkGreen,
   },
   statusBadgeTextUnavailable: {
-    color: '#991B1B',
+    color: Palette.semantic.error,
   },
   propertyTitle: {
-    fontSize: 14,
+    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
   propertyLocation: {
-    fontSize: 12,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
   propertyPrice: {
-    fontSize: 14,
+    ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.primary.darkGreen,
   },
@@ -642,131 +768,108 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: SpacingScale.xs,
   },
   inspectionFeeTag: {
-    fontSize: 11,
-    fontFamily: 'P600',
+    ...Typography.bodyS,
+    fontFamily: 'P500',
     color: Palette.neutrals.ash,
   },
   boostPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    backgroundColor: Palette.semantic.warningBg,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
   },
   boostPillText: {
-    fontSize: 10,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: '#92400E',
+    color: Palette.semantic.warning,
   },
   revalidationPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
   },
   revalidationPillValid: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Palette.semantic.successLight,
   },
   revalidationPillDue: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
   },
   revalidationPillText: {
-    fontSize: 10,
+    ...Typography.labelM,
     fontFamily: 'P600',
   },
   revalidationPillTextValid: {
-    color: '#047857',
+    color: Palette.semantic.successGreen,
   },
   revalidationPillTextDue: {
-    color: '#B45309',
+    color: Palette.semantic.warning,
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-    paddingTop: 10,
-    marginTop: 2,
-    gap: 8,
+    borderTopColor: Surface.hairline,
+    paddingTop: SpacingScale.sm,
+    gap: SpacingScale.sm,
   },
   actionsLeftGroup: {
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   actionsRightGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
   },
   actionPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   actionPillBoost: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningLight,
+    borderColor: Palette.semantic.warningBorder,
   },
   actionPillRevalidate: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Surface.tint,
+    borderColor: Palette.primary.lightGreen,
   },
   actionPillText: {
-    fontSize: 12,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
   },
   actionIconOnlyBtn: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: '#F9FAFB',
+    minWidth: TouchTarget.min,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionIconDelete: {
-    backgroundColor: '#FEE2E2',
-  },
-  emptyState: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: SpacingScale.xl,
-    gap: 12,
-  },
-  emptyTitle: {
-    ...Typography.h3,
-    fontFamily: 'P700',
-    color: Palette.neutrals.ink,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    fontFamily: 'P400',
-    color: Palette.neutrals.ash,
-    textAlign: 'center',
-  },
-  addPropertyBtn: {
-    backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginTop: 8,
-  },
-  addPropertyBtnText: {
-    color: Palette.neutrals.white,
-    fontSize: 14,
-    fontFamily: 'P700',
+    backgroundColor: Palette.semantic.errorLight,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
   },
 });

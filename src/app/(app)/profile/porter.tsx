@@ -6,13 +6,21 @@ import {
   PorterTicketsList,
   TenantLeaseCard,
 } from '@/components/porter';
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { usePorterHub } from '@/hooks/usePorterHub';
 import {
   useAssignOfflineTenantMutation,
   useTerminateTenancyMutation,
 } from '@/services/landlordApi';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -123,7 +131,7 @@ export default function PorterScreen() {
 
   const [assignModalVisible, setAssignModalVisible] = useState(false);
   const [selectedPropertyToAssign, setSelectedPropertyToAssign] = useState<PropertyRecordItem | null>(null);
-  const [assignForm, setAssignForm] = useState({
+  const [assignForm, setAssignForm] = useState(() => ({
     tenant_name: '',
     tenant_email: '',
     tenant_phone: '',
@@ -131,7 +139,7 @@ export default function PorterScreen() {
     rent_amount: '',
     start_date: new Date().toISOString().split('T')[0],
     end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-  });
+  }));
 
   // Map vacant properties from real myProperties (properties with no active tenant)
   const occupiedPropertyIds = React.useMemo(() => {
@@ -208,26 +216,33 @@ export default function PorterScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header Bar */}
+      <StatusBar style="dark" />
+
+      {/* Architectural Calm Light Header */}
       <View style={styles.headerBar}>
         <TouchableOpacity
           onPress={() => router.back()}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="arrow-back" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Portal</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>My Portal</Text>
         <TouchableOpacity
           onPress={() => toast.info('Manage Leases, Occupancies, Vacancies, and Legal Documents.')}
           style={styles.iconBtn}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Portal help"
         >
-          <Ionicons name="help-circle-outline" size={22} color={Palette.neutrals.white} />
+          <Ionicons name="help-circle-outline" size={22} color={Palette.neutrals.ink} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -250,11 +265,14 @@ export default function PorterScreen() {
         />
 
         {/* Tab Switcher */}
-        <View style={styles.tabsContainer}>
+        <View style={styles.tabsContainer} accessibilityRole="tablist">
           <TouchableOpacity
             style={[styles.tabBtn, activeTab === 'overview' && styles.tabBtnActive]}
             onPress={() => setActiveTab('overview')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityLabel="Overview"
+            accessibilityState={{ selected: activeTab === 'overview' }}
           >
             <Text style={[styles.tabBtnText, activeTab === 'overview' && styles.tabBtnTextActive]}>
               Overview
@@ -265,6 +283,15 @@ export default function PorterScreen() {
             style={[styles.tabBtn, activeTab === 'tickets' && styles.tabBtnActive]}
             onPress={() => setActiveTab('tickets')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityLabel={
+              (accountType === 'Landlord' || accountType === 'Agent')
+                ? 'Ticket Review'
+                : accountType === 'Service Provider'
+                  ? 'Jobs'
+                  : 'Tickets'
+            }
+            accessibilityState={{ selected: activeTab === 'tickets' }}
           >
             <Text style={[styles.tabBtnText, activeTab === 'tickets' && styles.tabBtnTextActive]}>
               {(accountType === 'Landlord' || accountType === 'Agent')
@@ -280,9 +307,12 @@ export default function PorterScreen() {
             style={[styles.tabBtn, activeTab === 'documents' && styles.tabBtnActive]}
             onPress={() => setActiveTab('documents')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityLabel="Files and Vault"
+            accessibilityState={{ selected: activeTab === 'documents' }}
           >
             <Text style={[styles.tabBtnText, activeTab === 'documents' && styles.tabBtnTextActive]}>
-              Files & Vault
+              Files &amp; Vault
             </Text>
           </TouchableOpacity>
         </View>
@@ -325,6 +355,8 @@ export default function PorterScreen() {
                       style={styles.addTenantBtn}
                       activeOpacity={0.8}
                       onPress={() => router.push('/(app)/profile/add-tenant')}
+                      accessibilityRole="button"
+                      accessibilityLabel="Add Tenant"
                     >
                       <Ionicons name="person-add" size={14} color={Palette.neutrals.white} />
                       <Text style={styles.addTenantBtnText}>Add Tenant</Text>
@@ -339,6 +371,9 @@ export default function PorterScreen() {
                         propertyViewFilter === 'Occupied' && styles.filterPillActive,
                       ]}
                       onPress={() => setPropertyViewFilter('Occupied')}
+                      accessibilityRole="radio"
+                      accessibilityLabel={`Occupied Properties (${tenantRoster.length})`}
+                      accessibilityState={{ selected: propertyViewFilter === 'Occupied' }}
                     >
                       <Text
                         style={[
@@ -346,7 +381,7 @@ export default function PorterScreen() {
                           propertyViewFilter === 'Occupied' && styles.filterPillTextActive,
                         ]}
                       >
-                        Occupied Properties ({tenantRoster.length})
+                        Occupied ({tenantRoster.length})
                       </Text>
                     </TouchableOpacity>
 
@@ -356,6 +391,9 @@ export default function PorterScreen() {
                         propertyViewFilter === 'Vacant' && styles.filterPillActive,
                       ]}
                       onPress={() => setPropertyViewFilter('Vacant')}
+                      accessibilityRole="radio"
+                      accessibilityLabel={`Vacant Properties (${vacantProperties.length})`}
+                      accessibilityState={{ selected: propertyViewFilter === 'Vacant' }}
                     >
                       <Text
                         style={[
@@ -363,7 +401,7 @@ export default function PorterScreen() {
                           propertyViewFilter === 'Vacant' && styles.filterPillTextActive,
                         ]}
                       >
-                        Vacant Properties ({vacantProperties.length})
+                        Vacant ({vacantProperties.length})
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -379,15 +417,21 @@ export default function PorterScreen() {
                               : 'alert-circle-outline'
                           }
                           size={36}
-                          color={tenantsErrorInfo.kind === 'forbidden' ? '#B45309' : '#DC2626'}
+                          color={
+                            tenantsErrorInfo.kind === 'forbidden'
+                              ? Palette.semantic.warning
+                              : Palette.semantic.error
+                          }
                         />
                         <Text style={styles.emptyRosterTitle}>{tenantsErrorInfo.title}</Text>
                         <Text style={styles.emptyRosterSubtitle}>{tenantsErrorInfo.message}</Text>
                         {tenantsErrorInfo.canRetry && (
                           <TouchableOpacity
-                            style={[styles.addTenantBtn, { marginTop: 12 }]}
+                            style={[styles.addTenantBtn, { marginTop: SpacingScale.md }]}
                             activeOpacity={0.8}
                             onPress={retryTenants}
+                            accessibilityRole="button"
+                            accessibilityLabel="Retry loading tenant roster"
                           >
                             <Ionicons name="refresh-outline" size={14} color={Palette.neutrals.white} />
                             <Text style={styles.addTenantBtnText}>Retry</Text>
@@ -468,6 +512,8 @@ export default function PorterScreen() {
                                 <TouchableOpacity
                                   style={styles.tenantActionBtn}
                                   activeOpacity={0.7}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Chat with ${tenant.name}`}
                                   onPress={() => {
                                     router.push({
                                       pathname: '/(app)/message/details',
@@ -479,22 +525,26 @@ export default function PorterScreen() {
                                     });
                                   }}
                                 >
-                                  <Ionicons name="chatbubble-ellipses-outline" size={14} color={Palette.primary.darkGreen} />
+                                  <Ionicons name="chatbubble-ellipses-outline" size={15} color={Palette.primary.darkGreen} />
                                   <Text style={styles.tenantActionText}>Chat</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
                                   style={styles.tenantActionBtn}
                                   activeOpacity={0.7}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Invite ${tenant.name}`}
                                   onPress={() => router.push('/(app)/profile/tenant-invitations')}
                                 >
-                                  <Ionicons name="mail-outline" size={14} color="#2563EB" />
-                                  <Text style={[styles.tenantActionText, { color: '#2563EB' }]}>Invite</Text>
+                                  <Ionicons name="mail-outline" size={15} color={Palette.semantic.brandBlue} />
+                                  <Text style={[styles.tenantActionText, { color: Palette.semantic.brandBlue }]}>Invite</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
                                   style={styles.tenantActionBtn}
                                   activeOpacity={0.7}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Edit tenancy for ${tenant.name}`}
                                   onPress={() => {
                                     setSelectedTenancyToEdit(tenant.rawItem as TenancyRecordItem);
                                     setEditUnitNumber(tenant.unitNumber);
@@ -502,30 +552,34 @@ export default function PorterScreen() {
                                     setEditModalVisible(true);
                                   }}
                                 >
-                                  <Ionicons name="create-outline" size={14} color="#D97706" />
-                                  <Text style={[styles.tenantActionText, { color: '#D97706' }]}>Edit</Text>
+                                  <Ionicons name="create-outline" size={15} color={Palette.semantic.warning} />
+                                  <Text style={[styles.tenantActionText, { color: Palette.semantic.warning }]}>Edit</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
                                   style={styles.tenantActionBtn}
                                   activeOpacity={0.7}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Documents for ${tenant.name}`}
                                   onPress={() => router.push('/(app)/profile/portal?isExternal=true')}
                                 >
-                                  <Ionicons name="document-text-outline" size={14} color="#7C3AED" />
-                                  <Text style={[styles.tenantActionText, { color: '#7C3AED' }]}>Docs</Text>
+                                  <Ionicons name="document-text-outline" size={15} color={Palette.primary.forestGreen} />
+                                  <Text style={[styles.tenantActionText, { color: Palette.primary.forestGreen }]}>Docs</Text>
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
                                   style={[styles.tenantActionBtn, styles.tenantActionBtnDanger]}
                                   activeOpacity={0.7}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Terminate tenancy for ${tenant.name}`}
                                   onPress={() => {
                                     setSelectedTenancyToTerminate({ id: tenant.id, name: tenant.name });
                                     setTerminateReason('');
                                     setTerminateModalVisible(true);
                                   }}
                                 >
-                                  <Ionicons name="trash-outline" size={14} color="#DC2626" />
-                                  <Text style={[styles.tenantActionText, { color: '#DC2626' }]}>Terminate</Text>
+                                  <Ionicons name="trash-outline" size={15} color={Palette.semantic.error} />
+                                  <Text style={[styles.tenantActionText, { color: Palette.semantic.error }]}>Terminate</Text>
                                 </TouchableOpacity>
                               </ScrollView>
                             </View>
@@ -559,7 +613,7 @@ export default function PorterScreen() {
                           <View key={prop.id} style={styles.vacantItemCard}>
                             <View style={styles.vacantHeaderRow}>
                               <View style={styles.vacantIconCircle}>
-                                <Ionicons name="key-outline" size={16} color="#2563EB" />
+                                <Ionicons name="key-outline" size={16} color={Palette.semantic.brandBlue} />
                               </View>
                               <View style={{ flex: 1 }}>
                                 <Text style={styles.vacantTitle}>{prop.title}</Text>
@@ -646,7 +700,7 @@ export default function PorterScreen() {
           <View style={styles.modalContent}>
             <View style={styles.modalHeaderRow}>
               <View style={styles.dangerIconCircle}>
-                <Ionicons name="alert-circle-outline" size={22} color="#DC2626" />
+                <Ionicons name="alert-circle-outline" size={22} color={Palette.semantic.error} />
               </View>
               <Text style={styles.modalTitle}>Terminate Tenancy</Text>
             </View>
@@ -682,7 +736,7 @@ export default function PorterScreen() {
                 disabled={isTerminating}
               >
                 {isTerminating ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
                 ) : (
                   <Text style={styles.modalConfirmText}>Confirm Termination</Text>
                 )}
@@ -840,7 +894,7 @@ export default function PorterScreen() {
                 disabled={isAssigning}
               >
                 {isAssigning ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
                 ) : (
                   <Text style={styles.modalConfirmText}>Assign Tenant</Text>
                 )}
@@ -856,52 +910,68 @@ export default function PorterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.primary.darkGreen,
+    backgroundColor: Surface.card,
   },
   headerBar: {
-    height: 56,
-    backgroundColor: Palette.primary.darkGreen,
+    minHeight: 56,
+    backgroundColor: Surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Surface.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SpacingScale.md,
   },
   iconBtn: {
-    padding: 6,
+    width: TouchTarget.min,
+    height: TouchTarget.min,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
     ...Typography.h3,
     fontFamily: 'P700',
-    color: Palette.neutrals.white,
+    color: Palette.neutrals.ink,
+    flex: 1,
+    textAlign: 'center',
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: Surface.canvas,
   },
   scrollContent: {
-    backgroundColor: Palette.neutrals.offWhite,
-    paddingHorizontal: SpacingScale.md,
+    backgroundColor: Surface.canvas,
+    paddingHorizontal: SpacingScale.base,
     paddingVertical: SpacingScale.lg,
-    gap: SpacingScale.md,
+    gap: SpacingScale.base,
     flexGrow: 1,
   },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 14,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.md,
     padding: 4,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
+    gap: 4,
   },
   tabBtn: {
     flex: 1,
-    paddingVertical: 10,
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 10,
+    paddingHorizontal: SpacingScale.xs,
+    borderRadius: Radii.sm,
   },
   tabBtnActive: {
     backgroundColor: Palette.primary.darkGreen,
   },
   tabBtnText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 13,
     color: Palette.neutrals.ash,
+    textAlign: 'center',
   },
   tabBtnTextActive: {
     color: Palette.neutrals.white,
@@ -911,29 +981,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 8,
+    gap: SpacingScale.sm,
+    paddingVertical: SpacingScale.sm,
   },
   loadingText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
   },
   tabContent: {
-    gap: SpacingScale.md,
+    gap: SpacingScale.base,
   },
   rosterCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   rosterHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
-    gap: 8,
+    marginBottom: SpacingScale.md,
+    gap: SpacingScale.sm,
   },
   rosterHeaderTitleCol: {
     flex: 1,
@@ -945,7 +1015,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   rosterCardSub: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
@@ -953,36 +1023,39 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
     flexShrink: 0,
   },
   addTenantBtnText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   filterPillsRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 14,
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
+    marginBottom: SpacingScale.md,
   },
   filterPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.subtle,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   filterPillActive: {
-    backgroundColor: Palette.primary.paleGreen,
+    backgroundColor: Surface.tint,
     borderColor: Palette.primary.darkGreen,
   },
   filterPillText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P500',
     color: Palette.neutrals.ash,
   },
@@ -991,26 +1064,26 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   rosterList: {
-    gap: 12,
+    gap: SpacingScale.md,
   },
   tenantItemCard: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    gap: 8,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
   tenantItemHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SpacingScale.sm,
   },
   tenantAvatarCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Palette.primary.paleGreen,
+    width: 36,
+    height: 36,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1020,7 +1093,7 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   tenantPhone: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
@@ -1029,52 +1102,48 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tenancyStatusBadge: {
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm,
   },
   tenancyStatusBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    fontSize: 9,
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },
   paymentBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   paymentBadgeNeutral: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
   },
   paymentBadgePaid: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Palette.semantic.successBg,
   },
   paymentBadgeDue: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Palette.semantic.warningBg,
   },
   paymentBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    fontSize: 10,
-  },
-  paymentBadgeTextNeutral: {
-    color: '#4B5563',
+    ...Typography.labelM,
     fontFamily: 'P600',
   },
+  paymentBadgeTextNeutral: {
+    color: Palette.neutrals.slate,
+  },
   paymentBadgeTextPaid: {
-    color: '#15803D',
+    color: Palette.semantic.successGreen,
   },
   paymentBadgeTextDue: {
-    color: '#B45309',
+    color: Palette.semantic.warning,
   },
   tenantCountdownSub: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P500',
-    fontSize: 10,
     color: Palette.neutrals.charcoal,
     marginTop: 1,
   },
@@ -1084,7 +1153,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   unitMetaText: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P500',
     color: Palette.neutrals.charcoal,
   },
@@ -1092,9 +1161,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 6,
+    paddingTop: SpacingScale.sm,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Surface.hairline,
   },
   tenantRentText: {
     ...Typography.bodyS,
@@ -1102,62 +1171,62 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   tenantLeasePeriod: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
   tenantActionToolbarWrapper: {
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    paddingTop: 8,
+    borderTopColor: Surface.hairline,
+    paddingTop: SpacingScale.sm,
     marginTop: 2,
   },
   tenantActionToolbar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: SpacingScale.sm,
     paddingRight: 4,
   },
   tenantActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 6,
-    backgroundColor: Palette.neutrals.white,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    gap: 5,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Surface.hairline,
     flexShrink: 0,
   },
   tenantActionBtnDanger: {
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FEF2F2',
+    borderColor: Palette.semantic.errorBorder,
+    backgroundColor: Palette.semantic.errorLight,
   },
   tenantActionText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 11,
     color: Palette.primary.darkGreen,
   },
   vacantItemCard: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    gap: 8,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.sm,
   },
   vacantHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SpacingScale.sm,
   },
   vacantIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#EFF6FF',
+    width: 36,
+    height: 36,
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.infoLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1167,26 +1236,26 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   vacantUnit: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
   },
   vacantBadge: {
-    backgroundColor: '#DBEAFE',
-    paddingHorizontal: 8,
+    backgroundColor: Palette.semantic.infoLight,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: Radii.sm,
   },
   vacantBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
-    color: '#1D4ED8',
-    fontSize: 10,
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.semantic.brandBlue,
   },
   vacantFooterRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SpacingScale.sm,
   },
   vacantPriceText: {
     ...Typography.bodyS,
@@ -1197,35 +1266,37 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.primary.darkGreen,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    gap: 5,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
   },
   assignTenantBtnText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
   emptyRosterBox: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 16,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    paddingVertical: 36,
-    paddingHorizontal: 20,
+    borderColor: Surface.hairline,
+    paddingVertical: SpacingScale['2xl'],
+    paddingHorizontal: SpacingScale.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   emptyRosterTitle: {
     ...Typography.bodyM,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
     marginTop: 4,
+    textAlign: 'center',
   },
   emptyRosterSubtitle: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
     textAlign: 'center',
@@ -1238,25 +1309,25 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: SpacingScale.lg,
   },
   modalContent: {
     width: '100%',
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: 20,
-    gap: 12,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.lg,
+    gap: SpacingScale.md,
   },
   modalHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: SpacingScale.sm,
   },
   dangerIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FEE2E2',
+    width: 38,
+    height: 38,
+    borderRadius: Radii.pill,
+    backgroundColor: Palette.semantic.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1269,57 +1340,63 @@ const styles = StyleSheet.create({
     ...Typography.bodyS,
     fontFamily: 'P400',
     color: Palette.neutrals.ash,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   inputLabel: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
     marginTop: 4,
   },
   modalTextInput: {
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: Surface.inputBorder,
+    borderRadius: Radii.md,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.sm,
     fontFamily: 'P400',
     fontSize: 14,
     color: Palette.neutrals.ink,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Surface.subtle,
   },
   modalFooterRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 10,
-    marginTop: 8,
+    gap: SpacingScale.sm,
+    marginTop: SpacingScale.sm,
   },
   modalCancelBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#F3F4F6',
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.subtle,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
   },
   modalCancelText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
-    color: Palette.neutrals.ash,
+    color: Palette.neutrals.charcoal,
   },
   modalConfirmDangerBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#DC2626',
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.semantic.error,
   },
   modalConfirmPrimaryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
+    minHeight: TouchTarget.min,
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
     backgroundColor: Palette.primary.darkGreen,
   },
   modalConfirmText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
 });

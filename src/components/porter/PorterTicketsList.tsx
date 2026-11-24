@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { MaintenanceTicket } from '@/types/porter';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
@@ -53,22 +60,22 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
   const getUrgencyBadge = (urgency: MaintenanceTicket['urgency']) => {
     switch (urgency) {
       case 'emergency':
-        return { label: 'Emergency', bg: '#FEE2E2', text: Palette.semantic.error };
+        return { label: 'Emergency', bg: Palette.semantic.errorBg, text: Palette.semantic.error };
       case 'urgent':
-        return { label: 'Urgent', bg: '#FEF3C7', text: '#B45309' };
+        return { label: 'Urgent', bg: Palette.semantic.warningBg, text: Palette.semantic.warning };
       default:
-        return { label: 'Normal', bg: '#F3F4F6', text: Palette.neutrals.charcoal };
+        return { label: 'Normal', bg: Surface.subtle, text: Palette.neutrals.charcoal };
     }
   };
 
   const getStatusBadge = (status: MaintenanceTicket['status']) => {
     switch (status) {
       case 'resolved':
-        return { label: 'Resolved', bg: '#DCFCE7', text: Palette.semantic.successGreen };
+        return { label: 'Resolved', bg: Palette.semantic.successBg, text: Palette.semantic.successGreen };
       case 'in_progress':
-        return { label: 'In Progress', bg: Palette.primary.paleGreen, text: Palette.primary.darkGreen };
+        return { label: 'In Progress', bg: Surface.tint, text: Palette.primary.darkGreen };
       default:
-        return { label: 'Submitted', bg: '#E0F2FE', text: '#0284C7' };
+        return { label: 'Submitted', bg: Palette.semantic.infoLight, text: Palette.semantic.info };
     }
   };
 
@@ -76,7 +83,7 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
     <View style={styles.container}>
       {/* Header with New Request CTA */}
       <View style={styles.headerRow}>
-        <View>
+        <View style={styles.headerTextCol}>
           <Text style={styles.title}>Maintenance Requests</Text>
           <Text style={styles.subtitle}>Track and manage your repair requests</Text>
         </View>
@@ -86,6 +93,8 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
             style={styles.newBtn}
             activeOpacity={0.8}
             onPress={handleCreateRequest}
+            accessibilityRole="button"
+            accessibilityLabel="New Issue"
           >
             <Ionicons name="add" size={16} color={Palette.neutrals.white} />
             <Text style={styles.newBtnText}>New Issue</Text>
@@ -97,17 +106,19 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
       {tickets.length === 0 ? (
         <View style={styles.emptyContainer}>
           <View style={styles.emptyIconBox}>
-            <Ionicons name="checkmark-done-circle-outline" size={40} color={Palette.primary.darkGreen} />
+            <Ionicons name="checkmark-done-circle-outline" size={36} color={Palette.primary.darkGreen} />
           </View>
           <Text style={styles.emptyTitle}>No Open Requests</Text>
           <Text style={styles.emptySubtitle}>
-            Your taprent property has no ongoing repair or service tickets at this time.
+            Your TAPRENT property has no ongoing repair or service tickets at this time.
           </Text>
           {canCreate && (
             <TouchableOpacity
               style={styles.emptyCta}
               activeOpacity={0.8}
               onPress={handleCreateRequest}
+              accessibilityRole="button"
+              accessibilityLabel="Report a Maintenance Issue"
             >
               <Ionicons name="construct-outline" size={16} color={Palette.primary.darkGreen} />
               <Text style={styles.emptyCtaText}>Report a Maintenance Issue</Text>
@@ -183,6 +194,8 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
                       style={styles.contactBtn}
                       activeOpacity={0.8}
                       onPress={() => handleOpenChat(ticket.conversationId || ticket.id, ticket.tradeLabel)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Chat with ${ticket.assignedArtisan.name}`}
                     >
                       <Ionicons name="chatbubble-outline" size={14} color={Palette.primary.darkGreen} />
                       <Text style={styles.contactBtnText}>Chat</Text>
@@ -200,17 +213,21 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SpacingScale.sm,
+  },
+  headerTextCol: {
+    flex: 1,
   },
   title: {
     ...Typography.bodyM,
@@ -218,22 +235,22 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   subtitle: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
-    fontSize: 11,
     marginTop: 1,
   },
   newBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    gap: 5,
     backgroundColor: Palette.primary.darkGreen,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
   },
   newBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
@@ -241,19 +258,21 @@ const styles = StyleSheet.create({
     gap: SpacingScale.sm,
   },
   ticketCard: {
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.sm,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: SpacingScale.sm,
   },
   tradeFlex: {
+    flex: 1,
     gap: 2,
   },
   tradeName: {
@@ -262,28 +281,28 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   ticketDate: {
-    ...Typography.caption,
-    fontSize: 10,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
   },
   badgesGroup: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
   },
   badgePill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: Radii.sm,
   },
   badgeText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 10,
   },
   description: {
     ...Typography.bodyS,
     color: Palette.neutrals.charcoal,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   photosRow: {
     flexDirection: 'row',
@@ -292,18 +311,18 @@ const styles = StyleSheet.create({
   photoThumb: {
     width: 52,
     height: 52,
-    borderRadius: 8,
-    backgroundColor: Palette.neutrals.border,
+    borderRadius: Radii.sm,
+    backgroundColor: Surface.muted,
   },
   artisanCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.neutrals.white,
-    padding: 8,
-    borderRadius: 10,
+    backgroundColor: Surface.card,
+    padding: SpacingScale.sm,
+    borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
-    gap: 8,
+    borderColor: Surface.hairline,
+    gap: SpacingScale.sm,
     marginTop: 2,
   },
   artisanIcon: {
@@ -314,40 +333,41 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   artisanName: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     fontFamily: 'P700',
     color: Palette.neutrals.ink,
   },
   artisanTrade: {
-    ...Typography.caption,
-    fontSize: 10,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
   },
   contactBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: Palette.primary.paleGreen,
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
+    gap: 5,
+    paddingHorizontal: SpacingScale.md,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
   },
   contactBtnText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
-    fontSize: 11,
   },
   emptyContainer: {
     alignItems: 'center',
     paddingVertical: SpacingScale.lg,
-    gap: 8,
+    gap: SpacingScale.sm,
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.pill,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
@@ -358,24 +378,27 @@ const styles = StyleSheet.create({
     color: Palette.neutrals.ink,
   },
   emptySubtitle: {
-    ...Typography.caption,
+    ...Typography.bodyS,
     color: Palette.neutrals.ash,
     textAlign: 'center',
-    lineHeight: 16,
+    lineHeight: 19,
     paddingHorizontal: SpacingScale.md,
   },
   emptyCta: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: TouchTarget.min,
     gap: 6,
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    marginTop: 6,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    paddingHorizontal: SpacingScale.base,
+    borderRadius: Radii.md,
+    marginTop: SpacingScale.xs,
   },
   emptyCtaText: {
-    ...Typography.caption,
+    ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
   },

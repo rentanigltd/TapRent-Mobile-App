@@ -1,7 +1,9 @@
 import {
-  BorderRadius,
   Palette,
+  Radii,
   SpacingScale,
+  Surface,
+  TouchTarget,
   Typography,
 } from "@/constants/theme";
 import { AppNotification } from "@/types/notification";
@@ -53,99 +55,112 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
       activeOpacity={0.8}
       style={[styles.card, isUnread ? styles.cardUnread : styles.cardRead]}
       onPress={() => onPress && onPress(notification)}
+      accessibilityRole="button"
+      accessibilityLabel={`${isUnread ? "Unread notification" : "Read notification"}: ${notification.title}. ${formattedTime}`}
+      accessibilityHint="Opens notification details"
     >
       <View style={styles.headerRow}>
         <View style={styles.titleRow}>
-          {isUnread && <View style={styles.unreadDot} />}
+          {isUnread ? (
+            <View
+              style={styles.unreadDot}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+          ) : null}
           <Text
             style={[
               styles.title,
               isUnread ? styles.titleUnread : styles.titleRead,
             ]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {notification.title}
           </Text>
         </View>
 
-        <View style={styles.timeBadgeRow}>
-          <Text style={[styles.timeText, isUnread && styles.timeTextUnread]}>
-            {formattedTime}
-          </Text>
+        <View style={styles.metaCol}>
           {isUnread ? (
             <View style={styles.newPill}>
-              <Text style={styles.newPillText}>NEW</Text>
+              <Text style={styles.newPillText}>New</Text>
             </View>
           ) : (
             <Ionicons
               name="checkmark-done"
-              size={14}
+              size={15}
               color={Palette.neutrals.silver}
-              style={{ marginLeft: 2 }}
+              accessible={false}
             />
           )}
         </View>
       </View>
 
-      <Text
-        style={[
-          styles.description,
-          isUnread ? styles.descriptionUnread : styles.descriptionRead,
-        ]}
-        numberOfLines={3}
-      >
-        {notification.description}
-      </Text>
+      {Boolean(notification.description) && (
+        <Text
+          style={[
+            styles.description,
+            isUnread ? styles.descriptionUnread : styles.descriptionRead,
+          ]}
+          numberOfLines={3}
+        >
+          {notification.description}
+        </Text>
+      )}
+
+      <View style={styles.footerRow}>
+        <Text style={[styles.timeText, isUnread && styles.timeTextUnread]}>
+          {formattedTime}
+        </Text>
+        <Text style={styles.statusLabel}>
+          {isUnread ? "Unread" : "Read"}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 14,
-    padding: SpacingScale.md,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     marginBottom: SpacingScale.sm,
+    borderWidth: 1,
+    gap: SpacingScale.xs,
   },
   cardUnread: {
-    backgroundColor: Palette.neutrals.white,
-    // borderWidth: 1,
-    // borderColor: Palette.neutrals.border,
-    // borderLeftWidth: 4,
-    // borderLeftColor: Palette.primary.forestGreen,
-    shadowColor: Palette.neutrals.ink,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    backgroundColor: Surface.card,
+    borderColor: Surface.hairline,
+    borderLeftWidth: 3,
+    borderLeftColor: Palette.primary.forestGreen,
   },
   cardRead: {
-    backgroundColor: Palette.neutrals.offWhite,
-    borderWidth: 1,
-    borderColor: Palette.neutrals.mist,
-    opacity: 0.88,
+    backgroundColor: Surface.subtle,
+    borderColor: Surface.hairline,
   },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: SpacingScale.xs,
+    alignItems: "flex-start",
+    gap: SpacingScale.sm,
   },
   titleRow: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    marginRight: SpacingScale.sm,
+    gap: SpacingScale.sm,
   },
   unreadDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: Radii.pill,
     backgroundColor: Palette.primary.forestGreen,
-    marginRight: 6,
+    flexShrink: 0,
   },
   title: {
     ...Typography.bodyM,
     flex: 1,
+    flexShrink: 1,
   },
   titleUnread: {
     fontFamily: "P700",
@@ -155,38 +170,27 @@ const styles = StyleSheet.create({
     fontFamily: "P600",
     color: Palette.neutrals.charcoal,
   },
-  timeBadgeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  timeText: {
-    ...Typography.caption,
-    fontFamily: "P400",
-    color: Palette.neutrals.ash,
-    fontSize: 11,
-  },
-  timeTextUnread: {
-    color: Palette.primary.forestGreen,
-    fontFamily: "P600",
+  metaCol: {
+    alignItems: "flex-end",
+    justifyContent: "center",
+    flexShrink: 0,
   },
   newPill: {
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 6,
+    backgroundColor: Surface.tint,
+    paddingHorizontal: SpacingScale.sm,
     paddingVertical: 2,
-    borderRadius: BorderRadius.full,
-    borderWidth: 0.5,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
     borderColor: Palette.primary.lightGreen,
   },
   newPillText: {
-    fontFamily: "P700",
-    fontSize: 9,
+    ...Typography.labelM,
+    fontFamily: "P600",
     color: Palette.primary.darkGreen,
   },
   description: {
     ...Typography.bodyS,
-    lineHeight: 18,
-    fontSize: 12,
+    lineHeight: 19,
   },
   descriptionUnread: {
     fontFamily: "P500",
@@ -194,6 +198,27 @@ const styles = StyleSheet.create({
   },
   descriptionRead: {
     fontFamily: "P400",
+    color: Palette.neutrals.ash,
+  },
+  footerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: SpacingScale["2xs"],
+    gap: SpacingScale.sm,
+  },
+  timeText: {
+    ...Typography.bodyS,
+    fontFamily: "P400",
+    color: Palette.neutrals.ash,
+  },
+  timeTextUnread: {
+    color: Palette.primary.forestGreen,
+    fontFamily: "P600",
+  },
+  statusLabel: {
+    ...Typography.bodyS,
+    fontFamily: "P500",
     color: Palette.neutrals.ash,
   },
 });

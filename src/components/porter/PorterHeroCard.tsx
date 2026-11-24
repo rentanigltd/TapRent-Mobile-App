@@ -1,4 +1,4 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { AgentMetricsSummary, LandlordMetricsSummary, PorterLeaseSummary } from '@/types/porter';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,7 +14,6 @@ interface PorterHeroCardProps {
 
 export function PorterHeroCard({
   accountType,
-  userName,
   leaseSummary,
   landlordMetrics,
   agentMetrics,
@@ -56,13 +55,13 @@ export function PorterHeroCard({
                     color: !leaseSummary?.hasActiveLease
                       ? Palette.neutrals.ash
                       : !leaseSummary?.isPaymentVerified
-                        ? '#4B5563'
+                        ? Palette.neutrals.slate
                         : leaseSummary.paymentStatusCode === 'paid'
                           ? Palette.semantic.successGreen
                           : leaseSummary.paymentStatusCode === 'overdue' ||
                             leaseSummary.paymentStatusCode === 'unpaid'
                             ? Palette.semantic.error
-                            : '#D97706',
+                            : Palette.semantic.warning,
                   },
                 ]}
                 numberOfLines={1}
@@ -157,48 +156,47 @@ export function PorterHeroCard({
 
 const styles = StyleSheet.create({
   heroCard: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   heroHeader: {
-    gap: 4,
+    gap: SpacingScale.xs,
   },
   heroBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     alignSelf: 'flex-start',
-    backgroundColor: Palette.primary.paleGreen,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.xs,
+    borderRadius: Radii.pill,
   },
   heroBadgeText: {
-    ...Typography.caption,
-    fontFamily: 'P700',
+    ...Typography.labelM,
+    fontFamily: 'P600',
     color: Palette.primary.darkGreen,
-  },
-  heroSub: {
-    ...Typography.h3,
-    fontFamily: 'P700',
-    fontSize: 16,
-    color: Palette.neutrals.ink,
   },
   metricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
     padding: SpacingScale.md,
   },
   metricItem: {
     alignItems: 'center',
     flex: 1,
+    paddingHorizontal: 2,
   },
   metricVal: {
     fontFamily: 'P700',
@@ -206,14 +204,15 @@ const styles = StyleSheet.create({
     color: Palette.primary.darkGreen,
   },
   metricLabel: {
+    ...Typography.bodyS,
     fontFamily: 'P400',
-    fontSize: 11,
     color: Palette.neutrals.ash,
     marginTop: 2,
+    textAlign: 'center',
   },
   metricDivider: {
     width: 1,
-    height: 24,
-    backgroundColor: Palette.neutrals.border,
+    height: 28,
+    backgroundColor: Surface.hairline,
   },
 });

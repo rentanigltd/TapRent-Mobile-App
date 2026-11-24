@@ -1,4 +1,11 @@
-import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import {
+  Palette,
+  Radii,
+  SpacingScale,
+  Surface,
+  TouchTarget,
+  Typography,
+} from '@/constants/theme';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -25,6 +32,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/profile/service-request')}
+              accessibilityRole="button"
+              accessibilityLabel="Report Issue"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="construct-outline" size={20} color={Palette.primary.darkGreen} />
@@ -36,6 +45,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={onOpenVaultTab}
+              accessibilityRole="button"
+              accessibilityLabel="Agreements"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="document-text-outline" size={20} color={Palette.primary.darkGreen} />
@@ -47,6 +58,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={onOpenVaultTab}
+              accessibilityRole="button"
+              accessibilityLabel="Rent Receipts"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="receipt-outline" size={20} color={Palette.primary.darkGreen} />
@@ -62,6 +75,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/property/create-listing')}
+              accessibilityRole="button"
+              accessibilityLabel="Add Property"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="add-circle-outline" size={20} color={Palette.primary.darkGreen} />
@@ -73,6 +88,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/profile/tenant-invitations')}
+              accessibilityRole="button"
+              accessibilityLabel="Invite Tenant"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="person-add-outline" size={20} color={Palette.primary.darkGreen} />
@@ -84,6 +101,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/property/boost')}
+              accessibilityRole="button"
+              accessibilityLabel="Boost Property"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="rocket-outline" size={20} color={Palette.primary.darkGreen} />
@@ -99,6 +118,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/property/create-listing')}
+              accessibilityRole="button"
+              accessibilityLabel="Post Listing"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="home-outline" size={20} color={Palette.primary.darkGreen} />
@@ -110,6 +131,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/profile/tenant-invitations')}
+              accessibilityRole="button"
+              accessibilityLabel="Invite Tenant"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="person-add-outline" size={20} color={Palette.primary.darkGreen} />
@@ -121,6 +144,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/profile/calendar')}
+              accessibilityRole="button"
+              accessibilityLabel="Inspections"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="calendar-outline" size={20} color={Palette.primary.darkGreen} />
@@ -136,6 +161,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => toast.info('Status updated: Available for hire.')}
+              accessibilityRole="button"
+              accessibilityLabel="Availability"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="briefcase-outline" size={20} color={Palette.primary.darkGreen} />
@@ -147,6 +174,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/profile/calendar')}
+              accessibilityRole="button"
+              accessibilityLabel="My Schedule"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="time-outline" size={20} color={Palette.primary.darkGreen} />
@@ -158,6 +187,8 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
               style={styles.actionCard}
               activeOpacity={0.8}
               onPress={() => router.push('/(app)/profile/premium')}
+              accessibilityRole="button"
+              accessibilityLabel="Job Plug Pro"
             >
               <View style={styles.actionIconBox}>
                 <Ionicons name="star-outline" size={20} color={Palette.primary.darkGreen} />
@@ -173,11 +204,11 @@ export function PorterQuickActions({ accountType, onOpenVaultTab }: PorterQuickA
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Palette.neutrals.white,
-    borderRadius: 20,
-    padding: SpacingScale.md,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.lg,
+    padding: SpacingScale.base,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
     gap: SpacingScale.md,
   },
   cardHeaderTitle: {
@@ -191,25 +222,27 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
-    backgroundColor: Palette.neutrals.lightGrey,
-    borderRadius: 14,
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.subtle,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    gap: SpacingScale.sm,
     borderWidth: 1,
-    borderColor: Palette.neutrals.border,
+    borderColor: Surface.hairline,
   },
   actionIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: Palette.primary.paleGreen,
+    borderRadius: Radii.md,
+    backgroundColor: Surface.tint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionText: {
+    ...Typography.labelM,
     fontFamily: 'P600',
-    fontSize: 12,
     color: Palette.neutrals.ink,
     textAlign: 'center',
   },
