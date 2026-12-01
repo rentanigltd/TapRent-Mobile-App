@@ -62,6 +62,7 @@ export default function AppLayout() {
       <Stack.Screen name="profile/post-job" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/premium" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/settings" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile/change-password" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/change-phone" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile/delete-account" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="directory/index" options={{ animation: 'slide_from_right' }} />
