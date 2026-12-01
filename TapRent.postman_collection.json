@@ -1047,6 +1047,181 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"User registered successfully\",\n  \"data\": {\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMDFhMTEwZjUtYzkwMS03MGFkLWFhNDktNzc4NmQ2MmZiM2Q2IiwiZW1haWwiOiJvcGFsOTRAeWFob28uY29tIiwicm9sZSI6ImxhbmRsb3JkIiwic3ViIjoiMDFhMTEwZjUtYzkwMS03MGFkLWFhNDktNzc4NmQ2MmZiM2Q2IiwiZXhwIjoxNzkxMzM5OTA1LCJpYXQiOjE3OTEyODU5MDV9.mNAGrRNeC3H6k6WlEBPm899hbK8GbInrWV-TOug9V_8\",\n    \"refresh_token\": \"842114f0-b791-42b4-8f48-7c2cd3fd17e2-56679c2f-d433-4b38-902a-79facfdec7f8\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": 1791339905,\n    \"user\": {\n      \"id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n      \"full_name\": \"carol kirlin\",\n      \"email\": \"opal94@yahoo.com\",\n      \"phone_number\": \"2348115475531\",\n      \"role\": \"landlord\",\n      \"status\": \"active\",\n      \"referral_code\": \"REF-46BC773C\",\n      \"is_phone_verified\": false,\n      \"is_email_verified\": false,\n      \"created_at\": \"2026-10-06T12:25:05.665044987+01:00\",\n      \"updated_at\": \"2026-10-06T12:25:05.665045024+01:00\"\n    }\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "REGISTER ADMIN ACCOUNT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"full_name\": \"Chiamaka Finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"08031234567\",\n    \"role\": \"accountant\",\n    \"password\": \"StrongPassword123!\",\n    \"reason\": \"Hired as Head of Accounting\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/admin/staff",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "admin",
+                "staff"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "403 - forbidden",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"full_name\": \"Chiamaka Finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"08031234567\",\n    \"role\": \"accountant\",\n    \"password\": \"StrongPassword123!\",\n    \"reason\": \"Hired as Head of Accounting\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/staff",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "1d8d5f4d-e952-4383-afb3-eabf4646a61f"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:35:22 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            },
+            {
+              "name": "200 - SUccess",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"full_name\": \"Chiamaka Finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"08031234567\",\n    \"role\": \"accountant\",\n    \"password\": \"StrongPassword123!\",\n    \"reason\": \"Hired as Head of Accounting\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/staff",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "c57dc09b-f679-4187-aca5-2c4862c0eae6"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:40:58 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "411"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Internal staff account provisioned successfully\",\n  \"data\": {\n    \"id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n    \"full_name\": \"chiamaka finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"2348031234567\",\n    \"role\": \"accountant\",\n    \"status\": \"active\",\n    \"is_email_verified\": true,\n    \"is_phone_verified\": true,\n    \"created_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"created_at\": \"2026-11-26T10:40:58.516498255+01:00\"\n  }\n}"
+            },
+            {
+              "name": "409 - conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"full_name\": \"Chiamaka Finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"08031234567\",\n    \"role\": \"accountant\",\n    \"password\": \"StrongPassword123!\",\n    \"reason\": \"Hired as Head of Accounting\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/staff",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "staff"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "ad8d0177-6d41-45a5-823a-0fe930ff05e5"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:41:13 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "74"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"a user with this email address already exists\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -3635,6 +3810,133 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"Device unregistered successfully\",\n  \"data\": {\n    \"device_id\": \"fcm_device_push_token_placeholder\",\n    \"is_active\": false\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "CHANGE PASSWORD",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"StrongPassword123!\",\n    \"new_password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/user/password",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "user",
+                "password"
+              ]
+            },
+            "description": "CAN BE `PATCH` OR `PUT METHOD`"
+          },
+          "response": [
+            {
+              "name": "401 - unauthorized",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"TempInvitePassword123!\",\n    \"new_password\": \"MyPrivatePassword99!\",\n    \"confirm_password\": \"MyPrivatePassword99!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/password",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "password"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "3d4bf3e9-5ef3-4550-ae49-f90919dcc46f"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 13:53:09 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "58"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"current password is incorrect\"\n}"
+            },
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"StrongPassword123!\",\n    \"new_password\": \"{{password}}\",\n    \"confirm_password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/user/password",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "password"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "c9c38f52-59a5-4ba3-bdc3-4dd32421d73a"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 13:54:07 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1473"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Password changed successfully\",\n  \"data\": {\n    \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMDFhMjE3M2EtY2ExNC03Nzk5LTlmODktZGNlZDQyOWE4MzRhIiwiZW1haWwiOiJjaGlhbWFrYUByZW50YS5uZyIsInJvbGUiOiJhY2NvdW50YW50Iiwic3ViIjoiMDFhMjE3M2EtY2ExNC03Nzk5LTlmODktZGNlZDQyOWE4MzRhIiwiZXhwIjoxNzk1NzU1MjQ3LCJpYXQiOjE3OTU3MDEyNDd9.U3lKgmK6laJw0N58ySNNixXKLY7G397tf8_GsFD8jAs\",\n    \"refresh_token\": \"b53767be-b7b3-4f9d-a101-6c273a022575-87b26e8a-f2d9-4c76-936f-3369500928b3\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": 1795755247,\n    \"user\": {\n      \"id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"full_name\": \"john doe\",\n      \"email\": \"chiamaka@renta.ng\",\n      \"phone_number\": \"2348012345678\",\n      \"role\": \"accountant\",\n      \"status\": \"active\",\n      \"referral_code\": \"STF-381C1F25\",\n      \"is_phone_verified\": true,\n      \"phone_verified_at\": \"2026-11-26T10:40:58.516498+01:00\",\n      \"is_email_verified\": true,\n      \"email_verified_at\": \"2026-11-26T10:40:58.516498+01:00\",\n      \"must_change_password\": false,\n      \"profile\": {\n        \"id\": \"a0495e11-12aa-4567-bf98-0a61861fa560\",\n        \"user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n        \"country\": \"\",\n        \"state\": \"\",\n        \"lga\": \"\",\n        \"id_type\": \"\",\n        \"id_number\": \"\",\n        \"avatar_url\": \"https://example.com/avatar.jpg\",\n        \"verification_status\": \"verified\",\n        \"verified_at\": \"2026-11-26T10:40:58.516498+01:00\",\n        \"verified_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"created_at\": \"2026-11-26T10:40:58.516498+01:00\",\n        \"updated_at\": \"2026-11-26T13:47:10.730009+01:00\"\n      },\n      \"created_at\": \"2026-11-26T10:40:58.516498+01:00\",\n      \"updated_at\": \"2026-11-26T13:47:10.730009+01:00\"\n    }\n  }\n}"
+            }
+          ]
         }
       ]
     },
@@ -4731,6 +5033,18 @@
                     "tenant",
                     "tenancies",
                     "active"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "disabled": true
+                    }
                   ]
                 },
                 "description": "Tenant views their currently active lease and landlord contact details."
@@ -4774,7 +5088,7 @@
                   "body": "{\n  \"success\": true,\n  \"message\": \"No active tenancy found\"\n}"
                 },
                 {
-                  "name": "200 - SUCCESS",
+                  "name": "200 - Success",
                   "originalRequest": {
                     "method": "GET",
                     "header": [],
@@ -4787,6 +5101,18 @@
                         "tenant",
                         "tenancies",
                         "active"
+                      ],
+                      "query": [
+                        {
+                          "key": "page",
+                          "value": "1",
+                          "disabled": true
+                        },
+                        {
+                          "key": "limit",
+                          "value": "10",
+                          "disabled": true
+                        }
                       ]
                     }
                   },
@@ -4795,24 +5121,24 @@
                   "_postman_previewlanguage": "json",
                   "header": [
                     {
-                      "key": "content-type",
+                      "key": "Content-Type",
                       "value": "application/json"
                     },
                     {
-                      "key": "x-request-id",
-                      "value": "a9f50d22-eb40-4129-910f-a963c5aa470a"
+                      "key": "X-Request-Id",
+                      "value": "402f9a90-d368-40eb-9956-157e0c5c1a37"
                     },
                     {
-                      "key": "date",
-                      "value": "Sat, 26 Sep 2026 14:18:06 GMT"
+                      "key": "Date",
+                      "value": "Mon, 23 Nov 2026 10:19:00 GMT"
                     },
                     {
-                      "key": "content-length",
-                      "value": "653"
+                      "key": "Content-Length",
+                      "value": "1592"
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Active tenancy loaded successfully\",\n  \"data\": {\n    \"tenancy_id\": \"01a09bf1-90dd-7828-b3aa-7682f88f72df\",\n    \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n    \"property_title\": \"LND-2026-fc8c11\",\n    \"property_address\": \"Ogun State, Ibeju-Lekki\",\n    \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n    \"landlord_name\": \"josh hoppe\",\n    \"landlord_email\": \"delbert_volkman@hotmail.com\",\n    \"landlord_phone\": \"483-824-8808\",\n    \"start_date\": \"2026-10-01\",\n    \"end_date\": \"2027-09-30\",\n    \"rent_amount\": 1500000,\n    \"payment_frequency\": \"annually\",\n    \"caution_fee\": 100000,\n    \"service_charge\": 50000,\n    \"days_remaining\": 369,\n    \"status\": \"active\",\n    \"created_at\": \"2026-09-13T19:04:54.877161+01:00\"\n  }\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Active tenancies loaded successfully\",\n  \"data\": {\n    \"tenancies\": [\n      {\n        \"tenancy_id\": \"01a09bf1-90dd-7828-b3aa-7682f88f72df\",\n        \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n        \"listing_id\": \"LND-2026-fc8c11\",\n        \"property_title\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n        \"property_address\": \"Ogun State, Ibeju-Lekki\",\n        \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n        \"landlord_name\": \"josh hoppe\",\n        \"landlord_email\": \"delbert_volkman@hotmail.com\",\n        \"landlord_phone\": \"483-824-8808\",\n        \"start_date\": \"2026-10-01\",\n        \"end_date\": \"2027-09-30\",\n        \"rent_amount\": 1500000,\n        \"payment_frequency\": \"annually\",\n        \"caution_fee\": 100000,\n        \"service_charge\": 50000,\n        \"days_remaining\": 311,\n        \"status\": \"active\",\n        \"created_at\": \"2026-09-13T19:04:54.877161+01:00\"\n      }\n    ],\n    \"active_tenancy\": {\n      \"tenancy_id\": \"01a09bf1-90dd-7828-b3aa-7682f88f72df\",\n      \"property_id\": \"fc8c11c7-edff-458a-8998-537d1680f217\",\n      \"listing_id\": \"LND-2026-fc8c11\",\n      \"property_title\": \"1 Full Plot (600sqm) dry and table land with Certificate of Occupancy (C of O) in a gated estate near Alaro City, Epe.\",\n      \"property_address\": \"Ogun State, Ibeju-Lekki\",\n      \"landlord_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n      \"landlord_name\": \"josh hoppe\",\n      \"landlord_email\": \"delbert_volkman@hotmail.com\",\n      \"landlord_phone\": \"483-824-8808\",\n      \"start_date\": \"2026-10-01\",\n      \"end_date\": \"2027-09-30\",\n      \"rent_amount\": 1500000,\n      \"payment_frequency\": \"annually\",\n      \"caution_fee\": 100000,\n      \"service_charge\": 50000,\n      \"days_remaining\": 311,\n      \"status\": \"active\",\n      \"created_at\": \"2026-09-13T19:04:54.877161+01:00\"\n    },\n    \"total_records\": 1,\n    \"page\": 1,\n    \"limit\": 10,\n    \"total_pages\": 1\n  }\n}"
                 }
               ]
             },
@@ -7944,6 +8270,270 @@
                   "body": "{\n  \"success\": true,\n  \"message\": \"Fee settings updated successfully\",\n  \"data\": {\n    \"feature_code\": \"wallet_withdrawal\",\n    \"fee_percentage\": 100,\n    \"cap_amount\": 500,\n    \"min_withdrawal_amount\": 100,\n    \"is_active\": true,\n    \"updated_by\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"updated_at\": \"2026-10-15T00:30:31.40786892+01:00\"\n  }\n}"
                 }
               ]
+            },
+            {
+              "name": "INSPECTION FEE SETTING",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "inspection-fee-settings"
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "name": "401 - unauthorized",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "inspection-fee-settings"
+                      ]
+                    }
+                  },
+                  "status": "Unauthorized",
+                  "code": 401,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "2a695a42-bdab-4378-9039-4a255deac52e"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 08:52:39 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "60"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid or expired access token\"\n}"
+                },
+                {
+                  "name": "403 - forbidde",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "inspection-fee-settings"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "1ce79a8c-c98e-4ba6-8a66-57ca300ebbb6"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 08:53:15 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "inspection-fee-settings"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "a72f6806-f0d1-449b-8470-66087d95e9c5"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 08:53:39 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "197"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection fee settings retrieved successfully\",\n  \"data\": {\n    \"service_code\": \"inspection_fee\",\n    \"is_monetized\": true,\n    \"platform_percentage\": 10,\n    \"min_fee_ngn\": 500,\n    \"currency\": \"NGN\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "UPDATE INSPECTION FEE",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    // NOTE: ALL ARE OPTIONAL\n    \"is_monetized\": true,\n    \"platform_percentage\": 10.0,\n    \"min_fee_ngn\": 2000.0,\n    \"max_cap_ngn\": 10000.0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "inspection-fee-settings"
+                  ]
+                },
+                "description": "### Update Inspection Fee Settings\n\n**Description:** Updates the platform's inspection fee configuration, allowing administrators to control inspection monetization, platform commission, minimum inspection fee, and maximum fee cap.\n\n**Request Body (JSON):**\n\n``` json\n{\n  \"is_monetized\": true,\n  \"platform_percentage\": 10.0,\n  \"min_fee_ngn\": 2000.0,\n  \"max_cap_ngn\": 10000.0\n}\n\n ```\n\n**Parameters:**\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `is_monetized` | Boolean | No | Enables or disables inspection fee monetization. |\n| `platform_percentage` | Float | Yes | Platform's percentage commission on inspection fees. |\n| `min_fee_ngn` | Float | Yes | Minimum inspection fee in Nigerian Naira. |\n| `max_cap_ngn` | Float | No | Optional maximum cap for inspection fees in Nigerian Naira. |\n\n**Notes:**\n\n- Monetary values are specified in NGN.\n    \n- `is_monetized` and `max_cap_ngn` are optional.\n    \n- Omitted optional fields are excluded from the request.\n    \n- Adjust the sample values to match the desired platform configuration."
+              },
+              "response": [
+                {
+                  "name": "400 - BAD REQUEST",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "inspection-fee-settings"
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "98d7fec1-a6a9-49d7-83a2-154b4fb8b26f"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 08:54:27 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "52"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request payload\"\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    // NOTE: ALL ARE OPTIONAL\n    \"is_monetized\": true,\n    \"platform_percentage\": 10.0,\n    \"min_fee_ngn\": 2000.0,\n    \"max_cap_ngn\": 10000.0\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/inspection-fee-settings",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "inspection-fee-settings"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "58464f19-73d5-4822-bb4c-95edede652e3"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 09:05:38 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "218"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Inspection fee settings retrieved successfully\",\n  \"data\": {\n    \"service_code\": \"inspection_fee\",\n    \"is_monetized\": true,\n    \"platform_percentage\": 10,\n    \"min_fee_ngn\": 2000,\n    \"max_cap_ngn\": 10000,\n    \"currency\": \"NGN\"\n  }\n}"
+                }
+              ]
             }
           ]
         },
@@ -10214,6 +10804,130 @@
               ]
             },
             {
+              "name": "CREATE LISTING (OTHERS)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"listing_type\": \"others\",\n    \"status\": \"others\",\n    \"price\": 1200000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"40-seat co-working hub with backup solar and high-speed fiber\",\n    \"address\": {\n        \"street\": \"14 Isaac John Street\",\n        \"area\": \"Ikeja GRA\",\n        \"lga\": \"Ikeja\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"location\": {\n        \"latitude\": 6.6018,\n        \"longitude\": 3.3515,\n        \"neighborhood\": \"Ikeja GRA\",\n        \"district\": \"Ikeja\",\n        \"landmark\": \"Near Isaac John Street\",\n        \"estate_name\": \"Ikeja GRA\"\n    },\n    \"images\": {\n        \"gallery\": []\n    },\n    \"amenities\": {\n        \"backup_solar\": true,\n        \"high_speed_internet\": true,\n        \"parking\": true\n    },\n    \"inspection_fee\": 5000,\n    \"caution_fee\": 50000,\n    \"service_charge\": 100000,\n    \"legal_fee\": 50000,\n    \"agency_fee\": 100000,\n    \"other_specifications\": {\n        \"custom_category\": \"co_working_hub\",\n        \"specifications\": {\n            \"seating_capacity\": 40,\n            \"private_booths\": 4,\n            \"internet_included\": true,\n            \"operating_hours\": \"07:00 - 21:00\"\n        }\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/properties",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "properties"
+                  ]
+                },
+                "description": "# Create, Update & Filter \"Others\" Property Listings\n\n**Description:**  \nCreates or queries property listings that do not fit standard residential, land, or commercial categories, such as event centers, co-working hubs, religious spaces, parking lots, or custom-purpose listings.\n\nSupports `\"others\"` and the `\"other\"` alias for both `listing_type` and `status` (listing purpose).\n\n---\n\n## 1\\. Create \"Others\" Listing\n\n**Method:** `POST`\n\n**Endpoint:** `/api/v1/properties`\n\n**Authentication:** Required — Bearer JWT (`landlord`, `agent`, or `admin`)\n\n### Request Body Parameters\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `listing_type` | String | Yes | Pass `\"others\"` (also accepts `\"other\"`). |\n| `price` | Number | Yes | Listing price in the specified `currency`. Must be greater than `0`. |\n| `property_description` | String | Yes | Property description or title details. |\n| `status` | String | No | Listing purpose: `\"others\"` (also accepts `\"other\"`), `\"for_rent\"`, `\"for_sale\"`, `\"short_let\"`, or `\"lease\"`. Defaults to `\"for_sale\"` if omitted. |\n| `currency` | String | No | Currency code. Defaults to `\"NGN\"`. |\n| `address` | Object | No | Location address containing `street`, `area`, `lga`, `city`, `state`, `zip`, and `country`. |\n| `location` | Object | No | Coordinates and landmarks, including `latitude`, `longitude`, `neighborhood`, `district`, `landmark`, and `estate_name`. |\n| `images` | Object / Array | No | Property media payload, e.g. `{\"gallery\": [...]}`. |\n| `amenities` | Object | No | Optional amenities map. |\n| `other_specifications` | Object | No | Optional flexible subtype metadata containing `custom_category` and `specifications`. |\n| `details` | Object | No | Alias for `other_specifications` when passed under `details`. |\n| `inspection_fee` | Number | No | Physical inspection fee. Use `0` for free inspection. |\n| `caution_fee` | Number | No | Optional upfront cost breakdown. |\n| `service_charge` | Number | No | Optional upfront cost breakdown. |\n| `legal_fee` | Number | No | Optional upfront cost breakdown. |\n| `agency_fee` | Number | No | Optional upfront cost breakdown. Forced to `0` for direct landlord self-service listings. |\n| `agent_id` | String | No | Optional assigned agent user ID. |\n\n### `other_specifications` / `details` Fields\n\nAll fields are optional.\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `custom_category` | String | No | Free-form category label (maximum 100 characters), e.g. `\"event_center\"`, `\"co_working_hub\"`, or `\"parking_lot\"`. |\n| `specifications` | Object | No | Arbitrary JSON object for custom key-value attributes, such as seating capacity, power rating, or access hours. |\n\n### Example Request — Minimal\n\nOnly required fields, with `status` set to `\"others\"`.\n\n**Headers:**\n\n```\nAuthorization: Bearer <jwt_token>\nContent-Type: application/json\n\n ```\n\n**Body (JSON):**\n\n```\n{\n  \"listing_type\": \"others\",\n  \"status\": \"others\",\n  \"price\": 750000,\n  \"property_description\": \"Multi-purpose event hall and creative studio in Ikeja GRA\"\n}\n\n ```\n\n### Example Request — Full\n\nIncludes `other_specifications` and inspection fee.\n\n``` json\n{\n  \"listing_type\": \"others\",\n  \"status\": \"others\",\n  \"price\": 1200000,\n  \"currency\": \"NGN\",\n  \"property_description\": \"40-seat co-working hub with backup solar and high-speed fiber\",\n  \"address\": {\n    \"street\": \"14 Isaac John Street\",\n    \"area\": \"Ikeja GRA\",\n    \"lga\": \"Ikeja\",\n    \"city\": \"Lagos\",\n    \"state\": \"Lagos State\",\n    \"country\": \"Nigeria\"\n  },\n  \"inspection_fee\": 5000,\n  \"other_specifications\": {\n    \"custom_category\": \"co_working_hub\",\n    \"specifications\": {\n      \"seating_capacity\": 40,\n      \"private_booths\": 4,\n      \"internet_included\": true,\n      \"operating_hours\": \"07:00 - 21:00\"\n    }\n  }\n}\n\n ```\n\n### Example Response (`201 Created`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Property created successfully\",\n  \"data\": {\n    \"id\": \"prop_uuid_here\",\n    \"listing_id\": \"OTH-2026-a1b2c3\",\n    \"listing_type\": \"others\",\n    \"status\": \"others\",\n    \"price\": 1200000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"40-seat co-working hub with backup solar and high-speed fiber\",\n    \"details\": {\n      \"property_id\": \"prop_uuid_here\",\n      \"custom_category\": \"co_working_hub\",\n      \"specifications\": {\n        \"seating_capacity\": 40,\n        \"private_booths\": 4,\n        \"internet_included\": true,\n        \"operating_hours\": \"07:00 - 21:00\"\n      }\n    }\n  }\n}\n\n ```\n\n---\n\n## 2\\. Update \"Others\" Listing\n\n**Method:** `PATCH`\n\n**Endpoint:** `/api/v1/properties/{id}`\n\n**Authentication:** Required — Owner, Assigned Agent, or Admin JWT\n\n### Path Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `id` | String | Yes | The unique property ID of the listing to update. |\n\nYou can update `status`, `price`, `property_description`, `custom_category`, or `specifications`.\n\nThese fields can be passed at the top level of the JSON body or nested inside `other_specifications` / `details`, depending on the supported request structure.\n\n### Example Request\n\n```\n{\n  \"status\": \"for_rent\",\n  \"custom_category\": \"event_center\",\n  \"specifications\": {\n    \"seating_capacity\": 60\n  }\n}\n\n ```\n\n---\n\n## 3\\. Search & Filter \"Others\" Listings\n\n**Method:** `GET`\n\n**Endpoint:** `/api/v1/properties`\n\n### Filtering Options\n\n| Filter | Endpoint |\n| --- | --- |\n| Default public feed | `GET /api/v1/properties` |\n| Filter by listing type | `GET /api/v1/properties?listing_type=others` |\n| Filter by status / purpose | `GET /api/v1/properties?status=others` |\n| Filter by both type and status | `GET /api/v1/properties?listing_type=others&status=others` |\n\n### Default Public Feed Behavior\n\nThe default public feed automatically includes listings with `status = \"others\"` and `\"other\"` alongside:\n\n- `for_sale`\n    \n- `for_rent`\n    \n- `short_let`\n    \n- `lease`\n    \n\nListings with `status = \"rented\"` or `\"sold\"` remain hidden from the public feed.\n\n---\n\n## Important Notes\n\n- Auto-generated `listing_id` values for `\"others\"` / `\"other\"` use the `OTH--` prefix.\n    \n- Unlike `land`, `commercial`, `office`, or `warehouse` listings, `\"others\"` does not require mandatory subtype fields.\n    \n- `other_specifications` and `details` are completely optional.\n    \n- `listing_type` cannot be changed after a property is created.\n    \n- `status` can be updated at any time using `PATCH /api/v1/properties/{id}`.\n    \n- Both `\"others\"` and `\"other\"` are accepted as aliases for the supported listing type and status values."
+              },
+              "response": [
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"listing_type\": \"others\",\n    \"status\": \"others\",\n    \"price\": 1200000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"40-seat co-working hub with backup solar and high-speed fiber\",\n    \"address\": {\n        \"street\": \"14 Isaac John Street\",\n        \"area\": \"Ikeja GRA\",\n        \"lga\": \"Ikeja\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"location\": {\n        \"latitude\": 6.6018,\n        \"longitude\": 3.3515,\n        \"neighborhood\": \"Ikeja GRA\",\n        \"district\": \"Ikeja\",\n        \"landmark\": \"Near Isaac John Street\",\n        \"estate_name\": \"Ikeja GRA\"\n    },\n    \"images\": {\n        \"gallery\": []\n    },\n    \"amenities\": {\n        \"backup_solar\": true,\n        \"high_speed_internet\": true,\n        \"parking\": true\n    },\n    \"inspection_fee\": 5000,\n    \"caution_fee\": 50000,\n    \"service_charge\": 100000,\n    \"legal_fee\": 50000,\n    \"agency_fee\": 100000,\n    \"other_specifications\": {\n        \"custom_category\": \"co_working_hub\",\n        \"specifications\": {\n            \"seating_capacity\": 40,\n            \"private_booths\": 4,\n            \"internet_included\": true,\n            \"operating_hours\": \"07:00 - 21:00\"\n        }\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "60ef2a81-b8e6-4f81-9d0f-4b8857ba0276"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 11:34:25 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "1932"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Property listing created successfully\",\n  \"data\": {\n    \"id\": \"65cd1fd0-4b47-4cc2-82a3-a54060b56844\",\n    \"owner_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"listing_id\": \"OTH-2026-65cd1f\",\n    \"listing_type\": \"others\",\n    \"status\": \"others\",\n    \"price\": 1200000,\n    \"currency\": \"NGN\",\n    \"address\": {\n      \"street\": \"14 Isaac John Street\",\n      \"area\": \"Ikeja GRA\",\n      \"lga\": \"Ikeja\",\n      \"city\": \"Lagos\",\n      \"state\": \"Lagos State\",\n      \"country\": \"Nigeria\"\n    },\n    \"location\": {\n      \"latitude\": 6.6018,\n      \"longitude\": 3.3515,\n      \"neighborhood\": \"Ikeja GRA\",\n      \"district\": \"Ikeja\",\n      \"landmark\": \"Near Isaac John Street\",\n      \"estate_name\": \"Ikeja GRA\"\n    },\n    \"listing_date\": \"2026-11-27T12:34:25.460359399+01:00\",\n    \"agent_contact\": {},\n    \"images\": {\n      \"gallery\": []\n    },\n    \"amenities\": {\n      \"backup_solar\": true,\n      \"high_speed_internet\": true,\n      \"parking\": true\n    },\n    \"nearby_places\": {},\n    \"legal_disclosures\": {},\n    \"property_description\": \"40-seat co-working hub with backup solar and high-speed fiber\",\n    \"caution_fee\": 50000,\n    \"caution_deposit\": 50000,\n    \"service_charge\": 100000,\n    \"legal_fee\": 50000,\n    \"legal_fee_percent\": 4.17,\n    \"agency_fee\": 100000,\n    \"agency_fee_percent\": 8.33,\n    \"utility_cost\": 0,\n    \"utility_levy_cost\": 0,\n    \"inspection_fee\": 5000,\n    \"is_deleted\": false,\n    \"listing_tier\": \"free\",\n    \"revalidation_status\": \"\",\n    \"last_validated_at\": \"0001-01-01T00:00:00Z\",\n    \"revalidation_due_at\": \"0001-01-01T00:00:00Z\",\n    \"created_at\": \"2026-11-27T12:34:25.460359399+01:00\",\n    \"updated_at\": \"2026-11-27T12:34:25.460359399+01:00\",\n    \"details\": {\n      \"property_id\": \"65cd1fd0-4b47-4cc2-82a3-a54060b56844\",\n      \"custom_category\": \"co_working_hub\",\n      \"specifications\": {\n        \"seating_capacity\": 40,\n        \"private_booths\": 4,\n        \"internet_included\": true,\n        \"operating_hours\": \"07:00 - 21:00\"\n      }\n    },\n    \"total_package_price\": 1500000,\n    \"price_breakdown\": {\n      \"annual_rent\": 1200000,\n      \"rent\": 1200000,\n      \"caution_deposit\": 50000,\n      \"caution_fee\": 50000,\n      \"legal_fee\": 50000,\n      \"legal_fee_percent\": 4.17,\n      \"agency_fee\": 100000,\n      \"agency_fee_percent\": 8.33,\n      \"utility_cost\": 0,\n      \"utility_levy_cost\": 0,\n      \"levy_cost\": 0,\n      \"service_charge\": 100000,\n      \"inspection_fee\": 5000,\n      \"total_package_price\": 1500000\n    },\n    \"is_sponsored\": false\n  }\n}"
+                },
+                {
+                  "name": "403 - forbidden",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"listing_type\": \"others\",\n    \"status\": \"others\",\n    \"price\": 1200000,\n    \"currency\": \"NGN\",\n    \"property_description\": \"40-seat co-working hub with backup solar and high-speed fiber\",\n    \"address\": {\n        \"street\": \"14 Isaac John Street\",\n        \"area\": \"Ikeja GRA\",\n        \"lga\": \"Ikeja\",\n        \"city\": \"Lagos\",\n        \"state\": \"Lagos State\",\n        \"country\": \"Nigeria\"\n    },\n    \"location\": {\n        \"latitude\": 6.6018,\n        \"longitude\": 3.3515,\n        \"neighborhood\": \"Ikeja GRA\",\n        \"district\": \"Ikeja\",\n        \"landmark\": \"Near Isaac John Street\",\n        \"estate_name\": \"Ikeja GRA\"\n    },\n    \"images\": {\n        \"gallery\": []\n    },\n    \"amenities\": {\n        \"backup_solar\": true,\n        \"high_speed_internet\": true,\n        \"parking\": true\n    },\n    \"inspection_fee\": 5000,\n    \"caution_fee\": 50000,\n    \"service_charge\": 100000,\n    \"legal_fee\": 50000,\n    \"agency_fee\": 100000,\n    \"other_specifications\": {\n        \"custom_category\": \"co_working_hub\",\n        \"specifications\": {\n            \"seating_capacity\": 40,\n            \"private_booths\": 4,\n            \"internet_included\": true,\n            \"operating_hours\": \"07:00 - 21:00\"\n        }\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/properties",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "properties"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "5a3a3c51-4a97-4a29-ad90-da7c8ddbeab3"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 11:35:01 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "64"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+                }
+              ]
+            },
+            {
               "name": "Filter Listings by Landlord / Owner ID",
               "event": [
                 {
@@ -10535,6 +11249,7 @@
                     {
                       "key": "sort_by",
                       "value": "price",
+                      "description": "random (default), created_at, newest, price, listing_date, updated_at",
                       "disabled": true
                     },
                     {
@@ -20640,6 +21355,24 @@
               "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: you are not a participant in this conversation\"\n}"
             }
           ]
+        },
+        {
+          "name": "Delete Conversation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/conversations/{{CONVERSATION_ID}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "{{CONVERSATION_ID}}"
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "description": "Postman collection for Renta In-App Messaging Milestone 1: Contextual conversations (Property, Hire Agent, Service Request, Tenancy, Direct), message lifecycle, soft deletion, 15-min edit guards, read receipts, and file uploads."
@@ -21838,6 +22571,148 @@
                   "body": "{\n  \"success\": false,\n  \"error\": \"State price override not found\"\n}"
                 }
               ]
+            },
+            {
+              "name": "Update Freemium rules by state",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"freemium_rules\": {\n        \"free_listing_limit\": 3,\n        \"free_property_images_limit\": 5,\n        \"free_featured_listings\": false,\n        \"free_inspection_limit\": 2,\n        \"subscription_required_for_premium_features\": true\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/admin/billing/services/{{service_code}}/freemium-rules",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "billing",
+                    "services",
+                    "{{service_code}}",
+                    "freemium-rules"
+                  ]
+                },
+                "description": "## Update Freemium Rules\n\n**Description:**  \nUpdates the `freemium_rules` configuration for a specific platform service. Allows administrators to dynamically configure free-tier limits, grace periods, trial windows, or fee rules per service.\n\n**Method:** `PATCH`\n\n**Endpoint:** `/api/v1/admin/billing/services/{code}/freemium-rules`\n\n**Authentication:** Required — Admin Bearer JWT\n\n```\nAuthorization: Bearer <admin_jwt_token>\n\n ```\n\n### Path Parameters\n\n| Parameter | Type | Required | Description |\n| --- | --- | --- | --- |\n| `code` | String | Yes | The service code identifying the platform service configuration to update. |\n\n### Available Service Codes\n\n- `inspection_fee`\n    \n- `listing_boost`\n    \n- `job_plug`\n    \n- `match_alerts`\n    \n- `legal_docs`\n    \n- `prime_access`\n    \n- `property_listing`\n    \n\n### Example Request\n\n**Endpoint:**\n\n```\nPATCH /api/v1/admin/billing/services/property_listing/freemium-rules\n\n ```\n\n**Headers:**\n\n```\nAuthorization: Bearer <admin_jwt_token>\nContent-Type: application/json\n\n ```\n\n**Body (JSON):**\n\n```\n{\n  \"freemium_rules\": {\n    \"free_listings_limit\": 3,\n    \"grace_period_days\": 3\n  }\n}\n\n ```\n\n### Body Parameters\n\n| Field | Type | Required | Description |\n| --- | --- | --- | --- |\n| `freemium_rules` | Object | Yes | Non-empty JSON object containing the rules and their corresponding values. |\n\n### Example Response (`200 OK`)\n\n``` json\n{\n  \"success\": true,\n  \"message\": \"Service freemium rules updated successfully\",\n  \"data\": {\n    \"service_code\": \"property_listing\",\n    \"freemium_rules\": {\n      \"free_listings_limit\": 3,\n      \"grace_period_days\": 3\n    }\n  }\n}\n\n ```\n\n### Error Responses\n\n| Status Code | Description |\n| --- | --- |\n| `400 Bad Request` | Missing or empty `freemium_rules` (`{}`), or invalid JSON payload. |\n| `401 Unauthorized` | Missing or invalid authentication token. |\n| `403 Forbidden` | Authenticated user does not have admin privileges. |\n| `404 Not Found` | Unknown `code`; the specified service does not exist. |\n\n### Important Notes\n\n- Pass `code` as a path parameter, not in the request body.\n    \n- **Full Replacement:** This endpoint overwrites the entire `freemium_rules` JSON object for the service rather than merging individual keys. Always include all keys you want to preserve.\n    \n- For example, when updating `inspection_fee`, include all required configuration keys such as `platform_percentage` and `min_fee_ngn` if they need to be retained.\n    \n- `freemium_rules` is dynamic and supports strings, numbers, booleans, arrays, and nested objects, depending on the service's business requirements.\n    \n- The administrator determines the rules and values to configure for each service.\n    \n\n**Tip for** **`inspection_fee`****:** If you prefer typed validation and need to toggle `is_monetized` in the same request, use the following endpoint instead:\n\n`GET /api/v1/admin/billing/inspection-fee-settings`\n\n`PUT /api/v1/admin/billing/inspection-fee-settings`"
+              },
+              "response": [
+                {
+                  "name": "400 - bad request",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"freemium_rules\": {\n        \"free_listing_limit\": 3,\n        \"free_property_images_limit\": 5,\n        \"free_featured_listings\": false,\n        \"free_inspection_limit\": 2,\n        \"subscription_required_for_premium_features\": true\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/services/inspection_fee/freemium-rules?code",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "services",
+                        "inspection_fee",
+                        "freemium-rules"
+                      ],
+                      "query": [
+                        {
+                          "key": "code",
+                          "value": null
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Bad Request",
+                  "code": 400,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "543486eb-dbc0-49c4-b24a-ab80d487ed26"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 09:29:20 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "52"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": false,\n  \"error\": \"Invalid request payload\"\n}"
+                },
+                {
+                  "name": "200 - success",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"freemium_rules\": {\n        \"free_listing_limit\": 3,\n        \"free_property_images_limit\": 5,\n        \"free_featured_listings\": false,\n        \"free_inspection_limit\": 2,\n        \"subscription_required_for_premium_features\": true\n    }\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/admin/billing/services/inspection_fee/freemium-rules",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "admin",
+                        "billing",
+                        "services",
+                        "inspection_fee",
+                        "freemium-rules"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "4ce2a1ca-ebe2-4567-a08d-6b08f3056c58"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Fri, 27 Nov 2026 09:48:22 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "294"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Service freemium rules updated successfully\",\n  \"data\": {\n    \"freemium_rules\": {\n      \"free_featured_listings\": false,\n      \"free_inspection_limit\": 2,\n      \"free_listing_limit\": 3,\n      \"free_property_images_limit\": 5,\n      \"subscription_required_for_premium_features\": true\n    },\n    \"service_code\": \"inspection_fee\"\n  }\n}"
+                }
+              ]
             }
           ]
         },
@@ -21942,12 +22817,12 @@
               },
               "response": [
                 {
-                  "name": "200 - SUCCESS",
+                  "name": "200 - Success",
                   "originalRequest": {
                     "method": "GET",
                     "header": [],
                     "url": {
-                      "raw": "{{apiUrl}}/billing/catalog?state=Kano",
+                      "raw": "{{apiUrl}}/billing/catalog",
                       "host": [
                         "{{apiUrl}}"
                       ],
@@ -21958,7 +22833,8 @@
                       "query": [
                         {
                           "key": "state",
-                          "value": "Kano"
+                          "value": "Kano",
+                          "disabled": true
                         }
                       ]
                     }
@@ -21968,24 +22844,24 @@
                   "_postman_previewlanguage": "json",
                   "header": [
                     {
-                      "key": "content-type",
+                      "key": "Content-Type",
                       "value": "application/json"
                     },
                     {
-                      "key": "x-request-id",
-                      "value": "4e0d59dd-4eef-4e59-a8eb-1e6591b5c870"
+                      "key": "X-Request-Id",
+                      "value": "5aeda038-e3df-42ac-b6c8-7a21351a8f1f"
                     },
                     {
-                      "key": "date",
-                      "value": "Tue, 22 Sep 2026 22:04:05 GMT"
+                      "key": "Date",
+                      "value": "Thu, 26 Nov 2026 08:06:22 GMT"
                     },
                     {
-                      "key": "transfer-encoding",
+                      "key": "Transfer-Encoding",
                       "value": "chunked"
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"match_alerts\",\n        \"name\": \"Match Alerts (Advanced)\",\n        \"description\": \"Real-time multi-criteria property alerts for tenants\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_alerts_limit\": 1,\n          \"advanced_filters_allowed\": false\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_ma_monthly_01\",\n          \"service_code\": \"match_alerts\",\n          \"code\": \"match_alerts_monthly\",\n          \"name\": \"Match Alerts Premium (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"max_alerts\": 10,\n            \"email_alerts\": true,\n            \"advanced_filters\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 1500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"description\": \"Local job lead discovery and client chat for tradespeople\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"trial_days\": 30\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 1000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_jp_monthly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_monthly\",\n          \"name\": \"Job Plug Artisan Pro (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"pro_badge\": true,\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 3500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"legal_docs\",\n        \"name\": \"Legal Document Generator\",\n        \"description\": \"Standard Tenancy Agreements, Notices to Quit, and Receipts\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_templates\": [\n            \"basic_rent_receipt\"\n          ]\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_doc_single_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_single\",\n          \"name\": \"Single Legal Document\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"templates_allowed\": [\n              \"tenancy_agreement\",\n              \"notice_to_quit\",\n              \"rent_receipt\"\n            ]\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 2500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_doc_unlimited_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_docs_monthly\",\n          \"name\": \"Unlimited Legal Documents Pack\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"unlimited_docs\": true,\n            \"custom_agency_branding\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 10000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"listing_boost\",\n        \"name\": \"Listing Booster\",\n        \"description\": \"Enhanced search visibility and highlight badge for listings\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {},\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_boost_7d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_7days\",\n          \"name\": \"7-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 4000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_boost_14d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_14days\",\n          \"name\": \"14-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 14,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 7500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"inspection_fee\",\n        \"name\": \"Inspection Platform Fee\",\n        \"description\": \"Platform service charge on physical property inspections\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"min_fee_ngn\": 500,\n          \"platform_percentage\": 10\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": null\n    }\n  ]\n}"
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Pricing catalog retrieved successfully\",\n  \"data\": [\n    {\n      \"service\": {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"description\": \"Local job lead discovery and client chat for tradespeople\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"trial_days\": 30\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-27T07:01:57.741997+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_jp_weekly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_1week_pass\",\n          \"name\": \"Job Plug 1-Week Access Pass\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 7,\n          \"units_credited\": 0,\n          \"features\": {\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 1000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_jp_monthly_01\",\n          \"service_code\": \"job_plug\",\n          \"code\": \"job_plug_monthly\",\n          \"name\": \"Job Plug Artisan Pro (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"pro_badge\": true,\n            \"instant_alerts\": true,\n            \"unlocked_leads\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 3500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"listing_boost\",\n        \"name\": \"Listing Booster\",\n        \"description\": \"Enhanced search visibility and highlight badge for listings\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {},\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_boost_15d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_15days\",\n          \"name\": \"15-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 15,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-26T08:57:08.210299+01:00\",\n          \"updated_at\": \"2026-11-26T09:04:29.585549+01:00\",\n          \"price\": 7500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_boost_30d_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_30days\",\n          \"name\": \"30-Day Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"highlight_badge\": true,\n            \"priority_search\": true,\n            \"featured_carousel\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-26T08:57:08.210299+01:00\",\n          \"updated_at\": \"2026-11-26T09:04:29.585549+01:00\",\n          \"price\": 12000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_boost_3m_01\",\n          \"service_code\": \"listing_boost\",\n          \"code\": \"listing_boost_3months\",\n          \"name\": \"3-Month Listing Boost\",\n          \"billing_type\": \"duration_pass\",\n          \"duration_days\": 90,\n          \"units_credited\": 0,\n          \"features\": {\n            \"top_placement\": true,\n            \"highlight_badge\": true,\n            \"priority_search\": true,\n            \"featured_carousel\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-26T08:57:08.210299+01:00\",\n          \"updated_at\": \"2026-11-26T09:04:29.585549+01:00\",\n          \"price\": 30000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"inspection_fee\",\n        \"name\": \"Inspection Platform Fee\",\n        \"description\": \"Platform service charge on physical property inspections\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"min_fee_ngn\": 500,\n          \"platform_percentage\": 10\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": null\n    },\n    {\n      \"service\": {\n        \"code\": \"match_alerts\",\n        \"name\": \"Match Alerts (Advanced)\",\n        \"description\": \"Real-time multi-criteria property alerts for tenants\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_alerts_limit\": 1,\n          \"advanced_filters_allowed\": false\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_ma_monthly_01\",\n          \"service_code\": \"match_alerts\",\n          \"code\": \"match_alerts_monthly\",\n          \"name\": \"Match Alerts Premium (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"max_alerts\": 10,\n            \"email_alerts\": true,\n            \"advanced_filters\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 1500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"legal_docs\",\n        \"name\": \"Legal Document Generator\",\n        \"description\": \"Standard Tenancy Agreements, Notices to Quit, and Receipts\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_templates\": [\n            \"basic_rent_receipt\",\n            \"property_inventory\"\n          ]\n        },\n        \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n        \"updated_at\": \"2026-11-05T10:00:58.14817+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_doc_single_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_single\",\n          \"name\": \"Single Legal Document\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"templates_allowed\": [\n              \"tenancy_agreement\",\n              \"notice_to_quit\",\n              \"rent_receipt\"\n            ]\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"updated_at\": \"2026-09-22T22:51:14.506404+01:00\",\n          \"price\": 2500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_doc_inventory_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_property_inventory\",\n          \"name\": \"Property Condition & Inventory Checklist\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"format\": \"pdf_and_html\",\n            \"document_type\": \"property_inventory\",\n            \"is_printable_blank\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-05T10:00:58.14817+01:00\",\n          \"updated_at\": \"2026-11-05T10:00:58.14817+01:00\",\n          \"price\": 0,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_doc_fnv_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_final_notice_to_vacate\",\n          \"name\": \"Final Notice to Vacate Premises (7-Day Notice)\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"format\": \"pdf_and_html\",\n            \"document_type\": \"final_notice_to_vacate\",\n            \"requires_legal_stamp\": true,\n            \"no_taprent_footprints\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-06T12:32:44.596264+01:00\",\n          \"updated_at\": \"2026-11-06T12:32:44.596264+01:00\",\n          \"price\": 2500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_doc_ntq_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_notice_to_quit\",\n          \"name\": \"Statutory Notice to Quit (6-Month / Periodic Notice)\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"format\": \"pdf_and_html\",\n            \"document_type\": \"notice_to_quit\",\n            \"requires_legal_stamp\": true,\n            \"no_taprent_footprints\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-06T13:08:35.781793+01:00\",\n          \"updated_at\": \"2026-11-06T13:08:35.781793+01:00\",\n          \"price\": 2500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_doc_agr_01\",\n          \"service_code\": \"legal_docs\",\n          \"code\": \"legal_doc_tenancy_agreement\",\n          \"name\": \"Residential Tenancy Agreement (Standard Lease)\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"format\": \"pdf_and_html\",\n            \"document_type\": \"residential_tenancy_agreement\",\n            \"requires_legal_stamp\": true,\n            \"no_taprent_footprints\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-08T23:01:19.534584+01:00\",\n          \"updated_at\": \"2026-11-08T23:01:19.534584+01:00\",\n          \"price\": 3500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"prime_access\",\n        \"name\": \"Renta Prime Access\",\n        \"description\": \"All-inclusive monthly subscription granting full access to Match Alerts, Job Plug, Unlimited Property Listings, and 2 listing boosts per billing cycle.\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"included_services\": [\n            \"match_alerts\",\n            \"job_plug\",\n            \"property_listing\"\n          ],\n          \"monthly_boost_credits\": 2\n        },\n        \"created_at\": \"2026-10-05T10:08:51.735324+01:00\",\n        \"updated_at\": \"2026-11-26T09:04:29.585549+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_prime_monthly_01\",\n          \"service_code\": \"prime_access\",\n          \"code\": \"prime_access_monthly\",\n          \"name\": \"Prime Access (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 2,\n          \"features\": {\n            \"all_inclusive\": true,\n            \"job_plug_unlimited\": true,\n            \"listing_boost_credits\": 2,\n            \"match_alerts_unlimited\": true,\n            \"refresh_boosts_on_renewal\": true,\n            \"property_listing_unlimited\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-10-05T10:08:51.740136+01:00\",\n          \"updated_at\": \"2026-11-26T09:04:29.585549+01:00\",\n          \"price\": 15000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    },\n    {\n      \"service\": {\n        \"code\": \"property_listing\",\n        \"name\": \"Landlord & Agent Property Listings\",\n        \"description\": \"Property listing publication and active portfolio management for landlords and agents.\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"grace_period_days\": 3,\n          \"free_listings_limit\": 3\n        },\n        \"created_at\": \"2026-10-23T22:54:20.962001+01:00\",\n        \"updated_at\": \"2026-10-23T22:54:20.962001+01:00\"\n      },\n      \"plans\": [\n        {\n          \"id\": \"pln_property_posting_01\",\n          \"service_code\": \"property_listing\",\n          \"code\": \"property_posting\",\n          \"name\": \"Single Property Posting\",\n          \"billing_type\": \"pay_per_use\",\n          \"duration_days\": 0,\n          \"units_credited\": 1,\n          \"features\": {\n            \"unlimited_listings\": false,\n            \"single_listing_post\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-11-26T08:57:08.20648+01:00\",\n          \"updated_at\": \"2026-11-26T09:04:29.585549+01:00\",\n          \"price\": 2500,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        },\n        {\n          \"id\": \"pln_listing_monthly_01\",\n          \"service_code\": \"property_listing\",\n          \"code\": \"property_listing_monthly\",\n          \"name\": \"Unlimited Property Listings (Monthly)\",\n          \"billing_type\": \"recurring\",\n          \"duration_days\": 30,\n          \"units_credited\": 0,\n          \"features\": {\n            \"priority_support\": true,\n            \"unlimited_listings\": true\n          },\n          \"is_active\": true,\n          \"created_at\": \"2026-10-23T22:54:20.962001+01:00\",\n          \"updated_at\": \"2026-10-23T22:54:20.962001+01:00\",\n          \"price\": 10000,\n          \"currency\": \"NGN\",\n          \"state_applied\": \"default\"\n        }\n      ]\n    }\n  ]\n}"
                 }
               ]
             },
@@ -25170,6 +26046,1847 @@
           ]
         }
       ]
+    },
+    {
+      "name": "FINANCE",
+      "item": [
+        {
+          "name": "PROFILE",
+          "item": [
+            {
+              "name": "VIEW PROFILE",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "profile"
+                  ]
+                },
+                "description": "Returns the accountant's full profile (`full_name`, `email`, `phone_number`, `avatar_url`, `staff_id`, `title`, `department`, `professional_certification`, `certification_number`, `office_location`)."
+              },
+              "response": [
+                {
+                  "name": "200 - Success",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{apiUrl}}/finance/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "finance",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "9bc7b975-dd6a-4ee4-912e-9bc22d302e71"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Thu, 26 Nov 2026 12:41:22 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "483"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Accountant profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"acp_3ceba084c00b4e4f\",\n    \"user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n    \"full_name\": \"chiamaka finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"2348031234567\",\n    \"role\": \"accountant\",\n    \"title\": \"Financial Accountant\",\n    \"department\": \"Finance & Accounting\",\n    \"is_email_verified\": true,\n    \"is_phone_verified\": true,\n    \"created_at\": \"2026-11-26T13:41:22.26121+01:00\",\n    \"updated_at\": \"2026-11-26T13:41:22.26121+01:00\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "UPDATE PROFILE",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    // NOTE: ALL BODY ARE OPTIONAL FIELDS\n  \"full_name\": \"John Doe\",\n  \"phone_number\": \"+2348012345678\",\n  \"avatar_url\": \"https://example.com/avatar.jpg\",\n  \"staff_id\": \"ACC-001\",\n  \"title\": \"Senior Accountant\",\n  \"department\": \"Finance\",\n  \"professional_certification\": \"ICAN\",\n  \"certification_number\": \"123456\",\n  \"office_location\": \"Lagos, Nigeria\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/finance/profile",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "profile"
+                  ]
+                },
+                "description": "Non-destructive partial update—accountant can send any subset of fields (`full_name`, `phone_number`, `avatar_url`, `staff_id`, `title`, `department`, `professional_certification`, `certification_number`, `office_location`). Normalizes phone numbers, prevents phone collisions (`409 Conflict`), and logs `\"finance.profile_updated\"` to `admin_audit_logs`."
+              },
+              "response": [
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/finance/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "finance",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "bb886740-aac0-435a-bd4e-ab6f05bf3621"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Thu, 26 Nov 2026 12:45:51 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "482"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Accountant profile updated successfully\",\n  \"data\": {\n    \"id\": \"acp_3ceba084c00b4e4f\",\n    \"user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n    \"full_name\": \"chiamaka finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"2348031234567\",\n    \"role\": \"accountant\",\n    \"title\": \"Financial Accountant\",\n    \"department\": \"Finance & Accounting\",\n    \"is_email_verified\": true,\n    \"is_phone_verified\": true,\n    \"created_at\": \"2026-11-26T13:41:22.26121+01:00\",\n    \"updated_at\": \"2026-11-26T13:45:51.953247+01:00\"\n  }\n}"
+                },
+                {
+                  "name": "200 - SUCCESS",
+                  "originalRequest": {
+                    "method": "PATCH",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"full_name\": \"John Doe\",\n  \"phone_number\": \"+2348012345678\",\n  \"avatar_url\": \"https://example.com/avatar.jpg\",\n  \"staff_id\": \"ACC-001\",\n  \"title\": \"Senior Accountant\",\n  \"department\": \"Finance\",\n  \"professional_certification\": \"ICAN\",\n  \"certification_number\": \"123456\",\n  \"office_location\": \"Lagos, Nigeria\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{apiUrl}}/finance/profile",
+                      "host": [
+                        "{{apiUrl}}"
+                      ],
+                      "path": [
+                        "finance",
+                        "profile"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "X-Request-Id",
+                      "value": "a7cad445-cc35-44da-94db-65160e3cdd1d"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Thu, 26 Nov 2026 12:47:10 GMT"
+                    },
+                    {
+                      "key": "Content-Length",
+                      "value": "623"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n  \"success\": true,\n  \"message\": \"Accountant profile updated successfully\",\n  \"data\": {\n    \"id\": \"acp_3ceba084c00b4e4f\",\n    \"user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n    \"full_name\": \"john doe\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone_number\": \"2348012345678\",\n    \"avatar_url\": \"https://example.com/avatar.jpg\",\n    \"role\": \"accountant\",\n    \"staff_id\": \"ACC-001\",\n    \"title\": \"Senior Accountant\",\n    \"department\": \"Finance\",\n    \"professional_certification\": \"ICAN\",\n    \"certification_number\": \"123456\",\n    \"office_location\": \"Lagos, Nigeria\",\n    \"is_email_verified\": true,\n    \"is_phone_verified\": true,\n    \"created_at\": \"2026-11-26T13:41:22.26121+01:00\",\n    \"updated_at\": \"2026-11-26T13:47:10.730009+01:00\"\n  }\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/overview",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "overview"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "403 - forbidden",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/overview",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "overview"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "48023ae9-351b-4789-8fee-0d624508219f"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:21:14 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            },
+            {
+              "name": "200 - Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/overview",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "overview"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "72646e00-074a-496e-8ad4-8301e3300455"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:42:59 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "490"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Financial overview retrieved successfully\",\n  \"data\": {\n    \"currency\": \"NGN\",\n    \"total_incoming_funds\": 0,\n    \"internal_wallet_spend_volume\": 0,\n    \"total_outgoing_payouts\": 0,\n    \"pending_payouts_amount\": 1000,\n    \"total_held_user_balances\": {\n      \"available_wallet_balances\": 2000,\n      \"pending_withdrawal_balances\": 1000,\n      \"held_inspection_escrows\": 5000,\n      \"total_held_user_funds\": 8000\n    },\n    \"platform_commission_earned\": 0,\n    \"total_transaction_count\": {\n      \"total\": 10,\n      \"successful\": 1,\n      \"failed\": 0,\n      \"pending\": 9,\n      \"reversed\": 0\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "VIEW WALLET",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/wallets",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "wallets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "john",
+                  "disabled": true
+                },
+                {
+                  "key": "is_frozen",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "individual",
+                  "disabled": true
+                },
+                {
+                  "key": "sort_by",
+                  "value": "created_at",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Paginated, searchable (`?search=`, `?is_frozen=`, `?role=`, `?sort_by=`). Returns `user_id`, `name`, `email`, `phone`, `role`, `individual_wallet_balance`, `pending_balance`, `escrow_balance`, `is_frozen`, `freeze_details` (who froze/unfroze + note), and `masked_bank_account` (last 4 digits)."
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0a33a922-37f9-43a9-8fd3-564275bcf459"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:43:57 GMT"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User wallets retrieved successfully\",\n  \"data\": {\n    \"wallets\": [\n      {\n        \"user_id\": \"usr_lawyer_test_01\",\n        \"name\": \"Barrister Test Lawyer (Esq.)\",\n        \"email\": \"lawyer@example.com\",\n        \"phone\": \"+2348000000002\",\n        \"role\": \"legal_practitioner\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-11-09T00:17:41.792632+01:00\"\n      },\n      {\n        \"user_id\": \"usr_landlord_test_01\",\n        \"name\": \"Chief Test Landlord\",\n        \"email\": \"landlord@example.com\",\n        \"phone\": \"+2348000000001\",\n        \"role\": \"landlord\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-11-09T00:17:41.787621+01:00\"\n      },\n      {\n        \"user_id\": \"01a1b0c7-f9ba-71e4-b243-af27f83a5dc3\",\n        \"name\": \"mike predovic\",\n        \"email\": \"mertie2@yahoo.com\",\n        \"phone\": \"2348005475501\",\n        \"role\": \"legal_practitioner\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-11-06T13:14:18.042124+01:00\"\n      },\n      {\n        \"user_id\": \"01a1b0c4-b851-7ae2-9436-33e8daa7458e\",\n        \"name\": \"juan berge\",\n        \"email\": \"harold_kovacek16@hotmail.com\",\n        \"phone\": \"2348005475500\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-11-06T13:10:44.689714+01:00\"\n      },\n      {\n        \"user_id\": \"01a16f0b-9024-7853-b56c-f960199ece1a\",\n        \"name\": \"miss michael heaney\",\n        \"email\": \"helene45@yahoo.com\",\n        \"phone\": \"2348005475511\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-10-24T18:53:11.204547+01:00\"\n      },\n      {\n        \"user_id\": \"01a14b7d-5dbb-77a9-8cd8-7227f6198c12\",\n        \"name\": \"garrett mccullough\",\n        \"email\": \"aryanna66@gmail.com\",\n        \"phone\": \"2348015475511\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-10-17T21:11:09.627502+01:00\"\n      },\n      {\n        \"user_id\": \"01a11be7-cccc-7b4f-b12d-dd9de9107e72\",\n        \"name\": \"susie kuvalis\",\n        \"email\": \"connor_kling@hotmail.com\",\n        \"phone\": \"2348115475511\",\n        \"role\": \"landlord\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-10-08T15:25:38.508741+01:00\"\n      },\n      {\n        \"user_id\": \"01a110f5-c901-70ad-aa49-7786d62fb3d6\",\n        \"name\": \"carol kirlin\",\n        \"email\": \"opal94@yahoo.com\",\n        \"phone\": \"2348115475531\",\n        \"role\": \"agent\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-10-06T12:25:05.665044+01:00\"\n      },\n      {\n        \"user_id\": \"01a0aa0e-ee7b-72e2-9de6-e3b5f660947d\",\n        \"name\": \"patti bernhard\",\n        \"email\": \"lesley.marvin@gmail.com\",\n        \"phone\": \"2348115475534\",\n        \"role\": \"agent\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-16T12:51:40.41119+01:00\"\n      },\n      {\n        \"user_id\": \"01a0a965-cb03-71a3-99ab-7a7b3ae77720\",\n        \"name\": \"mr. viola o'keefe\",\n        \"email\": \"meghan80@hotmail.com\",\n        \"phone\": \"2348115475533\",\n        \"role\": \"agent\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-16T09:46:55.747108+01:00\"\n      },\n      {\n        \"user_id\": \"01a09f80-9225-7b1f-b487-4ce6cd29164d\",\n        \"name\": \"dr. marlon wilderman\",\n        \"email\": \"rupert_tremblay23@gmail.com\",\n        \"phone\": \"0811547550_dup_01a09f80\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-14T11:39:58.501729+01:00\"\n      },\n      {\n        \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"name\": \"miss isabel reinger\",\n        \"email\": \"antwon.hand14@gmail.com\",\n        \"phone\": \"0811547550\",\n        \"role\": \"service_provider\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 1000,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"masked_bank_account\": {\n          \"bank_name\": \"Zenith Bank\",\n          \"account_holder_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n          \"masked_account_number\": \"******9119\"\n        },\n        \"updated_at\": \"2026-10-25T17:54:52.818916+01:00\"\n      },\n      {\n        \"user_id\": \"01a0832e-df2c-7271-ab4d-eaa76587a46b\",\n        \"name\": \"jody yost\",\n        \"email\": \"camron13@hotmail.com\",\n        \"phone\": \"932-820-1740\",\n        \"role\": \"service_provider\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-08T23:41:22.22016+01:00\"\n      },\n      {\n        \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n        \"name\": \"josh hoppe\",\n        \"email\": \"delbert_volkman@hotmail.com\",\n        \"phone\": \"483-824-8808\",\n        \"role\": \"landlord\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-08T12:17:47.778942+01:00\"\n      },\n      {\n        \"user_id\": \"01a061be-95be-79b5-a7ff-a8caf3dc858a\",\n        \"name\": \"allen wolff\",\n        \"email\": \"oda_oberbrunner90@gmail.com\",\n        \"phone\": \"208-393-8425\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-02T11:51:15.262636+01:00\"\n      },\n      {\n        \"user_id\": \"01a061bd-29f5-7168-9d0c-27ffd4e2256b\",\n        \"name\": \"inez rosenbaum sr.\",\n        \"email\": \"bertram79@yahoo.com\",\n        \"phone\": \"654-253-5469\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-02T11:49:42.133092+01:00\"\n      },\n      {\n        \"user_id\": \"01a06193-1553-78d0-86bf-84bd89939612\",\n        \"name\": \"brooke wilderman\",\n        \"email\": \"kayden.stark8@yahoo.com\",\n        \"phone\": \"747-989-9364\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-02T11:03:44.339578+01:00\"\n      },\n      {\n        \"user_id\": \"usr_20260901233234\",\n        \"name\": \"lawson nwanem\",\n        \"email\": \"jalyn_walsh59@gmail.com\",\n        \"phone\": \"494-402-8781\",\n        \"role\": \"tenant\",\n        \"currency\": \"NGN\",\n        \"individual_wallet_balance\": 0,\n        \"pending_balance\": 0,\n        \"escrow_balance\": 0,\n        \"is_frozen\": false,\n        \"updated_at\": \"2026-09-01T23:32:34.764934+01:00\"\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 20,\n    \"total_items\": 18,\n    \"total_pages\": 1\n  }\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "john",
+                      "disabled": true
+                    },
+                    {
+                      "key": "is_frozen",
+                      "value": "false",
+                      "disabled": true
+                    },
+                    {
+                      "key": "role",
+                      "value": "individual",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort_by",
+                      "value": "created_at",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "bcf7a755-c52b-40a8-8534-781b2865f48d"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:16:28 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET USER WALLET DETAILS BY  USER ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/wallets/{{user_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "wallets",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e5b18c15-7dfe-458b-9bc4-caf16f390aa3"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:19:45 GMT"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User wallet details retrieved successfully\",\n  \"data\": {\n    \"user_wallet\": {\n      \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"name\": \"jeanne kovacek\",\n      \"email\": \"reynold_grimes@yahoo.com\",\n      \"phone\": \"972-834-2043\",\n      \"role\": \"admin\",\n      \"currency\": \"NGN\",\n      \"individual_wallet_balance\": 2000,\n      \"pending_balance\": 0,\n      \"escrow_balance\": 0,\n      \"is_frozen\": false,\n      \"masked_bank_account\": {\n        \"bank_name\": \"Zenith Bank\",\n        \"account_holder_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n        \"masked_account_number\": \"******9119\"\n      },\n      \"updated_at\": \"2026-10-14T08:57:26.963128+01:00\"\n    },\n    \"freeze_history\": [],\n    \"recent_transactions\": [\n      {\n        \"transaction_date\": \"2026-10-14T09:01:15.293886+01:00\",\n        \"app_txn_id\": \"01a1396e-0a1d-7d84-a578-e76baa38f6b1\",\n        \"transaction_reference\": \"TOP_20261014_181970EA710D\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T08:55:44.261226+01:00\",\n        \"app_txn_id\": \"01a13968-fd05-7372-ad71-7d22c7160b3b\",\n        \"transaction_reference\": \"TOP_20261014_B54EB6175601\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T08:49:13.999198+01:00\",\n        \"app_txn_id\": \"01a13963-088f-7306-b593-82af4721e56a\",\n        \"transaction_reference\": \"TOP_20261014_29AE1D888859\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T08:49:01.33612+01:00\",\n        \"app_txn_id\": \"01a13962-d718-71d1-9b6a-e51fc57b99cc\",\n        \"transaction_reference\": \"TOP_20261014_8A0FED896B2E\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "200 - SUCCESS (EMPTY)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "1c3e1fd4-dad7-4867-a567-0db313e0068d"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:50:13 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "441"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User wallet details retrieved successfully\",\n  \"data\": {\n    \"user_wallet\": {\n      \"user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"name\": \"chiamaka finance\",\n      \"email\": \"chiamaka@renta.ng\",\n      \"phone\": \"2348031234567\",\n      \"role\": \"accountant\",\n      \"currency\": \"NGN\",\n      \"individual_wallet_balance\": 0,\n      \"pending_balance\": 0,\n      \"escrow_balance\": 0,\n      \"is_frozen\": false,\n      \"updated_at\": \"2026-11-26T10:40:58.516498+01:00\"\n    },\n    \"freeze_history\": [],\n    \"recent_transactions\": []\n  }\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "12627f54-0a8e-4573-b38a-ff92589902cc"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:16:44 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "FREEZE USER ACCOUNT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/freeze",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "wallets",
+                "{{user_id}}",
+                "freeze"
+              ]
+            },
+            "description": "Freezes a user's wallet (blocking both bank withdrawals and internal wallet spends). Requires `{\"note\": \"...\"}` — records `actor_id`, `actor_name`, `target_user_id`, timestamp, and note."
+          },
+          "response": [
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/freeze",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}",
+                    "freeze"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "f0e794fe-6d6d-4a8b-8517-68eddf15697e"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:16:58 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            },
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/freeze",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}",
+                    "freeze"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "32104303-b7b0-46c1-8bb5-68d101b8096e"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:21:09 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "725"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User wallet frozen successfully\",\n  \"data\": {\n    \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"name\": \"jeanne kovacek\",\n    \"email\": \"reynold_grimes@yahoo.com\",\n    \"phone\": \"972-834-2043\",\n    \"role\": \"admin\",\n    \"currency\": \"NGN\",\n    \"individual_wallet_balance\": 2000,\n    \"pending_balance\": 0,\n    \"escrow_balance\": 0,\n    \"is_frozen\": true,\n    \"freeze_details\": {\n      \"frozen_by_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"frozen_by_name\": \"jeanne kovacek\",\n      \"frozen_at\": \"2026-11-26T11:21:09.912116+01:00\",\n      \"freeze_reason\": \"Accusamus quam voluptas consequatur velit.\"\n    },\n    \"masked_bank_account\": {\n      \"bank_name\": \"Zenith Bank\",\n      \"account_holder_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n      \"masked_account_number\": \"******9119\"\n    },\n    \"updated_at\": \"2026-11-26T11:21:09.912116+01:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "UNFREEZE USER ACCOUNT",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/unfreeze",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "wallets",
+                "{{user_id}}",
+                "unfreeze"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/unfreeze",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}",
+                    "unfreeze"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "fffd1b54-18ac-45ec-aa45-3b79b0637c75"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:55:26 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "810"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User wallet unfrozen successfully\",\n  \"data\": {\n    \"user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n    \"name\": \"chiamaka finance\",\n    \"email\": \"chiamaka@renta.ng\",\n    \"phone\": \"2348031234567\",\n    \"role\": \"accountant\",\n    \"currency\": \"NGN\",\n    \"individual_wallet_balance\": 0,\n    \"pending_balance\": 0,\n    \"escrow_balance\": 0,\n    \"is_frozen\": false,\n    \"freeze_details\": {\n      \"frozen_by_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"frozen_by_name\": \"chiamaka finance\",\n      \"frozen_at\": \"2026-11-26T10:54:09.006533+01:00\",\n      \"freeze_reason\": \"Consectetur aperiam nihil accusantium corrupti atque consectetur aut vel rerum.\",\n      \"unfrozen_by_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"unfrozen_by_name\": \"chiamaka finance\",\n      \"unfrozen_at\": \"2026-11-26T10:55:26.891053+01:00\",\n      \"unfreeze_reason\": \"Ut quod est quia qui.\"\n    },\n    \"updated_at\": \"2026-11-26T10:55:26.891053+01:00\"\n  }\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/unfreeze",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}",
+                    "unfreeze"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "71458a6f-3fa6-4063-946c-29182bfae417"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:17:26 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            },
+            {
+              "name": "200 - SUCCESS (WITH BANK ACCOUNT)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"note\": \"{{$randomLoremSentence}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/{{user_id}}/unfreeze",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "{{user_id}}",
+                    "unfreeze"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "f7784504-6751-42d6-be82-054e85526c54"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:21:33 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "932"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"User wallet unfrozen successfully\",\n  \"data\": {\n    \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n    \"name\": \"jeanne kovacek\",\n    \"email\": \"reynold_grimes@yahoo.com\",\n    \"phone\": \"972-834-2043\",\n    \"role\": \"admin\",\n    \"currency\": \"NGN\",\n    \"individual_wallet_balance\": 2000,\n    \"pending_balance\": 0,\n    \"escrow_balance\": 0,\n    \"is_frozen\": false,\n    \"freeze_details\": {\n      \"frozen_by_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"frozen_by_name\": \"jeanne kovacek\",\n      \"frozen_at\": \"2026-11-26T11:21:09.912116+01:00\",\n      \"freeze_reason\": \"Accusamus quam voluptas consequatur velit.\",\n      \"unfrozen_by_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n      \"unfrozen_by_name\": \"jeanne kovacek\",\n      \"unfrozen_at\": \"2026-11-26T11:21:33.092927+01:00\",\n      \"unfreeze_reason\": \"Ea non cum amet ad accusantium voluptatem.\"\n    },\n    \"masked_bank_account\": {\n      \"bank_name\": \"Zenith Bank\",\n      \"account_holder_name\": \"OSAMUDIAMEN LAWSON OMOREGBEE\",\n      \"masked_account_number\": \"******9119\"\n    },\n    \"updated_at\": \"2026-11-26T11:21:33.092927+01:00\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET FREEZE LOG",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/wallets/freeze-logs",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "wallets",
+                "freeze-logs"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lists chronological freeze/unfreeze events across the platform (optional `?user_id=`)."
+          },
+          "response": [
+            {
+              "name": "200 - success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/freeze-logs",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "freeze-logs"
+                  ],
+                  "query": [
+                    {
+                      "key": "user_id",
+                      "value": "{{user_id}}",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "4227b8ae-b9d1-4593-b0cd-45acf51e0351"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:58:11 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "941"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Wallet freeze history retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"wfl_830a7bc58c434942\",\n      \"wallet_id\": \"39e628f8-4823-46cc-9b5e-9e12efdc7dc3\",\n      \"target_user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"target_user_name\": \"chiamaka finance\",\n      \"actor_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"actor_name\": \"chiamaka finance\",\n      \"actor_role\": \"accountant\",\n      \"action\": \"unfreeze\",\n      \"note\": \"Ut quod est quia qui.\",\n      \"ip_address\": \"::1\",\n      \"created_at\": \"2026-11-26T10:55:26.891053+01:00\"\n    },\n    {\n      \"id\": \"wfl_8f736a271216460e\",\n      \"wallet_id\": \"39e628f8-4823-46cc-9b5e-9e12efdc7dc3\",\n      \"target_user_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"target_user_name\": \"chiamaka finance\",\n      \"actor_id\": \"01a2173a-ca14-7799-9f89-dced429a834a\",\n      \"actor_name\": \"chiamaka finance\",\n      \"actor_role\": \"accountant\",\n      \"action\": \"freeze\",\n      \"note\": \"Consectetur aperiam nihil accusantium corrupti atque consectetur aut vel rerum.\",\n      \"ip_address\": \"::1\",\n      \"created_at\": \"2026-11-26T10:54:09.006533+01:00\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/wallets/freeze-logs",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "wallets",
+                    "freeze-logs"
+                  ],
+                  "query": [
+                    {
+                      "key": "user_id",
+                      "value": "{{user_id}}",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "f5f69414-2a98-421f-9d64-0594706ee5e1"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:17:37 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET TRANSACTIONS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/transactions",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "payment_channel",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "property_id",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "user_id",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "sort_by",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "| Parameter | Type | Description |\n| --- | --- | --- |\n| `page` | integer | Page number |\n| `limit` | integer | Number of records per page |\n| `status` | string | Filter by transaction status (e.g. `success`, `pending`, `failed`) |\n| `payment_channel` | string | Filter by payment channel (`paystack`, `wallet_balance`, `paystack_transfer`) |\n| `category` | string | Filter by transaction category |\n| `property_id` | string | Filter transactions by property |\n| `user_id` | string | Filter transactions by user |\n| `search` | string | Search by transaction reference, user name, or property |\n| `sort_by` | string | Sort records by a supported field (e.g. `transaction_date`, `gross_amount`) |\n\n**Response fields:**\n\n`transaction_date`, `app_txn_id`, `transaction_reference`, `paystack_reference`, `payment_channel`, `user_name`, `property_id`, `listing_id`, `gross_amount`, `platform_fee`, `paystack_fee`, `net_amount`, `status`, `can_retry_transfer`.\n\n`can_retry_transfer` indicates whether a failed or eligible Paystack transfer can be retried."
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "4ee723c9-18a6-470a-8e52-aa17b5a424f9"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 09:59:22 GMT"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Financial transactions retrieved successfully\",\n  \"data\": {\n    \"transactions\": [\n      {\n        \"transaction_date\": \"2026-10-27T16:33:47.409844+01:00\",\n        \"app_txn_id\": \"c1e32511-2046-404e-9c1a-eab47f027ee4\",\n        \"transaction_reference\": \"INS_20261027_B25FE0A963\",\n        \"paystack_reference\": \"INS_20261027_B25FE0A963\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"debit\",\n        \"category\": \"inspection_fee\",\n        \"user_id\": \"usr_20260901233234\",\n        \"user_name\": \"lawson nwanem\",\n        \"property_id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n        \"listing_id\": \"APT-2026-8e31f0\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 5000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 5000,\n        \"status\": \"pending\",\n        \"narration\": \"Inspection booking payment for APT-2026-8e31f0\",\n        \"record_origin\": \"inspection_escrows\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-25T17:54:52.829355+01:00\",\n        \"app_txn_id\": \"01a173fc-8a9d-7568-b8c5-1a94ff3dc988\",\n        \"transaction_reference\": \"WTH_20261025_4413F919CD43\",\n        \"payment_channel\": \"paystack_transfer\",\n        \"entry_type\": \"debit\",\n        \"category\": \"wallet_withdrawal\",\n        \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"user_name\": \"miss isabel reinger\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 500,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Withdrawal to Zenith Bank (******9119)\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-24T20:37:41.152733+01:00\",\n        \"completed_at\": \"2026-10-24T20:37:41.152733+01:00\",\n        \"app_txn_id\": \"7cb7feae-52ca-4b1d-ac00-c91f8deaef7a\",\n        \"transaction_reference\": \"REF_BC893EB2920A4228\",\n        \"payment_channel\": \"wallet_balance\",\n        \"entry_type\": \"credit\",\n        \"category\": \"referral_cashout\",\n        \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"user_name\": \"miss isabel reinger\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"successful\",\n        \"narration\": \"Referral reward for qualified referral\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T09:01:15.293886+01:00\",\n        \"app_txn_id\": \"01a1396e-0a1d-7d84-a578-e76baa38f6b1\",\n        \"transaction_reference\": \"TOP_20261014_181970EA710D\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T08:55:44.261226+01:00\",\n        \"app_txn_id\": \"01a13968-fd05-7372-ad71-7d22c7160b3b\",\n        \"transaction_reference\": \"TOP_20261014_B54EB6175601\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T08:49:13.999198+01:00\",\n        \"app_txn_id\": \"01a13963-088f-7306-b593-82af4721e56a\",\n        \"transaction_reference\": \"TOP_20261014_29AE1D888859\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-14T08:49:01.33612+01:00\",\n        \"app_txn_id\": \"01a13962-d718-71d1-9b6a-e51fc57b99cc\",\n        \"transaction_reference\": \"TOP_20261014_8A0FED896B2E\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"credit\",\n        \"category\": \"wallet_topup\",\n        \"user_id\": \"01a061bf-8068-7f39-8281-565e406961e3\",\n        \"user_name\": \"jeanne kovacek\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 1000,\n        \"platform_fee\": 0,\n        \"paystack_fee\": 0,\n        \"net_amount\": 1000,\n        \"status\": \"pending\",\n        \"narration\": \"Wallet top-up via Paystack\",\n        \"record_origin\": \"transaction_ledger\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-10-05T11:07:03.259039+01:00\",\n        \"app_txn_id\": \"pay_3378fae6a897\",\n        \"transaction_reference\": \"ref_renta_ebb8c3e63da94f2b\",\n        \"paystack_reference\": \"ref_renta_ebb8c3e63da94f2b\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"debit\",\n        \"category\": \"prime_access\",\n        \"user_id\": \"01a080bd-0a82-7e5b-8f4f-2391e31cdcfa\",\n        \"user_name\": \"josh hoppe\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 15000,\n        \"platform_fee\": 15000,\n        \"paystack_fee\": 0,\n        \"net_amount\": 15000,\n        \"status\": \"pending\",\n        \"narration\": \"Service plan payment: prime_access\",\n        \"record_origin\": \"subscription_payments\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-09-24T11:00:26.40643+01:00\",\n        \"app_txn_id\": \"pay_968cb38bee58\",\n        \"transaction_reference\": \"ref_renta_4195324950764317\",\n        \"paystack_reference\": \"ref_renta_4195324950764317\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"debit\",\n        \"category\": \"match_alerts\",\n        \"user_id\": \"01a08d38-b0c7-744e-a4ca-62f2ad5aa40d\",\n        \"user_name\": \"miss isabel reinger\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 2000,\n        \"platform_fee\": 2000,\n        \"paystack_fee\": 0,\n        \"net_amount\": 2000,\n        \"status\": \"pending\",\n        \"narration\": \"Service plan payment: match_alerts\",\n        \"record_origin\": \"subscription_payments\",\n        \"can_retry_transfer\": false\n      },\n      {\n        \"transaction_date\": \"2026-09-22T23:19:02.172674+01:00\",\n        \"app_txn_id\": \"pay_e01b8c684355\",\n        \"transaction_reference\": \"ref_renta_3f4e01e377a3411e\",\n        \"paystack_reference\": \"ref_renta_3f4e01e377a3411e\",\n        \"payment_channel\": \"paystack\",\n        \"entry_type\": \"debit\",\n        \"category\": \"job_plug\",\n        \"user_id\": \"usr_20260902110204\",\n        \"user_name\": \"mathew oberbrunner\",\n        \"currency\": \"NGN\",\n        \"gross_amount\": 2000,\n        \"platform_fee\": 2000,\n        \"paystack_fee\": 0,\n        \"net_amount\": 2000,\n        \"status\": \"pending\",\n        \"narration\": \"Service plan payment: job_plug\",\n        \"record_origin\": \"subscription_payments\",\n        \"can_retry_transfer\": false\n      }\n    ],\n    \"page\": 1,\n    \"limit\": 25,\n    \"total_items\": 10,\n    \"total_pages\": 1\n  }\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment_channel",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "category",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "property_id",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "user_id",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort_by",
+                      "value": "",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "4b023b48-ce3d-4f33-9c85-5d5344f51c7d"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:17:50 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET TRANSACTION DETAIL BY ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "{{test_transaction_id}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200  - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e4c0beb7-aae0-48a1-92c8-4dee5e81d453"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:05:19 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "730"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaction retrieved successfully\",\n  \"data\": {\n    \"transaction_date\": \"2026-10-27T16:33:47.409844+01:00\",\n    \"app_txn_id\": \"c1e32511-2046-404e-9c1a-eab47f027ee4\",\n    \"transaction_reference\": \"INS_20261027_B25FE0A963\",\n    \"paystack_reference\": \"INS_20261027_B25FE0A963\",\n    \"payment_channel\": \"paystack\",\n    \"entry_type\": \"debit\",\n    \"category\": \"inspection_fee\",\n    \"user_id\": \"usr_20260901233234\",\n    \"user_name\": \"lawson nwanem\",\n    \"property_id\": \"8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9\",\n    \"listing_id\": \"APT-2026-8e31f0\",\n    \"currency\": \"NGN\",\n    \"gross_amount\": 5000,\n    \"platform_fee\": 0,\n    \"paystack_fee\": 0,\n    \"net_amount\": 5000,\n    \"status\": \"pending\",\n    \"narration\": \"Inspection booking payment for APT-2026-8e31f0\",\n    \"record_origin\": \"inspection_escrows\",\n    \"can_retry_transfer\": false\n  }\n}"
+            },
+            {
+              "name": "404 - NOT FOUND",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "b8a7f183-7ca7-4376-a1c6-77ee0dac2247"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:05:36 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "50"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Transaction not found\"\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "03302542-1707-489f-b3c0-1a265d3eeb7e"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:18:01 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "EXPORT TRANSACTIONS CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/transactions/export",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "export"
+              ]
+            },
+            "description": "Streams filtered transactions as a downloadable `.csv` report for bookkeeping."
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/export",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "export"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Content-Disposition",
+                  "value": "attachment; filename=\"renta_finance_transactions_20261126.csv\""
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "text/csv; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "56d679de-bc4e-4cd0-b20c-6e6407de2f89"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:01:57 GMT"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "Transaction Date,App Txn ID,Reference,Paystack Reference,Payment Channel,User ID,User Name,Property ID,Listing ID,Category,Gross Amount,Platform Fee,Paystack Fee,Net Amount,Status\n2026-10-27T16:33:47+01:00,c1e32511-2046-404e-9c1a-eab47f027ee4,INS_20261027_B25FE0A963,INS_20261027_B25FE0A963,paystack,usr_20260901233234,lawson nwanem,8e31f08a-2f11-4d7d-bd4c-eb51fc5d4db9,APT-2026-8e31f0,inspection_fee,5000.00,0.00,0.00,5000.00,pending\n2026-10-25T17:54:52+01:00,01a173fc-8a9d-7568-b8c5-1a94ff3dc988,WTH_20261025_4413F919CD43,,paystack_transfer,01a08d38-b0c7-744e-a4ca-62f2ad5aa40d,miss isabel reinger,,,wallet_withdrawal,1000.00,500.00,0.00,1000.00,pending\n2026-10-24T20:37:41+01:00,7cb7feae-52ca-4b1d-ac00-c91f8deaef7a,REF_BC893EB2920A4228,,wallet_balance,01a08d38-b0c7-744e-a4ca-62f2ad5aa40d,miss isabel reinger,,,referral_cashout,1000.00,0.00,0.00,1000.00,successful\n2026-10-14T09:01:15+01:00,01a1396e-0a1d-7d84-a578-e76baa38f6b1,TOP_20261014_181970EA710D,,paystack,01a061bf-8068-7f39-8281-565e406961e3,jeanne kovacek,,,wallet_topup,1000.00,0.00,0.00,1000.00,pending\n2026-10-14T08:55:44+01:00,01a13968-fd05-7372-ad71-7d22c7160b3b,TOP_20261014_B54EB6175601,,paystack,01a061bf-8068-7f39-8281-565e406961e3,jeanne kovacek,,,wallet_topup,1000.00,0.00,0.00,1000.00,pending\n2026-10-14T08:49:13+01:00,01a13963-088f-7306-b593-82af4721e56a,TOP_20261014_29AE1D888859,,paystack,01a061bf-8068-7f39-8281-565e406961e3,jeanne kovacek,,,wallet_topup,1000.00,0.00,0.00,1000.00,pending\n2026-10-14T08:49:01+01:00,01a13962-d718-71d1-9b6a-e51fc57b99cc,TOP_20261014_8A0FED896B2E,,paystack,01a061bf-8068-7f39-8281-565e406961e3,jeanne kovacek,,,wallet_topup,1000.00,0.00,0.00,1000.00,pending\n2026-10-05T11:07:03+01:00,pay_3378fae6a897,ref_renta_ebb8c3e63da94f2b,ref_renta_ebb8c3e63da94f2b,paystack,01a080bd-0a82-7e5b-8f4f-2391e31cdcfa,josh hoppe,,,prime_access,15000.00,15000.00,0.00,15000.00,pending\n2026-09-24T11:00:26+01:00,pay_968cb38bee58,ref_renta_4195324950764317,ref_renta_4195324950764317,paystack,01a08d38-b0c7-744e-a4ca-62f2ad5aa40d,miss isabel reinger,,,match_alerts,2000.00,2000.00,0.00,2000.00,pending\n2026-09-22T23:19:02+01:00,pay_e01b8c684355,ref_renta_3f4e01e377a3411e,ref_renta_3f4e01e377a3411e,paystack,usr_20260902110204,mathew oberbrunner,,,job_plug,2000.00,2000.00,0.00,2000.00,pending\n"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/export",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "export"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "278be9c6-d46f-496f-841b-8658073f34b7"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:18:16 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "VERIFY TRANSACTION BY TRANSACTION ID / APP TRANSACTION ID",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/verify",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "{{test_transaction_id}}",
+                "verify"
+              ]
+            },
+            "description": "**Dual-mode verification**:  \n• **Paystack charges / transfers**: Calls Paystack live, updates `paystack_fee`, and auto-reconciles stuck `pending` records if Paystack confirms settlement.  \n• **Internal Wallet Balance spends**: Verifies `balance_before - gross_amount == balance_after` and cross-checks downstream resource fulfillment (`inspection_bookings`, `property_boosts`, `subscription_payments`)."
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/verify",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "09c5c42a-4071-43d8-a64a-7802aa881050"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:07:31 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "702"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaction verified successfully\",\n  \"data\": {\n    \"app_txn_id\": \"c1e32511-2046-404e-9c1a-eab47f027ee4\",\n    \"transaction_reference\": \"INS_20261027_B25FE0A963\",\n    \"verification_mode\": \"paystack_charge\",\n    \"local_status_before\": \"pending\",\n    \"local_status_after\": \"pending\",\n    \"gateway_status\": \"abandoned\",\n    \"paystack_reference\": \"6701987794\",\n    \"gross_amount\": 5000,\n    \"platform_fee\": 0,\n    \"paystack_fee\": 0,\n    \"net_amount\": 5000,\n    \"ledger_balanced\": true,\n    \"downstream_fulfilled\": false,\n    \"downstream_entity_type\": \"inspection_booking\",\n    \"downstream_entity_id\": \"2d21d571-f5c0-4f1c-88f5-738548221e68\",\n    \"reconciled\": false,\n    \"summary_message\": \"Paystack charge verified (gateway_status=abandoned, local_status=pending, reconciled=false).\"\n  }\n}"
+            },
+            {
+              "name": "404 - NOT FOUND",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/verify",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "d325af18-0f24-4bb2-97db-f4238bc17ecc"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:07:52 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "50"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Transaction not found\"\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/verify",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "23e02e5c-1e7b-4277-a058-66b5d0deee7a"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:18:26 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "RETRY TRANSFER",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/retry-transfer",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "{{test_transaction_id}}",
+                "retry-transfer"
+              ]
+            },
+            "description": "Safely retries a `failed` bank payout:\n\n(1) pre-verifies on Paystack that the original transfer never succeeded/queued,\n\n(2) atomically locks the user's wallet (`FOR UPDATE`), checks `!is_frozen` and `available_balance >= gross_amount`, re-holds funds,\n\n(3) dispatches a linked `WTH_RETRY_...` transfer, and (4) logs to `admin_audit_logs`."
+          },
+          "response": [
+            {
+              "name": "400 - BAD REQUEST",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/retry-transfer",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}",
+                    "retry-transfer"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "c70d4d69-2c9c-4e37-a975-057d2d5eb851"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:09:54 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "93"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"only failed bank payout / withdrawal transactions can be retried\"\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/transactions/{{test_transaction_id}}/retry-transfer",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "transactions",
+                    "{{test_transaction_id}}",
+                    "retry-transfer"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "aff0b923-f2f4-4f74-a585-3e8d63a18a5f"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:18:38 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "FEES AND PRICING",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiUrl}}/finance/fee-settings",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "finance",
+                "fee-settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - SUCCESS",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/fee-settings",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "fee-settings"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "e4e778b2-7a6a-4725-a5c2-e9ab70b125e4"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:14:58 GMT"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Fee and pricing settings retrieved successfully (read-only)\",\n  \"data\": {\n    \"withdrawal_fee_settings\": {\n      \"feature_code\": \"wallet_withdrawal\",\n      \"fee_percentage\": 100,\n      \"cap_amount\": 500,\n      \"min_withdrawal_amount\": 100,\n      \"is_active\": true,\n      \"updated_at\": \"2026-10-15T00:30:31.407868+01:00\"\n    },\n    \"platform_services\": [\n      {\n        \"code\": \"inspection_fee\",\n        \"name\": \"Inspection Platform Fee\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"min_fee_ngn\": 500,\n          \"platform_percentage\": 10\n        }\n      },\n      {\n        \"code\": \"job_plug\",\n        \"name\": \"Job Plug Artisan Leads\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"trial_days\": 30\n        }\n      },\n      {\n        \"code\": \"legal_docs\",\n        \"name\": \"Legal Document Generator\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_templates\": [\n            \"basic_rent_receipt\",\n            \"property_inventory\"\n          ]\n        }\n      },\n      {\n        \"code\": \"listing_boost\",\n        \"name\": \"Listing Booster\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {}\n      },\n      {\n        \"code\": \"match_alerts\",\n        \"name\": \"Match Alerts (Advanced)\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"free_alerts_limit\": 1,\n          \"advanced_filters_allowed\": false\n        }\n      },\n      {\n        \"code\": \"prime_access\",\n        \"name\": \"Renta Prime Access\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"included_services\": [\n            \"match_alerts\",\n            \"job_plug\",\n            \"property_listing\"\n          ],\n          \"monthly_boost_credits\": 2\n        }\n      },\n      {\n        \"code\": \"property_listing\",\n        \"name\": \"Landlord & Agent Property Listings\",\n        \"is_monetized\": true,\n        \"freemium_rules\": {\n          \"grace_period_days\": 3,\n          \"free_listings_limit\": 3\n        }\n      }\n    ],\n    \"active_plans\": [\n      {\n        \"id\": \"pln_jp_weekly_01\",\n        \"service_code\": \"job_plug\",\n        \"code\": \"job_plug_1week_pass\",\n        \"name\": \"Job Plug 1-Week Access Pass\",\n        \"billing_type\": \"duration_pass\",\n        \"duration_days\": 7,\n        \"default_price\": 1000,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_jp_monthly_01\",\n        \"service_code\": \"job_plug\",\n        \"code\": \"job_plug_monthly\",\n        \"name\": \"Job Plug Artisan Pro (Monthly)\",\n        \"billing_type\": \"recurring\",\n        \"duration_days\": 30,\n        \"default_price\": 3500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_doc_agr_01\",\n        \"service_code\": \"legal_docs\",\n        \"code\": \"legal_doc_tenancy_agreement\",\n        \"name\": \"Residential Tenancy Agreement (Standard Lease)\",\n        \"billing_type\": \"pay_per_use\",\n        \"duration_days\": 0,\n        \"default_price\": 3500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_doc_single_01\",\n        \"service_code\": \"legal_docs\",\n        \"code\": \"legal_doc_single\",\n        \"name\": \"Single Legal Document\",\n        \"billing_type\": \"pay_per_use\",\n        \"duration_days\": 0,\n        \"default_price\": 2500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_doc_inventory_01\",\n        \"service_code\": \"legal_docs\",\n        \"code\": \"legal_doc_property_inventory\",\n        \"name\": \"Property Condition & Inventory Checklist\",\n        \"billing_type\": \"pay_per_use\",\n        \"duration_days\": 0,\n        \"default_price\": 0,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_doc_fnv_01\",\n        \"service_code\": \"legal_docs\",\n        \"code\": \"legal_doc_final_notice_to_vacate\",\n        \"name\": \"Final Notice to Vacate Premises (7-Day Notice)\",\n        \"billing_type\": \"pay_per_use\",\n        \"duration_days\": 0,\n        \"default_price\": 2500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_doc_ntq_01\",\n        \"service_code\": \"legal_docs\",\n        \"code\": \"legal_doc_notice_to_quit\",\n        \"name\": \"Statutory Notice to Quit (6-Month / Periodic Notice)\",\n        \"billing_type\": \"pay_per_use\",\n        \"duration_days\": 0,\n        \"default_price\": 2500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_boost_15d_01\",\n        \"service_code\": \"listing_boost\",\n        \"code\": \"listing_boost_15days\",\n        \"name\": \"15-Day Listing Boost\",\n        \"billing_type\": \"duration_pass\",\n        \"duration_days\": 15,\n        \"default_price\": 7500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_boost_30d_01\",\n        \"service_code\": \"listing_boost\",\n        \"code\": \"listing_boost_30days\",\n        \"name\": \"30-Day Listing Boost\",\n        \"billing_type\": \"duration_pass\",\n        \"duration_days\": 30,\n        \"default_price\": 12000,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_4336b547b216\",\n        \"service_code\": \"listing_boost\",\n        \"code\": \"job_plug\",\n        \"name\": \"subscription for landlords and agents\",\n        \"billing_type\": \"recurring\",\n        \"duration_days\": 30,\n        \"default_price\": 0,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_boost_3m_01\",\n        \"service_code\": \"listing_boost\",\n        \"code\": \"listing_boost_3months\",\n        \"name\": \"3-Month Listing Boost\",\n        \"billing_type\": \"duration_pass\",\n        \"duration_days\": 90,\n        \"default_price\": 30000,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_fb9d280cd055\",\n        \"service_code\": \"listing_boost\",\n        \"code\": \"listing_boost_100days\",\n        \"name\": \"100-Day Listing Boost\",\n        \"billing_type\": \"duration_pass\",\n        \"duration_days\": 100,\n        \"default_price\": 0,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_ma_monthly_01\",\n        \"service_code\": \"match_alerts\",\n        \"code\": \"match_alerts_monthly\",\n        \"name\": \"Match Alerts Premium (Monthly)\",\n        \"billing_type\": \"recurring\",\n        \"duration_days\": 30,\n        \"default_price\": 1500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_prime_monthly_01\",\n        \"service_code\": \"prime_access\",\n        \"code\": \"prime_access_monthly\",\n        \"name\": \"Prime Access (Monthly)\",\n        \"billing_type\": \"recurring\",\n        \"duration_days\": 30,\n        \"default_price\": 15000,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_property_posting_01\",\n        \"service_code\": \"property_listing\",\n        \"code\": \"property_posting\",\n        \"name\": \"Single Property Posting\",\n        \"billing_type\": \"pay_per_use\",\n        \"duration_days\": 0,\n        \"default_price\": 2500,\n        \"currency\": \"NGN\"\n      },\n      {\n        \"id\": \"pln_listing_monthly_01\",\n        \"service_code\": \"property_listing\",\n        \"code\": \"property_listing_monthly\",\n        \"name\": \"Unlimited Property Listings (Monthly)\",\n        \"billing_type\": \"recurring\",\n        \"duration_days\": 30,\n        \"default_price\": 10000,\n        \"currency\": \"NGN\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 - FORBIDDEN",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiUrl}}/finance/fee-settings",
+                  "host": [
+                    "{{apiUrl}}"
+                  ],
+                  "path": [
+                    "finance",
+                    "fee-settings"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "73d85a40-c92e-4c09-9977-befdf2281171"
+                },
+                {
+                  "key": "Date",
+                  "value": "Thu, 26 Nov 2026 10:18:49 GMT"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "64"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Forbidden: insufficient permissions\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "| Method & Endpoint | Capabilities & Returned Fields |\n| --- | --- |\n| `GET /api/v1/finance/overview` | Supports `?start_date=&end_date=`. Returns `total_incoming_funds` (external Paystack inflows without double-counting internal wallet spends), `internal_wallet_spend_volume`, `total_outgoing_payouts`, `pending_payouts_amount`, `total_held_user_balances` (`available_wallet_balances` + `pending_withdrawal_balances` + `held_inspection_escrows`), `platform_commission_earned`, and `total_transaction_count` (`total`, `successful`, `failed`, `pending`, `reversed`). |\n| `GET /api/v1/finance/wallets` | Paginated, searchable (`?search=`, `?is_frozen=`, `?role=`, `?sort_by=`). Returns `user_id`, `name`, `email`, `phone`, `role`, `individual_wallet_balance`, `pending_balance`, `escrow_balance`, `is_frozen`, `freeze_details` (who froze/unfroze + note), and `masked_bank_account` (last 4 digits). |\n| `GET /api/v1/finance/wallets/{user_id}` | Single user's wallet snapshot, full `freeze_history` (`wallet_freeze_logs`), and their 20 most recent transactions. |\n| `POST /api/v1/finance/wallets/{user_id}/freeze` | Freezes a user's wallet (blocking both bank withdrawals and internal wallet spends). Requires `{\"note\": \"...\"}` — records `actor_id`, `actor_name`, `target_user_id`, timestamp, and note. |\n| `POST /api/v1/finance/wallets/{user_id}/unfreeze` | Unfreezes a frozen wallet. Requires `{\"note\": \"...\"}` and appends to the immutable freeze audit log. |\n| `GET /api/v1/finance/wallets/freeze-logs` | Lists chronological freeze/unfreeze events across the platform (optional `?user_id=`). |\n| `GET /api/v1/finance/transactions` | Unified across Paystack charges, Paystack transfers, and internal wallet balance spends (`?status=`, `?payment_channel=`, `?category=`, `?property_id=`, `?user_id=`, `?search=`). Returns `transaction_date`, `app_txn_id`, `transaction_reference`, `paystack_reference`, `payment_channel` (`paystack`, `wallet_balance`, `paystack_transfer`), `user_name`, `property_id` (+ `listing_id`), `gross_amount`, `platform_fee`, `paystack_fee`, `net_amount`, `status`, and `can_retry_transfer`. |\n| `GET /api/v1/finance/transactions/export` | Streams filtered transactions as a downloadable `.csv` report for bookkeeping. |\n| `GET /api/v1/finance/transactions/{id}` | Retrieves a single transaction by App Txn ID or reference. |\n| `POST /api/v1/finance/transactions/{id}/verify` | Dual-mode verification:  <br>• Paystack charges / transfers: Calls Paystack live, updates `paystack_fee`, and auto-reconciles stuck `pending` records if Paystack confirms settlement.  <br>• Internal Wallet Balance spends: Verifies `balance_before - gross_amount == balance_after` and cross-checks downstream resource fulfillment (`inspection_bookings`, `property_boosts`, `subscription_payments`). |\n| `POST /api/v1/finance/transactions/{id}/retry-transfer` | Safely retries a `failed` bank payout: (1) pre-verifies on Paystack that the original transfer never succeeded/queued, (2) atomically locks the user's wallet (`FOR UPDATE`), checks `!is_frozen` and `available_balance >= gross_amount`, re-holds funds, (3) dispatches a linked `WTH_RETRY_...` transfer, and (4) logs to `admin_audit_logs`. |\n| `GET /api/v1/finance/fee-settings` | Read-only visibility into withdrawal fee %/cap rules, platform service monetization status, and active plan prices. |"
     },
     {
       "name": "HEALTH CHECK",

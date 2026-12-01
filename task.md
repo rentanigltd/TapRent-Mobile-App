@@ -1,100 +1,26 @@
-# RENTA MOBILE — ARCHITECTURE PLAN REVIEW & CONTROLLED PHASE A PILOT
+# Full Client Report (`client-report.md`) — Backend/Contract Blockers & Phased Implementation Plan
 
-I have reviewed your architecture audit and refactoring plan.
+**Status:** Analysis complete — **no source code modified yet.**  
+**Verification Basis:** Direct inspection of `RENTA-MOBILE-APP`, `TapRent.postman_collection.json`, and `renta-admin` (zero mock/fabricated data).
 
-The overall direction is accepted, but the full implementation roadmap is NOT approved for execution.
 
-You are authorized to perform only a limited Phase A pilot under the conditions below.
+## 1. Bucket B — Blocked by Backend Contract / Requires Backend or Admin Action
 
-## 1. CORRECT THE PLAN FIRST
+These items **cannot be solved by mobile alone** and must be coordinated with the Backend & Admin teams:
 
-Before implementation:
+| ID | Section | Client Complaint | Exact Blocker / Reason | Required Backend / Admin Action |
+|---|---|---|---|---|
+| **B-01** | Landlord | **Add `"OTHERS"` under Property Type & Listing Purpose** | `POST /properties` validates strict enums (`apartment`, `house`, `land`, `commercial`, `office`, `warehouse` and `for_rent`, `for_sale`, `short_let`, `lease`). | Backend: add `others` to `listing_type` & `status`/purpose enums. |
+| **B-02** | Landlord | **Homepage properties must rotate/cycle randomly across entire DB** | Mobile can only paginate what `GET /properties` returns; shuffling 12 items client-side does not surface the rest of the database. | Backend: support `sort_by=random` (or daily/session rotation seed) on `GET /properties`. |
+| **B-03** | Landlord / Agents | **Inspection platform fee % & Withdrawal platform fee % configurable on Admin** | `updateWithdrawalFeeSettings` exists in `renta-admin/src/services/adminService.ts` (service-only, **no Admin UI tab**). Inspection fee % config endpoint is not documented in Postman. | Backend: expose inspection platform fee % config & auto-deduct on escrow release. Admin: mount Fee Settings UI tab in `renta-admin`. |
+| **B-04** | Landlord | **Remove Legal Doc subscriptions from Premium; add standalone Property Posting plan; change Boost plans to 15d / 30d / 3m** | Mobile renders plans dynamically from `GET /billing/catalog`. | Backend / Admin: update billing catalog in DB (deactivate legal-doc subscriptions, add standalone `property_posting` plan, replace 7d/14d boost plans with 15d/30d/3m). |
+| **B-05** | Landlord | **Cancelled subscription continues to run instead of halting** | `POST /billing/subscriptions/:id/cancel` is controlled server-side. | Backend: confirm whether cancellation should halt access immediately or at period end, and align `GET /billing/entitlements`. |
+| **B-06** | Agents | **Directory: Agent `"active_listings_count"` reads `0` & Landlord directory empty** | Postman confirms `GET /landlords/search` is **role-gated to Agent/Admin only** (Tenants get 403/empty), and `GET /agents` returns `active_listings_count: 0`. | Backend: open `GET /landlords/search` (sanitized public fields) to Tenants and fix `active_listings_count` aggregation on `GET /agents`. |
+| **B-07** | Landlord / Tenant | **Multiple Active Leases per Tenant** | `GET /tenant/tenancies/active` returns a **single object**, not an array. | Backend: return an array of active tenancies (or add `GET /tenant/tenancies?status=active`). |
+| **B-08** | Landlord | **`Delete Chat` button not functioning** | `TapRent.postman_collection.json` has `DELETE /conversations/:id/messages/:messageId` (single message) but **no `DELETE /conversations/:id`** endpoint. | Backend: implement `DELETE /conversations/:id` (soft-delete/hide conversation for requesting user). |
+| **B-09** | Landlord | **Offline status while actively chatting + Message alert tones/notifications** | WebSocket presence events (`user_presence`) and APNs/FCM push notification sound payloads originate from the server. | Backend: fix WebSocket presence broadcast on active socket connect/heartbeat, and bind APNs/FCM push credentials with sound payload. |
+| **B-10** | Landlord | **Withdrawal OTP purpose & pending withdrawal approval mechanism** | Backend previously noted pending approvals reflect unverified KYC or Paystack Admin transfer OTP. | Backend / Admin: clarify user-facing vs. admin-facing OTP flow and mount Withdrawal Approval UI in `renta-admin`. |
+| **B-11** | Legal Docs | **Final Notice to Quit: Landlord image/drawn signature upload; Property Condition: tenant in-vault editing** | Backend `POST /documents/final-notice-to-vacate` accepts a text signature field only; generated vault documents are immutable PDFs/HTML. | Backend: accept `signature_image_url` on document generation endpoints and confirm whether editable `PATCH /documents/:id` is planned. |
+| **B-12** | Service Providers | **Artisan account approvals & Job Alert notification engine** | Admin approval is required for test artisan accounts (`renta-admin` `reviewServiceProvider` UI tab is pending); Job Alert push/email engine is server-side. | Backend / Admin: approve test artisan accounts and provide timeline for server-side Job Alert notification worker. |
 
-- Remove unsupported claims of zero regression risk.
-- Revalidate the proposed shared components against all existing alternatives.
-- Do not classify components as unused based on grep alone.
-- Verify imports, barrel exports, indirect references, tests, and actual feature usage.
-- Distinguish observed code facts from inferred runtime risks.
-- Treat estimated line-count reductions and performance gains as estimates, not measured results.
-- Preserve all current functionality and existing design.
 
-Do not delete wallet components during this pilot.
-
-## 2. PHASE A PILOT — SHARED COMPONENT REUSE
-
-Select:
-
-- One existing screen with a repeated custom header.
-- One existing screen with a repeated empty-state UI.
-
-First verify that equivalent reusable components do not already exist.
-
-Then:
-
-1. Create or extend a reusable `ScreenHeader` only if justified.
-2. Create or extend a reusable `EmptyState` only if justified.
-3. Replace the corresponding inline implementations in the two selected screens.
-4. Preserve the exact existing visual appearance, navigation, spacing, accessibility, and behavior.
-5. Avoid introducing unnecessary props or abstractions.
-6. Do not modify additional screens.
-
-Do not replace all `TouchableOpacity` or `TextInput` instances globally.
-
-## 3. CUSTOM HOOKS AND REDUCERS
-
-Do not extract custom hooks or migrate state to `useReducer` during this pilot.
-
-Those changes require separate approval after the shared-component pilot has been reviewed.
-
-In subsequent phases:
-- Create hooks only when they meaningfully separate logic from presentation.
-- Reuse existing hooks where possible.
-- Use `useReducer` for cohesive, interdependent state transitions.
-- Use `useMemo`, `useCallback`, and `React.memo` only when technically justified.
-- Do not rewrite existing working functionality.
-
-## 4. REGRESSION PROTECTION
-
-Before editing, record the existing behavior of the selected screens.
-
-After editing:
-
-- Run TypeScript checks.
-- Run targeted ESLint.
-- Run relevant existing tests.
-- Verify navigation and rendering.
-- Compare the UI and behavior before and after.
-- Report anything that could not be tested on a running app.
-
-Do not claim physical Android verification unless it actually occurred.
-
-## 5. REPORTING
-
-Return:
-
-- The two selected screens and why they were chosen.
-- Existing components inspected before creating new ones.
-- Exact files added or modified.
-- Before/after component structure.
-- Any duplicated JSX removed.
-- Test commands and results.
-- Known regression risks.
-- `git diff --check`.
-- `git diff --stat`.
-- Final Git status, including branch and ahead/behind information.
-
-Do not modify the architecture audit to claim implementation success before verification.
-
-## 6. STRICT RESTRICTIONS
-
-- Do not touch chat, authentication, wallet, billing, property editing, or API integration logic.
-- Do not delete existing components.
-- Do not redesign screens.
-- Do not introduce dependencies.
-- Do not implement Phase B, C, D, or E.
-- Do not commit.
-- Do not push.
-- Do not deploy.
-- Do not build an APK.
-
-Stop after the two-screen pilot and wait for my review before proceeding.
