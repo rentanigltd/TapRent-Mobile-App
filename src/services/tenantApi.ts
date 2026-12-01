@@ -1,6 +1,6 @@
 import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
-import { ActiveTenancyData, RentApplicationData, RentApplicationPayload, TenantProfileData, UpdateTenantProfilePayload } from '@/types/tenant';
+import { ActiveTenanciesResponseData, RentApplicationData, RentApplicationPayload, TenantProfileData, UpdateTenantProfilePayload } from '@/types/tenant';
 
 
 export const tenantApi = api.injectEndpoints({
@@ -52,8 +52,18 @@ export const tenantApi = api.injectEndpoints({
       ],
     }),
 
-    getActiveTenancy: builder.query<ApiResponse<ActiveTenancyData>, void>({
-      query: () => '/tenant/tenancies/active',
+    getActiveTenancy: builder.query<
+      ApiResponse<ActiveTenanciesResponseData>,
+      { page?: number; limit?: number } | void
+    >({
+      query: (params) => {
+        if (!params) return '/tenant/tenancies/active';
+        const searchParams = new URLSearchParams();
+        if (params.page) searchParams.append('page', String(params.page));
+        if (params.limit) searchParams.append('limit', String(params.limit));
+        const qs = searchParams.toString();
+        return `/tenant/tenancies/active${qs ? `?${qs}` : ''}`;
+      },
       providesTags: ['Tenant'],
     }),
   }),

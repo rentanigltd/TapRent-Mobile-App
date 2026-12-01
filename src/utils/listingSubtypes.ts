@@ -79,6 +79,18 @@ const LAND_ENUM_TO_LABEL: Record<string, string> = Object.fromEntries(
   Object.entries(LAND_LABEL_TO_ENUM).map(([label, val]) => [val, label])
 );
 
+const OTHERS_LABEL_TO_ENUM: Record<string, string> = {
+  'Custom / Other Property': 'other_property',
+  'Co-Working Hub': 'co_working_hub',
+  'Event Center / Hall': 'event_center',
+  'Religious Space': 'religious_space',
+  'Parking Lot / Facility': 'parking_lot',
+};
+
+const OTHERS_ENUM_TO_LABEL: Record<string, string> = Object.fromEntries(
+  Object.entries(OTHERS_LABEL_TO_ENUM).map(([label, val]) => [val, label])
+);
+
 function getMapsForListingType(listingType: ListingType | string): {
   labelToEnum: Record<string, string>;
   enumToLabel: Record<string, string>;
@@ -94,6 +106,8 @@ function getMapsForListingType(listingType: ListingType | string): {
       return { labelToEnum: HOUSE_LABEL_TO_ENUM, enumToLabel: HOUSE_ENUM_TO_LABEL };
     case 'land':
       return { labelToEnum: LAND_LABEL_TO_ENUM, enumToLabel: LAND_ENUM_TO_LABEL };
+    case 'others':
+      return { labelToEnum: OTHERS_LABEL_TO_ENUM, enumToLabel: OTHERS_ENUM_TO_LABEL };
     case 'apartment':
     default:
       return { labelToEnum: APARTMENT_LABEL_TO_ENUM, enumToLabel: APARTMENT_ENUM_TO_LABEL };

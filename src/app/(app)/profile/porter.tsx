@@ -94,6 +94,7 @@ export default function PorterScreen() {
     activeTab,
     setActiveTab,
     leaseSummary,
+    activeLeases,
     isLoadingTenancy,
     tenancyErrorInfo,
     retryTenancy,
@@ -329,13 +330,38 @@ export default function PorterScreen() {
         {activeTab === 'overview' && (
           <View style={styles.tabContent}>
             {isTenant && (
-              <TenantLeaseCard
-                summary={leaseSummary}
-                pendingAppsCount={pendingAppsCount}
-                isLoading={isLoadingTenancy}
-                errorInfo={tenancyErrorInfo}
-                onRetry={retryTenancy}
-              />
+              activeLeases.length > 1 && !tenancyErrorInfo?.isErrorState ? (
+                <View style={{ gap: SpacingScale.md }}>
+                  <View style={styles.rosterHeaderRow}>
+                    <View style={styles.rosterHeaderTitleCol}>
+                      <Text style={styles.rosterCardTitle}>
+                        Active Leases ({activeLeases.length})
+                      </Text>
+                      <Text style={styles.rosterCardSub}>
+                        Your active residential and property leases
+                      </Text>
+                    </View>
+                  </View>
+                  {activeLeases.map((lease, idx) => (
+                    <TenantLeaseCard
+                      key={lease.tenancyId || `lease-${idx}`}
+                      summary={lease}
+                      pendingAppsCount={idx === 0 ? pendingAppsCount : 0}
+                      isLoading={false}
+                      errorInfo={null}
+                      onRetry={retryTenancy}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <TenantLeaseCard
+                  summary={leaseSummary}
+                  pendingAppsCount={pendingAppsCount}
+                  isLoading={isLoadingTenancy}
+                  errorInfo={tenancyErrorInfo}
+                  onRetry={retryTenancy}
+                />
+              )
             )}
 
             {isOwnerRole && (

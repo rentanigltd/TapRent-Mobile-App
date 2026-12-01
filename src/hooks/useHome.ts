@@ -132,6 +132,11 @@ export function filterPropertiesList(
           descLower.includes('bungalow') ||
           titleLower.includes('villa') ||
           descLower.includes('villa');
+      } else if (targetCategory === 'others') {
+        isCategoryMatch =
+          isCategoryMatch ||
+          catLower === 'others' ||
+          catLower === 'other';
       }
 
       if (!isCategoryMatch) return false;
@@ -328,6 +333,9 @@ export function useHome() {
     if (debouncedSearchQuery) {
       params.search = debouncedSearchQuery;
     }
+    if (filters.category && filters.category.toLowerCase() === 'others') {
+      params.listing_type = 'others';
+    }
     if (filters.state && filters.state !== 'all') {
       params.state = filters.state;
     }
@@ -337,8 +345,20 @@ export function useHome() {
     if (filters.lga && filters.lga.trim() && filters.lga !== 'all') {
       params.lga = filters.lga.trim();
     }
+    // B-02: Rotate homepage properties randomly across DB on default discovery feed
+    if (!selectedAgentFilter?.id && !debouncedSearchQuery) {
+      params.sort_by = 'random';
+    }
     return params;
-  }, [page, selectedAgentFilter, debouncedSearchQuery, filters.state, filters.city, filters.lga]);
+  }, [
+    page,
+    selectedAgentFilter,
+    debouncedSearchQuery,
+    filters.category,
+    filters.state,
+    filters.city,
+    filters.lga,
+  ]);
 
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);

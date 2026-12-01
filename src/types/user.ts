@@ -113,6 +113,33 @@ export interface VerifyUserPhoneOtpPayload {
     phone_number?: string;
 }
 
+export interface ChangePasswordPayload {
+    current_password: string;
+    new_password: string;
+    confirm_password: string;
+}
+
+export interface ChangePasswordResponseData {
+    access_token?: string;
+    refresh_token?: string;
+    token_type?: string;
+    expires_at?: number;
+    user?: {
+        id?: string;
+        full_name?: string;
+        email?: string;
+        phone_number?: string;
+        role?: string;
+        active_role?: string;
+        status?: string;
+        referral_code?: string;
+        is_phone_verified?: boolean;
+        is_email_verified?: boolean;
+        must_change_password?: boolean;
+        profile?: Record<string, unknown>;
+    };
+}
+
 export interface UpdateGeneralKycPayload {
     country?: string;
     state?: string;

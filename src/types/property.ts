@@ -4,13 +4,15 @@ export type ListingType =
   | 'land'
   | 'commercial'
   | 'office'
-  | 'warehouse';
+  | 'warehouse'
+  | 'others';
 
 export type ListingStatus =
   | 'for_rent'
   | 'for_sale'
   | 'lease'
   | 'short_let'
+  | 'others'
   | 'sold'
   | 'rented';
 
@@ -451,13 +453,37 @@ export interface CreateWarehouseListingPayload {
   };
 }
 
+export interface OtherSpecifications {
+  custom_category?: string;
+  specifications?: Record<string, unknown>;
+}
+
+export interface CreateOthersListingPayload {
+  listing_type: 'others';
+  status?: ListingStatus;
+  price: number;
+  currency?: string;
+  property_description: string;
+  address?: PropertyAddress;
+  location?: Record<string, unknown>;
+  images?: PropertyImages;
+  amenities?: Record<string, unknown>;
+  inspection_fee?: number;
+  caution_fee?: number;
+  service_charge?: number;
+  legal_fee?: number;
+  agency_fee?: number;
+  other_specifications?: OtherSpecifications;
+}
+
 export type CreatePropertyPayload =
   | CreateApartmentListingPayload
   | CreateHouseListingPayload
   | CreateLandListingPayload
   | CreateCommercialListingPayload
   | CreateOfficeListingPayload
-  | CreateWarehouseListingPayload;
+  | CreateWarehouseListingPayload
+  | CreateOthersListingPayload;
 
 /**
  * Normalized Property UI Model consumed across React Native components & screens
@@ -525,6 +551,7 @@ export interface Property {
   furnished?: string;
   // Raw details spec
   details?: PropertyDetailsSpec;
+  other_specifications?: OtherSpecifications;
   is_sponsored?: boolean;
   is_boosted?: boolean;
   boost_expires_at?: string;
@@ -578,7 +605,7 @@ export interface FavoriteStatusResponseData {
  */
 export interface GetPropertiesParams {
   search?: string;
-  listing_type?: 'rent' | 'sale' | 'land' | 'apartment' | 'house' | string;
+  listing_type?: 'rent' | 'sale' | 'land' | 'apartment' | 'house' | 'others' | string;
   state?: string;
   city?: string;
   lga?: string;
@@ -596,6 +623,7 @@ export interface GetPropertiesParams {
   zoning?: string;
   sort_by?: string;
   sort_order?: 'asc' | 'desc';
+  seed?: string;
   page?: number;
   limit?: number;
   owner_id?: string;

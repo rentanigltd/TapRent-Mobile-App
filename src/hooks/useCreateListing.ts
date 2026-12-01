@@ -21,6 +21,7 @@ import {
   CreateHouseListingPayload,
   CreateLandListingPayload,
   CreateOfficeListingPayload,
+  CreateOthersListingPayload,
   CreatePropertyPayload,
   CreateWarehouseListingPayload,
   ListingStatus,
@@ -603,6 +604,10 @@ export function useCreateListing() {
         setCategory("Storage & Distribution Warehouse");
         setWarehouseType("storage_distribution");
         setSubtype("storage_distribution");
+        break;
+      case "others":
+        setCategory("Custom / Other Property");
+        setSubtype("other_property");
         break;
     }
   }, [listingType, isEditMode]);
@@ -1206,7 +1211,7 @@ export function useCreateListing() {
           },
         },
       } as CreateOfficeListingPayload;
-    } else {
+    } else if (listingType === "warehouse") {
       // Warehouse
       wrappedPayload = {
         warehouse_listing: {
@@ -1227,6 +1232,33 @@ export function useCreateListing() {
           },
         },
       } as CreateWarehouseListingPayload;
+    } else {
+      // Others (B-01: flat payload per Postman CREATE LISTING (OTHERS))
+      const resolvedOtherCategory =
+        resolveBackendSubtype("others", category) || subtype || "other_property";
+      wrappedPayload = {
+        listing_type: "others",
+        status: listingStatus,
+        price: numericPrice,
+        currency: "NGN",
+        property_description: basePayload.property_description,
+        address: basePayload.address,
+        location: {
+          neighborhood: area || "",
+          landmark: nearestBusStop || "",
+          estate_name: estateName || "",
+        },
+        images: basePayload.images,
+        inspection_fee: numericInspectionFee,
+        caution_fee: numericCautionFee,
+        service_charge: numericServiceCharge,
+        legal_fee: numericLegalFee,
+        agency_fee: numericAgencyFee,
+        other_specifications: {
+          custom_category: resolvedOtherCategory,
+          specifications: {},
+        },
+      } as CreateOthersListingPayload;
     }
 
     if (isEditMode) {
@@ -1365,6 +1397,12 @@ export function useCreateListing() {
           caution_fee: numericCautionFee,
           agency_fee_percent: agencyFeePercent,
           legal_fee_percent: legalFeePercent,
+        };
+      } else if (listingType === "others") {
+        updatePayload.other_specifications = {
+          custom_category:
+            resolveBackendSubtype("others", category) || subtype || "other_property",
+          specifications: {},
         };
       }
 

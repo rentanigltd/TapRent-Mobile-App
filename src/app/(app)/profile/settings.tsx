@@ -1,5 +1,4 @@
-import { ChangePhoneNumberModal } from "@/components/security/ChangePhoneNumberModal";
-import { DeleteAccountModal } from "@/components/security/DeleteAccountModal";
+import { ChangePasswordModal } from "@/components/security/ChangePasswordModal";
 import {
   SettingsDangerZone,
   SettingsDataSection,
@@ -10,10 +9,11 @@ import {
 } from "@/components/settings";
 import { SpacingScale, Surface } from "@/constants/theme";
 import { selectUser } from "@/features/auth/authSelectors";
-import { logout } from "@/features/auth/authSlice";
+import { setAuthSuccess } from "@/features/auth/authSlice";
 import { useForgotPasswordMutation } from "@/services/authApi";
-import { useDeleteUserAccountMutation } from "@/services/userApi";
-import { clearAppSessionAndCache } from "@/utils/authStorage";
+import { useChangePasswordMutation } from "@/services/userApi";
+import { ChangePasswordPayload } from "@/types/user";
+import { saveAuthSession } from "@/utils/authStorage";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -27,8 +27,8 @@ export default function SettingsScreen() {
   const { toast, modal } = useToast();
   const user = useSelector(selectUser);
 
-  const [deleteAccount, { isLoading: isDeleting }] =
-    useDeleteUserAccountMutation();
+  const [changePassword, { isLoading: isChangingPassword }] =
+    useChangePasswordMutation();
   const [forgotPassword, { isLoading: isSendingPasswordReset }] =
     useForgotPasswordMutation();
 
@@ -36,10 +36,60 @@ export default function SettingsScreen() {
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailUpdatesEnabled, setEmailUpdatesEnabled] = useState(true);
   const [listingAlertsEnabled, setListingAlertsEnabled] = useState(true);
-  const [changePhoneVisible, setChangePhoneVisible] = useState(false);
-  const [deleteAccountVisible, setDeleteAccountVisible] = useState(false);
+  const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+  const [changePasswordError, setChangePasswordError] = useState<string | null>(null);
 
   const handleChangePassword = () => {
+    setChangePasswordError(null);
+    setChangePasswordVisible(true);
+  };
+
+  const handleConfirmChangePassword = async (payload: ChangePasswordPayload) => {
+    setChangePasswordError(null);
+    try {
+      const res = await changePassword(payload).unwrap();
+      const responseData = res?.data;
+      if (responseData?.access_token) {
+        const mergedUser = {
+          ...(user || {}),
+          ...(responseData.user || {}),
+          id: responseData.user?.id || user?.id,
+          full_name: responseData.user?.full_name || user?.name,
+          name: responseData.user?.full_name || user?.name,
+          email: responseData.user?.email || user?.email,
+          phone_number: responseData.user?.phone_number || user?.phone,
+          phone: responseData.user?.phone_number || user?.phone,
+          active_role: responseData.user?.active_role || responseData.user?.role || user?.activeRole,
+          role: responseData.user?.role || user?.activeRole,
+          accountType: user?.accountType,
+        };
+        dispatch(
+          setAuthSuccess({
+            token: responseData.access_token,
+            refreshToken: responseData.refresh_token ?? null,
+            user: mergedUser,
+          }),
+        );
+        await saveAuthSession({
+          token: responseData.access_token,
+          refreshToken: responseData.refresh_token ?? null,
+          user: mergedUser,
+        });
+      }
+      setChangePasswordVisible(false);
+      toast.success(res?.message || "Password changed successfully.");
+    } catch (err: any) {
+      const errMsg =
+        err?.data?.error ||
+        err?.data?.message ||
+        err?.message ||
+        "Failed to change password. Please try again.";
+      setChangePasswordError(String(errMsg));
+    }
+  };
+
+  const handleForgotPasswordReset = () => {
+    setChangePasswordVisible(false);
     const userEmail = user?.email?.trim().toLowerCase();
     if (!userEmail) {
       router.push("/(auth)/forgot-password");
@@ -47,7 +97,7 @@ export default function SettingsScreen() {
     }
 
     modal.info({
-      title: "Change Password",
+      title: "Reset Password via Email",
       message: `We will send a 6-digit verification code to ${userEmail} to reset your password.`,
       confirmLabel: "Send Code",
       cancelLabel: "Cancel",
@@ -90,37 +140,7 @@ export default function SettingsScreen() {
   };
 
   const handleDeleteAccount = () => {
-    setDeleteAccountVisible(true);
-  };
-
-  const handleConfirmDeleteAccount = async (payload: { password?: string; reason?: string }) => {
-    try {
-      const res = await deleteAccount(payload).unwrap();
-      setDeleteAccountVisible(false);
-      await clearAppSessionAndCache(dispatch);
-      dispatch(logout());
-      modal.success({
-        title: "Account Deleted",
-        message:
-          res?.message ||
-          "Your account has been successfully deleted and all active sessions revoked.",
-        onConfirm: () => {
-          router.replace("/(auth)/welcome" as any);
-        },
-      });
-    } catch (err: any) {
-      console.error('[Delete Account Error]:', err);
-      const errMsg =
-        err?.data?.error ||
-        err?.data?.message ||
-        err?.error ||
-        err?.message ||
-        "Failed to delete account. Please try again later.";
-      modal.error({
-        title: "Account Deletion Failed",
-        message: String(errMsg),
-      });
-    }
+    router.push("/(app)/profile/delete-account");
   };
 
 
@@ -159,7 +179,7 @@ export default function SettingsScreen() {
           <SettingsSecuritySection
             onChangePassword={handleChangePassword}
             isSendingPasswordReset={isSendingPasswordReset}
-            onChangePhoneNumber={() => setChangePhoneVisible(true)}
+            onChangePhoneNumber={() => router.push("/(app)/profile/change-phone")}
           />
 
           {/* Section 2: Notifications & Communication */}
@@ -178,27 +198,23 @@ export default function SettingsScreen() {
           {/* Section 4: Danger Zone */}
           <SettingsDangerZone
             onDeleteAccount={handleDeleteAccount}
-            isDeleting={isDeleting}
+            isDeleting={false}
           />
 
           <View style={{ height: SpacingScale["2xl"] }} />
         </ScrollView>
       </View>
 
-      <ChangePhoneNumberModal
-        visible={changePhoneVisible}
-        currentPhoneNumber={user?.phone || ''}
-        onClose={() => setChangePhoneVisible(false)}
-        onSuccess={(newPhone) => {
-          setChangePhoneVisible(false);
+      <ChangePasswordModal
+        visible={changePasswordVisible}
+        isLoading={isChangingPassword}
+        errorMessage={changePasswordError}
+        onClose={() => {
+          setChangePasswordVisible(false);
+          setChangePasswordError(null);
         }}
-      />
-
-      <DeleteAccountModal
-        visible={deleteAccountVisible}
-        isLoading={isDeleting}
-        onClose={() => setDeleteAccountVisible(false)}
-        onConfirm={handleConfirmDeleteAccount}
+        onSubmit={handleConfirmChangePassword}
+        onForgotPassword={handleForgotPasswordReset}
       />
     </SafeAreaView>
   );

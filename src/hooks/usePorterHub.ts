@@ -21,6 +21,7 @@ import {
   canRoleViewTenantActiveLease,
   ClassifiedTenancyError,
   classifyTenancyError,
+  normalizeActiveTenancies,
   normalizeActiveTenancy,
   NormalizedOwnerTenantRecord,
   normalizeLandlordTenantsList,
@@ -212,14 +213,25 @@ export function usePorterHub() {
     return classifyTenancyError(tenantsError, 'owner_tenants');
   }, [isOwnerRole, isTenantsError, tenantsError]);
 
-  // Tenant Active Lease normalization (recognizes tenancy_id + flat fields; never infers Paid from days_remaining)
-  const leaseSummary: PorterLeaseSummary = useMemo(() => {
-    return normalizeActiveTenancy(activeTenancyRes, {
+  // Tenant Active Leases normalization (supports multiple active leases via data.tenancies[])
+  const activeLeases: PorterLeaseSummary[] = useMemo(() => {
+    return normalizeActiveTenancies(activeTenancyRes, {
       accountType,
       backendRole,
       hasError: Boolean(tenancyErrorInfo?.isErrorState),
     });
   }, [activeTenancyRes, accountType, backendRole, tenancyErrorInfo]);
+
+  const leaseSummary: PorterLeaseSummary = useMemo(() => {
+    if (activeLeases.length > 0) {
+      return activeLeases[0];
+    }
+    return normalizeActiveTenancy(activeTenancyRes, {
+      accountType,
+      backendRole,
+      hasError: Boolean(tenancyErrorInfo?.isErrorState),
+    });
+  }, [activeLeases, activeTenancyRes, accountType, backendRole, tenancyErrorInfo]);
 
   // Landlord & Agent Active Tenants normalization (role-isolated, never fabricates IDs or Paid status)
   const tenantRoster: NormalizedOwnerTenantRecord[] = useMemo(() => {
@@ -319,6 +331,7 @@ export function usePorterHub() {
     activeTab,
     setActiveTab,
     leaseSummary,
+    activeLeases,
     isLoadingTenancy: isTenant && (isLoadingTenancy || isFetchingTenancy),
     tenancyErrorInfo,
     retryTenancy: refetchTenancy,

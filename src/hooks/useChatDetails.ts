@@ -2,6 +2,7 @@ import { selectUser } from '@/features/auth/authSelectors';
 import { useChatWebSocket } from '@/hooks/useChatWebSocket';
 import {
   useCreateConversationMutation,
+  useDeleteConversationMutation,
   useDeleteMessageMutation,
   useGetConversationDetailsQuery,
   useGetConversationMessagesQuery,
@@ -89,6 +90,7 @@ export function useChatDetails() {
     { skip: !conversationId || conversationId === 'cnv_demo' },
   );
 
+  const [deleteConversationApi] = useDeleteConversationMutation();
   const [deleteMessageApi] = useDeleteMessageMutation();
   const [markConversationReadApi] = useMarkConversationReadMutation();
   const [sendMessageRest] = useSendMessageMutation();
@@ -1010,13 +1012,16 @@ export function useChatDetails() {
         cancelLabel: 'Cancel',
         onConfirm: async () => {
           if (conversationId && conversationId !== 'cnv_demo') {
-            const ownMsgs = messages.filter((m) => m.isSender);
-            for (const msg of ownMsgs) {
-              try {
-                await deleteMessageApi({ conversationId, messageId: msg.id }).unwrap();
-              } catch {
-                // continue deleting remaining messages
-              }
+            try {
+              await deleteConversationApi(conversationId).unwrap();
+            } catch (err: any) {
+              const errMsg =
+                err?.data?.error ||
+                err?.data?.message ||
+                err?.message ||
+                'Failed to delete conversation. Please try again.';
+              toast.error(errMsg);
+              return;
             }
           }
           setMessages([]);
@@ -1030,7 +1035,7 @@ export function useChatDetails() {
   }, [
     canReviewCounterpart,
     conversationId,
-    deleteMessageApi,
+    deleteConversationApi,
     handleViewProfile,
     isDemoOrUnresolvedReviewTarget,
     isRatingSubmitted,

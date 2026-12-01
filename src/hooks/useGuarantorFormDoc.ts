@@ -1,6 +1,7 @@
 import { selectAccountType, selectToken, selectUser } from '@/features/auth/authSelectors';
 import { useGenerateGuarantorFormMutation } from '@/services/documentsApi';
 import { useGetActiveTenancyQuery } from '@/services/tenantApi';
+import { extractPrimaryActiveTenancy } from '@/types/tenant';
 import { GuarantorFormDocumentContent, VaultDocument } from '@/types/documents';
 import {
   buildGuarantorFormPayload,
@@ -49,9 +50,9 @@ export function useGuarantorFormDoc(visible: boolean) {
     skip: !visible || !isEligibleRole || !isTenant,
   });
 
-  const activeTenancy = activeTenancyRes?.data ?? null;
+  const activeTenancy = extractPrimaryActiveTenancy(activeTenancyRes?.data);
   const canPrefillFromTenantAccount = Boolean(
-    isTenant && (activeTenancy?.id || user?.name || user?.email || user?.phone)
+    isTenant && (activeTenancy?.tenancy_id || activeTenancy?.id || user?.name || user?.email || user?.phone)
   );
 
   const setField = useCallback(

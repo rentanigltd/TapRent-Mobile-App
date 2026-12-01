@@ -112,10 +112,14 @@ export const normalizeProperty = (item: any): Property => {
     item.commercial_specifications ||
     item.office_specifications ||
     item.warehouse_specifications ||
+    item.other_specifications ||
     {};
 
   // Determine listing type
   let listingType = item.listing_type || item.type;
+  if (listingType === 'other') {
+    listingType = 'others';
+  }
   if (!listingType) {
     if (details.land_size_sqm || details.plots_count || item.land_specifications) {
       listingType = 'land';
@@ -127,6 +131,8 @@ export const normalizeProperty = (item: any): Property => {
       listingType = 'commercial';
     } else if (details.house_type || item.house_specifications) {
       listingType = 'house';
+    } else if (details.custom_category || item.other_specifications) {
+      listingType = 'others';
     } else {
       listingType = 'apartment';
     }
@@ -138,6 +144,7 @@ export const normalizeProperty = (item: any): Property => {
     details.commercial_type ||
     details.office_type ||
     details.warehouse_type ||
+    details.custom_category ||
     details.zoning;
 
   const formattedSubtype = subtype ? subtype.replace(/_/g, ' ') : '';
@@ -252,6 +259,7 @@ export const normalizeProperty = (item: any): Property => {
     title_type: details.title_type || item.legal_disclosures?.title_type || item.title_type,
     zoning: details.zoning || item.zoning,
     details: details,
+    other_specifications: item.other_specifications,
     is_sponsored: Boolean(item.is_sponsored || item.isSponsored),
     boost_expires_at:
       item.boost_expires_at ||
@@ -352,6 +360,9 @@ export function buildPropertiesQueryUrl(params?: GetPropertiesParams | void): st
   }
   if (params?.sort_order) {
     queryParams.append('sort_order', params.sort_order);
+  }
+  if (params?.seed) {
+    queryParams.append('seed', params.seed);
   }
   if (params?.page !== undefined) {
     queryParams.append('page', String(params.page));

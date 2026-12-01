@@ -91,6 +91,12 @@ const LISTING_TYPE_OPTIONS: {
     icon: "cube-outline",
     hint: "Storage & Industrial",
   },
+  {
+    type: "others",
+    label: "Others",
+    icon: "grid-outline",
+    hint: "Events, Hubs & Custom",
+  },
 ];
 
 const SUBTYPES_BY_LISTING_TYPE: Record<ListingType, string[]> = {
@@ -142,6 +148,13 @@ const SUBTYPES_BY_LISTING_TYPE: Record<ListingType, string[]> = {
     "Logistics & Transit Hub",
     "Open Storage Yard",
   ],
+  others: [
+    "Custom / Other Property",
+    "Co-Working Hub",
+    "Event Center / Hall",
+    "Religious Space",
+    "Parking Lot / Facility",
+  ],
 };
 
 const STATUS_OPTIONS: { label: string; value: ListingStatus }[] = [
@@ -149,6 +162,7 @@ const STATUS_OPTIONS: { label: string; value: ListingStatus }[] = [
   { label: "For Sale", value: "for_sale" },
   { label: "Lease", value: "lease" },
   { label: "Short Let", value: "short_let" },
+  { label: "Others", value: "others" },
 ];
 
 export function StepOneLocationForm({

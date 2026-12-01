@@ -454,11 +454,22 @@ export function normalizeActiveTenancy(
 
   // Unwrap ApiResponse envelope `{ success, message, data }` if present
   const hasEnvelopeKeys = 'success' in rawInput || 'data' in rawInput || 'message' in rawInput;
-  const candidate = isRecord(rawInput.data)
+  let candidate: Record<string, unknown> | null = isRecord(rawInput.data)
     ? rawInput.data
     : hasEnvelopeKeys && !('tenancy_id' in rawInput) && !('id' in rawInput)
       ? null
       : rawInput;
+
+  // Support B-07 multi-lease envelope `{ tenancies: [...], active_tenancy: {...} }`
+  if (candidate && ('tenancies' in candidate || 'active_tenancy' in candidate)) {
+    if (isRecord(candidate.active_tenancy)) {
+      candidate = candidate.active_tenancy;
+    } else if (Array.isArray(candidate.tenancies) && isRecord(candidate.tenancies[0])) {
+      candidate = candidate.tenancies[0];
+    } else {
+      candidate = null;
+    }
+  }
 
   if (!isRecord(candidate) || Object.keys(candidate).length === 0) {
     return {
@@ -593,6 +604,62 @@ export function normalizeActiveTenancy(
     landlordPhone,
     landlordEmail,
   };
+}
+
+/**
+ * Normalizes multi-lease responses from `GET /tenant/tenancies/active` (`data.tenancies[]`
+ * with fallback to `data.active_tenancy` or legacy single-object payloads).
+ * Returns only verified active leases deduplicated by `tenancyId`.
+ */
+export function normalizeActiveTenancies(
+  rawInput: unknown,
+  options?: {
+    accountType?: string | null;
+    backendRole?: string | null;
+    hasError?: boolean;
+  }
+): NormalizedActiveTenancyResult[] {
+  if (options?.hasError) {
+    return [];
+  }
+
+  if (
+    options &&
+    (options.accountType !== undefined || options.backendRole !== undefined) &&
+    !canRoleViewTenantActiveLease(options.accountType, options.backendRole)
+  ) {
+    return [];
+  }
+
+  if (!isRecord(rawInput)) {
+    return [];
+  }
+
+  const envelopeData = isRecord(rawInput.data) ? rawInput.data : rawInput;
+  const rawItems: unknown[] = [];
+
+  if (Array.isArray(envelopeData.tenancies)) {
+    rawItems.push(...envelopeData.tenancies);
+  } else if (Array.isArray(rawInput.data)) {
+    rawItems.push(...rawInput.data);
+  } else if (isRecord(envelopeData.active_tenancy)) {
+    rawItems.push(envelopeData.active_tenancy);
+  } else {
+    rawItems.push(rawInput);
+  }
+
+  const seenIds = new Set<string>();
+  const results: NormalizedActiveTenancyResult[] = [];
+
+  for (const item of rawItems) {
+    const normalized = normalizeActiveTenancy(item, options);
+    if (normalized.hasActiveLease && normalized.tenancyId && !seenIds.has(normalized.tenancyId)) {
+      seenIds.add(normalized.tenancyId);
+      results.push(normalized);
+    }
+  }
+
+  return results;
 }
 
 /**

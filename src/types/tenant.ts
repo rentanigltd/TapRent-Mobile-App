@@ -135,3 +135,29 @@ export interface ActiveTenancyData {
         email: string;
     };
 }
+
+export interface ActiveTenanciesEnvelope {
+    tenancies?: ActiveTenancyData[];
+    active_tenancy?: ActiveTenancyData | null;
+    total?: number;
+    page?: number;
+    limit?: number;
+}
+
+export type ActiveTenanciesResponseData = ActiveTenanciesEnvelope | ActiveTenancyData;
+
+export function extractPrimaryActiveTenancy(
+    data?: ActiveTenanciesResponseData | null
+): ActiveTenancyData | null {
+    if (!data || typeof data !== 'object') return null;
+    if ('active_tenancy' in data && data.active_tenancy) {
+        return data.active_tenancy;
+    }
+    if ('tenancies' in data && Array.isArray(data.tenancies) && data.tenancies.length > 0) {
+        return data.tenancies[0];
+    }
+    if ('tenancy_id' in data || 'property_id' in data || 'id' in data) {
+        return data as ActiveTenancyData;
+    }
+    return null;
+}

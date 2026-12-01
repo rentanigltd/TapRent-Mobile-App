@@ -116,6 +116,33 @@ export const chatApi = api.injectEndpoints({
       ],
     }),
 
+    deleteConversation: builder.mutation<ApiResponse<void>, string>({
+      query: (conversationId) => ({
+        url: `/conversations/${conversationId}`,
+        method: 'DELETE',
+      }),
+      async onQueryStarted(conversationId, { dispatch, queryFulfilled }) {
+        const patchListResult = dispatch(
+          chatApi.util.updateQueryData('getConversations', undefined as any, (draft) => {
+            if (draft?.data?.conversations) {
+              draft.data.conversations = draft.data.conversations.filter(
+                (c) => c.id !== conversationId
+              );
+            }
+          })
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          patchListResult.undo();
+        }
+      },
+      invalidatesTags: (_result, _error, conversationId) => [
+        { type: 'Conversations' as any, id: conversationId },
+        { type: 'Conversations' as any, id: 'LIST' },
+      ],
+    }),
+
     markConversationRead: builder.mutation<ApiResponse<void>, { conversationId: string; last_message_id: string }>({
       query: ({ conversationId, last_message_id }) => ({
         url: `/conversations/${conversationId}/read`,
@@ -169,5 +196,6 @@ export const {
   useSendMessageMutation,
   useEditMessageMutation,
   useDeleteMessageMutation,
+  useDeleteConversationMutation,
   useMarkConversationReadMutation,
 } = chatApi;

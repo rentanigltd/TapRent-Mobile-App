@@ -1,6 +1,7 @@
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { useCreateConversationMutation } from '@/services/chatApi';
 import { useGetActiveTenancyQuery } from '@/services/tenantApi';
+import { extractPrimaryActiveTenancy } from '@/types/tenant';
 import { pickAndUploadMultipleImages } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -109,11 +110,12 @@ export function useServiceRequest() {
       const tradeLabel = categoryObj?.label || selectedTrade;
 
       // Determine recipient user UUID strictly (recipientId is the authoritative user UUID)
+      const primaryActiveTenancy = extractPrimaryActiveTenancy(activeTenancyRes?.data);
       const targetRecipientId =
         params.recipientId ||
         params.landlordId ||
-        activeTenancyRes?.data?.landlord_id ||
-        activeTenancyRes?.data?.landlord?.id ||
+        primaryActiveTenancy?.landlord_id ||
+        primaryActiveTenancy?.landlord?.id ||
         params.providerId;
 
       if (!targetRecipientId) {

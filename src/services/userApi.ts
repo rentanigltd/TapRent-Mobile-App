@@ -2,6 +2,8 @@ import { api } from '@/services/api';
 import { ApiResponse } from '@/types/authApi';
 import { UserReferralsData } from '@/types/referral';
 import {
+  ChangePasswordPayload,
+  ChangePasswordResponseData,
   GeneralUserProfileData,
   SendUserEmailOtpPayload,
   SendUserPhoneOtpPayload,
@@ -57,6 +59,15 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User', 'Auth', 'Documents'],
     }),
 
+    changePassword: builder.mutation<ApiResponse<ChangePasswordResponseData>, ChangePasswordPayload>({
+      query: (payload) => ({
+        url: '/user/password',
+        method: 'PATCH',
+        body: payload,
+      }),
+      invalidatesTags: ['User', 'Auth'],
+    }),
+
     sendUserEmailOtp: builder.mutation<ApiResponse<{ email: string; expires_in_seconds: number; debug_otp?: string }>, SendUserEmailOtpPayload | void>({
       query: (payload) => ({
         url: '/user/email/send-otp',
@@ -108,6 +119,7 @@ export const {
   useUpdateActiveRoleMutation,
   useSwitchRoleMutation,
   useDeleteUserAccountMutation,
+  useChangePasswordMutation,
   useSendUserEmailOtpMutation,
   useVerifyUserEmailOtpMutation,
   useSendUserPhoneOtpMutation,

@@ -49,7 +49,7 @@ export default function PublicLandlordProfileScreen() {
     verification_status: 'verified',
     is_email_verified: true,
     is_phone_verified: true,
-    active_listings_count: 2,
+    active_listings_count: 0,
     member_since: '2024-01-01',
     avatar_url: avatar || undefined,
   } as any : null);
