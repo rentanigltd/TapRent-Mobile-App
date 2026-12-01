@@ -16,7 +16,7 @@ import { saveAuthSession } from '@/utils/authStorage';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -340,7 +340,7 @@ export default function ChangePasswordScreen() {
               </View>
               <View style={styles.btnWrapper}>
                 <AppButton
-                  title="Update Password"
+                  title="Save"
                   variant="primary"
                   onPress={handleSubmit}
                   loading={isChangingPassword}
