@@ -1,138 +1,139 @@
-import { appVersionEndpoints } from '@/service/endpoints/appVersionEndpoints'
-import { store } from '@/store'
-import Constants from 'expo-constants'
-import { Linking, Platform } from 'react-native'
-
-interface AppVersionData {
-  latest_version: string
-  min_supported_version: string
-  update_url: string
-  maintenance_mode: boolean
-  message: string
-}
-
-export interface StoreUpdateConfig {
-  currentVersion: string
-  latestVersion: string
-  minVersion?: string
-  forceUpdate: boolean
-  updateUrl?: string
-  message?: string
-  maintenanceMode: boolean
-}
+import { appVersionApi } from '@/services/appVersionApi';
+import { store } from '@/store';
+import type { AppVersionData, StoreUpdateState } from '@/types/appVersion';
+import { toast } from '@omnitoast/native';
+import Constants from 'expo-constants';
+import { Linking, Platform } from 'react-native';
 
 /**
- * Check for native app updates from backend using RTK Query
+ * Safely parse numeric semver segments from version strings like:
+ * "1.2.0", "1.4.0-beta.1", "v1.3.2+42", "1.0.0_rc1"
  */
-export const checkForStoreUpdate = async (): Promise<StoreUpdateConfig | null> => {
+export const parseVersionSegments = (version: string): number[] => {
+  const cleaned = version.trim().replace(/^v/i, '').split(/[-+_]/)[0] || '';
+  if (!cleaned) return [0];
+
+  return cleaned.split('.').map((segment) => {
+    const parsed = parseInt(segment, 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  });
+};
+
+/**
+ * Returns true if `targetVersion` is strictly newer than `installedVersion`.
+ */
+export const isUpdateAvailable = (
+  installedVersion: string,
+  targetVersion?: string | null
+): boolean => {
+  if (!targetVersion || !targetVersion.trim()) return false;
+
+  const current = parseVersionSegments(installedVersion);
+  const target = parseVersionSegments(targetVersion);
+  const maxLength = Math.max(current.length, target.length);
+
+  for (let i = 0; i < maxLength; i++) {
+    const curr = current[i] ?? 0;
+    const next = target[i] ?? 0;
+
+    if (next > curr) return true;
+    if (next < curr) return false;
+  }
+
+  return false;
+};
+
+/**
+ * Evaluate backend AppVersionData against the installed app version and platform.
+ * Returns null if no update prompt is needed.
+ */
+export const evaluateAppVersion = (
+  data: AppVersionData,
+  installedVersion: string = Constants.expoConfig?.version || '1.0.0',
+  platformOS: string = Platform.OS
+): StoreUpdateState | null => {
+  if (platformOS !== 'ios' && platformOS !== 'android') {
+    return null;
+  }
+
+  const latestVersion = data.current_version?.trim() || '';
+  const minSupportedVersion = data.min_supported_version?.trim() || '';
+
+  const hasNewerVersion = isUpdateAvailable(installedVersion, latestVersion);
+  const belowMinSupported = isUpdateAvailable(installedVersion, minSupportedVersion);
+
+  if (!hasNewerVersion && !belowMinSupported) {
+    return null;
+  }
+
+  const forceUpdate = belowMinSupported || (Boolean(data.force_update) && hasNewerVersion);
+  const rawStoreUrl =
+    platformOS === 'ios' ? data.ios_store_url?.trim() : data.android_store_url?.trim();
+
+  return {
+    installedVersion,
+    latestVersion: latestVersion || minSupportedVersion,
+    minSupportedVersion,
+    forceUpdate,
+    releaseNotes: data.release_notes?.trim() || undefined,
+    storeUrl: rawStoreUrl || undefined,
+  };
+};
+
+/**
+ * Imperative check for native store updates via RTK Query (GET /app-version).
+ */
+export const checkForStoreUpdate = async (): Promise<StoreUpdateState | null> => {
   try {
-    const currentVersion = Constants.expoConfig?.version || '1.0.0'
-
-    // Ensure platform is only 'ios' or 'android'
-    const platformOS = Platform.OS
-    if (platformOS !== 'ios' && platformOS !== 'android') {
-      console.log('Store updates not supported on platform:', platformOS)
-      return null
+    if (Platform.OS !== 'ios' && Platform.OS !== 'android') {
+      return null;
     }
 
-    const platform: 'ios' | 'android' = platformOS
-
-    // Use RTK Query endpoint
     const result = await store.dispatch(
-      appVersionEndpoints.endpoints.getAppVersion.initiate({ platform })
-    )
+      appVersionApi.endpoints.getAppVersion.initiate(undefined, { forceRefetch: true })
+    );
 
-    console.log('Result:', result)
-    // Handle error response
-    if (result.error) {
-      console.error('Failed to fetch version info:', result.error)
-      return null
+    if (result.error || !result.data?.success || !result.data.data) {
+      return null;
     }
 
-    // Check if response is successful
-    if (!result.data || !result.data.success) {
-      console.error('Invalid response:', result.data)
-      return null
-    }
-
-    const data: AppVersionData = result.data.data
-
-    console.log('Data:', data)
-
-    // If maintenance mode is enabled, always force update
-    if (data.maintenance_mode) {
-      return {
-        currentVersion,
-        latestVersion: data.latest_version || currentVersion,
-        minVersion: data.min_supported_version || undefined,
-        forceUpdate: true,
-        updateUrl: data.update_url || undefined,
-        message: data.message || 'The app is currently under maintenance. Please check back later.',
-        maintenanceMode: true,
-      }
-    }
-
-    // No latest version set by backend - no update available
-    if (!data.latest_version) {
-      return null
-    }
-
-    // Check if current version is below minimum version (force update)
-    const belowMinVersion = data.min_supported_version
-      ? isUpdateAvailable(currentVersion, data.min_supported_version)
-      : false
-
-    return {
-      currentVersion,
-      latestVersion: data.latest_version,
-      minVersion: data.min_supported_version || undefined,
-      forceUpdate: belowMinVersion,
-      updateUrl: data.update_url || undefined,
-      message: data.message || undefined,
-      maintenanceMode: false,
-    }
+    return evaluateAppVersion(result.data.data);
   } catch (error) {
-    console.error('Error checking for store updates:', error)
-    return null
+    console.error('[AppUpdate] Error checking for store updates:', error);
+    return null;
   }
-}
+};
 
 /**
- * Compare version strings (e.g., "1.2.3" vs "1.3.0")
+ * Open the App Store or Google Play Store.
+ * Uses backend-configured URL first, falling back to Play Store package URL on Android only.
  */
-export const isUpdateAvailable = (currentVersion: string, latestVersion: string): boolean => {
-  const current = currentVersion.split('.').map(Number)
-  const latest = latestVersion.split('.').map(Number)
+export const openStore = async (storeUrl?: string): Promise<boolean> => {
+  const androidPackage = Constants.expoConfig?.android?.package;
 
-  for (let i = 0; i < Math.max(current.length, latest.length); i++) {
-    const curr = current[i] || 0
-    const lat = latest[i] || 0
+  const resolvedUrl =
+    storeUrl?.trim() ||
+    (Platform.OS === 'android' && androidPackage
+      ? `https://play.google.com/store/apps/details?id=${androidPackage}`
+      : undefined);
 
-    if (lat > curr) return true
-    if (lat < curr) return false
+  if (!resolvedUrl) {
+    toast.error('Store update link is not available yet. Please update manually from your app store.');
+    return false;
   }
 
-  return false
-}
-
-/**
- * Open App Store or Play Store
- */
-export const openStore = async (updateUrl?: string) => {
-  const appId = Platform.select({
-    ios: Constants.expoConfig?.ios?.bundleIdentifier,
-    android: Constants.expoConfig?.android?.package,
-  })
-
-  const storeUrl = updateUrl || Platform.select({
-    ios: `https://apps.apple.com/app/id${appId}`,
-    android: `https://play.google.com/store/apps/details?id=${appId}`,
-  })
-
-  if (storeUrl) {
-    const supported = await Linking.canOpenURL(storeUrl)
-    if (supported) {
-      await Linking.openURL(storeUrl)
+  try {
+    const supported = await Linking.canOpenURL(resolvedUrl);
+    if (!supported) {
+      toast.error('Unable to open the app store link on this device.');
+      return false;
     }
+
+    await Linking.openURL(resolvedUrl);
+    return true;
+  } catch (error) {
+    console.error('[AppUpdate] Failed to open store URL:', error);
+    toast.error('Unable to open the app store right now. Please try again.');
+    return false;
   }
-}
+};

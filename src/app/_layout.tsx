@@ -1,4 +1,5 @@
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { StoreUpdateHandler } from '@/components/app-update/StoreUpdateHandler';
 import { Palette } from '@/constants/theme';
 import {
   Poppins_300Light,
@@ -125,6 +126,7 @@ export default function RootLayout() {
                   <Stack.Screen name="+not-found" />
                 </Stack>
                 <AnimatedSplashOverlay />
+                <StoreUpdateHandler />
               </ThemeProvider>
             </ToastProvider>
           </GestureHandlerRootView>

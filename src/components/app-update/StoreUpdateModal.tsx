@@ -5,103 +5,167 @@ import {
   Surface,
   TouchTarget,
   Typography,
-} from '@/constants/theme'
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+} from '@/constants/theme';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-interface StoreUpdateModalProps {
-  visible: boolean
-  version: string
-  currentVersion: string
-  forceUpdate: boolean
-  message?: string
-  maintenanceMode?: boolean
-  onUpdate: () => void
-  onDismiss: () => void
+export interface StoreUpdateModalProps {
+  visible: boolean;
+  latestVersion: string;
+  installedVersion: string;
+  forceUpdate: boolean;
+  releaseNotes?: string;
+  onUpdate: () => Promise<boolean> | void;
+  onDismiss: () => void;
 }
 
-export const StoreUpdateModal = ({
+export const StoreUpdateModal = React.memo(function StoreUpdateModal({
   visible,
-  version,
-  currentVersion,
+  latestVersion,
+  installedVersion,
   forceUpdate,
-  message,
-  maintenanceMode,
+  releaseNotes,
   onUpdate,
   onDismiss,
-}: StoreUpdateModalProps) => {
-  const title = maintenanceMode
-    ? '🛠️ Maintenance Mode'
-    : forceUpdate
-      ? '⚠️ Update Required'
-      : '🎉 Update Available'
+}: StoreUpdateModalProps) {
+  const [isOpeningStore, setIsOpeningStore] = useState(false);
 
-  const description = message || (
-    maintenanceMode
-      ? 'The app is currently under maintenance. Please check back later.'
-      : forceUpdate
-        ? `This version (${currentVersion}) is no longer supported. Please update to version ${version} to continue using the app.`
-        : `Version ${version} is now available! Update now for the latest features and improvements.`
-  )
+  const title = forceUpdate ? 'Update Required' : 'New Update Available';
+  const subtitle = forceUpdate
+    ? `Your current version (v${installedVersion}) is no longer supported. Update to v${latestVersion} to keep using TAPRENT.`
+    : `A newer version of TAPRENT (v${latestVersion}) is ready with improvements and fixes.`;
+
+  const handleUpdatePress = async () => {
+    if (isOpeningStore) return;
+    setIsOpeningStore(true);
+    try {
+      await onUpdate();
+    } finally {
+      setIsOpeningStore(false);
+    }
+  };
 
   return (
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
       animationType="fade"
-      onRequestClose={forceUpdate || maintenanceMode ? undefined : onDismiss}
+      onRequestClose={forceUpdate ? () => {} : onDismiss}
     >
-      <View style={styles.overlay}>
-        <View style={styles.container}>
+      <Pressable
+        style={styles.overlay}
+        onPress={forceUpdate ? undefined : onDismiss}
+        accessible={false}
+      >
+        <Pressable style={styles.container} onPress={() => {}} accessible={false}>
+          {/* Top Brand/Warning Icon Badge */}
+          <View
+            style={[
+              styles.iconBadge,
+              forceUpdate ? styles.iconBadgeRequired : styles.iconBadgeOptional,
+            ]}
+          >
+            <Ionicons
+              name={forceUpdate ? 'alert-circle-outline' : 'cloud-download-outline'}
+              size={28}
+              color={forceUpdate ? Palette.accent.darkGold : Palette.primary.forestGreen}
+            />
+          </View>
+
           <Text style={styles.title}>{title}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
 
-          <Text style={styles.description}>{description}</Text>
+          {/* Version Diff Pill */}
+          <View style={styles.versionPill}>
+            <Text style={styles.versionCurrent}>v{installedVersion}</Text>
+            <Ionicons
+              name="arrow-forward"
+              size={14}
+              color={Palette.primary.forestGreen}
+              style={styles.versionArrow}
+            />
+            <Text style={styles.versionLatest}>v{latestVersion}</Text>
+          </View>
 
-          {!maintenanceMode && (
-            <View style={styles.versionInfo}>
-              <Text style={styles.versionText}>
-                Current: <Text style={styles.versionBold}>{currentVersion}</Text>
-              </Text>
-              <Text style={styles.versionText}>
-                Latest: <Text style={styles.versionBold}>{version}</Text>
-              </Text>
+          {/* Release Notes Box */}
+          {Boolean(releaseNotes) && (
+            <View style={styles.notesCard}>
+              <Text style={styles.notesHeading}>What&apos;s New</Text>
+              <ScrollView
+                style={styles.notesScroll}
+                showsVerticalScrollIndicator={false}
+                nestedScrollEnabled
+              >
+                <Text style={styles.notesBody}>{releaseNotes}</Text>
+              </ScrollView>
             </View>
           )}
 
+          {/* Action Buttons */}
           <View style={styles.buttonContainer}>
-            {!forceUpdate && !maintenanceMode && (
+            {!forceUpdate && (
               <TouchableOpacity
                 style={[styles.button, styles.laterButton]}
                 onPress={onDismiss}
+                disabled={isOpeningStore}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Remind me later"
               >
                 <Text style={styles.laterText}>Later</Text>
               </TouchableOpacity>
             )}
 
-            {!maintenanceMode && (
-              <TouchableOpacity
-                style={[
-                  styles.button,
-                  styles.updateButton,
-                  (!forceUpdate && !maintenanceMode) && { flex: 1 }
-                ]}
-                onPress={onUpdate}
-              >
-                <Text style={styles.updateText}>
-                  {forceUpdate ? 'Update Now' : 'Update'}
-                </Text>
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity
+              style={[
+                styles.button,
+                styles.updateButton,
+                forceUpdate ? styles.updateButtonFull : styles.updateButtonFlex,
+              ]}
+              onPress={handleUpdatePress}
+              disabled={isOpeningStore}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={forceUpdate ? 'Update Now' : 'Update'}
+            >
+              {isOpeningStore ? (
+                <ActivityIndicator size="small" color={Palette.neutrals.white} />
+              ) : (
+                <>
+                  <Ionicons
+                    name="open-outline"
+                    size={16}
+                    color={Palette.neutrals.white}
+                    style={styles.updateIcon}
+                  />
+                  <Text style={styles.updateText}>
+                    {forceUpdate ? 'Update Now' : 'Update'}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
           </View>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
-  )
-}
+  );
+});
 
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    backgroundColor: 'rgba(7, 41, 24, 0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: SpacingScale.lg,
@@ -114,6 +178,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Surface.hairline,
     padding: SpacingScale.xl,
+    alignItems: 'center',
+  },
+  iconBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: Radii.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: SpacingScale.md,
+    borderWidth: 1,
+  },
+  iconBadgeOptional: {
+    backgroundColor: Palette.primary.paleGreen,
+    borderColor: Palette.primary.lightGreen,
+  },
+  iconBadgeRequired: {
+    backgroundColor: Palette.accent.paleGold,
+    borderColor: Palette.semantic.warningBorder,
   },
   title: {
     ...Typography.h3,
@@ -121,35 +203,69 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
     color: Palette.neutrals.ink,
     textAlign: 'center',
-    marginBottom: SpacingScale.sm,
+    marginBottom: SpacingScale.xs,
   },
-  description: {
-    fontSize: 14,
+  subtitle: {
+    fontSize: 13.5,
     fontFamily: 'P400',
-    color: Palette.neutrals.charcoal,
+    color: Palette.neutrals.slate,
     lineHeight: 20,
     textAlign: 'center',
     marginBottom: SpacingScale.md,
   },
-  versionInfo: {
+  versionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+    borderRadius: Radii.pill,
+    paddingVertical: 6,
+    paddingHorizontal: SpacingScale.md,
+    marginBottom: SpacingScale.md,
+  },
+  versionCurrent: {
+    fontSize: 13,
+    fontFamily: 'P500',
+    color: Palette.neutrals.slate,
+  },
+  versionArrow: {
+    marginHorizontal: SpacingScale.xs,
+  },
+  versionLatest: {
+    fontSize: 13,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
+  },
+  notesCard: {
+    width: '100%',
     backgroundColor: Surface.canvas,
     borderWidth: 1,
     borderColor: Surface.hairline,
-    borderRadius: Radii.sm,
+    borderRadius: Radii.md,
     padding: SpacingScale.md,
     marginBottom: SpacingScale.lg,
   },
-  versionText: {
+  notesHeading: {
+    fontSize: 11,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ash,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 6,
+  },
+  notesScroll: {
+    maxHeight: 140,
+  },
+  notesBody: {
     fontSize: 13,
     fontFamily: 'P400',
     color: Palette.neutrals.charcoal,
-    marginBottom: SpacingScale.xs,
-  },
-  versionBold: {
-    fontFamily: 'P600',
-    color: Palette.neutrals.ink,
+    lineHeight: 19,
   },
   buttonContainer: {
+    width: '100%',
     flexDirection: 'row',
     gap: SpacingScale.sm,
   },
@@ -158,14 +274,15 @@ const styles = StyleSheet.create({
     paddingVertical: SpacingScale.sm,
     paddingHorizontal: SpacingScale.md,
     borderRadius: Radii.md,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   laterButton: {
     flex: 1,
     borderWidth: 1,
-    borderColor: Surface.hairline,
-    backgroundColor: Surface.canvas,
+    borderColor: Surface.inputBorder,
+    backgroundColor: Surface.card,
   },
   laterText: {
     fontSize: 14,
@@ -174,11 +291,19 @@ const styles = StyleSheet.create({
   },
   updateButton: {
     backgroundColor: Palette.primary.forestGreen,
-    minWidth: 120,
+  },
+  updateButtonFlex: {
+    flex: 1.4,
+  },
+  updateButtonFull: {
+    width: '100%',
+  },
+  updateIcon: {
+    marginRight: 6,
   },
   updateText: {
     fontSize: 14,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
   },
-})
+});

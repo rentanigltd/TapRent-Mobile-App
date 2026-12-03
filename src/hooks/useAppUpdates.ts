@@ -1,67 +1,34 @@
-import { checkForStoreUpdate, isUpdateAvailable, StoreUpdateConfig } from '@/components/app-update/store-update'
-import { useEffect, useState } from 'react'
-import { AppState, AppStateStatus } from 'react-native'
+import { checkForStoreUpdate } from '@/components/app-update/store-update';
+import type { StoreUpdateState } from '@/types/appVersion';
+import { useCallback, useState } from 'react';
 
+/**
+ * Manual hook for triggering an on-demand store version check (e.g., from Settings).
+ * Automatic launch & foreground checks are handled globally by <StoreUpdateHandler />.
+ */
 export const useAppUpdates = () => {
-  const [isCheckingStore, setIsCheckingStore] = useState(false)
-  const [updateConfig, setUpdateConfig] = useState<StoreUpdateConfig | null>(null)
+  const [isCheckingStore, setIsCheckingStore] = useState(false);
+  const [updateConfig, setUpdateConfig] = useState<StoreUpdateState | null>(null);
 
-  const checkForStoreUpdates = async () => {
-    setIsCheckingStore(true)
+  const checkForStoreUpdates = useCallback(async () => {
+    setIsCheckingStore(true);
     try {
-      const config = await checkForStoreUpdate()
-
-      if (!config) {
-        setUpdateConfig(null)
-        return
-      }
-
-      // Always show for maintenance mode
-      if (config.maintenanceMode) {
-        setUpdateConfig(config)
-        return
-      }
-
-      // Check if update is needed
-      const needsUpdate = isUpdateAvailable(
-        config.currentVersion,
-        config.latestVersion
-      )
-
-      if (needsUpdate || config.forceUpdate) {
-        setUpdateConfig(config)
-      } else {
-        setUpdateConfig(null)
-      }
+      const config = await checkForStoreUpdate();
+      setUpdateConfig(config);
+      return config;
     } finally {
-      setIsCheckingStore(false)
+      setIsCheckingStore(false);
     }
-  }
+  }, []);
 
-  useEffect(() => {
-    // Check on mount
-    checkForStoreUpdates()
-
-    // Check when app comes to foreground
-    const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
-      if (nextAppState === 'active') {
-        checkForStoreUpdates()
-      }
-    })
-
-    return () => {
-      subscription?.remove()
-    }
-  }, [])
-
-  const dismissUpdate = () => {
-    setUpdateConfig(null)
-  }
+  const dismissUpdate = useCallback(() => {
+    setUpdateConfig((current) => (current?.forceUpdate ? current : null));
+  }, []);
 
   return {
     isCheckingStore,
     updateConfig,
     checkForStoreUpdates,
     dismissUpdate,
-  }
-}
+  };
+};
