@@ -7,6 +7,7 @@ import {
   SettingsSecuritySection,
 } from "@/components/settings";
 import { SpacingScale, Surface } from "@/constants/theme";
+import { useNotification } from "@/context/NotificationContext";
 import { selectUser } from "@/features/auth/authSelectors";
 import { useToast } from "@omnitoast/native";
 import { useRouter } from "expo-router";
@@ -19,11 +20,34 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { toast, modal } = useToast();
   const user = useSelector(selectUser);
+  const {
+    isNotificationEnabled,
+    isUpdatingPreference,
+    enablePushNotifications,
+    disablePushNotifications,
+  } = useNotification();
 
   // Notification & Preference switches
-  const [pushEnabled, setPushEnabled] = useState(true);
   const [emailUpdatesEnabled, setEmailUpdatesEnabled] = useState(true);
   const [listingAlertsEnabled, setListingAlertsEnabled] = useState(true);
+
+  const handleTogglePush = async (enabled: boolean) => {
+    if (isUpdatingPreference) return;
+    const result = enabled
+      ? await enablePushNotifications()
+      : await disablePushNotifications();
+    if (result.ok) {
+      modal.success({
+        title: "Success",
+        message: result.message,
+      })
+    } else {
+      modal.error({
+        title: "Error",
+        message: result.message
+      })
+    }
+  };
 
   const handleChangePassword = () => {
     router.push("/(app)/profile/change-password");
@@ -87,8 +111,8 @@ export default function SettingsScreen() {
 
           {/* Section 2: Notifications & Communication */}
           <SettingsPreferencesSection
-            pushEnabled={pushEnabled}
-            onTogglePush={setPushEnabled}
+            pushEnabled={isNotificationEnabled}
+            onTogglePush={handleTogglePush}
             emailUpdatesEnabled={emailUpdatesEnabled}
             onToggleEmailUpdates={setEmailUpdatesEnabled}
             listingAlertsEnabled={listingAlertsEnabled}

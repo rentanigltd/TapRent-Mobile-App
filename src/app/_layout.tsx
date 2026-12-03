@@ -19,8 +19,20 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Provider, useDispatch } from 'react-redux';
 import { BiometricProvider } from "@/context/BiometricProvider";
+import { NotificationProvider } from "@/context/NotificationContext";
 import { setAuthSuccess, setInitialized } from '@/features/auth/authSlice';
 import { getAuthSession } from '@/utils/authStorage';
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
+    priority: Notifications.AndroidNotificationPriority.MAX,
+  }),
+});
 
 function AuthSessionInitializer() {
   const dispatch = useDispatch();
@@ -87,35 +99,37 @@ export default function RootLayout() {
 
   return (
     <Provider store={store}>
-      <BiometricProvider>
-        <AuthSessionInitializer />
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <ToastProvider
-            defaultPosition="top"
-            topOffset={60}
-            maxToasts={4}
-            theme={{
-              colors: {
-                background: Palette.primary.darkGreen,
-                success: Palette.primary.forestGreen,
-                error: Palette.semantic.error,
-                info: Palette.primary.forestGreen,
-              },
-              fontFamily: "P400",
-            }}
-          >
-            <ThemeProvider value={DefaultTheme}>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="(app)" />
-                <Stack.Screen name="+not-found" />
-              </Stack>
-              <AnimatedSplashOverlay />
-            </ThemeProvider>
-          </ToastProvider>
-        </GestureHandlerRootView>
-      </BiometricProvider>
+      <NotificationProvider>
+        <BiometricProvider>
+          <AuthSessionInitializer />
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <ToastProvider
+              defaultPosition="top"
+              topOffset={60}
+              maxToasts={4}
+              theme={{
+                colors: {
+                  background: Palette.primary.darkGreen,
+                  success: Palette.primary.forestGreen,
+                  error: Palette.semantic.error,
+                  info: Palette.primary.forestGreen,
+                },
+                fontFamily: "P400",
+              }}
+            >
+              <ThemeProvider value={DefaultTheme}>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="(auth)" />
+                  <Stack.Screen name="(app)" />
+                  <Stack.Screen name="+not-found" />
+                </Stack>
+                <AnimatedSplashOverlay />
+              </ThemeProvider>
+            </ToastProvider>
+          </GestureHandlerRootView>
+        </BiometricProvider>
+      </NotificationProvider>
     </Provider>
   );
 }
