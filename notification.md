@@ -1,397 +1,306 @@
-// NotificationContext.tsx:
-import { registerForPushNotificationAsync } from "@/utils/registerForPushNotificationAsync"
-import * as Notifications from "expo-notifications"
-import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react"
-import { useMMKVBoolean } from "react-native-mmkv"
+update-app.tsx:
+/**
+ * UpdateApp — Background OTA Strategy
+ *
+ * How it works:
+ * 1. App launches immediately — no blocking at startup.
+ * 2. After a short delay (so the app is fully rendered), we silently
+ *    check and download any available update in the background.
+ * 3. Once downloaded, a subtle slide-up banner appears at the bottom
+ *    of the screen, inviting the user to restart at their convenience.
+ * 4. The user taps "Restart" or dismisses the banner — their choice.
+ *
+ * This replaces the old approach of calling reloadAsync() immediately,
+ * which was causing the jarring reload users were experiencing.
+ */
 
-interface NotificationContextType {
-  expoPushToken: string | null
-  notification: Notifications.Notification | null
-  error: Error | null
-  data: string | null
-  isNotificationEnabled: boolean | undefined
-  setIsNotificationEnabled: (value: boolean) => void
-  getExpoPushToken: () => Promise<string | null>
+import { COLORS } from '@/constants/theme'
+import { responsiveFontSize, scale, verticalScale } from '@/utils/use-responsive'
+import { Ionicons } from '@expo/vector-icons'
+import * as Updates from 'expo-updates'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Animated,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+interface UpdateAppProps {
+  onReady: () => void
 }
 
-const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
+// How long to wait after app mounts before checking (ms)
+const CHECK_DELAY_MS = 3000
 
-export const useNotification = () => {
-  const context = useContext(NotificationContext)
-  if (context === undefined) {
-    throw new Error("useNotification must be used within a NotificationProvider")
-  }
-  return context
-}
+const UpdateApp: React.FC<UpdateAppProps> = ({ onReady }) => {
+  const insets = useSafeAreaInsets()
+  const [updateReady, setUpdateReady] = useState(false)
+  const slideAnim = useRef(new Animated.Value(100)).current
+  const hasSignaled = useRef(false)
 
-interface NotificationProviderProps {
-  children: ReactNode
-}
-
-export const NotificationProvider: React.FC<NotificationProviderProps> = ({ children }) => {
-  const [expoPushToken, setExpoPushToken] = useState<string | null>(null)
-  const [notification, setNotification] = useState<Notifications.Notification | null>(null)
-  const [data, setData] = useState<string | null>(null)
-  const [error, setError] = useState<Error | null>(null)
-
-  // ✅ Store user's notification preference
-  const [isNotificationEnabled, setIsNotificationEnabled] = useMMKVBoolean(
-    "NotificationProvider.isEnabled"
-  )
-
-  const notificationListener = useRef<Notifications.EventSubscription | null>(null)
-  const responseListener = useRef<Notifications.EventSubscription | null>(null)
-  const notificationHandled = useRef(false) // prevent double-handling
-
-  // ✅ Function to get Expo push token
-  const getExpoPushToken = async (): Promise<string | null> => {
-    try {
-      const token = await registerForPushNotificationAsync()
-      setExpoPushToken(token ?? null)
-      return token ?? null
-    } catch (err) {
-      setError(err as Error)
-      return null
+  // Signal the splash screen to hide — always called immediately
+  const signalReady = useCallback(() => {
+    if (!hasSignaled.current) {
+      hasSignaled.current = true
+      onReady()
     }
-  }
+  }, [onReady])
+
+  const showBanner = useCallback(() => {
+    setUpdateReady(true)
+    Animated.spring(slideAnim, {
+      toValue: 0,
+      useNativeDriver: true,
+      friction: 8,
+      tension: 60,
+    }).start()
+  }, [slideAnim])
+
+  const hideBanner = useCallback(() => {
+    Animated.timing(slideAnim, {
+      toValue: 150,
+      duration: 250,
+      useNativeDriver: true,
+    }).start(() => setUpdateReady(false))
+  }, [slideAnim])
+
+  const handleRestart = useCallback(async () => {
+    try {
+      await Updates.reloadAsync()
+    } catch {
+      // If reload fails, just hide the banner
+      hideBanner()
+    }
+  }, [hideBanner])
 
   useEffect(() => {
-    // ✅ Handle foreground notifications
-    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
-      console.log(
-        "🔔 Notification Received while app is running",
-        notification.request.content.data,
-      )
-      setNotification(notification)
-    })
+    // Signal the app to be ready immediately — no waiting
+    signalReady()
 
-    // ✅ Handle taps from background/foreground
-    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
-      if (notificationHandled.current) return
-      notificationHandled.current = true
+    if (!Updates.isEnabled) return
 
-      const data = JSON.parse(JSON.stringify(response.notification.request.content.data, null, 2))
+    // Wait a few seconds so the app is fully loaded before doing
+    // any network calls, preventing competition with auth/data fetches
+    const timer = setTimeout(async () => {
+      try {
+        const check = await Updates.checkForUpdateAsync()
+        if (!check.isAvailable) return
 
-      console.log("🔁 Notification tapped (background/foreground):", data)
-      // Set timeout to avoid state update during render
-      setTimeout(() => {
-        setData(data)
-      }, 0)
-    })
+        // Download silently in the background
+        await Updates.fetchUpdateAsync()
 
-    // ✅ Handle taps from cold-start
-    Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (response && !notificationHandled.current) {
-        notificationHandled.current = true
-
-        const data = JSON.parse(JSON.stringify(response.notification.request.content.data, null, 2))
-        setData(data)
+        // Now show the gentle banner — update is ready to apply
+        showBanner()
+      } catch {
+        // Silently fail — never block the user for an update error
       }
-    })
+    }, CHECK_DELAY_MS)
 
-    // Cleanup listeners on unmount
-    return () => {
-      notificationListener.current?.remove()
-      responseListener.current?.remove()
-    }
-  }, [])
+    return () => clearTimeout(timer)
+  }, [signalReady, showBanner])
+
+  if (!updateReady) return null
 
   return (
-    <NotificationContext.Provider
-      value={{
-        expoPushToken,
-        notification,
-        error,
-        data,
-        isNotificationEnabled,
-        setIsNotificationEnabled,
-        getExpoPushToken,
-      }}
+    <Animated.View
+      style={[
+        styles.banner,
+        {
+          bottom: insets.bottom + verticalScale(16),
+          transform: [{ translateY: slideAnim }],
+        },
+      ]}
     >
-      {children}
-    </NotificationContext.Provider>
-  )
-}
-
-
-// registerForPushNotificationAsync.ts: 
-
-
-import Constants from 'expo-constants';
-import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
-
-
-export async function registerForPushNotificationAsync() {
-
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', {
-      name: 'Default',
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#FF231F7C',
-      showBadge: true,
-      enableVibrate: true,
-    });
-  }
-
-  if (Device.isDevice || Platform.OS === 'ios') {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-
-    // Only ask if permissions have not already been determined, because
-    // iOS won't necessarily prompt the user a second time.
-    if (existingStatus !== 'granted') {
-      // Android remote notification permissions are granted during the app
-      // install, so this will only ask on iOS.
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-
-    // Stop here if the user did not grant permissions
-    if (finalStatus !== 'granted') {
-      alert('Failed to get push token for push notification!');
-      return;
-    }
-
-    const projectId =
-      Constants.expoConfig?.extra?.eas?.projectId ??
-      Constants.easConfig?.projectId;
-
-    if (!projectId) {
-      alert('Project ID not found. Push notifications will not work.');
-      return;
-    }
-
-    try {
-      // Add a slight delay to ensure network is fully established
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Get the token with explicit logging for better diagnostics
-      console.log('🔄 Attempting to fetch Expo Push Token for Project ID:', projectId);
-      
-      const tokenResponse = await Notifications.getExpoPushTokenAsync({ 
-        projectId,
-      });
-
-      const token = tokenResponse.data;
-
-      // If using Firebase, make sure to add the token to your database
-      console.log('✅ Expo Push Token successfully fetched:', token);
-
-      return token;
-
-    } catch (error: any) {
-      console.error('❌ CRITICAL: Error fetching push token', {
-        message: error.message,
-        code: error.code,
-        details: error.details,
-        stack: error.stack
-      });
-
-      // Special check for common Expo errors
-      if (error.message?.includes('Network request failed')) {
-        console.warn('⚠️ Network Issue: The app cannot reach Expo servers. Check your wifi/data and ensuring the device is NOT on a VPN.');
-      }
-      
-      alert('Error getting a token for push notification!');
-      return;
-    }
-  } else {
-    alert('Must use physical device for Push Notifications');
-  }
-}
-
-PushNotification.tsx:
-import { COLORS } from '@/constants/theme';
-import { useModal } from '@/context/ModalContext';
-import { useNotification } from '@/context/NotificationsContext';
-import { useRegisterForPushNotificationMutation, useUnSubscribeForPushNotificationMutation } from '@/service/endpoints/notification';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
-
-
-const PushNotification = () => {
-  const { showSuccess, showError, showInfo, showProcessing} = useModal()
-  const {
-    expoPushToken,
-    isNotificationEnabled,
-    setIsNotificationEnabled,
-    getExpoPushToken
-  } = useNotification()
-
-  const [registerMutation, { isLoading: isRegistering }] =
-    useRegisterForPushNotificationMutation()
-  const [unsubscribeMutation, { isLoading: isUnsubscribing }] =
-    useUnSubscribeForPushNotificationMutation()
-
-  const handleNotifications = async (value: boolean) => {
-    try {
-      if (value) {
-        // ✅ STEP 1: Get Expo push token (only when user toggles ON)
-        const token = await getExpoPushToken()
-
-        if (!token) {
-          showError("Push notifications not available. Please check your notification permissions")
-          return
-        }
-
-        // ✅ STEP 2: Register with backend
-        await registerMutation({ token }).unwrap()
-        setIsNotificationEnabled(true)
-        showSuccess("Push notifications enabled")
-      } else {
-        showProcessing()
-
-        // ✅ STEP 1: Re-fetch the token (don't rely on in-memory state which can be null after restart)
-        const token = expoPushToken ?? await getExpoPushToken()
-
-        if (!token) {
-          showError("Push notifications not available. Please check your notification permissions")
-          return
-        }
-
-        // ✅ STEP 2: Unregister from backend using the resolved token
-        await unsubscribeMutation({ token }).unwrap()
-        setIsNotificationEnabled(false)
-        showSuccess("Push notifications disabled")
-      }
-    } catch (error: any) {
-      showError(error?.data?.message || "Failed to update notifications")
-      console.error("Notification toggle error:", error)
-    }
-  }
-
-
-
-  return (
-    <View style={styles.sectionItem}>
-      <View style={styles.sectionIcon}>
-        {!isNotificationEnabled ? (
-          <MaterialIcons name="notifications-off" size={20} color="black" />
-        ) : (
-          <MaterialIcons name="notifications-on" size={20} color="black" />
-        )}
-        <Text style={styles.sectionText}>
-          Push Notifications
-        </Text>
+      <View style={styles.iconWrap}>
+        <Ionicons name="rocket-outline" size={responsiveFontSize(22)} color={COLORS.primary} />
       </View>
-      <Switch
-        style={{
-          transform: [{ scaleX: 0.9 }, { scaleY: 0.9 }],
-        }}
-        trackColor={{
-          false: COLORS.grey300,
-          true: COLORS.primary,
-        }}
-        thumbColor={
-          isNotificationEnabled
-            ? COLORS.white
-            : COLORS.white
-        }
-        ios_backgroundColor={COLORS.white}
-        onValueChange={handleNotifications}
-        value={isNotificationEnabled ?? false}
-        disabled={isRegistering || isUnsubscribing}
-      />
-    </View>
+
+      <View style={styles.textWrap}>
+        <Text style={styles.title}>Update Ready</Text>
+        <Text style={styles.subtitle}>Restart the app to apply the latest update.</Text>
+      </View>
+
+      <View style={styles.actions}>
+        <TouchableOpacity style={styles.dismissBtn} onPress={hideBanner}>
+          <Text style={styles.dismissText}>Later</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.restartBtn} onPress={handleRestart}>
+          <Text style={styles.restartText}>Restart</Text>
+        </TouchableOpacity>
+      </View>
+    </Animated.View>
   )
 }
 
-export default PushNotification
+export default UpdateApp
 
 const styles = StyleSheet.create({
-      section: {
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    marginBottom: 20,
-    borderRadius: 5,
+  banner: {
+    position: 'absolute',
+    left: scale(16),
+    right: scale(16),
+    backgroundColor: '#FFFFFF',
+    borderRadius: scale(20),
+    padding: scale(16),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 10,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    zIndex: 9999,
   },
-  sectionItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 6,
-    borderBottomColor: "#eee",
+  iconWrap: {
+    width: scale(42),
+    height: scale(42),
+    borderRadius: scale(12),
+    backgroundColor: 'rgba(25, 118, 210, 0.08)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: verticalScale(10),
   },
-
-  sectionTitle: {
-    fontSize: 16,
-    fontFamily: "P500",
-    paddingHorizontal: 10,
+  textWrap: {
+    marginBottom: verticalScale(14),
   },
-
-  sectionIcon: {
-    paddingHorizontal: 5,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+  title: {
+    fontSize: responsiveFontSize(15),
+    fontFamily: 'D600',
+    color: '#0F172A',
+    marginBottom: verticalScale(3),
   },
-  sectionText: {
-    fontSize: 14,
-    fontFamily: "P400",
-    paddingHorizontal: 8,
+  subtitle: {
+    fontSize: responsiveFontSize(13),
+    fontFamily: 'D400',
+    color: '#64748B',
+    lineHeight: responsiveFontSize(18),
   },
-  sectionSwitch: {
-    transform: [{ scaleX: 0.9 }, { scaleY: 0.9 }],
+  actions: {
+    flexDirection: 'row',
+    gap: scale(10),
+  },
+  dismissBtn: {
+    flex: 1,
+    height: verticalScale(40),
+    borderRadius: scale(10),
+    backgroundColor: '#F1F5F9',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  dismissText: {
+    fontSize: responsiveFontSize(14),
+    fontFamily: 'D500',
+    color: '#64748B',
+  },
+  restartBtn: {
+    flex: 2,
+    height: verticalScale(40),
+    borderRadius: scale(10),
+    backgroundColor: COLORS.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  restartText: {
+    fontSize: responsiveFontSize(14),
+    fontFamily: 'D600',
+    color: '#FFFFFF',
   },
 })
 
 
- 
-app/_layout,tsx:
-import * as Notifications from 'expo-notifications';
-import { NotificationProvider } from '@/context/NotificationsContext';
+//StoreUpdateHandler.tsx:
 
+import { useGetAppVersionQuery } from '@/service/endpoints/appVersionEndpoints'
+import Constants from 'expo-constants'
+import React, { useEffect, useState } from 'react'
+import { Platform } from 'react-native'
+import { isUpdateAvailable, openStore } from './store-update'
+import { StoreUpdateModal } from './StoreUpdateModal'
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    priority: Notifications.AndroidNotificationPriority.MAX,
-  }),
-})
+export const StoreUpdateHandler = () => {
+  const [showModal, setShowModal] = useState(false)
+  const [updateConfig, setUpdateConfig] = useState<any>(null)
+  
+  // Ensure platform is only 'ios' or 'android'
+  const platformOS = Platform.OS
+  
+  // Skip hook if platform is not supported
+  const shouldSkip = platformOS !== 'ios' && platformOS !== 'android'
+  const platform: 'ios' | 'android' = platformOS === 'ios' || platformOS === 'android' 
+    ? platformOS 
+    : 'ios' // fallback (won't be used due to skip)
+  
+  const { data, isSuccess, isError } = useGetAppVersionQuery(
+    { platform },
+    {
+      skip: shouldSkip, // Skip query if not mobile platform
+      pollingInterval: 6 * 60 * 60 * 1000, // Poll every 6 hours
+      refetchOnMountOrArgChange: true,
+      refetchOnFocus: true,
+    }
+  )
+  
+  useEffect(() => {
+    if (shouldSkip) {
+      console.log('Store updates not supported on platform:', platformOS)
+      return
+    }
 
-
-return(
-
-
-        <Provider store={store}>
-          <NotificationProvider>
-      <BiometricProvider>
-        <AuthSessionInitializer />
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <ToastProvider
-            defaultPosition="top"
-            topOffset={60}
-            maxToasts={4}
-            theme={{
-              colors: {
-                background: Palette.primary.darkGreen,
-                success: Palette.primary.forestGreen,
-                error: Palette.semantic.error,
-                info: Palette.primary.forestGreen,
-              },
-              fontFamily: "P400",
-            }}
-          >
-            <ThemeProvider value={DefaultTheme}>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="(app)" />
-                <Stack.Screen name="+not-found" />
-              </Stack>
-              <AnimatedSplashOverlay />
-            </ThemeProvider>
-          </ToastProvider>
-        </GestureHandlerRootView>
-      </BiometricProvider>
-        </NotificationProvider>
-    </Provider>
-  );
-)
+    if (!isSuccess || !data?.success) return
+    
+    const currentVersion = Constants.expoConfig?.version || '1.0.0'
+    const versionData = data.data
+    
+    // Maintenance mode
+    if (versionData.maintenance_mode) {
+      setUpdateConfig({
+        currentVersion,
+        latestVersion: versionData.latest_version,
+        minVersion: versionData.min_supported_version,
+        forceUpdate: true,
+        updateUrl: versionData.update_url,
+        message: versionData.message,
+        maintenanceMode: true,
+      })
+      setShowModal(true)
+      return
+    }
+    
+    // Check if update needed
+    const needsUpdate = isUpdateAvailable(currentVersion, versionData.latest_version)
+    const belowMinVersion = versionData.min_supported_version
+      ? isUpdateAvailable(currentVersion, versionData.min_supported_version)
+      : false
+    
+    if (needsUpdate || belowMinVersion) {
+      setUpdateConfig({
+        currentVersion,
+        latestVersion: versionData.latest_version,
+        minVersion: versionData.min_supported_version,
+        forceUpdate: belowMinVersion,
+        updateUrl: versionData.update_url,
+        message: versionData.message,
+        maintenanceMode: false,
+      })
+      setShowModal(true)
+    }
+  }, [data, isSuccess, shouldSkip, platformOS])
+  
+  if (shouldSkip || !showModal || !updateConfig) return null
+  
+  return (
+    <StoreUpdateModal
+      visible={showModal}
+      version={updateConfig.latestVersion}
+      currentVersion={updateConfig.currentVersion}
+      forceUpdate={updateConfig.forceUpdate}
+      message={updateConfig.message}
+      maintenanceMode={updateConfig.maintenanceMode}
+      onUpdate={() => openStore(updateConfig.updateUrl)}
+      onDismiss={() => setShowModal(false)}
+    />
+  )
+}

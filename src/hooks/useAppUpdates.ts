@@ -1,4 +1,4 @@
-import { checkForStoreUpdate, isUpdateAvailable, StoreUpdateConfig } from '@/components/notifications/push-notifcation/store-update'
+import { checkForStoreUpdate, isUpdateAvailable, StoreUpdateConfig } from '@/components/app-update/store-update'
 import { useEffect, useState } from 'react'
 import { AppState, AppStateStatus } from 'react-native'
 
