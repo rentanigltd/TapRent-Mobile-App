@@ -46,3 +46,9 @@ example
 # sensitive credentials
 credentials.txt
 *credentials*.txt
+
+# Firebase / Google Services
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*service-account*.json

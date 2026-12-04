@@ -10,7 +10,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/app-logo.jpg",
-      "bundleIdentifier": "com.renta.mobileapp",
+      "bundleIdentifier": "com.taprent.mobileapp",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app requires access to your photo library to upload property photos and identity KYC documents.",
         "NSCameraUsageDescription": "This app requires access to your camera to take property photos and identity selfie verification.",
@@ -25,7 +25,8 @@
         "monochromeImage": "./assets/app-logo.jpg"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.renta.mobileapp",
+      "package": "com.taprent.mobileapp",
+      "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
