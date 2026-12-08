@@ -275,41 +275,42 @@ export default function InspectionBookingScreen() {
                 selectedYear === item.year;
 
               return (
-                <TouchableOpacity
-                  key={idx}
-                  activeOpacity={item.isPast ? 1 : 0.75}
-                  disabled={item.isOtherMonth || item.isPast}
-                  onPress={() => handleSelectDay(item)}
-                  style={[
-                    styles.dateCell,
-                    item.isOtherMonth && styles.dateCellMuted,
-                    item.isPast && styles.dateCellPast,
-                    item.hasInspection && !isSelected && styles.dateCellHasInspection,
-                    isSelected && styles.dateCellSelected,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected, disabled: item.isOtherMonth || item.isPast }}
-                >
-                  <Text
+                <View key={idx} style={styles.dateCellSlot}>
+                  <TouchableOpacity
+                    activeOpacity={item.isPast ? 1 : 0.75}
+                    disabled={item.isOtherMonth || item.isPast}
+                    onPress={() => handleSelectDay(item)}
                     style={[
-                      styles.dateCellText,
-                      item.isOtherMonth && styles.dateCellTextMuted,
-                      item.isPast && styles.dateCellTextPast,
-                      item.hasInspection && !isSelected && styles.dateCellTextHasInspection,
-                      isSelected && styles.dateCellTextSelected,
+                      styles.dateCell,
+                      item.isOtherMonth && styles.dateCellMuted,
+                      item.isPast && styles.dateCellPast,
+                      item.hasInspection && !isSelected && styles.dateCellHasInspection,
+                      isSelected && styles.dateCellSelected,
                     ]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected, disabled: item.isOtherMonth || item.isPast }}
                   >
-                    {item.date}
-                  </Text>
-                  {item.hasInspection && (
-                    <View
+                    <Text
                       style={[
-                        styles.availabilityDot,
-                        isSelected && styles.availabilityDotSelected,
+                        styles.dateCellText,
+                        item.isOtherMonth && styles.dateCellTextMuted,
+                        item.isPast && styles.dateCellTextPast,
+                        item.hasInspection && !isSelected && styles.dateCellTextHasInspection,
+                        isSelected && styles.dateCellTextSelected,
                       ]}
-                    />
-                  )}
-                </TouchableOpacity>
+                    >
+                      {item.date}
+                    </Text>
+                    {item.hasInspection && (
+                      <View
+                        style={[
+                          styles.availabilityDot,
+                          isSelected && styles.availabilityDotSelected,
+                        ]}
+                      />
+                    )}
+                  </TouchableOpacity>
+                </View>
               );
             })}
           </View>
@@ -829,7 +830,6 @@ const styles = StyleSheet.create({
   },
   weekDaysRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
     borderBottomWidth: 1,
     borderBottomColor: Surface.hairline,
     paddingBottom: SpacingScale.sm,
@@ -840,13 +840,18 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
     fontSize: 12,
     color: Palette.neutrals.ash,
-    width: 40,
+    width: '14.2857%',
     textAlign: 'center',
   },
   daysGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-around',
+  },
+  dateCellSlot: {
+    width: '14.2857%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 2,
   },
   dateCell: {
     width: 40,
@@ -854,7 +859,6 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 2,
   },
   dateCellMuted: {
     opacity: 0.25,
