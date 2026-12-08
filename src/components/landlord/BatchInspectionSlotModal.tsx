@@ -38,9 +38,11 @@ import { useSelector } from 'react-redux';
 interface BatchInspectionSlotModalProps {
   visible: boolean;
   onClose: () => void;
-  propertyId: string;
+  propertyId?: string;
   propertyTitle?: string;
   initialMode?: 'single' | 'batch';
+  initialConfig?: DraftInspectionSlotConfig | null;
+  onSaveDraft?: (config: DraftInspectionSlotConfig) => Promise<boolean | void> | void;
   onSuccess?: () => void;
 }
 
@@ -119,9 +121,11 @@ type PickerType = 'none' | 'singleDate' | 'startDate' | 'endDate' | 'start' | 'e
 export function BatchInspectionSlotModal({
   visible,
   onClose,
-  propertyId,
+  propertyId = '',
   propertyTitle,
   initialMode = 'single',
+  initialConfig,
+  onSaveDraft,
   onSuccess,
 }: BatchInspectionSlotModalProps) {
   const { toast, modal } = useToast();
@@ -303,6 +307,20 @@ export function BatchInspectionSlotModal({
         return;
       }
 
+      if (onSaveDraft) {
+        const draftConfig: DraftInspectionSlotConfig = {
+          tempId: initialConfig?.tempId || `slot_${Date.now()}`,
+          mode: 'single',
+          date: trimmedDate,
+          startTime: trimmedStart,
+          endTime: trimmedEnd,
+        };
+        await onSaveDraft(draftConfig);
+        if (onSuccess) onSuccess();
+        onClose();
+        return;
+      }
+
       try {
         const res = await createSingleSlot({
           property_id: propertyId,
@@ -347,6 +365,13 @@ export function BatchInspectionSlotModal({
         } else {
           toast.error(validationError);
         }
+        return;
+      }
+
+      if (onSaveDraft) {
+        await onSaveDraft(batchDraftCandidate);
+        if (onSuccess) onSuccess();
+        onClose();
         return;
       }
 

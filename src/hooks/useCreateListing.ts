@@ -402,13 +402,20 @@ export function useCreateListing() {
   const agreementFee = legalFee;
   const setAgreementFee = setLegalFee;
 
-  const hasHydrated = useRef(false);
+  const hydratedSourceRef = useRef<'none' | 'cache' | 'fetched'>('none');
   const isUserInteractingListingType = useRef(false);
 
-  // Form Hydration for Edit Mode
+  // Form Hydration for Edit Mode (re-hydrate when authoritative fetchedProperty arrives)
   useEffect(() => {
-    if (isEditMode && propertyToEdit && !hasHydrated.current) {
-      hasHydrated.current = true;
+    const incomingSource = fetchedProperty ? 'fetched' : cachedProperty ? 'cache' : 'none';
+    const shouldHydrate =
+      isEditMode &&
+      propertyToEdit &&
+      (hydratedSourceRef.current === 'none' ||
+        (hydratedSourceRef.current === 'cache' && incomingSource === 'fetched'));
+
+    if (shouldHydrate) {
+      hydratedSourceRef.current = incomingSource;
 
       const hydratedListingType = (propertyToEdit.listing_type || "apartment") as ListingType;
       if (propertyToEdit.listing_type) {
@@ -1251,6 +1258,7 @@ export function useCreateListing() {
         images: basePayload.images,
         inspection_fee: numericInspectionFee,
         caution_fee: numericCautionFee,
+        caution_deposit: numericCautionFee,
         service_charge: numericServiceCharge,
         legal_fee: numericLegalFee,
         agency_fee: numericAgencyFee,
@@ -1279,6 +1287,7 @@ export function useCreateListing() {
           estate_name: estateName || "",
         },
         caution_fee: numericCautionFee,
+        caution_deposit: numericCautionFee,
         service_charge: numericServiceCharge,
         agency_fee_percent: agencyFeePercent,
         legal_fee_percent: legalFeePercent,
@@ -1294,7 +1303,7 @@ export function useCreateListing() {
       // Polymorphic subtype specifications
       if (listingType === "apartment") {
         updatePayload.apartment_specifications = {
-          apartment_type: subtype || "flat",
+          apartment_type: resolveBackendSubtype("apartment", subtype),
           bedrooms: parseInt(bedrooms, 10) || 2,
           bathrooms: parseInt(bathrooms, 10) || 1,
           toilets: parseInt(toilets, 10) || 2,
@@ -1314,7 +1323,7 @@ export function useCreateListing() {
         };
       } else if (listingType === "house") {
         updatePayload.house_specifications = {
-          house_type: subtype || "fully_detached_duplex",
+          house_type: resolveBackendSubtype("house", subtype),
           bedrooms: parseInt(bedrooms, 10) || 4,
           bathrooms: parseInt(bathrooms, 10) || 4,
           toilets: parseInt(toilets, 10) || 5,
@@ -1440,6 +1449,9 @@ export function useCreateListing() {
               status: listingStatus,
               description: resolvedPropertyDescription,
               raw_price: numericPrice,
+              price: `₦${numericPrice.toLocaleString()}`,
+              bedrooms: parseInt(bedrooms, 10) || propertyToEdit.bedrooms,
+              bathrooms: parseInt(bathrooms, 10) || propertyToEdit.bathrooms,
               inspection_fee: resolvedUpdatedFee,
               caution_fee: numericCautionFee,
               service_charge: numericServiceCharge,

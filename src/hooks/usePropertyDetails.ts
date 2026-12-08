@@ -272,11 +272,11 @@ export function usePropertyDetails() {
     }
 
     try {
+      const draftMessage = `Hello, I'm inquiring about ${property.title}`;
       const response = await createConversation({
         recipient_id: recipientId,
         context_type: 'property',
         context_id: property.id,
-        initial_message: `Hello, I'm inquiring about ${property.title}`,
       }).unwrap();
 
       if ((response as any)?.error || (response as any)?.success === false) {
@@ -292,6 +292,7 @@ export function usePropertyDetails() {
             id: convId,
             userName: property.agentName || 'Verified Landlord',
             userAvatar: property.agentAvatar || '',
+            draftMessage,
           },
         });
       }

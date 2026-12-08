@@ -6,30 +6,47 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 interface JobPaywallBannerProps {
   isClaimingTrial: boolean;
   onClaimTrial: () => void;
+  hasClaimedTrial?: boolean;
+  onUpgrade?: () => void;
 }
 
-export function JobPaywallBanner({ isClaimingTrial, onClaimTrial }: JobPaywallBannerProps) {
+export function JobPaywallBanner({
+  isClaimingTrial,
+  onClaimTrial,
+  hasClaimedTrial = false,
+  onUpgrade,
+}: JobPaywallBannerProps) {
   return (
     <View style={styles.paywallBanner}>
       <View style={styles.paywallHeader}>
         <Ionicons name="lock-closed" size={20} color="#D97706" />
-        <Text style={styles.paywallTitle}>Client Details Locked</Text>
+        <Text style={styles.paywallTitle}>
+          {hasClaimedTrial ? 'Free Trial Expired' : 'Client Details Locked'}
+        </Text>
       </View>
       <Text style={styles.paywallText}>
-        Client contact details, address, and proposal submissions are locked. Activate your free trial or subscribe to access all leads.
+        {hasClaimedTrial
+          ? 'Your free trial has expired. Subscribe to Job Plug or Prime Access to unlock client details and submit proposals.'
+          : 'Client contact details, address, and proposal submissions are locked. Activate your free trial or subscribe to access all leads.'}
       </Text>
       <TouchableOpacity
         style={[styles.claimTrialBtn, isClaimingTrial && { opacity: 0.7 }]}
         activeOpacity={0.85}
-        disabled={isClaimingTrial}
-        onPress={onClaimTrial}
+        disabled={!hasClaimedTrial && isClaimingTrial}
+        onPress={hasClaimedTrial ? onUpgrade || onClaimTrial : onClaimTrial}
       >
-        {isClaimingTrial ? (
+        {!hasClaimedTrial && isClaimingTrial ? (
           <ActivityIndicator size="small" color={Palette.neutrals.white} />
         ) : (
           <>
-            <Ionicons name="gift-outline" size={18} color={Palette.neutrals.white} />
-            <Text style={styles.claimTrialBtnText}>Activate Free Trial</Text>
+            <Ionicons
+              name={hasClaimedTrial ? 'sparkles-outline' : 'gift-outline'}
+              size={18}
+              color={Palette.neutrals.white}
+            />
+            <Text style={styles.claimTrialBtnText}>
+              {hasClaimedTrial ? 'Subscribe to Unlock' : 'Activate Free Trial'}
+            </Text>
           </>
         )}
       </TouchableOpacity>

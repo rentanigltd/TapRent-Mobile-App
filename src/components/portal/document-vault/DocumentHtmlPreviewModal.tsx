@@ -21,6 +21,7 @@ export interface DocumentHtmlPreviewModalProps {
   isLoading: boolean;
   errorMessage: string | null;
   isDownloadingPdf: boolean;
+  canDownloadOrShare?: boolean;
   onClose: () => void;
   onRetry: () => void;
   onDownloadPdf: () => void;
@@ -35,10 +36,14 @@ export const DocumentHtmlPreviewModal = React.memo(
     isLoading,
     errorMessage,
     isDownloadingPdf,
+    canDownloadOrShare = true,
     onClose,
     onRetry,
     onDownloadPdf,
   }: DocumentHtmlPreviewModalProps) {
+    const nonSelectableHtml = sanitizedHtml
+      ? `<style>html, body, * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }</style>${sanitizedHtml}`
+      : '';
     return (
       <Modal
         visible={visible}
@@ -69,28 +74,30 @@ export const DocumentHtmlPreviewModal = React.memo(
               )}
             </View>
 
-            <TouchableOpacity
-              style={[
-                styles.pdfActionBtn,
-                isDownloadingPdf && styles.pdfActionBtnDisabled,
-              ]}
-              onPress={onDownloadPdf}
-              disabled={isDownloadingPdf}
-              activeOpacity={0.8}
-            >
-              {isDownloadingPdf ? (
-                <ActivityIndicator size="small" color={Palette.neutrals.white} />
-              ) : (
-                <>
-                  <Ionicons
-                    name="download-outline"
-                    size={15}
-                    color={Palette.neutrals.white}
-                  />
-                  <Text style={styles.pdfActionText}>PDF</Text>
-                </>
-              )}
-            </TouchableOpacity>
+            {canDownloadOrShare && (
+              <TouchableOpacity
+                style={[
+                  styles.pdfActionBtn,
+                  isDownloadingPdf && styles.pdfActionBtnDisabled,
+                ]}
+                onPress={onDownloadPdf}
+                disabled={isDownloadingPdf}
+                activeOpacity={0.8}
+              >
+                {isDownloadingPdf ? (
+                  <ActivityIndicator size="small" color={Palette.neutrals.white} />
+                ) : (
+                  <>
+                    <Ionicons
+                      name="download-outline"
+                      size={15}
+                      color={Palette.neutrals.white}
+                    />
+                    <Text style={styles.pdfActionText}>PDF</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={styles.body}>
@@ -139,7 +146,7 @@ export const DocumentHtmlPreviewModal = React.memo(
                 </View>
                 <WebView
                   originWhitelist={['about:blank', 'about:srcdoc']}
-                  source={{ html: sanitizedHtml, baseUrl: 'about:blank' }}
+                  source={{ html: nonSelectableHtml, baseUrl: 'about:blank' }}
                   javaScriptEnabled={false}
                   domStorageEnabled={false}
                   allowFileAccess={false}

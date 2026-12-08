@@ -1,4 +1,4 @@
-import { ConfigureSlotsModal } from "@/components/listing/ConfigureSlotsModal";
+import { BatchInspectionSlotModal } from "@/components/landlord/BatchInspectionSlotModal";
 import { PropertyImagesPicker } from "@/components/listing/property-images-picker";
 import { StepHeader } from "@/components/listing/step-header";
 import { StepOneLocationForm } from "@/components/listing/step-one-location-form";
@@ -594,14 +594,13 @@ export default function CreateListingScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <ConfigureSlotsModal
+      <BatchInspectionSlotModal
         visible={slotModalVisible}
-        isEditMode={isEditMode}
+        propertyTitle={category ? `${category} Listing` : "New Listing"}
+        initialMode={editingDraftSlot?.mode || "batch"}
         initialConfig={editingDraftSlot}
-        existingDrafts={draftSlots}
-        isSubmitting={isSavingLiveSlots}
         onClose={handleCloseSlotModal}
-        onSave={handleSaveSlotConfig}
+        onSaveDraft={handleSaveSlotConfig}
       />
         </>
       )}

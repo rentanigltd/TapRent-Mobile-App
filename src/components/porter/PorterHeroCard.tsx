@@ -7,6 +7,7 @@ interface PorterHeroCardProps {
   accountType: string;
   userName?: string;
   leaseSummary?: PorterLeaseSummary;
+  activeLeasesCount?: number;
   landlordMetrics?: LandlordMetricsSummary;
   agentMetrics?: AgentMetricsSummary;
   ticketsCount: number;
@@ -15,10 +16,17 @@ interface PorterHeroCardProps {
 export function PorterHeroCard({
   accountType,
   leaseSummary,
+  activeLeasesCount,
   landlordMetrics,
   agentMetrics,
   ticketsCount,
 }: PorterHeroCardProps) {
+  const resolvedLeasesCount =
+    typeof activeLeasesCount === 'number'
+      ? activeLeasesCount
+      : leaseSummary?.hasActiveLease
+        ? 1
+        : 0;
   return (
     <View style={styles.heroCard}>
       <View style={styles.heroHeader}>
@@ -33,8 +41,10 @@ export function PorterHeroCard({
         {accountType === 'Tenant' && (
           <>
             <View style={styles.metricItem}>
-              <Text style={styles.metricVal}>{leaseSummary?.hasActiveLease ? '1' : '0'}</Text>
-              <Text style={styles.metricLabel}>Active Lease</Text>
+              <Text style={styles.metricVal}>{resolvedLeasesCount}</Text>
+              <Text style={styles.metricLabel}>
+                {resolvedLeasesCount === 1 ? 'Active Lease' : 'Active Leases'}
+              </Text>
             </View>
 
             <View style={styles.metricDivider} />

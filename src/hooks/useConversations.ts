@@ -46,7 +46,11 @@ export function useConversations(options?: UseConversationsOptions) {
     isError,
     error,
     refetch,
-  } = useGetConversationsQuery(queryArgs);
+  } = useGetConversationsQuery(queryArgs, {
+    pollingInterval: 15000,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+  });
 
   // WebSocket hook: provides real-time event notifications
   const { latestMessage, editedMessage, deletedMessageId } = useChatWebSocket();

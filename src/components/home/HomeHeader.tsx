@@ -117,7 +117,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Create new listing"
             >
-              <Ionicons name="add" size={22} color={Palette.primary.forestGreen} />
+              <Ionicons name="add" size={22} color={Palette.neutrals.white} />
             </TouchableOpacity>
           )}
 
@@ -130,7 +130,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               hasUnreadNotifications ? 'Notifications, unread items' : 'Notifications'
             }
           >
-            <Ionicons name="notifications-outline" size={21} color={Palette.neutrals.ink} />
+            <Ionicons name="notifications-outline" size={21} color={Palette.neutrals.white} />
             {hasUnreadNotifications && <View style={styles.notificationBadge} />}
           </TouchableOpacity>
         </View>
@@ -186,8 +186,8 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: SpacingScale.md,
     paddingTop: SpacingScale.sm,
-    paddingBottom: SpacingScale.sm,
-    backgroundColor: Surface.card,
+    paddingBottom: SpacingScale.md,
+    backgroundColor: Palette.primary.darkGreen,
     gap: SpacingScale.sm,
   },
   topRow: {
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   greetingSub: {
     ...Typography.caption,
     fontFamily: 'P500',
-    color: Palette.neutrals.ash,
+    color: Palette.primary.lightGreen,
     fontSize: 12,
     lineHeight: 16,
   },
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     ...Typography.h3,
     fontFamily: 'P700',
     fontSize: 17,
-    color: Palette.neutrals.ink,
+    color: Palette.neutrals.white,
     lineHeight: 22,
     textTransform: 'capitalize',
   },
@@ -233,19 +233,21 @@ const styles = StyleSheet.create({
     minWidth: TouchTarget.min,
     minHeight: TouchTarget.min,
     borderRadius: Radii.pill,
-    backgroundColor: Surface.tint,
+    backgroundColor: 'rgba(232, 245, 237, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Palette.primary.lightGreen,
+    borderColor: 'rgba(232, 245, 237, 0.3)',
   },
   iconActionButton: {
     minWidth: TouchTarget.min,
     minHeight: TouchTarget.min,
     borderRadius: Radii.pill,
-    backgroundColor: Surface.subtle,
+    backgroundColor: 'rgba(232, 245, 237, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(232, 245, 237, 0.22)',
     position: 'relative',
   },
   notificationBadge: {
@@ -257,7 +259,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: Palette.semantic.error,
     borderWidth: 1.5,
-    borderColor: Surface.card,
+    borderColor: Palette.primary.darkGreen,
   },
   searchRow: {
     width: '100%',
@@ -265,9 +267,9 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Surface.subtle,
+    backgroundColor: Surface.card,
     borderWidth: 1,
-    borderColor: Surface.hairline,
+    borderColor: Palette.primary.lightGreen,
     borderRadius: Radii.md,
     paddingHorizontal: SpacingScale.md,
     minHeight: TouchTarget.min,
@@ -297,9 +299,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: SpacingScale.md,
     paddingVertical: SpacingScale.sm,
     minHeight: 56,
-    backgroundColor: Surface.card,
+    backgroundColor: Palette.primary.darkGreen,
     borderBottomWidth: 1,
-    borderBottomColor: Surface.hairline,
+    borderBottomColor: Palette.primary.forestGreen,
     gap: SpacingScale.sm,
   },
   spProfileRow: {
@@ -311,7 +313,7 @@ const styles = StyleSheet.create({
   spUserName: {
     fontSize: 16,
     fontFamily: 'P700',
-    color: Palette.neutrals.ink,
+    color: Palette.neutrals.white,
     textTransform: 'capitalize',
     lineHeight: 20,
   },

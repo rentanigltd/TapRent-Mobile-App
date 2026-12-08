@@ -128,7 +128,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         if (conversationId) {
           router.push({ pathname: '/(app)/message/details', params: { id: conversationId } } as any);
         } else {
-          router.push('/(app)/(tabs)/messages' as any);
+          router.push('/(app)/(tabs)/message' as any);
         }
         return;
       }
@@ -298,7 +298,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     notificationListener.current = Notifications.addNotificationReceivedListener((incoming) => {
       setNotification(incoming);
-      dispatch(api.util.invalidateTags(['Notifications']));
+      dispatch(api.util.invalidateTags(['Notifications', 'Conversations']));
     });
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {

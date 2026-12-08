@@ -237,7 +237,7 @@ export default Home;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Surface.card,
+        backgroundColor: Palette.primary.darkGreen,
     },
     gridWrapper: {
         flex: 1,

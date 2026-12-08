@@ -130,6 +130,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   const [maxBudget, setMaxBudget] = useState("");
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [selectedBedrooms, setSelectedBedrooms] = useState<number | null>(null);
+  const [selectedBathrooms, setSelectedBathrooms] = useState<number | null>(null);
   const [selectedFurnishing, setSelectedFurnishing] = useState<string>("");
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -292,6 +293,9 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
       const features: PropertyFeaturesCriteria = {};
       if (selectedBedrooms !== null) {
         features.min_bedrooms = selectedBedrooms;
+      }
+      if (selectedBathrooms !== null) {
+        features.min_bathrooms = selectedBathrooms;
       }
       if (selectedFurnishing) {
         features.furnishing = selectedFurnishing;
@@ -680,6 +684,52 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                                 style={[
                                   styles.bedroomPillText,
                                   isBedActive && styles.bedroomPillTextActive,
+                                ]}
+                              >
+                                {num}
+                                {num === 5 ? "+" : ""}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+
+                      <Text style={styles.fieldLabel}>Bathrooms</Text>
+                      <View style={styles.pillRow}>
+                        <TouchableOpacity
+                          style={[
+                            styles.bedroomPill,
+                            selectedBathrooms === null && styles.bedroomPillActive,
+                          ]}
+                          onPress={() => setSelectedBathrooms(null)}
+                        >
+                          <Text
+                            style={[
+                              styles.bedroomPillText,
+                              selectedBathrooms === null &&
+                                styles.bedroomPillTextActive,
+                            ]}
+                          >
+                            Any
+                          </Text>
+                        </TouchableOpacity>
+                        {BEDROOM_OPTIONS.map((num) => {
+                          const isBathActive = selectedBathrooms === num;
+                          return (
+                            <TouchableOpacity
+                              key={`bath-${num}`}
+                              style={[
+                                styles.bedroomPill,
+                                isBathActive && styles.bedroomPillActive,
+                              ]}
+                              onPress={() =>
+                                setSelectedBathrooms(isBathActive ? null : num)
+                              }
+                            >
+                              <Text
+                                style={[
+                                  styles.bedroomPillText,
+                                  isBathActive && styles.bedroomPillTextActive,
                                 ]}
                               >
                                 {num}

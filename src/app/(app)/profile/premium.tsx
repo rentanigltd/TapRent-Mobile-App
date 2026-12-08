@@ -184,7 +184,12 @@ export default function SubscriptionsAndServicesScreen() {
                   }}
                 />
               </View>
-            ) : entitlements.length === 0 ? (
+            ) : entitlements.filter(
+                (item) =>
+                  item.has_access &&
+                  item.status !== 'expired' &&
+                  item.status !== 'inactive'
+              ).length === 0 ? (
               <View style={styles.stateSurface}>
                 <EmptyState
                   variant="empty"
@@ -196,13 +201,20 @@ export default function SubscriptionsAndServicesScreen() {
                 />
               </View>
             ) : (
-              entitlements.map((item) => (
-                <EntitlementCard
-                  key={item.service_code}
-                  item={item}
-                  onSelectService={handleSelectServiceForUpgrade}
-                />
-              ))
+              entitlements
+                .filter(
+                  (item) =>
+                    item.has_access &&
+                    item.status !== 'expired' &&
+                    item.status !== 'inactive'
+                )
+                .map((item) => (
+                  <EntitlementCard
+                    key={item.service_code}
+                    item={item}
+                    onSelectService={handleSelectServiceForUpgrade}
+                  />
+                ))
             )}
 
             {/* Recurring Subscriptions Error Banner */}
@@ -221,13 +233,30 @@ export default function SubscriptionsAndServicesScreen() {
               </View>
             )}
 
-            {/* Recurring Subscriptions Block */}
-            {subscriptions && subscriptions.length > 0 && (
+            {/* Recurring Subscriptions Block (Active only) */}
+            {subscriptions &&
+              subscriptions.filter(
+                (sub) =>
+                  (sub.status || '').toLowerCase() === 'active' &&
+                  !sub.is_cancelled &&
+                  !sub.cancel_at_period_end &&
+                  !sub.cancelled_at &&
+                  sub.auto_renew !== false
+              ).length > 0 && (
               <View style={styles.subscriptionsBlock}>
                 <Text style={styles.subscriptionsBlockTitle}>
                   Recurring Subscriptions
                 </Text>
-                {subscriptions.map((sub) => {
+                {subscriptions
+                  .filter(
+                    (sub) =>
+                      (sub.status || '').toLowerCase() === 'active' &&
+                      !sub.is_cancelled &&
+                      !sub.cancel_at_period_end &&
+                      !sub.cancelled_at &&
+                      sub.auto_renew !== false
+                  )
+                  .map((sub) => {
                   const isCancelled = Boolean(
                     sub.is_cancelled ||
                     sub.cancel_at_period_end ||

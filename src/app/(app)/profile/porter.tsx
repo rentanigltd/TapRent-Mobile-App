@@ -260,6 +260,7 @@ export default function PorterScreen() {
           accountType={accountType}
           userName={user?.name}
           leaseSummary={leaseSummary}
+          activeLeasesCount={activeLeases.length}
           landlordMetrics={landlordMetrics}
           agentMetrics={agentMetrics}
           ticketsCount={tickets.length}
@@ -473,56 +474,61 @@ export default function PorterScreen() {
                                 <Ionicons name="person" size={16} color={Palette.primary.darkGreen} />
                               </View>
                               <View style={{ flex: 1 }}>
-                                <Text style={styles.tenantName}>{tenant.name}</Text>
-                                <Text style={styles.tenantPhone}>
+                                <Text style={styles.tenantName} numberOfLines={1}>
+                                  {tenant.name}
+                                </Text>
+                                <Text style={styles.tenantPhone} numberOfLines={1}>
                                   {tenant.phone || tenant.email || 'Contact not provided'}
                                   {tenant.rentaId ? ` • ${tenant.rentaId.replace(/^RENTA/i, 'TAPRENT')}` : ''}
                                 </Text>
                               </View>
-                              <View style={styles.tenantBadgesCol}>
-                                <View style={styles.tenancyStatusBadge}>
-                                  <Text style={styles.tenancyStatusBadgeText}>
-                                    {tenant.tenancyStatusLabel}
-                                  </Text>
-                                </View>
-                                <View
+                            </View>
+
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                              <View style={styles.tenancyStatusBadge}>
+                                <Text style={styles.tenancyStatusBadgeText}>
+                                  {tenant.tenancyStatusLabel}
+                                </Text>
+                              </View>
+                              <View
+                                style={[
+                                  styles.paymentBadge,
+                                  !tenant.isPaymentVerified
+                                    ? styles.paymentBadgeNeutral
+                                    : tenant.paymentStatusCode === 'paid'
+                                      ? styles.paymentBadgePaid
+                                      : styles.paymentBadgeDue,
+                                ]}
+                              >
+                                <Text
                                   style={[
-                                    styles.paymentBadge,
+                                    styles.paymentBadgeText,
                                     !tenant.isPaymentVerified
-                                      ? styles.paymentBadgeNeutral
+                                      ? styles.paymentBadgeTextNeutral
                                       : tenant.paymentStatusCode === 'paid'
-                                        ? styles.paymentBadgePaid
-                                        : styles.paymentBadgeDue,
+                                        ? styles.paymentBadgeTextPaid
+                                        : styles.paymentBadgeTextDue,
                                   ]}
                                 >
-                                  <Text
-                                    style={[
-                                      styles.paymentBadgeText,
-                                      !tenant.isPaymentVerified
-                                        ? styles.paymentBadgeTextNeutral
-                                        : tenant.paymentStatusCode === 'paid'
-                                          ? styles.paymentBadgeTextPaid
-                                          : styles.paymentBadgeTextDue,
-                                    ]}
-                                  >
-                                    {tenant.paymentStatus}
-                                  </Text>
-                                </View>
+                                  {tenant.paymentStatus}
+                                </Text>
                               </View>
                             </View>
 
                             <View style={styles.unitMetaRow}>
                               <Ionicons name="business-outline" size={14} color={Palette.neutrals.ash} />
-                              <Text style={styles.unitMetaText}>
+                              <Text style={[styles.unitMetaText, { flex: 1 }]} numberOfLines={2}>
                                 {tenant.property} ({tenant.unitNumber})
                               </Text>
                             </View>
 
-                            <View style={styles.tenantFooterRow}>
+                            <View style={[styles.tenantFooterRow, { flexWrap: 'wrap', gap: 6 }]}>
                               <Text style={styles.tenantRentText}>{tenant.rentAmount}</Text>
-                              <View style={{ alignItems: 'flex-end' }}>
-                                <Text style={styles.tenantLeasePeriod}>{tenant.leasePeriod}</Text>
-                                <Text style={styles.tenantCountdownSub}>
+                              <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
+                                <Text style={styles.tenantLeasePeriod} numberOfLines={1}>
+                                  {tenant.leasePeriod}
+                                </Text>
+                                <Text style={styles.tenantCountdownSub} numberOfLines={1}>
                                   {tenant.tenancyCountdownLabel}
                                 </Text>
                               </View>

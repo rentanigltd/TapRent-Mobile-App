@@ -43,6 +43,9 @@ export default function ServiceRequestScreen() {
     handleRemovePhoto,
     handleSubmit,
     accountType,
+    activeLeases,
+    selectedTenancyId,
+    handleSelectLease,
   } = useServiceRequest();
 
   return (
@@ -69,6 +72,92 @@ export default function ServiceRequestScreen() {
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
         >
+        {/* Active Lease / Property Selector (Tenants with active leases) */}
+        {accountType === 'Tenant' && activeLeases.length > 0 && (
+          <View
+            style={{
+              backgroundColor: Surface.card,
+              borderRadius: Radii.lg,
+              borderWidth: 1,
+              borderColor: Surface.hairline,
+              padding: SpacingScale.md,
+              marginBottom: SpacingScale.md,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 13,
+                fontFamily: 'P600',
+                color: Palette.neutrals.ink,
+                marginBottom: 4,
+              }}
+            >
+              Select Property / Active Lease
+            </Text>
+            <Text
+              style={{
+                fontSize: 12,
+                fontFamily: 'P400',
+                color: Palette.neutrals.ash,
+                marginBottom: SpacingScale.sm,
+              }}
+            >
+              Choose which property this service ticket is for. Your landlord for that lease will receive it.
+            </Text>
+            <View style={{ gap: 8 }}>
+              {activeLeases.map((lease, idx) => {
+                const leaseId = lease.tenancyId || `lease-${idx}`;
+                const isSelected = leaseId === selectedTenancyId;
+                return (
+                  <TouchableOpacity
+                    key={leaseId}
+                    activeOpacity={0.8}
+                    onPress={() => handleSelectLease(leaseId)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: 12,
+                      borderRadius: Radii.md,
+                      borderWidth: 1,
+                      borderColor: isSelected ? Palette.primary.forestGreen : Surface.hairline,
+                      backgroundColor: isSelected ? Palette.primary.paleGreen : Surface.canvas,
+                    }}
+                  >
+                    <Ionicons
+                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                      size={18}
+                      color={isSelected ? Palette.primary.forestGreen : Palette.neutrals.ash}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={{
+                          fontSize: 13,
+                          fontFamily: 'P600',
+                          color: Palette.neutrals.ink,
+                        }}
+                        numberOfLines={1}
+                      >
+                        {lease.propertyTitle || 'Active Lease'}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontFamily: 'P400',
+                          color: Palette.neutrals.slate,
+                        }}
+                        numberOfLines={1}
+                      >
+                        {lease.propertyAddress || lease.landlordName || 'Tap to select'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
         {/* Trade Selector */}
         <TradeSelectorCard
           categories={tradeCategories}

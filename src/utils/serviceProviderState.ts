@@ -191,7 +191,7 @@ export function resolveServiceProviderVerificationState(
         .trim()
         .toLowerCase();
 
-    if (approvalStatus === 'approved' || kycStatus === 'verified' || kycStatus === 'approved') {
+    if (approvalStatus === 'approved') {
         return 'approved';
     }
 
@@ -202,6 +202,14 @@ export function resolveServiceProviderVerificationState(
         kycStatus === 'declined'
     ) {
         return 'rejected';
+    }
+
+    if (approvalStatus === 'pending_approval' || approvalStatus === 'pending') {
+        return 'pending';
+    }
+
+    if (!approvalStatus && (kycStatus === 'verified' || kycStatus === 'approved')) {
+        return 'approved';
     }
 
     if (

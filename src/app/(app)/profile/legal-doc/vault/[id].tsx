@@ -204,6 +204,12 @@ export default function DocumentDetailScreen() {
             savedPdfResult={savedPdfResult}
             onDownloadPdf={handleDownloadPdf}
             onExportSavedPdf={() => handleExportSavedPdf()}
+            canDownloadOrShare={
+              !document?.status ||
+              ['approved', 'issued', 'stamped', 'completed'].includes(
+                String(document.status).toLowerCase()
+              )
+            }
           />
 
           <DocumentDetailPartiesCard
@@ -222,6 +228,12 @@ export default function DocumentDetailScreen() {
         isLoading={isLoadingHtmlPreview}
         errorMessage={htmlPreviewError}
         isDownloadingPdf={isDownloadingPdf}
+        canDownloadOrShare={
+          !document?.status ||
+          ['approved', 'issued', 'stamped', 'completed'].includes(
+            String(document.status).toLowerCase()
+          )
+        }
         onClose={closeHtmlPreview}
         onRetry={retryHtmlPreview}
         onDownloadPdf={handleDownloadPdf}

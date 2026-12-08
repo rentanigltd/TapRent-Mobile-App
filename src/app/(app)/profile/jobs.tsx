@@ -90,7 +90,7 @@ export default function MyJobsScreen() {
     return Boolean(
       entitlements?.some(
         (e) =>
-          e.service_code === 'job_plug' &&
+          (e.service_code === 'job_plug' || e.service_code === 'prime_access') &&
           (e.has_access || e.status === 'active')
       )
     );
@@ -110,7 +110,12 @@ export default function MyJobsScreen() {
     else if (raw && Array.isArray(raw.conversations)) list = raw.conversations;
     else if (raw && Array.isArray(raw.items)) list = raw.items;
 
-    const reqs = list.filter((c: any) => c.context_type === 'service_request');
+    // Exclude tenant->landlord maintenance tickets (context_id starting with 'tkt_') from Service Provider Direct Proposals
+    const reqs = list.filter(
+      (c: any) =>
+        c.context_type === 'service_request' &&
+        !String(c.context_id || '').startsWith('tkt_')
+    );
 
     return reqs.map((c: any) => {
       const sender = c.participants?.find((p: any) => p.id !== user?.id) || c.other_participant || {};

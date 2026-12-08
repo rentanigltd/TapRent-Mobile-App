@@ -1,3 +1,4 @@
+import { LEGAL_URLS, openLegalUrl } from '@/constants/legalUrls';
 import { LocationPicker } from '@/components/ui/location-picker';
 import {
   formatServiceProviderCategoryLabel,
@@ -809,7 +810,21 @@ export default function ServiceProviderVerificationScreen() {
           {/* Footer */}
           <Text style={styles.termsFooter}>
             By signing up to create an account, I accept the{'\n'}{"company's"}{' '}
-            <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
+            <Text
+              style={styles.termsBold}
+              onPress={() => void openLegalUrl(LEGAL_URLS.terms)}
+              accessibilityRole="link"
+            >
+              Terms of Use
+            </Text>
+            {' '}and{' '}
+            <Text
+              style={styles.termsBold}
+              onPress={() => void openLegalUrl(LEGAL_URLS.privacy)}
+              accessibilityRole="link"
+            >
+              Privacy Policy
+            </Text>
           </Text>
 
         </ScrollView>

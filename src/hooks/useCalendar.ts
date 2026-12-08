@@ -304,7 +304,11 @@ export function useCalendar() {
         };
       })
       .sort((a, b) => {
-        const parseInspectionTimestamp = (item: typeof a): number => {
+        const createdA = Date.parse(a.booking?.created_at || a.created_at || '') || 0;
+        const createdB = Date.parse(b.booking?.created_at || b.created_at || '') || 0;
+        if (createdB !== createdA) return createdB - createdA;
+
+        const parseScheduledTimestamp = (item: typeof a): number => {
           const datePart = (item.computedDate || '').trim();
           const timePart = (item.computedTime || '00:00').trim();
           if (datePart) {
@@ -313,17 +317,10 @@ export function useCalendar() {
             const dateOnly = Date.parse(datePart);
             if (Number.isFinite(dateOnly)) return dateOnly;
           }
-          const created = Date.parse(item.booking?.created_at || item.created_at || '');
-          return Number.isFinite(created) ? created : 0;
+          return 0;
         };
 
-        const tsA = parseInspectionTimestamp(a);
-        const tsB = parseInspectionTimestamp(b);
-        if (tsB !== tsA) return tsB - tsA;
-
-        const createdA = Date.parse(a.booking?.created_at || a.created_at || '') || 0;
-        const createdB = Date.parse(b.booking?.created_at || b.created_at || '') || 0;
-        return createdB - createdA;
+        return parseScheduledTimestamp(b) - parseScheduledTimestamp(a);
       });
   }, [rawInspections, dismissedInspectionIds, cancelledMap]);
 

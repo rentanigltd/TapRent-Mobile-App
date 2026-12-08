@@ -6,6 +6,7 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
+import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
 import { PorterLeaseSummary } from '@/types/porter';
 import { ClassifiedTenancyError } from '@/utils/tenancyNormalizer';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -35,6 +36,17 @@ export function TenantLeaseCard({
   errorInfo = null,
   onRetry,
 }: TenantLeaseCardProps) {
+  const isDefaultFallbackImage =
+    !summary.propertyImage || summary.propertyImage.includes('images.unsplash.com');
+  const { data: fetchedPropRes } = useGetPropertyByIdQuery(summary.propertyId || '', {
+    skip: !summary.propertyId || !isDefaultFallbackImage,
+  });
+  const fetchedProp = (fetchedPropRes as any)?.data ?? fetchedPropRes;
+  const resolvedPropertyImage =
+    fetchedProp?.images?.main ||
+    (Array.isArray(fetchedProp?.images?.gallery) ? fetchedProp.images.gallery[0] : undefined) ||
+    fetchedProp?.imageUrl ||
+    summary.propertyImage;
   const router = useRouter();
 
   if (errorInfo?.isErrorState) {
@@ -176,7 +188,7 @@ export function TenantLeaseCard({
       {/* Property Overview Header */}
       <View style={styles.propertyRow}>
         <Image
-          source={{ uri: summary.propertyImage }}
+          source={{ uri: resolvedPropertyImage }}
           style={styles.propertyThumb}
           contentFit="cover"
           transition={200}

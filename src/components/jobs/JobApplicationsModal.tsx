@@ -1,6 +1,8 @@
+import { ReviewForm } from '@/components/review/ReviewForm';
 import { UserAvatar } from '@/utils/avatar';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
+import { useCreateConversationMutation } from '@/services/chatApi';
 import {
   useAcceptProposalMutation,
   useGetJobApplicationsQuery,
@@ -10,6 +12,7 @@ import { JobApplication, JobListing } from '@/types/job';
 import { autoAddDirectoryId } from '@/utils/directoryStorage';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
@@ -34,6 +37,7 @@ export function JobApplicationsModal({
   job,
 }: JobApplicationsModalProps) {
   const { toast } = useToast();
+  const router = useRouter();
   const currentUser = useSelector(selectUser);
   const currentUserId = currentUser?.id;
   const isAuthorizedPoster = Boolean(
@@ -41,6 +45,8 @@ export function JobApplicationsModal({
   );
 
   const [processingAppId, setProcessingAppId] = useState<string | null>(null);
+  const [chattingAppId, setChattingAppId] = useState<string | null>(null);
+  const [ratingTarget, setRatingTarget] = useState<{ id: string; name: string } | null>(null);
 
   const jobId = job?.id || '';
   const { data: applications, isLoading, refetch } = useGetJobApplicationsQuery(jobId, {
@@ -49,6 +55,42 @@ export function JobApplicationsModal({
 
   const [acceptProposal, { isLoading: isAccepting }] = useAcceptProposalMutation();
   const [rejectProposal, { isLoading: isRejecting }] = useRejectProposalMutation();
+  const [createConversation] = useCreateConversationMutation();
+
+  const handleChatWithApplicant = async (app: JobApplication) => {
+    const recipientId = app.applicant_id || app.applicant?.id;
+    if (!recipientId || chattingAppId) {
+      toast.error('Service provider contact is unavailable.');
+      return;
+    }
+    try {
+      setChattingAppId(app.id);
+      const res = await createConversation({
+        recipient_id: recipientId,
+        context_type: 'service_request',
+        context_id: job?.id || app.id,
+      }).unwrap();
+      const convId = res?.data?.id || (res as any)?.id;
+      if (convId) {
+        onClose();
+        router.push({
+          pathname: '/(app)/message/details',
+          params: {
+            id: convId,
+            userName: app.applicant?.full_name || 'Service Provider',
+            userAvatar: app.applicant?.avatar_url || '',
+            draftMessage: `Hello ${app.applicant?.full_name || ''}, regarding your proposal for "${job?.title || 'my job'}"...`,
+          },
+        } as any);
+      } else {
+        toast.error('Unable to open chat conversation.');
+      }
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.message || 'Failed to start chat.');
+    } finally {
+      setChattingAppId(null);
+    }
+  };
 
   const handleAccept = async (app: JobApplication) => {
     if (processingAppId || isAccepting || isRejecting) return;
@@ -170,12 +212,46 @@ export function JobApplicationsModal({
                     <Text style={styles.messageText}>&ldquo;{app.message}&rdquo;</Text>
 
                     {/* Actions Row */}
-                    <View style={styles.actionRow}>
+                    <View style={[styles.actionRow, { flexWrap: 'wrap' }]}>
                       {isWinner ? (
-                        <View style={styles.statusBadgeWinner}>
-                          <Ionicons name="checkmark-circle" size={16} color={Palette.primary.darkGreen} />
-                          <Text style={styles.statusBadgeTextWinner}>Assigned Winner</Text>
-                        </View>
+                        <>
+                          <View style={styles.statusBadgeWinner}>
+                            <Ionicons name="checkmark-circle" size={16} color={Palette.primary.darkGreen} />
+                            <Text style={styles.statusBadgeTextWinner}>Assigned Winner</Text>
+                          </View>
+
+                          {isAuthorizedPoster && (
+                            <TouchableOpacity
+                              style={styles.rejectBtn}
+                              onPress={() => void handleChatWithApplicant(app)}
+                              disabled={Boolean(chattingAppId)}
+                            >
+                              {chattingAppId === app.id ? (
+                                <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                              ) : (
+                                <>
+                                  <Ionicons name="chatbubble-ellipses-outline" size={15} color={Palette.primary.darkGreen} />
+                                  <Text style={[styles.rejectBtnText, { color: Palette.primary.darkGreen }]}>Chat</Text>
+                                </>
+                              )}
+                            </TouchableOpacity>
+                          )}
+
+                          {isAuthorizedPoster && job?.status === 'completed' && (
+                            <TouchableOpacity
+                              style={styles.acceptBtn}
+                              onPress={() =>
+                                setRatingTarget({
+                                  id: app.applicant_id || app.applicant?.id || '',
+                                  name: app.applicant?.full_name || 'Service Provider',
+                                })
+                              }
+                            >
+                              <Ionicons name="star-outline" size={15} color={Palette.neutrals.white} />
+                              <Text style={styles.acceptBtnText}>Rate this service provider</Text>
+                            </TouchableOpacity>
+                          )}
+                        </>
                       ) : isRejected ? (
                         <View style={styles.statusBadgeRejected}>
                           <Ionicons name="close-circle" size={16} color={Palette.semantic.error} />
@@ -194,6 +270,21 @@ export function JobApplicationsModal({
                         </View>
                       ) : (
                         <>
+                          <TouchableOpacity
+                            style={styles.rejectBtn}
+                            onPress={() => void handleChatWithApplicant(app)}
+                            disabled={Boolean(chattingAppId) || isRejecting || isAccepting}
+                          >
+                            {chattingAppId === app.id ? (
+                              <ActivityIndicator color={Palette.primary.darkGreen} size="small" />
+                            ) : (
+                              <>
+                                <Ionicons name="chatbubble-ellipses-outline" size={15} color={Palette.primary.darkGreen} />
+                                <Text style={[styles.rejectBtnText, { color: Palette.primary.darkGreen }]}>Chat</Text>
+                              </>
+                            )}
+                          </TouchableOpacity>
+
                           <TouchableOpacity
                             style={styles.rejectBtn}
                             onPress={() => handleReject(app)}
@@ -230,6 +321,15 @@ export function JobApplicationsModal({
           </ScrollView>
         </View>
       </View>
+
+      {ratingTarget && (
+        <ReviewForm
+          visible={Boolean(ratingTarget)}
+          onClose={() => setRatingTarget(null)}
+          targetType="service_provider"
+          targetId={ratingTarget.id}
+        />
+      )}
     </Modal>
   );
 }

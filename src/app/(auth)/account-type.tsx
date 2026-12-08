@@ -2,6 +2,7 @@ import RENTALOGO from '@/assets/renta-log';
 import { RoleOptionCard } from '@/components/auth/RoleOptionCard';
 import { ACCOUNT_TYPES, TRADE_CATEGORY_OPTIONS } from '@/components/mock/onboarding/account-type';
 import { AppButton } from '@/components/ui/app-button';
+import { LEGAL_URLS, openLegalUrl } from '@/constants/legalUrls';
 import { normalizeServiceProviderCategory } from '@/constants/serviceProviderTaxonomy';
 import {
   Palette,
@@ -142,7 +143,21 @@ const SelectAccountType = () => {
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>
             By signing up to create an account, I accept the company&apos;s{' '}
-            <Text style={styles.footerHighlight}>Terms of Use and Privacy Policies</Text>
+            <Text
+              style={styles.footerHighlight}
+              onPress={() => void openLegalUrl(LEGAL_URLS.terms)}
+              accessibilityRole="link"
+            >
+              Terms of Use
+            </Text>
+            {' '}and{' '}
+            <Text
+              style={styles.footerHighlight}
+              onPress={() => void openLegalUrl(LEGAL_URLS.privacy)}
+              accessibilityRole="link"
+            >
+              Privacy Policy
+            </Text>
           </Text>
         </View>
       </ScrollView>

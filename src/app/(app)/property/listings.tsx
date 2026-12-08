@@ -64,6 +64,7 @@ export default function ListingsScreen() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'rented'>('all');
   const [revalidatingId, setRevalidatingId] = useState<string | null>(null);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
 
   // Batch inspection modal state
   const [selectedPropertyForSlots, setSelectedPropertyForSlots] = useState<Property | null>(null);
@@ -91,6 +92,78 @@ export default function ListingsScreen() {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
+  };
+
+  const handleBulkValidate = () => {
+    if (selectedIds.length === 0 || isBulkProcessing) return;
+    const targetIds = [...selectedIds];
+    modal.info({
+      title: `Validate ${targetIds.length} ${targetIds.length === 1 ? 'Listing' : 'Listings'}`,
+      message: `By approving this action, you confirm that all ${targetIds.length} selected ${targetIds.length === 1 ? 'property is' : 'properties are'} still available. This action will mark these properties as available.`,
+      confirmLabel: 'Validate All',
+      cancelLabel: 'Cancel',
+      onConfirm: async () => {
+        setIsBulkProcessing(true);
+        try {
+          const results = await Promise.allSettled(
+            targetIds.map((id) => revalidatePropertyApi(id).unwrap())
+          );
+          const succeeded = results.filter((r) => r.status === 'fulfilled').length;
+          const failed = results.length - succeeded;
+          if (succeeded > 0) {
+            toast.success(
+              failed > 0
+                ? `Validated ${succeeded} listings (${failed} failed).`
+                : `Successfully validated ${succeeded} ${succeeded === 1 ? 'listing' : 'listings'}.`
+            );
+          } else {
+            toast.error('Failed to validate selected listings. Please try again.');
+          }
+          setSelectedIds([]);
+          refetch();
+        } finally {
+          setIsBulkProcessing(false);
+        }
+      },
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedIds.length === 0 || isBulkProcessing) return;
+    const targetIds = [...selectedIds];
+    modal.error({
+      title: `Delete ${targetIds.length} ${targetIds.length === 1 ? 'Listing' : 'Listings'}`,
+      message: `By selecting this button, you verify that all ${targetIds.length} selected ${targetIds.length === 1 ? 'property' : 'properties'} will be deleted from your account. Confirming this action is irreversible.`,
+      confirmLabel: 'Delete All',
+      cancelLabel: 'Cancel',
+      onConfirm: async () => {
+        setIsBulkProcessing(true);
+        try {
+          const results = await Promise.allSettled(
+            targetIds.map((id) => deletePropertyApi(id).unwrap())
+          );
+          const removedIds: string[] = [];
+          results.forEach((r, idx) => {
+            if (r.status === 'fulfilled') removedIds.push(targetIds[idx]);
+          });
+          const failed = targetIds.length - removedIds.length;
+          if (removedIds.length > 0) {
+            setDeletedIds((prev) => [...prev, ...removedIds]);
+            toast.success(
+              failed > 0
+                ? `Deleted ${removedIds.length} listings (${failed} failed).`
+                : `Deleted ${removedIds.length} ${removedIds.length === 1 ? 'listing' : 'listings'}.`
+            );
+          } else {
+            toast.error('Failed to delete selected listings. Please try again.');
+          }
+          setSelectedIds([]);
+          refetch();
+        } finally {
+          setIsBulkProcessing(false);
+        }
+      },
+    });
   };
 
   const handleDeleteProperty = (property: Property) => {
@@ -278,6 +351,34 @@ export default function ListingsScreen() {
               Select All {selectedIds.length > 0 ? `(${selectedIds.length})` : ''}
             </Text>
           </TouchableOpacity>
+
+          {selectedIds.length > 0 && (
+            <View style={styles.bulkActionsRow}>
+              <TouchableOpacity
+                style={[styles.bulkValidateBtn, isBulkProcessing && { opacity: 0.6 }]}
+                onPress={handleBulkValidate}
+                disabled={isBulkProcessing}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Validate all selected listings"
+              >
+                <Ionicons name="checkmark-circle-outline" size={15} color={Palette.primary.forestGreen} />
+                <Text style={styles.bulkValidateText}>Validate All</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.bulkDeleteBtn, isBulkProcessing && { opacity: 0.6 }]}
+                onPress={handleBulkDelete}
+                disabled={isBulkProcessing}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Delete all selected listings"
+              >
+                <Ionicons name="trash-outline" size={15} color={Palette.semantic.error} />
+                <Text style={styles.bulkDeleteText}>Delete All</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
 
@@ -625,11 +726,48 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
     backgroundColor: Surface.card,
     paddingHorizontal: SpacingScale.base,
     paddingVertical: SpacingScale.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: Surface.hairline,
+  },
+  bulkActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SpacingScale.xs,
+  },
+  bulkValidateBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 6,
+    borderRadius: Radii.sm,
+    backgroundColor: Palette.primary.paleGreen,
+    borderWidth: 1,
+    borderColor: Palette.primary.lightGreen,
+  },
+  bulkValidateText: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
+  },
+  bulkDeleteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: SpacingScale.sm,
+    paddingVertical: 6,
+    borderRadius: Radii.sm,
+    backgroundColor: Palette.semantic.errorLight,
+    borderWidth: 1,
+    borderColor: Palette.semantic.errorBorder,
+  },
+  bulkDeleteText: {
+    fontSize: 12,
+    fontFamily: 'P600',
+    color: Palette.semantic.error,
   },
   selectAllRow: {
     flexDirection: 'row',

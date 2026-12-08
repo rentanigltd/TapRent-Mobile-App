@@ -10,6 +10,7 @@ import { MaintenanceTicket } from '@/types/porter';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -27,6 +28,7 @@ interface PorterTicketsListProps {
 
 export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyAddress, accountType }: PorterTicketsListProps) {
   const router = useRouter();
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
   const canCreate = accountType === 'Tenant';
 
   const handleCreateRequest = () => {
@@ -160,10 +162,64 @@ export function PorterTicketsList({ tickets, onNewRequest, landlordId, propertyA
                   </View>
                 </View>
 
-                {/* Description */}
-                <Text style={styles.description} numberOfLines={2}>
-                  {ticket.description}
-                </Text>
+                {/* Description (tap to expand full ticket details for review) */}
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() =>
+                    setExpandedTicketId((prev) => (prev === ticket.id ? null : ticket.id))
+                  }
+                >
+                  <Text
+                    style={styles.description}
+                    numberOfLines={expandedTicketId === ticket.id ? undefined : 2}
+                  >
+                    {ticket.description}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontFamily: 'P500',
+                      color: Palette.primary.forestGreen,
+                      marginTop: 4,
+                    }}
+                  >
+                    {expandedTicketId === ticket.id ? 'Show less' : 'Tap to review full ticket'}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Ticket Footer Action (Always allow Landlord/Agent/Tenant to review & open chat) */}
+                {!ticket.assignedArtisan && (ticket.conversationId || ticket.id) && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'flex-end',
+                      marginTop: SpacingScale.sm,
+                      paddingTop: SpacingScale.xs,
+                      borderTopWidth: 1,
+                      borderTopColor: Surface.hairline,
+                    }}
+                  >
+                    <TouchableOpacity
+                      style={styles.contactBtn}
+                      activeOpacity={0.8}
+                      onPress={() =>
+                        handleOpenChat(
+                          ticket.conversationId || ticket.id,
+                          ticket.tradeLabel || ticket.trade || 'Maintenance Ticket',
+                        )
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel="Open ticket chat"
+                    >
+                      <Ionicons
+                        name="chatbubble-ellipses-outline"
+                        size={14}
+                        color={Palette.primary.darkGreen}
+                      />
+                      <Text style={styles.contactBtnText}>Review &amp; Chat</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
 
                 {/* Photo Gallery Thumbnails */}
                 {ticket.photos && ticket.photos.length > 0 && (

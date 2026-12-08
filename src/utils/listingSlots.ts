@@ -760,8 +760,11 @@ export function buildBatchSlotPayload(
 
   if (config.excludeWeekends) {
     payload.exclude_weekends = true;
-  } else if (normalizedDays.length > 0 && normalizedDays.length < ALLOWED_WEEKDAYS.length) {
-    payload.days_of_week = normalizedDays;
+  }
+  if (normalizedDays.length > 0 && normalizedDays.length < ALLOWED_WEEKDAYS.length) {
+    payload.days_of_week = config.excludeWeekends
+      ? normalizedDays.filter((d) => d !== 'saturday' && d !== 'sunday')
+      : normalizedDays;
   }
 
   return payload;

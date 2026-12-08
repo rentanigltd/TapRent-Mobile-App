@@ -2,10 +2,11 @@ import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { useCreateConversationMutation } from '@/services/chatApi';
 import { useGetActiveTenancyQuery } from '@/services/tenantApi';
 import { extractPrimaryActiveTenancy } from '@/types/tenant';
+import { normalizeActiveTenancies } from '@/utils/tenancyNormalizer';
 import { pickAndUploadMultipleImages } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 export interface TradeCategory {
@@ -43,6 +44,30 @@ export function useServiceRequest() {
   const { data: activeTenancyRes } = useGetActiveTenancyQuery(undefined, {
     skip: accountType !== 'Tenant',
   });
+
+  const activeLeases = useMemo(
+    () => normalizeActiveTenancies(activeTenancyRes),
+    [activeTenancyRes]
+  );
+  const [selectedTenancyId, setSelectedTenancyId] = useState<string>('');
+  const resolvedSelectedLease = useMemo(() => {
+    if (activeLeases.length === 0) return null;
+    if (selectedTenancyId) {
+      return activeLeases.find((l) => l.tenancyId === selectedTenancyId) || activeLeases[0];
+    }
+    if (params.landlordId) {
+      return activeLeases.find((l) => l.landlordId === params.landlordId) || activeLeases[0];
+    }
+    return activeLeases[0];
+  }, [activeLeases, selectedTenancyId, params.landlordId]);
+
+  const handleSelectLease = (tenancyId: string) => {
+    setSelectedTenancyId(tenancyId);
+    const matched = activeLeases.find((l) => l.tenancyId === tenancyId);
+    if (matched) {
+      setAddress(matched.propertyAddress || matched.propertyTitle || '');
+    }
+  };
 
   const [selectedTrade, setSelectedTrade] = useState(() => {
     if (params.trade) {
@@ -109,9 +134,10 @@ export function useServiceRequest() {
       const categoryObj = TRADE_CATEGORIES.find((c) => c.id === selectedTrade);
       const tradeLabel = categoryObj?.label || selectedTrade;
 
-      // Determine recipient user UUID strictly (recipientId is the authoritative user UUID)
+      // Determine recipient user UUID strictly (selected lease overrides default first tenancy)
       const primaryActiveTenancy = extractPrimaryActiveTenancy(activeTenancyRes?.data);
       const targetRecipientId =
+        resolvedSelectedLease?.landlordId ||
         params.recipientId ||
         params.landlordId ||
         primaryActiveTenancy?.landlord_id ||
@@ -129,7 +155,10 @@ export function useServiceRequest() {
         return;
       }
 
-      const formattedMessage = `[${tradeLabel}] ${description.trim()}\nUrgency: ${urgency.toUpperCase()}${address ? `\nAddress: ${address.trim()}` : ''}${contactPhone ? `\nContact Phone: ${contactPhone.trim()}` : ''}`;
+      const propertyContextLine = resolvedSelectedLease?.propertyTitle
+        ? `\nProperty: ${resolvedSelectedLease.propertyTitle}`
+        : '';
+      const formattedMessage = `[${tradeLabel}] ${description.trim()}\nUrgency: ${urgency.toUpperCase()}${propertyContextLine}${address ? `\nAddress: ${address.trim()}` : ''}${contactPhone ? `\nContact Phone: ${contactPhone.trim()}` : ''}`;
 
       const res = await createConversation({
         recipient_id: targetRecipientId,
@@ -201,5 +230,8 @@ export function useServiceRequest() {
     handleRemovePhoto,
     handleSubmit,
     accountType,
+    activeLeases,
+    selectedTenancyId: resolvedSelectedLease?.tenancyId || '',
+    handleSelectLease,
   };
 }

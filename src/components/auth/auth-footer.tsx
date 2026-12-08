@@ -1,3 +1,4 @@
+import { LEGAL_URLS, openLegalUrl } from '@/constants/legalUrls';
 import { Palette, SpacingScale, TouchTarget, Typography } from '@/constants/theme';
 import { useRouter } from 'expo-router';
 import React from 'react';
@@ -55,7 +56,21 @@ export const AuthFooter: React.FC<AuthFooterProps> = ({
 
       <Text style={styles.termsText}>
         By signing up to create an account, I accept the company&apos;s{' '}
-        <Text style={styles.termsBold}>Terms of Use and Privacy Policies</Text>
+        <Text
+          style={styles.termsBold}
+          onPress={() => void openLegalUrl(LEGAL_URLS.terms)}
+          accessibilityRole="link"
+        >
+          Terms of Use
+        </Text>
+        {' '}and{' '}
+        <Text
+          style={styles.termsBold}
+          onPress={() => void openLegalUrl(LEGAL_URLS.privacy)}
+          accessibilityRole="link"
+        >
+          Privacy Policy
+        </Text>
       </Text>
     </View>
   );

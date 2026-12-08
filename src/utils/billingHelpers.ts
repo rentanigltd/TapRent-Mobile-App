@@ -76,9 +76,15 @@ export function extractAvailableWalletBalance(
 ): WalletAvailabilitySummary {
   const wallet = walletResponse?.data?.wallet;
   const rawBalance = wallet?.available_balance;
-  const availableBalance =
-    typeof rawBalance === 'number' && Number.isFinite(rawBalance) && rawBalance > 0
+  const parsedBalance =
+    typeof rawBalance === 'number'
       ? rawBalance
+      : typeof rawBalance === 'string' && rawBalance.trim() !== ''
+        ? Number(rawBalance)
+        : NaN;
+  const availableBalance =
+    Number.isFinite(parsedBalance) && parsedBalance > 0
+      ? parsedBalance
       : 0;
 
   return {

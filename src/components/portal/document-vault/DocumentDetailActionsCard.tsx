@@ -19,6 +19,7 @@ export interface DocumentDetailActionsCardProps {
   savedPdfResult: SavedVaultDocumentPdfResult | null;
   onDownloadPdf: () => void;
   onExportSavedPdf: () => void;
+  canDownloadOrShare?: boolean;
 }
 
 export const DocumentDetailActionsCard = React.memo(
@@ -31,6 +32,7 @@ export const DocumentDetailActionsCard = React.memo(
     savedPdfResult,
     onDownloadPdf,
     onExportSavedPdf,
+    canDownloadOrShare = true,
   }: DocumentDetailActionsCardProps) {
     return (
       <View style={styles.card}>
@@ -48,7 +50,29 @@ export const DocumentDetailActionsCard = React.memo(
           official A4 PDF to your device.
         </Text>
 
+        {!canDownloadOrShare && (
+          <View
+            style={{
+              backgroundColor: Palette.accent.paleGold,
+              borderWidth: 1,
+              borderColor: Palette.semantic.warningBorder,
+              borderRadius: 10,
+              padding: 12,
+              marginBottom: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <Ionicons name="lock-closed-outline" size={16} color={Palette.accent.darkGold} />
+            <Text style={{ flex: 1, fontSize: 12, fontFamily: 'P500', color: Palette.accent.darkGold }}>
+              Download and sharing are locked until this document is reviewed, approved, and stamped by a legal practitioner.
+            </Text>
+          </View>
+        )}
+
         <View style={styles.buttonsCol}>
+          {canDownloadOrShare && (
           <TouchableOpacity
             style={[
               styles.primaryBtn,
@@ -78,6 +102,7 @@ export const DocumentDetailActionsCard = React.memo(
               </>
             )}
           </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={[

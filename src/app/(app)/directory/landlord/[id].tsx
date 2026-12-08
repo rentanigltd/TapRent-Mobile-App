@@ -224,8 +224,15 @@ export default function PublicLandlordProfileScreen() {
                 style={styles.primaryActionBtn}
                 activeOpacity={0.85}
                 onPress={() => {
+                  const targetUserId = profile?.user_id || profile?.id || id;
                   toast.info(`Viewing properties listed by ${profile.full_name}`);
-                  router.push('/(app)/(tabs)' as any);
+                  router.push({
+                    pathname: '/(app)/(tabs)',
+                    params: {
+                      agent_id: String(targetUserId),
+                      agent_name: profile.full_name,
+                    },
+                  } as any);
                 }}
               >
                 <Ionicons name="home-outline" size={18} color={Palette.neutrals.white} />

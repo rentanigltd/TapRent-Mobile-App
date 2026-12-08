@@ -160,11 +160,11 @@ export function useDirectoryScreen() {
 
     try {
       setStartingChatId(agent.id);
+      const draftMessage = `Hello ${agent.full_name}, I am reaching out to inquire about your real estate and property representation services on TapRent.`;
       const res = await createConversation({
         recipient_id: recipientUserId,
         context_type: 'hire_agent',
         context_id: `agent_${recipientUserId}`,
-        initial_message: `Hello ${agent.full_name}, I am reaching out to inquire about your real estate and property representation services on TapRent.`,
         media_urls: [],
       }).unwrap();
 
@@ -181,6 +181,7 @@ export function useDirectoryScreen() {
             id: convId,
             userName: agent.full_name,
             userAvatar: agent.avatar_url || '',
+            draftMessage,
           },
         });
       } else {
@@ -209,11 +210,11 @@ export function useDirectoryScreen() {
 
     try {
       setStartingChatId(landlord.id);
+      const draftMessage = `Hello ${landlord.full_name}, I am reaching out to inquire about your properties on TapRent.`;
       const res = await createConversation({
         recipient_id: recipientUserId,
         context_type: 'direct',
         context_id: `landlord_${recipientUserId}`,
-        initial_message: `Hello ${landlord.full_name}, I am reaching out to inquire about your properties on TapRent.`,
         media_urls: [],
       }).unwrap();
 
@@ -230,6 +231,7 @@ export function useDirectoryScreen() {
             id: convId,
             userName: landlord.full_name,
             userAvatar: landlord.avatar_url || '',
+            draftMessage,
           },
         });
       } else {

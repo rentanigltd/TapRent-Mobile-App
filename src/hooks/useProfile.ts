@@ -438,17 +438,16 @@ export function useProfile() {
       }
 
       // 1. General Profile / KYC Update (Strict Postman Update Profile KYC contract)
-      const finalFullName = (!isNameLocked && editName.trim())
-        ? editName.trim()
-        : (generalData?.full_name || editName.trim() || undefined);
-
+      // Only include full_name when the user actually changed it to avoid triggering the 90-day name-change lock on unrelated profile edits.
       const kycPayload: UpdateGeneralKycPayload = {
-        full_name: finalFullName,
         country: generalData?.kyc?.country || "Nigeria",
         state: editState || generalData?.kyc?.state || undefined,
         lga: editLga || generalData?.kyc?.lga || undefined,
         avatar_url: editAvatar || userAvatar || generalData?.kyc?.avatar_url || undefined,
       };
+      if (isNameChanged && !isNameLocked && editName.trim()) {
+        kycPayload.full_name = editName.trim();
+      }
 
       // Preserve existing verified/submitted KYC identity fields; do not fabricate numbers
       if (generalData?.kyc?.id_type) {

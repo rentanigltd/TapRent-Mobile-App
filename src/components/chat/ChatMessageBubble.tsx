@@ -104,9 +104,9 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
 
   return (
     <TouchableOpacity
-      activeOpacity={0.9}
+      activeOpacity={isSelected ? 0.9 : 1}
       onLongPress={onLongPress}
-      onPress={onPress}
+      onPress={isSelected ? onPress : undefined}
       style={[
         styles.rowContainer,
         isSender ? styles.rowSender : styles.rowReceiver,
@@ -150,8 +150,15 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
               {mediaList.map((url, idx) => (
                 <TouchableOpacity
                   key={idx}
-                  activeOpacity={0.9}
-                  onPress={() => onImagePress && onImagePress(url)}
+                  activeOpacity={0.85}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  onPress={() => {
+                    if (isSelected) {
+                      onPress?.();
+                    } else if (onImagePress) {
+                      onImagePress(url);
+                    }
+                  }}
                   accessibilityRole="imagebutton"
                   accessibilityLabel="View photo"
                 >

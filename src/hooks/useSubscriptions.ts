@@ -117,7 +117,10 @@ export function useSubscriptions() {
     data: walletRes,
     isError: isWalletError,
     refetch: refetchWallet,
-  } = useGetWalletQuery();
+  } = useGetWalletQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
   const isWalletLoaded = Boolean(walletRes?.data?.wallet && !isWalletError);
   const {
     availableBalance: walletAvailableBalance,
@@ -195,6 +198,16 @@ export function useSubscriptions() {
       return;
     }
 
+    // Restrict Boost checkout without selecting a target property first
+    if (plan.service_code === "listing_boost") {
+      toast.info("Please select the property you want to boost first.");
+      router.push({
+        pathname: "/(app)/property/boost",
+        params: { planId: plan.id },
+      } as any);
+      return;
+    }
+
     const planPrice = Number(plan.price_ngn ?? plan.price ?? 0);
 
     const executeCheckout = async (paymentMethod: 'paystack' | 'wallet') => {
@@ -260,10 +273,24 @@ export function useSubscriptions() {
       }
     };
 
-    if (!isWalletFrozen && walletAvailableBalance >= planPrice && planPrice > 0) {
+    // Always check fresh wallet balance before evaluating wallet payment eligibility
+    let liveWalletBalance = walletAvailableBalance;
+    let liveWalletFrozen = isWalletFrozen;
+    try {
+      const freshWallet = await refetchWallet();
+      if (freshWallet?.data) {
+        const extracted = extractAvailableWalletBalance(freshWallet.data);
+        liveWalletBalance = extracted.availableBalance;
+        liveWalletFrozen = extracted.isFrozen;
+      }
+    } catch {
+      // Fall back to latest cached wallet summary
+    }
+
+    if (!liveWalletFrozen && liveWalletBalance >= planPrice && planPrice > 0) {
       modal.info({
         title: "Choose Payment Method",
-        message: `You have ₦${walletAvailableBalance.toLocaleString()} available in your TapRent Wallet. Would you like to pay for ${plan.name} (₦${planPrice.toLocaleString()}) using your wallet balance or Paystack?`,
+        message: `You have ₦${liveWalletBalance.toLocaleString()} available in your TapRent Wallet. Would you like to pay for ${plan.name} (₦${planPrice.toLocaleString()}) using your wallet balance or Paystack?`,
         confirmLabel: "Pay with Wallet",
         cancelLabel: "Pay with Paystack",
         onConfirm: () => {
@@ -299,19 +326,19 @@ export function useSubscriptions() {
     refetchEntitlements();
   }, [refetchEntitlements]);
 
-  // Allowed service categories per role based on client specification matrix
-  const roleAllowedServices = useMemo(() => {
+  // Role-disallowed services (do not drop newly added backend services like property_listing_access)
+  const roleDisallowedServices = useMemo(() => {
     switch (accountType) {
       case "Tenant":
-        return ["match_alerts", "prime_access"];
+        return ["job_plug", "listing_boost", "boost_profile", "property_listing_access", "listing_access"];
       case "Landlord":
-        return ["match_alerts", "legal_docs", "listing_boost", "prime_access"];
+        return ["job_plug", "boost_profile"];
       case "Agent":
-        return ["match_alerts", "legal_docs", "listing_boost", "boost_profile", "prime_access"];
+        return ["job_plug"];
       case "Service Provider":
-        return ["job_plug", "boost_profile", "prime_access"];
+        return ["match_alerts", "legal_docs", "listing_boost", "property_listing_access", "listing_access"];
       default:
-        return ["match_alerts", "legal_docs", "listing_boost", "job_plug", "boost_profile", "prime_access"];
+        return [];
     }
   }, [accountType]);
 
@@ -349,9 +376,9 @@ export function useSubscriptions() {
       plansList.push(FALLBACK_PROFILE_BOOST_PLAN);
     }
 
-    // Role-filter the plans
-    return plansList.filter((item) => roleAllowedServices.includes(item.serviceCode));
-  }, [catalog, accountType, roleAllowedServices]);
+    // Role-filter the plans without dropping newly introduced backend services
+    return plansList.filter((item) => !roleDisallowedServices.includes(item.serviceCode));
+  }, [catalog, accountType, roleDisallowedServices]);
 
   const filteredPlans = useMemo(() => {
     if (selectedCategory === "all") {

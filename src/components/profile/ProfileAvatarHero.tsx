@@ -34,7 +34,7 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
   onNameChange,
   onPickAvatar,
   joinedDate = 'Joined since July 2026',
-  ratingStars = 5,
+  ratingStars = 0,
   isPrimeUser = false,
   isNameLocked = false,
 }) => {
@@ -89,9 +89,15 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
       {/* Star Rating */}
       {ratingStars > 0 && (
         <View style={styles.starsRow}>
-          {Array.from({ length: ratingStars }).map((_, idx) => (
-            <Ionicons key={idx} name="star" size={14} color="#F59E0B" />
-          ))}
+          {[1, 2, 3, 4, 5].map((starIndex) => {
+            const iconName =
+              ratingStars >= starIndex
+                ? 'star'
+                : ratingStars >= starIndex - 0.5
+                  ? 'star-half'
+                  : 'star-outline';
+            return <Ionicons key={starIndex} name={iconName} size={14} color="#F59E0B" />;
+          })}
         </View>
       )}
     </View>

@@ -43,6 +43,7 @@ export function useChatDetails() {
     avatar?: string;
     recipientPhone?: string;
     phone?: string;
+    draftMessage?: string;
   }>();
 
   const [resolvedConvId, setResolvedConvId] = useState<string>(
@@ -82,7 +83,12 @@ export function useChatDetails() {
     refetch: refetchHistory,
   } = useGetConversationMessagesQuery(
     { conversationId },
-    { skip: !conversationId || conversationId === 'cnv_demo' },
+    {
+      skip: !conversationId || conversationId === 'cnv_demo',
+      pollingInterval: 5000,
+      refetchOnFocus: true,
+      refetchOnReconnect: true,
+    },
   );
 
   const { data: conversationDetailsData } = useGetConversationDetailsQuery(
@@ -123,7 +129,7 @@ export function useChatDetails() {
   );
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(params.draftMessage || '');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [previewImageUri, setPreviewImageUri] = useState<string | null>(null);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);

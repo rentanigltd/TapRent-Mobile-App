@@ -68,14 +68,20 @@ export default function NotificationDetailScreen() {
   const type = matched?.type || params.type || '';
   const isRead = matched ? Boolean(matched.is_read) : params.isRead === 'true';
 
-  // Resolve property ID for match alerts and property events
+  const resolvedEntityType = (
+    params.entityType ||
+    matched?.data?.entity_type ||
+    (matched as any)?.entity_type ||
+    ''
+  ).toLowerCase();
+
+  // Resolve property ID ONLY for property / match-alert entities (never hijack jobs/tenancies/reports)
   const targetPropertyId =
     params.propertyId ||
     matched?.data?.property_id ||
-    matched?.data?.entity_id ||
-    (matched as any)?.entity_id ||
-    (params.entityType === 'property' ? params.entityId : undefined) ||
-    (matched?.data?.entity_type === 'property' ? matched.data.entity_id : undefined);
+    (resolvedEntityType === 'property' || resolvedEntityType === 'match_alert'
+      ? params.entityId || matched?.data?.entity_id || (matched as any)?.entity_id
+      : undefined);
 
   // Resolve inspection ID and payment reference for inspection payment touchpoint 3
   const targetInspectionId =
@@ -189,17 +195,43 @@ export default function NotificationDetailScreen() {
 
   const handleActionPress = () => {
     const lower = `${title} ${description} ${type}`.toLowerCase();
+
+    // 1. Route by authoritative entity_type first
+    if (
+      resolvedEntityType === 'job' ||
+      resolvedEntityType === 'job_application' ||
+      resolvedEntityType === 'proposal'
+    ) {
+      router.push('/(app)/profile/jobs' as any);
+      return;
+    }
+    if (
+      resolvedEntityType === 'tenancy' ||
+      resolvedEntityType === 'lease' ||
+      resolvedEntityType === 'invitation'
+    ) {
+      router.push('/(app)/profile/porter' as any);
+      return;
+    }
+    if (resolvedEntityType === 'document' || resolvedEntityType === 'legal_document') {
+      router.push('/(app)/profile/legal-doc/vault' as any);
+      return;
+    }
+    if (resolvedEntityType === 'wallet' || resolvedEntityType === 'payout' || resolvedEntityType === 'withdrawal') {
+      router.push('/(app)/wallet' as any);
+      return;
+    }
+    if (resolvedEntityType === 'conversation' || resolvedEntityType === 'message' || resolvedEntityType === 'chat') {
+      router.push('/(app)/(tabs)/message' as any);
+      return;
+    }
+
     const isInspectionEvent =
       Boolean(targetInspectionId) ||
-      params.entityType === 'inspection' ||
-      params.entityType === 'inspection_booking' ||
-      matched?.data?.entity_type === 'inspection' ||
-      matched?.data?.entity_type === 'inspection_booking' ||
+      resolvedEntityType === 'inspection' ||
+      resolvedEntityType === 'inspection_booking' ||
       lower.includes('inspection') ||
-      lower.includes('calendar') ||
-      lower.includes('booked') ||
-      lower.includes('booking') ||
-      lower.includes('schedule');
+      lower.includes('calendar');
 
     if (isInspectionEvent) {
       router.push({

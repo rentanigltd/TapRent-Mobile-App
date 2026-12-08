@@ -283,6 +283,7 @@ const PropertyDetails = () => {
     );
 
     const isShortLet = Boolean(
+        property?.status === 'short_let' ||
         property?.listing_type === 'short_let' ||
         property?.category === 'Short Let' ||
         (property as any)?.category?.toLowerCase()?.includes('short') ||

@@ -39,6 +39,8 @@ export default function JobDetailsScreen() {
     handleApplySubmit,
     handleRevokeApplication,
     handleClaimTrial,
+    handleUpgradePlan,
+    hasClaimedTrial,
     handleChatWithClient,
     handleGoBack,
     passModalVisible,
@@ -87,6 +89,8 @@ export default function JobDetailsScreen() {
               <JobPaywallBanner
                 isClaimingTrial={isClaimingTrial}
                 onClaimTrial={handleClaimTrial}
+                hasClaimedTrial={hasClaimedTrial}
+                onUpgrade={handleUpgradePlan}
               />
             )}
 
@@ -120,6 +124,8 @@ export default function JobDetailsScreen() {
               <JobLockedCard
                 isClaimingTrial={isClaimingTrial}
                 onClaimTrial={handleClaimTrial}
+                hasClaimedTrial={hasClaimedTrial}
+                onUpgrade={handleUpgradePlan}
               />
             ) : !isApplied ? (
               <JobProposalForm

@@ -1,7 +1,7 @@
 import { Palette, Radii, SpacingScale, Surface, Typography } from "@/constants/theme";
 import { Property } from "@/types/property";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import React, { memo, useRef, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -149,12 +149,32 @@ SponsoredCardItem.displayName = "SponsoredCardItem";
 export const SponsoredSection: React.FC<SponsoredSectionProps> = memo(
   ({ properties, onPropertyPress, onToggleFavorite }) => {
     const { width } = useWindowDimensions();
-    if (!properties || properties.length === 0) return null;
+    const scrollRef = useRef<ScrollView>(null);
+    const currentIndexRef = useRef(0);
+    const isDraggingRef = useRef(false);
 
-    const uniqueProperties = properties.filter(
+    const uniqueProperties = (properties || []).filter(
       (prop, idx, arr) => arr.findIndex((p) => p.id === prop.id) === idx
     );
     const cardWidth = Math.min(280, Math.max(248, width - 72));
+    const cardStep = cardWidth + SpacingScale.md;
+    const itemCount = uniqueProperties.length;
+
+    useEffect(() => {
+      if (itemCount <= 1) return;
+      const interval = setInterval(() => {
+        if (isDraggingRef.current) return;
+        const nextIndex = (currentIndexRef.current + 1) % itemCount;
+        currentIndexRef.current = nextIndex;
+        scrollRef.current?.scrollTo({
+          x: nextIndex * cardStep,
+          animated: true,
+        });
+      }, 4500);
+      return () => clearInterval(interval);
+    }, [itemCount, cardStep]);
+
+    if (itemCount === 0) return null;
 
     return (
       <View style={styles.container}>
@@ -166,9 +186,24 @@ export const SponsoredSection: React.FC<SponsoredSectionProps> = memo(
         </View>
 
         <ScrollView
+          ref={scrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
+          onScrollBeginDrag={() => {
+            isDraggingRef.current = true;
+          }}
+          onMomentumScrollEnd={(event) => {
+            const offsetX = event.nativeEvent.contentOffset.x;
+            currentIndexRef.current = Math.max(
+              0,
+              Math.min(itemCount - 1, Math.round(offsetX / cardStep))
+            );
+            isDraggingRef.current = false;
+          }}
+          onScrollEndDrag={() => {
+            isDraggingRef.current = false;
+          }}
         >
           {uniqueProperties.map((prop, idx) => (
             <SponsoredCardItem

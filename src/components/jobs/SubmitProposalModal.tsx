@@ -45,7 +45,7 @@ export function SubmitProposalModal({
     return Boolean(
       entitlements?.some(
         (e) =>
-          e.service_code === 'job_plug' &&
+          (e.service_code === 'job_plug' || e.service_code === 'prime_access') &&
           (e.has_access || e.status === 'active')
       )
     );

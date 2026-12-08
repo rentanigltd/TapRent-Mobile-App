@@ -7,7 +7,10 @@ import {
   useSubmitProposalMutation,
   useWithdrawProposalMutation,
 } from "@/services/jobsApi";
-import { useClaimFreeTrialMutation } from "@/services/serviceProviderApi";
+import {
+  useClaimFreeTrialMutation,
+  useGetServiceProviderProfileQuery,
+} from "@/services/serviceProviderApi";
 import { JobApplication, JobListing } from "@/types/job";
 import {
   formatJobDisplayTime,
@@ -175,17 +178,30 @@ export function useJobDetails() {
   }, [jobData, jobId]);
 
   const { data: entitlements } = useGetEntitlementsQuery();
+  const { data: spProfileRes } = useGetServiceProviderProfileQuery(undefined, {
+    skip: accountType !== "Service Provider",
+  });
+  const spProfile = (spProfileRes as any)?.data ?? spProfileRes;
+  const hasClaimedTrial = Boolean(
+    spProfile?.has_claimed_trial ||
+      spProfile?.trial_start_date ||
+      spProfile?.trial_end_date
+  );
   const [passModalVisible, setPassModalVisible] = useState(false);
 
   const hasJobPlugAccess = useMemo(() => {
     return Boolean(
       entitlements?.some(
         (e) =>
-          e.service_code === "job_plug" &&
+          (e.service_code === "job_plug" || e.service_code === "prime_access") &&
           (e.has_access || e.status === "active")
       )
     );
   }, [entitlements]);
+
+  const handleUpgradePlan = () => {
+    router.push("/(app)/profile/premium" as any);
+  };
 
   const handleApplySubmit = async (
     quote: string,
@@ -326,11 +342,11 @@ export function useJobDetails() {
     }
 
     try {
+      const draftMessage = `Hello ${job.clientName}, I am contacting you regarding your job "${job.title}".`;
       const response = await createConversation({
         recipient_id: recipientId,
         context_type: "service_request",
         context_id: job.id,
-        initial_message: `Hello ${job.clientName}, I am contacting you regarding your job "${job.title}".`,
       }).unwrap();
 
       const convId = response?.data?.id || (response as any)?.id;
@@ -348,6 +364,7 @@ export function useJobDetails() {
           id: convId,
           userName: job.clientName,
           userAvatar: job.clientAvatar,
+          draftMessage,
         },
       });
     } catch (err: any) {
@@ -383,6 +400,8 @@ export function useJobDetails() {
     handleApplySubmit,
     handleRevokeApplication,
     handleClaimTrial,
+    handleUpgradePlan,
+    hasClaimedTrial,
     handleChatWithClient,
     handleGoBack,
     passModalVisible,

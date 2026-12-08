@@ -6,6 +6,7 @@ import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { TenantGuarantorCard } from '@/components/profile/TenantGuarantorCard';
 import { SpacingScale, Surface } from '@/constants/theme';
 import { useProfile } from '@/hooks/useProfile';
+import { useGetReviewsQuery } from '@/services/reviewApi';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
@@ -83,6 +84,30 @@ export default function ProfileScreen() {
     nameCooldownDaysRemaining,
   } = useProfile();
 
+  const profileUserId = generalData?.id || (generalData as any)?.user_id || '';
+  const reviewTargetType =
+    accountType === 'Agent'
+      ? 'agent'
+      : accountType === 'Landlord'
+        ? 'landlord'
+        : accountType === 'Service Provider'
+          ? 'service_provider'
+          : undefined;
+  const { data: reviewsRes } = useGetReviewsQuery(
+    { targetType: reviewTargetType!, targetId: profileUserId, limit: 1 },
+    { skip: !profileUserId || !reviewTargetType },
+  );
+  const resolvedProfileRating = Number(
+    (reviewsRes as any)?.data?.average_rating ??
+      (reviewsRes as any)?.average_rating ??
+      (accountType === 'Agent'
+        ? agentData?.rating
+        : accountType === 'Service Provider'
+          ? serviceProviderData?.rating
+          : 0) ??
+      0,
+  );
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar style="dark" />
@@ -117,6 +142,7 @@ export default function ProfileScreen() {
           editName={editName}
           onNameChange={setEditName}
           onPickAvatar={handlePickAvatar}
+          ratingStars={Number.isFinite(resolvedProfileRating) ? resolvedProfileRating : 0}
           isPrimeUser={isPrimeUser}
           isNameLocked={isNameLocked}
         />
