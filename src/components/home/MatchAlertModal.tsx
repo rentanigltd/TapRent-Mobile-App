@@ -50,6 +50,15 @@ const CATEGORY_OPTIONS = [
   "Others",
 ];
 
+const LISTING_PURPOSE_OPTIONS = [
+  { label: "Any", value: "" },
+  { label: "For Rent", value: "for_rent" },
+  { label: "For Sale", value: "for_sale" },
+  { label: "Short Let", value: "short_let" },
+  { label: "Lease", value: "lease" },
+  { label: "Others", value: "others" },
+];
+
 const DEFAULT_AMENITIES = [
   "24/7 Security",
   "Borehole Water",
@@ -125,6 +134,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   } = useLocationPicker("");
 
   const [selectedCategory, setSelectedCategory] = useState("Apartment");
+  const [selectedPurpose, setSelectedPurpose] = useState<string>("");
   const [city, setCity] = useState("");
   const [minBudget, setMinBudget] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
@@ -183,7 +193,8 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
           alertToEdit.listing_type.slice(1);
         setSelectedCategory(catFormatted);
       }
-      setCity(alertToEdit.neighborhood || "");
+      setCity(alertToEdit.city || alertToEdit.neighborhood || "");
+      setSelectedPurpose(alertToEdit.listing_purpose || alertToEdit.status || "");
       setMinBudget(alertToEdit.min_price ? String(alertToEdit.min_price) : "");
       setMaxBudget(alertToEdit.max_price ? String(alertToEdit.max_price) : "");
       setSelectedAmenities(alertToEdit.amenities || []);
@@ -191,6 +202,11 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         setSelectedBedrooms(alertToEdit.property_features.min_bedrooms);
       } else {
         setSelectedBedrooms(null);
+      }
+      if (alertToEdit.property_features?.min_bathrooms) {
+        setSelectedBathrooms(alertToEdit.property_features.min_bathrooms);
+      } else {
+        setSelectedBathrooms(null);
       }
       if (alertToEdit.property_features?.furnishing) {
         setSelectedFurnishing(alertToEdit.property_features.furnishing);
@@ -200,10 +216,12 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     } else {
       // Reset form on clean open
       setCity("");
+      setSelectedPurpose("");
       setMinBudget("");
       setMaxBudget("");
       setSelectedAmenities([]);
       setSelectedBedrooms(null);
+      setSelectedBathrooms(null);
       setSelectedFurnishing("");
     }
   }, [visible, alertToEdit]);
@@ -244,17 +262,21 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   };
 
   const handleSaveAlert = async () => {
-    if (!preferredState || !preferredLga) {
-      toast.error("Please select both a State and LGA.");
+    if (!preferredState) {
+      toast.error("Please select a State.");
+      return;
+    }
+    if (!city.trim() && !preferredLga) {
+      toast.error("Please enter a City or select an LGA.");
       return;
     }
 
     const listingType = mapCategoryToListingType(selectedCategory);
-    const locationSuffix =
-      isSubscriberTier && city.trim()
-        ? `${city.trim()}, ${preferredLga}, ${preferredState}`
-        : `${preferredLga}, ${preferredState}`;
-    const title = `${selectedCategory} in ${locationSuffix}`;
+    const trimmedCity = city.trim();
+    const locationParts = [trimmedCity, preferredLga, preferredState].filter(Boolean);
+    const purposeLabel = LISTING_PURPOSE_OPTIONS.find((p) => p.value === selectedPurpose)?.label;
+    const purposeSuffix = selectedPurpose && purposeLabel ? ` (${purposeLabel})` : "";
+    const title = `${selectedCategory}${purposeSuffix} in ${locationParts.join(", ")}`;
 
     // Clean numeric price inputs
     const cleanMin = minBudget.replace(/[^0-9]/g, "");
@@ -267,19 +289,19 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
       return;
     }
 
-    // Build payload according to Postman specification:
-    // Free Tier: strictly state, lga, listing_type, title.
-    // Subscriber Tier: adds neighborhood, min_price, max_price, amenities, property_features.
+    // Build payload: State + City (optional LGA) + Listing Purpose are available for all tiers
     const payload: CreateMatchAlertPayload = {
       title,
       state: preferredState,
-      lga: preferredLga,
+      ...(trimmedCity ? { city: trimmedCity } : {}),
+      ...(preferredLga ? { lga: preferredLga } : {}),
       listing_type: listingType,
+      ...(selectedPurpose ? { listing_purpose: selectedPurpose } : {}),
     };
 
     if (isSubscriberTier) {
-      if (city.trim()) {
-        payload.neighborhood = city.trim();
+      if (trimmedCity) {
+        payload.neighborhood = trimmedCity;
       }
       if (minPriceNum !== undefined) {
         payload.min_price = minPriceNum;
@@ -518,7 +540,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
-              {/* Preferred State & LGA */}
+              {/* Preferred State & City (with Optional LGA) */}
               <View style={styles.row}>
                 <View style={{ flex: 1 }}>
                   <LocationPicker
@@ -531,16 +553,56 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <LocationPicker
-                    label="LGA"
-                    placeholder="Select LGA"
-                    value={preferredLga}
-                    options={lgasList}
-                    isLoading={isLoadingLgas}
-                    onSelect={setPreferredLga}
+                  <Text style={styles.fieldLabel}>City / Area</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={city}
+                    onChangeText={setCity}
+                    placeholder="e.g. Lekki, Wuse, Ikeja"
+                    placeholderTextColor="#9CA3AF"
                   />
                 </View>
               </View>
+
+              <LocationPicker
+                label="LGA (Optional)"
+                placeholder="Select LGA (optional)"
+                value={preferredLga}
+                options={lgasList}
+                isLoading={isLoadingLgas}
+                onSelect={setPreferredLga}
+              />
+
+              {/* Property Purpose (For Rent, For Sale, Short Let, Lease, Others) */}
+              <Text style={styles.fieldLabel}>Property Purpose</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoryWrap}
+              >
+                {LISTING_PURPOSE_OPTIONS.map((purpose) => {
+                  const isSelected = selectedPurpose === purpose.value;
+                  return (
+                    <TouchableOpacity
+                      key={purpose.label}
+                      style={[
+                        styles.catChip,
+                        isSelected && styles.catChipActive,
+                      ]}
+                      onPress={() => setSelectedPurpose(purpose.value)}
+                    >
+                      <Text
+                        style={[
+                          styles.catChipText,
+                          isSelected && styles.catChipTextActive,
+                        ]}
+                      >
+                        {purpose.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
 
               {/* Target Category */}
               <Text style={styles.fieldLabel}>Property Category</Text>
@@ -610,16 +672,6 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
               {isSubscriberTier ? (
                 // Subscriber Active Advanced Controls
                 <View style={styles.advancedControlsWrap}>
-                  {/* City / Neighborhood */}
-                  <Text style={styles.fieldLabel}>City / Neighborhood</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={city}
-                    onChangeText={setCity}
-                    placeholder="e.g. Lekki Phase 1, Ikeja GRA, Victoria Island"
-                    placeholderTextColor="#9CA3AF"
-                  />
-
                   {/* Price Bounds: Min & Max Annual Budget */}
                   <Text style={styles.fieldLabel}>Annual Budget Range (₦)</Text>
                   <View style={styles.row}>

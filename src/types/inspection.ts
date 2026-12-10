@@ -55,6 +55,7 @@ export interface InspectionBooking {
     tenant_id: string;
     host_id?: string;
     agent_id?: string;
+    my_role?: 'tenant' | 'host' | string;
     status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
     inspection_fee?: number;
     payment_status?: 'free' | 'pending_payment' | 'paid' | 'failed' | string;
@@ -78,6 +79,7 @@ export interface ApiInspectionItem {
     tenant_id?: string;
     host_id?: string;
     agent_id?: string;
+    my_role?: 'tenant' | 'host' | string;
     slot_id?: string;
     status?: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show' | 'Upcoming' | 'Incomplete';
     inspection_fee?: number;
@@ -134,6 +136,7 @@ export type InspectionBookingItem = ApiInspectionItem;
 export interface BookInspectionPayload {
     slot_id: string;
     notes?: string;
+    payment_method?: 'wallet' | 'paystack';
 }
 
 export interface UpdateInspectionStatusPayload {

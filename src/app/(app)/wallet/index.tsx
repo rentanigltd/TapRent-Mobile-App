@@ -118,8 +118,11 @@ export default function MyWalletScreen() {
           onWithdrawPress={() => router.push('/(app)/wallet/withdraw')}
         />
 
-        {/* Ledger Financial Summary Card (Inflow / Outflow / Pending Debits) */}
-        <WalletLedgerSummaryCard summary={ledgerSummary} />
+        {/* Ledger Financial Summary Card (Inflow / Outflow / Pending Credit & Debits) */}
+        <WalletLedgerSummaryCard
+          summary={ledgerSummary}
+          pendingCredit={pendingBalance + escrowBalance}
+        />
 
         {/* Settlement Bank Accounts Section */}
         <BankAccountsSection />

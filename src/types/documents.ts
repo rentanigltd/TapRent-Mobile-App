@@ -18,11 +18,30 @@ export type DocumentVaultType =
  */
 export type DocumentVaultStatus =
   | 'issued'
+  | 'pending_payment'
   | 'pending_legal_review'
   | 'changes_requested'
   | 'approved'
   | 'disapproved'
   | 'draft';
+
+export type LegalDocPaymentMethod = 'wallet' | 'paystack';
+
+export interface LegalDocPricingQuote {
+  document_type: string;
+  state: string;
+  legal_fee: number;
+  platform_convenience_fee: number;
+  total_amount: number;
+  currency: string;
+}
+
+export interface LegalDocPayAsYouGoFields {
+  disclaimer_acknowledged: boolean;
+  payment_method?: LegalDocPaymentMethod;
+  state?: string;
+  callback_url?: string;
+}
 
 /**
  * Accepted `payment_method` values for `POST /documents/rent-receipt`.
@@ -128,6 +147,18 @@ export interface VaultDocument<TContent = DocumentVaultContent> {
   view_html_url?: string;
   created_at: string;
   updated_at?: string;
+  // Pay-as-you-go split fee & checkout fields
+  state?: string;
+  legal_fee?: number;
+  platform_convenience_fee?: number;
+  total_amount?: number;
+  currency?: string;
+  payment_method?: string;
+  payment_status?: string;
+  payment_reference?: string;
+  authorization_url?: string;
+  disclaimer_acknowledged?: boolean;
+  disclaimer_acknowledged_at?: string;
 }
 
 /**
@@ -394,7 +425,7 @@ export interface LegalDocWitness {
  * Supports Mode A (linked to `tenancy_id`) with required top-level `property_address`
  * and `tenant_name` to prevent 400 error, as well as Mode B (custom offline entry).
  */
-export interface GenerateTenancyAgreementRequest {
+export interface GenerateTenancyAgreementRequest extends LegalDocPayAsYouGoFields {
   tenancy_id?: string;
   property_address: string;
   estate_name?: string;
@@ -512,8 +543,20 @@ export type NoticeToQuitServiceMethod =
   | 'substituted'
   | (string & {});
 
-export interface GenerateNoticeToQuitRequest {
-  tenancy_id: string;
+export interface GenerateNoticeToQuitRequest extends LegalDocPayAsYouGoFields {
+  // Mode A (Tenancy-linked)
+  tenancy_id?: string;
+  // Mode B (Manual / Offline entry)
+  recipient_tenant_id?: string;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  property_address?: string;
+  landlord_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  tenancy_type?: 'annual' | 'monthly' | 'weekly' | (string & {});
+  // Notice particulars
   rent_arrears?: number;
   arrears_period?: string;
   service_method?: NoticeToQuitServiceMethod;
@@ -574,8 +617,19 @@ export type NoticeOfOwnersIntentionReason =
   | 'breach_of_agreement'
   | 'other';
 
-export interface GenerateNoticeOfOwnersIntentionRequest {
-  tenancy_id: string;
+export interface GenerateNoticeOfOwnersIntentionRequest extends LegalDocPayAsYouGoFields {
+  // Mode A (Tenancy-linked)
+  tenancy_id?: string;
+  // Mode B (Manual / Offline entry)
+  recipient_tenant_id?: string;
+  tenant_name?: string;
+  tenant_phone?: string;
+  tenant_email?: string;
+  property_address?: string;
+  landlord_name?: string;
+  landlord_phone?: string;
+  landlord_email?: string;
+  // Notice particulars
   tenancy_type?: 'annual' | 'monthly' | 'weekly' | (string & {});
   vacate_date?: string;
   reasons?: NoticeOfOwnersIntentionReason[];
@@ -638,7 +692,7 @@ export type NoticeOfOwnersIntentionGenerationResponse = ApiResponse<
 // POST /documents/final-notice-to-vacate
 // ---------------------------------------------------------------------------
 
-export interface GenerateFinalNoticeToVacateRequest {
+export interface GenerateFinalNoticeToVacateRequest extends LegalDocPayAsYouGoFields {
   // Mode A (Tenancy-linked)
   tenancy_id?: string;
 

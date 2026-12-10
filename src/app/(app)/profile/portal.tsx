@@ -1,8 +1,3 @@
-import { PaystackCheckoutModal } from '@/components/billing';
-import {
-  LegalDocCreditBanner,
-  LegalDocInsufficientCreditModal,
-} from '@/components/portal/legal-doc';
 import {
   getLegalDocumentAvailability,
   LEGAL_DOCUMENTS,
@@ -17,7 +12,6 @@ import {
   Typography,
 } from '@/constants/theme';
 import { selectAccountType } from '@/features/auth/authSelectors';
-import { useLegalDocBilling } from '@/hooks/useLegalDocBilling';
 import { isEligibleForGuarantorFormRole } from '@/utils/guarantorFormDoc';
 import { isEligibleForPropertyInventoryRole } from '@/utils/propertyInventoryForm';
 import { isEligibleForRentReceiptRole } from '@/utils/rentReceiptForm';
@@ -27,7 +21,6 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
-  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -46,32 +39,6 @@ export default function GenerateLegalDocumentScreen() {
     isEligibleForPropertyInventoryRole(accountType);
   const isEligibleForGuarantorForm = isEligibleForGuarantorFormRole(accountType);
   const canGenerateTemplates = isLandlordOrAgentRole(accountType);
-
-  const {
-    unitsBalance,
-    isUnlimitedActive,
-    isAccessLoading,
-    isAccessFetching,
-    legalDocPlans,
-    selectedPlan,
-    setSelectedPlan,
-    isCatalogLoading,
-    isCatalogFetching,
-    isInitiatingCheckout,
-    isInsufficientCreditModalVisible,
-    openInsufficientCreditModal,
-    closeInsufficientCreditModal,
-    checkCreditsBeforeProceed,
-    isCheckoutModalVisible,
-    checkoutUrl,
-    checkoutReference,
-    handleInitiateCheckout,
-    handleCheckoutSuccess,
-    handleCheckoutCancel,
-    handleCloseCheckoutModal,
-    verifyEntitlement,
-    handleRefresh,
-  } = useLegalDocBilling();
 
   const handleOpenDocPage = (doc: LegalDocDef) => {
     if (doc.id === '6') {
@@ -121,39 +88,28 @@ export default function GenerateLegalDocumentScreen() {
     }
 
     if (doc.id === '1') {
-      checkCreditsBeforeProceed('1', () => {
-        router.push('/(app)/profile/legal-doc/tenancy-agreement');
-      });
+      router.push('/(app)/profile/legal-doc/tenancy-agreement');
       return;
     }
 
     if (doc.id === '3') {
-      checkCreditsBeforeProceed('3', () => {
-        router.push('/(app)/profile/legal-doc/notice-to-quit');
-      });
+      router.push('/(app)/profile/legal-doc/notice-to-quit');
       return;
     }
 
     if (doc.id === '4') {
-      checkCreditsBeforeProceed('4', () => {
-        router.push('/(app)/profile/legal-doc/notice-of-owners-intention');
-      });
+      router.push('/(app)/profile/legal-doc/notice-of-owners-intention');
       return;
     }
 
     if (doc.id === '8') {
-      checkCreditsBeforeProceed('8', () => {
-        router.push('/(app)/profile/legal-doc/final-notice-to-vacate');
-      });
+      router.push('/(app)/profile/legal-doc/final-notice-to-vacate');
       return;
     }
 
-    // Preflight check for paid document templates
-    checkCreditsBeforeProceed(doc.id, () => {
-      router.push({
-        pathname: '/(app)/profile/legal-doc/[id]',
-        params: { id: doc.id },
-      });
+    router.push({
+      pathname: '/(app)/profile/legal-doc/[id]',
+      params: { id: doc.id },
     });
   };
 
@@ -186,21 +142,18 @@ export default function GenerateLegalDocumentScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isAccessFetching}
-            onRefresh={handleRefresh}
-            colors={[Palette.primary.darkGreen]}
-            tintColor={Palette.primary.darkGreen}
-          />
-        }
       >
-        <LegalDocCreditBanner
-          unitsBalance={unitsBalance}
-          isUnlimitedActive={isUnlimitedActive}
-          isLoading={isAccessLoading}
-          onBuyCredits={openInsufficientCreditModal}
-        />
+        <View style={styles.paygBanner}>
+          <View style={styles.paygIconWrap}>
+            <Ionicons name="shield-checkmark-outline" size={20} color={Palette.primary.forestGreen} />
+          </View>
+          <View style={styles.paygTextWrap}>
+            <Text style={styles.paygTitle}>Pay-As-You-Go Legal Documents</Text>
+            <Text style={styles.paygSubtitle}>
+              No advance credits or subscription required. Select a document, choose the property state, complete the questionnaire, and pay the itemized Legal Fee + Platform Convenience Fee at submission.
+            </Text>
+          </View>
+        </View>
 
         <View style={styles.docList}>
           {LEGAL_DOCUMENTS.map((doc) => {
@@ -277,35 +230,6 @@ export default function GenerateLegalDocumentScreen() {
           })}
         </View>
       </ScrollView>
-
-      {/* Insufficient Credit & Package Selection Modal */}
-      <LegalDocInsufficientCreditModal
-        visible={isInsufficientCreditModalVisible}
-        plans={legalDocPlans}
-        selectedPlan={selectedPlan}
-        isLoadingCatalog={isCatalogLoading || isCatalogFetching}
-        isInitiatingCheckout={isInitiatingCheckout}
-        onSelectPlan={setSelectedPlan}
-        onConfirmPurchase={handleInitiateCheckout}
-        onClose={closeInsufficientCreditModal}
-      />
-
-      {/* Paystack Checkout In-App WebView Modal */}
-      <PaystackCheckoutModal
-        visible={isCheckoutModalVisible}
-        checkoutUrl={checkoutUrl}
-        initialReference={checkoutReference}
-        planName={selectedPlan?.name || 'Legal Document Credit'}
-        amountFormatted={
-          selectedPlan?.price
-            ? `₦${Number(selectedPlan.price).toLocaleString()}`
-            : undefined
-        }
-        onClose={handleCloseCheckoutModal}
-        onSuccess={handleCheckoutSuccess}
-        onCancel={handleCheckoutCancel}
-        onVerifyEntitlement={verifyEntitlement}
-      />
     </SafeAreaView>
   );
 }
@@ -502,5 +426,40 @@ const styles = StyleSheet.create({
   },
   unavailableBadgeText: {
     color: Palette.neutrals.ash,
+  },
+  paygBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    backgroundColor: Surface.tint,
+    borderWidth: 1,
+    borderColor: '#C6E7D4',
+    borderRadius: Radii.md,
+    padding: 14,
+    marginBottom: SpacingScale.md,
+  },
+  paygIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Palette.neutrals.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  paygTextWrap: {
+    flex: 1,
+  },
+  paygTitle: {
+    fontSize: 13.5,
+    fontFamily: 'P600',
+    color: Palette.primary.darkGreen,
+    marginBottom: 4,
+  },
+  paygSubtitle: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.charcoal,
+    lineHeight: 18,
   },
 });

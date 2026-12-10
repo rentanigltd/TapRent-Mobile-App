@@ -339,6 +339,7 @@ export function useCreateListing() {
   const [bedrooms, setBedrooms] = useState("2");
   const [bathrooms, setBathrooms] = useState("1");
   const [toilets, setToilets] = useState("2");
+  const [availableUnits, setAvailableUnits] = useState("1");
   const [isFurnished, setIsFurnished] = useState(false);
   const [hasParking, setHasParking] = useState(true);
   const [parkingSpaces, setParkingSpaces] = useState("2");
@@ -522,6 +523,14 @@ export function useCreateListing() {
       if (propertyToEdit.bedrooms !== undefined) setBedrooms(String(propertyToEdit.bedrooms));
       if (propertyToEdit.bathrooms !== undefined) setBathrooms(String(propertyToEdit.bathrooms));
       if (propertyToEdit.toilets !== undefined) setToilets(String(propertyToEdit.toilets));
+      const existingUnits =
+        propertyToEdit.available_units ??
+        propertyToEdit.total_units ??
+        (propertyToEdit.details as any)?.available_units ??
+        (propertyToEdit.details as any)?.total_units;
+      if (existingUnits !== undefined && Number(existingUnits) > 0) {
+        setAvailableUnits(String(existingUnits));
+      }
       if (propertyToEdit.parking_spaces !== undefined) {
         setParkingSpaces(String(propertyToEdit.parking_spaces));
         setHasParking(propertyToEdit.parking_spaces > 0);
@@ -1113,6 +1122,8 @@ export function useCreateListing() {
             bedrooms:
               parseInt(bedrooms, 10) || (category.includes("Self") ? 1 : 2),
             bathrooms: parseInt(bathrooms, 10) || 1,
+            total_units: Math.max(1, parseInt(availableUnits, 10) || 1),
+            available_units: Math.max(1, parseInt(availableUnits, 10) || 1),
             is_serviced: hasModernFacilities,
             is_furnished: isFurnished,
             has_parking: hasParking,
@@ -1307,6 +1318,8 @@ export function useCreateListing() {
           bedrooms: parseInt(bedrooms, 10) || 2,
           bathrooms: parseInt(bathrooms, 10) || 1,
           toilets: parseInt(toilets, 10) || 2,
+          total_units: Math.max(1, parseInt(availableUnits, 10) || 1),
+          available_units: Math.max(1, parseInt(availableUnits, 10) || 1),
           is_serviced: hasModernFacilities,
           furnished: isFurnished ? "furnished" : "unfurnished",
           parking_spaces: parseInt(parkingSpaces, 10) || 2,
@@ -1807,6 +1820,8 @@ export function useCreateListing() {
     setBathrooms,
     toilets,
     setToilets,
+    availableUnits,
+    setAvailableUnits,
     isFurnished,
     setIsFurnished,
     hasParking,

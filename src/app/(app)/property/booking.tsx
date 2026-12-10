@@ -56,6 +56,12 @@ export default function InspectionBookingScreen() {
     unavailableReason,
     inspectionFeeNum,
     inspectionFeeDisplay,
+    paymentMethod,
+    setPaymentMethod,
+    walletBalance,
+    isWalletFrozen,
+    canPayWithWallet,
+    isLoadingWallet,
     paystackModalVisible,
     paystackCheckoutUrl,
     paystackReference,
@@ -460,6 +466,118 @@ export default function InspectionBookingScreen() {
                 I understand that my inspection fee is held in escrow until dual confirmation and agree to TAPRENT&apos;s Inspection & Rating Policy.
               </Text>
             </TouchableOpacity>
+
+            {/* Payment Method Selector (Wallet vs Paystack) */}
+            <View style={styles.paymentMethodSection}>
+              <Text style={styles.paymentMethodHeading}>Payment Method</Text>
+              <View style={styles.paymentMethodOptions}>
+                <TouchableOpacity
+                  style={[
+                    styles.paymentMethodCard,
+                    paymentMethod === 'paystack' && styles.paymentMethodCardActive,
+                  ]}
+                  activeOpacity={0.8}
+                  onPress={() => setPaymentMethod('paystack')}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: paymentMethod === 'paystack' }}
+                >
+                  <View style={styles.paymentMethodLeft}>
+                    <View
+                      style={[
+                        styles.paymentMethodIconWrap,
+                        paymentMethod === 'paystack' && styles.paymentMethodIconWrapActive,
+                      ]}
+                    >
+                      <Ionicons
+                        name="card-outline"
+                        size={18}
+                        color={
+                          paymentMethod === 'paystack'
+                            ? Palette.primary.forestGreen
+                            : Palette.neutrals.slate
+                        }
+                      />
+                    </View>
+                    <View style={styles.paymentMethodTextWrap}>
+                      <Text style={styles.paymentMethodTitle}>Paystack Checkout</Text>
+                      <Text style={styles.paymentMethodSubtitle}>
+                        Card, Bank Transfer, or USSD
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[
+                      styles.paymentMethodRadio,
+                      paymentMethod === 'paystack' && styles.paymentMethodRadioActive,
+                    ]}
+                  >
+                    {paymentMethod === 'paystack' && <View style={styles.paymentMethodRadioDot} />}
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.paymentMethodCard,
+                    paymentMethod === 'wallet' && styles.paymentMethodCardActive,
+                    !canPayWithWallet && !isLoadingWallet && styles.paymentMethodCardDisabled,
+                  ]}
+                  activeOpacity={canPayWithWallet ? 0.8 : 1}
+                  disabled={!canPayWithWallet}
+                  onPress={() => {
+                    if (canPayWithWallet) setPaymentMethod('wallet');
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{
+                    selected: paymentMethod === 'wallet',
+                    disabled: !canPayWithWallet,
+                  }}
+                >
+                  <View style={styles.paymentMethodLeft}>
+                    <View
+                      style={[
+                        styles.paymentMethodIconWrap,
+                        paymentMethod === 'wallet' && styles.paymentMethodIconWrapActive,
+                      ]}
+                    >
+                      <Ionicons
+                        name="wallet-outline"
+                        size={18}
+                        color={
+                          paymentMethod === 'wallet'
+                            ? Palette.primary.forestGreen
+                            : Palette.neutrals.slate
+                        }
+                      />
+                    </View>
+                    <View style={styles.paymentMethodTextWrap}>
+                      <Text style={styles.paymentMethodTitle}>TAPRENT Wallet</Text>
+                      <Text
+                        style={[
+                          styles.paymentMethodSubtitle,
+                          !canPayWithWallet && !isLoadingWallet && styles.paymentMethodWarning,
+                        ]}
+                      >
+                        {isLoadingWallet
+                          ? 'Checking balance...'
+                          : isWalletFrozen
+                            ? 'Wallet is currently frozen'
+                            : canPayWithWallet
+                              ? `Available: ₦${walletBalance.toLocaleString()}`
+                              : `Insufficient balance (₦${walletBalance.toLocaleString()})`}
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[
+                      styles.paymentMethodRadio,
+                      paymentMethod === 'wallet' && styles.paymentMethodRadioActive,
+                    ]}
+                  >
+                    {paymentMethod === 'wallet' && <View style={styles.paymentMethodRadioDot} />}
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         )}
 
@@ -486,7 +604,9 @@ export default function InspectionBookingScreen() {
           ) : (
             <Text style={styles.confirmBtnText}>
               {inspectionFeeNum > 0
-                ? `Pay ${inspectionFeeDisplay} & Confirm Booking`
+                ? paymentMethod === 'wallet'
+                  ? `Pay ${inspectionFeeDisplay} from Wallet & Confirm`
+                  : `Pay ${inspectionFeeDisplay} & Confirm Booking`
                 : 'Confirm Inspection Booking'}
             </Text>
           )}
@@ -1348,5 +1468,89 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'P600',
     color: Palette.neutrals.white,
+  },
+  paymentMethodSection: {
+    marginTop: SpacingScale.md,
+    paddingTop: SpacingScale.md,
+    borderTopWidth: 1,
+    borderTopColor: Surface.hairline,
+  },
+  paymentMethodHeading: {
+    fontSize: 13.5,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+    marginBottom: SpacingScale.sm,
+  },
+  paymentMethodOptions: {
+    gap: SpacingScale.sm,
+  },
+  paymentMethodCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    backgroundColor: Palette.neutrals.white,
+  },
+  paymentMethodCardActive: {
+    borderColor: Palette.primary.forestGreen,
+    backgroundColor: Surface.tint,
+  },
+  paymentMethodCardDisabled: {
+    opacity: 0.55,
+  },
+  paymentMethodLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  paymentMethodIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: Surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  paymentMethodIconWrapActive: {
+    backgroundColor: Palette.neutrals.white,
+  },
+  paymentMethodTextWrap: {
+    flex: 1,
+  },
+  paymentMethodTitle: {
+    fontSize: 13.5,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  paymentMethodSubtitle: {
+    fontSize: 12,
+    fontFamily: 'P400',
+    color: Palette.neutrals.slate,
+    marginTop: 2,
+  },
+  paymentMethodWarning: {
+    color: Palette.semantic.error,
+  },
+  paymentMethodRadio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: Surface.inputBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  paymentMethodRadioActive: {
+    borderColor: Palette.primary.forestGreen,
+  },
+  paymentMethodRadioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Palette.primary.forestGreen,
   },
 });

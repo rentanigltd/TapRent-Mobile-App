@@ -97,4 +97,5 @@ export interface LedgerSummary {
   total_debits: number;
   net_balance: number;
   pending_debits: number;
+  pending_credits?: number;
 }

@@ -93,9 +93,20 @@ export function validateFinalNoticeToVacateForm(
 }
 
 export function buildFinalNoticeToVacatePayload(
-  values: FinalNoticeToVacateFormValues
+  values: FinalNoticeToVacateFormValues,
+  payg: {
+    state: string;
+    payment_method: 'wallet' | 'paystack';
+    disclaimer_acknowledged: boolean;
+    callback_url?: string;
+  }
 ): GenerateFinalNoticeToVacateRequest {
-  const payload: GenerateFinalNoticeToVacateRequest = {};
+  const payload: GenerateFinalNoticeToVacateRequest = {
+    state: payg.state.trim(),
+    payment_method: payg.payment_method,
+    disclaimer_acknowledged: payg.disclaimer_acknowledged,
+    ...(payg.callback_url ? { callback_url: payg.callback_url } : {}),
+  };
 
   if (values.mode === 'tenancy') {
     payload.tenancy_id = values.tenancy_id.trim();

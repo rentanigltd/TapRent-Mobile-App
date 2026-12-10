@@ -82,12 +82,13 @@ export default function VerificationScreen() {
     handlePickSelfie,
     handleVerifyStep1,
     handleConfirmSelfie,
+    handleRestartVerification,
   } = useVerification();
 
   const isPending = verificationStatus === 'pending';
   const isVerified = verificationStatus === 'verified';
   const isDeclined =
-    (verificationStatus === 'declined' || verificationStatus === 'rejected') &&
+    ['declined', 'rejected', 'denied', 'failed'].includes(verificationStatus) &&
     !isLockedStatusOverridden;
 
   return (
@@ -227,7 +228,7 @@ export default function VerificationScreen() {
               <TouchableOpacity
                 style={styles.resubmitBtn}
                 activeOpacity={0.85}
-                onPress={() => setIsLockedStatusOverridden(true)}
+                onPress={handleRestartVerification}
               >
                 <Text style={styles.resubmitBtnText}>Re-Submit Verification</Text>
               </TouchableOpacity>

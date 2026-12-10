@@ -161,7 +161,13 @@ export function validateTenancyAgreementForm(
 }
 
 export function buildTenancyAgreementPayload(
-  values: TenancyAgreementFormValues
+  values: TenancyAgreementFormValues,
+  payg: {
+    state: string;
+    payment_method: 'wallet' | 'paystack';
+    disclaimer_acknowledged: boolean;
+    callback_url?: string;
+  }
 ): GenerateTenancyAgreementRequest {
   const parseNum = (val?: string): number | undefined => {
     if (!val) return undefined;
@@ -170,7 +176,15 @@ export function buildTenancyAgreementPayload(
     return isNaN(num) || num <= 0 ? undefined : num;
   };
 
+  const resolvedState = payg.state.trim() || values.governing_state.trim() || 'Lagos';
+
   const payload: GenerateTenancyAgreementRequest = {
+    // Pay-As-You-Go split-fee & legal compliance fields
+    state: resolvedState,
+    payment_method: payg.payment_method,
+    disclaimer_acknowledged: payg.disclaimer_acknowledged,
+    ...(payg.callback_url ? { callback_url: payg.callback_url } : {}),
+
     // Mode A: pass tenancy_id if in tenancy mode
     tenancy_id:
       values.mode === 'tenancy' && values.tenancy_id ? values.tenancy_id : undefined,
@@ -183,7 +197,7 @@ export function buildTenancyAgreementPayload(
     commencement_date: values.commencement_date.trim(),
     expiration_date: values.expiration_date.trim(),
     duration_display: values.duration_display.trim() || 'One (1) Year',
-    governing_state: values.governing_state.trim() || 'Lagos State',
+    governing_state: resolvedState,
 
     // Financial terms
     agreed_rent: Number(values.agreed_rent.replace(/[^0-9.]/g, '')) || 0,

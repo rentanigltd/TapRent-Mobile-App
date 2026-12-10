@@ -306,18 +306,33 @@ export function validateTenancyAgreementPayload(payload: GenerateTenancyAgreemen
   if (!expiration) {
     throw new Error('Expiration date is required.');
   }
+  if (payload.disclaimer_acknowledged !== true) {
+    throw new Error('You must acknowledge the TAPRENT legal platform disclaimer before submitting.');
+  }
 }
 
 /**
  * Validates a `POST /documents/notice-to-quit` request payload.
- * Only `tenancy_id` is mandatory; all other fields are optional and backend-populated from the tenancy record.
+ * Supports Mode A (linked to `tenancy_id`) and Mode B (manual / offline entry).
  */
 export function validateNoticeToQuitPayload(payload: GenerateNoticeToQuitRequest): void {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Notice to Quit request payload is required.');
   }
-  if (typeof payload.tenancy_id !== 'string' || !payload.tenancy_id.trim()) {
-    throw new Error('tenancy_id is required for Notice to Quit generation.');
+  const hasTenancyId = typeof payload.tenancy_id === 'string' && payload.tenancy_id.trim().length > 0;
+  if (!hasTenancyId) {
+    if (typeof payload.tenant_name !== 'string' || !payload.tenant_name.trim()) {
+      throw new Error('tenant_name is required when creating a Notice to Quit without tenancy_id.');
+    }
+    if (typeof payload.property_address !== 'string' || !payload.property_address.trim()) {
+      throw new Error('property_address is required when creating a Notice to Quit without tenancy_id.');
+    }
+    if (typeof payload.landlord_name !== 'string' || !payload.landlord_name.trim()) {
+      throw new Error('landlord_name is required when creating a Notice to Quit without tenancy_id.');
+    }
+  }
+  if (payload.disclaimer_acknowledged !== true) {
+    throw new Error('You must acknowledge the TAPRENT legal platform disclaimer before submitting.');
   }
   if (
     payload.rent_arrears !== undefined &&
@@ -331,7 +346,7 @@ export function validateNoticeToQuitPayload(payload: GenerateNoticeToQuitRequest
 
 /**
  * Validates a `POST /documents/notice-of-owners-intention` request payload.
- * Only `tenancy_id` is mandatory; notice period is computed server-side.
+ * Supports Mode A (linked to `tenancy_id`) and Mode B (manual / offline entry).
  */
 export function validateNoticeOfOwnersIntentionPayload(
   payload: GenerateNoticeOfOwnersIntentionRequest
@@ -339,8 +354,20 @@ export function validateNoticeOfOwnersIntentionPayload(
   if (!payload || typeof payload !== 'object') {
     throw new Error("Notice of Owner's Intention request payload is required.");
   }
-  if (typeof payload.tenancy_id !== 'string' || !payload.tenancy_id.trim()) {
-    throw new Error("tenancy_id is required for Notice of Owner's Intention generation.");
+  const hasTenancyId = typeof payload.tenancy_id === 'string' && payload.tenancy_id.trim().length > 0;
+  if (!hasTenancyId) {
+    if (typeof payload.tenant_name !== 'string' || !payload.tenant_name.trim()) {
+      throw new Error("tenant_name is required when creating a Notice of Owner's Intention without tenancy_id.");
+    }
+    if (typeof payload.property_address !== 'string' || !payload.property_address.trim()) {
+      throw new Error("property_address is required when creating a Notice of Owner's Intention without tenancy_id.");
+    }
+    if (typeof payload.landlord_name !== 'string' || !payload.landlord_name.trim()) {
+      throw new Error("landlord_name is required when creating a Notice of Owner's Intention without tenancy_id.");
+    }
+  }
+  if (payload.disclaimer_acknowledged !== true) {
+    throw new Error('You must acknowledge the TAPRENT legal platform disclaimer before submitting.');
   }
   if (
     payload.rent_outstanding !== undefined &&
@@ -387,6 +414,10 @@ export function validateFinalNoticeToVacatePayload(
     if (typeof payload.landlord_name !== 'string' || !payload.landlord_name.trim()) {
       throw new Error('landlord_name is required when creating a final notice to vacate without tenancy_id.');
     }
+  }
+
+  if (payload.disclaimer_acknowledged !== true) {
+    throw new Error('You must acknowledge the TAPRENT legal platform disclaimer before submitting.');
   }
 
   if (

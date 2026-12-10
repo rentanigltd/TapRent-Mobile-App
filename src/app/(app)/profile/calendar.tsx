@@ -506,8 +506,16 @@ export default function CalendarScreen() {
       return item.property?.location || '';
     })();
 
-    const isTenant = accountType === 'Tenant';
-    const isHost = accountType === 'Landlord' || accountType === 'Agent';
+    const resolvedRole: 'tenant' | 'host' =
+      item.computedRole === 'host'
+        ? 'host'
+        : item.computedRole === 'tenant'
+          ? 'tenant'
+          : accountType === 'Tenant'
+            ? 'tenant'
+            : 'host';
+    const isTenant = resolvedRole === 'tenant';
+    const isHost = resolvedRole === 'host';
 
     const hostName =
       item.host?.full_name ||
@@ -575,6 +583,27 @@ export default function CalendarScreen() {
               ]}
             >
               {item.isAwaitingPayment ? 'Awaiting Payment' : statusFormatted}
+            </Text>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <View
+            style={{
+              backgroundColor: isHost ? '#EEF2FF' : '#ECFDF5',
+              paddingHorizontal: 8,
+              paddingVertical: 3,
+              borderRadius: 6,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontFamily: 'P600',
+                color: isHost ? '#4338CA' : Palette.primary.forestGreen,
+              }}
+            >
+              {isHost ? 'As Host' : 'As Tenant'}
             </Text>
           </View>
         </View>
@@ -748,7 +777,7 @@ export default function CalendarScreen() {
                   <TouchableOpacity
                     style={styles.confirmAttendanceBtn}
                     activeOpacity={0.85}
-                    onPress={() => handleConfirmAttendance(bookingId)}
+                    onPress={() => handleConfirmAttendance(bookingId, 'tenant')}
                   >
                     <Ionicons
                       name="checkmark-circle-outline"
@@ -766,7 +795,7 @@ export default function CalendarScreen() {
                   <TouchableOpacity
                     style={styles.confirmAttendanceBtn}
                     activeOpacity={0.85}
-                    onPress={() => handleConfirmAttendance(bookingId)}
+                    onPress={() => handleConfirmAttendance(bookingId, 'host')}
                   >
                     <Ionicons
                       name="checkmark-circle-outline"

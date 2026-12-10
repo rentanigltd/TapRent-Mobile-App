@@ -34,6 +34,7 @@ import {
   validateNoticeOfOwnersIntentionPayload,
   validateFinalNoticeToVacatePayload,
 } from '@/services/documents/urlsAndValidation';
+import { ApiResponse } from '@/types/authApi';
 import {
   DocumentDetailResponse,
   DocumentPdfMetadataResult,
@@ -48,6 +49,7 @@ import {
   GenerateTenancyAgreementRequest,
   GuarantorFormDocumentContent,
   GuarantorFormGenerationResponse,
+  LegalDocPricingQuote,
   ListDocumentsParams,
   ListDocumentsResponse,
   NoticeOfOwnersIntentionDocumentContent,
@@ -350,9 +352,25 @@ export const documentsApi = api.injectEndpoints({
     }),
 
     /**
+     * `GET /documents/pricing` — Live pay-as-you-go split fee quote by document type & state.
+     */
+    getDocumentPricing: builder.query<
+      ApiResponse<LegalDocPricingQuote>,
+      { document_type: string; state?: string }
+    >({
+      query: ({ document_type, state }) => ({
+        url: '/documents/pricing',
+        method: 'GET',
+        params: {
+          document_type,
+          ...(state ? { state } : {}),
+        },
+      }),
+    }),
+
+    /**
      * J. `POST /documents/tenancy-agreement` — Issue a tenancy-linked (Mode A) or offline (Mode B) residential tenancy agreement.
-     * Starts with status `pending_legal_review` for legal practitioner vetting and stamping on Admin Dashboard.
-     * Consumes 1 legal document credit and invalidates 'Documents' and 'Billing' tags.
+     * Pay-as-you-go: charges split legal_fee + platform_convenience_fee via wallet or Paystack.
      */
     generateTenancyAgreement: builder.mutation<
       TenancyAgreementGenerationResponse,
@@ -369,13 +387,12 @@ export const documentsApi = api.injectEndpoints({
       transformResponse: (response: unknown) =>
         normalizeDocumentDetailResponse<TenancyAgreementDocumentContent>(response),
       invalidatesTags: (result) =>
-        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing', 'Wallet'] : [],
     }),
 
     /**
-     * K. `POST /documents/notice-to-quit` — Issue a Notice to Quit against a tenancy-linked record.
-     * The statutory notice period is determined by the backend from applicable Nigerian landlord/tenant law.
-     * Starts with status `pending_legal_review`. Consumes 1 legal document credit.
+     * K. `POST /documents/notice-to-quit` — Issue a Notice to Quit (Mode A tenancy-linked or Mode B manual).
+     * Pay-as-you-go: charges split legal_fee + platform_convenience_fee via wallet or Paystack.
      * Portal ID: '3'.
      */
     generateNoticeToQuit: builder.mutation<
@@ -393,13 +410,12 @@ export const documentsApi = api.injectEndpoints({
       transformResponse: (response: unknown) =>
         normalizeDocumentDetailResponse<NoticeToQuitDocumentContent>(response),
       invalidatesTags: (result) =>
-        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing', 'Wallet'] : [],
     }),
 
     /**
-     * L. `POST /documents/notice-of-owners-intention` — Issue a Notice of Owner's Intention to Recover Possession.
-     * The notice period (days) is computed server-side from tenancy type and applicable law.
-     * Starts with status `pending_legal_review`. Consumes 1 legal document credit.
+     * L. `POST /documents/notice-of-owners-intention` — Issue a Notice of Owner's Intention (Mode A or Mode B).
+     * Pay-as-you-go: charges split legal_fee + platform_convenience_fee via wallet or Paystack.
      * Portal ID: '4'.
      */
     generateNoticeOfOwnersIntention: builder.mutation<
@@ -417,14 +433,13 @@ export const documentsApi = api.injectEndpoints({
       transformResponse: (response: unknown) =>
         normalizeDocumentDetailResponse<NoticeOfOwnersIntentionDocumentContent>(response),
       invalidatesTags: (result) =>
-        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing', 'Wallet'] : [],
     }),
 
     /**
      * M. `POST /documents/final-notice-to-vacate` — Issue a Final Notice to Vacate Premises (Portal ID: '8').
      * Supports Mode A (tenancy-linked) and Mode B (manual offline).
-     * Enforces statutory clear days (e.g. min 7 clear days to vacate_date).
-     * Starts with status `pending_legal_review`. Consumes 1 legal document credit.
+     * Pay-as-you-go: charges split legal_fee + platform_convenience_fee via wallet or Paystack.
      */
     generateFinalNoticeToVacate: builder.mutation<
       FinalNoticeToVacateGenerationResponse,
@@ -441,7 +456,7 @@ export const documentsApi = api.injectEndpoints({
       transformResponse: (response: unknown) =>
         normalizeDocumentDetailResponse<FinalNoticeToVacateDocumentContent>(response),
       invalidatesTags: (result) =>
-        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing'] : [],
+        result ? [{ type: 'Documents', id: 'LIST' }, 'Documents', 'Billing', 'Wallet'] : [],
     }),
   }),
   overrideExisting: true,
@@ -463,6 +478,8 @@ export const {
   useGetBlankGuarantorFormPdfQuery,
   useLazyGetBlankGuarantorFormPdfQuery,
   useGenerateGuarantorFormMutation,
+  useGetDocumentPricingQuery,
+  useLazyGetDocumentPricingQuery,
   useGenerateTenancyAgreementMutation,
   useGenerateNoticeToQuitMutation,
   useGenerateNoticeOfOwnersIntentionMutation,

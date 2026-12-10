@@ -49,6 +49,45 @@ export function normalizeVaultDocument<TContent = DocumentVaultContent>(
   if (typeof item.updated_at === 'string' && item.updated_at.length > 0) {
     normalized.updated_at = item.updated_at;
   }
+  if (typeof item.state === 'string' && item.state.length > 0) {
+    normalized.state = item.state;
+  }
+  if (typeof item.legal_fee === 'number' && Number.isFinite(item.legal_fee)) {
+    normalized.legal_fee = item.legal_fee;
+  }
+  if (
+    typeof item.platform_convenience_fee === 'number' &&
+    Number.isFinite(item.platform_convenience_fee)
+  ) {
+    normalized.platform_convenience_fee = item.platform_convenience_fee;
+  }
+  if (typeof item.total_amount === 'number' && Number.isFinite(item.total_amount)) {
+    normalized.total_amount = item.total_amount;
+  }
+  if (typeof item.currency === 'string' && item.currency.length > 0) {
+    normalized.currency = item.currency;
+  }
+  if (typeof item.payment_method === 'string' && item.payment_method.length > 0) {
+    normalized.payment_method = item.payment_method;
+  }
+  if (typeof item.payment_status === 'string' && item.payment_status.length > 0) {
+    normalized.payment_status = item.payment_status;
+  }
+  if (typeof item.payment_reference === 'string' && item.payment_reference.length > 0) {
+    normalized.payment_reference = item.payment_reference;
+  }
+  if (typeof item.authorization_url === 'string' && item.authorization_url.length > 0) {
+    normalized.authorization_url = item.authorization_url;
+  }
+  if (typeof item.disclaimer_acknowledged === 'boolean') {
+    normalized.disclaimer_acknowledged = item.disclaimer_acknowledged;
+  }
+  if (
+    typeof item.disclaimer_acknowledged_at === 'string' &&
+    item.disclaimer_acknowledged_at.length > 0
+  ) {
+    normalized.disclaimer_acknowledged_at = item.disclaimer_acknowledged_at;
+  }
 
   return normalized;
 }

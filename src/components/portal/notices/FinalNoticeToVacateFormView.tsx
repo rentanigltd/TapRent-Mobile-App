@@ -1,15 +1,25 @@
+import { PaystackCheckoutModal } from '@/components/billing';
 import {
   LegalDocFormSection,
   LegalDocIntro,
 } from '@/components/portal/legal-doc/LegalDocLayout';
+import {
+  LegalDocPayAsYouGoCard,
+  LegalDocStatePicker,
+} from '@/components/portal/legal-doc/LegalDocPayAsYouGoSection';
 import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
 import { AppInput } from '@/components/ui/app-input';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
-import { useGenerateFinalNoticeToVacateMutation } from '@/services/documentsApi';
+import {
+  useGenerateFinalNoticeToVacateMutation,
+  useLazyGetDocumentByIdQuery,
+} from '@/services/documentsApi';
 import { useGetLandlordTenantsQuery } from '@/services/landlordApi';
 import {
   FinalNoticeToVacateDocumentContent,
+  LegalDocPaymentMethod,
+  LegalDocPricingQuote,
   VaultDocument,
 } from '@/types/documents';
 import { LandlordTenantItem } from '@/types/landlord';
@@ -51,6 +61,15 @@ export const FinalNoticeToVacateFormView: React.FC<FinalNoticeToVacateFormViewPr
       useState<FinalNoticeToVacateFieldErrors>({});
     const [createdDoc, setCreatedDoc] =
       useState<VaultDocument<FinalNoticeToVacateDocumentContent> | null>(null);
+    const [selectedState, setSelectedState] = useState<string>('');
+    const [paymentMethod, setPaymentMethod] = useState<LegalDocPaymentMethod>('paystack');
+    const [disclaimerAcknowledged, setDisclaimerAcknowledged] = useState<boolean>(false);
+    const [pricingQuote, setPricingQuote] = useState<LegalDocPricingQuote | null>(null);
+    const [paystackDoc, setPaystackDoc] =
+      useState<VaultDocument<FinalNoticeToVacateDocumentContent> | null>(null);
+    const [isPaystackVisible, setIsPaystackVisible] = useState(false);
+
+    const [triggerGetDoc] = useLazyGetDocumentByIdQuery();
 
     const {
       data: tenantsResponse,
@@ -105,21 +124,40 @@ export const FinalNoticeToVacateFormView: React.FC<FinalNoticeToVacateFormViewPr
     );
 
     const handleSubmit = useCallback(async () => {
+      if (!selectedState.trim()) {
+        toast.error('Please select the property state from the dropdown.');
+        return;
+      }
+
       const errors = validateFinalNoticeToVacateForm(values);
       if (Object.keys(errors).length > 0) {
         setFieldErrors(errors);
         return;
       }
 
+      if (!disclaimerAcknowledged) {
+        toast.error('Please acknowledge the TAPRENT legal platform disclaimer.');
+        return;
+      }
+
       try {
-        const payload = buildFinalNoticeToVacatePayload(values);
+        const payload = buildFinalNoticeToVacatePayload(values, {
+          state: selectedState,
+          payment_method: paymentMethod,
+          disclaimer_acknowledged: disclaimerAcknowledged,
+        });
         const result = await generateNotice(payload).unwrap();
         const doc =
           result?.data ??
           (result as unknown as VaultDocument<FinalNoticeToVacateDocumentContent>);
         if (doc) {
-          setCreatedDoc(doc);
-          toast.success('Final Notice to Vacate submitted for legal review.');
+          if (doc.authorization_url && doc.payment_status !== 'paid') {
+            setPaystackDoc(doc);
+            setIsPaystackVisible(true);
+          } else {
+            setCreatedDoc(doc);
+            toast.success('Payment confirmed! Final Notice to Vacate submitted for legal review.');
+          }
         } else {
           toast.error('Unexpected response from server. Please try again.');
         }
@@ -133,7 +171,32 @@ export const FinalNoticeToVacateFormView: React.FC<FinalNoticeToVacateFormViewPr
             'Failed to generate Final Notice to Vacate. Please check your connection.'
         );
       }
-    }, [values, generateNotice, toast]);
+    }, [
+      selectedState,
+      values,
+      disclaimerAcknowledged,
+      paymentMethod,
+      generateNotice,
+      toast,
+    ]);
+
+    const handleVerifyPaystackDoc = useCallback(async (): Promise<boolean> => {
+      if (!paystackDoc?.id) return false;
+      try {
+        const res = await triggerGetDoc(paystackDoc.id, false).unwrap();
+        const latest = res?.data;
+        const status = String(latest?.status || '').toLowerCase();
+        const payStatus = String(latest?.payment_status || '').toLowerCase();
+        return (
+          payStatus === 'paid' ||
+          status === 'pending_legal_review' ||
+          status === 'approved' ||
+          status === 'issued'
+        );
+      } catch {
+        return false;
+      }
+    }, [paystackDoc?.id, triggerGetDoc]);
 
     if (createdDoc) {
       return (
@@ -179,6 +242,9 @@ export const FinalNoticeToVacateFormView: React.FC<FinalNoticeToVacateFormViewPr
             applicable Nigerian recovery laws. The generated notice enters the legal review queue for vetting.
           </Text>
         </View>
+
+        {/* Step 2: Property State Dropdown */}
+        <LegalDocStatePicker value={selectedState} onSelect={setSelectedState} />
 
         {/* Mode Selector */}
         <View style={styles.modeTabs}>
@@ -455,36 +521,76 @@ export const FinalNoticeToVacateFormView: React.FC<FinalNoticeToVacateFormViewPr
           </Text>
         </LegalDocFormSection>
 
-        {/* Submit */}
+        {/* Steps 4 & 5: Split Fee Summary, Payment Method & Mandatory Disclaimer */}
+        <LegalDocPayAsYouGoCard
+          documentType="final_notice_to_vacate"
+          selectedState={selectedState}
+          paymentMethod={paymentMethod}
+          onSelectPaymentMethod={setPaymentMethod}
+          disclaimerAcknowledged={disclaimerAcknowledged}
+          onToggleDisclaimer={() => setDisclaimerAcknowledged((prev) => !prev)}
+          onQuoteLoaded={setPricingQuote}
+        />
+
+        {/* Step 6: Pay & Submit */}
         <View style={styles.submitRow}>
           <TouchableOpacity
-            style={[styles.submitBtn, isSubmitDisabled && styles.submitBtnDisabled]}
+            style={[
+              styles.submitBtn,
+              (isSubmitDisabled || !selectedState || !disclaimerAcknowledged) &&
+                styles.submitBtnDisabled,
+            ]}
             onPress={handleSubmit}
-            disabled={isSubmitDisabled}
+            disabled={isSubmitDisabled || !selectedState || !disclaimerAcknowledged}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel="Generate Final Notice to Vacate"
+            accessibilityLabel="Pay and Submit Final Notice to Vacate"
           >
             {isSubmitting ? (
               <ActivityIndicator color={Palette.neutrals.white} size="small" />
             ) : (
               <>
                 <Ionicons
-                  name="document-text-outline"
+                  name="shield-checkmark-outline"
                   size={18}
                   color={Palette.neutrals.white}
                 />
                 <Text style={styles.submitBtnText}>
-                  Generate Final Notice to Vacate
+                  {pricingQuote?.total_amount
+                    ? `Pay ₦${Number(pricingQuote.total_amount).toLocaleString()} & Submit`
+                    : 'Pay & Submit for Legal Review'}
                 </Text>
               </>
             )}
           </TouchableOpacity>
-
-          <Text style={styles.creditNote}>
-            Consumes 1 legal document credit · Submitted for legal review
-          </Text>
         </View>
+
+        <PaystackCheckoutModal
+          visible={isPaystackVisible}
+          checkoutUrl={paystackDoc?.authorization_url || null}
+          initialReference={paystackDoc?.payment_reference || null}
+          planName="Final Notice to Vacate"
+          amountFormatted={
+            paystackDoc?.total_amount
+              ? `₦${Number(paystackDoc.total_amount).toLocaleString()}`
+              : pricingQuote?.total_amount
+                ? `₦${Number(pricingQuote.total_amount).toLocaleString()}`
+                : undefined
+          }
+          onClose={() => setIsPaystackVisible(false)}
+          onCancel={() => {
+            setIsPaystackVisible(false);
+            toast.info('Payment cancelled. Your notice remains unpaid until completed.');
+          }}
+          onSuccess={() => {
+            setIsPaystackVisible(false);
+            if (paystackDoc) {
+              setCreatedDoc({ ...paystackDoc, status: 'pending_legal_review', payment_status: 'paid' });
+            }
+            toast.success('Payment confirmed! Final Notice to Vacate submitted for legal review.');
+          }}
+          onVerifyEntitlement={handleVerifyPaystackDoc}
+        />
       </ScrollView>
     );
   });

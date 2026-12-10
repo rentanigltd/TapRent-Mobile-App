@@ -1,16 +1,26 @@
+import { PaystackCheckoutModal } from '@/components/billing';
 import {
   LegalDocFormSection,
   LegalDocHalf,
   LegalDocHalfRow,
 } from '@/components/portal/legal-doc/LegalDocLayout';
+import {
+  LegalDocPayAsYouGoCard,
+  LegalDocStatePicker,
+} from '@/components/portal/legal-doc/LegalDocPayAsYouGoSection';
 import { LEGAL_DOC_COLORS as C } from '@/components/portal/legal-doc/theme';
 import { AppInput } from '@/components/ui/app-input';
 import { DatePickerField } from '@/components/ui/date-picker-field';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
-import { useGenerateTenancyAgreementMutation } from '@/services/documentsApi';
+import {
+  useGenerateTenancyAgreementMutation,
+  useLazyGetDocumentByIdQuery,
+} from '@/services/documentsApi';
 import { useGetLandlordTenantsQuery } from '@/services/landlordApi';
 import {
+  LegalDocPaymentMethod,
+  LegalDocPricingQuote,
   TenancyAgreementDocumentContent,
   VaultDocument,
 } from '@/types/documents';
@@ -53,6 +63,15 @@ export const TenancyAgreementFormView: React.FC<
   const [fieldErrors, setFieldErrors] = useState<TenancyAgreementFieldErrors>({});
   const [createdDoc, setCreatedDoc] =
     useState<VaultDocument<TenancyAgreementDocumentContent> | null>(null);
+  const [selectedState, setSelectedState] = useState<string>('');
+  const [paymentMethod, setPaymentMethod] = useState<LegalDocPaymentMethod>('paystack');
+  const [disclaimerAcknowledged, setDisclaimerAcknowledged] = useState<boolean>(false);
+  const [pricingQuote, setPricingQuote] = useState<LegalDocPricingQuote | null>(null);
+  const [paystackDoc, setPaystackDoc] =
+    useState<VaultDocument<TenancyAgreementDocumentContent> | null>(null);
+  const [isPaystackVisible, setIsPaystackVisible] = useState(false);
+
+  const [triggerGetDoc] = useLazyGetDocumentByIdQuery();
 
   // Fetch active tenancies for Mode A
   const {
@@ -129,6 +148,14 @@ export const TenancyAgreementFormView: React.FC<
 
   // Submit Handler
   const handleSubmit = async () => {
+    if (!selectedState.trim()) {
+      modal.error({
+        title: 'Property State Required',
+        message: 'Please select the state where the property is located from the dropdown.',
+      });
+      return;
+    }
+
     const errors = validateTenancyAgreementForm(values);
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -139,12 +166,31 @@ export const TenancyAgreementFormView: React.FC<
       return;
     }
 
+    if (!disclaimerAcknowledged) {
+      modal.error({
+        title: 'Disclaimer Required',
+        message:
+          'Please acknowledge the TAPRENT platform disclaimer before proceeding to payment.',
+      });
+      return;
+    }
+
     try {
-      const payload = buildTenancyAgreementPayload(values);
+      const payload = buildTenancyAgreementPayload(values, {
+        state: selectedState,
+        payment_method: paymentMethod,
+        disclaimer_acknowledged: disclaimerAcknowledged,
+      });
       const res: any = await generateAgreement(payload).unwrap();
-      const doc = res?.data || res;
-      setCreatedDoc(doc);
-      toast.success('Tenancy agreement submitted for legal review.');
+      const doc: VaultDocument<TenancyAgreementDocumentContent> = res?.data || res;
+
+      if (doc?.authorization_url && doc?.payment_status !== 'paid') {
+        setPaystackDoc(doc);
+        setIsPaystackVisible(true);
+      } else {
+        setCreatedDoc(doc);
+        toast.success('Payment confirmed! Tenancy agreement submitted for legal review.');
+      }
     } catch (err: any) {
       const errorMsg =
         err?.data?.error ||
@@ -157,6 +203,24 @@ export const TenancyAgreementFormView: React.FC<
       });
     }
   };
+
+  const handleVerifyPaystackDoc = useCallback(async (): Promise<boolean> => {
+    if (!paystackDoc?.id) return false;
+    try {
+      const res = await triggerGetDoc(paystackDoc.id, false).unwrap();
+      const latest = res?.data;
+      const status = String(latest?.status || '').toLowerCase();
+      const payStatus = String(latest?.payment_status || '').toLowerCase();
+      return (
+        payStatus === 'paid' ||
+        status === 'pending_legal_review' ||
+        status === 'approved' ||
+        status === 'issued'
+      );
+    } catch {
+      return false;
+    }
+  }, [paystackDoc?.id, triggerGetDoc]);
 
   if (createdDoc) {
     return <TenancyAgreementSuccessView document={createdDoc} onDone={onDone} />;
@@ -177,11 +241,20 @@ export const TenancyAgreementFormView: React.FC<
         <View style={styles.introTextCol}>
           <Text style={styles.introTitle}>Residential Tenancy Agreement</Text>
           <Text style={styles.introSub}>
-            Generates an enforceable 28-clause tenancy contract. Submitted for Legal
-            Practitioner review and NBA stamping (Consumes 1 Credit).
+            Pay-as-you-go enforceable tenancy contract reviewed and stamped by an independent
+            licensed legal practitioner.
           </Text>
         </View>
       </View>
+
+      {/* Step 2: Property State Dropdown */}
+      <LegalDocStatePicker
+        value={selectedState}
+        onSelect={(state) => {
+          setSelectedState(state);
+          setField('governing_state', state);
+        }}
+      />
 
       {/* Section 01: Mode Selector */}
       <LegalDocFormSection
@@ -427,24 +500,12 @@ export const TenancyAgreementFormView: React.FC<
           </LegalDocHalf>
         </LegalDocHalfRow>
 
-        <LegalDocHalfRow>
-          <LegalDocHalf>
-            <AppInput
-              label="Duration Display"
-              value={values.duration_display}
-              onChangeText={(v) => setField('duration_display', v)}
-              placeholder="e.g. One (1) Year"
-            />
-          </LegalDocHalf>
-          <LegalDocHalf>
-            <AppInput
-              label="Governing State"
-              value={values.governing_state}
-              onChangeText={(v) => setField('governing_state', v)}
-              placeholder="e.g. Lagos State"
-            />
-          </LegalDocHalf>
-        </LegalDocHalfRow>
+        <AppInput
+          label="Duration Display"
+          value={values.duration_display}
+          onChangeText={(v) => setField('duration_display', v)}
+          placeholder="e.g. One (1) Year"
+        />
 
         <AppInput
           label="Agreed Annual Rent (₦) *"
@@ -576,34 +637,72 @@ export const TenancyAgreementFormView: React.FC<
         </View>
       </LegalDocFormSection>
 
-      {/* Submit Button & Disclaimer */}
-      <View style={styles.submitContainer}>
-        <View style={styles.disclaimerBox}>
-          <Ionicons name="shield-checkmark-outline" size={18} color={Palette.primary.darkGreen} />
-          <Text style={styles.disclaimerText}>
-            Generating this formal contract consumes 1 legal document credit and submits it
-            for Legal Practitioner review and NBA stamping.
-          </Text>
-        </View>
+      {/* Steps 4 & 5: Split Fee Summary, Payment Method & Mandatory Disclaimer */}
+      <LegalDocPayAsYouGoCard
+        documentType="residential_tenancy_agreement"
+        selectedState={selectedState}
+        paymentMethod={paymentMethod}
+        onSelectPaymentMethod={setPaymentMethod}
+        disclaimerAcknowledged={disclaimerAcknowledged}
+        onToggleDisclaimer={() => setDisclaimerAcknowledged((prev) => !prev)}
+        onQuoteLoaded={setPricingQuote}
+      />
 
+      {/* Step 6: Pay & Submit */}
+      <View style={styles.submitContainer}>
         <TouchableOpacity
-          style={[styles.submitBtn, isSubmitting && styles.submitBtnDisabled]}
+          style={[
+            styles.submitBtn,
+            (isSubmitting || !selectedState || !disclaimerAcknowledged) &&
+              styles.submitBtnDisabled,
+          ]}
           onPress={handleSubmit}
-          disabled={isSubmitting}
+          disabled={isSubmitting || !selectedState || !disclaimerAcknowledged}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Generate Tenancy Agreement"
+          accessibilityLabel="Pay and Submit Tenancy Agreement"
         >
           {isSubmitting ? (
             <ActivityIndicator size="small" color={Palette.neutrals.white} />
           ) : (
             <>
-              <Ionicons name="document-text-outline" size={20} color={Palette.neutrals.white} />
-              <Text style={styles.submitBtnText}>Generate Tenancy Agreement</Text>
+              <Ionicons name="shield-checkmark-outline" size={20} color={Palette.neutrals.white} />
+              <Text style={styles.submitBtnText}>
+                {pricingQuote?.total_amount
+                  ? `Pay ₦${Number(pricingQuote.total_amount).toLocaleString()} & Submit for Legal Review`
+                  : 'Pay & Submit for Legal Review'}
+              </Text>
             </>
           )}
         </TouchableOpacity>
       </View>
+
+      <PaystackCheckoutModal
+        visible={isPaystackVisible}
+        checkoutUrl={paystackDoc?.authorization_url || null}
+        initialReference={paystackDoc?.payment_reference || null}
+        planName="Residential Tenancy Agreement"
+        amountFormatted={
+          paystackDoc?.total_amount
+            ? `₦${Number(paystackDoc.total_amount).toLocaleString()}`
+            : pricingQuote?.total_amount
+              ? `₦${Number(pricingQuote.total_amount).toLocaleString()}`
+              : undefined
+        }
+        onClose={() => setIsPaystackVisible(false)}
+        onCancel={() => {
+          setIsPaystackVisible(false);
+          toast.info('Payment cancelled. Your draft remains unpaid until completed.');
+        }}
+        onSuccess={() => {
+          setIsPaystackVisible(false);
+          if (paystackDoc) {
+            setCreatedDoc({ ...paystackDoc, status: 'pending_legal_review', payment_status: 'paid' });
+          }
+          toast.success('Payment confirmed! Tenancy agreement submitted for legal review.');
+        }}
+        onVerifyEntitlement={handleVerifyPaystackDoc}
+      />
     </ScrollView>
   );
 };

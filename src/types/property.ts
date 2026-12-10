@@ -87,6 +87,8 @@ export interface ApartmentSpecifications {
   floor_number?: number;
   total_floors?: number;
   unit_number?: string;
+  total_units?: number;
+  available_units?: number;
   is_serviced?: boolean;
   service_charge?: number;
   caution_fee?: number;
@@ -517,6 +519,8 @@ export interface Property {
   bedrooms?: number;
   bathrooms?: number;
   toilets?: number;
+  total_units?: number;
+  available_units?: number;
   powerSupply?: string;
   amenities?: string[];
   // Financial fields

@@ -552,6 +552,29 @@ const PropertyDetails = () => {
                             </Text>
                         </View>
                         <Text style={styles.timeMetaText}>· {displayTimePosted}</Text>
+                        {typeof (property.available_units ?? (property.details as any)?.available_units) === 'number' &&
+                            (property.available_units ?? (property.details as any)?.available_units) > 1 && (
+                            <View
+                                style={{
+                                    backgroundColor: '#ECFDF5',
+                                    borderColor: '#A7F3D0',
+                                    borderWidth: 1,
+                                    paddingHorizontal: 8,
+                                    paddingVertical: 3,
+                                    borderRadius: 6,
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        fontSize: 11,
+                                        fontFamily: 'P600',
+                                        color: Palette.primary.forestGreen,
+                                    }}
+                                >
+                                    {property.available_units ?? (property.details as any)?.available_units} units available
+                                </Text>
+                            </View>
+                        )}
                     </View>
 
                     {/* Prominent Unobstructed Price Row */}

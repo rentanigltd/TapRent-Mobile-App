@@ -94,11 +94,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
       if (parts.length === 0 && typeof property.category === 'string' && property.category.trim()) {
         parts.push(property.category.trim());
       }
+      if (typeof property.available_units === 'number' && property.available_units > 1) {
+        parts.push(`${property.available_units} units available`);
+      }
       if (typeof property.timePosted === 'string' && property.timePosted.trim()) {
         parts.push(property.timePosted.trim());
       }
       return parts.join(' · ');
-    }, [property.bedrooms, property.bathrooms, property.category, property.timePosted]);
+    }, [property.bedrooms, property.bathrooms, property.category, property.available_units, property.timePosted]);
 
     const agentNameDisplay =
       typeof property.agentName === 'string' && property.agentName.trim().length > 0

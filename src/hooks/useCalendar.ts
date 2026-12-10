@@ -287,12 +287,39 @@ export function useCalendar() {
           paymentStatus === 'pending_payment' ||
           (status === 'pending' && typeof inspectionFee === 'number' && inspectionFee > 0 && paymentStatus !== 'paid');
 
+        const explicitRole = String(item.my_role || item.booking?.my_role || '')
+          .toLowerCase()
+          .trim();
+        const bookingTenantId =
+          item.booking?.tenant_id || item.tenant_id || item.tenant?.id || '';
+        const bookingHostId =
+          item.booking?.host_id ||
+          item.host_id ||
+          item.booking?.agent_id ||
+          item.agent_id ||
+          item.host?.id ||
+          '';
+
+        let computedRole: 'tenant' | 'host';
+        if (explicitRole === 'host' || explicitRole === 'landlord' || explicitRole === 'agent') {
+          computedRole = 'host';
+        } else if (explicitRole === 'tenant') {
+          computedRole = 'tenant';
+        } else if (currentUserId && bookingHostId && currentUserId === bookingHostId) {
+          computedRole = 'host';
+        } else if (currentUserId && bookingTenantId && currentUserId === bookingTenantId) {
+          computedRole = 'tenant';
+        } else {
+          computedRole = accountType === 'Tenant' ? 'tenant' : 'host';
+        }
+
         return {
           ...item,
           computedId: id,
           computedDate: date,
           computedTime: time,
           computedStatus: status,
+          computedRole,
           paymentStatus,
           inspectionFee,
           paymentReference,
@@ -322,7 +349,7 @@ export function useCalendar() {
 
         return parseScheduledTimestamp(b) - parseScheduledTimestamp(a);
       });
-  }, [rawInspections, dismissedInspectionIds, cancelledMap]);
+  }, [rawInspections, dismissedInspectionIds, cancelledMap, currentUserId, accountType]);
 
   // Set of dates that have inspections or schedule events
   const eventDatesSet = useMemo(() => {
@@ -593,7 +620,10 @@ export function useCalendar() {
 
   // Action: Dual Attendance Confirmation (POST /confirm-tenant or POST /confirm-host)
   const handleConfirmAttendance = useCallback(
-    async (inspectionId: string) => {
+    async (inspectionId: string, role?: 'tenant' | 'host') => {
+      const effectiveRole: 'tenant' | 'host' =
+        role ?? (accountType === 'Tenant' ? 'tenant' : 'host');
+
       modal.info({
         title: 'Confirm Inspection Complete',
         message:
@@ -603,7 +633,7 @@ export function useCalendar() {
         onConfirm: async () => {
           try {
             let res: any;
-            if (accountType === 'Tenant') {
+            if (effectiveRole === 'tenant') {
               res = await confirmTenantApi(inspectionId).unwrap();
             } else {
               res = await confirmHostApi(inspectionId).unwrap();
@@ -622,7 +652,7 @@ export function useCalendar() {
               title: 'Inspection Complete',
               message:
                 res?.message ||
-                (accountType === 'Tenant'
+                (effectiveRole === 'tenant'
                   ? 'Inspection marked as complete. Thank you for verifying!'
                   : 'Host verification complete. Inspection marks completed once both parties confirm.'),
             });

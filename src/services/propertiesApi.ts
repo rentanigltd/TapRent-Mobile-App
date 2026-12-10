@@ -229,6 +229,8 @@ export const normalizeProperty = (item: any): Property => {
     bedrooms: item.bedrooms ?? details.bedrooms,
     bathrooms: item.bathrooms ?? details.bathrooms,
     toilets: item.toilets ?? details.toilets,
+    total_units: item.total_units ?? details.total_units,
+    available_units: item.available_units ?? details.available_units,
     powerSupply: item.powerSupply || details.power_backup || undefined,
     amenities: Array.isArray(item.amenities)
       ? item.amenities.filter((a: any) => typeof a === 'string' && a.trim().length > 0)

@@ -43,7 +43,9 @@ export function useVerification() {
   const { toast, modal } = useToast();
 
   const user = useSelector(selectUser);
-  const { data: generalProfileRes } = useGetUserProfileQuery();
+  const { data: generalProfileRes } = useGetUserProfileQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const generalData = generalProfileRes?.data;
 
   // Verification Status Locking State
@@ -80,7 +82,7 @@ export function useVerification() {
 
   // Tabs: 'contact' | 'kyc'
   const [activeTab, setActiveTab] = useState<'contact' | 'kyc'>(
-    searchParams.activeTab === 'contact' || searchParams.mode ? 'contact' : 'contact'
+    searchParams.activeTab === 'kyc' && !searchParams.mode ? 'kyc' : 'contact'
   );
 
   // Email Verification State
@@ -456,5 +458,12 @@ export function useVerification() {
     handlePickSelfie,
     handleVerifyStep1,
     handleConfirmSelfie,
+    handleRestartVerification: () => {
+      setStep(1);
+      setIdNumber('');
+      setIdImageUrl('');
+      setAvatarUrl('');
+      setIsLockedStatusOverridden(true);
+    },
   };
 }

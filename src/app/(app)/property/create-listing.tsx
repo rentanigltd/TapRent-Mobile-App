@@ -74,6 +74,8 @@ export default function CreateListingScreen() {
     setBathrooms,
     toilets,
     setToilets,
+    availableUnits,
+    setAvailableUnits,
     isFurnished,
     setIsFurnished,
     hasParking,
@@ -396,6 +398,8 @@ export default function CreateListingScreen() {
               setBathrooms={setBathrooms}
               toilets={toilets}
               setToilets={setToilets}
+              availableUnits={availableUnits}
+              setAvailableUnits={setAvailableUnits}
               isFurnished={isFurnished}
               setIsFurnished={setIsFurnished}
               hasParking={hasParking}

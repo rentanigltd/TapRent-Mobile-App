@@ -4,6 +4,7 @@ import {
   useVerifyInspectionPaymentMutation,
 } from '@/services/inspectionApi';
 import { useGetPropertyByIdQuery } from '@/services/propertiesApi';
+import { useGetWalletQuery } from '@/services/walletApi';
 import {
   MAX_AVAILABILITY_LIMIT,
   addDaysISO,
@@ -127,6 +128,29 @@ export function usePropertyBooking() {
     }
     return 'Free';
   }, [inspectionFeeNum]);
+
+  const {
+    data: walletResponse,
+    isLoading: isLoadingWallet,
+    refetch: refetchWallet,
+  } = useGetWalletQuery(undefined, {
+    skip: inspectionFeeNum <= 0,
+    refetchOnMountOrArgChange: true,
+  });
+
+  const walletBalance = walletResponse?.data?.wallet?.available_balance ?? 0;
+  const isWalletFrozen = Boolean(walletResponse?.data?.wallet?.is_frozen);
+  const canPayWithWallet =
+    inspectionFeeNum > 0 && !isWalletFrozen && walletBalance >= inspectionFeeNum;
+
+  const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'wallet'>('paystack');
+
+  // If wallet becomes ineligible (insufficient balance or frozen), revert to paystack
+  useEffect(() => {
+    if (paymentMethod === 'wallet' && !isLoadingWallet && !canPayWithWallet) {
+      setPaymentMethod('paystack');
+    }
+  }, [paymentMethod, isLoadingWallet, canPayWithWallet]);
 
   const today = useMemo(() => new Date(), []);
   const todayIso = useMemo(() => formatLocalDateISO(today), [today]);
@@ -503,6 +527,16 @@ export function usePropertyBooking() {
     }
     const timeNote = `${slotObj.start_time} - ${slotObj.end_time}`;
 
+    if (inspectionFeeNum > 0 && paymentMethod === 'wallet' && !canPayWithWallet) {
+      modal.error({
+        title: isWalletFrozen ? 'Wallet Frozen' : 'Insufficient Wallet Balance',
+        message: isWalletFrozen
+          ? 'Your wallet is currently frozen. Please pay with Paystack or contact support.'
+          : `Your available wallet balance (₦${walletBalance.toLocaleString()}) is less than the inspection fee (${inspectionFeeDisplay}).`,
+      });
+      return;
+    }
+
     isSubmittingBookingRef.current = true;
     try {
       const res = await bookInspection({
@@ -510,6 +544,7 @@ export function usePropertyBooking() {
         body: {
           slot_id: slotIdToUse,
           notes: `Inspection requested for ${formattedDate} at ${timeNote}`,
+          ...(inspectionFeeNum > 0 ? { payment_method: paymentMethod } : {}),
         },
       }).unwrap();
 
@@ -541,9 +576,10 @@ export function usePropertyBooking() {
         .trim();
 
       const requiresPayment =
-        paymentStatus === 'pending_payment' ||
-        paymentStatus === 'pending' ||
-        (inspectionFeeNum > 0 && Boolean(authUrl));
+        paymentStatus !== 'paid' &&
+        (paymentStatus === 'pending_payment' ||
+          paymentStatus === 'pending' ||
+          (inspectionFeeNum > 0 && Boolean(authUrl)));
 
       if (requiresPayment) {
         if (!authUrl) {
@@ -570,11 +606,14 @@ export function usePropertyBooking() {
           });
           return;
         }
-        // Free inspection: confirmed by backend creation response
+        if (paymentStatus === 'paid' && paymentMethod === 'wallet') {
+          void refetchWallet();
+        }
+        // Free inspection or instant wallet payment: confirmed by backend creation response
         setCreatedBookingDetails({
           id: createdBookingId,
           formattedDateStr,
-          status: bookingStatus || 'pending',
+          status: bookingStatus || 'confirmed',
         });
         setEscrowModalVisible(true);
       }
@@ -725,6 +764,12 @@ export function usePropertyBooking() {
     unavailableReason,
     inspectionFeeNum,
     inspectionFeeDisplay,
+    paymentMethod,
+    setPaymentMethod,
+    walletBalance,
+    isWalletFrozen,
+    canPayWithWallet,
+    isLoadingWallet,
     paystackModalVisible,
     setPaystackModalVisible,
     paystackCheckoutUrl,

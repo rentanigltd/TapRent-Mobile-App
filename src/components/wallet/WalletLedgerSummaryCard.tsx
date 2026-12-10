@@ -6,10 +6,21 @@ import { StyleSheet, Text, View } from 'react-native';
 
 interface WalletLedgerSummaryCardProps {
   summary: LedgerSummary | null;
+  pendingCredit?: number;
 }
 
 export const WalletLedgerSummaryCard: React.FC<WalletLedgerSummaryCardProps> = React.memo(
-  ({ summary }) => {
+  ({ summary, pendingCredit }) => {
+    const resolvedPendingCredits =
+      typeof summary?.pending_credits === 'number' &&
+      Number.isFinite(summary.pending_credits) &&
+      summary.pending_credits > 0
+        ? summary.pending_credits
+        : typeof pendingCredit === 'number' && Number.isFinite(pendingCredit) && pendingCredit > 0
+          ? pendingCredit
+          : 0;
+
+    const hasPendingCredits = resolvedPendingCredits > 0;
     const hasPendingDebits =
       typeof summary?.pending_debits === 'number' &&
       Number.isFinite(summary.pending_debits) &&
@@ -17,7 +28,10 @@ export const WalletLedgerSummaryCard: React.FC<WalletLedgerSummaryCardProps> = R
 
     if (
       !summary ||
-      (summary.total_credits === 0 && summary.total_debits === 0 && !hasPendingDebits)
+      (summary.total_credits === 0 &&
+        summary.total_debits === 0 &&
+        !hasPendingDebits &&
+        !hasPendingCredits)
     ) {
       return null;
     }
@@ -61,6 +75,34 @@ export const WalletLedgerSummaryCard: React.FC<WalletLedgerSummaryCardProps> = R
             </Text>
           </View>
         </View>
+
+        {/* Pending Credits (Scheduled Inspections / Escrow awaiting release) */}
+        {hasPendingCredits && (
+          <View
+            style={[
+              styles.pendingRow,
+              {
+                backgroundColor: Palette.primary.paleGreen,
+                borderColor: Palette.primary.lightGreen,
+              },
+            ]}
+          >
+            <View style={styles.pendingTopRow}>
+              <View style={styles.pendingLabelRow}>
+                <Ionicons name="hourglass-outline" size={14} color={Palette.primary.forestGreen} />
+                <Text style={[styles.pendingLabel, { color: Palette.primary.darkGreen }]}>
+                  Pending Credit
+                </Text>
+              </View>
+              <Text style={[styles.pendingValue, { color: Palette.primary.forestGreen }]}>
+                +₦{resolvedPendingCredits.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+              </Text>
+            </View>
+            <Text style={styles.pendingNote}>
+              Scheduled inspection fees and escrow earnings awaiting completion before crediting your available balance.
+            </Text>
+          </View>
+        )}
 
         {/* Server-reported pending debits (informational; never subtracted client-side) */}
         {hasPendingDebits && (

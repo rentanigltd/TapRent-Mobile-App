@@ -28,10 +28,23 @@ export const NOTICE_OF_OWNERS_INTENTION_REASONS: ReasonOption[] = [
 // Form state
 // ---------------------------------------------------------------------------
 
+export type NoticeOfOwnersIntentionMode = 'tenancy' | 'manual';
+
 export interface NoticeOfOwnersIntentionFormValues {
+  mode: NoticeOfOwnersIntentionMode;
+
   /** Active tenancy selected via Mode A selector. */
   tenancy_id: string;
   selectedTenancy: LandlordTenantItem | null;
+
+  // Mode B (Manual / Offline entry)
+  tenant_name: string;
+  tenant_phone: string;
+  tenant_email: string;
+  property_address: string;
+  landlord_name: string;
+  landlord_phone: string;
+  landlord_email: string;
 
   /**
    * Tenancy type override (e.g. 'annual', 'monthly').
@@ -79,8 +92,16 @@ export type NoticeOfOwnersIntentionFieldErrors = Partial<
 
 export const INITIAL_NOTICE_OF_OWNERS_INTENTION_VALUES: NoticeOfOwnersIntentionFormValues =
   {
+    mode: 'tenancy',
     tenancy_id: '',
     selectedTenancy: null,
+    tenant_name: '',
+    tenant_phone: '',
+    tenant_email: '',
+    property_address: '',
+    landlord_name: '',
+    landlord_phone: '',
+    landlord_email: '',
     tenancy_type: 'annual',
     vacate_date: '',
     reasons: new Set<NoticeOfOwnersIntentionReason>(),
@@ -99,8 +120,20 @@ export function validateNoticeOfOwnersIntentionForm(
 ): NoticeOfOwnersIntentionFieldErrors {
   const errors: NoticeOfOwnersIntentionFieldErrors = {};
 
-  if (!values.tenancy_id.trim()) {
-    errors.tenancy_id = 'Please select an active tenancy.';
+  if (values.mode === 'tenancy') {
+    if (!values.tenancy_id.trim()) {
+      errors.tenancy_id = 'Please select an active tenancy.';
+    }
+  } else {
+    if (!values.tenant_name.trim()) {
+      errors.tenant_name = 'Tenant full name is required.';
+    }
+    if (!values.property_address.trim()) {
+      errors.property_address = 'Property address is required.';
+    }
+    if (!values.landlord_name.trim()) {
+      errors.landlord_name = 'Landlord full name is required.';
+    }
   }
 
   if (values.rent_outstanding.trim() !== '') {
@@ -136,11 +169,32 @@ export function validateNoticeOfOwnersIntentionForm(
  * `notice_days` and `notice_expiry_date` are always computed server-side.
  */
 export function buildNoticeOfOwnersIntentionPayload(
-  values: NoticeOfOwnersIntentionFormValues
+  values: NoticeOfOwnersIntentionFormValues,
+  payg: {
+    state: string;
+    payment_method: 'wallet' | 'paystack';
+    disclaimer_acknowledged: boolean;
+    callback_url?: string;
+  }
 ): GenerateNoticeOfOwnersIntentionRequest {
   const payload: GenerateNoticeOfOwnersIntentionRequest = {
-    tenancy_id: values.tenancy_id.trim(),
+    state: payg.state.trim(),
+    payment_method: payg.payment_method,
+    disclaimer_acknowledged: payg.disclaimer_acknowledged,
+    ...(payg.callback_url ? { callback_url: payg.callback_url } : {}),
   };
+
+  if (values.mode === 'tenancy') {
+    payload.tenancy_id = values.tenancy_id.trim();
+  } else {
+    payload.tenant_name = values.tenant_name.trim();
+    if (values.tenant_phone.trim()) payload.tenant_phone = values.tenant_phone.trim();
+    if (values.tenant_email.trim()) payload.tenant_email = values.tenant_email.trim();
+    payload.property_address = values.property_address.trim();
+    payload.landlord_name = values.landlord_name.trim();
+    if (values.landlord_phone.trim()) payload.landlord_phone = values.landlord_phone.trim();
+    if (values.landlord_email.trim()) payload.landlord_email = values.landlord_email.trim();
+  }
 
   if (values.tenancy_type.trim()) {
     payload.tenancy_type = values.tenancy_type.trim() as

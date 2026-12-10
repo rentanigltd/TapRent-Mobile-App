@@ -34,13 +34,23 @@ export interface MatchAlertFilterOptions {
   features: MatchAlertFilterFeature[];
 }
 
+export type MatchAlertListingPurpose =
+  | 'for_rent'
+  | 'for_sale'
+  | 'short_let'
+  | 'lease'
+  | 'others';
+
 export interface MatchAlert {
   id: string;
   user_id: string;
   title: string;
   state: string;
-  lga: string;
+  lga?: string;
+  city?: string;
   listing_type: string;
+  listing_purpose?: MatchAlertListingPurpose | string;
+  status?: string;
   neighborhood?: string;
   min_price?: number;
   max_price?: number;
@@ -55,8 +65,10 @@ export interface MatchAlert {
 export interface CreateMatchAlertPayload {
   title: string;
   state: string;
-  lga: string;
+  lga?: string;
+  city?: string;
   listing_type: string;
+  listing_purpose?: MatchAlertListingPurpose | string;
   neighborhood?: string;
   min_price?: number;
   max_price?: number;

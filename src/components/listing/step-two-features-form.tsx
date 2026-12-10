@@ -41,6 +41,8 @@ interface StepTwoFeaturesFormProps {
   setBathrooms?: (val: string) => void;
   toilets?: string;
   setToilets?: (val: string) => void;
+  availableUnits?: string;
+  setAvailableUnits?: (val: string) => void;
   isFurnished?: boolean;
   setIsFurnished?: (val: boolean) => void;
   hasParking?: boolean;
@@ -250,6 +252,8 @@ export function StepTwoFeaturesForm({
   setBathrooms,
   toilets = "2",
   setToilets,
+  availableUnits = "1",
+  setAvailableUnits,
   isFurnished = false,
   setIsFurnished,
   hasParking = true,
@@ -856,6 +860,24 @@ export function StepTwoFeaturesForm({
               })}
             </View>
           </View>
+
+          {/* Apartment Available Units */}
+          {listingType === "apartment" && (
+            <View style={styles.fieldBlock}>
+              <Text style={styles.label}>Number of Available Units</Text>
+              <View style={styles.inputIconWrapper}>
+                <Ionicons name="layers-outline" size={16} color={Palette.neutrals.ash} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.inputWithIcon}
+                  value={availableUnits}
+                  onChangeText={(val) => setAvailableUnits?.(val.replace(/[^0-9]/g, ""))}
+                  placeholder="e.g. 4"
+                  placeholderTextColor={Palette.neutrals.ash}
+                  keyboardType="numeric"
+                />
+              </View>
+            </View>
+          )}
 
           {/* Bathrooms & Stories / Storey Building */}
           <View style={styles.row}>
