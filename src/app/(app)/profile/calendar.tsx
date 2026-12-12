@@ -207,6 +207,7 @@ export default function CalendarScreen() {
     handleRescheduleInspection,
     handleConfirmAttendance,
     handleCancelInspection,
+    handleRequestInspectionRefund,
     handleCompleteInventoryLog,
     handleDismissInspection,
     reviewedInspectionIds,
@@ -289,6 +290,28 @@ export default function CalendarScreen() {
   // 2. Cancel Modal
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
   const [cancelReason, setCancelReason] = useState<string>('Schedule conflict');
+
+  // 2b. Refund Request Modal (Wallet-Only Refund after Admin Review)
+  const [refundModalVisible, setRefundModalVisible] = useState(false);
+  const [refundReason, setRefundReason] = useState<string>('');
+  const [isSubmittingRefund, setIsSubmittingRefund] = useState(false);
+
+  const openRefundModal = (inspectionId: string) => {
+    setTargetInspectionId(inspectionId);
+    setRefundReason('');
+    setRefundModalVisible(true);
+  };
+
+  const submitRefundRequest = async () => {
+    if (!targetInspectionId) return;
+    setIsSubmittingRefund(true);
+    const ok = await handleRequestInspectionRefund(targetInspectionId, refundReason);
+    setIsSubmittingRefund(false);
+    if (ok) {
+      setRefundModalVisible(false);
+      setRefundReason('');
+    }
+  };
 
   // 3. Inventory Log & Complete Modal
   const [inventoryModalVisible, setInventoryModalVisible] = useState(false);
@@ -833,6 +856,19 @@ export default function CalendarScreen() {
                   <Ionicons name="close-circle-outline" size={14} color="#DC2626" />
                   <Text style={styles.cancelLinkText}>Cancel Inspection</Text>
                 </TouchableOpacity>
+
+                {isTenant && Number(item.inspectionFee) > 0 && !item.isAwaitingPayment && (
+                  <TouchableOpacity
+                    style={[styles.cancelLinkBtn, { marginLeft: 12 }]}
+                    onPress={() => openRefundModal(bookingId)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="wallet-outline" size={14} color={Palette.primary.forestGreen} />
+                    <Text style={[styles.cancelLinkText, { color: Palette.primary.forestGreen }]}>
+                      Request Refund
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           ) : (
@@ -1300,6 +1336,91 @@ export default function CalendarScreen() {
   )
 }
       </ScrollView >
+
+      {/* REFUND REQUEST MODAL */}
+      <Modal
+        visible={refundModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setRefundModalVisible(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 16,
+              padding: 20,
+              gap: 12,
+            }}
+          >
+            <Text style={{ fontSize: 16, fontFamily: 'P700', color: Palette.neutrals.ink }}>
+              Request Inspection Refund
+            </Text>
+            <Text style={{ fontSize: 12.5, fontFamily: 'P400', color: Palette.neutrals.slate, lineHeight: 18 }}>
+              Inspection fees are refundable only if the inspection did not take place, subject to admin review. Approved refunds are credited to your TAPRENT wallet.
+            </Text>
+            <TextInput
+              value={refundReason}
+              onChangeText={setRefundReason}
+              placeholder="Explain why the inspection did not take place..."
+              placeholderTextColor="#9CA3AF"
+              multiline
+              numberOfLines={3}
+              style={{
+                borderWidth: 1,
+                borderColor: '#D4D8D4',
+                borderRadius: 10,
+                padding: 12,
+                minHeight: 88,
+                textAlignVertical: 'top',
+                fontFamily: 'P400',
+                fontSize: 13,
+                color: Palette.neutrals.ink,
+              }}
+            />
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+              <TouchableOpacity
+                onPress={() => setRefundModalVisible(false)}
+                disabled={isSubmittingRefund}
+                style={{
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  borderRadius: 10,
+                  backgroundColor: '#F3F4F2',
+                }}
+              >
+                <Text style={{ fontSize: 13, fontFamily: 'P600', color: Palette.neutrals.ink }}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => void submitRefundRequest()}
+                disabled={isSubmittingRefund || !refundReason.trim()}
+                style={{
+                  paddingHorizontal: 16,
+                  paddingVertical: 10,
+                  borderRadius: 10,
+                  backgroundColor:
+                    isSubmittingRefund || !refundReason.trim()
+                      ? '#9CA3AF'
+                      : Palette.primary.forestGreen,
+                }}
+              >
+                <Text style={{ fontSize: 13, fontFamily: 'P600', color: '#FFFFFF' }}>
+                  {isSubmittingRefund ? 'Submitting...' : 'Submit Request'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
   {/* 1. RESCHEDULE MODAL */ }
   < Modal

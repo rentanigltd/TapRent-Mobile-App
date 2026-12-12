@@ -430,11 +430,12 @@ export default function InspectionBookingScreen() {
             </View>
 
             <View style={styles.policyBlock}>
-              <Text style={styles.policyBlockHeading}>Non-Refundable Escrow & Community Rating</Text>
+              <Text style={styles.policyBlockHeading}>Inspection Refund Policy &amp; Community Rating</Text>
               <Text style={styles.policyBlockBody}>
-                • In accordance with TAPRENT platform rules, inspection fees are non-refundable once booked.{'\n'}
-                • If a host does not show up, misrepresents the property, or cancels unfairly, funds remain locked in escrow against unauthorized payout.{'\n'}
-                • You have direct platform enforcement: after your inspection window, submit a 1–10 Property Inventory Rating and review. Your rating directly alerts future renters, protects the community, and impacts the host&apos;s reputation.
+                • Inspection fees are refundable ONLY if the inspection did not take place, subject to admin review and confirmation.{'\n'}
+                • Approved refunds are processed back to your TAPRENT wallet only.{'\n'}
+                • If a host does not show up or cancels unfairly, funds remain locked in escrow and you can submit a refund request directly from your Calendar.{'\n'}
+                • After your inspection window, submit a 1–10 Property Inventory Rating and review to help protect the TAPRENT community.
               </Text>
             </View>
 

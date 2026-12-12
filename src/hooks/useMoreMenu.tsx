@@ -125,13 +125,7 @@ export const useMoreMenu = () => {
   }, [modal, toast]);
 
   const handleSupportPress = useCallback(() => {
-    router.push({
-      pathname: '/(app)/message/details',
-      params: {
-        id: 'cnv_support',
-        userName: 'TAPRENT Customer Support',
-      },
-    });
+    router.push('/(app)/support' as any);
   }, [router]);
 
   const handleProfilePress = useCallback(() => {

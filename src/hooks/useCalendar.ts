@@ -13,6 +13,7 @@ import {
   useConfirmHostInspectionMutation,
   useCreateInspectionInventoryLogMutation,
   useVerifyInspectionPaymentMutation,
+  useRequestInspectionRefundMutation,
 } from '@/services/inspectionApi';
 import {
   InspectionInventoryLogPayload,
@@ -228,6 +229,8 @@ export function useCalendar() {
     useRescheduleInspectionMutation();
   const [confirmTenantApi, { isLoading: isConfirmingTenant }] =
     useConfirmTenantInspectionMutation();
+  const [requestRefundApi, { isLoading: isRequestingRefund }] =
+    useRequestInspectionRefundMutation();
   const [confirmHostApi, { isLoading: isConfirmingHost }] =
     useConfirmHostInspectionMutation();
   const [createInventoryLogApi, { isLoading: isSubmittingInventory }] =
@@ -313,7 +316,52 @@ export function useCalendar() {
           computedRole = accountType === 'Tenant' ? 'tenant' : 'host';
         }
 
-        return {
+        const handleRequestInspectionRefund = useCallback(
+    async (inspectionId: string, reason: string): Promise<boolean> => {
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) {
+        toast.error('Please enter a reason for your refund request.');
+        return false;
+      }
+      try {
+        const res = await requestRefundApi({
+          inspection_id: inspectionId,
+          body: { reason: trimmedReason },
+        }).unwrap();
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Refund Request Failed',
+            message:
+              (res as any)?.error ||
+              (res as any)?.message ||
+              'Unable to submit your inspection refund request.',
+          });
+          return false;
+        }
+        modal.success({
+          title: 'Refund Request Submitted',
+          message:
+            'Your refund request has been submitted for admin review. Once confirmed that the inspection did not take place, the fee will be refunded to your TAPRENT wallet.',
+        });
+        refetch();
+        return true;
+      } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to submit inspection refund request.';
+        modal.error({
+          title: 'Refund Request Failed',
+          message: errorMessage,
+        });
+        return false;
+      }
+    },
+    [requestRefundApi, toast, modal, refetch]
+  );
+
+  return {
           ...item,
           computedId: id,
           computedDate: date,
@@ -937,7 +985,52 @@ export function useCalendar() {
           if (e.id === eventId) {
             const nextStatus: ScheduleEventItem['status'] =
               e.status === 'completed' ? 'upcoming' : 'completed';
-            return { ...e, status: nextStatus };
+            const handleRequestInspectionRefund = useCallback(
+    async (inspectionId: string, reason: string): Promise<boolean> => {
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) {
+        toast.error('Please enter a reason for your refund request.');
+        return false;
+      }
+      try {
+        const res = await requestRefundApi({
+          inspection_id: inspectionId,
+          body: { reason: trimmedReason },
+        }).unwrap();
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Refund Request Failed',
+            message:
+              (res as any)?.error ||
+              (res as any)?.message ||
+              'Unable to submit your inspection refund request.',
+          });
+          return false;
+        }
+        modal.success({
+          title: 'Refund Request Submitted',
+          message:
+            'Your refund request has been submitted for admin review. Once confirmed that the inspection did not take place, the fee will be refunded to your TAPRENT wallet.',
+        });
+        refetch();
+        return true;
+      } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to submit inspection refund request.';
+        modal.error({
+          title: 'Refund Request Failed',
+          message: errorMessage,
+        });
+        return false;
+      }
+    },
+    [requestRefundApi, toast, modal, refetch]
+  );
+
+  return { ...e, status: nextStatus };
           }
           return e;
         });
@@ -946,6 +1039,51 @@ export function useCalendar() {
       });
     },
     [persistSchedule]
+  );
+
+  const handleRequestInspectionRefund = useCallback(
+    async (inspectionId: string, reason: string): Promise<boolean> => {
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) {
+        toast.error('Please enter a reason for your refund request.');
+        return false;
+      }
+      try {
+        const res = await requestRefundApi({
+          inspection_id: inspectionId,
+          body: { reason: trimmedReason },
+        }).unwrap();
+        if ((res as any)?.error || (res as any)?.success === false) {
+          modal.error({
+            title: 'Refund Request Failed',
+            message:
+              (res as any)?.error ||
+              (res as any)?.message ||
+              'Unable to submit your inspection refund request.',
+          });
+          return false;
+        }
+        modal.success({
+          title: 'Refund Request Submitted',
+          message:
+            'Your refund request has been submitted for admin review. Once confirmed that the inspection did not take place, the fee will be refunded to your TAPRENT wallet.',
+        });
+        refetch();
+        return true;
+      } catch (err: any) {
+        const errorMessage =
+          err?.data?.error ||
+          err?.data?.message ||
+          err?.message ||
+          'Failed to submit inspection refund request.';
+        modal.error({
+          title: 'Refund Request Failed',
+          message: errorMessage,
+        });
+        return false;
+      }
+    },
+    [requestRefundApi, toast, modal, refetch]
   );
 
   return {
@@ -979,7 +1117,8 @@ export function useCalendar() {
       isRescheduling ||
       isConfirmingTenant ||
       isConfirmingHost ||
-      isSubmittingInventory,
+      isSubmittingInventory ||
+      isRequestingRefund,
     refreshing,
     handleRefresh,
     handlePrevWeek,
@@ -988,6 +1127,7 @@ export function useCalendar() {
     handleRescheduleInspection,
     handleConfirmAttendance,
     handleCancelInspection,
+    handleRequestInspectionRefund,
     handleUpdateInspectionStatus,
     handleDeleteInspectionSlot,
     handleCompleteInventoryLog,

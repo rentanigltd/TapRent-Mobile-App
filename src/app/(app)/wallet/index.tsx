@@ -52,13 +52,7 @@ export default function MyWalletScreen() {
   const isLandlordOrAgent = accountType === 'Landlord' || accountType === 'Agent';
 
   const handleContactSupport = useCallback(() => {
-    router.push({
-      pathname: '/(app)/message/details',
-      params: {
-        id: 'cnv_support',
-        userName: 'TAPRENT Customer Support',
-      },
-    });
+    router.push('/(app)/support' as any);
   }, [router]);
 
   return (

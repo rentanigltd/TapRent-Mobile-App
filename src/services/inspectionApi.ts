@@ -9,6 +9,7 @@ import {
   InspectionBookingItem,
   InspectionInventoryLogData,
   InspectionInventoryLogPayload,
+  RequestInspectionRefundPayload,
   RescheduleInspectionPayload,
   SingleInspectionSlotResponseData,
   UpdateInspectionStatusPayload,
@@ -165,6 +166,18 @@ export const inspectionApi = api.injectEndpoints({
       },
       invalidatesTags: ['Inspections'],
     }),
+
+    requestInspectionRefund: builder.mutation<
+      ApiResponse<Record<string, unknown>>,
+      { inspection_id: string; body: RequestInspectionRefundPayload }
+    >({
+      query: ({ inspection_id, body }) => ({
+        url: `/inspections/${inspection_id}/refund-request`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Inspections'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -184,4 +197,5 @@ export const {
   useConfirmHostInspectionMutation,
   useGetInspectionInventoryLogQuery,
   useCreateInspectionInventoryLogMutation,
+  useRequestInspectionRefundMutation,
 } = inspectionApi;

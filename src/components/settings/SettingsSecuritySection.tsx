@@ -7,6 +7,9 @@ interface SettingsSecuritySectionProps {
   onChangePassword: () => void;
   isSendingPasswordReset: boolean;
   onChangePhoneNumber?: () => void;
+  onSecurityQuestion?: () => void;
+  hasSecurityQuestion?: boolean;
+  securityQuestion?: string;
   twoFactorEnabled?: boolean;
   onToggleTwoFactor?: (val: boolean) => void;
 }
@@ -15,6 +18,9 @@ export function SettingsSecuritySection({
   onChangePassword,
   isSendingPasswordReset,
   onChangePhoneNumber,
+  onSecurityQuestion,
+  hasSecurityQuestion = false,
+  securityQuestion,
   twoFactorEnabled = true,
   onToggleTwoFactor,
 }: SettingsSecuritySectionProps) {
@@ -59,6 +65,33 @@ export function SettingsSecuritySection({
             <Text style={styles.menuRowSubtitle}>Update your verified contact number</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={Palette.neutrals.silver} />
+        </TouchableOpacity>
+
+        <View style={styles.rowDivider} />
+
+        {/* Security Question & Answer */}
+        <TouchableOpacity
+          style={styles.menuRow}
+          activeOpacity={0.7}
+          onPress={onSecurityQuestion}
+        >
+          <View style={styles.iconBox}>
+            <Ionicons name="help-circle-outline" size={20} color={Palette.primary.forestGreen} />
+          </View>
+          <View style={styles.menuRowTextContainer}>
+            <Text style={styles.menuRowTitle}>Security Question & Answer</Text>
+            <Text style={styles.menuRowSubtitle} numberOfLines={1}>
+              {hasSecurityQuestion && securityQuestion
+                ? securityQuestion
+                : 'Set a secret Q&A to verify account ownership'}
+            </Text>
+          </View>
+          <View style={hasSecurityQuestion ? styles.statusBadgeGreen : styles.statusBadgeAmber}>
+            <Text style={hasSecurityQuestion ? styles.statusBadgeGreenText : styles.statusBadgeAmberText}>
+              {hasSecurityQuestion ? 'Configured' : 'Not Set'}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={Palette.neutrals.silver} />
         </TouchableOpacity>
 
         <View style={styles.rowDivider} />
@@ -149,5 +182,16 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
     fontSize: 11,
     color: Palette.semantic.successGreen,
+  },
+  statusBadgeAmber: {
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: BorderRadius.full,
+  },
+  statusBadgeAmberText: {
+    fontFamily: 'P600',
+    fontSize: 11,
+    color: '#B45309',
   },
 });

@@ -146,7 +146,7 @@ const NotificationScreen = () => {
   );
 
   const handleSupportPress = () => {
-    toast.info("Contact Support");
+    router.push('/(app)/support' as any);
   };
 
   const listHeader = useMemo(() => {

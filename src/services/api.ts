@@ -110,6 +110,7 @@ export const api = createApi({
     'Wallet',
     'Ledger',
     'Documents',
+    'SupportTickets',
   ],
   endpoints: () => ({}),
 });

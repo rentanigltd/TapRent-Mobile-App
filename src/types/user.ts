@@ -91,8 +91,16 @@ export interface GeneralUserProfileData {
     active_profile?: ActiveProfileInfo;
     personas?: PersonasInfo;
     is_prime_user?: boolean;
+    has_security_question?: boolean;
+    security_question?: string;
     created_at?: string;
     updated_at?: string;
+}
+
+export interface UpdateSecurityQuestionPayload {
+    question: string;
+    answer: string;
+    password: string;
 }
 
 export interface SendUserEmailOtpPayload {

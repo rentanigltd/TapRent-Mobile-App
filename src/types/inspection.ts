@@ -61,6 +61,7 @@ export interface InspectionBooking {
     payment_status?: 'free' | 'pending_payment' | 'paid' | 'failed' | string;
     payment_reference?: string;
     authorization_url?: string;
+    refund_status?: 'pending' | 'approved' | 'rejected' | string;
     tenant_confirmed?: boolean;
     host_confirmed?: boolean;
     rescheduled_count?: number;
@@ -86,6 +87,7 @@ export interface ApiInspectionItem {
     payment_status?: 'free' | 'pending_payment' | 'paid' | 'failed' | string;
     payment_reference?: string;
     authorization_url?: string;
+    refund_status?: 'pending' | 'approved' | 'rejected' | string;
     tenant_confirmed?: boolean;
     host_confirmed?: boolean;
     rescheduled_count?: number;
@@ -137,6 +139,10 @@ export interface BookInspectionPayload {
     slot_id: string;
     notes?: string;
     payment_method?: 'wallet' | 'paystack';
+}
+
+export interface RequestInspectionRefundPayload {
+    reason: string;
 }
 
 export interface UpdateInspectionStatusPayload {

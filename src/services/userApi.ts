@@ -9,6 +9,7 @@ import {
   SendUserPhoneOtpPayload,
   SwitchableBackendRole,
   UpdateGeneralKycPayload,
+  UpdateSecurityQuestionPayload,
   UserKycInfo,
   VerifyUserEmailOtpPayload,
   VerifyUserPhoneOtpPayload,
@@ -68,6 +69,15 @@ export const userApi = api.injectEndpoints({
       invalidatesTags: ['User', 'Auth'],
     }),
 
+    updateSecurityQuestion: builder.mutation<ApiResponse<GeneralUserProfileData>, UpdateSecurityQuestionPayload>({
+      query: (payload) => ({
+        url: '/user/security-question',
+        method: 'PUT',
+        body: payload,
+      }),
+      invalidatesTags: ['User'],
+    }),
+
     sendUserEmailOtp: builder.mutation<ApiResponse<{ email: string; expires_in_seconds: number; debug_otp?: string }>, SendUserEmailOtpPayload | void>({
       query: (payload) => ({
         url: '/user/email/send-otp',
@@ -120,6 +130,7 @@ export const {
   useSwitchRoleMutation,
   useDeleteUserAccountMutation,
   useChangePasswordMutation,
+  useUpdateSecurityQuestionMutation,
   useSendUserEmailOtpMutation,
   useVerifyUserEmailOtpMutation,
   useSendUserPhoneOtpMutation,
