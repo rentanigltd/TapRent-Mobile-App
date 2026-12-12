@@ -25,8 +25,8 @@ export function useReferrals() {
     '';
 
   const shareUrl = referralCode
-    ? `https://taprent.app/invite?code=${referralCode}`
-    : 'https://taprent.app/invite';
+    ? `https://www.usetaprent.com/invite?code=${referralCode}`
+    : 'https://www.usetaprent.com/invite';
 
   const summary = data?.data?.summary;
   const referrals = data?.data?.referrals ?? [];

@@ -236,7 +236,7 @@ export function usePropertyDetails() {
   const handleShare = async () => {
     if (!property) return;
     try {
-      const shareUrl = `https://taprent.ng/properties/${property.id}`;
+      const shareUrl = `https://www.usetaprent.com/properties/${property.id}`;
       const message = `Check out this property on TapRent: ${property.title} in ${property.location} - ${property.price}\n${shareUrl}`;
       await Share.share({
         title: property.title,
