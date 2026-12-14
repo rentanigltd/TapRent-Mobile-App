@@ -9,9 +9,10 @@ import {
 import { BorderRadius, Palette, SpacingScale, Surface } from "@/constants/theme";
 import { useNotification } from "@/context/NotificationContext";
 import { selectUser } from "@/features/auth/authSelectors";
+import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { useGetUserProfileQuery, useUpdateSecurityQuestionMutation } from "@/services/userApi";
-import Ionicons from "@react-native-vector-icons/ionicons";
 import { useToast } from "@omnitoast/native";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -63,6 +64,7 @@ export default function SettingsScreen() {
   const currentSecurityQuestion = profileRes?.data?.security_question || "";
 
   const [isSecurityModalVisible, setIsSecurityModalVisible] = useState(false);
+  const securityModalKeyboardHeight = useKeyboardHeight(isSecurityModalVisible);
   const [selectedPresetQuestion, setSelectedPresetQuestion] = useState(
     PRESET_SECURITY_QUESTIONS[0]
   );
@@ -122,8 +124,8 @@ export default function SettingsScreen() {
       const apiErr = err as { data?: { message?: string }; message?: string };
       toast.error(
         apiErr?.data?.message ||
-          apiErr?.message ||
-          "Could not update security question."
+        apiErr?.message ||
+        "Could not update security question."
       );
     }
   };
@@ -240,7 +242,12 @@ export default function SettingsScreen() {
         onRequestClose={() => !isSavingSecurityQA && setIsSecurityModalVisible(false)}
       >
         <KeyboardAvoidingView
-          style={styles.modalBackdrop}
+          style={[
+            styles.modalBackdrop,
+            Platform.OS === "android" && securityModalKeyboardHeight > 0
+              ? { paddingBottom: securityModalKeyboardHeight }
+              : null,
+          ]}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <View style={styles.modalSheet}>
@@ -297,7 +304,7 @@ export default function SettingsScreen() {
                   style={[
                     styles.presetOption,
                     selectedPresetQuestion === CUSTOM_QUESTION_VALUE &&
-                      styles.presetOptionActive,
+                    styles.presetOptionActive,
                   ]}
                   onPress={() => setSelectedPresetQuestion(CUSTOM_QUESTION_VALUE)}
                   activeOpacity={0.75}
@@ -319,7 +326,7 @@ export default function SettingsScreen() {
                     style={[
                       styles.presetOptionText,
                       selectedPresetQuestion === CUSTOM_QUESTION_VALUE &&
-                        styles.presetOptionTextActive,
+                      styles.presetOptionTextActive,
                     ]}
                   >
                     Write my own question

@@ -1,6 +1,7 @@
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Palette, Radii, SpacingScale, Surface } from '@/constants/theme';
 import { selectUser } from '@/features/auth/authSelectors';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import {
   useGetSupportTicketByIdQuery,
   useReplySupportTicketMutation,
@@ -10,7 +11,7 @@ import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -28,6 +29,8 @@ import { useSelector } from 'react-redux';
 
 export default function SupportTicketDetailScreen() {
   const router = useRouter();
+  const keyboardHeight = useKeyboardHeight(true);
+  const flatListRef = useRef<FlatList<SupportTicketMessage>>(null);
   const { toast } = useToast();
   const currentUser = useSelector(selectUser);
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -40,8 +43,11 @@ export default function SupportTicketDetailScreen() {
     refetch,
   } = useGetSupportTicketByIdQuery(ticketId, {
     skip: !ticketId,
-    pollingInterval: 15000,
+    pollingInterval: 4000,
+    skipPollingIfUnfocused: true,
     refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
   });
 
   const [replyTicket, { isLoading: isSending }] = useReplySupportTicketMutation();
@@ -53,6 +59,15 @@ export default function SupportTicketDetailScreen() {
   );
   const isClosed =
     ticket?.status === 'closed' || ticket?.status === 'resolved';
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      const timer = setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 80);
+      return () => clearTimeout(timer);
+    }
+  }, [messages.length, keyboardHeight]);
 
   const handleSendReply = useCallback(async () => {
     const trimmed = replyText.trim();
@@ -130,8 +145,14 @@ export default function SupportTicketDetailScreen() {
         </View>
       ) : (
         <KeyboardAvoidingView
-          style={styles.flex}
+          style={[
+            styles.flex,
+            Platform.OS === 'android' && keyboardHeight > 0
+              ? { paddingBottom: keyboardHeight }
+              : null,
+          ]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
         >
           {ticket && (
             <View style={styles.ticketSummaryBar}>
@@ -145,9 +166,11 @@ export default function SupportTicketDetailScreen() {
           )}
 
           <FlatList
+            ref={flatListRef}
             data={messages}
             keyExtractor={(item) => item.id}
             renderItem={renderMessage}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.messagesList}
             refreshControl={
               <RefreshControl

@@ -551,31 +551,35 @@ const PropertyDetails = () => {
                                     : isForSale ? 'FOR SALE' : isShortLet ? 'SHORT LET' : 'FOR RENT'}
                             </Text>
                         </View>
-                        <Text style={styles.timeMetaText}>· {displayTimePosted}</Text>
                         {typeof (property.available_units ?? (property.details as any)?.available_units) === 'number' &&
                             (property.available_units ?? (property.details as any)?.available_units) > 1 && (
-                            <View
-                                style={{
-                                    backgroundColor: '#ECFDF5',
-                                    borderColor: '#A7F3D0',
-                                    borderWidth: 1,
-                                    paddingHorizontal: 8,
-                                    paddingVertical: 3,
-                                    borderRadius: 6,
-                                }}
-                            >
-                                <Text
+                                <View
                                     style={{
-                                        fontSize: 11,
-                                        fontFamily: 'P600',
-                                        color: Palette.primary.forestGreen,
+                                        backgroundColor: '#ECFDF5',
+                                        borderColor: '#A7F3D0',
+                                        borderWidth: 1,
+                                        paddingHorizontal: 8,
+                                        paddingVertical: 3,
+                                        borderRadius: 6,
                                     }}
                                 >
-                                    {property.available_units ?? (property.details as any)?.available_units} units available
-                                </Text>
-                            </View>
-                        )}
+                                    <Text
+                                        style={{
+                                            fontSize: 11,
+                                            fontFamily: 'P600',
+                                            color: Palette.primary.forestGreen,
+                                        }}
+                                    >
+                                        {property.available_units ?? (property.details as any)?.available_units} units available
+                                    </Text>
+                                </View>
+                            )}
                     </View>
+                    {Boolean(displayTimePosted) && (
+                        <Text style={[styles.timeMetaText, { marginTop: 4, marginBottom: 2 }]}>
+                            Posted {displayTimePosted}
+                        </Text>
+                    )}
 
                     {/* Prominent Unobstructed Price Row */}
                     <View style={styles.priceRow}>
@@ -588,9 +592,17 @@ const PropertyDetails = () => {
                         >
                             {property.price}
                         </Text>
-                        {isShortLet ? (
+                        {isShortLet || property.pricing_model === 'daily' ? (
                             <Text style={styles.pricePeriodText}>/ night</Text>
-                        ) : isRental && property.pricing_model !== 'monthly' && property.pricing_model !== 'per_sqm_per_annum' ? (
+                        ) : property.pricing_model === 'monthly' ? (
+                            <Text style={styles.pricePeriodText}>/ month</Text>
+                        ) : property.pricing_model === 'quarterly' ? (
+                            <Text style={styles.pricePeriodText}>/ 3 months</Text>
+                        ) : property.pricing_model === 'biannual' ? (
+                            <Text style={styles.pricePeriodText}>/ 6 months</Text>
+                        ) : property.pricing_model === 'per_sqm_per_annum' ? (
+                            <Text style={styles.pricePeriodText}>/ sqm / yr</Text>
+                        ) : isRental ? (
                             <Text style={styles.pricePeriodText}>/ year</Text>
                         ) : null}
                     </View>
@@ -601,6 +613,14 @@ const PropertyDetails = () => {
                         <Ionicons name="location-outline" size={16} color={Palette.primary.forestGreen} />
                         <Text style={styles.locationText}>{property.location}</Text>
                     </View>
+                    {Boolean((property as any).landmark) && (
+                        <View style={[styles.locationRow, { marginTop: 4 }]}>
+                            <Ionicons name="navigate-outline" size={15} color={Palette.neutrals.slate} />
+                            <Text style={[styles.locationText, { color: Palette.neutrals.slate }]}>
+                                Landmark: {(property as any).landmark}
+                            </Text>
+                        </View>
+                    )}
 
                     {isListingUnavailable && (
                         <View

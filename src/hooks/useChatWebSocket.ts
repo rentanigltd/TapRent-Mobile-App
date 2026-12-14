@@ -208,6 +208,10 @@ export const useChatWebSocket = (targetConversationId?: string) => {
             case "message:new": {
               const msg = payloadData as ChatMessage;
               setLatestMessage(msg);
+              const senderId = (msg as any)?.sender_id;
+              if (senderId && senderId !== currentUser?.id) {
+                setUserPresence((prev) => ({ ...prev, [senderId]: "online" }));
+              }
               break;
             }
 
@@ -232,6 +236,12 @@ export const useChatWebSocket = (targetConversationId?: string) => {
                   ...prev,
                   [typingData.user_id]: typingData.is_typing,
                 }));
+                if (typingData.user_id) {
+                  setUserPresence((prev) => ({
+                    ...prev,
+                    [typingData.user_id]: "online",
+                  }));
+                }
               }
               break;
             }
@@ -245,6 +255,12 @@ export const useChatWebSocket = (targetConversationId?: string) => {
                   readAt: readData.read_at,
                 },
               }));
+              if (readData.user_id && readData.user_id !== currentUser?.id) {
+                setUserPresence((prev) => ({
+                  ...prev,
+                  [readData.user_id]: "online",
+                }));
+              }
               break;
             }
 
@@ -278,7 +294,9 @@ export const useChatWebSocket = (targetConversationId?: string) => {
 
       ws.onclose = () => {
         setIsConnected(false);
-        scheduleReconnect();
+        if (wsRef.current === ws) {
+          scheduleReconnect();
+        }
       };
 
       ws.onerror = (error) => {
@@ -303,7 +321,9 @@ export const useChatWebSocket = (targetConversationId?: string) => {
         clearTimeout(reconnectTimeoutRef.current);
       }
       if (wsRef.current) {
-        wsRef.current.close();
+        const closing = wsRef.current;
+        wsRef.current = null;
+        closing.close();
       }
     };
   }, [connect]);

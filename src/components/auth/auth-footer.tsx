@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
   },
   termsBold: {
     fontFamily: 'P600',
-    color: Palette.neutrals.charcoal,
+    color: Palette.primary.darkGreen,
+    textDecorationLine: 'underline',
   },
 });

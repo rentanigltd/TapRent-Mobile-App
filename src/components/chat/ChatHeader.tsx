@@ -23,6 +23,7 @@ export interface ChatHeaderProps {
   onCallPress?: () => void;
   onDeleteSelectedPress?: () => void;
   onCopySelectedPress?: () => void;
+  onReplySelectedPress?: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
@@ -37,6 +38,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
   onCallPress,
   onDeleteSelectedPress,
   onCopySelectedPress,
+  onReplySelectedPress,
 }) => {
   if (isSelectionMode) {
     return (
@@ -55,6 +57,16 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
         </Text>
 
         <View style={styles.selectionActions}>
+          {onReplySelectedPress && selectedCount === 1 && (
+            <TouchableOpacity
+              onPress={onReplySelectedPress}
+              style={styles.iconBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Reply to selected message"
+            >
+              <Ionicons name="arrow-undo-outline" size={20} color={Palette.primary.forestGreen} />
+            </TouchableOpacity>
+          )}
           {onCopySelectedPress && (
             <TouchableOpacity
               onPress={onCopySelectedPress}

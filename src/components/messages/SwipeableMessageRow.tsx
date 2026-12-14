@@ -1,6 +1,6 @@
 import { Palette } from '@/constants/theme';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Vibration, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -37,26 +37,30 @@ export const SwipeableMessageRow: React.FC<SwipeableMessageRowProps> = ({
         } catch {}
     };
 
-    const panGesture = Gesture.Pan()
-        .enabled(!disabled)
-        .activeOffsetX([12, 1000])
-        .failOffsetY([-14, 14])
-        .onUpdate((event) => {
-            if (event.translationX > 0) {
-                translateX.value = Math.min(event.translationX * 0.72, MAX_SWIPE);
-                if (translateX.value >= SWIPE_THRESHOLD && !hasTriggeredHaptic.value) {
-                    hasTriggeredHaptic.value = true;
-                    runOnJS(triggerHaptic)();
-                }
-            }
-        })
-        .onEnd(() => {
-            if (translateX.value >= SWIPE_THRESHOLD) {
-                runOnJS(onSwipeReply)();
-            }
-            translateX.value = withSpring(0, { damping: 18, stiffness: 220 });
-            hasTriggeredHaptic.value = false;
-        });
+    const panGesture = useMemo(
+        () =>
+            Gesture.Pan()
+                .enabled(!disabled)
+                .activeOffsetX([24, 1000])
+                .failOffsetY([-12, 12])
+                .onUpdate((event) => {
+                    if (event.translationX > 0) {
+                        translateX.value = Math.min(event.translationX * 0.72, MAX_SWIPE);
+                        if (translateX.value >= SWIPE_THRESHOLD && !hasTriggeredHaptic.value) {
+                            hasTriggeredHaptic.value = true;
+                            runOnJS(triggerHaptic)();
+                        }
+                    }
+                })
+                .onEnd(() => {
+                    if (translateX.value >= SWIPE_THRESHOLD) {
+                        runOnJS(onSwipeReply)();
+                    }
+                    translateX.value = withSpring(0, { damping: 18, stiffness: 220 });
+                    hasTriggeredHaptic.value = false;
+                }),
+        [disabled, hasTriggeredHaptic, onSwipeReply, translateX]
+    );
 
     const animatedBubbleStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: translateX.value }],

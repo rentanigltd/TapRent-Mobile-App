@@ -10,7 +10,7 @@ import { registerForPushNotificationAsync } from '@/utils/registerForPushNotific
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
-import React, {
+import {
   createContext,
   ReactNode,
   useCallback,
@@ -113,6 +113,20 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     (payload: PushNotificationDataPayload) => {
       const screen = typeof payload.screen === 'string' ? payload.screen.toLowerCase() : '';
       const type = typeof payload.type === 'string' ? payload.type.toLowerCase() : '';
+      const entityType =
+        typeof (payload as Record<string, unknown>).entity_type === 'string'
+          ? String((payload as Record<string, unknown>).entity_type).toLowerCase()
+          : '';
+      const entityId =
+        typeof (payload as Record<string, unknown>).entity_id === 'string'
+          ? String((payload as Record<string, unknown>).entity_id)
+          : undefined;
+      const ticketId =
+        typeof (payload as Record<string, unknown>).ticket_id === 'string'
+          ? String((payload as Record<string, unknown>).ticket_id)
+          : entityType.includes('support')
+            ? entityId
+            : undefined;
       const listingId =
         typeof payload.listing_id === 'string'
           ? payload.listing_id
@@ -124,9 +138,48 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       const notificationId =
         typeof payload.notification_id === 'string' ? payload.notification_id : undefined;
 
-      if (conversationId || type === 'chat' || type === 'message') {
+      if (ticketId || entityType.includes('support') || type.includes('support')) {
+        if (ticketId) {
+          router.push({ pathname: '/(app)/support/[id]', params: { id: ticketId } } as any);
+        } else {
+          router.push('/(app)/support' as any);
+        }
+        return;
+      }
+
+      if (
+        entityType === 'job_application' ||
+        entityType === 'proposal' ||
+        entityType === 'job' ||
+        type.includes('proposal') ||
+        type.includes('job_application')
+      ) {
+        router.push('/(app)/profile/jobs' as any);
+        return;
+      }
+
+      if (
+        entityType === 'tenancy_application' ||
+        entityType === 'rent_application' ||
+        entityType === 'application' ||
+        type.includes('rent_application') ||
+        type.includes('tenancy_application')
+      ) {
+        router.push('/(app)/profile/porter' as any);
+        return;
+      }
+
+      if (
+        conversationId ||
+        type === 'chat' ||
+        type === 'message' ||
+        entityType === 'service_request' ||
+        entityType === 'service_ticket'
+      ) {
         if (conversationId) {
           router.push({ pathname: '/(app)/message/details', params: { id: conversationId } } as any);
+        } else if (entityType === 'service_request' || entityType === 'service_ticket') {
+          router.push('/(app)/profile/porter' as any);
         } else {
           router.push('/(app)/(tabs)/message' as any);
         }
@@ -298,7 +351,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     notificationListener.current = Notifications.addNotificationReceivedListener((incoming) => {
       setNotification(incoming);
-      dispatch(api.util.invalidateTags(['Notifications', 'Conversations']));
+      dispatch(api.util.invalidateTags(['Notifications', 'Conversations', 'SupportTickets']));
     });
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {

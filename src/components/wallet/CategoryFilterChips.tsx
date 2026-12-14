@@ -17,44 +17,38 @@ const ALL_CATEGORIES: {
   icon: IconName;
   roles?: string[];
 }[] = [
-  { code: 'all', label: 'All', icon: 'grid-outline' },
-  {
-    code: 'prime_access',
-    label: 'Prime Access',
-    icon: 'diamond-outline',
-    roles: ['Tenant', 'Landlord', 'Agent', 'Service Provider'],
-  },
-  {
-    code: 'match_alerts',
-    label: 'Match Alerts',
-    icon: 'flash-outline',
-    roles: ['Tenant', 'Landlord', 'Agent'],
-  },
-  {
-    code: 'job_plug',
-    label: 'Job Plug',
-    icon: 'hammer-outline',
-    roles: ['Service Provider'],
-  },
-  {
-    code: 'legal_docs',
-    label: 'Legal Docs',
-    icon: 'document-text-outline',
-    roles: ['Landlord', 'Agent'],
-  },
-  {
-    code: 'listing_boost',
-    label: 'Listing Boost',
-    icon: 'rocket-outline',
-    roles: ['Landlord', 'Agent'],
-  },
-  {
-    code: 'boost_profile',
-    label: 'Boost Profile',
-    icon: 'star-outline',
-    roles: ['Agent', 'Service Provider'],
-  },
-];
+    { code: 'all', label: 'All', icon: 'grid-outline' },
+    {
+      code: 'prime_access',
+      label: 'Prime Access',
+      icon: 'diamond-outline',
+      roles: ['Tenant', 'Landlord', 'Agent', 'Service Provider'],
+    },
+    {
+      code: 'match_alerts',
+      label: 'Match Alerts',
+      icon: 'flash-outline',
+      roles: ['Tenant', 'Landlord', 'Agent'],
+    },
+    {
+      code: 'job_plug',
+      label: 'Job Plug',
+      icon: 'hammer-outline',
+      roles: ['Service Provider'],
+    },
+    {
+      code: 'listing_boost',
+      label: 'Listing Boost',
+      icon: 'rocket-outline',
+      roles: ['Landlord', 'Agent'],
+    },
+    {
+      code: 'boost_profile',
+      label: 'Boost Profile',
+      icon: 'star-outline',
+      roles: ['Agent', 'Service Provider'],
+    },
+  ];
 
 export const CategoryFilterChips: React.FC<CategoryFilterChipsProps> = React.memo(
   ({ selectedCategory, onSelectCategory, accountType }) => {

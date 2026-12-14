@@ -1044,6 +1044,7 @@ export function useCreateListing() {
       parseInt(agencyFee.replace(/[^0-9]/g, ""), 10) || 0;
     const numericLegalFee = parseInt(legalFee.replace(/[^0-9]/g, ""), 10) || 0;
     const numericInspectionFee = parseInt(inspectionFee.replace(/[^0-9]/g, ""), 10) || 0;
+    const numericUtilityCost = parseInt(utilityCost.replace(/[^0-9]/g, ""), 10) || 0;
 
     // Calculate percentages
     let agencyFeePercent = 0;
@@ -1086,6 +1087,8 @@ export function useCreateListing() {
       status: listingStatus,
       price: numericPrice,
       inspection_fee: numericInspectionFee,
+      utility_cost: numericUtilityCost,
+      utility_levy_cost: numericUtilityCost,
       currency: "NGN",
       address: {
         street: street || "Main Street",
@@ -1094,6 +1097,11 @@ export function useCreateListing() {
         city: city || "City",
         state: location.stateName || "State",
         country: "Nigeria",
+      },
+      location: {
+        neighborhood: area || "",
+        landmark: nearestBusStop || "",
+        estate_name: estateName || "",
       },
       agent_contact: {
         name: currentUserName,
@@ -1271,6 +1279,8 @@ export function useCreateListing() {
         caution_fee: numericCautionFee,
         caution_deposit: numericCautionFee,
         service_charge: numericServiceCharge,
+        utility_cost: numericUtilityCost,
+        utility_levy_cost: numericUtilityCost,
         legal_fee: numericLegalFee,
         agency_fee: numericAgencyFee,
         other_specifications: {
@@ -1300,6 +1310,8 @@ export function useCreateListing() {
         caution_fee: numericCautionFee,
         caution_deposit: numericCautionFee,
         service_charge: numericServiceCharge,
+        utility_cost: numericUtilityCost,
+        utility_levy_cost: numericUtilityCost,
         agency_fee_percent: agencyFeePercent,
         legal_fee_percent: legalFeePercent,
       };

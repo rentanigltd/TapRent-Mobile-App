@@ -8,7 +8,6 @@ import { SpacingScale, Surface } from '@/constants/theme';
 import { useProfile } from '@/hooks/useProfile';
 import { useGetReviewsQuery } from '@/services/reviewApi';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -99,13 +98,19 @@ export default function ProfileScreen() {
   );
   const resolvedProfileRating = Number(
     (reviewsRes as any)?.data?.average_rating ??
-      (reviewsRes as any)?.average_rating ??
-      (accountType === 'Agent'
-        ? agentData?.rating
-        : accountType === 'Service Provider'
-          ? serviceProviderData?.rating
-          : 0) ??
-      0,
+    (reviewsRes as any)?.average_rating ??
+    (accountType === 'Agent'
+      ? agentData?.rating
+      : accountType === 'Service Provider'
+        ? serviceProviderData?.rating
+        : 0) ??
+    0,
+  );
+  const resolvedTotalReviews = Number(
+    (reviewsRes as any)?.data?.total_reviews ??
+    (reviewsRes as any)?.total_reviews ??
+    agentData?.total_reviews ??
+    0,
   );
 
   return (
@@ -134,157 +139,157 @@ export default function ProfileScreen() {
           keyboardDismissMode="on-drag"
         >
           {/* Avatar Hero Section */}
-        <ProfileAvatarHero
-          userAvatar={userAvatar}
-          userName={userName}
-          isEditing={isEditing}
-          isUploadingAvatar={isUploadingAvatar}
-          editName={editName}
-          onNameChange={setEditName}
-          onPickAvatar={handlePickAvatar}
-          ratingStars={Number.isFinite(resolvedProfileRating) ? resolvedProfileRating : 0}
-          isPrimeUser={isPrimeUser}
-          isNameLocked={isNameLocked}
-        />
-
-        {/* Basic Information Section */}
-        <BasicInfoCard
-          isEditing={isEditing}
-          userName={userName}
-          userPhone={userPhone}
-          userEmail={userEmail}
-          userLocation={userLocation}
-          editName={editName}
-          editPhone={editPhone}
-          editState={editState}
-          editLga={editLga}
-          statesList={statesList}
-          lgasList={lgasList}
-          isLoadingStates={isLoadingStates}
-          isLoadingLgas={isLoadingLgas}
-          generalData={generalData}
-          onNameChange={setEditName}
-          onPhoneChange={setEditPhone}
-          onStateSelect={handleStateSelect}
-          onLgaSelect={setEditLga}
-          onEditPress={() => setIsEditing(true)}
-          isNameLocked={isNameLocked}
-          nameCooldownDaysRemaining={nameCooldownDaysRemaining}
-          onVerifyPhone={() =>
-            router.push({
-              pathname: '/(app)/verification',
-              params: { activeTab: 'contact', mode: 'phone' },
-            })
-          }
-          onVerifyEmail={() =>
-            router.push({
-              pathname: '/(app)/verification',
-              params: { activeTab: 'contact', mode: 'email' },
-            })
-          }
-        />
-
-        {/* Professional Information Section */}
-        <ProfessionalInfoCard
-          accountType={accountType}
-          verificationStatus={verificationStatus}
-          onVerificationPress={() => router.push('/(app)/verification')}
-          onSpVerificationPress={() => router.push('/(app)/verification/service-provider')}
-          businessName={serviceProviderData?.business_name}
-          category={serviceProviderData?.category}
-          subCategories={serviceProviderData?.sub_categories}
-          yearsExperience={serviceProviderData?.years_of_experience}
-          serviceRadiusKm={serviceProviderData?.service_radius_km}
-          certifications={serviceProviderData?.certifications}
-          serviceState={generalData?.kyc?.state}
-          serviceLga={generalData?.kyc?.lga}
-          rating={isAgent ? agentData?.rating : serviceProviderData?.rating}
-          totalReviews={agentData?.total_reviews}
-          activeListingsCount={agentData?.active_listings_count}
-          completedJobsCount={serviceProviderData?.completed_jobs_count}
-          approvalStatus={serviceProviderData?.approval_status}
-          trialDaysRemaining={serviceProviderData?.trial_days_remaining}
-          isEditing={isEditing}
-          editBusinessName={editBusinessName}
-          onEditBusinessNameChange={setEditBusinessName}
-          editYearsExperience={editYearsExperience}
-          onEditYearsExperienceChange={setEditYearsExperience}
-          editCategory={editCategory}
-          onEditCategoryChange={setEditCategory}
-          editSubCategories={editSubCategories}
-          onEditSubCategoriesChange={setEditSubCategories}
-          editServiceRadiusKm={editServiceRadiusKm}
-          onEditServiceRadiusKmChange={setEditServiceRadiusKm}
-          editCertifications={editCertifications}
-          isUploadingCert={isUploadingCert}
-          onPickCertification={handlePickCertification}
-          onRemoveCertification={handleRemoveCertification}
-          agencyName={agentData?.agency_name}
-          licenseNumber={agentData?.license_number}
-          cacNumber={agentData?.cac_number}
-          agentYearsExperience={agentData?.experience_years}
-          specialties={agentData?.specialties}
-          officeStreet={agentData?.office_address?.street}
-          officeCity={agentData?.office_address?.city}
-          officePostalCode={agentData?.office_address?.postal_code}
-          editAgencyName={editAgencyName}
-          onEditAgencyNameChange={setEditAgencyName}
-          editLicenseNumber={editLicenseNumber}
-          onEditLicenseNumberChange={setEditLicenseNumber}
-          editCacNumber={editCacNumber}
-          onEditCacNumberChange={setEditCacNumber}
-          editAgentYearsExperience={editAgentYearsExperience}
-          onEditAgentYearsExperienceChange={setEditAgentYearsExperience}
-          editOfficeStreet={editOfficeStreet}
-          onEditOfficeStreetChange={setEditOfficeStreet}
-          editOfficeCity={editOfficeCity}
-          onEditOfficeCityChange={setEditOfficeCity}
-          editOfficePostalCode={editOfficePostalCode}
-          onEditOfficePostalCodeChange={setEditOfficePostalCode}
-        />
-
-        {/* Tenant Guarantor Information Section (Optional) */}
-        {isTenant && (
-          <TenantGuarantorCard
-            tenantData={tenantData}
-            isLoading={isLoadingTenantProfile}
-            error={tenantProfileError}
-            isSaving={isSavingGuarantor}
-            onRetryLoad={refetchTenantProfile}
-            onSaveGuarantor={handleSaveGuarantorInfo}
+          <ProfileAvatarHero
+            userAvatar={userAvatar}
+            userName={userName}
+            isEditing={isEditing}
+            isUploadingAvatar={isUploadingAvatar}
+            editName={editName}
+            onNameChange={setEditName}
+            onPickAvatar={handlePickAvatar}
+            ratingStars={Number.isFinite(resolvedProfileRating) ? resolvedProfileRating : 0}
+            isPrimeUser={isPrimeUser}
+            isNameLocked={isNameLocked}
           />
-        )}
 
-        {/* Save / Cancel Action Buttons */}
-        <ProfileActions
-          isEditing={isEditing}
-          isSavingProfile={isSavingProfile}
-          onCancel={() => setIsEditing(false)}
-          onSave={handleSaveProfile}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
-  </SafeAreaView>
-);
+          {/* Basic Information Section */}
+          <BasicInfoCard
+            isEditing={isEditing}
+            userName={userName}
+            userPhone={userPhone}
+            userEmail={userEmail}
+            userLocation={userLocation}
+            editName={editName}
+            editPhone={editPhone}
+            editState={editState}
+            editLga={editLga}
+            statesList={statesList}
+            lgasList={lgasList}
+            isLoadingStates={isLoadingStates}
+            isLoadingLgas={isLoadingLgas}
+            generalData={generalData}
+            onNameChange={setEditName}
+            onPhoneChange={setEditPhone}
+            onStateSelect={handleStateSelect}
+            onLgaSelect={setEditLga}
+            onEditPress={() => setIsEditing(true)}
+            isNameLocked={isNameLocked}
+            nameCooldownDaysRemaining={nameCooldownDaysRemaining}
+            onVerifyPhone={() =>
+              router.push({
+                pathname: '/(app)/verification',
+                params: { activeTab: 'contact', mode: 'phone' },
+              })
+            }
+            onVerifyEmail={() =>
+              router.push({
+                pathname: '/(app)/verification',
+                params: { activeTab: 'contact', mode: 'email' },
+              })
+            }
+          />
+
+          {/* Professional Information Section */}
+          <ProfessionalInfoCard
+            accountType={accountType}
+            verificationStatus={verificationStatus}
+            onVerificationPress={() => router.push('/(app)/verification')}
+            onSpVerificationPress={() => router.push('/(app)/verification/service-provider')}
+            businessName={serviceProviderData?.business_name}
+            category={serviceProviderData?.category}
+            subCategories={serviceProviderData?.sub_categories}
+            yearsExperience={serviceProviderData?.years_of_experience}
+            serviceRadiusKm={serviceProviderData?.service_radius_km}
+            certifications={serviceProviderData?.certifications}
+            serviceState={generalData?.kyc?.state}
+            serviceLga={generalData?.kyc?.lga}
+            rating={resolvedProfileRating ?? (isAgent ? agentData?.rating : serviceProviderData?.rating)}
+            totalReviews={resolvedTotalReviews ?? agentData?.total_reviews}
+            activeListingsCount={agentData?.active_listings_count}
+            completedJobsCount={serviceProviderData?.completed_jobs_count}
+            approvalStatus={serviceProviderData?.approval_status}
+            trialDaysRemaining={serviceProviderData?.trial_days_remaining}
+            isEditing={isEditing}
+            editBusinessName={editBusinessName}
+            onEditBusinessNameChange={setEditBusinessName}
+            editYearsExperience={editYearsExperience}
+            onEditYearsExperienceChange={setEditYearsExperience}
+            editCategory={editCategory}
+            onEditCategoryChange={setEditCategory}
+            editSubCategories={editSubCategories}
+            onEditSubCategoriesChange={setEditSubCategories}
+            editServiceRadiusKm={editServiceRadiusKm}
+            onEditServiceRadiusKmChange={setEditServiceRadiusKm}
+            editCertifications={editCertifications}
+            isUploadingCert={isUploadingCert}
+            onPickCertification={handlePickCertification}
+            onRemoveCertification={handleRemoveCertification}
+            agencyName={agentData?.agency_name}
+            licenseNumber={agentData?.license_number}
+            cacNumber={agentData?.cac_number}
+            agentYearsExperience={agentData?.experience_years}
+            specialties={agentData?.specialties}
+            officeStreet={agentData?.office_address?.street}
+            officeCity={agentData?.office_address?.city}
+            officePostalCode={agentData?.office_address?.postal_code}
+            editAgencyName={editAgencyName}
+            onEditAgencyNameChange={setEditAgencyName}
+            editLicenseNumber={editLicenseNumber}
+            onEditLicenseNumberChange={setEditLicenseNumber}
+            editCacNumber={editCacNumber}
+            onEditCacNumberChange={setEditCacNumber}
+            editAgentYearsExperience={editAgentYearsExperience}
+            onEditAgentYearsExperienceChange={setEditAgentYearsExperience}
+            editOfficeStreet={editOfficeStreet}
+            onEditOfficeStreetChange={setEditOfficeStreet}
+            editOfficeCity={editOfficeCity}
+            onEditOfficeCityChange={setEditOfficeCity}
+            editOfficePostalCode={editOfficePostalCode}
+            onEditOfficePostalCodeChange={setEditOfficePostalCode}
+          />
+
+          {/* Tenant Guarantor Information Section (Optional) */}
+          {isTenant && (
+            <TenantGuarantorCard
+              tenantData={tenantData}
+              isLoading={isLoadingTenantProfile}
+              error={tenantProfileError}
+              isSaving={isSavingGuarantor}
+              onRetryLoad={refetchTenantProfile}
+              onSaveGuarantor={handleSaveGuarantorInfo}
+            />
+          )}
+
+          {/* Save / Cancel Action Buttons */}
+          <ProfileActions
+            isEditing={isEditing}
+            isSavingProfile={isSavingProfile}
+            onCancel={() => setIsEditing(false)}
+            onSave={handleSaveProfile}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-container: {
-  flex: 1,
-  backgroundColor: Surface.card,
-},
-keyboardContainer: {
-  flex: 1,
-},
-scrollView: {
-  flex: 1,
-  backgroundColor: Surface.canvas,
-},
-scrollContent: {
-  backgroundColor: Surface.canvas,
-  paddingHorizontal: SpacingScale.md,
-  paddingVertical: SpacingScale.lg,
-  gap: SpacingScale.md,
-  paddingBottom: 140,
-},
+  container: {
+    flex: 1,
+    backgroundColor: Surface.card,
+  },
+  keyboardContainer: {
+    flex: 1,
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: Surface.canvas,
+  },
+  scrollContent: {
+    backgroundColor: Surface.canvas,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: SpacingScale.lg,
+    gap: SpacingScale.md,
+    paddingBottom: 140,
+  },
 });

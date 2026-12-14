@@ -25,6 +25,7 @@
         "monochromeImage": "./assets/app-logo.jpg"
       },
       "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
       "package": "com.taprent.mobileapp",
       "googleServicesFile": "./google-services.json",
       "permissions": [

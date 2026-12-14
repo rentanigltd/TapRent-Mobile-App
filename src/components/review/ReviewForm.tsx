@@ -1,9 +1,10 @@
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useCreateReviewMutation, useUpdateReviewMutation } from '@/services/reviewApi';
 import { ReviewTargetType } from '@/types/review';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,12 +19,35 @@ import {
 } from 'react-native';
 import { StarRating } from './StarRating';
 
-const SUB_RATING_CATEGORIES = [
-  { key: 'cleanliness', label: 'Cleanliness', icon: 'sparkles-outline' as const },
-  { key: 'location', label: 'Location', icon: 'location-outline' as const },
-  { key: 'communication', label: 'Communication', icon: 'chatbubble-outline' as const },
-  { key: 'value', label: 'Value', icon: 'cash-outline' as const },
-];
+const SUB_RATING_CATEGORIES_BY_TARGET: Record<
+  ReviewTargetType,
+  { key: string; label: string; icon: 'sparkles-outline' | 'location-outline' | 'chatbubble-outline' | 'cash-outline' | 'construct-outline' | 'time-outline' | 'briefcase-outline' | 'flash-outline' }[]
+> = {
+  listing: [
+    { key: 'cleanliness', label: 'Cleanliness', icon: 'sparkles-outline' },
+    { key: 'location', label: 'Location', icon: 'location-outline' },
+    { key: 'communication', label: 'Communication', icon: 'chatbubble-outline' },
+    { key: 'value', label: 'Value', icon: 'cash-outline' },
+  ],
+  service_provider: [
+    { key: 'quality', label: 'Work Quality', icon: 'construct-outline' },
+    { key: 'punctuality', label: 'Timeliness', icon: 'time-outline' },
+    { key: 'communication', label: 'Communication', icon: 'chatbubble-outline' },
+    { key: 'value', label: 'Value', icon: 'cash-outline' },
+  ],
+  agent: [
+    { key: 'professionalism', label: 'Professionalism', icon: 'briefcase-outline' },
+    { key: 'responsiveness', label: 'Responsiveness', icon: 'flash-outline' },
+    { key: 'communication', label: 'Communication', icon: 'chatbubble-outline' },
+    { key: 'value', label: 'Value', icon: 'cash-outline' },
+  ],
+  landlord: [
+    { key: 'professionalism', label: 'Professionalism', icon: 'briefcase-outline' },
+    { key: 'responsiveness', label: 'Responsiveness', icon: 'flash-outline' },
+    { key: 'communication', label: 'Communication', icon: 'chatbubble-outline' },
+    { key: 'value', label: 'Value', icon: 'cash-outline' },
+  ],
+};
 
 interface ReviewFormProps {
   visible: boolean;
@@ -51,6 +75,7 @@ export function ReviewForm({
   initialSubRatings,
 }: ReviewFormProps) {
   const { toast, modal } = useToast();
+  const keyboardHeight = useKeyboardHeight(visible);
   const [rating, setRating] = useState(0);
   const [headline, setHeadline] = useState('');
   const [reviewText, setReviewText] = useState('');
@@ -140,10 +165,17 @@ export function ReviewForm({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <View
+        style={[
+          styles.overlay,
+          Platform.OS === 'android' && keyboardHeight > 0
+            ? { paddingBottom: keyboardHeight }
+            : null,
+        ]}
+      >
         <KeyboardAvoidingView
           style={styles.keyboardView}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <View style={styles.modalCard}>
             {/* Header */}
@@ -178,7 +210,7 @@ export function ReviewForm({
               {/* Sub-ratings (optional) */}
               <Text style={styles.label}>Detailed Ratings</Text>
               <View style={styles.subRatingsGrid}>
-                {SUB_RATING_CATEGORIES.map((cat) => (
+                {(SUB_RATING_CATEGORIES_BY_TARGET[targetType] || SUB_RATING_CATEGORIES_BY_TARGET.listing).map((cat) => (
                   <View key={cat.key} style={styles.subRatingItem}>
                     <View style={styles.subRatingLabelRow}>
                       <Ionicons

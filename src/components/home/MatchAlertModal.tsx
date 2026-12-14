@@ -1,6 +1,6 @@
 import { LocationPicker } from "@/components/ui/location-picker";
-import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { getAmenitiesForCategory } from "@/constants/propertyAmenities";
+import { Palette, SpacingScale, Typography } from "@/constants/theme";
 import { useLocationPicker } from "@/hooks/useLocationPicker";
 import { useGetEntitlementsQuery } from "@/services/billingApi";
 import {
@@ -106,20 +106,33 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
     useCreateMatchAlertMutation();
   const [deleteMatchAlert] = useDeleteMatchAlertMutation();
 
-  // Entitlement checking: determine whether user has TAPRENT Premium for match alerts
-  const { data: entitlementsRes } = useGetEntitlementsQuery();
+  // Entitlement checking: determine whether user has TAPRENT Premium / Prime Access for match alerts
+  const { data: entitlementsRes, refetch: refetchEntitlements } =
+    useGetEntitlementsQuery(undefined, {
+      refetchOnMountOrArgChange: true,
+      refetchOnFocus: true,
+    });
+
+  useEffect(() => {
+    if (visible) {
+      refetchEntitlements();
+    }
+  }, [visible, refetchEntitlements]);
+
   const entitlements: any[] = Array.isArray(entitlementsRes)
     ? entitlementsRes
     : Array.isArray((entitlementsRes as any)?.data)
-    ? (entitlementsRes as any).data
-    : [];
-  const matchAlertEntitlement = entitlements.find(
-    (e: any) => e.service_code === "match_alerts"
+      ? (entitlementsRes as any).data
+      : [];
+  const hasActiveMatchOrPrime = entitlements.some(
+    (e: any) =>
+      (e.service_code === "match_alerts" || e.service_code === "prime_access") &&
+      (e.has_access || e.status === "active") &&
+      e.status !== "expired" &&
+      e.status !== "inactive"
   );
   const isSubscriberTier = Boolean(
-    matchAlertEntitlement?.has_access ||
-      matchAlertEntitlement?.status === "active" ||
-      alertToEdit?.is_subscribed_tier
+    hasActiveMatchOrPrime || alertToEdit?.is_subscribed_tier
   );
 
   const {
@@ -229,11 +242,11 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
   const maxSheetHeight =
     keyboardHeight > 0
       ? Math.max(
-          windowHeight -
-            keyboardHeight -
-            (Platform.OS === "android" ? 24 : 44),
-          260
-        )
+        windowHeight -
+        keyboardHeight -
+        (Platform.OS === "android" ? 24 : 44),
+        260
+      )
       : windowHeight * 0.88;
 
   const toggleAmenity = (amenity: string) => {
@@ -332,7 +345,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         // Safe non-destructive update: create replacement first, clean up old alert upon success
         try {
           await createMatchAlert(payload).unwrap();
-          await deleteMatchAlert(alertToEdit.id).unwrap().catch(() => {});
+          await deleteMatchAlert(alertToEdit.id).unwrap().catch(() => { });
         } catch (createErr: any) {
           const errMsg = (
             createErr?.data?.message ||
@@ -363,7 +376,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
               };
               await createMatchAlert(rollbackPayload)
                 .unwrap()
-                .catch(() => {});
+                .catch(() => { });
               throw secondErr;
             }
           } else {
@@ -457,7 +470,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
         style={[
           styles.modalOverlay,
           Platform.OS === "android" &&
-            keyboardHeight > 0 && { paddingBottom: keyboardHeight },
+          keyboardHeight > 0 && { paddingBottom: keyboardHeight },
         ]}
         activeOpacity={1}
         onPress={() => {
@@ -713,7 +726,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                             style={[
                               styles.bedroomPillText,
                               selectedBedrooms === null &&
-                                styles.bedroomPillTextActive,
+                              styles.bedroomPillTextActive,
                             ]}
                           >
                             Any
@@ -759,7 +772,7 @@ export const MatchAlertModal: React.FC<MatchAlertModalProps> = ({
                             style={[
                               styles.bedroomPillText,
                               selectedBathrooms === null &&
-                                styles.bedroomPillTextActive,
+                              styles.bedroomPillTextActive,
                             ]}
                           >
                             Any

@@ -1,4 +1,5 @@
 import { formatServiceProviderCategoryLabel } from "@/constants/serviceProviderTaxonomy";
+import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
 import { useGetEntitlementsQuery } from "@/services/billingApi";
 import { useCreateConversationMutation } from "@/services/chatApi";
 import {
@@ -18,7 +19,6 @@ import {
   resolveJobApplicationCount,
   resolveJobOwnerName,
 } from "@/utils/jobFormatting";
-import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
 import { useToast } from "@omnitoast/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
@@ -182,14 +182,16 @@ export function useJobDetails() {
     skip: accountType !== "Service Provider",
   });
   const spProfile = (spProfileRes as any)?.data ?? spProfileRes;
+  const isTrialActive = Number(spProfile?.trial_days_remaining ?? 0) > 0;
   const hasClaimedTrial = Boolean(
     spProfile?.has_claimed_trial ||
-      spProfile?.trial_start_date ||
-      spProfile?.trial_end_date
+    spProfile?.trial_start_date ||
+    spProfile?.trial_end_date
   );
   const [passModalVisible, setPassModalVisible] = useState(false);
 
   const hasJobPlugAccess = useMemo(() => {
+    if (isTrialActive || Boolean(spProfile?.is_subscribed)) return true;
     return Boolean(
       entitlements?.some(
         (e) =>
@@ -197,7 +199,7 @@ export function useJobDetails() {
           (e.has_access || e.status === "active")
       )
     );
-  }, [entitlements]);
+  }, [entitlements, isTrialActive, spProfile?.is_subscribed]);
 
   const handleUpgradePlan = () => {
     router.push("/(app)/profile/premium" as any);

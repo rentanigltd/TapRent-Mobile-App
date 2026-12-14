@@ -508,7 +508,7 @@ export const TenancyAgreementFormView: React.FC<
         />
 
         <AppInput
-          label="Agreed Annual Rent (₦) *"
+          label="Agreed Rent Amount (₦) *"
           value={values.agreed_rent}
           onChangeText={(v) => setField('agreed_rent', v)}
           placeholder="e.g. 5,000,000"
@@ -654,7 +654,7 @@ export const TenancyAgreementFormView: React.FC<
           style={[
             styles.submitBtn,
             (isSubmitting || !selectedState || !disclaimerAcknowledged) &&
-              styles.submitBtnDisabled,
+            styles.submitBtnDisabled,
           ]}
           onPress={handleSubmit}
           disabled={isSubmitting || !selectedState || !disclaimerAcknowledged}

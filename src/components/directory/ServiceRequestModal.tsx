@@ -1,9 +1,12 @@
 import { Palette } from '@/constants/theme';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -53,6 +56,7 @@ export const ServiceRequestModal: React.FC<ServiceRequestModalProps> = React.mem
   onClose,
   onSubmit,
 }) => {
+  const keyboardHeight = useKeyboardHeight(visible);
   return (
     <Modal
       visible={visible}
@@ -60,9 +64,18 @@ export const ServiceRequestModal: React.FC<ServiceRequestModalProps> = React.mem
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
+      <KeyboardAvoidingView
+        style={[
+          styles.modalOverlay,
+          Platform.OS === 'android' && keyboardHeight > 0
+            ? { paddingBottom: keyboardHeight }
+            : null,
+        ]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.modalScrollContent}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.modalCard}>
@@ -176,7 +189,7 @@ export const ServiceRequestModal: React.FC<ServiceRequestModalProps> = React.mem
             </View>
           </View>
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 });

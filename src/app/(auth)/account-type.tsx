@@ -15,7 +15,6 @@ import {
 import { useAccountType } from '@/hooks/useAccountType';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -281,6 +280,7 @@ const styles = StyleSheet.create({
   },
   footerHighlight: {
     fontFamily: 'P600',
-    color: Palette.neutrals.charcoal,
+    color: Palette.primary.darkGreen,
+    textDecorationLine: 'underline',
   },
 });

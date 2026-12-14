@@ -16,7 +16,7 @@ import { findNotificationById } from '@/utils/notificationNormalizer';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -58,7 +58,7 @@ export default function NotificationDetailScreen() {
 
   const hasRouteContent = Boolean(
     (typeof params.title === 'string' && params.title.trim().length > 0) ||
-      (typeof params.description === 'string' && params.description.trim().length > 0),
+    (typeof params.description === 'string' && params.description.trim().length > 0),
   );
   const hasRenderableNotification = Boolean(matched || hasRouteContent);
 
@@ -92,7 +92,7 @@ export default function NotificationDetailScreen() {
       ? params.entityId
       : undefined) ||
     (matched?.data?.entity_type === 'inspection' ||
-    matched?.data?.entity_type === 'inspection_booking'
+      matched?.data?.entity_type === 'inspection_booking'
       ? matched.data.entity_id
       : undefined);
 
@@ -118,7 +118,7 @@ export default function NotificationDetailScreen() {
     if (markedReadIdRef.current === notificationId) return;
 
     markedReadIdRef.current = notificationId;
-    markRead(notificationId).unwrap().catch(() => {});
+    markRead(notificationId).unwrap().catch(() => { });
   }, [hasRenderableNotification, markRead, matched?.is_read, notificationId, params.isRead]);
 
   // Determine category icon and branding
@@ -197,6 +197,18 @@ export default function NotificationDetailScreen() {
     const lower = `${title} ${description} ${type}`.toLowerCase();
 
     // 1. Route by authoritative entity_type first
+    if (resolvedEntityType === 'support_ticket' || resolvedEntityType === 'support') {
+      const ticketId =
+        (matched as any)?.entity_id ||
+        (matched as any)?.data?.ticket_id ||
+        (matched as any)?.data?.entity_id;
+      if (ticketId) {
+        router.push({ pathname: '/(app)/support/[id]', params: { id: String(ticketId) } } as any);
+      } else {
+        router.push('/(app)/support' as any);
+      }
+      return;
+    }
     if (
       resolvedEntityType === 'job' ||
       resolvedEntityType === 'job_application' ||
@@ -207,10 +219,29 @@ export default function NotificationDetailScreen() {
     }
     if (
       resolvedEntityType === 'tenancy' ||
+      resolvedEntityType === 'tenancy_application' ||
+      resolvedEntityType === 'rent_application' ||
+      resolvedEntityType === 'application' ||
       resolvedEntityType === 'lease' ||
       resolvedEntityType === 'invitation'
     ) {
       router.push('/(app)/profile/porter' as any);
+      return;
+    }
+    if (
+      resolvedEntityType === 'service_request' ||
+      resolvedEntityType === 'service_ticket' ||
+      resolvedEntityType === 'maintenance' ||
+      resolvedEntityType === 'ticket'
+    ) {
+      const convId =
+        (matched as any)?.data?.conversation_id ||
+        (matched as any)?.entity_id;
+      if (convId) {
+        router.push({ pathname: '/(app)/message/details', params: { id: String(convId) } } as any);
+      } else {
+        router.push('/(app)/profile/porter' as any);
+      }
       return;
     }
     if (resolvedEntityType === 'document' || resolvedEntityType === 'legal_document') {
@@ -222,7 +253,14 @@ export default function NotificationDetailScreen() {
       return;
     }
     if (resolvedEntityType === 'conversation' || resolvedEntityType === 'message' || resolvedEntityType === 'chat') {
-      router.push('/(app)/(tabs)/message' as any);
+      const convId =
+        (matched as any)?.data?.conversation_id ||
+        (matched as any)?.entity_id;
+      if (convId) {
+        router.push({ pathname: '/(app)/message/details', params: { id: String(convId) } } as any);
+      } else {
+        router.push('/(app)/(tabs)/message' as any);
+      }
       return;
     }
 

@@ -10,7 +10,7 @@ import {
   useVerifyUserPhoneOtpMutation,
 } from '@/services/userApi';
 import { updateStoredAuthUser } from '@/utils/authStorage';
-import { pickAndUploadImage, takePhotoAndUploadImage } from '@/utils/cloudinary';
+import { pickAndUploadImage, recoverPendingCameraUpload, takePhotoAndUploadImage } from '@/utils/cloudinary';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -272,8 +272,26 @@ export function useVerification() {
     }
   };
 
+  // Recover pending Android camera capture if OS killed MainActivity during selfie
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const recovered = await recoverPendingCameraUpload((localUri) => {
+        if (active) setAvatarUrl(localUri);
+      });
+      if (active && recovered) {
+        setAvatarUrl(recovered);
+        toast.success('Photo recovered and uploaded.');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [toast]);
+
   // --- KYC HANDLERS ---
   const handlePickDocument = async () => {
+    const prevUrl = idImageUrl;
     try {
       setIsUploadingDocument(true);
       const url = await pickAndUploadImage({
@@ -284,6 +302,7 @@ export function useVerification() {
         toast.success('Document uploaded.');
       }
     } catch (err: any) {
+      setIdImageUrl(prevUrl);
       modal.error({
         title: "Error",
         message: err.message || "Failed to upload document image",
@@ -294,6 +313,7 @@ export function useVerification() {
   };
 
   const handlePickSelfie = async () => {
+    const prevUrl = avatarUrl;
     try {
       setIsUploadingSelfie(true);
       const url = await takePhotoAndUploadImage({
@@ -304,6 +324,7 @@ export function useVerification() {
         toast.success('Photo captured.');
       }
     } catch (err: any) {
+      setAvatarUrl(prevUrl);
       modal.error({
         title: "Error",
         message: err.message || "Failed to take selfie",

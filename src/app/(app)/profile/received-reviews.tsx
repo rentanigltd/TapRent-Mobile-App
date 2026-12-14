@@ -7,7 +7,6 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
-import { StatusBar } from 'expo-status-bar';
 import {
   selectAccountType,
   selectIsAuthenticated,
@@ -26,6 +25,7 @@ import { ReviewTargetType } from '@/types/review';
 import { resolveUserRoleInfo } from '@/utils/roles';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -88,12 +88,11 @@ export default function ReceivedReviewsScreen() {
   } = useGetServiceProviderProfileQuery(undefined, { skip: !isServiceProvider });
 
   // Resolve target ID from the authenticated profile.
-  // Landlord and Agent reviews target user_id (matching property.owner_id).
-  // Service Provider reviews target provider profile ID.
+  // Landlord, Agent, and Service Provider reviews all target user_id.
   const targetId: string = (() => {
     if (isLandlord) return landlordRes?.data?.user_id || user?.id || landlordRes?.data?.id || '';
     if (isAgent) return agentRes?.data?.user_id || user?.id || agentRes?.data?.id || '';
-    if (isServiceProvider) return spRes?.data?.id || spRes?.data?.user_id || user?.id || '';
+    if (isServiceProvider) return spRes?.data?.user_id || user?.id || spRes?.data?.id || '';
     return '';
   })();
 

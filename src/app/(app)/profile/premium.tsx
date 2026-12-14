@@ -186,6 +186,7 @@ export default function SubscriptionsAndServicesScreen() {
               </View>
             ) : entitlements.filter(
                 (item) =>
+                  item.service_code !== 'legal_docs' &&
                   item.has_access &&
                   item.status !== 'expired' &&
                   item.status !== 'inactive'
@@ -204,6 +205,7 @@ export default function SubscriptionsAndServicesScreen() {
               entitlements
                 .filter(
                   (item) =>
+                    item.service_code !== 'legal_docs' &&
                     item.has_access &&
                     item.status !== 'expired' &&
                     item.status !== 'inactive'

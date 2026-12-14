@@ -1,5 +1,6 @@
 import { StarRating } from '@/components/review/StarRating';
 import { Palette, Typography } from '@/constants/theme';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
@@ -48,6 +49,7 @@ export const ChatReviewModal: React.FC<ChatReviewModalProps> = React.memo(({
   onClose,
   onSubmit,
 }) => {
+  const keyboardHeight = useKeyboardHeight(visible);
   return (
     <Modal
       visible={visible}
@@ -56,8 +58,13 @@ export const ChatReviewModal: React.FC<ChatReviewModalProps> = React.memo(({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[
+          styles.overlay,
+          Platform.OS === 'android' && keyboardHeight > 0
+            ? { paddingBottom: keyboardHeight }
+            : null,
+        ]}
       >
         <ScrollView
           style={styles.scrollView}

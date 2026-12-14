@@ -504,6 +504,9 @@ export interface Property {
   currency?: string;
   description: string;
   location: string;
+  landmark?: string;
+  estate_name?: string;
+  nearby_places?: Record<string, any>;
   address?: PropertyAddress;
   agentName: string;
   agentAvatar?: string;
@@ -525,12 +528,16 @@ export interface Property {
   amenities?: string[];
   // Financial fields
   caution_fee?: number | string;
+  caution_deposit?: number | string;
   service_charge?: number | string;
   agency_fee_percent?: number;
   legal_fee_percent?: number;
   agency_fee?: number | string;
   legal_fee?: number | string;
   utility_cost?: number | string;
+  utility_levy_cost?: number | string;
+  total_package_price?: number;
+  price_breakdown?: Record<string, any>;
   pricing_model?: string;
   price_per_sqm?: number;
   // Specific listing type dimensions & specs

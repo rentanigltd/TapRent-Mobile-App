@@ -1,4 +1,5 @@
 import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
+import { api } from "@/services/api";
 import {
   useCancelSubscriptionMutation,
   useGetCatalogQuery,
@@ -10,9 +11,9 @@ import { useGetWalletQuery } from "@/services/walletApi";
 import { BillingPlan } from "@/types/billing";
 import { extractAvailableWalletBalance } from "@/utils/billingHelpers";
 import { useToast } from "@omnitoast/native";
-import { useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
-import { useSelector } from "react-redux";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 export interface EnrichedPlanItem {
   plan: BillingPlan;
@@ -22,17 +23,16 @@ export interface EnrichedPlanItem {
 
 const FALLBACK_PRIME_PLAN: EnrichedPlanItem = {
   plan: {
-    id: "plan_prime_monthly",
+    id: "pln_prime_monthly_01",
     service_code: "prime_access",
     name: "Prime Access All-Inclusive",
     description:
-      "Full monthly access to all TAPRENT features: legal docs, listing boosts, advanced alerts, and quoting passes.",
+      "Full monthly access to TAPRENT features: listing boosts, advanced match alerts, and quoting passes.",
     price: 15000,
     price_ngn: 15000,
     duration_days: 30,
     billing_type: "duration_pass",
     features: [
-      "Unlimited Legal Document Generation",
       "Listing Boost Quotas & Sponsorship",
       "Real-time Match Alert Notifications",
       "Unlimited Job Leads & Direct Proposals",
@@ -66,14 +66,29 @@ const FALLBACK_PROFILE_BOOST_PLAN: EnrichedPlanItem = {
 
 export function useSubscriptions() {
   const router = useRouter();
+  const dispatch = useDispatch();
+  const params = useLocalSearchParams<{ serviceCode?: string; tab?: string }>();
   const { toast, modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
 
+  const initialServiceCode = typeof params.serviceCode === "string" && params.serviceCode.trim()
+    ? params.serviceCode.trim()
+    : "";
+
   const [activeTab, setActiveTab] = useState<"entitlements" | "catalog">(
-    "entitlements",
+    initialServiceCode || params.tab === "catalog" ? "catalog" : "entitlements",
   );
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    initialServiceCode || "all",
+  );
+
+  useEffect(() => {
+    if (initialServiceCode) {
+      setActiveTab("catalog");
+      setSelectedCategory(initialServiceCode);
+    }
+  }, [initialServiceCode]);
   const [checkingOutPlanId, setCheckingOutPlanId] = useState<string | null>(
     null,
   );
@@ -312,33 +327,37 @@ export function useSubscriptions() {
       title: "Subscription Active",
       message: `Your plan ${selectedPlanForCheckout?.name || "Package"} has been activated!`,
     });
+    dispatch(api.util.invalidateTags(["Billing", "MatchAlerts"]));
     refetchEntitlements();
-  }, [modal, refetchEntitlements, selectedPlanForCheckout?.name]);
+    refetchSubscriptions();
+  }, [dispatch, modal, refetchEntitlements, refetchSubscriptions, selectedPlanForCheckout?.name]);
 
   const handleCheckoutCancel = useCallback(() => {
     setIsCheckoutModalVisible(false);
     toast.info("Checkout cancelled. No subscription was activated.");
     refetchEntitlements();
-  }, [refetchEntitlements, toast]);
+    refetchSubscriptions();
+  }, [refetchEntitlements, refetchSubscriptions, toast]);
 
   const handleCloseCheckoutModal = useCallback(() => {
     setIsCheckoutModalVisible(false);
     refetchEntitlements();
-  }, [refetchEntitlements]);
+    refetchSubscriptions();
+  }, [refetchEntitlements, refetchSubscriptions]);
 
-  // Role-disallowed services (do not drop newly added backend services like property_listing_access)
+  // Role-disallowed services (legal_docs is now strictly pay-as-you-go for all roles)
   const roleDisallowedServices = useMemo(() => {
     switch (accountType) {
       case "Tenant":
-        return ["job_plug", "listing_boost", "boost_profile", "property_listing_access", "listing_access"];
+        return ["job_plug", "legal_docs", "listing_boost", "boost_profile", "property_listing_access", "listing_access"];
       case "Landlord":
-        return ["job_plug", "boost_profile"];
+        return ["job_plug", "legal_docs", "boost_profile"];
       case "Agent":
-        return ["job_plug"];
+        return ["job_plug", "legal_docs"];
       case "Service Provider":
         return ["match_alerts", "legal_docs", "listing_boost", "property_listing_access", "listing_access"];
       default:
-        return [];
+        return ["legal_docs"];
     }
   }, [accountType]);
 

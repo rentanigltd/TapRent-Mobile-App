@@ -89,7 +89,16 @@ export default function MessageDetailScreen() {
         </SwipeableMessageRow>
       );
     },
-    [chat]
+    [
+      chat.selectedMessageIds,
+      chat.isSelectionMode,
+      chat.handlePressMessage,
+      chat.handleLongPressMessage,
+      chat.handleInitiateReply,
+      chat.getOutgoingStatus,
+      chat.handleRetryMessage,
+      chat.handleImagePress,
+    ]
   );
 
   return (
@@ -113,6 +122,7 @@ export default function MessageDetailScreen() {
             onOptionsPress={() => chat.setMenuVisible(true)}
             onDeleteSelectedPress={chat.handleDeleteSelected}
             onCopySelectedPress={chat.handleStarSelected}
+            onReplySelectedPress={chat.handleReplySelected}
           />
         </View>
 

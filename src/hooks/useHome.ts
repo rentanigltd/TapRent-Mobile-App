@@ -2,6 +2,7 @@ import { CategoryOption, FilterState } from '@/components/home/FilterModal';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
 import { selectAllProperties } from '@/features/properties/propertiesSelectors';
 import { setProperties, toggleFavorite } from '@/features/properties/propertiesSlice';
+import { useGetNotificationsQuery } from '@/services/notificationApi';
 import {
   mergePaginatedProperties,
   useAddFavoriteMutation,
@@ -10,7 +11,6 @@ import {
   useGetSponsoredPropertiesQuery,
   useRemoveFavoriteMutation,
 } from '@/services/propertiesApi';
-import { useGetNotificationsQuery } from '@/services/notificationApi';
 import { useGetUserProfileQuery } from '@/services/userApi';
 import { GetPropertiesParams, Property } from '@/types/property';
 import {
@@ -18,6 +18,7 @@ import {
   isServiceProviderRole,
   isSupportedMobileRole,
 } from '@/utils/roles';
+import { parsePropertySearchQuery } from '@/utils/searchParser';
 import { useToast } from '@omnitoast/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -86,15 +87,47 @@ export function filterPropertiesList(
   return (properties || []).filter((property) => {
     if (!property) return false;
 
-    // Search query filter (matches title, location, city, area, or description)
+    // Search query filter (tokenized & normalized across title, location, address, landmark, specs, and description)
     if (targetSearchQuery.trim()) {
-      const query = targetSearchQuery.toLowerCase().trim();
-      const matchTitle = (property.title || '').toLowerCase().includes(query);
-      const matchLocation = (property.location || '').toLowerCase().includes(query);
-      const matchCity = (((property as any).address?.city || '') as string).toLowerCase().includes(query);
-      const matchArea = (((property as any).address?.area || '') as string).toLowerCase().includes(query);
-      const matchDescription = (property.description || '').toLowerCase().includes(query);
-      if (!matchTitle && !matchLocation && !matchCity && !matchArea && !matchDescription) return false;
+      const parsed = parsePropertySearchQuery(targetSearchQuery);
+      const propBeds = Number(property.bedrooms ?? (property.details as any)?.bedrooms ?? 0);
+      if (parsed.bedrooms && propBeds > 0 && propBeds !== parsed.bedrooms) {
+        return false;
+      }
+
+      const haystack = [
+        property.title || '',
+        property.location || '',
+        (property as any).landmark || '',
+        (property as any).estate_name || '',
+        ((property as any).address?.city || '') as string,
+        ((property as any).address?.area || '') as string,
+        ((property as any).address?.state || '') as string,
+        ((property as any).address?.lga || '') as string,
+        ((property as any).address?.street || '') as string,
+        property.listing_type || '',
+        property.subtype || '',
+        propBeds > 0 ? `${propBeds} bedroom ${propBeds} bedrooms ${propBeds}br` : '',
+        property.description || '',
+      ]
+        .join(' ')
+        .toLowerCase()
+        .replace(/[-_]/g, ' ');
+
+      const meaningfulTokens = parsed.tokens.filter(
+        (t) => !['bedroom', 'bedrooms', 'bed', 'beds', 'br'].includes(t)
+      );
+      if (meaningfulTokens.length > 0) {
+        const allMatch = meaningfulTokens.every((token) => {
+          if (/^\d+$/.test(token) && parsed.bedrooms && Number(token) === parsed.bedrooms) {
+            return propBeds === parsed.bedrooms || haystack.includes(token);
+          }
+          return haystack.includes(token);
+        });
+        if (!allMatch) return false;
+      } else if (parsed.bedrooms && propBeds !== parsed.bedrooms) {
+        return false;
+      }
     }
 
     // Listing Type filter (For Rent vs For Sale)
@@ -331,7 +364,18 @@ export function useHome() {
       params.owner_id = selectedAgentFilter.id;
     }
     if (debouncedSearchQuery) {
-      params.search = debouncedSearchQuery;
+      const parsed = parsePropertySearchQuery(debouncedSearchQuery);
+      if (parsed.bedrooms) {
+        params.bedrooms = parsed.bedrooms;
+      }
+      if (parsed.listing_type && !params.listing_type) {
+        params.listing_type = parsed.listing_type;
+      }
+      if (parsed.remainingSearch) {
+        params.search = parsed.remainingSearch;
+      } else if (!parsed.bedrooms && !parsed.listing_type) {
+        params.search = debouncedSearchQuery;
+      }
     }
     if (filters.category && filters.category.toLowerCase() === 'others') {
       params.listing_type = 'others';
@@ -459,10 +503,10 @@ export function useHome() {
 
   const hasActiveServerFilter = Boolean(
     debouncedSearchQuery ||
-      selectedAgentFilter ||
-      (filters.state && filters.state !== 'all') ||
-      (filters.city && filters.city.trim() && filters.city !== 'all') ||
-      (filters.lga && filters.lga.trim() && filters.lga !== 'all')
+    selectedAgentFilter ||
+    (filters.state && filters.state !== 'all') ||
+    (filters.city && filters.city.trim() && filters.city !== 'all') ||
+    (filters.lga && filters.lga.trim() && filters.lga !== 'all')
   );
 
   useEffect(() => {
@@ -512,8 +556,8 @@ export function useHome() {
       accumulatedProperties.length > 0
         ? accumulatedProperties
         : !hasActiveServerFilter && allProperties.length > 0
-        ? allProperties
-        : liveProperties || [];
+          ? allProperties
+          : liveProperties || [];
 
     return activeList.filter(Boolean).map((p) => ({
       ...p,

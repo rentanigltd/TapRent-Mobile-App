@@ -1,9 +1,12 @@
 import { Palette, Typography } from '@/constants/theme';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -43,6 +46,7 @@ export const ChatReportModal: React.FC<ChatReportModalProps> = React.memo(({
   onClose,
   onSubmit,
 }) => {
+  const keyboardHeight = useKeyboardHeight(visible);
   return (
     <Modal
       visible={visible}
@@ -50,9 +54,18 @@ export const ChatReportModal: React.FC<ChatReportModalProps> = React.memo(({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView
+        style={[
+          styles.overlay,
+          Platform.OS === 'android' && keyboardHeight > 0
+            ? { paddingBottom: keyboardHeight }
+            : null,
+        ]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
@@ -130,7 +143,7 @@ export const ChatReportModal: React.FC<ChatReportModalProps> = React.memo(({
             </View>
           </View>
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 });

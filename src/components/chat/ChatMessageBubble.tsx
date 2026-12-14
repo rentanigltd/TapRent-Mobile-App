@@ -5,6 +5,7 @@ import React from 'react';
 import {
   ActivityIndicator,
   Image,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -148,10 +149,9 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           return (
             <View style={styles.mediaContainer}>
               {mediaList.map((url, idx) => (
-                <TouchableOpacity
+                <Pressable
                   key={idx}
-                  activeOpacity={0.85}
-                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   onPress={() => {
                     if (isSelected) {
                       onPress?.();
@@ -159,11 +159,13 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
                       onImagePress(url);
                     }
                   }}
+                  onLongPress={onLongPress}
+                  style={({ pressed }) => [pressed && { opacity: 0.85 }]}
                   accessibilityRole="imagebutton"
                   accessibilityLabel="View photo"
                 >
                   <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
-                </TouchableOpacity>
+                </Pressable>
               ))}
             </View>
           );

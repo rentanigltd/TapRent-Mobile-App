@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { Platform } from 'react-native';
 
 export interface CloudinaryUploadResponse {
   secure_url: string;
@@ -61,7 +62,10 @@ export const uploadImageToCloudinary = async (
     const xhr = new XMLHttpRequest();
     const targetUrl = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
     xhr.open('POST', targetUrl);
-    
+    xhr.timeout = 45000;
+    xhr.ontimeout = () =>
+      reject(new Error('Image upload timed out. Please check your connection and try again.'));
+
     xhr.onload = () => {
       try {
         const response = JSON.parse(xhr.responseText);
@@ -175,9 +179,10 @@ export const takePhotoAndUploadImage = async (
 
     const result = await ImagePicker.launchCameraAsync({
       cameraType: ImagePicker.CameraType.front,
-      allowsEditing: true,
+      // Disable Android UCrop editor to prevent OOM & Activity kill crashes on low/mid-RAM devices
+      allowsEditing: Platform.OS === 'ios',
       aspect: [1, 1],
-      quality: 0.85,
+      quality: 0.6,
       base64: false,
       ...pickerOptions,
     });
@@ -288,6 +293,34 @@ export const pickAndUploadMultipleImages = async (
       );
     }
     throw err;
+  }
+};
+
+/**
+ * Recovers a pending camera capture on Android if the OS killed MainActivity
+ * while the external camera app was open, and uploads it to Cloudinary.
+ */
+export const recoverPendingCameraUpload = async (
+  onPhotoRecovered?: (localUri: string) => void
+): Promise<string | null> => {
+  if (Platform.OS !== 'android') return null;
+  if (!ImagePicker || typeof ImagePicker.getPendingResultAsync !== 'function') {
+    return null;
+  }
+  try {
+    const pending = await ImagePicker.getPendingResultAsync();
+    if (!Array.isArray(pending) || pending.length === 0) return null;
+    const latest = pending[pending.length - 1];
+    if (!latest || 'code' in latest || latest.canceled || !latest.assets?.length) {
+      return null;
+    }
+    const asset = latest.assets[0];
+    if (!asset?.uri) return null;
+    onPhotoRecovered?.(asset.uri);
+    const uploadResult = await uploadImageToCloudinary(asset.uri, asset.base64 || undefined);
+    return uploadResult.secure_url;
+  } catch {
+    return null;
   }
 };
 

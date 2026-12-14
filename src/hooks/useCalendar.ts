@@ -1,23 +1,23 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { useToast } from '@omnitoast/native';
-import { useSelector } from 'react-redux';
 import { selectAccountType, selectUser } from '@/features/auth/authSelectors';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  useGetInspectionsQuery,
-  useUpdateInspectionStatusMutation,
-  useDeleteInspectionSlotMutation,
   useCancelInspectionMutation,
-  useRescheduleInspectionMutation,
-  useConfirmTenantInspectionMutation,
   useConfirmHostInspectionMutation,
+  useConfirmTenantInspectionMutation,
   useCreateInspectionInventoryLogMutation,
-  useVerifyInspectionPaymentMutation,
+  useDeleteInspectionSlotMutation,
+  useGetInspectionsQuery,
   useRequestInspectionRefundMutation,
+  useRescheduleInspectionMutation,
+  useUpdateInspectionStatusMutation,
+  useVerifyInspectionPaymentMutation,
 } from '@/services/inspectionApi';
 import {
   InspectionInventoryLogPayload,
 } from '@/types/inspection';
+import { useToast } from '@omnitoast/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 export interface CalendarDayItem {
   dateObj: Date;
@@ -157,7 +157,7 @@ export function useCalendar() {
               const newlyAdded = currentInMemory.filter((e) => !loadedIds.has(e.id));
               const merged = [...newlyAdded, ...parsed];
               if (newlyAdded.length > 0) {
-                AsyncStorage.setItem(storageKey, JSON.stringify(merged)).catch(() => {});
+                AsyncStorage.setItem(storageKey, JSON.stringify(merged)).catch(() => { });
               }
               return merged;
             });
@@ -171,7 +171,7 @@ export function useCalendar() {
         // First initialization for this user: persist initial schedule
         setScheduleEvents((currentInMemory) => {
           const initial = currentInMemory.length > 0 ? currentInMemory : INITIAL_SERVICE_SCHEDULE;
-          AsyncStorage.setItem(storageKey, JSON.stringify(initial)).catch(() => {});
+          AsyncStorage.setItem(storageKey, JSON.stringify(initial)).catch(() => { });
           return initial;
         });
         if (!isCancelled) {
@@ -316,52 +316,7 @@ export function useCalendar() {
           computedRole = accountType === 'Tenant' ? 'tenant' : 'host';
         }
 
-        const handleRequestInspectionRefund = useCallback(
-    async (inspectionId: string, reason: string): Promise<boolean> => {
-      const trimmedReason = reason.trim();
-      if (!trimmedReason) {
-        toast.error('Please enter a reason for your refund request.');
-        return false;
-      }
-      try {
-        const res = await requestRefundApi({
-          inspection_id: inspectionId,
-          body: { reason: trimmedReason },
-        }).unwrap();
-        if ((res as any)?.error || (res as any)?.success === false) {
-          modal.error({
-            title: 'Refund Request Failed',
-            message:
-              (res as any)?.error ||
-              (res as any)?.message ||
-              'Unable to submit your inspection refund request.',
-          });
-          return false;
-        }
-        modal.success({
-          title: 'Refund Request Submitted',
-          message:
-            'Your refund request has been submitted for admin review. Once confirmed that the inspection did not take place, the fee will be refunded to your TAPRENT wallet.',
-        });
-        refetch();
-        return true;
-      } catch (err: any) {
-        const errorMessage =
-          err?.data?.error ||
-          err?.data?.message ||
-          err?.message ||
-          'Failed to submit inspection refund request.';
-        modal.error({
-          title: 'Refund Request Failed',
-          message: errorMessage,
-        });
-        return false;
-      }
-    },
-    [requestRefundApi, toast, modal, refetch]
-  );
-
-  return {
+        return {
           ...item,
           computedId: id,
           computedDate: date,
@@ -379,15 +334,29 @@ export function useCalendar() {
         };
       })
       .sort((a, b) => {
-        const createdA = Date.parse(a.booking?.created_at || a.created_at || '') || 0;
-        const createdB = Date.parse(b.booking?.created_at || b.created_at || '') || 0;
+        const parsedCreatedA = Date.parse(a.booking?.created_at || a.created_at || '');
+        const parsedCreatedB = Date.parse(b.booking?.created_at || b.created_at || '');
+        const createdA = Number.isFinite(parsedCreatedA) ? parsedCreatedA : 0;
+        const createdB = Number.isFinite(parsedCreatedB) ? parsedCreatedB : 0;
         if (createdB !== createdA) return createdB - createdA;
 
         const parseScheduledTimestamp = (item: typeof a): number => {
           const datePart = (item.computedDate || '').trim();
-          const timePart = (item.computedTime || '00:00').trim();
+          let timePart = (item.computedTime || '00:00').trim();
           if (datePart) {
-            const combined = Date.parse(`${datePart}T${timePart.length === 5 ? `${timePart}:00` : timePart}`);
+            const ampmMatch = timePart.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+            if (ampmMatch) {
+              let hour = parseInt(ampmMatch[1], 10);
+              const minute = ampmMatch[2];
+              const second = ampmMatch[3] || '00';
+              const meridiem = ampmMatch[4].toUpperCase();
+              if (meridiem === 'PM' && hour < 12) hour += 12;
+              if (meridiem === 'AM' && hour === 12) hour = 0;
+              timePart = `${String(hour).padStart(2, '0')}:${minute}:${second}`;
+            } else if (timePart.length === 5) {
+              timePart = `${timePart}:00`;
+            }
+            const combined = Date.parse(`${datePart}T${timePart}`);
             if (Number.isFinite(combined)) return combined;
             const dateOnly = Date.parse(datePart);
             if (Number.isFinite(dateOnly)) return dateOnly;
@@ -985,52 +954,7 @@ export function useCalendar() {
           if (e.id === eventId) {
             const nextStatus: ScheduleEventItem['status'] =
               e.status === 'completed' ? 'upcoming' : 'completed';
-            const handleRequestInspectionRefund = useCallback(
-    async (inspectionId: string, reason: string): Promise<boolean> => {
-      const trimmedReason = reason.trim();
-      if (!trimmedReason) {
-        toast.error('Please enter a reason for your refund request.');
-        return false;
-      }
-      try {
-        const res = await requestRefundApi({
-          inspection_id: inspectionId,
-          body: { reason: trimmedReason },
-        }).unwrap();
-        if ((res as any)?.error || (res as any)?.success === false) {
-          modal.error({
-            title: 'Refund Request Failed',
-            message:
-              (res as any)?.error ||
-              (res as any)?.message ||
-              'Unable to submit your inspection refund request.',
-          });
-          return false;
-        }
-        modal.success({
-          title: 'Refund Request Submitted',
-          message:
-            'Your refund request has been submitted for admin review. Once confirmed that the inspection did not take place, the fee will be refunded to your TAPRENT wallet.',
-        });
-        refetch();
-        return true;
-      } catch (err: any) {
-        const errorMessage =
-          err?.data?.error ||
-          err?.data?.message ||
-          err?.message ||
-          'Failed to submit inspection refund request.';
-        modal.error({
-          title: 'Refund Request Failed',
-          message: errorMessage,
-        });
-        return false;
-      }
-    },
-    [requestRefundApi, toast, modal, refetch]
-  );
-
-  return { ...e, status: nextStatus };
+            return { ...e, status: nextStatus };
           }
           return e;
         });
@@ -1086,6 +1010,19 @@ export function useCalendar() {
     [requestRefundApi, toast, modal, refetch]
   );
 
+  const allScheduleEvents = useMemo(() => {
+    return [...scheduleEvents].sort((a, b) => {
+      const isAUpcoming = a.status === 'upcoming';
+      const isBUpcoming = b.status === 'upcoming';
+      if (isAUpcoming && !isBUpcoming) return -1;
+      if (!isAUpcoming && isBUpcoming) return 1;
+      if (isAUpcoming) {
+        return (a.date || '').localeCompare(b.date || '');
+      }
+      return (b.date || '').localeCompare(a.date || '');
+    });
+  }, [scheduleEvents]);
+
   return {
     isServiceProvider,
     currentWeekStart,
@@ -1096,18 +1033,7 @@ export function useCalendar() {
     filteredInspections,
     filteredScheduleEvents,
     allInspections: processedInspections,
-    allScheduleEvents: useMemo(() => {
-      return [...scheduleEvents].sort((a, b) => {
-        const isAUpcoming = a.status === 'upcoming';
-        const isBUpcoming = b.status === 'upcoming';
-        if (isAUpcoming && !isBUpcoming) return -1;
-        if (!isAUpcoming && isBUpcoming) return 1;
-        if (isAUpcoming) {
-          return (a.date || '').localeCompare(b.date || '');
-        }
-        return (b.date || '').localeCompare(a.date || '');
-      });
-    }, [scheduleEvents]),
+    allScheduleEvents,
     isScheduleHydrated,
     isLoading: isLoading || isFetching,
     isInspectionsError,

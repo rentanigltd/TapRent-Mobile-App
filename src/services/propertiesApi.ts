@@ -77,31 +77,31 @@ export const normalizeProperty = (item: any): Property => {
     typeof item.price === 'number'
       ? item.price
       : typeof item.price === 'string'
-      ? parseInt(item.price.replace(/[^0-9]/g, ''), 10) || 0
-      : 0;
+        ? parseInt(item.price.replace(/[^0-9]/g, ''), 10) || 0
+        : 0;
 
   const rawInspectionFee =
     typeof item.inspection_fee === 'number' && !Number.isNaN(item.inspection_fee)
       ? item.inspection_fee
       : typeof item.details?.inspection_fee === 'number' &&
         !Number.isNaN(item.details.inspection_fee)
-      ? item.details.inspection_fee
-      : typeof item.inspection_fee === 'string' &&
-        item.inspection_fee.trim() !== ''
-      ? parseInt(item.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
-      : typeof item.details?.inspection_fee === 'string' &&
-        item.details.inspection_fee.trim() !== ''
-      ? parseInt(item.details.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
-      : 0;
+        ? item.details.inspection_fee
+        : typeof item.inspection_fee === 'string' &&
+          item.inspection_fee.trim() !== ''
+          ? parseInt(item.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
+          : typeof item.details?.inspection_fee === 'string' &&
+            item.details.inspection_fee.trim() !== ''
+            ? parseInt(item.details.inspection_fee.replace(/[^0-9]/g, ''), 10) || 0
+            : 0;
 
   const priceStr =
     typeof item.price === 'number'
       ? `₦${item.price.toLocaleString()}`
       : typeof item.price === 'string' && item.price.includes('₦')
-      ? item.price
-      : typeof item.price === 'string' && item.price
-      ? `₦${parseInt(item.price.replace(/[^0-9]/g, ''), 10).toLocaleString()}`
-      : '₦0';
+        ? item.price
+        : typeof item.price === 'string' && item.price
+          ? `₦${parseInt(item.price.replace(/[^0-9]/g, ''), 10).toLocaleString()}`
+          : '₦0';
 
   const details =
     item.details ||
@@ -211,6 +211,16 @@ export const normalizeProperty = (item: any): Property => {
     currency: item.currency || 'NGN',
     description: item.description || item.property_description || 'Property listing',
     location: locationStr,
+    landmark:
+      (typeof item.location === 'object' ? item.location?.landmark : undefined) ||
+      item.landmark ||
+      details.landmark ||
+      undefined,
+    estate_name:
+      (typeof item.location === 'object' ? item.location?.estate_name : undefined) ||
+      item.estate_name ||
+      undefined,
+    nearby_places: item.nearby_places,
     address: item.address,
     agentName: rawAgentName || 'Verified Property Landlord',
     agentAvatar: rawAgentAvatar || '',
@@ -218,8 +228,8 @@ export const normalizeProperty = (item: any): Property => {
     timePosted: item.timePosted && item.timePosted !== 'Recently'
       ? item.timePosted
       : (item.created_at || item.listing_date || item.updated_at)
-      ? formatPropertyTimePosted(item.created_at || item.listing_date || item.updated_at)
-      : 'Recently',
+        ? formatPropertyTimePosted(item.created_at || item.listing_date || item.updated_at)
+        : 'Recently',
     created_at: item.created_at || item.listing_date || item.updated_at,
     imageCount: imagesList.length > 0 ? imagesList.length : imageUrl ? 1 : 0,
     imageUrl: imageUrl || '',
@@ -235,13 +245,53 @@ export const normalizeProperty = (item: any): Property => {
     amenities: Array.isArray(item.amenities)
       ? item.amenities.filter((a: any) => typeof a === 'string' && a.trim().length > 0)
       : [],
-    caution_fee: details.caution_fee ?? item.caution_fee,
-    service_charge: details.service_charge ?? item.service_charge,
-    agency_fee_percent: details.agency_fee_percent ?? item.agency_fee_percent,
-    legal_fee_percent: details.legal_fee_percent ?? item.legal_fee_percent,
-    agency_fee: details.agency_fee ?? item.agency_fee,
-    legal_fee: details.legal_fee ?? item.legal_fee,
-    utility_cost: details.utility_cost ?? item.utility_cost,
+    caution_fee:
+      details.caution_fee ??
+      item.caution_fee ??
+      item.caution_deposit ??
+      details.caution_deposit ??
+      item.price_breakdown?.caution_deposit ??
+      item.price_breakdown?.caution_fee,
+    caution_deposit:
+      item.caution_deposit ??
+      details.caution_deposit ??
+      item.caution_fee ??
+      item.price_breakdown?.caution_deposit,
+    service_charge:
+      details.service_charge ??
+      item.service_charge ??
+      item.price_breakdown?.service_charge,
+    agency_fee_percent:
+      details.agency_fee_percent ??
+      item.agency_fee_percent ??
+      item.price_breakdown?.agency_fee_percent,
+    legal_fee_percent:
+      details.legal_fee_percent ??
+      item.legal_fee_percent ??
+      item.price_breakdown?.legal_fee_percent,
+    agency_fee:
+      details.agency_fee ??
+      item.agency_fee ??
+      item.price_breakdown?.agency_fee,
+    legal_fee:
+      details.legal_fee ??
+      item.legal_fee ??
+      item.price_breakdown?.legal_fee,
+    utility_cost:
+      details.utility_cost ??
+      item.utility_cost ??
+      item.utility_levy_cost ??
+      details.utility_levy_cost ??
+      item.price_breakdown?.utility_cost ??
+      item.price_breakdown?.utility_levy_cost,
+    utility_levy_cost:
+      item.utility_levy_cost ??
+      details.utility_levy_cost ??
+      item.utility_cost ??
+      item.price_breakdown?.utility_levy_cost,
+    total_package_price:
+      item.total_package_price ?? item.price_breakdown?.total_package_price,
+    price_breakdown: item.price_breakdown,
     pricing_model: details.pricing_model || item.pricing_model,
     price_per_sqm: details.price_per_sqm || item.price_per_sqm,
     // Type-specific dimensions
