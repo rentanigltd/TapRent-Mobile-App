@@ -7,6 +7,7 @@ import {
   TouchTarget,
   Typography,
 } from '@/constants/theme';
+import { useGetEntitlementsQuery } from '@/services/billingApi';
 import {
   useDeleteMatchAlertMutation,
   useGetMatchAlertsQuery,
@@ -36,6 +37,22 @@ export default function TenantMatchAlertsScreen() {
   const { toast, modal } = useToast();
 
   const { data: responseData, isLoading, isFetching, isError, refetch } = useGetMatchAlertsQuery();
+  const { data: entitlementsRes } = useGetEntitlementsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
+  const entitlementsList: any[] = Array.isArray(entitlementsRes)
+    ? entitlementsRes
+    : Array.isArray((entitlementsRes as any)?.data)
+      ? (entitlementsRes as any).data
+      : [];
+  const hasMatchAlertUpgrade = entitlementsList.some(
+    (e: any) =>
+      (e.service_code === 'match_alerts' || e.service_code === 'prime_access') &&
+      (e.has_access || e.status === 'active') &&
+      e.status !== 'expired' &&
+      e.status !== 'inactive'
+  );
   const [toggleAlertApi] = useToggleMatchAlertMutation();
   const [deleteAlertApi] = useDeleteMatchAlertMutation();
 
@@ -115,21 +132,43 @@ export default function TenantMatchAlertsScreen() {
         <Text style={styles.headerTitle} numberOfLines={1}>Match Alerts</Text>
 
         <View style={styles.headerRightActions}>
-          <TouchableOpacity
-            style={styles.upgradeHeaderBtn}
-            onPress={() =>
-              router.push({
-                pathname: '/(app)/profile/premium',
-                params: { serviceCode: 'match_alerts' },
-              } as any)
-            }
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="Upgrade match alerts"
-          >
-            <Ionicons name="ribbon-outline" size={14} color={Palette.accent.darkGold} />
-            <Text style={styles.upgradeHeaderBtnText}>Upgrade</Text>
-          </TouchableOpacity>
+          {hasMatchAlertUpgrade ? (
+            <View
+              style={[
+                styles.upgradeHeaderBtn,
+                {
+                  backgroundColor: '#ECFDF5',
+                  borderColor: '#A7F3D0',
+                },
+              ]}
+            >
+              <Ionicons name="checkmark-circle" size={14} color={Palette.primary.forestGreen} />
+              <Text
+                style={[
+                  styles.upgradeHeaderBtnText,
+                  { color: Palette.primary.forestGreen },
+                ]}
+              >
+                Pro Active
+              </Text>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.upgradeHeaderBtn}
+              onPress={() =>
+                router.push({
+                  pathname: '/(app)/profile/premium',
+                  params: { serviceCode: 'match_alerts' },
+                } as any)
+              }
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Upgrade match alerts"
+            >
+              <Ionicons name="ribbon-outline" size={14} color={Palette.accent.darkGold} />
+              <Text style={styles.upgradeHeaderBtnText}>Upgrade</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.headerAddBtn}
