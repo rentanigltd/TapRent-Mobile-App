@@ -133,6 +133,7 @@ const SUBTYPES_BY_LISTING_TYPE: Record<ListingType, string[]> = {
     "Event Center / Hall",
     "Restaurant & Bar Space",
     "Hospitality / Hotel Facility",
+    "Custom / Other Commercial",
   ],
   office: [
     "Open Plan Office Floor",
@@ -282,12 +283,59 @@ export function StepOneLocationForm({
           <LocationPicker
             label={`${listingType.charAt(0).toUpperCase() + listingType.slice(1)} Sub-Type`}
             placeholder={`Select ${listingType} sub-type`}
-            value={category}
+            value={
+              (listingType === "commercial" || listingType === "others") &&
+              category &&
+              !currentSubtypes.includes(category)
+                ? listingType === "commercial"
+                  ? "Custom / Other Commercial"
+                  : "Custom / Other Property"
+                : category
+            }
             options={currentSubtypes}
             onSelect={setCategory}
           />
         </View>
       </View>
+
+      {/* Custom Sub-Type / Listing Title input for Commercial & Others */}
+      {(listingType === "others" || listingType === "commercial") &&
+        (category === "Custom / Other Property" ||
+          category === "Custom / Other Commercial" ||
+          (Boolean(category) && !currentSubtypes.includes(category))) && (
+          <View style={styles.row}>
+            <View style={styles.fieldFull}>
+              <Text style={styles.label}>
+                Listing Title / Custom Sub-Type *
+              </Text>
+              <TextInput
+                style={styles.input}
+                value={
+                  category === "Custom / Other Property" ||
+                  category === "Custom / Other Commercial"
+                    ? ""
+                    : category
+                }
+                onChangeText={(text) =>
+                  setCategory(
+                    text.trim().length > 0
+                      ? text
+                      : listingType === "commercial"
+                        ? "Custom / Other Commercial"
+                        : "Custom / Other Property"
+                  )
+                }
+                placeholder={
+                  listingType === "commercial"
+                    ? "e.g. Fuel Station, Pharmacy Space, Cinema Hall..."
+                    : "e.g. Church Auditorium, School Building, Gym Studio..."
+                }
+                placeholderTextColor={Palette.neutrals.ash}
+                maxLength={100}
+              />
+            </View>
+          </View>
+        )}
 
       {/* 4. LOCATION DETAILS SECTION */}
       <View style={[styles.sectionHeaderRow, { marginTop: SpacingScale.sm }]}>
