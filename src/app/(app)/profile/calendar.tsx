@@ -573,14 +573,18 @@ export default function CalendarScreen() {
 
     return (
       <View key={bookingId} style={styles.inspectionCard}>
+        {/* Date & Time Row */}
         <View style={styles.timeHeaderRow}>
           <View style={styles.timeBadge}>
             <Ionicons name="calendar-outline" size={14} color={Palette.primary.darkGreen} />
-            <Text style={styles.timeText}>
+            <Text style={styles.timeText} numberOfLines={1}>
               {formattedInspectionDate ? `${formattedInspectionDate} • ${timeDisplay}` : timeDisplay}
             </Text>
           </View>
+        </View>
 
+        {/* Status & Role Badges Row */}
+        <View style={styles.badgesMetaRow}>
           <View
             style={[
               styles.statusBadge,
@@ -604,19 +608,18 @@ export default function CalendarScreen() {
                       ? { color: '#B45309' }
                       : styles.statusTextUpcoming,
               ]}
+              numberOfLines={1}
             >
               {item.isAwaitingPayment ? 'Awaiting Payment' : statusFormatted}
             </Text>
           </View>
-        </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           <View
             style={{
               backgroundColor: isHost ? '#EEF2FF' : '#ECFDF5',
-              paddingHorizontal: 8,
-              paddingVertical: 3,
-              borderRadius: 6,
+              paddingHorizontal: 10,
+              paddingVertical: 4,
+              borderRadius: Radii.pill,
             }}
           >
             <Text
@@ -625,6 +628,7 @@ export default function CalendarScreen() {
                 fontFamily: 'P600',
                 color: isHost ? '#4338CA' : Palette.primary.forestGreen,
               }}
+              numberOfLines={1}
             >
               {isHost ? 'As Host' : 'As Tenant'}
             </Text>
@@ -724,13 +728,13 @@ export default function CalendarScreen() {
               backgroundColor: '#FEF3C7',
               borderColor: '#FDE68A',
               borderWidth: 1,
-              borderRadius: 8,
-              padding: 10,
-              marginHorizontal: 16,
-              marginBottom: 10,
+              borderRadius: 10,
+              padding: 12,
+              marginTop: 2,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: 10,
             }}
           >
             <View style={{ flex: 1, marginRight: 8 }}>
@@ -771,63 +775,54 @@ export default function CalendarScreen() {
         {
           !isCompleted && !isCancelled ? (
             <View style={styles.cardActionsContainer}>
-              {/* Primary Action Row: Rate This Property */}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+              {/* Primary Full-Width Confirm Action */}
+              {isTenant && !hasTenantConfirmed && (
+                <TouchableOpacity
+                  style={styles.confirmAttendanceBtn}
+                  activeOpacity={0.85}
+                  onPress={() => handleConfirmAttendance(bookingId, 'tenant')}
+                >
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={16}
+                    color="#FFFFFF"
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text style={styles.confirmAttendanceBtnText} numberOfLines={1}>
+                    Confirm Inspection Complete
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {isHost && !hasHostConfirmed && (
+                <TouchableOpacity
+                  style={styles.confirmAttendanceBtn}
+                  activeOpacity={0.85}
+                  onPress={() => handleConfirmAttendance(bookingId, 'host')}
+                >
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={16}
+                    color="#FFFFFF"
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text style={styles.confirmAttendanceBtnText} numberOfLines={1}>
+                    Confirm Inspection Complete
+                  </Text>
+                </TouchableOpacity>
+              )}
+
+              {/* Balanced Secondary Action Buttons Row */}
+              <View style={styles.cardActionsRow}>
                 {isTenant && Boolean(propertyId) && (
                   <TouchableOpacity
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      backgroundColor: Palette.primary.darkGreen,
-                      paddingHorizontal: 12,
-                      paddingVertical: 8,
-                      borderRadius: 8,
-                      gap: 4,
-                    }}
+                    style={styles.ratePropertyBtn}
                     activeOpacity={0.85}
                     onPress={() => openRatePropertyModal(propertyId)}
                   >
                     <Ionicons name="star-outline" size={14} color="#FFFFFF" />
-                    <Text style={{ fontSize: 12, fontFamily: 'P700', color: Palette.neutrals.white }}>
-                      Rate This Property
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              <View style={styles.cardActionsRow}>
-                {isTenant && !hasTenantConfirmed && (
-                  <TouchableOpacity
-                    style={styles.confirmAttendanceBtn}
-                    activeOpacity={0.85}
-                    onPress={() => handleConfirmAttendance(bookingId, 'tenant')}
-                  >
-                    <Ionicons
-                      name="checkmark-circle-outline"
-                      size={14}
-                      color="#FFFFFF"
-                      style={{ marginRight: 4 }}
-                    />
-                    <Text style={styles.confirmAttendanceBtnText}>
-                      Confirm Inspection Complete
-                    </Text>
-                  </TouchableOpacity>
-                )}
-
-                {isHost && !hasHostConfirmed && (
-                  <TouchableOpacity
-                    style={styles.confirmAttendanceBtn}
-                    activeOpacity={0.85}
-                    onPress={() => handleConfirmAttendance(bookingId, 'host')}
-                  >
-                    <Ionicons
-                      name="checkmark-circle-outline"
-                      size={14}
-                      color="#FFFFFF"
-                      style={{ marginRight: 4 }}
-                    />
-                    <Text style={styles.confirmAttendanceBtnText}>
-                      Confirm Inspection Complete
+                    <Text style={styles.ratePropertyBtnText} numberOfLines={1}>
+                      Rate Property
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -841,9 +836,11 @@ export default function CalendarScreen() {
                     name="calendar-outline"
                     size={14}
                     color={Palette.primary.darkGreen}
-                    style={{ marginRight: 4 }}
+                    style={{ marginRight: 5 }}
                   />
-                  <Text style={styles.rescheduleBtnText}>Reschedule</Text>
+                  <Text style={styles.rescheduleBtnText} numberOfLines={1}>
+                    Reschedule
+                  </Text>
                 </TouchableOpacity>
               </View>
 
@@ -2204,11 +2201,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Surface.hairline,
     gap: SpacingScale.sm,
+    overflow: 'hidden',
   },
   timeHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: SpacingScale.sm,
+  },
+  badgesMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
     gap: SpacingScale.sm,
   },
   timeBadge: {
@@ -2217,13 +2221,15 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: Surface.tint,
     paddingHorizontal: SpacingScale.sm,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: Radii.sm,
+    maxWidth: '100%',
   },
   timeText: {
     ...Typography.labelM,
     fontFamily: 'P600',
     color: Palette.primary.darkGreen,
+    flexShrink: 1,
   },
   statusBadge: {
     paddingHorizontal: SpacingScale.sm,
@@ -2293,6 +2299,22 @@ const styles = StyleSheet.create({
   cardActionsRow: {
     flexDirection: 'row',
     gap: SpacingScale.sm,
+  },
+  ratePropertyBtn: {
+    flex: 1,
+    minHeight: TouchTarget.min,
+    borderRadius: Radii.md,
+    backgroundColor: Palette.primary.darkGreen,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SpacingScale.sm,
+    gap: 5,
+  },
+  ratePropertyBtnText: {
+    ...Typography.labelM,
+    fontFamily: 'P600',
+    color: Palette.neutrals.white,
   },
   completeBtn: {
     flex: 1.2,
@@ -2851,6 +2873,7 @@ const styles = StyleSheet.create({
     fontFamily: 'P600',
   },
   confirmAttendanceBtn: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
