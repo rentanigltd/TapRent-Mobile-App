@@ -101,13 +101,18 @@ export function ReportHistoryList({
           </Text>
           {reports.map((report) => {
             const badge = getStatusBadge(report.status);
-            const createdDate = report.created_at
-              ? new Date(report.created_at).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })
-              : 'Recent';
+            const parsedDate =
+              report.created_at && !report.created_at.startsWith('0001-01-01')
+                ? new Date(report.created_at)
+                : null;
+            const createdDate =
+              parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.getFullYear() > 1970
+                ? parsedDate.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })
+                : 'Recent';
 
             return (
               <View key={report.id} style={styles.reportCard}>
