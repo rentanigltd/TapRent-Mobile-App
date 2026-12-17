@@ -10,8 +10,9 @@ import { PropertyGridSkeleton } from '@/components/ui/property-card-skeleton';
 import { Palette, SpacingScale, Surface, Typography } from '@/constants/theme';
 import { useHome } from '@/hooks/useHome';
 import Ionicons from '@react-native-vector-icons/ionicons';
+import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Home = () => {
@@ -62,6 +63,7 @@ const Home = () => {
 
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
+            <StatusBar style="light" />
             {/* Header Component with Notification Bell and Quick Listing Add */}
             <HomeHeader
                 userName={userName}
@@ -104,21 +106,58 @@ const Home = () => {
             {isUnsupportedRole ? (
                 <View style={styles.unsupportedRoleContainer}>
                     <View style={styles.unsupportedRoleCard}>
-                        <Ionicons name="shield-outline" size={44} color={Palette.primary.forestGreen} />
-                        <Text style={styles.unsupportedRoleTitle}>Admin Platform Account</Text>
+                        <View style={styles.unsupportedRoleIconWrap}>
+                            <Ionicons
+                                name="shield-checkmark"
+                                size={32}
+                                color={Palette.primary.forestGreen}
+                            />
+                        </View>
+
+                        <View style={styles.unsupportedRolePill}>
+                            <Text style={styles.unsupportedRolePillText}>WEB PORTAL ROLE</Text>
+                        </View>
+
+                        <Text style={styles.unsupportedRoleTitle}>Admin Workspace on Web</Text>
                         <Text style={styles.unsupportedRoleBody}>
-                            This account role is managed through the web Admin Portal and does not have dedicated mobile workspace features.
-                            {'\n\n'}
-                            To use the TAPRENT mobile experience, please switch to a supported mobile account role (Tenant, Landlord, Agent, or Service Provider).
+                            Your current staff role is managed through the TapRent Web Admin Portal. Open it in your browser, or switch to a mobile role to use the app.
                         </Text>
-                        <TouchableOpacity
-                            style={styles.switchRoleButton}
-                            onPress={() => router.push('/(app)/profile/switch-type' as any)}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons name="swap-horizontal" size={18} color="#FFFFFF" />
-                            <Text style={styles.switchRoleButtonText}>Switch Account Role</Text>
-                        </TouchableOpacity>
+
+                        <View style={styles.supportedRolesRow}>
+                            {['Tenant', 'Landlord', 'Agent', 'Service Pro'].map((roleLabel) => (
+                                <View key={roleLabel} style={styles.supportedRoleChip}>
+                                    <Text style={styles.supportedRoleChipText}>{roleLabel}</Text>
+                                </View>
+                            ))}
+                        </View>
+
+                        <View style={styles.unsupportedRoleActions}>
+                            <TouchableOpacity
+                                style={styles.switchRoleButton}
+                                onPress={() => router.push('/(app)/profile/switch-type' as any)}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                                accessibilityLabel="Switch Account Role"
+                            >
+                                <Ionicons name="swap-horizontal" size={18} color="#FFFFFF" />
+                                <Text style={styles.switchRoleButtonText}>Switch Account Role</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.openPortalButton}
+                                onPress={() => void Linking.openURL('https://admin.usetaprent.com')}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                                accessibilityLabel="Open Web Admin Portal"
+                            >
+                                <Ionicons
+                                    name="open-outline"
+                                    size={17}
+                                    color={Palette.primary.forestGreen}
+                                />
+                                <Text style={styles.openPortalButtonText}>Open Web Admin Portal</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
                 </View>
             ) : isServiceProvider ? (
@@ -366,48 +405,125 @@ const styles = StyleSheet.create({
     },
     unsupportedRoleContainer: {
         flex: 1,
-        padding: SpacingScale.lg,
+        backgroundColor: Surface.canvas,
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: SpacingScale.xl,
         justifyContent: 'center',
         alignItems: 'center',
     },
     unsupportedRoleCard: {
         backgroundColor: Palette.neutrals.white,
-        borderRadius: 16,
-        padding: SpacingScale.xl,
+        borderRadius: 20,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: SpacingScale.xl,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Palette.neutrals.border,
         width: '100%',
         maxWidth: 380,
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.06,
+        shadowRadius: 16,
+        elevation: 3,
+    },
+    unsupportedRoleIconWrap: {
+        width: 64,
+        height: 64,
+        borderRadius: 32,
+        backgroundColor: Palette.primary.paleGreen,
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: SpacingScale.sm,
+    },
+    unsupportedRolePill: {
+        backgroundColor: Palette.primary.paleGreen,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 999,
+        marginBottom: SpacingScale.sm,
+    },
+    unsupportedRolePillText: {
+        fontSize: 10,
+        fontFamily: 'P700',
+        letterSpacing: 0.8,
+        color: Palette.primary.forestGreen,
     },
     unsupportedRoleTitle: {
         ...Typography.h3,
         fontFamily: 'P700',
         color: Palette.neutrals.ink,
-        marginTop: SpacingScale.md,
         marginBottom: SpacingScale.xs,
         textAlign: 'center',
     },
     unsupportedRoleBody: {
-        ...Typography.bodyM,
+        ...Typography.bodyS,
         fontFamily: 'P400',
         color: Palette.neutrals.ash,
         textAlign: 'center',
         lineHeight: 20,
+        marginBottom: SpacingScale.md,
+    },
+    supportedRolesRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        gap: 6,
         marginBottom: SpacingScale.lg,
     },
+    supportedRoleChip: {
+        backgroundColor: Surface.canvas,
+        borderWidth: 1,
+        borderColor: Palette.neutrals.border,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 999,
+    },
+    supportedRoleChipText: {
+        fontSize: 11,
+        fontFamily: 'P600',
+        color: Palette.neutrals.ink,
+    },
+    unsupportedRoleActions: {
+        width: '100%',
+        gap: 10,
+    },
     switchRoleButton: {
+        width: '100%',
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 8,
         backgroundColor: Palette.primary.forestGreen,
-        paddingHorizontal: SpacingScale.xl,
-        paddingVertical: SpacingScale.md,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: 13,
         borderRadius: 12,
     },
     switchRoleButtonText: {
         ...Typography.bodyM,
         fontFamily: 'P600',
         color: Palette.neutrals.white,
+    },
+    openPortalButton: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        backgroundColor: Palette.primary.paleGreen,
+        borderWidth: 1,
+        borderColor: Palette.primary.lightGreen,
+        paddingHorizontal: SpacingScale.lg,
+        paddingVertical: 12,
+        borderRadius: 12,
+    },
+    openPortalButtonText: {
+        ...Typography.bodyM,
+        fontFamily: 'P600',
+        color: Palette.primary.forestGreen,
     },
 });
