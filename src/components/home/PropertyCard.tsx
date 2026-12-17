@@ -206,6 +206,23 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
               </Text>
               {isShortLet && <Text style={styles.priceUnit}>/night</Text>}
             </View>
+            {Boolean(property.listing_id) && (
+              <Text
+                numberOfLines={1}
+                style={{
+                  fontSize: 10,
+                  fontFamily: 'P600',
+                  color: Palette.primary.forestGreen,
+                  backgroundColor: Palette.primary.paleGreen,
+                  paddingHorizontal: 6,
+                  paddingVertical: 2,
+                  borderRadius: 4,
+                  marginLeft: 6,
+                }}
+              >
+                {property.listing_id}
+              </Text>
+            )}
           </View>
 
           {/* Readable Property Title */}

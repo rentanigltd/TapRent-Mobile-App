@@ -201,6 +201,7 @@ export const normalizeProperty = (item: any): Property => {
 
   return {
     id: item.id || item.listing_id || Date.now().toString(),
+    listing_id: item.listing_id || undefined,
     owner_id: ownerId,
     listing_type: listingType,
     status: item.status || 'for_rent',

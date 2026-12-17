@@ -575,10 +575,32 @@ const PropertyDetails = () => {
                                 </View>
                             )}
                     </View>
-                    {Boolean(displayTimePosted) && (
-                        <Text style={[styles.timeMetaText, { marginTop: 4, marginBottom: 2 }]}>
-                            Posted {displayTimePosted}
-                        </Text>
+                    {(Boolean(displayTimePosted) || Boolean(property.listing_id || property.id)) && (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 2 }}>
+                            {Boolean(property.listing_id || property.id) && (
+                                <Text
+                                    selectable
+                                    style={[
+                                        styles.timeMetaText,
+                                        {
+                                            fontFamily: 'P600',
+                                            color: Palette.primary.forestGreen,
+                                            backgroundColor: Palette.primary.paleGreen,
+                                            paddingHorizontal: 7,
+                                            paddingVertical: 2,
+                                            borderRadius: 5,
+                                        },
+                                    ]}
+                                >
+                                    ID: {property.listing_id || property.id}
+                                </Text>
+                            )}
+                            {Boolean(displayTimePosted) && (
+                                <Text style={styles.timeMetaText}>
+                                    Posted {displayTimePosted}
+                                </Text>
+                            )}
+                        </View>
                     )}
 
                     {/* Prominent Unobstructed Price Row */}

@@ -502,6 +502,23 @@ export default function ListingsScreen() {
                               </Text>
                             </View>
                           )}
+                          {Boolean(item.listing_id || item.id) && (
+                            <Text
+                              selectable
+                              numberOfLines={1}
+                              style={{
+                                fontSize: 10,
+                                fontFamily: 'P600',
+                                color: Palette.primary.forestGreen,
+                                backgroundColor: Palette.primary.paleGreen,
+                                paddingHorizontal: 6,
+                                paddingVertical: 2,
+                                borderRadius: 4,
+                              }}
+                            >
+                              ID: {item.listing_id || item.id.slice(0, 8)}
+                            </Text>
+                          )}
 
                           {hasActiveBoost && !isUnpublished && !isUnavailable && (
                             <View style={styles.boostPill}>
