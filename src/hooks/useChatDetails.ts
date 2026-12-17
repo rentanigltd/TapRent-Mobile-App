@@ -278,8 +278,14 @@ export function useChatDetails() {
     : -1;
 
   const isOtherUserTyping = Object.values(typingUsers).some(Boolean);
+  const initialRecipientOnline =
+    recipientParticipant?.profile?.is_online === true ||
+    recipientParticipant?.is_online === true ||
+    (conversationDetailsData?.data as any)?.recipient?.is_online === true;
   const isOtherUserOnline = recipientUserId
-    ? userPresence[recipientUserId] === 'online'
+    ? userPresence[recipientUserId] !== undefined
+      ? userPresence[recipientUserId] === 'online'
+      : initialRecipientOnline
     : false;
 
   const getOutgoingStatus = useCallback((
@@ -642,6 +648,7 @@ export function useChatDetails() {
         content,
         message_type: messageType,
         media_urls: mediaUrls,
+        ...(replyData?.id ? { reply_to_id: replyData.id } : {}),
       }).unwrap();
 
       const serverMsg = response.data;
@@ -658,6 +665,8 @@ export function useChatDetails() {
                 ...m,
                 id: serverMsg.id,
                 created_at: serverMsg.created_at || m.created_at,
+                reply_to_id: serverMsg.reply_to_id ?? m.reply_to_id,
+                reply_to: serverMsg.reply_to ?? m.reply_to,
                 status: 'sent',
               };
             }

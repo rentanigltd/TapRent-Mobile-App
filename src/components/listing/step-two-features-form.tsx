@@ -390,8 +390,14 @@ export function StepTwoFeaturesForm({
   const isSale = listingStatus === "for_sale";
   const priceHeroLabel = isSale
     ? "Total Sale Price"
+    : pricingModel === "biannual"
+    ? "6-Month Rent Price"
+    : pricingModel === "quarterly"
+    ? "3-Month Rent Price"
     : pricingModel === "monthly"
     ? "Monthly Rental Price"
+    : pricingModel === "daily"
+    ? "Daily Rate"
     : pricingModel === "per_sqm_per_annum"
     ? "Rate Per Sqm / Annum"
     : "Annual Rent Price";
@@ -1096,17 +1102,22 @@ export function StepTwoFeaturesForm({
           </View>
         </View>
 
-        {/* Pricing Model for Commercial / Office / Warehouse */}
-        {(listingType === "commercial" ||
-          listingType === "office" ||
-          listingType === "warehouse") && (
+        {/* Price Terms / Pricing Model for all non-sale listings */}
+        {!isSale && (
           <View style={styles.fieldBlock}>
-            <Text style={styles.label}>Pricing Frequency / Model</Text>
+            <Text style={styles.label}>Price Terms</Text>
             <MultiOptionChips
               options={[
-                { label: "Per Annum", value: "per_annum" },
-                { label: "Per Sqm / Annum", value: "per_sqm_per_annum" },
+                { label: "Per Year", value: "per_annum" },
+                { label: "6 Months", value: "biannual" },
+                { label: "3 Months", value: "quarterly" },
                 { label: "Monthly", value: "monthly" },
+                { label: "Daily", value: "daily" },
+                ...(listingType === "commercial" ||
+                listingType === "office" ||
+                listingType === "warehouse"
+                  ? [{ label: "Per Sqm / Annum", value: "per_sqm_per_annum" }]
+                  : []),
               ]}
               value={pricingModel}
               onChange={(val) => setPricingModel?.(val)}

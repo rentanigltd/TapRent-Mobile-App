@@ -118,7 +118,7 @@ export const useChatWebSocket = (targetConversationId?: string) => {
         message_type: messageType,
         content,
         media_urls: mediaUrls,
-        reply_to: replyTo,
+        ...(replyTo?.id ? { reply_to_id: replyTo.id } : {}),
       });
     },
     [sendRaw],
@@ -267,9 +267,17 @@ export const useChatWebSocket = (targetConversationId?: string) => {
             case "user:presence": {
               const presenceData = payloadData as UserPresenceData;
               if (presenceData.user_id) {
+                const resolvedStatus =
+                  typeof presenceData.is_online === "boolean"
+                    ? presenceData.is_online
+                      ? "online"
+                      : "offline"
+                    : presenceData.status === "online"
+                      ? "online"
+                      : "offline";
                 setUserPresence((prev) => ({
                   ...prev,
-                  [presenceData.user_id]: presenceData.status,
+                  [presenceData.user_id]: resolvedStatus,
                 }));
               }
               break;

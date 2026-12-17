@@ -1083,12 +1083,20 @@ export function useCreateListing() {
     );
 
     // Common Base Payload fields
+    const resolvedListingTitle =
+      category && category.trim()
+        ? `${category.trim()}${area ? ` in ${area.trim()}` : ""}`.slice(0, 120)
+        : undefined;
+    const resolvedPricingModel =
+      listingStatus !== "for_sale" ? pricingModel || "per_annum" : undefined;
+
     const basePayload = {
+      ...(resolvedListingTitle ? { title: resolvedListingTitle } : {}),
+      ...(resolvedPricingModel ? { pricing_model: resolvedPricingModel } : {}),
       status: listingStatus,
       price: numericPrice,
       inspection_fee: numericInspectionFee,
       utility_cost: numericUtilityCost,
-      utility_levy_cost: numericUtilityCost,
       currency: "NGN",
       address: {
         street: street || "Main Street",
@@ -1264,6 +1272,8 @@ export function useCreateListing() {
         resolveBackendSubtype("others", category) || subtype || "other_property";
       wrappedPayload = {
         listing_type: "others",
+        ...(resolvedListingTitle ? { title: resolvedListingTitle } : {}),
+        ...(resolvedPricingModel ? { pricing_model: resolvedPricingModel } : {}),
         status: listingStatus,
         price: numericPrice,
         currency: "NGN",
@@ -1280,7 +1290,6 @@ export function useCreateListing() {
         caution_deposit: numericCautionFee,
         service_charge: numericServiceCharge,
         utility_cost: numericUtilityCost,
-        utility_levy_cost: numericUtilityCost,
         legal_fee: numericLegalFee,
         agency_fee: numericAgencyFee,
         other_specifications: {
@@ -1293,6 +1302,8 @@ export function useCreateListing() {
     if (isEditMode) {
       // Build PATCH payload according to Postman docs (PATCH /api/v1/properties/:id)
       const updatePayload: Record<string, any> = {
+        ...(resolvedListingTitle ? { title: resolvedListingTitle } : {}),
+        ...(resolvedPricingModel ? { pricing_model: resolvedPricingModel } : {}),
         status: listingStatus,
         price: numericPrice,
         inspection_fee: numericInspectionFee,
@@ -1311,7 +1322,6 @@ export function useCreateListing() {
         caution_deposit: numericCautionFee,
         service_charge: numericServiceCharge,
         utility_cost: numericUtilityCost,
-        utility_levy_cost: numericUtilityCost,
         agency_fee_percent: agencyFeePercent,
         legal_fee_percent: legalFeePercent,
       };

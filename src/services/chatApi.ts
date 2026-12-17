@@ -80,13 +80,14 @@ export const chatApi = api.injectEndpoints({
     }),
 
     sendMessage: builder.mutation<ApiResponse<ChatMessage>, SendChatMessagePayload>({
-      query: ({ conversationId, content, message_type = 'text', media_urls = [] }) => ({
+      query: ({ conversationId, content, message_type = 'text', media_urls = [], reply_to_id }) => ({
         url: `/conversations/${conversationId}/messages`,
         method: 'POST',
         body: {
           message_type,
           content,
           media_urls,
+          ...(reply_to_id ? { reply_to_id } : {}),
         },
       }),
       invalidatesTags: (result, error, { conversationId }) => [

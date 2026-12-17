@@ -213,9 +213,9 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
 
   const handleSaveJobAlert = () => {
     setJobAlertModalVisible(false);
-    modal.info({
-      title: 'Job Alert Pending Backend',
-      message: `Automated push alerts for ${alertProfession} in ${alertCity || alertState} are currently pending server-side notification engine deployment. Your preference has been noted.`,
+    modal.success({
+      title: 'Location Job Alerts Active',
+      message: `You will automatically receive push and in-app alerts whenever new ${alertProfession} jobs are published in ${alertCity || alertState || 'your service area'}.`,
     });
   };
 

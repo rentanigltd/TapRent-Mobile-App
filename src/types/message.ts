@@ -7,6 +7,8 @@ export interface ChatUserParticipant {
   avatar_url?: string;
   name?: string;
   avatar?: string;
+  is_online?: boolean;
+  last_seen_at?: string | null;
 }
 
 export interface ConversationParticipantItem {
@@ -26,7 +28,11 @@ export interface ConversationParticipantItem {
     role?: string;
     avatar_url?: string;
     avatar?: string;
+    is_online?: boolean;
+    last_seen_at?: string | null;
   };
+  is_online?: boolean;
+  last_seen_at?: string | null;
   full_name?: string;
   name?: string;
   avatar_url?: string;
@@ -59,6 +65,7 @@ export interface SendChatMessagePayload {
   content: string;
   message_type?: 'text' | 'image' | 'document' | string;
   media_urls?: string[];
+  reply_to_id?: string;
 }
 
 export interface EditMessagePayload {
@@ -141,6 +148,7 @@ export interface ChatMessage {
   message_type: 'text' | 'image' | 'document' | string;
   content: string;
   media_urls?: string[];
+  reply_to_id?: string | null;
   reply_to?: ChatMessageReply | null;
   is_edited?: boolean;
   edited_at?: string | null;
@@ -202,7 +210,9 @@ export interface UserReadData {
 
 export interface UserPresenceData {
   user_id: string;
-  status: 'online' | 'offline' | string;
+  status?: 'online' | 'offline' | string;
+  is_online?: boolean;
+  last_seen_at?: string | null;
 }
 
 export interface WSErrorData {
