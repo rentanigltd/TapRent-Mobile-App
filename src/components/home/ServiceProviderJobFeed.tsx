@@ -79,8 +79,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     const hasActiveTrial = Boolean(
       spData && typeof spData.trial_days_remaining === 'number' && spData.trial_days_remaining > 0
     );
-    const isSubscribed = Boolean(spData?.is_subscribed);
-    return fromEntitlements || hasActiveTrial || isSubscribed;
+    return fromEntitlements || hasActiveTrial;
   }, [entitlements, spProfileRes]);
 
   const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery(
