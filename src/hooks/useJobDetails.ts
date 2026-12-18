@@ -55,8 +55,9 @@ function formatBudget(job?: JobListing): string {
 
 export function useJobDetails() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; devLock?: string }>();
   const jobId = params.id || "";
+  const isDevLocked = __DEV__ && params.devLock === "1";
   const { modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
@@ -106,6 +107,40 @@ export function useJobDetails() {
     : "";
   const proposedNote = existingApplication?.message || "";
 
+  const { data: entitlements, isLoading: isLoadingEntitlements } = useGetEntitlementsQuery(
+    undefined,
+    { refetchOnMountOrArgChange: true }
+  );
+  const { data: spProfileRes } = useGetServiceProviderProfileQuery(undefined, {
+    skip: accountType !== "Service Provider",
+    refetchOnMountOrArgChange: true,
+  });
+  const spProfile = (spProfileRes as any)?.data ?? spProfileRes;
+  const isTrialActive = Number(spProfile?.trial_days_remaining ?? 0) > 0;
+  const hasClaimedTrial = Boolean(
+    spProfile?.has_claimed_trial ||
+    spProfile?.trial_start_date ||
+    spProfile?.trial_end_date
+  );
+  const [passModalVisible, setPassModalVisible] = useState(false);
+
+  const hasJobPlugAccess = useMemo(() => {
+    if (isDevLocked) return false;
+    if (isTrialActive) return true;
+    return Boolean(
+      entitlements?.some(
+        (e) =>
+          (e.service_code === "job_plug" || e.service_code === "prime_access") &&
+          (e.has_access || e.status === "active")
+      )
+    );
+  }, [entitlements, isDevLocked, isTrialActive]);
+
+  const isPaywalled =
+    Boolean(jobData?.is_redacted) ||
+    isDevLocked ||
+    (accountType === "Service Provider" && !isLoadingEntitlements && !hasJobPlugAccess);
+
   const job: JobDetailsData = useMemo(() => {
     if (!jobData) {
       return {
@@ -128,12 +163,14 @@ export function useJobDetails() {
       };
     }
 
-    const locParts = [
-      jobData.address,
-      jobData.lga,
-      jobData.city,
-      jobData.state,
-    ].filter(Boolean);
+    const locParts = isPaywalled
+      ? [jobData.state ? `${jobData.state} (Exact address locked)` : "Location locked"]
+      : [
+          jobData.address,
+          jobData.lga,
+          jobData.city,
+          jobData.state,
+        ].filter(Boolean);
     const location = locParts.length > 0 ? locParts.join(", ") : "Nigeria";
 
     // Parse description or attachments into scope items if available
@@ -160,8 +197,10 @@ export function useJobDetails() {
       id: jobData.id,
       title: jobData.title,
       category: formatServiceProviderCategoryLabel(jobData.category),
-      clientName: resolveJobOwnerName(jobData, "Client"),
-      clientAvatar: jobData.owner?.avatar_url || "",
+      clientName: isPaywalled
+        ? "Verified Client"
+        : resolveJobOwnerName(jobData, "Client"),
+      clientAvatar: isPaywalled ? "" : jobData.owner?.avatar_url || "",
       clientRating: "4.9 ★",
       clientReviewsCount: 8,
       memberSince: "2024",
@@ -170,36 +209,12 @@ export function useJobDetails() {
       priceRange: formatBudget(jobData),
       scopeOfWork,
       description: jobData.description,
-      isRedacted: Boolean(jobData.is_redacted),
+      isRedacted: isPaywalled,
       status: jobData.status,
       ownerId: jobData.owner_id,
       applicationCount: resolveJobApplicationCount(jobData),
     };
-  }, [jobData, jobId]);
-
-  const { data: entitlements } = useGetEntitlementsQuery();
-  const { data: spProfileRes } = useGetServiceProviderProfileQuery(undefined, {
-    skip: accountType !== "Service Provider",
-  });
-  const spProfile = (spProfileRes as any)?.data ?? spProfileRes;
-  const isTrialActive = Number(spProfile?.trial_days_remaining ?? 0) > 0;
-  const hasClaimedTrial = Boolean(
-    spProfile?.has_claimed_trial ||
-    spProfile?.trial_start_date ||
-    spProfile?.trial_end_date
-  );
-  const [passModalVisible, setPassModalVisible] = useState(false);
-
-  const hasJobPlugAccess = useMemo(() => {
-    if (isTrialActive || Boolean(spProfile?.is_subscribed)) return true;
-    return Boolean(
-      entitlements?.some(
-        (e) =>
-          (e.service_code === "job_plug" || e.service_code === "prime_access") &&
-          (e.has_access || e.status === "active")
-      )
-    );
-  }, [entitlements, isTrialActive, spProfile?.is_subscribed]);
+  }, [isPaywalled, jobData, jobId]);
 
   const handleUpgradePlan = () => {
     router.push("/(app)/profile/premium" as any);
@@ -334,6 +349,10 @@ export function useJobDetails() {
   };
 
   const handleChatWithClient = async () => {
+    if (isPaywalled || !hasJobPlugAccess) {
+      setPassModalVisible(true);
+      return;
+    }
     const recipientId = job.ownerId || job.id;
     if (!recipientId) {
       modal.error({

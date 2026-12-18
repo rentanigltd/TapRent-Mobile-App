@@ -67,6 +67,8 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     { refetchOnMountOrArgChange: true }
   );
 
+  const [devSimulateLocked, setDevSimulateLocked] = useState(false);
+
   const hasJobPlugAccess = useMemo(() => {
     const fromEntitlements = Boolean(
       entitlements?.some(
@@ -82,10 +84,11 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     return fromEntitlements || hasActiveTrial;
   }, [entitlements, spProfileRes]);
 
-  const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery(
-    { status: 'published' },
-    { skip: !hasJobPlugAccess }
-  );
+  const effectiveHasJobPlugAccess =
+    __DEV__ && devSimulateLocked ? false : hasJobPlugAccess;
+  const isFeedLocked = !isLoadingEntitlements && !isLoadingSpProfile && !effectiveHasJobPlugAccess;
+
+  const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery({ status: 'published' });
 
   // Search & Filter State
   const [keyword, setKeyword] = useState('');
@@ -271,96 +274,13 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     } else {
       router.push({
         pathname: '/(app)/service-provider/job-details',
-        params: { id: job.id },
+        params: {
+          id: job.id,
+          ...(__DEV__ && devSimulateLocked ? { devLock: '1' } : {}),
+        },
       });
     }
   };
-
-  if (isLoadingEntitlements || isLoadingSpProfile) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
-        <ActivityIndicator size="large" color={Palette.primary.forestGreen} />
-        <Text style={{ marginTop: 12, fontSize: 13, fontFamily: 'P500', color: Palette.neutrals.ash }}>
-          Checking Job Plug access...
-        </Text>
-      </View>
-    );
-  }
-
-  if (!hasJobPlugAccess) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
-        <View
-          style={{
-            backgroundColor: Palette.neutrals.white,
-            borderRadius: 20,
-            padding: 24,
-            width: '100%',
-            maxWidth: 360,
-            alignItems: 'center',
-            borderWidth: 1,
-            borderColor: Palette.neutrals.border,
-          }}
-        >
-          <View
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 28,
-              backgroundColor: Palette.primary.paleGreen,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: 12,
-            }}
-          >
-            <Ionicons name="lock-closed" size={26} color={Palette.primary.forestGreen} />
-          </View>
-          <Text
-            style={{
-              fontSize: 17,
-              fontFamily: 'P700',
-              color: Palette.neutrals.ink,
-              textAlign: 'center',
-              marginBottom: 8,
-            }}
-          >
-            Job Plug Access Required
-          </Text>
-          <Text
-            style={{
-              fontSize: 13,
-              fontFamily: 'P400',
-              color: Palette.neutrals.ash,
-              textAlign: 'center',
-              lineHeight: 20,
-              marginBottom: 18,
-            }}
-          >
-            Activate a Job Plug pass or Prime Access subscription to view live client job leads and submit proposals.
-          </Text>
-          <TouchableOpacity
-            style={{
-              width: '100%',
-              backgroundColor: Palette.primary.forestGreen,
-              paddingVertical: 13,
-              borderRadius: 12,
-              alignItems: 'center',
-              flexDirection: 'row',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-            activeOpacity={0.85}
-            onPress={() => router.push('/(app)/profile/premium' as any)}
-          >
-            <Ionicons name="sparkles" size={16} color={Palette.neutrals.white} />
-            <Text style={{ fontSize: 14, fontFamily: 'P600', color: Palette.neutrals.white }}>
-              Upgrade to Job Plug
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
@@ -405,6 +325,33 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           <Ionicons name="notifications" size={14} color="#D97706" />
           <Text style={styles.alertChipText}>Set Job Alert</Text>
         </TouchableOpacity>
+
+        {__DEV__ && (
+          <TouchableOpacity
+            style={[
+              styles.alertChip,
+              devSimulateLocked
+                ? { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }
+                : { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
+            ]}
+            onPress={() => setDevSimulateLocked((prev) => !prev)}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name={devSimulateLocked ? 'lock-open' : 'lock-closed'}
+              size={13}
+              color={devSimulateLocked ? '#047857' : '#DC2626'}
+            />
+            <Text
+              style={[
+                styles.alertChipText,
+                { color: devSimulateLocked ? '#047857' : '#DC2626' },
+              ]}
+            >
+              {devSimulateLocked ? 'DEV: Unlock' : 'DEV: Test Lock'}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {hasActiveFilters && (
           <TouchableOpacity
@@ -472,72 +419,131 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
               )}
             </>
           ) : (
-            filteredJobs.map((job) => {
-              const clientName = resolveJobOwnerName(job, 'Verified Client');
-              const clientAvatar = job.owner?.avatar_url || '';
-              const timeAgo = formatJobDisplayTime(job);
-              const applicationCount = resolveJobApplicationCount(job);
-              const location = [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
-              const budgetStr = formatBudget(job);
-
-              return (
-                <TouchableOpacity
-                  key={job.id}
-                  style={styles.jobCard}
-                  activeOpacity={0.88}
-                  onPress={() => handleNavigateToDetails(job)}
+            <>
+              {isFeedLocked && (
+                <View
+                  style={{
+                    backgroundColor: '#FFFBEB',
+                    borderWidth: 1,
+                    borderColor: '#FDE68A',
+                    borderRadius: 14,
+                    padding: 14,
+                    marginBottom: 14,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  }}
                 >
-                  {/* Card Top Header */}
-                  <View style={styles.cardHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <View style={styles.timeBadge}>
-                        <Text style={styles.timeBadgeText}>{timeAgo}</Text>
-                      </View>
-                      {applicationCount !== null && (
-                        <View style={styles.timeBadge}>
-                          <Text style={styles.timeBadgeText}>
-                            {formatJobApplicationCountLabel(job)}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-
-                    <View style={styles.clientMeta}>
-                      <Text style={styles.clientName}>{clientName}</Text>
-                      <UserAvatar name={clientName} avatarUrl={clientAvatar} size={28} />
-                    </View>
-                  </View>
-
-                  {/* Job Title */}
-                  <Text style={styles.jobTitle}>{job.title}</Text>
-
-                  {/* Location & Price */}
-                  <View style={styles.infoRow}>
-                    <View style={styles.locationFlex}>
-                      <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
-                      <Text style={styles.locationText} numberOfLines={1}>
-                        {location}
+                  <View style={{ flex: 1 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                      <Ionicons name="lock-closed" size={14} color="#B45309" />
+                      <Text style={{ fontSize: 13, fontFamily: 'P700', color: '#92400E' }}>
+                        Job Plug Pass Required
                       </Text>
                     </View>
-
-                    <View style={styles.priceTagRow}>
-                      <Ionicons name="pricetag-outline" size={14} color={Palette.primary.darkGreen} />
-                      <Text style={styles.priceText}>{budgetStr}</Text>
-                    </View>
+                    <Text style={{ fontSize: 11, fontFamily: 'P400', color: '#92400E', lineHeight: 16 }}>
+                      Client details, exact address, messaging &amp; quoting are locked until you activate Job Plug.
+                    </Text>
                   </View>
-
-                  {/* Action Row */}
                   <TouchableOpacity
-                    style={styles.applyBtn}
+                    style={{
+                      backgroundColor: Palette.primary.forestGreen,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 9,
+                    }}
                     activeOpacity={0.85}
+                    onPress={() => router.push('/(app)/profile/premium' as any)}
+                  >
+                    <Text style={{ fontSize: 12, fontFamily: 'P600', color: Palette.neutrals.white }}>
+                      Upgrade
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+              {filteredJobs.map((job) => {
+                const clientName = isFeedLocked
+                  ? 'Verified Client'
+                  : resolveJobOwnerName(job, 'Verified Client');
+                const clientAvatar = isFeedLocked ? '' : job.owner?.avatar_url || '';
+                const timeAgo = formatJobDisplayTime(job);
+                const applicationCount = resolveJobApplicationCount(job);
+                const location = isFeedLocked
+                  ? `${job.state || 'Nigeria'} • Address locked`
+                  : [job.city, job.state].filter(Boolean).join(', ') || 'Nigeria';
+                const budgetStr = formatBudget(job);
+
+                return (
+                  <TouchableOpacity
+                    key={job.id}
+                    style={styles.jobCard}
+                    activeOpacity={0.88}
                     onPress={() => handleNavigateToDetails(job)}
                   >
-                    <Text style={styles.applyBtnText}>View & Quote</Text>
-                    <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
+                    {/* Card Top Header */}
+                    <View style={styles.cardHeader}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <View style={styles.timeBadge}>
+                          <Text style={styles.timeBadgeText}>{timeAgo}</Text>
+                        </View>
+                        {applicationCount !== null && (
+                          <View style={styles.timeBadge}>
+                            <Text style={styles.timeBadgeText}>
+                              {formatJobApplicationCountLabel(job)}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+
+                      <View style={styles.clientMeta}>
+                        {isFeedLocked && (
+                          <Ionicons name="lock-closed" size={12} color="#B45309" />
+                        )}
+                        <Text style={styles.clientName}>{clientName}</Text>
+                        <UserAvatar name={clientName} avatarUrl={clientAvatar} size={28} />
+                      </View>
+                    </View>
+
+                    {/* Job Title */}
+                    <Text style={styles.jobTitle}>{job.title}</Text>
+
+                    {/* Location & Price */}
+                    <View style={styles.infoRow}>
+                      <View style={styles.locationFlex}>
+                        <Ionicons name="location-outline" size={14} color={Palette.neutrals.ash} />
+                        <Text style={styles.locationText} numberOfLines={1}>
+                          {location}
+                        </Text>
+                      </View>
+
+                      <View style={styles.priceTagRow}>
+                        <Ionicons name="pricetag-outline" size={14} color={Palette.primary.darkGreen} />
+                        <Text style={styles.priceText}>{budgetStr}</Text>
+                      </View>
+                    </View>
+
+                    {/* Action Row */}
+                    <TouchableOpacity
+                      style={[
+                        styles.applyBtn,
+                        isFeedLocked && { backgroundColor: '#1E293B' },
+                      ]}
+                      activeOpacity={0.85}
+                      onPress={() => handleNavigateToDetails(job)}
+                    >
+                      {isFeedLocked && (
+                        <Ionicons name="lock-closed" size={14} color={Palette.neutrals.white} />
+                      )}
+                      <Text style={styles.applyBtnText}>
+                        {isFeedLocked ? 'Unlock to View & Quote' : 'View & Quote'}
+                      </Text>
+                      <Ionicons name="arrow-forward" size={16} color={Palette.neutrals.white} />
+                    </TouchableOpacity>
                   </TouchableOpacity>
-                </TouchableOpacity>
-              );
-            })
+                );
+              })}
+            </>
           )}
         </ScrollView>
       )}

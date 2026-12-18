@@ -36,10 +36,13 @@ export default function SupportTicketDetailScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const ticketId = typeof id === 'string' ? id : '';
 
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const [replyTicket, { isLoading: isSending }] = useReplySupportTicketMutation();
+  const [replyText, setReplyText] = useState('');
+
   const {
     data: detailRes,
     isLoading,
-    isFetching,
     refetch,
   } = useGetSupportTicketByIdQuery(ticketId, {
     skip: !ticketId,
@@ -50,15 +53,21 @@ export default function SupportTicketDetailScreen() {
     refetchOnReconnect: true,
   });
 
-  const [replyTicket, { isLoading: isSending }] = useReplySupportTicketMutation();
-  const [replyText, setReplyText] = useState('');
-
   const ticket = detailRes?.data?.ticket;
   const messages: SupportTicketMessage[] = (detailRes?.data?.messages ?? []).filter(
     (m) => !m.is_internal_note
   );
   const isClosed =
     ticket?.status === 'closed' || ticket?.status === 'resolved';
+
+  const handleManualRefresh = useCallback(async () => {
+    setIsManualRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setIsManualRefreshing(false);
+    }
+  }, [refetch]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -174,8 +183,8 @@ export default function SupportTicketDetailScreen() {
             contentContainerStyle={styles.messagesList}
             refreshControl={
               <RefreshControl
-                refreshing={isFetching && !isLoading}
-                onRefresh={() => void refetch()}
+                refreshing={isManualRefreshing}
+                onRefresh={() => void handleManualRefresh()}
                 tintColor={Palette.primary.forestGreen}
               />
             }
