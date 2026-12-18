@@ -1,6 +1,8 @@
 import { JobFeedFilterModal } from '@/components/home/sp-feed/job-feed-filter-modal';
 import { Palette, SpacingScale, Typography } from '@/constants/theme';
+import { useGetEntitlementsQuery } from '@/services/billingApi';
 import { useGetJobsQuery } from '@/services/jobsApi';
+import { useGetServiceProviderProfileQuery } from '@/services/serviceProviderApi';
 import { JobListing } from '@/types/job';
 import { UserAvatar } from '@/utils/avatar';
 import {
@@ -56,7 +58,35 @@ interface ServiceProviderJobFeedProps {
 export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedProps) {
   const router = useRouter();
   const { toast, modal } = useToast();
-  const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery({ status: 'published' });
+  const { data: entitlements, isLoading: isLoadingEntitlements } = useGetEntitlementsQuery(
+    undefined,
+    { refetchOnMountOrArgChange: true }
+  );
+  const { data: spProfileRes, isLoading: isLoadingSpProfile } = useGetServiceProviderProfileQuery(
+    undefined,
+    { refetchOnMountOrArgChange: true }
+  );
+
+  const hasJobPlugAccess = useMemo(() => {
+    const fromEntitlements = Boolean(
+      entitlements?.some(
+        (e) =>
+          (e.service_code === 'job_plug' || e.service_code === 'prime_access') &&
+          (e.has_access || e.status === 'active')
+      )
+    );
+    const spData = spProfileRes?.data;
+    const hasActiveTrial = Boolean(
+      spData && typeof spData.trial_days_remaining === 'number' && spData.trial_days_remaining > 0
+    );
+    const isSubscribed = Boolean(spData?.is_subscribed);
+    return fromEntitlements || hasActiveTrial || isSubscribed;
+  }, [entitlements, spProfileRes]);
+
+  const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery(
+    { status: 'published' },
+    { skip: !hasJobPlugAccess }
+  );
 
   // Search & Filter State
   const [keyword, setKeyword] = useState('');
@@ -79,8 +109,13 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
 
   // Job Alert criteria
   const [alertProfession, setAlertProfession] = useState('Plumber / Pipe Fitter');
-  const [alertCity, setAlertCity] = useState('Ikeja');
+  const [alertCity, setAlertCity] = useState('');
   const [alertMinBudget, setAlertMinBudget] = useState('20,000');
+
+  // Clear previously typed city whenever the selected state changes
+  useEffect(() => {
+    setAlertCity('');
+  }, [alertState]);
 
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { height: windowHeight } = useWindowDimensions();
@@ -213,9 +248,11 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
 
   const handleSaveJobAlert = () => {
     setJobAlertModalVisible(false);
+    const locationLabel =
+      [alertCity.trim(), alertState.trim()].filter(Boolean).join(', ') || 'your service area';
     modal.success({
       title: 'Location Job Alerts Active',
-      message: `You will automatically receive push and in-app alerts whenever new ${alertProfession} jobs are published in ${alertCity || alertState || 'your service area'}.`,
+      message: `You will automatically receive push and in-app alerts whenever new ${alertProfession} jobs are published in ${locationLabel}.`,
     });
   };
 
@@ -239,6 +276,92 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
       });
     }
   };
+
+  if (isLoadingEntitlements || isLoadingSpProfile) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
+        <ActivityIndicator size="large" color={Palette.primary.forestGreen} />
+        <Text style={{ marginTop: 12, fontSize: 13, fontFamily: 'P500', color: Palette.neutrals.ash }}>
+          Checking Job Plug access...
+        </Text>
+      </View>
+    );
+  }
+
+  if (!hasJobPlugAccess) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
+        <View
+          style={{
+            backgroundColor: Palette.neutrals.white,
+            borderRadius: 20,
+            padding: 24,
+            width: '100%',
+            maxWidth: 360,
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: Palette.neutrals.border,
+          }}
+        >
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              backgroundColor: Palette.primary.paleGreen,
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: 12,
+            }}
+          >
+            <Ionicons name="lock-closed" size={26} color={Palette.primary.forestGreen} />
+          </View>
+          <Text
+            style={{
+              fontSize: 17,
+              fontFamily: 'P700',
+              color: Palette.neutrals.ink,
+              textAlign: 'center',
+              marginBottom: 8,
+            }}
+          >
+            Job Plug Access Required
+          </Text>
+          <Text
+            style={{
+              fontSize: 13,
+              fontFamily: 'P400',
+              color: Palette.neutrals.ash,
+              textAlign: 'center',
+              lineHeight: 20,
+              marginBottom: 18,
+            }}
+          >
+            Activate a Job Plug pass or Prime Access subscription to view live client job leads and submit proposals.
+          </Text>
+          <TouchableOpacity
+            style={{
+              width: '100%',
+              backgroundColor: Palette.primary.forestGreen,
+              paddingVertical: 13,
+              borderRadius: 12,
+              alignItems: 'center',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              gap: 8,
+            }}
+            activeOpacity={0.85}
+            onPress={() => router.push('/(app)/profile/premium' as any)}
+          >
+            <Ionicons name="sparkles" size={16} color={Palette.neutrals.white} />
+            <Text style={{ fontSize: 14, fontFamily: 'P600', color: Palette.neutrals.white }}>
+              Upgrade to Job Plug
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

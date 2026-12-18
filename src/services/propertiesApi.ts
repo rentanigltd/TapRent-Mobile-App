@@ -215,6 +215,8 @@ export const normalizeProperty = (item: any): Property => {
     landmark:
       (typeof item.location === 'object' ? item.location?.landmark : undefined) ||
       item.landmark ||
+      (item.address as any)?.landmark ||
+      (item.address as any)?.nearest_bus_stop ||
       details.landmark ||
       undefined,
     estate_name:

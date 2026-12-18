@@ -93,23 +93,36 @@ export default function ProfileScreen() {
           ? 'service_provider'
           : undefined;
   const { data: reviewsRes } = useGetReviewsQuery(
-    { targetType: reviewTargetType!, targetId: profileUserId, limit: 1 },
-    { skip: !profileUserId || !reviewTargetType },
+    { targetType: reviewTargetType!, targetId: profileUserId, limit: 20 },
+    { skip: !profileUserId || !reviewTargetType, refetchOnMountOrArgChange: true },
+  );
+  const fetchedReviewsList: any[] =
+    (reviewsRes as any)?.data?.reviews ||
+    (Array.isArray((reviewsRes as any)?.data) ? (reviewsRes as any).data : []) ||
+    [];
+  const computedAvgFromList =
+    fetchedReviewsList.length > 0
+      ? fetchedReviewsList.reduce((acc, r) => acc + (Number(r?.rating) || 0), 0) /
+        fetchedReviewsList.length
+      : undefined;
+  const resolvedTotalReviews = Number(
+    (reviewsRes as any)?.data?.total_reviews ??
+    (reviewsRes as any)?.total_reviews ??
+    (fetchedReviewsList.length > 0 ? fetchedReviewsList.length : undefined) ??
+    agentData?.total_reviews ??
+    0,
   );
   const resolvedProfileRating = Number(
     (reviewsRes as any)?.data?.average_rating ??
     (reviewsRes as any)?.average_rating ??
-    (accountType === 'Agent'
-      ? agentData?.rating
-      : accountType === 'Service Provider'
-        ? serviceProviderData?.rating
-        : 0) ??
-    0,
-  );
-  const resolvedTotalReviews = Number(
-    (reviewsRes as any)?.data?.total_reviews ??
-    (reviewsRes as any)?.total_reviews ??
-    agentData?.total_reviews ??
+    computedAvgFromList ??
+    (resolvedTotalReviews > 0
+      ? accountType === 'Agent'
+        ? agentData?.rating
+        : accountType === 'Service Provider'
+          ? serviceProviderData?.rating
+          : 0
+      : 0) ??
     0,
   );
 

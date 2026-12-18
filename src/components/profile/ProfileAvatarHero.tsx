@@ -87,19 +87,34 @@ export const ProfileAvatarHero: React.FC<ProfileAvatarHeroProps> = ({
       {joinedDate && <Text style={styles.joinedDateText}>{joinedDate}</Text>}
 
       {/* Star Rating */}
-      {ratingStars > 0 && (
-        <View style={styles.starsRow}>
-          {[1, 2, 3, 4, 5].map((starIndex) => {
-            const iconName =
-              ratingStars >= starIndex
-                ? 'star'
-                : ratingStars >= starIndex - 0.5
-                  ? 'star-half'
-                  : 'star-outline';
-            return <Ionicons key={starIndex} name={iconName} size={14} color="#F59E0B" />;
-          })}
-        </View>
-      )}
+      <View style={styles.starsRow}>
+        {[1, 2, 3, 4, 5].map((starIndex) => {
+          const iconName =
+            ratingStars >= starIndex
+              ? 'star'
+              : ratingStars >= starIndex - 0.5
+                ? 'star-half'
+                : 'star-outline';
+          return (
+            <Ionicons
+              key={starIndex}
+              name={iconName}
+              size={14}
+              color={ratingStars > 0 ? '#F59E0B' : '#D1D5DB'}
+            />
+          );
+        })}
+        <Text
+          style={{
+            marginLeft: 6,
+            fontSize: 12,
+            fontFamily: 'P600',
+            color: ratingStars > 0 ? Palette.neutrals.ink : Palette.neutrals.ash,
+          }}
+        >
+          {ratingStars > 0 ? ratingStars.toFixed(1) : 'No ratings yet'}
+        </Text>
+      </View>
     </View>
   );
 };

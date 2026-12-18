@@ -9,6 +9,7 @@ import {
 } from '@/constants/theme';
 import { useGetAgentPublicProfileQuery } from '@/services/agentApi';
 import { useCreateConversationMutation } from '@/services/chatApi';
+import { useGetReviewsQuery } from '@/services/reviewApi';
 import { UserAvatar } from '@/utils/avatar';
 import { useToast } from '@omnitoast/native';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -58,13 +59,35 @@ export default function PublicAgentProfileScreen() {
     profile?.is_email_verified ||
     profile?.is_phone_verified;
 
-  const rawTotalReviews = (profile as any)?.total_reviews ?? (profile as any)?.reviews_count;
+  const resolvedAgentTargetId = profile?.user_id || profile?.id || id || '';
+  const { data: agentReviewsRes } = useGetReviewsQuery(
+    { targetType: 'agent', targetId: resolvedAgentTargetId, limit: 1 },
+    { skip: !resolvedAgentTargetId }
+  );
+
+  const liveAvgRating =
+    typeof (agentReviewsRes as any)?.data?.average_rating === 'number'
+      ? (agentReviewsRes as any).data.average_rating
+      : typeof (agentReviewsRes as any)?.average_rating === 'number'
+        ? (agentReviewsRes as any).average_rating
+        : undefined;
+  const liveTotalReviews =
+    typeof (agentReviewsRes as any)?.data?.total_reviews === 'number'
+      ? (agentReviewsRes as any).data.total_reviews
+      : typeof (agentReviewsRes as any)?.total_reviews === 'number'
+        ? (agentReviewsRes as any).total_reviews
+        : undefined;
+
+  const rawTotalReviews =
+    liveTotalReviews ?? (profile as any)?.total_reviews ?? (profile as any)?.reviews_count;
   const rawRating =
-    typeof (profile as any)?.average_rating === 'number'
-      ? (profile as any).average_rating
-      : typeof profile?.rating === 'number'
-        ? profile.rating
-        : null;
+    liveAvgRating !== undefined
+      ? liveAvgRating
+      : typeof (profile as any)?.average_rating === 'number'
+        ? (profile as any).average_rating
+        : typeof profile?.rating === 'number'
+          ? profile.rating
+          : null;
   const rating: number | null =
     rawRating !== null &&
     rawRating > 0 &&

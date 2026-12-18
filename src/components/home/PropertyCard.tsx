@@ -204,7 +204,19 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
               >
                 {priceDisplay}
               </Text>
-              {isShortLet && <Text style={styles.priceUnit}>/night</Text>}
+              {isShortLet || property.pricing_model === 'daily' ? (
+                <Text style={styles.priceUnit}>/day</Text>
+              ) : property.pricing_model === 'monthly' ? (
+                <Text style={styles.priceUnit}>/mo</Text>
+              ) : property.pricing_model === 'quarterly' ? (
+                <Text style={styles.priceUnit}>/3 mos</Text>
+              ) : property.pricing_model === 'biannual' ? (
+                <Text style={styles.priceUnit}>/6 mos</Text>
+              ) : property.pricing_model === 'per_sqm_per_annum' ? (
+                <Text style={styles.priceUnit}>/sqm/yr</Text>
+              ) : property.status !== 'for_sale' ? (
+                <Text style={styles.priceUnit}>/yr</Text>
+              ) : null}
             </View>
             {Boolean(property.listing_id) && (
               <Text
@@ -239,7 +251,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = React.memo(
                 color={Palette.neutrals.ash}
               />
               <Text style={styles.locationText} numberOfLines={1}>
-                {locationDisplay}
+                {property.landmark
+                  ? `${locationDisplay} • Near ${property.landmark}`
+                  : locationDisplay}
               </Text>
             </View>
           )}

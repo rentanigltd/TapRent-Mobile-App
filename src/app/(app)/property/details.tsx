@@ -689,11 +689,17 @@ const PropertyDetails = () => {
                         <Text style={styles.packageLabel}>
                             {property.status === 'for_sale'
                                 ? 'Sale Price'
-                                : property.pricing_model === 'monthly'
-                                    ? 'Monthly Rent'
-                                    : property.pricing_model === 'per_sqm_per_annum'
-                                        ? 'Rate Per Sqm / Annum'
-                                        : 'Annual Rent'}
+                                : property.pricing_model === 'daily' || isShortLet
+                                    ? 'Daily Rate'
+                                    : property.pricing_model === 'monthly'
+                                        ? 'Monthly Rent'
+                                        : property.pricing_model === 'quarterly'
+                                            ? '3-Month Rent'
+                                            : property.pricing_model === 'biannual'
+                                                ? '6-Month Rent'
+                                                : property.pricing_model === 'per_sqm_per_annum'
+                                                    ? 'Rate Per Sqm / Annum'
+                                                    : 'Annual Rent'}
                         </Text>
                         <Text style={styles.packageValue}>{property.price}</Text>
                     </View>

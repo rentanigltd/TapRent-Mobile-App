@@ -1294,7 +1294,23 @@ export function useCreateListing() {
         agency_fee: numericAgencyFee,
         other_specifications: {
           custom_category: resolvedOtherCategory,
-          specifications: {},
+          specifications: {
+            ...(parseInt(bedrooms, 10) > 0 ? { bedrooms: parseInt(bedrooms, 10) } : {}),
+            ...(parseInt(bathrooms, 10) > 0 ? { bathrooms: parseInt(bathrooms, 10) } : {}),
+            is_serviced: hasModernFacilities,
+            is_furnished: isFurnished,
+            has_parking: hasParking,
+            parking_spaces: parseInt(parkingSpaces, 10) || 0,
+            is_fenced: isFenced,
+            has_security: hasSecurityGuard,
+            power_backup: hoursOfLight,
+            water_source: waterSystem,
+            compound_type: compound,
+            service_charge: numericServiceCharge,
+            caution_fee: numericCautionFee,
+            agency_fee_percent: agencyFeePercent,
+            legal_fee_percent: legalFeePercent,
+          },
         },
       } as CreateOthersListingPayload;
     }

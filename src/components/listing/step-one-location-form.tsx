@@ -286,7 +286,7 @@ export function StepOneLocationForm({
             value={
               (listingType === "commercial" || listingType === "others") &&
               category &&
-              !currentSubtypes.includes(category)
+              !baseSubtypes.includes(category)
                 ? listingType === "commercial"
                   ? "Custom / Other Commercial"
                   : "Custom / Other Property"
@@ -302,7 +302,7 @@ export function StepOneLocationForm({
       {(listingType === "others" || listingType === "commercial") &&
         (category === "Custom / Other Property" ||
           category === "Custom / Other Commercial" ||
-          (Boolean(category) && !currentSubtypes.includes(category))) && (
+          (Boolean(category) && !baseSubtypes.includes(category))) && (
           <View style={styles.row}>
             <View style={styles.fieldFull}>
               <Text style={styles.label}>

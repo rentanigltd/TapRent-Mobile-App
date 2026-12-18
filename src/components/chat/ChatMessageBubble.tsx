@@ -104,10 +104,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
   };
 
   return (
-    <TouchableOpacity
-      activeOpacity={isSelected ? 0.9 : 1}
-      onLongPress={onLongPress}
-      onPress={isSelected ? onPress : undefined}
+    <View
       style={[
         styles.rowContainer,
         isSender ? styles.rowSender : styles.rowReceiver,
@@ -141,7 +138,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           </View>
         )}
 
-        {/* Media Images */}
+        {/* Media Images — outside any parent TouchableOpacity so single-tap always opens immediately */}
         {(() => {
           const rawMedia = message.media_urls || ((message as any).media_url ? [(message as any).media_url] : []);
           const mediaList = Array.isArray(rawMedia) ? rawMedia.filter(Boolean) : [];
@@ -151,7 +148,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
               {mediaList.map((url, idx) => (
                 <Pressable
                   key={idx}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   onPress={() => {
                     if (isSelected) {
                       onPress?.();
@@ -160,7 +157,8 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
                     }
                   }}
                   onLongPress={onLongPress}
-                  style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+                  delayLongPress={350}
+                  style={({ pressed }) => [pressed && { opacity: 0.82 }]}
                   accessibilityRole="imagebutton"
                   accessibilityLabel="View photo"
                 >
@@ -171,7 +169,12 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           );
         })()}
 
-        {/* Message Text */}
+        {/* Message Text & Metadata */}
+        <Pressable
+          onLongPress={onLongPress}
+          onPress={isSelected ? onPress : undefined}
+          delayLongPress={350}
+        >
         <Text
           style={[
             styles.messageText,
@@ -194,8 +197,9 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           </Text>
           {renderStatusIcon()}
         </View>
+        </Pressable>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 });
 
