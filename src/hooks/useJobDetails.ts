@@ -55,9 +55,8 @@ function formatBudget(job?: JobListing): string {
 
 export function useJobDetails() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; devLock?: string }>();
+  const params = useLocalSearchParams<{ id?: string }>();
   const jobId = params.id || "";
-  const isDevLocked = __DEV__ && params.devLock === "1";
   const { modal } = useToast();
   const user = useSelector(selectUser);
   const accountType = useSelector(selectAccountType);
@@ -125,7 +124,6 @@ export function useJobDetails() {
   const [passModalVisible, setPassModalVisible] = useState(false);
 
   const hasJobPlugAccess = useMemo(() => {
-    if (isDevLocked) return false;
     if (isTrialActive) return true;
     return Boolean(
       entitlements?.some(
@@ -134,11 +132,10 @@ export function useJobDetails() {
           (e.has_access || e.status === "active")
       )
     );
-  }, [entitlements, isDevLocked, isTrialActive]);
+  }, [entitlements, isTrialActive]);
 
   const isPaywalled =
     Boolean(jobData?.is_redacted) ||
-    isDevLocked ||
     (accountType === "Service Provider" && !isLoadingEntitlements && !hasJobPlugAccess);
 
   const job: JobDetailsData = useMemo(() => {

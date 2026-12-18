@@ -67,8 +67,6 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     { refetchOnMountOrArgChange: true }
   );
 
-  const [devSimulateLocked, setDevSimulateLocked] = useState(false);
-
   const hasJobPlugAccess = useMemo(() => {
     const fromEntitlements = Boolean(
       entitlements?.some(
@@ -84,9 +82,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     return fromEntitlements || hasActiveTrial;
   }, [entitlements, spProfileRes]);
 
-  const effectiveHasJobPlugAccess =
-    __DEV__ && devSimulateLocked ? false : hasJobPlugAccess;
-  const isFeedLocked = !isLoadingEntitlements && !isLoadingSpProfile && !effectiveHasJobPlugAccess;
+  const isFeedLocked = !isLoadingEntitlements && !isLoadingSpProfile && !hasJobPlugAccess;
 
   const { data: jobs, isLoading, isFetching, refetch } = useGetJobsQuery({ status: 'published' });
 
@@ -274,10 +270,7 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
     } else {
       router.push({
         pathname: '/(app)/service-provider/job-details',
-        params: {
-          id: job.id,
-          ...(__DEV__ && devSimulateLocked ? { devLock: '1' } : {}),
-        },
+        params: { id: job.id },
       });
     }
   };
@@ -325,33 +318,6 @@ export function ServiceProviderJobFeed({ onApplyJob }: ServiceProviderJobFeedPro
           <Ionicons name="notifications" size={14} color="#D97706" />
           <Text style={styles.alertChipText}>Set Job Alert</Text>
         </TouchableOpacity>
-
-        {__DEV__ && (
-          <TouchableOpacity
-            style={[
-              styles.alertChip,
-              devSimulateLocked
-                ? { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }
-                : { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
-            ]}
-            onPress={() => setDevSimulateLocked((prev) => !prev)}
-            activeOpacity={0.8}
-          >
-            <Ionicons
-              name={devSimulateLocked ? 'lock-open' : 'lock-closed'}
-              size={13}
-              color={devSimulateLocked ? '#047857' : '#DC2626'}
-            />
-            <Text
-              style={[
-                styles.alertChipText,
-                { color: devSimulateLocked ? '#047857' : '#DC2626' },
-              ]}
-            >
-              {devSimulateLocked ? 'DEV: Unlock' : 'DEV: Test Lock'}
-            </Text>
-          </TouchableOpacity>
-        )}
 
         {hasActiveFilters && (
           <TouchableOpacity
