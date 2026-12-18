@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   joinedDateText: {
     fontFamily: 'P400',
     fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: Palette.primary.deepForest,
     marginBottom: 4,
   },
   starsRow: {
