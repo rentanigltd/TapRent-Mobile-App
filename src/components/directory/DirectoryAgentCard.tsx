@@ -43,7 +43,8 @@ export const DirectoryAgentCard: React.FC<DirectoryAgentCardProps> = React.memo(
   const rating: number | null =
     rawRating !== null &&
       rawRating > 0 &&
-      (typeof rawTotalReviews !== 'number' || rawTotalReviews > 0)
+      typeof rawTotalReviews === 'number' &&
+      rawTotalReviews > 0
       ? rawRating
       : null;
 
