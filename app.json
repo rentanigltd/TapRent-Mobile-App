@@ -5,11 +5,11 @@
     "owner": "rentas-nig-ltd",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/app-logo.jpg",
+    "icon": "./assets/images/icon.png",
     "scheme": "rentamobileapp",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/app-logo.jpg",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.taprent.mobileapp",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "This app requires access to your photo library to upload property photos and identity KYC documents.",
@@ -20,9 +20,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/app-logo.jpg",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/app-logo.jpg"
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
@@ -40,7 +38,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/app-logo.jpg"
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
