@@ -37,6 +37,9 @@ export function useConversations(options?: UseConversationsOptions) {
 
   const wsDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // WebSocket hook: provides real-time event notifications & connection state
+  const { isConnected, latestMessage, editedMessage, deletedMessageId } = useChatWebSocket();
+
   // RTK Query: Single source of truth for conversation list (merged by chatApi)
   const queryArgs = useMemo(() => ({ page: currentPage, limit: pageSize }), [currentPage, pageSize]);
   const {
@@ -47,13 +50,11 @@ export function useConversations(options?: UseConversationsOptions) {
     error,
     refetch,
   } = useGetConversationsQuery(queryArgs, {
-    pollingInterval: 15000,
+    pollingInterval: isConnected ? 0 : 30000,
+    skipPollingIfUnfocused: true,
     refetchOnFocus: true,
     refetchOnReconnect: true,
   });
-
-  // WebSocket hook: provides real-time event notifications
-  const { latestMessage, editedMessage, deletedMessageId } = useChatWebSocket();
 
   // Derived dataset from RTK Query cache
   const totalPages = responseData?.data?.total_pages ?? 1;
@@ -203,7 +204,8 @@ export function useConversations(options?: UseConversationsOptions) {
     : undefined;
 
   const isFetchingMore = isFetching && currentPage > 1;
-  const isRefreshingList = isRefreshing || (isFetching && currentPage === 1 && rawConversations.length > 0);
+  // Only animate RefreshControl on explicit manual pull-to-refresh; background WS/focus syncs stay silent
+  const isRefreshingList = isRefreshing;
   const isLoadingInitial = isLoading && rawConversations.length === 0;
   const isErrorInitial = isError && rawConversations.length === 0;
 
