@@ -133,14 +133,12 @@ export default function MessageDetailScreen() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.messagesListContent}
             showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
+            keyboardShouldPersistTaps="always"
             keyboardDismissMode={
               Platform.OS === 'ios' ? 'interactive' : 'on-drag'
             }
             onContentSizeChange={() => {
-              if (isKeyboardVisible) {
-                chat.flatListRef.current?.scrollToEnd({ animated: true });
-              }
+              chat.flatListRef.current?.scrollToEnd({ animated: isKeyboardVisible });
             }}
             ListHeaderComponent={<ChatDateHeader date="Today" />}
             ListFooterComponent={
@@ -270,7 +268,8 @@ const styles = StyleSheet.create({
     backgroundColor: Surface.canvas,
   },
   messagesListContent: {
-    paddingVertical: SpacingScale.sm,
+    paddingTop: SpacingScale.sm,
+    paddingBottom: SpacingScale.xl,
     paddingHorizontal: SpacingScale.xs,
   },
   typingIndicatorWrapper: {

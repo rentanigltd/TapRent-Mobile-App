@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { TouchableOpacity as RNGHTouchableOpacity } from 'react-native-gesture-handler';
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage;
@@ -146,8 +147,9 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           return (
             <View style={styles.mediaContainer}>
               {mediaList.map((url, idx) => (
-                <Pressable
+                <RNGHTouchableOpacity
                   key={idx}
+                  activeOpacity={0.82}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   onPress={() => {
                     if (isSelected) {
@@ -158,12 +160,11 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
                   }}
                   onLongPress={onLongPress}
                   delayLongPress={350}
-                  style={({ pressed }) => [pressed && { opacity: 0.82 }]}
                   accessibilityRole="imagebutton"
                   accessibilityLabel="View photo"
                 >
                   <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
-                </Pressable>
+                </RNGHTouchableOpacity>
               ))}
             </View>
           );
