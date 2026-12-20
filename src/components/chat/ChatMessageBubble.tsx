@@ -12,74 +12,43 @@ import {
   View,
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 
 interface ChatMediaImageProps {
   url: string;
   onTap: (url: string) => void;
-  onLongPress?: () => void;
 }
 
 const ChatMediaImage: React.FC<ChatMediaImageProps> = React.memo(({
   url,
   onTap,
-  onLongPress,
 }) => {
-  const pressedOpacity = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: pressedOpacity.value,
-  }));
-
-  const gesture = useMemo(() => {
-    const tapGesture = Gesture.Tap()
-      .numberOfTaps(1)
-      .maxDistance(18)
-      .maxDuration(450)
-      .hitSlop(8)
-      .onBegin(() => {
-        pressedOpacity.value = withTiming(0.82, { duration: 80 });
-      })
-      .onEnd((_event, success) => {
-        if (success) {
-          runOnJS(onTap)(url);
-        }
-      })
-      .onFinalize(() => {
-        pressedOpacity.value = withTiming(1, { duration: 120 });
-      });
-
-    if (!onLongPress) {
-      return tapGesture;
-    }
-
-    const longPressGesture = Gesture.LongPress()
-      .minDuration(400)
-      .maxDistance(18)
-      .onStart(() => {
-        runOnJS(onLongPress)();
-      });
-
-    // Exclusive ensures a short single-finger tap fires immediately on lift,
-    // while holding for >= 400ms triggers message selection without opening the image.
-    return Gesture.Exclusive(longPressGesture, tapGesture);
-  }, [onLongPress, onTap, pressedOpacity, url]);
+  // Single, uncontested Tap gesture with runOnJS(true) — no Exclusive(LongPress)
+  // wait state and no worklet hop, so a normal 1-finger tap opens immediately.
+  const tapGesture = useMemo(
+    () =>
+      Gesture.Tap()
+        .numberOfTaps(1)
+        .maxDistance(28)
+        .maxDuration(600)
+        .hitSlop(12)
+        .runOnJS(true)
+        .onEnd((_event, success) => {
+          if (success) {
+            onTap(url);
+          }
+        }),
+    [onTap, url]
+  );
 
   return (
-    <GestureDetector gesture={gesture}>
-      <Animated.View
+    <GestureDetector gesture={tapGesture}>
+      <View
         collapsable={false}
-        style={animatedStyle}
         accessibilityRole="imagebutton"
         accessibilityLabel="View photo"
       >
         <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
-      </Animated.View>
+      </View>
     </GestureDetector>
   );
 });
@@ -239,7 +208,6 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
                   key={`${url}-${idx}`}
                   url={url}
                   onTap={handleMediaTap}
-                  onLongPress={onLongPress}
                 />
               ))}
             </View>
