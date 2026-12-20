@@ -1,7 +1,7 @@
 import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import type { ChatMessage } from '@/types/message';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -11,7 +11,80 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { TouchableOpacity as RNGHTouchableOpacity } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+
+interface ChatMediaImageProps {
+  url: string;
+  onTap: (url: string) => void;
+  onLongPress?: () => void;
+}
+
+const ChatMediaImage: React.FC<ChatMediaImageProps> = React.memo(({
+  url,
+  onTap,
+  onLongPress,
+}) => {
+  const pressedOpacity = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: pressedOpacity.value,
+  }));
+
+  const gesture = useMemo(() => {
+    const tapGesture = Gesture.Tap()
+      .numberOfTaps(1)
+      .maxDistance(18)
+      .maxDuration(450)
+      .hitSlop(8)
+      .onBegin(() => {
+        pressedOpacity.value = withTiming(0.82, { duration: 80 });
+      })
+      .onEnd((_event, success) => {
+        if (success) {
+          runOnJS(onTap)(url);
+        }
+      })
+      .onFinalize(() => {
+        pressedOpacity.value = withTiming(1, { duration: 120 });
+      });
+
+    if (!onLongPress) {
+      return tapGesture;
+    }
+
+    const longPressGesture = Gesture.LongPress()
+      .minDuration(400)
+      .maxDistance(18)
+      .onStart(() => {
+        runOnJS(onLongPress)();
+      });
+
+    // Exclusive ensures a short single-finger tap fires immediately on lift,
+    // while holding for >= 400ms triggers message selection without opening the image.
+    return Gesture.Exclusive(longPressGesture, tapGesture);
+  }, [onLongPress, onTap, pressedOpacity, url]);
+
+  return (
+    <GestureDetector gesture={gesture}>
+      <Animated.View
+        collapsable={false}
+        style={animatedStyle}
+        accessibilityRole="imagebutton"
+        accessibilityLabel="View photo"
+      >
+        <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
+      </Animated.View>
+    </GestureDetector>
+  );
+});
+
+ChatMediaImage.displayName = 'ChatMediaImage';
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage;
@@ -35,6 +108,17 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
   const isSender = message.isSender;
   const isDeleted = message.is_deleted;
   const resolvedStatus = status || message.status;
+
+  const handleMediaTap = useCallback(
+    (url: string) => {
+      if (isSelected) {
+        onPress?.();
+      } else if (onImagePress) {
+        onImagePress(url);
+      }
+    },
+    [isSelected, onImagePress, onPress]
+  );
 
   if (message.isSystem) {
     return (
@@ -139,32 +223,24 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = React.memo(({
           </View>
         )}
 
-        {/* Media Images — outside any parent TouchableOpacity so single-tap always opens immediately */}
+        {/* Media Images — RNGH v2 Tap/LongPress gesture avoids conflicts with SwipeableMessageRow */}
         {(() => {
-          const rawMedia = message.media_urls || ((message as any).media_url ? [(message as any).media_url] : []);
+          const rawMedia =
+            message.media_urls ||
+            ((message as { media_url?: string }).media_url
+              ? [(message as { media_url?: string }).media_url as string]
+              : []);
           const mediaList = Array.isArray(rawMedia) ? rawMedia.filter(Boolean) : [];
           if (mediaList.length === 0 || isDeleted) return null;
           return (
             <View style={styles.mediaContainer}>
               {mediaList.map((url, idx) => (
-                <RNGHTouchableOpacity
-                  key={idx}
-                  activeOpacity={0.82}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  onPress={() => {
-                    if (isSelected) {
-                      onPress?.();
-                    } else if (onImagePress) {
-                      onImagePress(url);
-                    }
-                  }}
+                <ChatMediaImage
+                  key={`${url}-${idx}`}
+                  url={url}
+                  onTap={handleMediaTap}
                   onLongPress={onLongPress}
-                  delayLongPress={350}
-                  accessibilityRole="imagebutton"
-                  accessibilityLabel="View photo"
-                >
-                  <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
-                </RNGHTouchableOpacity>
+                />
               ))}
             </View>
           );

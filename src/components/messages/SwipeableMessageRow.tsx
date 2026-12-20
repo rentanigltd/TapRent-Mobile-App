@@ -41,6 +41,7 @@ export const SwipeableMessageRow: React.FC<SwipeableMessageRowProps> = ({
         () =>
             Gesture.Pan()
                 .enabled(!disabled)
+                .maxPointers(1)
                 .activeOffsetX([24, 1000])
                 .failOffsetY([-12, 12])
                 .onUpdate((event) => {
