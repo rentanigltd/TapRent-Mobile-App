@@ -13,6 +13,7 @@ import {
   useInitiatePropertyBoostCheckoutMutation,
 } from "@/services/billingApi";
 import { useGetMyPropertiesQuery } from "@/services/propertiesApi";
+import { resolveNigeriaStateName } from "@/services/locationApi";
 import { useGetUserProfileQuery } from "@/services/userApi";
 import { useGetWalletQuery } from "@/services/walletApi";
 import { Property } from "@/types/property";
@@ -107,14 +108,26 @@ export function useBoostListing() {
     return myProperties.find((p) => p.id === selectedPropertyId) || null;
   }, [myProperties, selectedPropertyId]);
 
-  // Fetch catalog for listing_boost plans
+  const effectivePricingState = useMemo(() => {
+    const rawState =
+      selectedProperty?.address?.state ||
+      (selectedProperty as { state?: string } | null)?.state ||
+      (user as { state?: string; address?: { state?: string }; profile?: { state?: string } } | null)?.state ||
+      (user as { address?: { state?: string } } | null)?.address?.state ||
+      (user as { profile?: { state?: string } } | null)?.profile?.state;
+    const normalized = resolveNigeriaStateName(rawState);
+    if (normalized) return normalized;
+    return typeof rawState === "string" && rawState.trim().length > 0 ? rawState.trim() : undefined;
+  }, [selectedProperty, user]);
+
+  // Fetch catalog for listing_boost plans using property/user state pricing
   const {
     data: catalog = [],
     isLoading: isCatalogLoading,
     isFetching: isCatalogFetching,
     isError: isCatalogError,
     refetch: refetchCatalog,
-  } = useGetCatalogQuery();
+  } = useGetCatalogQuery(effectivePricingState);
   const boostCatalogItem = catalog.find(
     (c) => c.service.code === "listing_boost",
   );

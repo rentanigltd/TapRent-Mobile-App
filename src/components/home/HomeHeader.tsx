@@ -76,7 +76,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             hasUnreadNotifications ? 'Notifications, unread items' : 'Notifications'
           }
         >
-          <Ionicons name="notifications-outline" size={21} color={Palette.neutrals.ink} />
+          <Ionicons name="notifications-outline" size={21} color={Palette.neutrals.white} />
           {hasUnreadNotifications && <View style={styles.notificationBadge} />}
         </TouchableOpacity>
       </View>

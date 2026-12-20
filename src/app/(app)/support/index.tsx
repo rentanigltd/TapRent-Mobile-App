@@ -28,7 +28,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CATEGORIES: { value: SupportTicketCategory; label: string }[] = [
   { value: 'technical', label: 'Technical' },
@@ -64,6 +64,7 @@ function getStatusColors(status: string) {
 export default function SupportCenterScreen() {
   const router = useRouter();
   const { toast } = useToast();
+  const insets = useSafeAreaInsets();
 
   const {
     data: ticketsRes,
@@ -218,14 +219,21 @@ export default function SupportCenterScreen() {
       <Modal
         visible={createModalVisible}
         transparent
+        statusBarTranslucent
         animationType="slide"
         onRequestClose={() => setCreateModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
           style={styles.modalOverlay}
         >
-          <View style={styles.modalSheet}>
+          <View
+            style={[
+              styles.modalSheet,
+              { paddingBottom: Math.max(20, insets.bottom + 12) },
+            ]}
+          >
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>New Support Ticket</Text>
               <TouchableOpacity onPress={() => setCreateModalVisible(false)}>
@@ -236,6 +244,7 @@ export default function SupportCenterScreen() {
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.modalScrollContent}
             >
               <Text style={styles.label}>Category</Text>
               <ScrollView
@@ -412,8 +421,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '88%',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    maxHeight: '90%',
+  },
+  modalScrollContent: {
+    paddingBottom: 24,
   },
   modalHeader: {
     flexDirection: 'row',

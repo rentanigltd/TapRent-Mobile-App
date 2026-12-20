@@ -1,5 +1,6 @@
 import { selectAccountType, selectUser } from "@/features/auth/authSelectors";
 import { api } from "@/services/api";
+import { resolveNigeriaStateName } from "@/services/locationApi";
 import {
   useCancelSubscriptionMutation,
   useGetCatalogQuery,
@@ -83,6 +84,23 @@ export function useSubscriptions() {
     initialServiceCode || "all",
   );
 
+  // Resolve initial pricing state from user profile if available
+  const defaultUserState = useMemo(() => {
+    const rawState =
+      (user as { state?: string; address?: { state?: string }; profile?: { state?: string } } | null)?.state ||
+      (user as { address?: { state?: string } } | null)?.address?.state ||
+      (user as { profile?: { state?: string } } | null)?.profile?.state;
+    return resolveNigeriaStateName(rawState) || (typeof rawState === "string" ? rawState.trim() : "");
+  }, [user]);
+
+  const [selectedState, setSelectedState] = useState<string>(defaultUserState);
+
+  useEffect(() => {
+    if (!selectedState && defaultUserState) {
+      setSelectedState(defaultUserState);
+    }
+  }, [defaultUserState, selectedState]);
+
   useEffect(() => {
     if (initialServiceCode) {
       setActiveTab("catalog");
@@ -114,7 +132,7 @@ export function useSubscriptions() {
     isFetching: isCatalogFetching,
     isError: isCatalogError,
     refetch: refetchCatalog,
-  } = useGetCatalogQuery();
+  } = useGetCatalogQuery(selectedState || undefined);
 
   const {
     data: subscriptions = [],
@@ -232,6 +250,7 @@ export function useSubscriptions() {
 
         const res: any = await initiateCheckout({
           plan_id: plan.id,
+          state: selectedState || undefined,
           redirect_url: "https://taprent.ng/billing/callback",
           payment_method: paymentMethod,
         }).unwrap();
@@ -414,6 +433,9 @@ export function useSubscriptions() {
     setActiveTab,
     selectedCategory,
     setSelectedCategory,
+    selectedState,
+    setSelectedState,
+    isCatalogFetching,
     checkingOutPlanId,
     entitlements,
     catalog,

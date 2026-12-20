@@ -15,11 +15,15 @@ import {
   Typography,
 } from '@/constants/theme';
 import { useSubscriptions } from '@/hooks/useSubscriptions';
+import { NIGERIA_STATES } from '@/services/locationApi';
 import { UserAvatar } from '@/utils/avatar';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -38,6 +42,9 @@ export default function SubscriptionsAndServicesScreen() {
     setActiveTab,
     selectedCategory,
     setSelectedCategory,
+    selectedState,
+    setSelectedState,
+    isCatalogFetching,
     checkingOutPlanId,
     entitlements,
     subscriptions,
@@ -68,6 +75,8 @@ export default function SubscriptionsAndServicesScreen() {
     verifyEntitlement,
     modal,
   } = useSubscriptions();
+
+  const [isStateModalVisible, setIsStateModalVisible] = useState(false);
 
   const handleSelectServiceForUpgrade = (serviceCode: string) => {
     setSelectedCategory(serviceCode);
@@ -351,6 +360,43 @@ export default function SubscriptionsAndServicesScreen() {
         {/* TAB 2: PLANS & PRICING */}
         {activeTab === 'catalog' && (
           <View style={styles.sectionContainer}>
+            {/* Pricing State Selector */}
+            <TouchableOpacity
+              style={styles.stateSelectorBar}
+              activeOpacity={0.8}
+              onPress={() => setIsStateModalVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Select state for subscription pricing"
+            >
+              <View style={styles.stateSelectorLeft}>
+                <Ionicons
+                  name="location-outline"
+                  size={16}
+                  color={Palette.primary.forestGreen}
+                />
+                <View style={styles.stateSelectorTextWrap}>
+                  <Text style={styles.stateSelectorLabel}>Pricing State</Text>
+                  <Text style={styles.stateSelectorValue} numberOfLines={1}>
+                    {selectedState || 'Default (All States)'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.stateSelectorRight}>
+                {isCatalogFetching && !isCatalogLoading ? (
+                  <ActivityIndicator size="small" color={Palette.primary.forestGreen} />
+                ) : (
+                  <>
+                    <Text style={styles.stateSelectorAction}>Change</Text>
+                    <Ionicons
+                      name="chevron-down"
+                      size={16}
+                      color={Palette.primary.forestGreen}
+                    />
+                  </>
+                )}
+              </View>
+            </TouchableOpacity>
+
             {/* Filter Chips Component */}
             <CategoryFilterChips
               selectedCategory={selectedCategory}
@@ -445,6 +491,66 @@ export default function SubscriptionsAndServicesScreen() {
         onCancel={handleCheckoutCancel}
         onVerifyEntitlement={verifyEntitlement}
       />
+
+      {/* State Pricing Picker Modal */}
+      <Modal
+        visible={isStateModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsStateModalVisible(false)}
+      >
+        <View style={styles.stateModalOverlay}>
+          <View style={styles.stateModalSheet}>
+            <View style={styles.stateModalHeader}>
+              <Text style={styles.stateModalTitle}>Select Pricing State</Text>
+              <TouchableOpacity
+                onPress={() => setIsStateModalVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel="Close state selector"
+              >
+                <Ionicons name="close" size={22} color={Palette.neutrals.ink} />
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={['', ...NIGERIA_STATES]}
+              keyExtractor={(item) => item || 'default'}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => {
+                const isSelected = selectedState === item;
+                return (
+                  <TouchableOpacity
+                    style={[
+                      styles.stateOptionRow,
+                      isSelected && styles.stateOptionRowActive,
+                    ]}
+                    activeOpacity={0.75}
+                    onPress={() => {
+                      setSelectedState(item);
+                      setIsStateModalVisible(false);
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.stateOptionText,
+                        isSelected && styles.stateOptionTextActive,
+                      ]}
+                    >
+                      {item || 'Default (All States)'}
+                    </Text>
+                    {isSelected && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={18}
+                        color={Palette.primary.forestGreen}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -649,5 +755,92 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontFamily: 'P600',
     color: Palette.neutrals.ash,
+  },
+  stateSelectorBar: {
+    minHeight: TouchTarget.min,
+    backgroundColor: Surface.card,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Surface.hairline,
+    paddingHorizontal: SpacingScale.md,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SpacingScale.sm,
+  },
+  stateSelectorLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    minWidth: 0,
+  },
+  stateSelectorTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  stateSelectorLabel: {
+    fontSize: 11,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ash,
+  },
+  stateSelectorValue: {
+    fontSize: 13.5,
+    fontFamily: 'P600',
+    color: Palette.neutrals.ink,
+  },
+  stateSelectorRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  stateSelectorAction: {
+    fontSize: 12.5,
+    fontFamily: 'P600',
+    color: Palette.primary.forestGreen,
+  },
+  stateModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  stateModalSheet: {
+    backgroundColor: Surface.card,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    maxHeight: '75%',
+  },
+  stateModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  stateModalTitle: {
+    fontSize: 16,
+    fontFamily: 'P700',
+    color: Palette.neutrals.ink,
+  },
+  stateOptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 13,
+    paddingHorizontal: 12,
+    borderRadius: Radii.md,
+  },
+  stateOptionRowActive: {
+    backgroundColor: Surface.tint,
+  },
+  stateOptionText: {
+    fontSize: 14,
+    fontFamily: 'P500',
+    color: Palette.neutrals.ink,
+  },
+  stateOptionTextActive: {
+    fontFamily: 'P700',
+    color: Palette.primary.forestGreen,
   },
 });

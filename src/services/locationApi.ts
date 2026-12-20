@@ -54,6 +54,8 @@ const fetchWithTimeout = async (url: string, timeoutMs: number = 2000): Promise<
   }
 };
 
+export const NIGERIA_STATES: string[] = Object.keys(NIGERIA_LOCATIONS);
+
 export const fetchNigeriaStates = async (): Promise<string[]> => {
   try {
     const response = await fetchWithTimeout(STATES_API_URL, 2000);

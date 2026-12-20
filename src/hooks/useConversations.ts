@@ -172,13 +172,7 @@ export function useConversations(options?: UseConversationsOptions) {
   );
 
   const handleSupportPress = useCallback(() => {
-    router.push({
-      pathname: '/(app)/message/details',
-      params: {
-        id: 'cnv_support',
-        userName: 'TAPRENT Customer Support',
-      },
-    });
+    router.push('/(app)/support');
   }, [router]);
 
   const handleToggleSearch = useCallback(() => {
