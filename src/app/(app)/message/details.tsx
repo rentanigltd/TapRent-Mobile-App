@@ -71,21 +71,33 @@ export default function MessageDetailScreen() {
         );
       }
 
+      const hasMedia =
+        (Array.isArray(item.media_urls) && item.media_urls.length > 0) ||
+        Boolean((item as { media_url?: string }).media_url);
+
+      const bubble = (
+        <ChatMessageBubble
+          message={item}
+          status={chat.getOutgoingStatus(item)}
+          isSelected={isSelected}
+          onPress={() => chat.handlePressMessage(item.id)}
+          onLongPress={() => chat.handleLongPressMessage(item.id)}
+          onRetry={() => chat.handleRetryMessage(item)}
+          onImagePress={chat.handleImagePress}
+        />
+      );
+
+      if (hasMedia) {
+        return bubble;
+      }
+
       return (
         <SwipeableMessageRow
           isSender={item.isSender}
           disabled={chat.isSelectionMode}
           onSwipeReply={() => chat.handleInitiateReply(item)}
         >
-          <ChatMessageBubble
-            message={item}
-            status={chat.getOutgoingStatus(item)}
-            isSelected={isSelected}
-            onPress={() => chat.handlePressMessage(item.id)}
-            onLongPress={() => chat.handleLongPressMessage(item.id)}
-            onRetry={() => chat.handleRetryMessage(item)}
-            onImagePress={chat.handleImagePress}
-          />
+          {bubble}
         </SwipeableMessageRow>
       );
     },

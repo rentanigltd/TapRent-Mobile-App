@@ -86,6 +86,10 @@ export const SwipeableMessageRow: React.FC<SwipeableMessageRowProps> = ({
         };
     });
 
+    if (disabled) {
+        return <View style={styles.container}>{children}</View>;
+    }
+
     return (
         <View style={styles.container}>
             {/* The circular WhatsApp-style reply icon revealed behind the sliding bubble */}

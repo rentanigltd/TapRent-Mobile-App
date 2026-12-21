@@ -1,7 +1,7 @@
 import { Palette, Radii, SpacingScale, Surface, Typography } from '@/constants/theme';
 import type { ChatMessage } from '@/types/message';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 interface ChatMediaImageProps {
   url: string;
@@ -22,34 +21,16 @@ const ChatMediaImage: React.FC<ChatMediaImageProps> = React.memo(({
   url,
   onTap,
 }) => {
-  // Single, uncontested Tap gesture with runOnJS(true) — no Exclusive(LongPress)
-  // wait state and no worklet hop, so a normal 1-finger tap opens immediately.
-  const tapGesture = useMemo(
-    () =>
-      Gesture.Tap()
-        .numberOfTaps(1)
-        .maxDistance(28)
-        .maxDuration(600)
-        .hitSlop(12)
-        .runOnJS(true)
-        .onEnd((_event, success) => {
-          if (success) {
-            onTap(url);
-          }
-        }),
-    [onTap, url]
-  );
-
   return (
-    <GestureDetector gesture={tapGesture}>
-      <View
-        collapsable={false}
-        accessibilityRole="imagebutton"
-        accessibilityLabel="View photo"
-      >
-        <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
-      </View>
-    </GestureDetector>
+    <TouchableOpacity
+      activeOpacity={0.82}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+      onPress={() => onTap(url)}
+      accessibilityRole="imagebutton"
+      accessibilityLabel="View photo"
+    >
+      <Image source={{ uri: url }} style={styles.mediaImage} resizeMode="cover" />
+    </TouchableOpacity>
   );
 });
 
